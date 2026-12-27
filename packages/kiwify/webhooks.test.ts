@@ -227,6 +227,7 @@ describe('setup', () => {
 	let hooks: { id: string; url: string; token?: string; triggers?: string[] }[];
 	let sent: string[];
 	let refuse = false;
+	let size = 50;
 	let next = 0;
 	const ctx = () =>
 		({
@@ -239,6 +240,7 @@ describe('setup', () => {
 	beforeEach(() => {
 		sent = [];
 		refuse = false;
+		size = 50;
 		hooks = [{ id: 'other', url: 'https://x.example' }];
 		mock.mockReset().mockImplementation(async (address, init) => {
 			const url = new URL(String(address));
@@ -247,11 +249,11 @@ describe('setup', () => {
 			if (refuse) return Response.json({ error: 'forbidden' }, { status: 403 });
 			const id = url.pathname.split('/')[3];
 			sent.push([init?.method, id].filter(Boolean).join(' '));
-			const from = (Number(url.searchParams.get('page_number')) - 1) * 50;
+			const from = (Number(url.searchParams.get('page_number')) - 1) * size;
 			if (init?.method === 'GET')
 				return Response.json({
 					pagination: { count: hooks.length },
-					data: hooks.slice(from, from + 50),
+					data: hooks.slice(from, from + size),
 				});
 			if (init?.method === 'DELETE') {
 				hooks = hooks.filter((row) => row.id !== id);
@@ -271,7 +273,7 @@ describe('setup', () => {
 
 	test('makes one webhook with the secret of the connection', async () => {
 		expect(await subscribe()).toEqual({ vendorId: `new ${target}` });
-		expect(sent).toEqual(['GET', 'POST']);
+		expect(sent).toEqual(['GET', 'GET', 'POST']);
 		expect(hooks[1]).toMatchObject({
 			url: target,
 			token: secret,
@@ -281,26 +283,35 @@ describe('setup', () => {
 		expect(hooks[1]!.triggers).not.toContain('carrinho_abandonado');
 	});
 
-	test('uses its earlier webhook again and removes copies, on any page', async () => {
-		hooks = [
-			...Array.from({ length: 60 }, (_, n) => ({
-				id: `o${n}`,
-				url: 'https://x.example',
-			})),
-			{ id: 'old', url: target },
-			{ id: 'copy', url: target },
-		];
-		expect(await subscribe()).toEqual({ vendorId: `old ${target}` });
-		expect(sent).toEqual(['GET', 'GET', 'PUT old', 'DELETE copy']);
-		expect(hooks.filter(({ url }) => url === target)).toMatchObject([
-			{ id: 'old', token: secret },
-		]);
-		expect(hooks).toHaveLength(61);
-	});
+	test.each([50, 25])(
+		'uses its earlier webhook again and removes copies, with %d on a page',
+		async (most) => {
+			size = most;
+			hooks = [
+				...Array.from({ length: 60 }, (_, n) => ({
+					id: `o${n}`,
+					url: 'https://x.example',
+				})),
+				{ id: 'old', url: target },
+				{ id: 'copy', url: target },
+			];
+			expect(await subscribe()).toEqual({ vendorId: `old ${target}` });
+			expect(sent.slice(-2)).toEqual(['PUT old', 'DELETE copy']);
+			expect(sent).toHaveLength(Math.ceil(62 / most) + 3);
+			expect(hooks.filter(({ url }) => url === target)).toMatchObject([
+				{ id: 'old', token: secret },
+			]);
+			expect(hooks).toHaveLength(61);
+		},
+	);
 
 	test('says when the key lacks the permission', async () => {
 		refuse = true;
-		await expect(subscribe()).rejects.toMatchObject({ code: 'missing_scope' });
+		await expect(subscribe()).rejects.toMatchObject({
+			code: 'missing_scope',
+			scope: 'webhooks',
+			message: expect.stringContaining('lacks the webhooks permission'),
+		});
 	});
 
 	test('removes a webhook only while it is at our address', async () => {
@@ -309,7 +320,7 @@ describe('setup', () => {
 			contract.unsubscribe!(ctx(), { vendorId } as never);
 		await drop(`other ${target}`);
 		await drop('old https://elsewhere.example');
-		expect(sent).toEqual(['GET', 'GET']);
+		expect(sent).toEqual(['GET', 'GET', 'GET', 'GET']);
 		await drop(`old ${target}`);
 		expect(sent.at(-1)).toBe('DELETE old');
 	});

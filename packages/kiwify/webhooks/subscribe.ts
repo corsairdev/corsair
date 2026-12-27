@@ -24,11 +24,7 @@ export const triggers = [
 	'subscription_plan_changed',
 ];
 const row = z.looseObject({ id: z.string().min(1), url: z.string().nullish() });
-const page = z.looseObject({
-	pagination: z.looseObject({ count: z.coerce.number() }).nullish(),
-	data: z.array(row),
-});
-const SIZE = 50;
+const page = z.looseObject({ data: z.array(row) });
 
 /** Without the permission for webhooks, a person has to make a key that has it. */
 async function asked<T>(call: Promise<T>) {
@@ -38,6 +34,7 @@ async function asked<T>(call: Promise<T>) {
 		if (error instanceof ApiError && error.status === 403)
 			throw new WebhookSubscribeError(
 				'missing_scope',
+				'webhooks',
 				'The Kiwify API key lacks the webhooks permission.',
 			);
 		throw error;
@@ -46,20 +43,22 @@ async function asked<T>(call: Promise<T>) {
 
 /** The webhooks at an address. Each connection has an address of its own, so these are ours. */
 async function at(ctx: Context, target: string) {
-	const ours: string[] = [];
+	const seen = new Map<string, unknown>();
+	// Kiwify does not say how many fit on a page, so only a page with nothing new is the end.
 	for (let number = 1; number <= 40; number++) {
 		const { data } = page.parse(
 			await asked(
 				request(ctx.key, 'webhooks.list', {
 					page_number: number,
-					page_size: SIZE,
+					page_size: 50,
 				}),
 			),
 		);
-		ours.push(...data.filter(({ url }) => url === target).map(({ id }) => id));
-		if (data.length < SIZE) break;
+		const fresh = data.filter(({ id }) => !seen.has(id));
+		if (!fresh.length) break;
+		for (const { id, url } of fresh) seen.set(id, url);
 	}
-	return ours;
+	return [...seen].filter(([, url]) => url === target).map(([id]) => id);
 }
 
 async function remove(ctx: Context, id: string) {

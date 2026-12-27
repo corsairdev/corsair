@@ -29,7 +29,7 @@ pnpm add @corsair-dev/kiwify
 | `sales.get` | `kiwify.api.sales.get` | `read` | Get one sale with buyer, payment, tracking and commissions. |
 | `sales.getStats` | `kiwify.api.sales.getStats` | `read` | Get totals for a period: sales, net amount, approval, refund and chargeback rates. |
 | `sales.list` | `kiwify.api.sales.list` | `read` | List sales between two dates, at most 90 days apart, by status, payment method, product or affiliate. view_full_sale_details adds payment, tracking and commissions. |
-| `sales.refund` | `kiwify.api.sales.refund` | `destructive` | Refund a whole sale. No part of it, and no way back. The buyer loses access and gets an email, commissions of affiliates and co-producers are taken back, and a subscription ends at once. It can take up to a day: sales.get shows the status. |
+| `sales.refund` | `kiwify.api.sales.refund` | `destructive` | Refund a whole sale. No part of it, and no way back. The buyer loses access and gets an email, commissions of affiliates and co-producers are taken back, and a subscription it paid for ends with it, before its paid period is over. It can take up to a day: sales.get shows the status. |
 | `webhooks.create` | `kiwify.api.webhooks.create` | `destructive` | Send events, with details of buyers and orders, to an address. |
 | `webhooks.delete` | `kiwify.api.webhooks.delete` | `destructive` | Delete a webhook. Its address gets no more events. |
 | `webhooks.get` | `kiwify.api.webhooks.get` | `read` | Get one webhook. Of its address only the server is shown, and the signing token is left out. |

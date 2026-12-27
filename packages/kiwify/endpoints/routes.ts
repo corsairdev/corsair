@@ -128,7 +128,7 @@ export const routes = {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
-			'Refund a whole sale. No part of it, and no way back. The buyer loses access and gets an email, commissions of affiliates and co-producers are taken back, and a subscription ends at once. It can take up to a day: sales.get shows the status.',
+			'Refund a whole sale. No part of it, and no way back. The buyer loses access and gets an email, commissions of affiliates and co-producers are taken back, and a subscription it paid for ends with it, before its paid period is over. It can take up to a day: sales.get shows the status.',
 	},
 	'sales.get': {
 		method: 'GET',

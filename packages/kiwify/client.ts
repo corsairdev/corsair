@@ -45,6 +45,7 @@ export async function request(resolved: string, id: Id, args: Loose) {
 			args,
 			problem,
 		);
+	// Anything can be thrown; only a refusal by Kiwify counts.
 	const denied = (error: unknown) =>
 		error instanceof ApiError && (error.status === 401 || refused);
 	const token = await tokenFor(id, credentials);
