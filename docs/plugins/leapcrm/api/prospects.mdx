@@ -1,0 +1,211 @@
+---
+title: "Leap CRM API: Prospects"
+sidebarTitle: "Prospects"
+description: "Leap CRM API reference for Prospects: 1 `leapcrm.api.*` operation with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Leap CRM API reference](/plugins/leapcrm/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`prospects.create`
+
+Create a customer together with a first job in one call. If anything in it is wrong, Leap saves neither.
+
+**Risk:** `write`
+
+```ts
+await corsair.leapcrm.api.prospects.create({
+	body: {
+		first_name: 'Roger',
+		last_name: 'Binny',
+		phones: [{ label: 'cell', number: '7656565757' }],
+		email: 'roger@example.org',
+		job: {
+			description: 'Roof inspection',
+			trades: [2],
+			same_as_customer_address: true,
+		},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  first_name?: string,
+  last_name?: string,
+  company_name?: string,
+  is_commercial?: boolean,
+  phones: {
+    label: home | cell | phone | office | fax | other,
+    number: string
+  }[],
+  email?: string,
+  call_required?: boolean,
+  appointment_required?: boolean,
+  rep_id?: number | string,
+  referred_by_type?: referral | customer | other | website,
+  referred_by_id?: number | string,
+  referred_by_customer_id?: string,
+  customer_contacts?: {
+    first_name: string,
+    last_name?: string
+  }[],
+  address?: {
+    address: string,
+    city: string,
+    state_id: number | string,
+    country_id: number | string,
+    zip: string,
+    lat?: number,
+    long?: number,
+    place_id?: string,
+    company_name?: string,
+    country?: string,
+    same_as_customer_address?: boolean
+  },
+  billing?: {
+    address?: string,
+    city?: string,
+    state_id?: number | string,
+    country_id?: number | string,
+    zip?: string,
+    lat?: number,
+    long?: number,
+    place_id?: string,
+    company_name?: string,
+    country?: string,
+    same_as_customer_address?: boolean
+  },
+  custom_fields?: (
+    {
+      type: text,
+      custom_field_id: number | string,
+      value: string
+    } | {
+      type: dropdown,
+      custom_field_id: number | string,
+      options: {
+        id: number | string,
+        name?: string,
+        sub_options: {
+          id: number | string,
+          name: string
+        }[]
+      }[]
+    } | {
+      type: user,
+      custom_field_id: number | string,
+      user_ids: (number | string)[]
+    }
+  )[],
+  job?: {
+    name?: string,
+    description: string,
+    trades: (number | string)[],
+    call_required?: boolean,
+    appointment_required?: boolean,
+    duration?: string,
+    insurance?: boolean,
+    estimator_ids?: (number | string)[],
+    address_line_1?: string,
+    alt_id?: string,
+    contract_signed_date?: string,
+    completion_date?: string,
+    custom_fields?: (
+      {
+        type: text,
+        custom_field_id: number | string,
+        value: string
+      } | {
+        type: dropdown,
+        custom_field_id: number | string,
+        options: {
+          id: number | string,
+          name?: string,
+          sub_options: {
+            id: number | string,
+            name: string
+          }[]
+        }[]
+      } | {
+        type: user,
+        custom_field_id: number | string,
+        user_ids: (number | string)[]
+      }
+    )[],
+    address?: string,
+    city?: string,
+    state_id?: number | string,
+    country_id?: number | string,
+    zip?: string,
+    same_as_customer_address: boolean,
+    same_as_customer_rep?: boolean,
+    lat?: number,
+    long?: number,
+    other_trade_type_description?: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | — |
+| `customer` | `object` | Yes | — |
+| `job_ids` | `JsonValue[]` | Yes | — |
+| `first_stage_code` | `JsonValue` | Yes | — |
+| `status` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="customer full type">
+
+```text
+{
+  id?: number | string | null,
+  company_name?: string | null,
+  first_name?: string | null,
+  last_name?: string | null,
+  email?: string | null,
+  additional_emails?: JsonValue[] | null,
+  referred_by_type?: string | null,
+  referred_by_note?: string | null,
+  call_required?: string | number | boolean | null,
+  appointment_required?: string | number | boolean | null,
+  note?: string | null,
+  is_commercial?: string | number | boolean | null,
+  created_at?: string | {
+    date: string
+  } | null,
+  deleted_at?: string | null,
+  management_company?: string | null,
+  property_name?: string | null,
+  canvasser?: JsonValue | null,
+  call_center_rep?: JsonValue | null,
+  referred_by_customer_id?: number | string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

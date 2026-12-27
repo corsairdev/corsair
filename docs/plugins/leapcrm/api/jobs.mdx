@@ -1,0 +1,847 @@
+---
+title: "Leap CRM API: Jobs"
+sidebarTitle: "Jobs"
+description: "Leap CRM API reference for Jobs: 8 `leapcrm.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Leap CRM API reference](/plugins/leapcrm/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`jobs.create`
+
+Create a job for a customer. It starts in the first stage of the workflow. Subcontractors are added with jobs.update, because they can then see the job.
+
+**Risk:** `write`
+
+```ts
+await corsair.leapcrm.api.jobs.create({
+	body: {
+		customer_id: 7538662,
+		description: 'Replace the roof',
+		trades: [1],
+		same_as_customer_address: true,
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `includes` | `string[]` | No | Related data to add to the reply, with the names from jobs.get. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name?: string,
+  description: string,
+  trades: (number | string)[],
+  call_required?: boolean,
+  appointment_required?: boolean,
+  duration?: string,
+  insurance?: boolean,
+  estimator_ids?: (number | string)[],
+  address_line_1?: string,
+  alt_id?: string,
+  contract_signed_date?: string,
+  completion_date?: string,
+  custom_fields?: (
+    {
+      type: text,
+      custom_field_id: number | string,
+      value: string
+    } | {
+      type: dropdown,
+      custom_field_id: number | string,
+      options: {
+        id: number | string,
+        name?: string,
+        sub_options: {
+          id: number | string,
+          name: string
+        }[]
+      }[]
+    } | {
+      type: user,
+      custom_field_id: number | string,
+      user_ids: (number | string)[]
+    }
+  )[],
+  customer_id: number | string,
+  contacts?: {
+    id: number | string,
+    is_primary?: boolean
+  }[],
+  same_as_customer_address?: boolean,
+  rep_ids?: (number | string)[],
+  work_types?: (number | string)[],
+  job_types?: (number | string)[],
+  lead_number?: string,
+  division_id?: number | string,
+  address?: string,
+  city?: string,
+  state_id?: number | string,
+  country_id?: number | string,
+  zip?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | — |
+| `job` | `object` | Yes | — |
+| `status` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="job full type">
+
+```text
+{
+  id?: number | string | null,
+  name?: string | null,
+  number?: number | string | null,
+  trades?: {
+    id?: number | string | null,
+    name?: string | null,
+    pivot?: {
+      job_id?: number | string | null,
+      trade_id?: number | string | null
+    } | null
+  }[] | null,
+  work_types?: JsonValue[] | null,
+  customer_id?: number | string | null,
+  description?: string | null,
+  same_as_customer_address?: string | number | boolean | null,
+  other_trade_type_description?: JsonValue | null,
+  created_by?: number | string | null,
+  created_at?: string | {
+    date: string
+  } | null,
+  created_date?: string | null,
+  updated_at?: string | {
+    date: string
+  } | null,
+  deleted_at?: string | null,
+  call_required?: string | number | boolean | null,
+  appointment_required?: string | number | boolean | null,
+  tax_rate?: JsonValue | null,
+  alt_id?: number | string | null,
+  lead_number?: number | string | null,
+  duration?: JsonValue | null,
+  completion_date?: string | null,
+  contract_signed_date?: string | null,
+  current_stage?: {
+    name?: string | null,
+    color?: string | null,
+    code?: number | string | null,
+    resource_id?: number | string | null
+  } | null,
+  contact_same_as_customer?: string | number | boolean | null,
+  insurance?: string | number | boolean | null,
+  archived?: JsonValue | null,
+  multi_job?: string | number | boolean | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`jobs.get`
+
+Read one job with its stage.
+
+**Risk:** `read`
+
+```ts
+await corsair.leapcrm.api.jobs.get({ job_id: 5451833 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `job_id` | `number \| string` | Yes | — |
+| `includes` | `string[]` | No | Related data to add: address, estimators, reps, customer, sub_contractors, projects, work_types, trades, job_notes, division, custom_fields, custom_fields.options, custom_fields.options.sub_options, custom_fields.options.sub_options.linked_parent_options, flags, insurance_details. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `status` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | string | null,
+  name?: string | null,
+  number?: number | string | null,
+  customer_id?: number | string | null,
+  description?: string | null,
+  same_as_customer_address?: string | number | boolean | null,
+  other_trade_type_description?: JsonValue | null,
+  created_by?: number | string | null,
+  created_at?: string | {
+    date: string
+  } | null,
+  created_date?: string | null,
+  updated_at?: string | {
+    date: string
+  } | null,
+  deleted_at?: string | null,
+  call_required?: string | number | boolean | null,
+  appointment_required?: string | number | boolean | null,
+  tax_rate?: JsonValue | null,
+  alt_id?: number | string | null,
+  lead_number?: number | string | null,
+  duration?: JsonValue | null,
+  completion_date?: string | null,
+  contract_signed_date?: string | null,
+  current_stage?: {
+    name?: string | null,
+    color?: string | null,
+    code?: number | string | null
+  } | null,
+  contact_same_as_customer?: string | number | boolean | null,
+  insurance?: string | number | boolean | null,
+  archived?: JsonValue | null,
+  stage_last_modified?: string | null,
+  multi_job?: string | number | boolean | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getFinancialSummary
+
+`jobs.getFinancialSummary`
+
+Read what a job costs, what was paid and what is still owed. Leap refuses it when the person behind the token may not see financials.
+
+**Risk:** `read`
+
+```ts
+await corsair.leapcrm.api.jobs.getFinancialSummary({ job_id: 5451833 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `job_id` | `number \| string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `status` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  job_id?: number | string | null,
+  total_job_price?: number | string | null,
+  total_change_order_amount?: number | string | null,
+  total_payment_received?: number | string | null,
+  total_amount_owed?: number | string | null,
+  total_credit_amount?: number | string | null,
+  total_refund_amount?: number | string | null,
+  total_job_revenue?: number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`jobs.list`
+
+List the jobs, and search or filter them. Lost, archived and deleted jobs are only in here when you ask for them.
+
+**Risk:** `read`
+
+```ts
+await corsair.leapcrm.api.jobs.list({ limit: 20, page: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `includes` | `string[]` | No | Related data to add: address, estimators, reps, customer, sub_contractors, projects, work_types, trades, division, deleted_by, financial_details, custom_fields, custom_fields.options, custom_fields.options.sub_options, custom_fields.options.sub_options.linked_parent_options, flags, insurance_details. |
+| `limit` | `number` | No | How many on a page, up to 100. Leap takes 10 when you leave it out. |
+| `page` | `number` | No | Which page, from 1. |
+| `sort_by` | `string` | No | Field to sort by |
+| `sort_order` | `asc \| desc` | No | Sort order (ascending or descending) |
+| `keyword` | `string` | No | Search jobs by keyword |
+| `awarded_jobs` | `boolean` | No | Filter for awarded jobs only |
+| `awarded_from` | `string` | No | Start date for awarded jobs filter (YYYY-MM-DD) |
+| `awarded_to` | `string` | No | End date for awarded jobs filter (YYYY-MM-DD) |
+| `parent_id` | `number \| string` | No | Filter jobs by parent job ID |
+| `parent_ids` | `(number \| string)[]` | No | Array of parent job IDs |
+| `job_ids` | `(number \| string)[]` | No | Array of specific job IDs to filter |
+| `exclude_parent` | `boolean` | No | Exclude parent jobs from results |
+| `include_projects` | `boolean` | No | Include project jobs in results |
+| `projects_only` | `boolean` | No | Return only project jobs |
+| `project_ids` | `(number \| string)[]` | No | Array of project IDs |
+| `exclude_multijobs` | `boolean` | No | Exclude multi-jobs from results |
+| `multi_jobs_only` | `boolean` | No | Return only multi-jobs |
+| `users` | `(number \| string)[]` | No | Array of user IDs to filter jobs |
+| `job_number` | `string` | No | Filter by specific job number |
+| `job_alt_id` | `number \| string` | No | Filter by job alternative ID (partial match) |
+| `trades` | `(number \| string)[]` | No | Array of trade IDs |
+| `job_types` | `(number \| string)[]` | No | Array of job type IDs |
+| `work_types` | `(number \| string)[]` | No | Array of work type IDs |
+| `exclude_job_types` | `(number \| string)[]` | No | Array of job type IDs to exclude |
+| `category_ids` | `(number \| string)[]` | No | Array of category IDs |
+| `rep_ids` | `(number \| string)[]` | No | Array of customer representative IDs or 'unassigned' |
+| `job_rep_ids` | `(number \| string)[]` | No | Array of job representative IDs or 'unassigned' |
+| `estimator_ids` | `(number \| string)[]` | No | Array of estimator IDs or 'unassigned' |
+| `sales_performance_for` | `string[]` | No | Array of sales performance types |
+| `user_id` | `number \| string` | No | User ID for sales performance filtering |
+| `user_ids` | `(number \| string)[]` | No | Array of user IDs for sales performance filtering |
+| `sub_ids` | `(number \| string)[]` | No | Array of sub-contractor IDs |
+| `job_name` | `string` | No | Filter jobs by job name (partial match) |
+| `name` | `string` | No | Filter jobs by name (partial match) |
+| `customer_name` | `string` | No | Filter jobs by customer name |
+| `first_name` | `string` | No | Filter jobs by customer first name |
+| `last_name` | `string` | No | Filter jobs by customer last name |
+| `job_address` | `string` | No | Filter jobs by job address (partial match) |
+| `job_city` | `string` | No | Filter jobs by job city |
+| `job_cities` | `string[]` | No | Array of job cities |
+| `address` | `string` | No | Filter jobs by customer address (partial match) |
+| `city` | `string` | No | Filter jobs by customer city |
+| `cities` | `string[]` | No | Array of customer cities |
+| `stages` | `(number \| string)[]` | No | Array of workflow stage codes |
+| `id` | `number \| string` | No | Filter by customer ID |
+| `customer_id` | `number \| string` | No | Filter by specific customer ID |
+| `wp_jobs` | `boolean` | No | Filter for WordPress jobs only |
+| `wp_unseen_jobs` | `boolean` | No | Filter for unseen WordPress jobs only |
+| `date_range_type` | `job_created_date \| job_stage_changed_date \| job_completion_date \| contract_signed_date \| job_awarded_date \| job_updated_date \| job_lost_date \| job_invoiced_date` | No | Which date start_date and end_date look at. The default is job_created_date. |
+| `start_date` | `string` | No | Start date for date range filtering (YYYY-MM-DD) |
+| `end_date` | `string` | No | End date for date range filtering (YYYY-MM-DD) |
+| `created_date` | `string` | No | Filter by specific job creation date (YYYY-MM-DD) |
+| `updated_date` | `string` | No | Filter by specific job update date (YYYY-MM-DD) |
+| `stage_changed_date` | `string` | No | Filter by specific stage change date (YYYY-MM-DD) |
+| `zip_code` | `string` | No | Filter jobs by customer ZIP code |
+| `job_zip_code` | `string` | No | Filter jobs by job ZIP code |
+| `unassigned_jr` | `boolean` | No | Filter for jobs without job representatives |
+| `unassigned_cr` | `boolean` | No | Filter for jobs without customer representatives |
+| `flag_ids` | `(number \| string)[]` | No | Array of flag IDs to filter jobs by (must exist in flags table) |
+| `follow_up_marks` | `string[]` | No | Array of follow-up mark types |
+| `lost_job_from` | `string` | No | Start date for lost job filter (YYYY-MM-DD) |
+| `lost_job_to` | `string` | No | End date for lost job filter (YYYY-MM-DD) |
+| `include_lost_jobs` | `boolean` | No | Include lost jobs in results. For an AI connector token, a request with `customer_id` also hides lost jobs unless this is sent |
+| `lat` | `number` | No | Goes with long and distance. |
+| `long` | `number` | No | Goes with lat and distance. |
+| `distance` | `number` | No | In miles, with lat and long. |
+| `referred_type` | `all \| referral \| google \| facebook \| angi \| thumbtack \| other` | No | Filter by customer referral type |
+| `referred_by` | `number` | No | Filter by specific referral source ID |
+| `without_schedules` | `boolean` | No | Filter jobs without schedules |
+| `job_contact_person` | `string` | No | Filter by job contact person |
+| `exclude_pb_jobs` | `boolean` | No | Exclude production board jobs |
+| `priority` | `string[]` | No | Array of job priorities |
+| `with_archived` | `boolean` | No | Include archived jobs |
+| `only_archived` | `boolean` | No | Return only archived jobs |
+| `project_number` | `string` | No | Filter by project number |
+| `project_alt_id` | `number \| string` | No | Filter by project alternative ID |
+| `exclude_bad_leads` | `boolean` | No | Exclude bad lead jobs |
+| `bad_leads` | `boolean` | No | Return only bad lead jobs |
+| `awarded` | `boolean` | No | Filter for awarded jobs only |
+| `for_bid_proposal` | `boolean` | No | Filter for jobs with bid proposals |
+| `for_accepted_proposal` | `boolean` | No | Filter for jobs with accepted proposals |
+| `has_change_orders` | `boolean` | No | Filter for jobs with change orders |
+| `include_deleted_jobs` | `boolean` | No | Include deleted jobs in results |
+| `financial_status` | `receivable \| payable \| cleared \| received \| amount_owed \| credits \| unapplied_credits \| applied_credits \| total_invoice_amount \| total_amount_without_invoice \| total_invoice_received_payment \| received_payment_without_invoice \| invoice_receivable \| receivable_without_invoice \| net_receivable \| receivable_credits` | No | Filter jobs by financial status |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `meta` | `object \| null` | No | — |
+| `status` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | string | null,
+  name?: string | null,
+  number?: number | string | null,
+  customer_id?: number | string | null,
+  description?: string | null,
+  same_as_customer_address?: string | number | boolean | null,
+  other_trade_type_description?: JsonValue | null,
+  created_by?: number | string | null,
+  created_at?: string | {
+    date: string
+  } | null,
+  created_date?: string | null,
+  updated_at?: string | {
+    date: string
+  } | null,
+  deleted_at?: string | null,
+  call_required?: string | number | boolean | null,
+  appointment_required?: string | number | boolean | null,
+  tax_rate?: JsonValue | null,
+  alt_id?: number | string | null,
+  lead_number?: number | string | null,
+  duration?: number | string | null,
+  completion_date?: string | null,
+  contract_signed_date?: string | null,
+  current_stage?: {
+    name?: string | null,
+    color?: string | null,
+    code?: number | string | null
+  } | null,
+  contact_same_as_customer?: string | number | boolean | null,
+  insurance?: string | number | boolean | null,
+  archived?: JsonValue | null,
+  hover_job_id?: number | string | null,
+  awarded_date?: string | null,
+  stage_last_modified?: string | null,
+  multi_job?: string | number | boolean | null
+}[]
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  pagination?: {
+    total?: number | string | null,
+    count?: number | string | null,
+    per_page?: number | string | null,
+    current_page?: number | string | null,
+    total_pages?: number | string | null,
+    links?: JsonValue | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listStageHistory
+
+`jobs.listStageHistory`
+
+List the stages a job went through, with their dates.
+
+**Risk:** `read`
+
+```ts
+await corsair.leapcrm.api.jobs.listStageHistory({ job_id: 5451833, limit: 20, page: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `job_id` | `number \| string` | Yes | — |
+| `limit` | `number` | No | How many on a page, up to 100. Leap takes 10 when you leave it out. |
+| `page` | `number` | No | Which page, from 1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `meta` | `object \| null` | No | — |
+| `status` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | string | null,
+  stage?: string | null,
+  start_date?: string | null,
+  completed_date?: string | null,
+  modified_by?: string | null,
+  created_at?: string | {
+    date: string
+  } | null,
+  updated_at?: string | {
+    date: string
+  } | null
+}[]
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  pagination?: {
+    total?: number | string | null,
+    count?: number | string | null,
+    per_page?: number | string | null,
+    current_page?: number | string | null,
+    total_pages?: number | string | null,
+    links?: JsonValue | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## moveToStage
+
+`jobs.moveToStage`
+
+Move a job to another stage of the workflow. The account can have automations that start there and write to the customer.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.leapcrm.api.jobs.moveToStage({
+	body: { job_id: 28666, stage: '2006909067' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  job_id: number | string,
+  stage: number | string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | — |
+| `job_workflow` | `object` | Yes | — |
+| `status` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="job_workflow full type">
+
+```text
+{
+  id?: number | string | null,
+  stage_code?: number | string | null,
+  modified_by?: number | string | null,
+  stage_last_modified?: string | null,
+  created_at?: string | {
+    date: string
+  } | null,
+  updated_at?: string | {
+    date: string
+  } | null,
+  current_stage?: {
+    id?: number | string | null,
+    code?: number | string | null,
+    workflow_id?: number | string | null,
+    name?: string | null,
+    locked?: string | number | boolean | null,
+    position?: number | string | null,
+    color?: string | null,
+    options?: JsonValue | null,
+    resource_id?: number | string | null,
+    send_customer_email?: number | string | null,
+    send_push_notification?: number | string | null,
+    send_web_notification?: number | string | null,
+    create_tasks?: number | string | null
+  } | null,
+  last_stage_completed_date?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## setPrice
+
+`jobs.setPrice`
+
+Set the price of a job, and its tax. Accounts that approve prices first save a request instead, and the reply then has job_price_request. Leap refuses it when the person behind the token may not see financials.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.leapcrm.api.jobs.setPrice({
+	job_id: 5451833,
+	body: { amount: 12500.5, taxable: true, tax_rate: 5 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `job_id` | `number \| string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  amount: number,
+  taxable?: boolean,
+  tax_rate?: number,
+  tax_amount?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | — |
+| `job_price` | `object \| null` | No | — |
+| `status` | `number \| string \| null` | No | — |
+| `job_price_request` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="job_price full type">
+
+```text
+{
+  id?: number | string | null,
+  amount?: number | string | null,
+  taxable?: string | number | boolean | null,
+  tax_rate?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="job_price_request full type">
+
+```text
+{
+  id?: number | string | null,
+  amount?: number | string | null,
+  taxable?: string | number | boolean | null,
+  tax_rate?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`jobs.update`
+
+Save a job again. Leap wants the customer, description and all trades with every change, and does not say what happens to other fields that you leave out, so read the job first and send all of it back. Another customer_id moves the job to that customer. Subcontractors can see the jobs they are on. contacts adds people and removes nobody. custom_fields replaces every saved value. The stage stays: jobs.moveToStage changes it.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.leapcrm.api.jobs.update({
+	job_id: 5451833,
+	body: {
+		customer_id: 7538662,
+		description: 'Replace the roof',
+		trades: [1],
+		same_as_customer_address: true,
+		completion_date: null,
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `job_id` | `number \| string` | Yes | — |
+| `includes` | `string[]` | No | Related data to add to the reply, with the names from jobs.get. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name?: string,
+  description: string,
+  trades: (number | string)[],
+  call_required?: boolean,
+  appointment_required?: boolean,
+  duration?: string,
+  insurance?: boolean,
+  estimator_ids?: (number | string)[],
+  address_line_1?: string,
+  alt_id?: string,
+  contract_signed_date?: string | null,
+  completion_date?: string | null,
+  custom_fields?: (
+    {
+      type: text,
+      custom_field_id: number | string,
+      value: string
+    } | {
+      type: dropdown,
+      custom_field_id: number | string,
+      options: {
+        id: number | string,
+        name?: string,
+        sub_options: {
+          id: number | string,
+          name: string
+        }[]
+      }[]
+    } | {
+      type: user,
+      custom_field_id: number | string,
+      user_ids: (number | string)[]
+    }
+  )[],
+  customer_id: number | string,
+  contacts?: {
+    id: number | string,
+    is_primary?: boolean
+  }[],
+  same_as_customer_address?: boolean,
+  rep_ids?: (number | string)[],
+  work_types?: (number | string)[],
+  job_types?: (number | string)[],
+  lead_number?: string,
+  division_id?: number | string,
+  address?: {
+    address?: string,
+    city?: string,
+    state_id?: number | string,
+    country_id?: number | string,
+    zip?: string
+  },
+  sub_contractor_ids?: (number | string)[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | — |
+| `data` | `object` | Yes | — |
+| `status` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | string | null,
+  name?: string | null,
+  number?: number | string | null,
+  customer_id?: number | string | null,
+  description?: string | null,
+  same_as_customer_address?: string | number | boolean | null,
+  other_trade_type_description?: JsonValue | null,
+  created_by?: number | string | null,
+  created_at?: string | {
+    date: string
+  } | null,
+  created_date?: string | null,
+  updated_at?: string | {
+    date: string
+  } | null,
+  deleted_at?: string | null,
+  call_required?: string | number | boolean | null,
+  appointment_required?: string | number | boolean | null,
+  tax_rate?: JsonValue | null,
+  alt_id?: number | string | null,
+  lead_number?: number | string | null,
+  duration?: number | string | null,
+  completion_date?: string | null,
+  contract_signed_date?: string | null,
+  current_stage?: {
+    name?: string | null,
+    color?: string | null,
+    code?: number | string | null
+  } | null,
+  contact_same_as_customer?: string | number | boolean | null,
+  insurance?: string | number | boolean | null,
+  archived?: JsonValue | null,
+  stage_last_modified?: string | null,
+  multi_job?: string | number | boolean | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

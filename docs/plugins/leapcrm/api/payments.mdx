@@ -1,0 +1,239 @@
+---
+title: "Leap CRM API: Payments"
+sidebarTitle: "Payments"
+description: "Leap CRM API reference for Payments: 3 `leapcrm.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Leap CRM API reference](/plugins/leapcrm/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## list
+
+`payments.list`
+
+List the payments of a job. Leap refuses it when the person behind the token may not see financials.
+
+**Risk:** `read`
+
+```ts
+await corsair.leapcrm.api.payments.list({ job_id: 5451833, limit: 20, page: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `job_id` | `number \| string` | Yes | — |
+| `includes` | `string[]` | No | Related data to add: transfer_from_payment, transfer_to_payment. |
+| `status` | `open \| closed \| canceled \| all` | No | Filter payments by status |
+| `method` | `cash \| check \| credit_card \| bank_transfer \| other` | No | Filter payments by payment method |
+| `date_from` | `string` | No | Filter payments from this date (Y-M-D format) |
+| `date_to` | `string` | No | Filter payments to this date (Y-M-D format) |
+| `amount_min` | `number` | No | Filter payments with minimum amount |
+| `amount_max` | `number` | No | Filter payments with maximum amount |
+| `serial_number` | `string` | No | Filter payments by serial number (partial match) |
+| `echeque_number` | `string` | No | Filter payments by e-check number (partial match) |
+| `limit` | `number` | No | How many on a page, up to 100. Leap takes 10 when you leave it out. |
+| `page` | `number` | No | Which page, from 1. |
+| `sort_by` | `id \| date \| payment \| serial_number \| created_at` | No | Field to sort by |
+| `sort_order` | `asc \| desc` | No | Sort order (ascending or descending) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `meta` | `object \| null` | No | — |
+| `status` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | string | null,
+  customer_id?: number | string | null,
+  job_id?: number | string | null,
+  canceled?: JsonValue | null,
+  method?: string | null,
+  payment?: number | string | null,
+  echeque_number?: JsonValue | null,
+  serial_number?: number | string | null,
+  status?: string | null,
+  date?: string | null,
+  cancel_note?: string | null,
+  unapplied_amount?: number | string | null,
+  ref_id?: number | string | null,
+  ref_to?: number | string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  pagination?: {
+    total?: number | string | null,
+    count?: number | string | null,
+    per_page?: number | string | null,
+    current_page?: number | string | null,
+    total_pages?: number | string | null,
+    links?: JsonValue | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listMethods
+
+`payments.listMethods`
+
+List the ways to pay that the account uses.
+
+**Risk:** `read`
+
+```ts
+await corsair.leapcrm.api.payments.listMethods({ limit: 20, page: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | How many on a page, up to 100. Leap takes 10 when you leave it out. |
+| `page` | `number` | No | Which page, from 1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `meta` | `object \| null` | No | — |
+| `status` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | string | null,
+  label?: string | null,
+  method?: string | null,
+  quickbook_id?: number | string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  pagination?: {
+    total?: number | string | null,
+    count?: number | string | null,
+    per_page?: number | string | null,
+    current_page?: number | string | null,
+    total_pages?: number | string | null,
+    links?: JsonValue | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## record
+
+`payments.record`
+
+Record that a customer paid for a job. It changes what the customer owes and moves no money. The API cannot take it back. Leap refuses it when the person behind the token may not see financials.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.leapcrm.api.payments.record({
+	job_id: 5451833,
+	body: {
+		payment: 200,
+		payment_method_id: 122,
+		reference_number: 'CHG1101',
+		date: '2027-01-11',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `job_id` | `number \| string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  payment: number,
+  payment_method_id: number | string,
+  reference_number?: string,
+  date?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | — |
+| `data` | `object` | Yes | — |
+| `status` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | string | null,
+  customer_id?: number | string | null,
+  job_id?: number | string | null,
+  canceled?: JsonValue | null,
+  method?: string | null,
+  payment?: number | string | null,
+  echeque_number?: number | string | null,
+  serial_number?: number | string | null,
+  status?: string | null,
+  date?: string | null,
+  cancel_note?: string | null,
+  unapplied_amount?: number | string | null,
+  ref_id?: number | string | null,
+  ref_to?: JsonValue | null,
+  reference_number?: number | string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
