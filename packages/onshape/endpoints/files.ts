@@ -186,7 +186,7 @@ const downloads = {
 	),
 };
 
-const id = z.string();
+const id = z.string().min(1);
 const tabReply = z.looseObject({
 	id: id.describe('The ID of the tab.'),
 	name: z.string().nullish(),
@@ -268,6 +268,11 @@ const uploads = {
 		}),
 		output: importReply,
 		fixed: {},
+		fault: {
+			field: 'requestState',
+			is: 'FAILED',
+			say: 'The import failed. translations.get with the ID {id} has the reason in failureReason',
+		},
 	},
 	'comments.attachImage': {
 		path: '/comments/{cid}/attachment',
@@ -387,7 +392,9 @@ const upload =
 	> =>
 	async (ctx, args) => {
 		const { file: source, ...fields } = check(name, args);
-		const { path, riskLevel, fixed, output } = uploads[name];
+		const upload: (typeof uploads)[Up] & { fault?: Route['fault'] } =
+			uploads[name];
+		const { path, riskLevel, fixed, output, fault } = upload;
 		const { file, filename, contentType } = await resolveFileInput(
 			// The input schema checked it.
 			FileInputSchema.parse(source),
@@ -404,7 +411,13 @@ const upload =
 				if (!path.includes('{' + field + '}') && value !== undefined)
 					body.append(field, String(value));
 			body.append('file', file, filename);
-			return send(key, name, { ...fields, body }, routeOf(name, 'POST', []));
+			const route = { ...routeOf(name, 'POST', []), tells: ['id'], fault };
+			return send(
+				key,
+				name,
+				{ ...fields, body },
+				name === 'materials.replaceLibrary' ? routeOf(name, 'POST', []) : route,
+			);
 		});
 		const checked = output.safeParse(reply);
 		if (!checked.success)

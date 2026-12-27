@@ -347,7 +347,7 @@ await corsair.onshape.api.releases.addItems({
 
 `releases.create`
 
-Create a release candidate for parts, assemblies or drawings of a version. This does not release them. Keep the ID for the next steps.
+Create a release candidate for parts, assemblies or drawings of a version. This does not release them. Keep the ID in the reply for the next steps: it is hard to find later.
 
 **Risk:** `write`
 
@@ -405,7 +405,12 @@ await corsair.onshape.api.releases.create({
 
 
 
-**Output:** _empty object_
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
 
 
 ---
@@ -414,7 +419,7 @@ await corsair.onshape.api.releases.create({
 
 `releases.createObsoletion`
 
-Create a candidate that makes a revision obsolete. This does not make it obsolete yet.
+Create a candidate that makes a revision obsolete. This does not make it obsolete yet. Keep the ID in the reply for the next steps.
 
 **Risk:** `write`
 
@@ -431,7 +436,12 @@ await corsair.onshape.api.releases.createObsoletion({ wfid: '5f0c3b2a9d1e4c7788a
 
 
 
-**Output:** _empty object_
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
 
 
 ---
@@ -1043,7 +1053,7 @@ await corsair.onshape.api.releases.removeItems({
 
 `releases.transition`
 
-Take the next step with a release candidate: submit, release, reject, make obsolete or discard. Approvers can be notified. A revision that is released stays.
+Take the next step with a release candidate: submit, release, reject, make obsolete or discard. Approvers can be notified. A release cannot be taken back, and it makes the revision before it obsolete, which then can not be inserted any more. A company can have changed that. CREATE_AND_RELEASE skips the approval where the company allows it. workflow.state in the reply shows where the candidate ended.
 
 **Risk:** `destructive`
 
@@ -1372,9 +1382,9 @@ await corsair.onshape.api.releases.transition({
 
 `releases.update`
 
-Change properties of a release candidate or of its items, such as the approvers or a part number.
+Change properties of a release candidate or of its items, such as the approvers or a part number. On a candidate that is submitted this can change who approves it, and Onshape does not say if they are told.
 
-**Risk:** `write`
+**Risk:** `destructive`
 
 ```ts
 await corsair.onshape.api.releases.update({

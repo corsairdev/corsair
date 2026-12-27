@@ -1,7 +1,7 @@
 ---
 title: "Onshape API: Items"
 sidebarTitle: "Items"
-description: "Onshape API reference for Items: 5 `onshape.api.*` operations with input and output types."
+description: "Onshape API reference for Items: 6 `onshape.api.*` operations with input and output types."
 robots: "noindex"
 ---
 
@@ -13,13 +13,13 @@ Part of the [Onshape API reference](/plugins/onshape/api), which lists every ope
 
 `items.create`
 
-Create an item without geometry.
+Create an item without geometry. It stays pending: items.setState shows it to the company.
 
 **Risk:** `write`
 
 ```ts
 await corsair.onshape.api.items.create({
-	body: { companyId: '5f0c3b2a9d1e4c7788aa1122', name: 'Blue paint', publishState: 0 },
+	body: { companyId: '5f0c3b2a9d1e4c7788aa1122', name: 'Blue paint' },
 });
 ```
 
@@ -35,8 +35,7 @@ await corsair.onshape.api.items.create({
 ```text
 {
   companyId: string,
-  name: string,
-  publishState?: number
+  name: string
 }
 ```
 </Accordion>
@@ -179,16 +178,16 @@ await corsair.onshape.api.items.list({ companyId: '5f0c3b2a9d1e4c7788aa1122', li
 
 ---
 
-## update
+## setState
 
-`items.update`
+`items.setState`
 
-Change the name or the state of an item.
+Make an item active, inactive or pending. An active one is there for everyone in the company at once, and it can not be deleted any more.
 
-**Risk:** `write`
+**Risk:** `destructive`
 
 ```ts
-await corsair.onshape.api.items.update({
+await corsair.onshape.api.items.setState({
 	iid: '5f0c3b2a9d1e4c7788aa1122',
 	body: { companyId: '5f0c3b2a9d1e4c7788aa1122', publishState: 1 },
 });
@@ -207,8 +206,59 @@ await corsair.onshape.api.items.update({
 ```text
 {
   companyId: string,
-  name?: string,
-  publishState?: number
+  publishState: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `companyId` | `number \| string \| null` | No | — |
+| `href` | `string \| null` | No | — |
+| `id` | `number \| string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `properties` | `Record<string, string> \| null` | No | — |
+| `publishState` | `number \| string \| null` | No | — |
+| `viewRef` | `string \| null` | No | — |
+
+
+
+---
+
+## update
+
+`items.update`
+
+Change the name of an item.
+
+**Risk:** `write`
+
+```ts
+await corsair.onshape.api.items.update({
+	iid: '5f0c3b2a9d1e4c7788aa1122',
+	body: { companyId: '5f0c3b2a9d1e4c7788aa1122', name: 'Dark blue paint' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `iid` | `number \| string` | Yes | ID of the item to update. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  companyId: string,
+  name: string
 }
 ```
 </Accordion>

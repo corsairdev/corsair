@@ -399,6 +399,7 @@ const items = {
 	get: operation('items.get'),
 	create: operation('items.create'),
 	update: operation('items.update'),
+	setState: operation('items.setState'),
 	delete: operation('items.delete'),
 };
 const publications = {

@@ -227,7 +227,21 @@ it('checks a file and a reply', async () => {
 	await expect(
 		endpoints.files.upload(ctx(), { did, wid, file }),
 	).rejects.toThrow(
-		'Onshape accepted files.upload, but its reply was unexpected. Check the outcome before retrying.',
+		'Onshape answered files.upload in a way it does not document. Check the outcome before retrying.',
+	);
+	mock().mockResolvedValueOnce(
+		Response.json({
+			id: cid,
+			requestState: 'FAILED',
+			failureReason: 'private',
+		}),
+	);
+	await expect(
+		endpoints.translations.import(ctx(), { did, wid, file }),
+	).rejects.toThrow(
+		'The import failed. translations.get with the ID ' +
+			cid +
+			' has the reason in failureReason.',
 	);
 	mock().mockResolvedValueOnce(new Response(''));
 	expect(

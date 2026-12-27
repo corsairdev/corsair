@@ -35,8 +35,15 @@ export type Route = {
 	maskUrls?: readonly string[];
 	/** An empty object is a real answer here, such as nothing found. */
 	mayBeEmpty?: true;
-	/** A finished change answers with at least one of these fields. */
+	/** A finished change answers with at least one of these fields, by path. */
 	tells?: readonly string[];
+	/** A field of a 200 that says that it went wrong, when it is filled or has this value. */
+	fault?: Readonly<{
+		field: string;
+		is?: string | boolean;
+		say: string;
+		status?: number;
+	}>;
 	/** JSON:API: the type of the record, the path field with its ID, and the input
 	 * fields that name other records, each with its relationship and type. */
 	jsonapi?: {
@@ -173,7 +180,7 @@ export const routes = {
 		],
 		riskLevel: 'read',
 		description:
-			'List documents, or find them by a part of their name. 20 at a time.',
+			'List documents, or find them by a part of their name. 20 at a time. Filter 4 is for public documents, which Onshape does not allow to collect in bulk.',
 	},
 	'documents.search': {
 		method: 'POST',
@@ -181,7 +188,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'read',
 		description:
-			'Search documents by name, 20 at a time. type is the kind of owner.',
+			'Search documents by name, 20 at a time. type is the kind of owner. Onshape does not allow collecting public documents in bulk.',
 	},
 	'documents.get': {
 		method: 'GET',
@@ -211,15 +218,15 @@ export const routes = {
 		query: [],
 		riskLevel: 'write',
 		description:
-			'Create a private document. Free accounts have only public ones: use documents.createPublic there.',
+			'Create a private document. When Onshape makes it public all the same, as on the Free plan, the operation says so with its ID.',
+		fault: {
+			field: 'public',
+			is: true,
+			status: 409,
+			say: 'The document {id} was created, but it is public: everyone can open and copy it. Tell the user, or delete it',
+		},
 		fixed: { isPublic: false },
-		tells: [
-			'id',
-			'parentId',
-			'projectId',
-			'defaultElementId',
-			'publishedVersionId',
-		],
+		tells: ['id'],
 	},
 	'documents.createPublic': {
 		method: 'POST',
@@ -227,15 +234,9 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description:
-			'Create a document that everyone on the internet can open and copy.',
+			'Create a document that everyone on the internet can open. Everyone can copy it, and making it private later does not take those copies back. On the Free plan the terms give everyone the right to use, change and sell what is in it.',
 		fixed: { isPublic: true },
-		tells: [
-			'id',
-			'parentId',
-			'projectId',
-			'defaultElementId',
-			'publishedVersionId',
-		],
+		tells: ['id'],
 	},
 	'documents.update': {
 		method: 'POST',
@@ -243,13 +244,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'write',
 		description: 'Change the name, the description or the tags of a document.',
-		tells: [
-			'id',
-			'parentId',
-			'projectId',
-			'defaultElementId',
-			'publishedVersionId',
-		],
+		tells: ['id'],
 	},
 	'documents.updateNotes': {
 		method: 'POST',
@@ -257,13 +252,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'write',
 		description: 'Replace the notes of a document.',
-		tells: [
-			'id',
-			'parentId',
-			'projectId',
-			'defaultElementId',
-			'publishedVersionId',
-		],
+		tells: ['id'],
 	},
 	'documents.delete': {
 		method: 'DELETE',
@@ -271,7 +260,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description:
-			'Move a document to the trash. A user can take it out again in Onshape.',
+			'Move a document to the trash. A user can take it out again in Onshape for 30 days, or 90 on Enterprise. Then it is deleted for good.',
 		mayBeEmpty: true,
 	},
 	'documents.deleteForever': {
@@ -287,8 +276,9 @@ export const routes = {
 		path: '/documents/{did}/share',
 		query: [],
 		riskLevel: 'destructive',
-		description: 'Give people, a team or a company access to a document.',
-		tells: ['id', 'objectId', 'admin', 'entries', 'href'],
+		description:
+			'Give people, a team or a company access to a document. They get an email with your message and a link. For a team or a company every member does, and someone without an account gets an invitation.',
+		tells: ['id'],
 	},
 	'documents.unshare': {
 		method: 'DELETE',
@@ -305,7 +295,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description:
-			'Make a document public for everyone, or private. Free accounts have only public ones.',
+			'Make a document public for everyone, or private. The plugin reads it afterwards when it should be private, which is one more call, because Free accounts have only public ones. While it is public everyone can copy it, and making it private later does not take those copies back. On the Free plan the terms give everyone the right to use, change and sell what is in it.',
 		mayBeEmpty: true,
 	},
 	'documents.setLinkAccess': {
@@ -323,30 +313,19 @@ export const routes = {
 		query: [],
 		riskLevel: 'write',
 		description:
-			'Copy a workspace into a new private document. Free accounts have only public ones: use documents.copyPublic there.',
+			'Copy a workspace into a new private document. The plugin then reads the copy, which is one more call, and says so when it is public all the same, as on the Free plan.',
 		fixed: { isPublic: false },
-		tells: [
-			'newDocumentId',
-			'newParentId',
-			'newProjectId',
-			'newWorkspaceId',
-			'newDocumentName',
-		],
+		tells: ['newDocumentId'],
 	},
 	'documents.copyPublic': {
 		method: 'POST',
 		path: '/documents/{did}/workspaces/{wid}/copy',
 		query: [],
 		riskLevel: 'destructive',
-		description: 'Copy a workspace into a new document that everyone can open.',
+		description:
+			'Copy a workspace into a new document that everyone can open. Everyone can copy it, and making it private later does not take those copies back. On the Free plan the terms give everyone the right to use, change and sell what is in it.',
 		fixed: { isPublic: true },
-		tells: [
-			'newDocumentId',
-			'newParentId',
-			'newProjectId',
-			'newWorkspaceId',
-			'newDocumentName',
-		],
+		tells: ['newDocumentId'],
 	},
 	'versions.list': {
 		method: 'GET',
@@ -369,7 +348,7 @@ export const routes = {
 		riskLevel: 'write',
 		description:
 			'Save the state of a workspace as a version. A version can never be changed or deleted.',
-		tells: ['documentId', 'id', 'metadataWorkspaceId', 'createdAt', 'creator'],
+		tells: ['id'],
 	},
 	'workspaces.list': {
 		method: 'GET',
@@ -385,7 +364,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'write',
 		description: 'Create a workspace from a version, as a new branch.',
-		tells: ['documentId', 'id', 'canDelete', 'createdAt', 'creator'],
+		tells: ['id'],
 	},
 	'workspaces.delete': {
 		method: 'DELETE',
@@ -548,13 +527,7 @@ export const routes = {
 		riskLevel: 'write',
 		description:
 			'Copy a tab from another document or workspace into this workspace.',
-		tells: [
-			'foreignDataId',
-			'id',
-			'microversionId',
-			'accelerationUnits',
-			'angleUnits',
-		],
+		tells: ['id'],
 	},
 	'elements.move': {
 		method: 'POST',
@@ -562,14 +535,12 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description:
-			'Move tabs to another document. They are then gone from this one, and what uses them refers to the other document.',
-		tells: [
-			'newDocumentId',
-			'newDocumentVersionId',
-			'newWorkspaceId',
-			'elementOriginalToNewMap',
-			'errorMessage',
-		],
+			'Move tabs to another document. They are then gone from this one, and what uses them refers to the other document. Look into the other document before you delete anything here.',
+		fault: {
+			field: 'errorMessage',
+			say: 'Onshape did not move the tabs. Look at both documents with elements.list before you delete anything',
+		},
+		tells: ['newDocumentId', 'newDocumentVersionId', 'newWorkspaceId'],
 	},
 	'elements.delete': {
 		method: 'DELETE',
@@ -612,14 +583,13 @@ export const routes = {
 		riskLevel: 'destructive',
 		description:
 			'Replace the configuration table of a tab. Read it with elements.getConfiguration, change it and send all of it: inputs you leave out are gone.',
-		fixed: { btType: 'BTConfigurationUpdateCall-2933' },
 		tells: [
-			'btType',
 			'configurationParameters',
-			'currentConfiguration',
+			'sourceMicroversion',
+			'serializationVersion',
 			'libraryVersion',
-			'microversionSkew',
 		],
+		fixed: { btType: 'BTConfigurationUpdateCall-2933' },
 	},
 	'elements.encodeConfiguration': {
 		method: 'POST',
@@ -656,8 +626,8 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description:
-			'Give people, a team or a company access to a folder and all that is in it.',
-		tells: ['id', 'objectId', 'admin', 'entries', 'href'],
+			'Give people, a team or a company access to a folder and all that is in it. They get an email with your message and a link. For a team or a company every member does, and someone without an account gets an invitation.',
+		tells: ['id'],
 	},
 	'folders.unshare': {
 		method: 'DELETE',
@@ -674,13 +644,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'write',
 		description: 'Create an assembly as a new tab.',
-		tells: [
-			'foreignDataId',
-			'id',
-			'microversionId',
-			'accelerationUnits',
-			'angleUnits',
-		],
+		tells: ['id'],
 	},
 	'assemblies.get': {
 		method: 'GET',
@@ -727,13 +691,7 @@ export const routes = {
 		riskLevel: 'write',
 		description:
 			'Get the bill of materials of an assembly as a tab. It is made when there is none.',
-		tells: [
-			'foreignDataId',
-			'id',
-			'microversionId',
-			'accelerationUnits',
-			'angleUnits',
-		],
+		tells: ['id'],
 	},
 	'assemblies.getBoundingBoxes': {
 		method: 'GET',
@@ -828,15 +786,10 @@ export const routes = {
 		path: '/assemblies/d/{did}/w/{wid}/e/{eid}/features',
 		query: [],
 		riskLevel: 'write',
-		description: 'Add a mate or another feature to an assembly.',
+		description:
+			'Add a mate or another feature to an assembly. Only the featureStatus OK in the reply means that it works. With ERROR it is saved but broken.',
 		fixed: { btType: 'BTFeatureDefinitionCall-1406' },
-		tells: [
-			'btType',
-			'feature',
-			'featureState',
-			'libraryVersion',
-			'microversionSkew',
-		],
+		tells: ['feature'],
 	},
 	'assemblies.updateFeature': {
 		method: 'POST',
@@ -844,15 +797,9 @@ export const routes = {
 		query: [],
 		riskLevel: 'write',
 		description:
-			'Replace a mate or another feature of an assembly. Read it first and send all of it.',
+			'Replace a mate or another feature of an assembly. Read it first and send all of it. Only the featureStatus OK in the reply means that it works. With ERROR it is saved but broken.',
 		fixed: { btType: 'BTFeatureDefinitionCall-1406' },
-		tells: [
-			'btType',
-			'feature',
-			'featureState',
-			'libraryVersion',
-			'microversionSkew',
-		],
+		tells: ['feature'],
 	},
 	'assemblies.deleteFeature': {
 		method: 'DELETE',
@@ -861,11 +808,10 @@ export const routes = {
 		riskLevel: 'destructive',
 		description: 'Delete a mate or another feature of an assembly.',
 		tells: [
-			'btType',
-			'libraryVersion',
-			'microversionSkew',
-			'rejectMicroversionSkew',
+			'sourceMicroversion',
 			'serializationVersion',
+			'libraryVersion',
+			'btType',
 		],
 	},
 	'assemblies.insertInstance': {
@@ -944,13 +890,12 @@ export const routes = {
 		riskLevel: 'write',
 		description:
 			'Start the export of an assembly as glTF. Follow it with translations.get, then get the file with translations.download.',
-		tells: [
-			'correlationId',
-			'documentId',
-			'id',
-			'requestElementId',
-			'resultDocumentId',
-		],
+		fault: {
+			field: 'requestState',
+			is: 'FAILED',
+			say: 'The export failed. translations.get with the ID {id} has the reason in failureReason',
+		},
+		tells: ['id'],
 	},
 	'assemblies.exportObj': {
 		method: 'POST',
@@ -959,13 +904,12 @@ export const routes = {
 		riskLevel: 'write',
 		description:
 			'Start the export of an assembly as OBJ. Follow it with translations.get, then get the file with translations.download.',
-		tells: [
-			'correlationId',
-			'documentId',
-			'id',
-			'requestElementId',
-			'resultDocumentId',
-		],
+		fault: {
+			field: 'requestState',
+			is: 'FAILED',
+			say: 'The export failed. translations.get with the ID {id} has the reason in failureReason',
+		},
+		tells: ['id'],
 	},
 	'assemblies.exportStep': {
 		method: 'POST',
@@ -974,13 +918,12 @@ export const routes = {
 		riskLevel: 'write',
 		description:
 			'Start the export of an assembly as STEP. Follow it with translations.get, then get the file with translations.download.',
-		tells: [
-			'correlationId',
-			'documentId',
-			'id',
-			'requestElementId',
-			'resultDocumentId',
-		],
+		fault: {
+			field: 'requestState',
+			is: 'FAILED',
+			say: 'The export failed. translations.get with the ID {id} has the reason in failureReason',
+		},
+		tells: ['id'],
 	},
 	'assemblies.export': {
 		method: 'POST',
@@ -989,13 +932,12 @@ export const routes = {
 		riskLevel: 'write',
 		description:
 			'Start the export of an assembly to another format. elements.listFormats names the formats. Follow it with translations.get, then get the file with translations.download.',
-		tells: [
-			'correlationId',
-			'documentId',
-			'id',
-			'requestElementId',
-			'resultDocumentId',
-		],
+		fault: {
+			field: 'requestState',
+			is: 'FAILED',
+			say: 'The export failed. translations.get with the ID {id} has the reason in failureReason',
+		},
+		tells: ['id'],
 	},
 	'partStudios.create': {
 		method: 'POST',
@@ -1003,13 +945,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'write',
 		description: 'Create a Part Studio as a new tab.',
-		tells: [
-			'foreignDataId',
-			'id',
-			'microversionId',
-			'accelerationUnits',
-			'angleUnits',
-		],
+		tells: ['id'],
 	},
 	'partStudios.listFeatures': {
 		method: 'GET',
@@ -1041,15 +977,9 @@ export const routes = {
 		query: [],
 		riskLevel: 'write',
 		description:
-			'Add a feature to a Part Studio, such as a sketch or an extrude. It goes before the rollback bar.',
+			'Add a feature to a Part Studio, such as a sketch or an extrude. It goes before the rollback bar. Only the featureStatus OK in the reply means that it works. With ERROR it is saved but broken.',
 		fixed: { btType: 'BTFeatureDefinitionCall-1406' },
-		tells: [
-			'btType',
-			'feature',
-			'featureState',
-			'libraryVersion',
-			'microversionSkew',
-		],
+		tells: ['feature'],
 	},
 	'partStudios.updateFeature': {
 		method: 'POST',
@@ -1057,15 +987,9 @@ export const routes = {
 		query: [],
 		riskLevel: 'write',
 		description:
-			'Replace a feature of a Part Studio. Read it first and send all of it.',
+			'Replace a feature of a Part Studio. Read it first and send all of it. Only the featureStatus OK in the reply means that it works. With ERROR it is saved but broken.',
 		fixed: { btType: 'BTFeatureDefinitionCall-1406' },
-		tells: [
-			'btType',
-			'feature',
-			'featureState',
-			'libraryVersion',
-			'microversionSkew',
-		],
+		tells: ['feature'],
 	},
 	'partStudios.updateFeatures': {
 		method: 'POST',
@@ -1073,15 +997,9 @@ export const routes = {
 		query: [],
 		riskLevel: 'write',
 		description:
-			'Change parameters of several features at once. Parameters you leave out stay.',
+			'Change parameters of several features at once. Parameters you leave out stay. Only the featureStatus OK in the reply means that it works. With ERROR it is saved but broken.',
 		fixed: { btType: 'BTUpdateFeaturesCall-1748' },
-		tells: [
-			'btType',
-			'featureStates',
-			'features',
-			'libraryVersion',
-			'microversionSkew',
-		],
+		tells: ['featureStates', 'features'],
 	},
 	'partStudios.deleteFeature': {
 		method: 'DELETE',
@@ -1091,11 +1009,10 @@ export const routes = {
 		description:
 			'Delete a feature from a Part Studio. Features that build on it can break.',
 		tells: [
-			'btType',
-			'libraryVersion',
-			'microversionSkew',
-			'rejectMicroversionSkew',
+			'sourceMicroversion',
 			'serializationVersion',
+			'libraryVersion',
+			'btType',
 		],
 	},
 	'partStudios.setRollback': {
@@ -1107,10 +1024,9 @@ export const routes = {
 			'Move the rollback bar in the list of features. Features below it are not built.',
 		tells: [
 			'microversionId',
-			'btType',
+			'sourceMicroversion',
+			'serializationVersion',
 			'libraryVersion',
-			'microversionSkew',
-			'rejectMicroversionSkew',
 		],
 	},
 	'partStudios.evaluateFeatureScript': {
@@ -1124,7 +1040,7 @@ export const routes = {
 		],
 		riskLevel: 'read',
 		description:
-			'Run a FeatureScript function on a Part Studio to measure something. It cannot change the model.',
+			'Run a FeatureScript function on a Part Studio to measure something. It evaluates an expression and returns the result.',
 	},
 	'partStudios.getFeatureScript': {
 		method: 'GET',
@@ -1391,13 +1307,12 @@ export const routes = {
 		riskLevel: 'write',
 		description:
 			'Start the export of a Part Studio as glTF. Follow it with translations.get, then get the file with translations.download.',
-		tells: [
-			'correlationId',
-			'documentId',
-			'id',
-			'requestElementId',
-			'resultDocumentId',
-		],
+		fault: {
+			field: 'requestState',
+			is: 'FAILED',
+			say: 'The export failed. translations.get with the ID {id} has the reason in failureReason',
+		},
+		tells: ['id'],
 	},
 	'partStudios.exportObj': {
 		method: 'POST',
@@ -1406,13 +1321,12 @@ export const routes = {
 		riskLevel: 'write',
 		description:
 			'Start the export of a Part Studio as OBJ. Follow it with translations.get, then get the file with translations.download.',
-		tells: [
-			'correlationId',
-			'documentId',
-			'id',
-			'requestElementId',
-			'resultDocumentId',
-		],
+		fault: {
+			field: 'requestState',
+			is: 'FAILED',
+			say: 'The export failed. translations.get with the ID {id} has the reason in failureReason',
+		},
+		tells: ['id'],
 	},
 	'partStudios.exportStep': {
 		method: 'POST',
@@ -1421,13 +1335,12 @@ export const routes = {
 		riskLevel: 'write',
 		description:
 			'Start the export of a Part Studio as STEP. Follow it with translations.get, then get the file with translations.download.',
-		tells: [
-			'correlationId',
-			'documentId',
-			'id',
-			'requestElementId',
-			'resultDocumentId',
-		],
+		fault: {
+			field: 'requestState',
+			is: 'FAILED',
+			say: 'The export failed. translations.get with the ID {id} has the reason in failureReason',
+		},
+		tells: ['id'],
 	},
 	'partStudios.export': {
 		method: 'POST',
@@ -1436,13 +1349,12 @@ export const routes = {
 		riskLevel: 'write',
 		description:
 			'Start the export of a Part Studio to another format. elements.listFormats names the formats. Follow it with translations.get, then get the file with translations.download.',
-		tells: [
-			'correlationId',
-			'documentId',
-			'id',
-			'requestElementId',
-			'resultDocumentId',
-		],
+		fault: {
+			field: 'requestState',
+			is: 'FAILED',
+			say: 'The export failed. translations.get with the ID {id} has the reason in failureReason',
+		},
+		tells: ['id'],
 	},
 	'parts.list': {
 		method: 'GET',
@@ -1520,13 +1432,7 @@ export const routes = {
 		riskLevel: 'write',
 		description:
 			'Create a drawing as a new tab, empty or of a part or an assembly.',
-		tells: [
-			'foreignDataId',
-			'id',
-			'microversionId',
-			'accelerationUnits',
-			'angleUnits',
-		],
+		tells: ['id'],
 	},
 	'drawings.modify': {
 		method: 'POST',
@@ -1535,13 +1441,12 @@ export const routes = {
 		riskLevel: 'write',
 		description:
 			'Add or change notes, dimensions and other annotations of a drawing. It runs for a while: follow it with drawings.getModification.',
-		tells: [
-			'documentId',
-			'elementId',
-			'id',
-			'parentDocumentMicroversionId',
-			'parentElementMicroversionId',
-		],
+		fault: {
+			field: 'requestState',
+			is: 'FAILED',
+			say: 'The change of the drawing failed. drawings.getModification with the ID {id} has the reason in failureReason',
+		},
+		tells: ['id'],
 	},
 	'drawings.getModification': {
 		method: 'GET',
@@ -1578,13 +1483,12 @@ export const routes = {
 		riskLevel: 'write',
 		description:
 			'Start the export of a drawing to another format. drawings.listFormats names the formats. Follow it with translations.get, then get the file with translations.download.',
-		tells: [
-			'correlationId',
-			'documentId',
-			'id',
-			'requestElementId',
-			'resultDocumentId',
-		],
+		fault: {
+			field: 'requestState',
+			is: 'FAILED',
+			say: 'The export failed. translations.get with the ID {id} has the reason in failureReason',
+		},
+		tells: ['id'],
 	},
 	'featureStudios.create': {
 		method: 'POST',
@@ -1592,13 +1496,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'write',
 		description: 'Create a Feature Studio as a new tab.',
-		tells: [
-			'foreignDataId',
-			'id',
-			'microversionId',
-			'accelerationUnits',
-			'angleUnits',
-		],
+		tells: ['id'],
 	},
 	'featureStudios.get': {
 		method: 'GET',
@@ -1621,14 +1519,13 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description: 'Replace all the code of a Feature Studio.',
-		fixed: { btType: 'BTFeatureStudioContents-2239' },
 		tells: [
-			'btType',
-			'libraryVersion',
-			'microversionSkew',
-			'rejectMicroversionSkew',
+			'sourceMicroversion',
 			'serializationVersion',
+			'libraryVersion',
+			'btType',
 		],
+		fixed: { btType: 'BTFeatureStudioContents-2239' },
 	},
 	'files.setUnits': {
 		method: 'POST',
@@ -1636,13 +1533,7 @@ export const routes = {
 		query: ['linkDocumentId'],
 		riskLevel: 'write',
 		description: 'Change the units in which a file tab with a mesh is read.',
-		tells: [
-			'foreignDataId',
-			'id',
-			'microversionId',
-			'translationId',
-			'accelerationUnits',
-		],
+		tells: ['id'],
 	},
 	'files.export': {
 		method: 'POST',
@@ -1651,13 +1542,12 @@ export const routes = {
 		riskLevel: 'write',
 		description:
 			'Start the export of a file tab, such as a STEP file, to another format. elements.listFormats names the formats. Follow it with translations.get, then get the file with translations.download.',
-		tells: [
-			'correlationId',
-			'documentId',
-			'id',
-			'requestElementId',
-			'resultDocumentId',
-		],
+		fault: {
+			field: 'requestState',
+			is: 'FAILED',
+			say: 'The export failed. translations.get with the ID {id} has the reason in failureReason',
+		},
+		tells: ['id'],
 	},
 	'translations.list': {
 		method: 'GET',
@@ -1702,13 +1592,7 @@ export const routes = {
 		query: ['linkDocumentId'],
 		riskLevel: 'write',
 		description: 'Create a Variable Studio as a new tab.',
-		tells: [
-			'foreignDataId',
-			'id',
-			'microversionId',
-			'accelerationUnits',
-			'angleUnits',
-		],
+		tells: ['id'],
 	},
 	'variables.list': {
 		method: 'GET',
@@ -1990,7 +1874,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'write',
 		description: 'Create a table template for a company.',
-		tells: ['companyId', 'id', 'templateGroupId', 'href', 'isActive'],
+		tells: ['id'],
 	},
 	'tableTemplates.delete': {
 		method: 'DELETE',
@@ -2064,13 +1948,7 @@ export const routes = {
 		riskLevel: 'destructive',
 		description:
 			'Comment on a document or a tab, or answer a comment. The people you name or assign can be notified.',
-		tells: [
-			'annotationId',
-			'calloutInstanceId',
-			'dimensionConstraintId',
-			'dimensionFeatureId',
-			'dimensionParameterId',
-		],
+		tells: ['id'],
 	},
 	'comments.update': {
 		method: 'POST',
@@ -2078,13 +1956,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'write',
 		description: 'Change the text of a comment.',
-		tells: [
-			'annotationId',
-			'calloutInstanceId',
-			'dimensionConstraintId',
-			'dimensionFeatureId',
-			'dimensionParameterId',
-		],
+		tells: ['id'],
 	},
 	'comments.resolve': {
 		method: 'POST',
@@ -2092,13 +1964,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'write',
 		description: 'Mark a comment as resolved.',
-		tells: [
-			'annotationId',
-			'calloutInstanceId',
-			'dimensionConstraintId',
-			'dimensionFeatureId',
-			'dimensionParameterId',
-		],
+		tells: ['id'],
 	},
 	'comments.reopen': {
 		method: 'POST',
@@ -2106,13 +1972,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'write',
 		description: 'Open a resolved comment again.',
-		tells: [
-			'annotationId',
-			'calloutInstanceId',
-			'dimensionConstraintId',
-			'dimensionFeatureId',
-			'dimensionParameterId',
-		],
+		tells: ['id'],
 	},
 	'comments.delete': {
 		method: 'DELETE',
@@ -2144,8 +2004,8 @@ export const routes = {
 		query: [],
 		riskLevel: 'write',
 		description:
-			'Create a release candidate for parts, assemblies or drawings of a version. This does not release them. Keep the ID for the next steps.',
-		mayBeEmpty: true,
+			'Create a release candidate for parts, assemblies or drawings of a version. This does not release them. Keep the ID in the reply for the next steps: it is hard to find later.',
+		tells: ['id'],
 	},
 	'releases.createObsoletion': {
 		method: 'POST',
@@ -2153,24 +2013,22 @@ export const routes = {
 		query: ['revisionId'],
 		riskLevel: 'write',
 		description:
-			'Create a candidate that makes a revision obsolete. This does not make it obsolete yet.',
+			'Create a candidate that makes a revision obsolete. This does not make it obsolete yet. Keep the ID in the reply for the next steps.',
 		fixed: {},
-		mayBeEmpty: true,
+		tells: ['id'],
 	},
 	'releases.update': {
 		method: 'POST',
 		path: '/releasepackages/{rpid}?action=UPDATE',
 		query: [],
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
-			'Change properties of a release candidate or of its items, such as the approvers or a part number.',
-		tells: [
-			'changeOrderId',
-			'companyId',
-			'documentId',
-			'id',
-			'originalWorkspaceId',
-		],
+			'Change properties of a release candidate or of its items, such as the approvers or a part number. On a candidate that is submitted this can change who approves it, and Onshape does not say if they are told.',
+		fault: {
+			field: 'workflowError',
+			say: 'Onshape did not take this step. releases.get shows where the candidate is and what is wrong with its items',
+		},
+		tells: ['id'],
 	},
 	'releases.addItems': {
 		method: 'POST',
@@ -2178,13 +2036,11 @@ export const routes = {
 		query: [],
 		riskLevel: 'write',
 		description: 'Add items to a release candidate.',
-		tells: [
-			'changeOrderId',
-			'companyId',
-			'documentId',
-			'id',
-			'originalWorkspaceId',
-		],
+		fault: {
+			field: 'workflowError',
+			say: 'Onshape did not take this step. releases.get shows where the candidate is and what is wrong with its items',
+		},
+		tells: ['id'],
 	},
 	'releases.removeItems': {
 		method: 'POST',
@@ -2192,13 +2048,11 @@ export const routes = {
 		query: [],
 		riskLevel: 'write',
 		description: 'Take items out of a release candidate.',
-		tells: [
-			'changeOrderId',
-			'companyId',
-			'documentId',
-			'id',
-			'originalWorkspaceId',
-		],
+		fault: {
+			field: 'workflowError',
+			say: 'Onshape did not take this step. releases.get shows where the candidate is and what is wrong with its items',
+		},
+		tells: ['id'],
 	},
 	'releases.transition': {
 		method: 'POST',
@@ -2206,14 +2060,12 @@ export const routes = {
 		query: ['wfaction'],
 		riskLevel: 'destructive',
 		description:
-			'Take the next step with a release candidate: submit, release, reject, make obsolete or discard. Approvers can be notified. A revision that is released stays.',
-		tells: [
-			'changeOrderId',
-			'companyId',
-			'documentId',
-			'id',
-			'originalWorkspaceId',
-		],
+			'Take the next step with a release candidate: submit, release, reject, make obsolete or discard. Approvers can be notified. A release cannot be taken back, and it makes the revision before it obsolete, which then can not be inserted any more. A company can have changed that. CREATE_AND_RELEASE skips the approval where the company allows it. workflow.state in the reply shows where the candidate ended.',
+		fault: {
+			field: 'workflowError',
+			say: 'Onshape did not take this step. releases.get shows where the candidate is and what is wrong with its items',
+		},
+		tells: ['id'],
 	},
 	'revisions.list': {
 		method: 'GET',
@@ -2320,16 +2172,27 @@ export const routes = {
 		path: '/items',
 		query: [],
 		riskLevel: 'write',
-		description: 'Create an item without geometry.',
-		tells: ['companyId', 'id', 'href', 'name', 'properties'],
+		description:
+			'Create an item without geometry. It stays pending: items.setState shows it to the company.',
+		fixed: { publishState: 0 },
+		tells: ['id'],
 	},
 	'items.update': {
 		method: 'POST',
 		path: '/items/{iid}',
 		query: [],
 		riskLevel: 'write',
-		description: 'Change the name or the state of an item.',
-		tells: ['companyId', 'id', 'href', 'name', 'properties'],
+		description: 'Change the name of an item.',
+		tells: ['id'],
+	},
+	'items.setState': {
+		method: 'POST',
+		path: '/items/{iid}',
+		query: [],
+		riskLevel: 'destructive',
+		description:
+			'Make an item active, inactive or pending. An active one is there for everyone in the company at once, and it can not be deleted any more.',
+		tells: ['id'],
 	},
 	'items.delete': {
 		method: 'DELETE',
@@ -2346,7 +2209,7 @@ export const routes = {
 		riskLevel: 'write',
 		description:
 			'Create a publication, a set of tabs from fixed versions to show to others.',
-		tells: ['id', 'parentId', 'projectId', 'defaultWorkspaceId', 'canMove'],
+		tells: ['id'],
 	},
 	'publications.update': {
 		method: 'POST',
@@ -2370,7 +2233,7 @@ export const routes = {
 		riskLevel: 'destructive',
 		description:
 			'Add tabs to a publication. Everyone it is shared with sees them at once.',
-		tells: ['id', 'parentId', 'projectId', 'defaultWorkspaceId', 'canMove'],
+		tells: ['id'],
 	},
 	'publications.removeItem': {
 		method: 'DELETE',
@@ -2385,7 +2248,8 @@ export const routes = {
 		path: '/publications/{pid}',
 		query: [],
 		riskLevel: 'destructive',
-		description: 'Move a publication to the trash.',
+		description:
+			'Move a publication to the trash. Onshape empties the trash of documents after 30 days, or 90 on Enterprise, and most likely this one too.',
 		mayBeEmpty: true,
 	},
 	'tasks.list': {
@@ -2418,7 +2282,7 @@ export const routes = {
 		riskLevel: 'write',
 		description:
 			'Create a task as a draft. tasks.transition takes it to the next step.',
-		tells: ['companyId', 'documentId', 'elementId', 'id', 'objectId'],
+		tells: ['id'],
 	},
 	'tasks.update': {
 		method: 'POST',
@@ -2427,7 +2291,7 @@ export const routes = {
 		riskLevel: 'write',
 		description:
 			'Change a task: its text, its properties and what it refers to.',
-		tells: ['companyId', 'documentId', 'elementId', 'id', 'objectId'],
+		tells: ['id'],
 	},
 	'tasks.transition': {
 		method: 'POST',
@@ -2436,7 +2300,7 @@ export const routes = {
 		riskLevel: 'destructive',
 		description:
 			'Take the next step with a task, such as to submit, approve or reject it. The people on it can be notified.',
-		tells: ['companyId', 'documentId', 'elementId', 'id', 'objectId'],
+		tells: ['id'],
 	},
 	'workflows.getActive': {
 		method: 'GET',
@@ -2498,9 +2362,9 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description:
-			'Let Onshape call an address of yours when something happens. Onshape signs the calls once an admin has made a signature key in the company settings.',
+			'Let Onshape call an address of yours when something happens. First save the signature key of the company settings as the webhook secret here: Onshape calls the address at once and drops a webhook that does not answer with 200. The same webhook created twice sends everything twice.',
 		maskUrls: ['url'],
-		tells: ['companyId', 'externalSessionId', 'folderId', 'id', 'projectId'],
+		tells: ['id'],
 	},
 	'webhookSubscriptions.update': {
 		method: 'POST',
@@ -2510,7 +2374,7 @@ export const routes = {
 		description:
 			'Change the address, the events or another setting of a webhook.',
 		maskUrls: ['url'],
-		tells: ['companyId', 'externalSessionId', 'folderId', 'id', 'projectId'],
+		tells: ['id'],
 	},
 	'webhookSubscriptions.ping': {
 		method: 'POST',

@@ -21,11 +21,15 @@ type Case = {
 	response: Value;
 	/** Set when the plugin leaves a credential out of the reply. */
 	result?: Value;
+	/** The least that a finished change answers. */
+	plain?: Json;
 	status?: number;
 	headers?: Record<string, string>;
 	body?: Value;
 	/** What the operation looks up before its change. */
 	before?: { method: string; url: string; response: Value }[];
+	/** What it reads again after its change. */
+	after?: { method: string; url: string; response: Value }[];
 };
 const load = (file: string) =>
 	JSON.parse(readFileSync(__dirname + '/' + file, 'utf8'));
@@ -53,10 +57,14 @@ const byRisk = (risk: string) =>
 	cases.find((c) => byId[c.id]!.riskLevel === risk && !c.before)!;
 // Lets every look-up before a change succeed, then answers the change itself.
 function answer(c: Case, response: Response) {
-	const spy = mock();
+	// A refused change reads nothing afterwards. Its answers would stay in the queue.
+	const spy = mock().mockReset();
 	for (const look of c.before ?? [])
 		spy.mockResolvedValueOnce(reply(look.response));
-	return spy.mockResolvedValueOnce(response);
+	spy.mockResolvedValueOnce(response);
+	for (const look of c.after ?? [])
+		spy.mockResolvedValueOnce(reply(look.response));
+	return spy;
 }
 // Resolves with the refusal, so its fields can be checked.
 const refusal = (c: Case): Promise<ApiError> =>
@@ -82,12 +90,18 @@ it.each(cases)('$id sends $method and reads the reply', async (c) => {
 	expect(await call(c.id, c.args)).toEqual(
 		byId[c.id]!.empty ? null : (c.result ?? c.response),
 	);
-	expect(
-		spy.mock.calls
-			.slice(0, -1)
-			.map(([url, init]) => [init?.method, String(url)]),
-	).toEqual((c.before ?? []).map((look) => [look.method, look.url]));
-	const [url, init] = spy.mock.calls.at(-1)!;
+	const calls = spy.mock.calls.map(([url, init]) => [
+		init?.method,
+		String(url),
+	]);
+	const own = c.before?.length ?? 0;
+	expect(calls.slice(0, own)).toEqual(
+		(c.before ?? []).map((look) => [look.method, look.url]),
+	);
+	expect(calls.slice(own + 1)).toEqual(
+		(c.after ?? []).map((look) => [look.method, look.url]),
+	);
+	const [url, init] = spy.mock.calls[own]!;
 	expect(String(url)).toBe(c.url);
 	expect(init?.method).toBe(c.method);
 	expect(init?.redirect).toBe('manual');
@@ -445,10 +459,112 @@ it('takes a blank answer or a short yes where the reference gives no shape', asy
 				{ href: 'https://cad.onshape.com/api/a' },
 			],
 		] as const) {
-			mock().mockResolvedValueOnce(new Response(body));
+			answer(c, new Response(body));
 			expect(await call(c.id, c.args)).toEqual(result);
 		}
 	}
+});
+it('reads a document again to see if it is private', async () => {
+	const did = 'e60c4803eaf2ac8be492c18e';
+	for (const [id, args, made] of [
+		[
+			'documents.copy',
+			{ did, wid: did, body: { newName: 'a' } },
+			{ newDocumentId: did },
+		],
+		['documents.setPublic', { did, body: { public: false } }, {}],
+	] as [string, Json, Json][]) {
+		for (const [found, text] of [
+			[{ id: did, public: true }, 'is public: everyone can open and copy it'],
+			[{ id: did }, 'could not be read afterwards'],
+		] as [Json, string][]) {
+			const spy = mock().mockReset();
+			spy
+				.mockResolvedValueOnce(Response.json(made))
+				.mockResolvedValueOnce(Response.json(found));
+			const error: ApiError = await call(id, args).then(
+				() => Promise.reject(new Error('not refused')),
+				(e) => e,
+			);
+			expect(error).toMatchObject({
+				status: 409,
+				body: { message: error.message },
+			});
+			expect(error.message).toContain(
+				id + ' is done, but the document ' + did + ' ' + text,
+			);
+			expect(String(spy.mock.calls.at(-1)![0])).toBe(
+				'https://cad.onshape.com/api/v17/documents/' + did,
+			);
+		}
+	}
+	const spy = mock().mockReset().mockResolvedValueOnce(Response.json({}));
+	await call('documents.setPublic', { did, body: { public: true } });
+	expect(spy).toHaveBeenCalledTimes(1);
+});
+it('takes a plain comment for a posted one', async () => {
+	const plain = {
+		id: 'a1',
+		message: 'Make this wall 3 mm',
+		documentId: 'd1',
+		createdAt: '2026-12-27T10:00:00.000+00:00',
+	};
+	for (const id of [
+		'comments.create',
+		'comments.update',
+		'comments.resolve',
+		'comments.reopen',
+	]) {
+		const c = cases.find((x) => x.id === id)!;
+		answer(c, Response.json(plain));
+		expect(await call(id, c.args)).toEqual(plain);
+	}
+});
+it('wants the ID of a release candidate', async () => {
+	for (const id of ['releases.create', 'releases.createObsoletion']) {
+		const c = cases.find((x) => x.id === id)!;
+		for (const body of ['', '{}', '{"message":"Not saved","x":1}']) {
+			answer(c, new Response(body));
+			expect((await refusal(c)).message).toContain(
+				'Check the outcome before retrying',
+			);
+		}
+	}
+});
+it('says where a refused release ended', async () => {
+	const c = cases.find((x) => x.id === 'releases.transition')!;
+	answer(
+		c,
+		Response.json({
+			id: 'a',
+			workflowError: 'private',
+			workflow: { state: { name: 'SETUP' } },
+		}),
+	);
+	const error = await refusal(c);
+	expect(error.message).toContain(
+		'Onshape did not take this step. releases.get shows',
+	);
+	expect(error.message).not.toContain('private');
+});
+it('always says if an export stays out of the document and if events are collapsed', async () => {
+	const starts = cases.filter((c) => /\.export/.test(c.id));
+	expect(starts.length).toBe(10);
+	for (const c of starts) {
+		const { storeInDocument: _, ...body } = c.args.body as Json;
+		const spy = answer(c, reply(c.response));
+		await call(c.id, { ...c.args, body });
+		expect(JSON.parse(String(spy.mock.calls.at(-1)![1]?.body))).toMatchObject({
+			storeInDocument: false,
+		});
+	}
+	const c = cases.find((x) => x.id === 'webhookSubscriptions.create')!;
+	const { options: _, ...body } = c.args.body as Json;
+	const spy = answer(c, reply(c.response));
+	await call(c.id, { body });
+	expect(JSON.parse(String(spy.mock.calls.at(-1)![1]?.body))).toMatchObject({
+		options: { collapseEvents: false },
+	});
 });
 it('gives null when a part number has no revision', async () => {
 	mock().mockResolvedValueOnce(new Response(null, { status: 204 }));
@@ -476,6 +592,8 @@ it('reports the status, code and wait of a throttled read', async () => {
 	);
 	const error = await refusal(c);
 	expect(error).toMatchObject({ status: 429, retryAfter: 4000 });
+	// Our own sentence, never the words of the vendor.
+	expect(error.body).toEqual({ message: error.message });
 	expect(error.message).toContain('4290');
 	expect(error.message).not.toContain('private');
 	expect(await errorHandlers.RATE_LIMIT.handler(error)).toMatchObject({
@@ -580,6 +698,30 @@ it('takes only the documented answer to a change for done', async () => {
 		}
 	}
 });
+it('takes a reply with only the ID or another proof for done, and no empty record', async () => {
+	const saved = cases.filter((c) => byId[c.id]!.tells);
+	expect(saved.length).toBeGreaterThan(0);
+	for (const c of saved) {
+		answer(c, Response.json(c.plain!));
+		await expect(call(c.id, c.args)).resolves.toBeTruthy();
+		const fields = byId[c.id]!.tells!.map((path) => path.split('.')[0]!);
+		for (const body of [
+			Object.fromEntries(fields.map((name) => [name, {}])),
+			{
+				errorMessage: 'private',
+				workflowError: 'private',
+				failureReason: 'private',
+			},
+		]) {
+			answer(c, Response.json(body));
+			const { message } = await refusal(c);
+			// A documented field for errors has a sentence of its own.
+			if (!byId[c.id]!.fault)
+				expect(message).toContain('Check the outcome before retrying');
+			expect(message).not.toContain('private');
+		}
+	}
+});
 it('keeps a saved record whose own status is a failure', async () => {
 	const saved = cases.filter(
 		(c) => byId[c.id]!.tells && !Array.isArray(c.response),
@@ -614,6 +756,23 @@ it('hides every part of a saved address but its host', async () => {
 		expect(text).not.toContain('private');
 	}
 });
+it('says what went wrong when a 200 carries it', async () => {
+	const some = cases.filter((c) => byId[c.id]!.fault);
+	expect(some.length).toBeGreaterThan(0);
+	for (const c of some) {
+		const { field, is, status = 400 } = byId[c.id]!.fault!;
+		const body = JSON.parse(JSON.stringify(c.response));
+		const parts = field.split('.');
+		const last = parts.pop()!;
+		parts.reduce((node, name) => (node[name] ??= {}), body)[last] =
+			is ?? 'private';
+		answer(c, Response.json(body));
+		const error = await refusal(c);
+		expect(error).toMatchObject({ status, body: { message: error.message } });
+		expect(error.message).toContain(c.id + ': ');
+		expect(error.message).not.toMatch(/private|\{id\}/);
+	}
+});
 
 // Each of these publishes, shares, or replaces or removes something saved.
 it.each([
@@ -646,7 +805,9 @@ it.each([
 	'comments.create',
 	'comments.delete',
 	'comments.deleteAttachments',
+	'releases.update',
 	'releases.transition',
+	'items.setState',
 	'items.delete',
 	'publications.addItems',
 	'publications.removeItem',
@@ -762,7 +923,11 @@ it.each<[string, Json, string]>([
 			did: 'e60c4803eaf2ac8be492c18e',
 			wid: 'd2558da712764516cc9fec62',
 			eid: '6bed6b43463f6a46a37b4a22',
-			body: { occurrences: [{ path: ['a'] }], transform: [1, 2] },
+			body: {
+				occurrences: [{ path: ['a'] }],
+				transform: [1, 2],
+				isRelative: true,
+			},
 		},
 		'body.transform',
 	],
@@ -842,9 +1007,181 @@ it.each<[string, Json, string]>([
 		'tasks.update',
 		{
 			tid: '5f0c3b2a9d1e4c7788aa1122',
-			body: { companyId: '5f0c3b2a9d1e4c7788aa1122' },
+			body: { companyId: '5f0c3b2a9d1e4c7788aa1122', nameParamValue: 'a' },
 		},
 		'body',
+	],
+	[
+		'items.update',
+		{
+			iid: '5f0c3b2a9d1e4c7788aa1122',
+			body: {
+				companyId: '5f0c3b2a9d1e4c7788aa1122',
+				name: 'a',
+				publishState: 1,
+			},
+		},
+		'body',
+	],
+	[
+		'items.create',
+		{
+			body: {
+				companyId: '5f0c3b2a9d1e4c7788aa1122',
+				name: 'a',
+				publishState: 1,
+			},
+		},
+		'body',
+	],
+	[
+		'partStudios.updateFeature',
+		{
+			did: 'e60c4803eaf2ac8be492c18e',
+			wid: 'd2558da712764516cc9fec62',
+			eid: '6bed6b43463f6a46a37b4a22',
+			fid: 'A',
+			body: { feature: { parameters: [] } },
+		},
+		'body.feature.featureId',
+	],
+	[
+		'assemblies.updateFeature',
+		{
+			did: 'e60c4803eaf2ac8be492c18e',
+			wid: 'd2558da712764516cc9fec62',
+			eid: '6bed6b43463f6a46a37b4a22',
+			fid: 'A',
+			body: {
+				feature: {
+					btType: 'BTMFeature-134',
+					featureType: 'extrude',
+					featureId: 'A',
+				},
+			},
+		},
+		'body.feature.name',
+	],
+	[
+		'partStudios.updateFeature',
+		{
+			did: 'e60c4803eaf2ac8be492c18e',
+			wid: 'd2558da712764516cc9fec62',
+			eid: '6bed6b43463f6a46a37b4a22',
+			fid: 'A',
+			body: {
+				feature: {
+					btType: 'BTMFeature-134',
+					featureType: 'extrude',
+					featureId: 'B',
+					name: 'a',
+				},
+			},
+		},
+		'body.feature.featureId',
+	],
+	[
+		'partStudios.updateFeatures',
+		{
+			did: 'e60c4803eaf2ac8be492c18e',
+			wid: 'd2558da712764516cc9fec62',
+			eid: '6bed6b43463f6a46a37b4a22',
+			body: { features: [{ parameters: [] }] },
+		},
+		'body.features.0.featureId',
+	],
+	[
+		'assemblies.moveInstances',
+		{
+			did: 'e60c4803eaf2ac8be492c18e',
+			wid: 'd2558da712764516cc9fec62',
+			eid: '6bed6b43463f6a46a37b4a22',
+			body: {
+				occurrences: [{ path: ['a'] }],
+				transform: [1, 0, 0, 0, 1, 0, 0, 0, 1],
+			},
+		},
+		'body.isRelative',
+	],
+	[
+		'assemblies.modify',
+		{
+			did: 'e60c4803eaf2ac8be492c18e',
+			wid: 'd2558da712764516cc9fec62',
+			eid: '6bed6b43463f6a46a37b4a22',
+			body: {
+				transformDefinitions: [
+					{
+						occurrences: [{ path: ['a'] }],
+						transform: [1, 0, 0, 0, 1, 0, 0, 0, 1],
+					},
+				],
+			},
+		},
+		'body.transformDefinitions.0.isRelative',
+	],
+	[
+		'assemblies.modify',
+		{
+			did: 'e60c4803eaf2ac8be492c18e',
+			wid: 'd2558da712764516cc9fec62',
+			eid: '6bed6b43463f6a46a37b4a22',
+			body: {},
+		},
+		'body',
+	],
+	[
+		'elements.updateReferences',
+		{
+			did: 'e60c4803eaf2ac8be492c18e',
+			wid: 'd2558da712764516cc9fec62',
+			eid: '6bed6b43463f6a46a37b4a22',
+			body: { referenceUpdates: [{ fromReference: {}, toReference: {} }] },
+		},
+		'body.referenceUpdates.0.fromReference',
+	],
+	[
+		'workspaces.create',
+		{ did: 'e60c4803eaf2ac8be492c18e', body: { name: 'a' } },
+		'body.versionId',
+	],
+	[
+		'workspaces.merge',
+		{
+			did: 'e60c4803eaf2ac8be492c18e',
+			wid: 'd2558da712764516cc9fec62',
+			body: { id: 'd2558da712764516cc9fec62', type: 'version' },
+		},
+		'body.defaultMergeStrategy',
+	],
+	[
+		'webhookSubscriptions.create',
+		{
+			body: { url: 'https://example.org', events: ['onshape.comment.create'] },
+		},
+		'body.documentId',
+	],
+	[
+		'webhookSubscriptions.create',
+		{
+			body: {
+				url: 'https://example.org',
+				companyId: '5f0c3b2a9d1e4c7788aa1122',
+				events: ['onshape.document.lifecycle.statechange'],
+			},
+		},
+		'body.documentId',
+	],
+	[
+		'webhookSubscriptions.create',
+		{
+			body: {
+				url: 'https://example.org',
+				companyId: '5f0c3b2a9d1e4c7788aa1122',
+				events: ['onshape.user.lifecycle.updateappsettings'],
+			},
+		},
+		'body.events.0',
 	],
 	[
 		'webhookSubscriptions.create',

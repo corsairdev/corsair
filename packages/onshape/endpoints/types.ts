@@ -92,6 +92,31 @@ const feature = z
 		parameters: z.array(z.looseObject({})).optional(),
 	})
 	.describe('In the form that the list of features returns.');
+// Onshape empties the name and the type of a feature when they are missing here.
+const wholeFeature = z
+	.looseObject({
+		btType: z
+			.string()
+			.min(1)
+			.optional()
+			.describe('BTMFeature-134, or BTMSketch-151 for a sketch.'),
+		featureId: z.string().min(1).describe('The same as fid.'),
+		featureType: z.string().min(1).describe('As it was read, such as extrude.'),
+		name: z.string().min(1).describe('As it was read, or a new name.'),
+		parameters: z.array(z.looseObject({})).optional(),
+	})
+	.describe(
+		'The whole feature, in the form that the list of features returns.',
+	);
+const namedFeature = z.looseObject({
+	btType: z
+		.string()
+		.min(1)
+		.optional()
+		.describe('BTMFeature-134, or BTMSketch-151 for a sketch.'),
+	featureId: z.string().min(1).describe('The feature to change.'),
+	parameters: z.array(z.looseObject({})).optional(),
+});
 const propertyValues = z
 	.array(
 		z.strictObject({
@@ -131,6 +156,8 @@ const wholeUrl = z
 	.refine((v) => !v.includes('***'), 'Use the whole address');
 // The reference gives no shape for these replies, only that the request worked.
 const undocumented = z.looseObject({});
+// The guide says that the ID comes back and can not be found easily later.
+const candidate = z.looseObject({ id: z.string().min(1) });
 const some = <T extends z.ZodType>(schema: T) =>
 	schema.refine(
 		// An update without a single field would change nothing and still look done.
@@ -765,6 +792,15 @@ const documentLabelBrief = z.looseObject({
 	parentLabelId: reference.nullish(),
 	path: z.string().nullish(),
 });
+const itemShape = z.looseObject({
+	companyId: reference.nullish(),
+	href: z.string().nullish(),
+	id: reference.nullish(),
+	name: z.string().nullish(),
+	properties: z.record(z.string(), z.string()).nullish(),
+	publishState: numeric.nullish(),
+	viewRef: z.string().nullish(),
+});
 const exportModelBodiesResponseShape = z.looseObject({
 	bodies: z
 		.array(
@@ -863,15 +899,6 @@ const metadataObjectShape = z.looseObject({
 	jsonType: z.string().nullish(),
 	properties: z.array(metadataPropertyBrief).nullish(),
 	thumbnail: thumbnailBrief.nullish(),
-});
-const itemShape = z.looseObject({
-	companyId: reference.nullish(),
-	href: z.string().nullish(),
-	id: reference.nullish(),
-	name: z.string().nullish(),
-	properties: z.record(z.string(), z.string()).nullish(),
-	publishState: numeric.nullish(),
-	viewRef: z.string().nullish(),
 });
 const billOfMaterialsRowBrief = z.looseObject({
 	headerIdToValue: z.record(z.string(), z.json()).nullish(),
@@ -2038,11 +2065,11 @@ const documentsCreateInput = z.strictObject({
 			.describe(
 				"The document's owner type. `USER=0` | `COMPANY=1` | `ONSHAPE=2`. The default is 0.",
 			),
-		parentId: identifier
-			.optional()
+		parentId: onshapeId
 			.describe(
-				'The `folderId` of the containing folder. Do not use the `projectId` in this field. Omit or set to `NULL` to create outside a folder.',
-			),
+				'The folder it goes into. Everyone who can open the folder gets it too.',
+			)
+			.optional(),
 		projectId: identifier
 			.optional()
 			.describe(
@@ -2084,11 +2111,11 @@ const documentsCreatePublicInput = z.strictObject({
 			.describe(
 				"The document's owner type. `USER=0` | `COMPANY=1` | `ONSHAPE=2`. The default is 0.",
 			),
-		parentId: identifier
-			.optional()
+		parentId: onshapeId
 			.describe(
-				'The `folderId` of the containing folder. Do not use the `projectId` in this field. Omit or set to `NULL` to create outside a folder.',
-			),
+				'The folder it goes into. Everyone who can open the folder gets it too.',
+			)
+			.optional(),
 		projectId: identifier
 			.optional()
 			.describe(
@@ -2211,11 +2238,11 @@ const documentsCopyInput = z.strictObject({
 			.max(1)
 			.optional()
 			.describe('Type of owner. `0: User, 1: Company`'),
-		parentId: identifier
-			.optional()
+		parentId: onshapeId
 			.describe(
-				'Optionally add the new document to the specified folder. Provide the folder ID as the parent ID.',
-			),
+				'The folder it goes into. Everyone who can open the folder gets it too.',
+			)
+			.optional(),
 		projectId: identifier
 			.optional()
 			.describe('Optionally add the new document to the specified project.'),
@@ -2244,11 +2271,11 @@ const documentsCopyPublicInput = z.strictObject({
 			.max(1)
 			.optional()
 			.describe('Type of owner. `0: User, 1: Company`'),
-		parentId: identifier
-			.optional()
+		parentId: onshapeId
 			.describe(
-				'Optionally add the new document to the specified folder. Provide the folder ID as the parent ID.',
-			),
+				'The folder it goes into. Everyone who can open the folder gets it too.',
+			)
+			.optional(),
 		projectId: identifier
 			.optional()
 			.describe('Optionally add the new document to the specified project.'),
@@ -2293,12 +2320,20 @@ const workspacesListInput = z.strictObject({ did: onshapeId });
 const workspacesCreateInput = z
 	.strictObject({
 		did: onshapeId,
-		body: z.strictObject({
-			description: z.string().optional(),
-			microversionId: onshapeId.optional(),
-			name: z.string().min(1),
-			versionId: onshapeId.describe('The version to start from.').optional(),
-		}),
+		body: z
+			.strictObject({
+				description: z.string().optional(),
+				microversionId: onshapeId.optional(),
+				name: z.string().min(1),
+				versionId: onshapeId.describe('The version to start from.').optional(),
+			})
+			.refine(
+				(v) => v.versionId !== undefined || v.microversionId !== undefined,
+				{
+					path: ['versionId'],
+					message: 'Give the version or the microversion to start from',
+				},
+			),
 	})
 	.transform((v) => ({ ...v, body: { ...v.body, documentId: v.did } }));
 const workspacesDeleteInput = z.strictObject({
@@ -2332,8 +2367,7 @@ const workspacesMergeInput = z.strictObject({
 			.enum(['MERGE', 'KEEP', 'REPLACE'])
 			.describe(
 				'For every tab: merge both, keep the target, or replace it with the source.',
-			)
-			.optional(),
+			),
 		id: onshapeId.describe('The workspace or version to merge from.'),
 		mergeStrategyElementOverrides: z
 			.record(onshapeId, z.enum(['MERGE', 'KEEP', 'REPLACE']))
@@ -2342,7 +2376,9 @@ const workspacesMergeInput = z.strictObject({
 		type: z
 			.string()
 			.min(1)
-			.describe('What the ID is, a workspace or a version.'),
+			.describe(
+				'What the ID is: version or workspace. The reference does not list the values.',
+			),
 	}),
 });
 const workspacesRestoreInput = z.strictObject({
@@ -2597,28 +2633,38 @@ const elementsUpdateReferencesInput = z.strictObject({
 		referenceUpdates: z
 			.array(
 				z.strictObject({
-					fromReference: z.strictObject({
-						documentId: onshapeId.optional(),
-						versionId: onshapeId.optional(),
-						workspaceId: onshapeId.optional(),
-						elementId: onshapeId.optional(),
-						elementType: z.string().min(1).optional(),
-						partId: z.string().min(1).optional(),
-						partNumber: z.string().min(1).optional(),
-						revision: z.string().min(1).optional(),
-						apiConfiguration: z.string().min(1).optional(),
-					}),
-					toReference: z.strictObject({
-						documentId: onshapeId.optional(),
-						versionId: onshapeId.optional(),
-						workspaceId: onshapeId.optional(),
-						elementId: onshapeId.optional(),
-						elementType: z.string().min(1).optional(),
-						partId: z.string().min(1).optional(),
-						partNumber: z.string().min(1).optional(),
-						revision: z.string().min(1).optional(),
-						apiConfiguration: z.string().min(1).optional(),
-					}),
+					fromReference: z
+						.strictObject({
+							documentId: onshapeId.optional(),
+							versionId: onshapeId.optional(),
+							workspaceId: onshapeId.optional(),
+							elementId: onshapeId.optional(),
+							elementType: z.string().min(1).optional(),
+							partId: z.string().min(1).optional(),
+							partNumber: z.string().min(1).optional(),
+							revision: z.string().min(1).optional(),
+							apiConfiguration: z.string().min(1).optional(),
+						})
+						.refine(
+							(v) => Object.values(v).some((x) => x !== undefined),
+							'Name the document, the tab or the part',
+						),
+					toReference: z
+						.strictObject({
+							documentId: onshapeId.optional(),
+							versionId: onshapeId.optional(),
+							workspaceId: onshapeId.optional(),
+							elementId: onshapeId.optional(),
+							elementType: z.string().min(1).optional(),
+							partId: z.string().min(1).optional(),
+							partNumber: z.string().min(1).optional(),
+							revision: z.string().min(1).optional(),
+							apiConfiguration: z.string().min(1).optional(),
+						})
+						.refine(
+							(v) => Object.values(v).some((x) => x !== undefined),
+							'Name the document, the tab or the part',
+						),
 					idsToUpdate: z
 						.array(z.string().min(1))
 						.optional()
@@ -3109,37 +3155,42 @@ const assembliesAddFeatureInput = z.strictObject({
 			.optional(),
 	}),
 });
-const assembliesUpdateFeatureInput = z.strictObject({
-	did: onshapeId,
-	wid: onshapeId,
-	eid: onshapeId,
-	fid: modelId.describe('The featureId, the same as in the feature itself.'),
-	body: z.strictObject({
-		feature: feature,
-		rejectMicroversionSkew: z
-			.boolean()
-			.describe(
-				'true refuses the change when the tab has changed since sourceMicroversion.',
-			)
-			.optional(),
-		serializationVersion: z
-			.string()
-			.min(1)
-			.describe('As the reply you read names it.')
-			.optional(),
-		sourceMicroversion: z
-			.string()
-			.min(1)
-			.describe('The microversion you read, as the reply names it.')
-			.optional(),
-	}),
-});
+const assembliesUpdateFeatureInput = z
+	.strictObject({
+		did: onshapeId,
+		wid: onshapeId,
+		eid: onshapeId,
+		fid: modelId.describe('The featureId, the same as in the feature itself.'),
+		body: z.strictObject({
+			feature: wholeFeature,
+			rejectMicroversionSkew: z
+				.boolean()
+				.describe(
+					'true refuses the change when the tab has changed since sourceMicroversion.',
+				)
+				.optional(),
+			serializationVersion: z
+				.string()
+				.min(1)
+				.describe('As the reply you read names it.')
+				.optional(),
+			sourceMicroversion: z
+				.string()
+				.min(1)
+				.describe('The microversion you read, as the reply names it.')
+				.optional(),
+		}),
+	})
+	.refine((v) => v.body.feature.featureId === v.fid, {
+		path: ['body', 'feature', 'featureId'],
+		message: 'Give the same featureId as in fid',
+	});
 const assembliesDeleteFeatureInput = z.strictObject({
 	did: onshapeId,
 	wid: onshapeId,
 	eid: onshapeId,
 	fid: modelId.describe(
-		'The ID of the feature to delete. Must be URL-encoded.',
+		'The ID of the feature to delete. Give it as it was read. The client encodes it.',
 	),
 });
 const assembliesInsertInstanceInput = z.strictObject({
@@ -3362,8 +3413,7 @@ const assembliesMoveInstancesInput = z.strictObject({
 	body: z.strictObject({
 		isRelative: z
 			.boolean()
-			.describe('true moves from the present place, false sets the place.')
-			.optional(),
+			.describe('true moves from the present place, false sets the place.'),
 		occurrences: z
 			.array(
 				z.strictObject({
@@ -3432,7 +3482,6 @@ const assembliesModifyInput = z.strictObject({
 					z.strictObject({
 						isRelative: z
 							.boolean()
-							.optional()
 							.describe(
 								"If `true`, the transform is applied relative to each occurrence's current position. If `false`, occurrences are moved to the absolute position given by the transform.",
 							),
@@ -3451,13 +3500,11 @@ const assembliesModifyInput = z.strictObject({
 									tailInstanceId: identifier.optional(),
 								}),
 							)
-							.optional()
 							.describe(
 								'Occurrences to transform. Each occurrence is identified by its path of instance IDs from the root assembly. Must not be empty.',
 							),
 						transform: z
 							.array(z.number())
-							.optional()
 							.describe(
 								'Transform matrix as 9, 12, or 16 values in row-major order: a 3x3 rotation matrix, a 3x4 matrix (rotation followed by a translation column), or a 4x4 matrix. Translations are in meters. The transform must be rigid.',
 							),
@@ -3649,9 +3696,9 @@ const assembliesExportGltfInput = z.strictObject({
 			.describe('Options for an element export to mesh format.'),
 		storeInDocument: z
 			.boolean()
-			.optional()
+			.default(false)
 			.describe(
-				'Create a blob with exported file in the source document. The default is true.',
+				'false, which is sent unless you say otherwise, keeps the file for translations.download. true makes a new tab in the document instead, and translations.download has nothing to get.',
 			),
 	}),
 });
@@ -3795,9 +3842,9 @@ const assembliesExportObjInput = z.strictObject({
 			.describe('Options for an element export to mesh format.'),
 		storeInDocument: z
 			.boolean()
-			.optional()
+			.default(false)
 			.describe(
-				'Create a blob with exported file in the source document. The default is true.',
+				'false, which is sent unless you say otherwise, keeps the file for translations.download. true makes a new tab in the document instead, and translations.download has nothing to get.',
 			),
 	}),
 });
@@ -3931,9 +3978,9 @@ const assembliesExportStepInput = z.strictObject({
 			),
 		storeInDocument: z
 			.boolean()
-			.optional()
+			.default(false)
 			.describe(
-				'Create a blob with exported file in the source document. The default is true.',
+				'false, which is sent unless you say otherwise, keeps the file for translations.download. true makes a new tab in the document instead, and translations.download has nothing to get.',
 			),
 	}),
 });
@@ -4042,8 +4089,10 @@ const assembliesExportInput = z.strictObject({
 			.describe('STL encoding type, `TEXT | BINARY`. The default is TEXT.'),
 		storeInDocument: z
 			.boolean()
-			.optional()
-			.describe('Create a blob with exported file in the source document.'),
+			.default(false)
+			.describe(
+				'false, which is sent unless you say otherwise, keeps the file for translations.download. true makes a new tab in the document instead, and translations.download has nothing to get.',
+			),
 		unit: z.string().optional(),
 		useGlbCompression: z.boolean().optional(),
 		useGltfCompression: z.boolean().optional(),
@@ -4124,37 +4173,42 @@ const partStudiosAddFeatureInput = z.strictObject({
 			.optional(),
 	}),
 });
-const partStudiosUpdateFeatureInput = z.strictObject({
-	did: onshapeId,
-	wid: onshapeId,
-	eid: onshapeId,
-	fid: modelId.describe('The featureId, the same as in the feature itself.'),
-	body: z.strictObject({
-		feature: feature,
-		rejectMicroversionSkew: z
-			.boolean()
-			.describe(
-				'true refuses the change when the tab has changed since sourceMicroversion.',
-			)
-			.optional(),
-		serializationVersion: z
-			.string()
-			.min(1)
-			.describe('As the reply you read names it.')
-			.optional(),
-		sourceMicroversion: z
-			.string()
-			.min(1)
-			.describe('The microversion you read, as the reply names it.')
-			.optional(),
-	}),
-});
+const partStudiosUpdateFeatureInput = z
+	.strictObject({
+		did: onshapeId,
+		wid: onshapeId,
+		eid: onshapeId,
+		fid: modelId.describe('The featureId, the same as in the feature itself.'),
+		body: z.strictObject({
+			feature: wholeFeature,
+			rejectMicroversionSkew: z
+				.boolean()
+				.describe(
+					'true refuses the change when the tab has changed since sourceMicroversion.',
+				)
+				.optional(),
+			serializationVersion: z
+				.string()
+				.min(1)
+				.describe('As the reply you read names it.')
+				.optional(),
+			sourceMicroversion: z
+				.string()
+				.min(1)
+				.describe('The microversion you read, as the reply names it.')
+				.optional(),
+		}),
+	})
+	.refine((v) => v.body.feature.featureId === v.fid, {
+		path: ['body', 'feature', 'featureId'],
+		message: 'Give the same featureId as in fid',
+	});
 const partStudiosUpdateFeaturesInput = z.strictObject({
 	did: onshapeId,
 	wid: onshapeId,
 	eid: onshapeId,
 	body: z.strictObject({
-		features: z.array(feature).min(1).max(100),
+		features: z.array(namedFeature).min(1).max(100),
 		rejectMicroversionSkew: z
 			.boolean()
 			.describe(
@@ -4745,9 +4799,9 @@ const partStudiosExportGltfInput = z.strictObject({
 			.describe('Options for an element export to mesh format.'),
 		storeInDocument: z
 			.boolean()
-			.optional()
+			.default(false)
 			.describe(
-				'Create a blob with exported file in the source document. The default is true.',
+				'false, which is sent unless you say otherwise, keeps the file for translations.download. true makes a new tab in the document instead, and translations.download has nothing to get.',
 			),
 	}),
 });
@@ -4891,9 +4945,9 @@ const partStudiosExportObjInput = z.strictObject({
 			.describe('Options for an element export to mesh format.'),
 		storeInDocument: z
 			.boolean()
-			.optional()
+			.default(false)
 			.describe(
-				'Create a blob with exported file in the source document. The default is true.',
+				'false, which is sent unless you say otherwise, keeps the file for translations.download. true makes a new tab in the document instead, and translations.download has nothing to get.',
 			),
 	}),
 });
@@ -5027,9 +5081,9 @@ const partStudiosExportStepInput = z.strictObject({
 			),
 		storeInDocument: z
 			.boolean()
-			.optional()
+			.default(false)
 			.describe(
-				'Create a blob with exported file in the source document. The default is true.',
+				'false, which is sent unless you say otherwise, keeps the file for translations.download. true makes a new tab in the document instead, and translations.download has nothing to get.',
 			),
 	}),
 });
@@ -5140,8 +5194,10 @@ const partStudiosExportInput = z.strictObject({
 			.describe('STL encoding type, `TEXT | BINARY`. The default is TEXT.'),
 		storeInDocument: z
 			.boolean()
-			.optional()
-			.describe('Create a blob with exported file in the source document.'),
+			.default(false)
+			.describe(
+				'false, which is sent unless you say otherwise, keeps the file for translations.download. true makes a new tab in the document instead, and translations.download has nothing to get.',
+			),
 		unit: z.string().optional(),
 		useGlbCompression: z.boolean().optional(),
 		useGltfCompression: z.boolean().optional(),
@@ -5645,8 +5701,10 @@ const drawingsExportInput = z.strictObject({
 		splinesAsPolylines: z.boolean().optional(),
 		storeInDocument: z
 			.boolean()
-			.optional()
-			.describe('Create a blob with exported file in the source document.'),
+			.default(false)
+			.describe(
+				'false, which is sent unless you say otherwise, keeps the file for translations.download. true makes a new tab in the document instead, and translations.download has nothing to get.',
+			),
 		textAsGeometry: z.boolean().optional(),
 		textOption: z.string().optional(),
 	}),
@@ -5807,8 +5865,10 @@ const filesExportInput = z.strictObject({
 			.describe('STL encoding type, `TEXT | BINARY`. The default is TEXT.'),
 		storeInDocument: z
 			.boolean()
-			.optional()
-			.describe('Create a blob with exported file in the source document.'),
+			.default(false)
+			.describe(
+				'false, which is sent unless you say otherwise, keeps the file for translations.download. true makes a new tab in the document instead, and translations.download has nothing to get.',
+			),
 		unit: z.string().optional(),
 		useGlbCompression: z.boolean().optional(),
 		useGltfCompression: z.boolean().optional(),
@@ -6891,35 +6951,30 @@ const itemsCreateInput = z.strictObject({
 			'ID of the company, classroom, or enterprise that owns this item.',
 		),
 		name: z.string().min(1).describe('Item name.'),
+	}),
+});
+const itemsUpdateInput = z.strictObject({
+	iid: segment.describe('ID of the item to update.'),
+	body: z.strictObject({
+		companyId: onshapeId.describe(
+			'ID of the company, classroom, or enterprise that owns this item.',
+		),
+		name: z.string().min(1).describe('Item name.'),
+	}),
+});
+const itemsSetStateInput = z.strictObject({
+	iid: segment.describe('ID of the item to update.'),
+	body: z.strictObject({
+		companyId: onshapeId.describe(
+			'ID of the company, classroom, or enterprise that owns this item.',
+		),
 		publishState: z
 			.number()
 			.int()
 			.min(0)
 			.max(2)
-			.describe('0 pending, 1 active, 2 inactive.')
-			.optional(),
+			.describe('0 pending, 1 active, 2 inactive.'),
 	}),
-});
-const itemsUpdateInput = z.strictObject({
-	iid: segment.describe('ID of the item to update.'),
-	body: z
-		.strictObject({
-			companyId: onshapeId.describe(
-				'ID of the company, classroom, or enterprise that owns this item.',
-			),
-			name: z.string().min(1).optional().describe('Item name.'),
-			publishState: z
-				.number()
-				.int()
-				.min(0)
-				.max(2)
-				.describe('0 pending, 1 active, 2 inactive.')
-				.optional(),
-		})
-		.refine(
-			(v) => v.name !== undefined || v.publishState !== undefined,
-			'Send a name or a state',
-		),
 });
 const itemsDeleteInput = z.strictObject({
 	iid: segment.describe('ID of the item to delete.'),
@@ -6947,7 +7002,11 @@ const publicationsCreateInput = z.strictObject({
 		name: z.string().min(1),
 		ownerId: identifier.optional(),
 		ownerType: z.number().int().min(0).max(1).optional(),
-		parentId: identifier.optional(),
+		parentId: onshapeId
+			.describe(
+				'The folder it goes into. Everyone who can open the folder gets it too.',
+			)
+			.optional(),
 		projectId: identifier.optional(),
 	}),
 });
@@ -7047,9 +7106,6 @@ const tasksUpdateInput = z.strictObject({
 	tid: segment,
 	body: z
 		.strictObject({
-			companyId: onshapeId
-				.optional()
-				.describe('Use to transfer task ownership to the company.'),
 			deleteItemIds: z
 				.array(z.string().min(1))
 				.min(1)
@@ -7084,10 +7140,7 @@ const tasksUpdateInput = z.strictObject({
 				.describe('Task metadata properties.'),
 		})
 		.refine(
-			(v) =>
-				Object.entries(v).some(
-					([k, x]) => k !== 'companyId' && x !== undefined,
-				),
+			(v) => Object.values(v).some((x) => x !== undefined),
 			'Send at least one field to change',
 		),
 });
@@ -7174,86 +7227,113 @@ const webhookSubscriptionsListInput = z.strictObject({
 });
 const webhookSubscriptionsGetInput = z.strictObject({ webhookid: segment });
 const webhookSubscriptionsCreateInput = z.strictObject({
-	body: z.strictObject({
-		companyId: onshapeId
-			.describe('All documents of this company. For company admins.')
-			.optional(),
-		data: z.string().optional(),
-		description: z.string().optional().describe('Webhook description.'),
-		documentId: onshapeId.describe('Only this document.').optional(),
-		events: z
-			.array(
-				z.enum([
-					'onshape.user.lifecycle.updateappsettings',
-					'onshape.model.lifecycle.changed',
-					'onshape.model.translation.complete',
-					'onshape.model.lifecycle.metadata',
-					'onshape.model.lifecycle.createversion',
-					'onshape.model.lifecycle.createworkspace',
-					'onshape.model.lifecycle.deleteworkspace',
-					'onshape.model.lifecycle.mergeworkspace',
-					'onshape.model.lifecycle.restoreworkspace',
-					'onshape.model.lifecycle.updateworkspaceunits',
-					'onshape.model.lifecycle.createelement',
-					'onshape.model.lifecycle.deleteelement',
-					'onshape.document.lifecycle.statechange',
-					'onshape.document.lifecycle.shared',
-					'onshape.model.lifecycle.changed.externalreferences',
-					'onshape.model.lifecycle.changed.namedviews',
-					'onshape.document.lifecycle.created',
-					'onshape.revision.created',
-					'onshape.comment.create',
-					'onshape.comment.update',
-					'onshape.comment.delete',
-					'onshape.document.lifecycle.import',
-					'onshape.document.lifecycle.export',
-					'onshape.document.lifecycle.copy',
-					'onshape.document.lifecycle.exporttocloud',
-					'onshape.document.lifecycle.madepublic',
-					'onshape.document.lifecycle.madeprivate',
-					'onshape.workflow.transition',
-					'onshape.plm.job.created',
-					'onshape.plm.settings.changed',
-					'onshape.user.lifecycle.addcompanyuser',
-					'onshape.user.lifecycle.removecompanyuser',
-					'onshape.team.addmember',
-					'onshape.team.removemember',
-					'onshape.team.created',
-					'onshape.team.deleted',
-					'onshape.task.created',
-					'onshape.task.updated',
-					'onshape.task.deleted',
-					'onshape.task.transition',
-					'onshape.company.permission.grant',
-					'onshape.company.ssopolicy.update',
-					'onshape.user.password.reset',
-					'onshape.company.2fapolicy.update',
-					'onshape.app.authorized',
-				]),
-			)
-			.min(1)
-			.describe('List of events for which webhook callback is invoked.'),
-		isTransient: z
-			.boolean()
-			.describe(
-				'false keeps the webhook. Otherwise Onshape removes it after a while without use.',
-			)
-			.optional(),
-		name: z.string().optional().describe('Webhook name.'),
-		options: z
-			.strictObject({ collapseEvents: z.boolean().optional() })
-			.optional(),
-		scope: z
-			.enum(['USER'])
-			.optional()
-			.describe(
-				'USER subscribes the authenticated user to assigned comment threads and direct mentions across accessible documents. Only comment create, update, and delete events are supported. Omit to retain document, company, or application scoping.',
-			),
-		url: wholeUrl.describe('Where Onshape sends the events.'),
-		userId: onshapeId
-			.describe('With scope USER: the user of this connection.')
-			.optional(),
-	}),
+	body: z
+		.strictObject({
+			companyId: onshapeId
+				.describe('All documents of this company. For company admins.')
+				.optional(),
+			data: z.string().optional(),
+			description: z.string().optional().describe('Webhook description.'),
+			documentId: onshapeId.describe('Only this document.').optional(),
+			events: z
+				.array(
+					z.enum([
+						'onshape.model.lifecycle.changed',
+						'onshape.model.translation.complete',
+						'onshape.model.lifecycle.metadata',
+						'onshape.model.lifecycle.createversion',
+						'onshape.model.lifecycle.createworkspace',
+						'onshape.model.lifecycle.deleteworkspace',
+						'onshape.model.lifecycle.mergeworkspace',
+						'onshape.model.lifecycle.restoreworkspace',
+						'onshape.model.lifecycle.updateworkspaceunits',
+						'onshape.model.lifecycle.createelement',
+						'onshape.model.lifecycle.deleteelement',
+						'onshape.document.lifecycle.statechange',
+						'onshape.document.lifecycle.shared',
+						'onshape.model.lifecycle.changed.externalreferences',
+						'onshape.model.lifecycle.changed.namedviews',
+						'onshape.document.lifecycle.created',
+						'onshape.revision.created',
+						'onshape.comment.create',
+						'onshape.comment.update',
+						'onshape.comment.delete',
+						'onshape.document.lifecycle.import',
+						'onshape.document.lifecycle.export',
+						'onshape.document.lifecycle.copy',
+						'onshape.document.lifecycle.exporttocloud',
+						'onshape.document.lifecycle.madepublic',
+						'onshape.document.lifecycle.madeprivate',
+						'onshape.workflow.transition',
+						'onshape.plm.job.created',
+						'onshape.plm.settings.changed',
+						'onshape.user.lifecycle.addcompanyuser',
+						'onshape.user.lifecycle.removecompanyuser',
+						'onshape.team.addmember',
+						'onshape.team.removemember',
+						'onshape.team.created',
+						'onshape.team.deleted',
+						'onshape.task.created',
+						'onshape.task.updated',
+						'onshape.task.deleted',
+						'onshape.task.transition',
+						'onshape.company.permission.grant',
+						'onshape.company.ssopolicy.update',
+						'onshape.user.password.reset',
+						'onshape.company.2fapolicy.update',
+						'onshape.app.authorized',
+					]),
+				)
+				.min(1)
+				.describe('List of events for which webhook callback is invoked.'),
+			isTransient: z
+				.boolean()
+				.describe(
+					'false keeps the webhook. Otherwise Onshape removes it after a while without use.',
+				)
+				.optional(),
+			name: z.string().optional().describe('Webhook name.'),
+			options: z
+				.strictObject({
+					collapseEvents: z
+						.boolean()
+						.describe(
+							'true sends one call for several events of the same kind.',
+						),
+				})
+				.default({ collapseEvents: false }),
+			scope: z
+				.enum(['USER'])
+				.optional()
+				.describe(
+					'USER subscribes the authenticated user to assigned comment threads and direct mentions across accessible documents. Only comment create, update, and delete events are supported. Omit to retain document, company, or application scoping.',
+				),
+			url: wholeUrl.describe('Where Onshape sends the events.'),
+			userId: onshapeId
+				.describe('With scope USER: the user of this connection.')
+				.optional(),
+		})
+		.refine(
+			(v) =>
+				v.documentId !== undefined ||
+				v.companyId !== undefined ||
+				v.scope !== undefined,
+			{
+				path: ['documentId'],
+				message:
+					'Say what to watch: a documentId, a companyId or the scope USER',
+			},
+		)
+		.refine(
+			(v) =>
+				!v.events.includes('onshape.document.lifecycle.statechange') ||
+				(v.documentId !== undefined && v.companyId === undefined),
+			{
+				path: ['documentId'],
+				message:
+					'onshape.document.lifecycle.statechange needs a documentId and no companyId',
+			},
+		),
 });
 const webhookSubscriptionsUpdateInput = z
 	.strictObject({
@@ -7269,7 +7349,6 @@ const webhookSubscriptionsUpdateInput = z
 				events: z
 					.array(
 						z.enum([
-							'onshape.user.lifecycle.updateappsettings',
 							'onshape.model.lifecycle.changed',
 							'onshape.model.translation.complete',
 							'onshape.model.lifecycle.metadata',
@@ -7550,6 +7629,7 @@ export const onshapeEndpointInputSchemas: {
 	'items.get': typeof itemsGetInput;
 	'items.create': typeof itemsCreateInput;
 	'items.update': typeof itemsUpdateInput;
+	'items.setState': typeof itemsSetStateInput;
 	'items.delete': typeof itemsDeleteInput;
 	'publications.create': typeof publicationsCreateInput;
 	'publications.update': typeof publicationsUpdateInput;
@@ -7774,6 +7854,7 @@ export const onshapeEndpointInputSchemas: {
 	'items.get': itemsGetInput,
 	'items.create': itemsCreateInput,
 	'items.update': itemsUpdateInput,
+	'items.setState': itemsSetStateInput,
 	'items.delete': itemsDeleteInput,
 	'publications.create': publicationsCreateInput,
 	'publications.update': publicationsUpdateInput,
@@ -9406,8 +9487,8 @@ const commentsReopenOutput = commentShape;
 const commentsDeleteOutput = undocumented.nullable();
 const commentsDeleteAttachmentsOutput = undocumented.nullable();
 const releasesGetOutput = releasePackageShape;
-const releasesCreateOutput = undocumented.nullable();
-const releasesCreateObsoletionOutput = undocumented.nullable();
+const releasesCreateOutput = candidate;
+const releasesCreateObsoletionOutput = candidate;
 const releasesUpdateOutput = releasePackageShape;
 const releasesAddItemsOutput = releasePackageShape;
 const releasesRemoveItemsOutput = releasePackageShape;
@@ -9441,6 +9522,7 @@ const itemsListOutput = z.looseObject({
 const itemsGetOutput = itemShape;
 const itemsCreateOutput = itemShape;
 const itemsUpdateOutput = itemShape;
+const itemsSetStateOutput = itemShape;
 const itemsDeleteOutput = undocumented.nullable();
 const publicationsCreateOutput = publicationShape;
 const publicationsUpdateOutput = undocumented.nullable();
@@ -9860,6 +9942,7 @@ export const onshapeEndpointOutputSchemas: {
 	'items.get': typeof itemsGetOutput;
 	'items.create': typeof itemsCreateOutput;
 	'items.update': typeof itemsUpdateOutput;
+	'items.setState': typeof itemsSetStateOutput;
 	'items.delete': typeof itemsDeleteOutput;
 	'publications.create': typeof publicationsCreateOutput;
 	'publications.update': typeof publicationsUpdateOutput;
@@ -10084,6 +10167,7 @@ export const onshapeEndpointOutputSchemas: {
 	'items.get': itemsGetOutput,
 	'items.create': itemsCreateOutput,
 	'items.update': itemsUpdateOutput,
+	'items.setState': itemsSetStateOutput,
 	'items.delete': itemsDeleteOutput,
 	'publications.create': publicationsCreateOutput,
 	'publications.update': publicationsUpdateOutput,

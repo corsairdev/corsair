@@ -17,7 +17,7 @@ pnpm add @corsair-dev/onshape
 | `aliases.get` | `onshape.api.aliases.get` | `read` | Read an alias with all its members. |
 | `aliases.list` | `onshape.api.aliases.list` | `read` | List the aliases of an enterprise. An alias is a named list of users and teams. |
 | `aliases.listMembers` | `onshape.api.aliases.listMembers` | `read` | Search the members of an alias. |
-| `assemblies.addFeature` | `onshape.api.assemblies.addFeature` | `write` | Add a mate or another feature to an assembly. |
+| `assemblies.addFeature` | `onshape.api.assemblies.addFeature` | `write` | Add a mate or another feature to an assembly. Only the featureStatus OK in the reply means that it works. With ERROR it is saved but broken. |
 | `assemblies.create` | `onshape.api.assemblies.create` | `write` | Create an assembly as a new tab. |
 | `assemblies.createBomTab` | `onshape.api.assemblies.createBomTab` | `write` | Get the bill of materials of an assembly as a tab. It is made when there is none. |
 | `assemblies.deleteFeature` | `onshape.api.assemblies.deleteFeature` | `destructive` | Delete a mate or another feature of an assembly. |
@@ -44,7 +44,7 @@ pnpm add @corsair-dev/onshape
 | `assemblies.moveInstances` | `onshape.api.assemblies.moveInstances` | `write` | Move or turn instances of an assembly. Lengths are in meters. |
 | `assemblies.setDesignators` | `onshape.api.assemblies.setDesignators` | `write` | Set the reference designators of instances, such as R1 for a resistor. |
 | `assemblies.setMateValues` | `onshape.api.assemblies.setMateValues` | `write` | Move or turn parts along their mates. A value that a mate does not allow is ignored. |
-| `assemblies.updateFeature` | `onshape.api.assemblies.updateFeature` | `write` | Replace a mate or another feature of an assembly. Read it first and send all of it. |
+| `assemblies.updateFeature` | `onshape.api.assemblies.updateFeature` | `write` | Replace a mate or another feature of an assembly. Read it first and send all of it. Only the featureStatus OK in the reply means that it works. With ERROR it is saved but broken. |
 | `comments.attachImage` | `onshape.api.comments.attachImage` | `write` | Attach a JPEG, PNG or GIF to a comment. |
 | `comments.create` | `onshape.api.comments.create` | `destructive` | Comment on a document or a tab, or answer a comment. The people you name or assign can be notified. |
 | `comments.delete` | `onshape.api.comments.delete` | `destructive` | Delete a comment. |
@@ -59,20 +59,20 @@ pnpm add @corsair-dev/onshape
 | `companies.get` | `onshape.api.companies.get` | `read` | Read a company. |
 | `companies.list` | `onshape.api.companies.list` | `read` | List the companies, classrooms and enterprises of the user. |
 | `companies.listUsers` | `onshape.api.companies.listUsers` | `read` | List the members of a company. |
-| `documents.copy` | `onshape.api.documents.copy` | `write` | Copy a workspace into a new private document. Free accounts have only public ones: use documents.copyPublic there. |
-| `documents.copyPublic` | `onshape.api.documents.copyPublic` | `destructive` | Copy a workspace into a new document that everyone can open. |
-| `documents.create` | `onshape.api.documents.create` | `write` | Create a private document. Free accounts have only public ones: use documents.createPublic there. |
-| `documents.createPublic` | `onshape.api.documents.createPublic` | `destructive` | Create a document that everyone on the internet can open and copy. |
-| `documents.delete` | `onshape.api.documents.delete` | `destructive` | Move a document to the trash. A user can take it out again in Onshape. |
+| `documents.copy` | `onshape.api.documents.copy` | `write` | Copy a workspace into a new private document. The plugin then reads the copy, which is one more call, and says so when it is public all the same, as on the Free plan. |
+| `documents.copyPublic` | `onshape.api.documents.copyPublic` | `destructive` | Copy a workspace into a new document that everyone can open. Everyone can copy it, and making it private later does not take those copies back. On the Free plan the terms give everyone the right to use, change and sell what is in it. |
+| `documents.create` | `onshape.api.documents.create` | `write` | Create a private document. When Onshape makes it public all the same, as on the Free plan, the operation says so with its ID. |
+| `documents.createPublic` | `onshape.api.documents.createPublic` | `destructive` | Create a document that everyone on the internet can open. Everyone can copy it, and making it private later does not take those copies back. On the Free plan the terms give everyone the right to use, change and sell what is in it. |
+| `documents.delete` | `onshape.api.documents.delete` | `destructive` | Move a document to the trash. A user can take it out again in Onshape for 30 days, or 90 on Enterprise. Then it is deleted for good. |
 | `documents.deleteForever` | `onshape.api.documents.deleteForever` | `destructive` | Delete a document for good, with all its versions and parts. |
 | `documents.get` | `onshape.api.documents.get` | `read` | Read a document. defaultWorkspace has the ID of its main workspace. |
 | `documents.getAccess` | `onshape.api.documents.getAccess` | `read` | List who can open a document, and with which rights. |
 | `documents.getPermissions` | `onshape.api.documents.getPermissions` | `read` | List what the user may do with a document. |
-| `documents.list` | `onshape.api.documents.list` | `read` | List documents, or find them by a part of their name. 20 at a time. |
-| `documents.search` | `onshape.api.documents.search` | `read` | Search documents by name, 20 at a time. type is the kind of owner. |
+| `documents.list` | `onshape.api.documents.list` | `read` | List documents, or find them by a part of their name. 20 at a time. Filter 4 is for public documents, which Onshape does not allow to collect in bulk. |
+| `documents.search` | `onshape.api.documents.search` | `read` | Search documents by name, 20 at a time. type is the kind of owner. Onshape does not allow collecting public documents in bulk. |
 | `documents.setLinkAccess` | `onshape.api.documents.setLinkAccess` | `destructive` | Let everyone who has the link open a document without signing in, or stop that. |
-| `documents.setPublic` | `onshape.api.documents.setPublic` | `destructive` | Make a document public for everyone, or private. Free accounts have only public ones. |
-| `documents.share` | `onshape.api.documents.share` | `destructive` | Give people, a team or a company access to a document. |
+| `documents.setPublic` | `onshape.api.documents.setPublic` | `destructive` | Make a document public for everyone, or private. The plugin reads it afterwards when it should be private, which is one more call, because Free accounts have only public ones. While it is public everyone can copy it, and making it private later does not take those copies back. On the Free plan the terms give everyone the right to use, change and sell what is in it. |
+| `documents.share` | `onshape.api.documents.share` | `destructive` | Give people, a team or a company access to a document. They get an email with your message and a link. For a team or a company every member does, and someone without an account gets an invitation. |
 | `documents.unshare` | `onshape.api.documents.unshare` | `destructive` | Take the access to a document away from a user, a team or a company. |
 | `documents.update` | `onshape.api.documents.update` | `write` | Change the name, the description or the tags of a document. |
 | `documents.updateNotes` | `onshape.api.documents.updateNotes` | `write` | Replace the notes of a document. |
@@ -94,7 +94,7 @@ pnpm add @corsair-dev/onshape
 | `elements.listFormats` | `onshape.api.elements.listFormats` | `read` | List the formats a tab can be exported to. |
 | `elements.listInsertables` | `onshape.api.elements.listInsertables` | `read` | List what can be inserted into an assembly from a document. Set at least one include field. |
 | `elements.listLatestInsertables` | `onshape.api.elements.listLatestInsertables` | `read` | List what can be inserted from the latest version of a document. Of released parts only the newest revision shows. |
-| `elements.move` | `onshape.api.elements.move` | `destructive` | Move tabs to another document. They are then gone from this one, and what uses them refers to the other document. |
+| `elements.move` | `onshape.api.elements.move` | `destructive` | Move tabs to another document. They are then gone from this one, and what uses them refers to the other document. Look into the other document before you delete anything here. |
 | `elements.replaceConfiguration` | `onshape.api.elements.replaceConfiguration` | `destructive` | Replace the configuration table of a tab. Read it with elements.getConfiguration, change it and send all of it: inputs you leave out are gone. |
 | `elements.updateReferences` | `onshape.api.elements.updateReferences` | `write` | Let a tab use other parts or another version of a linked document. |
 | `elements.updateToLatest` | `onshape.api.elements.updateToLatest` | `write` | Let tabs use the latest version of every document they link to. |
@@ -109,13 +109,14 @@ pnpm add @corsair-dev/onshape
 | `files.setUnits` | `onshape.api.files.setUnits` | `write` | Change the units in which a file tab with a mesh is read. |
 | `files.upload` | `onshape.api.files.upload` | `write` | Upload any file of up to 100 MB as a tab of a document, as it is. To make parts from a CAD file use translations.import. |
 | `folders.getAccess` | `onshape.api.folders.getAccess` | `read` | List who can open a folder. |
-| `folders.share` | `onshape.api.folders.share` | `destructive` | Give people, a team or a company access to a folder and all that is in it. |
+| `folders.share` | `onshape.api.folders.share` | `destructive` | Give people, a team or a company access to a folder and all that is in it. They get an email with your message and a link. For a team or a company every member does, and someone without an account gets an invitation. |
 | `folders.unshare` | `onshape.api.folders.unshare` | `destructive` | Take the access to a folder away from a user, a team or a company. |
-| `items.create` | `onshape.api.items.create` | `write` | Create an item without geometry. |
+| `items.create` | `onshape.api.items.create` | `write` | Create an item without geometry. It stays pending: items.setState shows it to the company. |
 | `items.delete` | `onshape.api.items.delete` | `destructive` | Delete an item. Only a pending one can be deleted. |
 | `items.get` | `onshape.api.items.get` | `read` | Read an item. |
 | `items.list` | `onshape.api.items.list` | `read` | List the items of a company that have no geometry, such as paint or screws. |
-| `items.update` | `onshape.api.items.update` | `write` | Change the name or the state of an item. |
+| `items.setState` | `onshape.api.items.setState` | `destructive` | Make an item active, inactive or pending. An active one is there for everyone in the company at once, and it can not be deleted any more. |
+| `items.update` | `onshape.api.items.update` | `write` | Change the name of an item. |
 | `materials.list` | `onshape.api.materials.list` | `read` | List the materials of a material library. |
 | `materials.replaceLibrary` | `onshape.api.materials.replaceLibrary` | `destructive` | Replace a material library with the materials in a CSV file. |
 | `metadata.getDocument` | `onshape.api.metadata.getDocument` | `read` | Read the properties of a workspace or a version. |
@@ -141,14 +142,14 @@ pnpm add @corsair-dev/onshape
 | `parts.listTessellatedEdges` | `onshape.api.parts.listTessellatedEdges` | `read` | Read the edges of a part as points. In meters. |
 | `parts.listTessellatedFaces` | `onshape.api.parts.listTessellatedFaces` | `read` | Read the faces of a part as triangles. In meters. |
 | `parts.whereUsed` | `onshape.api.parts.whereUsed` | `read` | Find the assemblies and drawings that use a part. For Professional and Enterprise plans. |
-| `partStudios.addFeature` | `onshape.api.partStudios.addFeature` | `write` | Add a feature to a Part Studio, such as a sketch or an extrude. It goes before the rollback bar. |
+| `partStudios.addFeature` | `onshape.api.partStudios.addFeature` | `write` | Add a feature to a Part Studio, such as a sketch or an extrude. It goes before the rollback bar. Only the featureStatus OK in the reply means that it works. With ERROR it is saved but broken. |
 | `partStudios.compare` | `onshape.api.partStudios.compare` | `read` | Show the differences between two states of a Part Studio. |
 | `partStudios.create` | `onshape.api.partStudios.create` | `write` | Create a Part Studio as a new tab. |
 | `partStudios.deleteFeature` | `onshape.api.partStudios.deleteFeature` | `destructive` | Delete a feature from a Part Studio. Features that build on it can break. |
 | `partStudios.downloadGltf` | `onshape.api.partStudios.downloadGltf` | `read` | Download all parts of a Part Studio as binary glTF. |
 | `partStudios.downloadParasolid` | `onshape.api.partStudios.downloadParasolid` | `read` | Download all parts of a Part Studio as Parasolid. |
 | `partStudios.downloadStl` | `onshape.api.partStudios.downloadStl` | `read` | Download all parts of a Part Studio as STL. |
-| `partStudios.evaluateFeatureScript` | `onshape.api.partStudios.evaluateFeatureScript` | `read` | Run a FeatureScript function on a Part Studio to measure something. It cannot change the model. |
+| `partStudios.evaluateFeatureScript` | `onshape.api.partStudios.evaluateFeatureScript` | `read` | Run a FeatureScript function on a Part Studio to measure something. It evaluates an expression and returns the result. |
 | `partStudios.export` | `onshape.api.partStudios.export` | `write` | Start the export of a Part Studio to another format. elements.listFormats names the formats. Follow it with translations.get, then get the file with translations.download. |
 | `partStudios.exportGltf` | `onshape.api.partStudios.exportGltf` | `write` | Start the export of a Part Studio as glTF. Follow it with translations.get, then get the file with translations.download. |
 | `partStudios.exportObj` | `onshape.api.partStudios.exportObj` | `write` | Start the export of a Part Studio as OBJ. Follow it with translations.get, then get the file with translations.download. |
@@ -166,21 +167,21 @@ pnpm add @corsair-dev/onshape
 | `partStudios.listTessellatedFaces` | `onshape.api.partStudios.listTessellatedFaces` | `read` | Read the faces of all parts of a Part Studio as triangles. In meters. |
 | `partStudios.setRollback` | `onshape.api.partStudios.setRollback` | `write` | Move the rollback bar in the list of features. Features below it are not built. |
 | `partStudios.translateIds` | `onshape.api.partStudios.translateIds` | `read` | Find the IDs that faces, edges and parts of an earlier microversion have now. |
-| `partStudios.updateFeature` | `onshape.api.partStudios.updateFeature` | `write` | Replace a feature of a Part Studio. Read it first and send all of it. |
-| `partStudios.updateFeatures` | `onshape.api.partStudios.updateFeatures` | `write` | Change parameters of several features at once. Parameters you leave out stay. |
+| `partStudios.updateFeature` | `onshape.api.partStudios.updateFeature` | `write` | Replace a feature of a Part Studio. Read it first and send all of it. Only the featureStatus OK in the reply means that it works. With ERROR it is saved but broken. |
+| `partStudios.updateFeatures` | `onshape.api.partStudios.updateFeatures` | `write` | Change parameters of several features at once. Parameters you leave out stay. Only the featureStatus OK in the reply means that it works. With ERROR it is saved but broken. |
 | `publications.addItems` | `onshape.api.publications.addItems` | `destructive` | Add tabs to a publication. Everyone it is shared with sees them at once. |
 | `publications.create` | `onshape.api.publications.create` | `write` | Create a publication, a set of tabs from fixed versions to show to others. |
-| `publications.delete` | `onshape.api.publications.delete` | `destructive` | Move a publication to the trash. |
+| `publications.delete` | `onshape.api.publications.delete` | `destructive` | Move a publication to the trash. Onshape empties the trash of documents after 30 days, or 90 on Enterprise, and most likely this one too. |
 | `publications.listItems` | `onshape.api.publications.listItems` | `read` | List what is in a publication. |
 | `publications.removeItem` | `onshape.api.publications.removeItem` | `destructive` | Take a tab out of a publication. |
 | `publications.update` | `onshape.api.publications.update` | `write` | Change the name or the description of a publication. |
 | `releases.addItems` | `onshape.api.releases.addItems` | `write` | Add items to a release candidate. |
-| `releases.create` | `onshape.api.releases.create` | `write` | Create a release candidate for parts, assemblies or drawings of a version. This does not release them. Keep the ID for the next steps. |
-| `releases.createObsoletion` | `onshape.api.releases.createObsoletion` | `write` | Create a candidate that makes a revision obsolete. This does not make it obsolete yet. |
+| `releases.create` | `onshape.api.releases.create` | `write` | Create a release candidate for parts, assemblies or drawings of a version. This does not release them. Keep the ID in the reply for the next steps: it is hard to find later. |
+| `releases.createObsoletion` | `onshape.api.releases.createObsoletion` | `write` | Create a candidate that makes a revision obsolete. This does not make it obsolete yet. Keep the ID in the reply for the next steps. |
 | `releases.get` | `onshape.api.releases.get` | `read` | Read a release candidate: its items, its properties and which steps are open in workflow.actions. |
 | `releases.removeItems` | `onshape.api.releases.removeItems` | `write` | Take items out of a release candidate. |
-| `releases.transition` | `onshape.api.releases.transition` | `destructive` | Take the next step with a release candidate: submit, release, reject, make obsolete or discard. Approvers can be notified. A revision that is released stays. |
-| `releases.update` | `onshape.api.releases.update` | `write` | Change properties of a release candidate or of its items, such as the approvers or a part number. |
+| `releases.transition` | `onshape.api.releases.transition` | `destructive` | Take the next step with a release candidate: submit, release, reject, make obsolete or discard. Approvers can be notified. A release cannot be taken back, and it makes the revision before it obsolete, which then can not be inserted any more. A company can have changed that. CREATE_AND_RELEASE skips the approval where the company allows it. workflow.state in the reply shows where the candidate ended. |
+| `releases.update` | `onshape.api.releases.update` | `destructive` | Change properties of a release candidate or of its items, such as the approvers or a part number. On a candidate that is submitted this can change who approves it, and Onshape does not say if they are told. |
 | `revisions.getByPartNumber` | `onshape.api.revisions.getByPartNumber` | `read` | Read a revision of a part number, the latest unless you name one. |
 | `revisions.getLatest` | `onshape.api.revisions.getLatest` | `read` | Read the latest revision of a part number. The answer is null when there is none. |
 | `revisions.list` | `onshape.api.revisions.list` | `read` | List the revisions of a company, from a time on. next leads to more. |
@@ -232,7 +233,7 @@ pnpm add @corsair-dev/onshape
 | `versions.create` | `onshape.api.versions.create` | `write` | Save the state of a workspace as a version. A version can never be changed or deleted. |
 | `versions.get` | `onshape.api.versions.get` | `read` | Read a version. |
 | `versions.list` | `onshape.api.versions.list` | `read` | List the versions of a document. |
-| `webhookSubscriptions.create` | `onshape.api.webhookSubscriptions.create` | `destructive` | Let Onshape call an address of yours when something happens. Onshape signs the calls once an admin has made a signature key in the company settings. |
+| `webhookSubscriptions.create` | `onshape.api.webhookSubscriptions.create` | `destructive` | Let Onshape call an address of yours when something happens. First save the signature key of the company settings as the webhook secret here: Onshape calls the address at once and drops a webhook that does not answer with 200. The same webhook created twice sends everything twice. |
 | `webhookSubscriptions.delete` | `onshape.api.webhookSubscriptions.delete` | `destructive` | Delete a webhook. |
 | `webhookSubscriptions.get` | `onshape.api.webhookSubscriptions.get` | `read` | Read a webhook. Only the host of its address shows. |
 | `webhookSubscriptions.list` | `onshape.api.webhookSubscriptions.list` | `read` | List the webhooks of a company or a user. Only the host of each address shows. |

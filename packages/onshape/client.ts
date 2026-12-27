@@ -87,24 +87,55 @@ function saysNo(value: Unchecked, empty = false) {
 		failed && (empty || Object.keys(value).every((k) => REFUSAL.includes(k)))
 	);
 }
+// An empty record or list says as little as no field at all.
+const filled = (item: Unchecked) =>
+	item !== undefined &&
+	item !== null &&
+	item !== false &&
+	item !== '' &&
+	!(typeof item === 'object' && !Object.keys(item).length);
+/** The value at a path such as transfer.id. */
+const at = (value: Unchecked, path: string): Unchecked =>
+	path
+		.split('.')
+		.reduce<Unchecked>(
+			(node, name) =>
+				node && typeof node === 'object' ? Reflect.get(node, name) : undefined,
+			value,
+		);
 // A 200 can also refuse in words, such as {"status":"rejected"} or {"message":"Not
 // saved"}. A change is done when the documented reply comes back, or nothing where
 // nothing is documented.
 function saysDone(value: Unchecked, route: Route) {
 	if (value === null || typeof value !== 'object' || Array.isArray(value))
 		return !route.empty || value === null || value === true;
-	const names = Object.entries(value)
-		.filter(([, item]) => item !== null && item !== false && item !== '')
-		.map(([name]) => name);
 	if (route.empty || !Object.keys(value).length)
-		return !names.length && Boolean(route.empty || route.mayBeEmpty);
-	if (route.tells) return names.some((name) => route.tells?.includes(name));
+		return (
+			!Object.values(value).some(filled) &&
+			Boolean(route.empty || route.mayBeEmpty)
+		);
+	if (route.tells) return route.tells.some((path) => filled(at(value, path)));
 	// Without a documented shape, words about a failure are the only sign of one.
 	return (
-		names.some((name) => !REFUSAL.includes(name)) ||
+		Object.entries(value).some(
+			([name, item]) => filled(item) && !REFUSAL.includes(name),
+		) ||
 		('status' in value && /^(ok|success)$/i.test(String(value.status)))
 	);
 }
+// A 200 can name what went wrong in a field of its own. Our sentence says so, with
+// the ID when there is one, and the words of the vendor stay out.
+function faultOf(value: Unchecked, { fault }: Route) {
+	if (!fault || !value || typeof value !== 'object') return;
+	const found = at(value, fault.field);
+	if (fault.is === undefined ? !filled(found) : found !== fault.is) return;
+	const id = at(value, 'id');
+	return fault.say.replace(
+		'{id}',
+		typeof id === 'string' && /^[\w-]{1,64}$/.test(id) ? id : 'in the list',
+	);
+}
+
 /** The status inside such a reply, such as {"status":422,"success":false}. */
 function innerStatus(value: Unchecked) {
 	const status =
@@ -310,20 +341,29 @@ export async function send(
 	const refused = response.ok && saysNo(value, route.empty);
 	if (!response.ok || refused) {
 		const status = refused ? innerStatus(value) : response.status;
+		const message =
+			'Onshape ' +
+			id +
+			' failed with ' +
+			status +
+			'. ' +
+			(reasons[status] ??
+				(status >= 500 ? 'Service unavailable' : 'Request refused')) +
+			shortCode(errorCode(value), key) +
+			refusedFields(value) +
+			'.' +
+			(status >= 500 || status === 408 ? warning : '');
 		throw new ApiError(
 			{ method: route.method, url: id },
-			{ status, ok: false, statusText: 'Request failed', url: id, body: {} },
-			'Onshape ' +
-				id +
-				' failed with ' +
-				status +
-				'. ' +
-				(reasons[status] ??
-					(status >= 500 ? 'Service unavailable' : 'Request refused')) +
-				shortCode(errorCode(value), key) +
-				refusedFields(value) +
-				'.' +
-				(status >= 500 || status === 408 ? warning : ''),
+			// The body is what reaches the caller, so it holds our own sentence.
+			{
+				status,
+				ok: false,
+				statusText: 'Request failed',
+				url: id,
+				body: { message },
+			},
+			message,
 			{ retryAfter: retryAfter(response.headers) },
 		);
 	}
@@ -336,6 +376,22 @@ export async function send(
 						", but its reply couldn't be read." +
 						warning,
 		);
+	const fault = faultOf(value, route);
+	if (fault) {
+		const message = 'Onshape ' + id + ': ' + fault + '.';
+		const status = route.fault?.status ?? 400;
+		throw new ApiError(
+			{ method: route.method, url: id },
+			{
+				status,
+				ok: false,
+				statusText: 'Request failed',
+				url: id,
+				body: { message },
+			},
+			message,
+		);
+	}
 	if (route.riskLevel !== 'read' && !saysDone(value, route))
 		throw new Error(
 			'Onshape answered ' + id + ' in a way it does not document.' + warning,
@@ -370,7 +426,46 @@ export async function withRenewal<T>(
 		return run(ctx.key);
 	}
 }
-export const sendAuthorized = (ctx: Caller, id: Id, args: Fields) =>
-	withRenewal(ctx, routes[id].riskLevel, (key) =>
+// The replies of these two do not say who can open the document, so it is read again.
+const shouldBePrivate = (id: Id, args: Fields, reply: Unchecked) => {
+	if (id === 'documents.copy') return at(reply, 'newDocumentId');
+	return id === 'documents.setPublic' && at(args, 'body.public') === false
+		? args.did
+		: undefined;
+};
+export async function sendAuthorized(ctx: Caller, id: Id, args: Fields) {
+	const reply = await withRenewal(ctx, routes[id].riskLevel, (key) =>
 		send(key, id, args, routes[id]),
 	);
+	const did = shouldBePrivate(id, args, reply);
+	if (did === undefined) return reply;
+	const found = await send(
+		ctx.key,
+		'documents.get',
+		{ did },
+		routes['documents.get'],
+	).catch(() => undefined);
+	const isPublic = at(found, 'public');
+	if (isPublic === false) return reply;
+	const message =
+		'Onshape ' +
+		id +
+		' is done, but the document ' +
+		String(did)
+			.replace(/[^\w-]/g, '')
+			.slice(0, 64) +
+		(isPublic === true
+			? ' is public: everyone can open and copy it. Tell the user, or delete it.'
+			: ' could not be read afterwards. Look with documents.get if it is public.');
+	throw new ApiError(
+		{ method: 'GET', url: id },
+		{
+			status: 409,
+			ok: false,
+			statusText: 'Request failed',
+			url: id,
+			body: { message },
+		},
+		message,
+	);
+}

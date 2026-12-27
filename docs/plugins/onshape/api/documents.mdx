@@ -13,7 +13,7 @@ Part of the [Onshape API reference](/plugins/onshape/api), which lists every ope
 
 `documents.copy`
 
-Copy a workspace into a new private document. Free accounts have only public ones: use documents.copyPublic there.
+Copy a workspace into a new private document. The plugin then reads the copy, which is one more call, and says so when it is public all the same, as on the Free plan.
 
 **Risk:** `write`
 
@@ -41,7 +41,7 @@ await corsair.onshape.api.documents.copy({
   newName: string,
   ownerId?: number | string,
   ownerTypeIndex?: number,
-  parentId?: number | string,
+  parentId?: string,
   projectId?: number | string,
   repointAppElementVersionRefs?: boolean
 }
@@ -87,7 +87,7 @@ await corsair.onshape.api.documents.copy({
 
 `documents.copyPublic`
 
-Copy a workspace into a new document that everyone can open.
+Copy a workspace into a new document that everyone can open. Everyone can copy it, and making it private later does not take those copies back. On the Free plan the terms give everyone the right to use, change and sell what is in it.
 
 **Risk:** `destructive`
 
@@ -115,7 +115,7 @@ await corsair.onshape.api.documents.copyPublic({
   newName: string,
   ownerId?: number | string,
   ownerTypeIndex?: number,
-  parentId?: number | string,
+  parentId?: string,
   projectId?: number | string,
   repointAppElementVersionRefs?: boolean
 }
@@ -161,7 +161,7 @@ await corsair.onshape.api.documents.copyPublic({
 
 `documents.create`
 
-Create a private document. Free accounts have only public ones: use documents.createPublic there.
+Create a private document. When Onshape makes it public all the same, as on the Free plan, the operation says so with its ID.
 
 **Risk:** `write`
 
@@ -188,7 +188,7 @@ await corsair.onshape.api.documents.create({
   notRevisionManaged?: boolean,
   ownerId?: number | string,
   ownerType?: number,
-  parentId?: number | string,
+  parentId?: string,
   projectId?: number | string,
   tags?: string[]
 }
@@ -403,7 +403,7 @@ await corsair.onshape.api.documents.create({
 
 `documents.createPublic`
 
-Create a document that everyone on the internet can open and copy.
+Create a document that everyone on the internet can open. Everyone can copy it, and making it private later does not take those copies back. On the Free plan the terms give everyone the right to use, change and sell what is in it.
 
 **Risk:** `destructive`
 
@@ -430,7 +430,7 @@ await corsair.onshape.api.documents.createPublic({
   notRevisionManaged?: boolean,
   ownerId?: number | string,
   ownerType?: number,
-  parentId?: number | string,
+  parentId?: string,
   projectId?: number | string,
   tags?: string[]
 }
@@ -645,7 +645,7 @@ await corsair.onshape.api.documents.createPublic({
 
 `documents.delete`
 
-Move a document to the trash. A user can take it out again in Onshape.
+Move a document to the trash. A user can take it out again in Onshape for 30 days, or 90 on Enterprise. Then it is deleted for good.
 
 **Risk:** `destructive`
 
@@ -1049,7 +1049,7 @@ await corsair.onshape.api.documents.getPermissions({ did: 'e60c4803eaf2ac8be492c
 
 `documents.list`
 
-List documents, or find them by a part of their name. 20 at a time.
+List documents, or find them by a part of their name. 20 at a time. Filter 4 is for public documents, which Onshape does not allow to collect in bulk.
 
 **Risk:** `read`
 
@@ -1125,7 +1125,7 @@ await corsair.onshape.api.documents.list({ q: 'gearbox', limit: 1 });
 
 `documents.search`
 
-Search documents by name, 20 at a time. type is the kind of owner.
+Search documents by name, 20 at a time. type is the kind of owner. Onshape does not allow collecting public documents in bulk.
 
 **Risk:** `read`
 
@@ -1211,7 +1211,7 @@ await corsair.onshape.api.documents.setLinkAccess({
 
 `documents.setPublic`
 
-Make a document public for everyone, or private. Free accounts have only public ones.
+Make a document public for everyone, or private. The plugin reads it afterwards when it should be private, which is one more call, because Free accounts have only public ones. While it is public everyone can copy it, and making it private later does not take those copies back. On the Free plan the terms give everyone the right to use, change and sell what is in it.
 
 **Risk:** `destructive`
 
@@ -1248,7 +1248,7 @@ await corsair.onshape.api.documents.setPublic({
 
 `documents.share`
 
-Give people, a team or a company access to a document.
+Give people, a team or a company access to a document. They get an email with your message and a link. For a team or a company every member does, and someone without an account gets an invitation.
 
 **Risk:** `destructive`
 
