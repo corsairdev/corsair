@@ -92,6 +92,9 @@ it.each(cases)('$id sends $method and reads the reply', async (c) => {
 			.slice(0, -1)
 			.map(([url, init]) => [init?.method, String(url)]),
 	).toEqual((c.before ?? []).map((look) => [look.method, look.url]));
+	// fetch refuses what a mock takes, such as a GET with a body.
+	for (const [sentTo, options] of spy.mock.calls)
+		expect(() => new Request(sentTo, options)).not.toThrow();
 	const [url, init] = spy.mock.calls.at(-1)!;
 	expect(String(url)).toBe(c.url);
 	expect(init?.method).toBe(c.method);
