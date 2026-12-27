@@ -15,7 +15,7 @@ const permissions = { mode: 'open' } as const;
 const { api } = createCorsair({
 	plugins: [ortto({ key: 'fixture-key', permissions })],
 }).ortto;
-const words = (promise: Promise<unknown>) =>
+const words = <T>(promise: Promise<T>) =>
 	promise.then(
 		() => 'no failure',
 		(error: Error) => error.message,
@@ -110,12 +110,15 @@ test('says what async leaves out, and promises delivery to unsubscribed people f
 		expect(endpointMeta[id].description).toContain(
 			'leave async out when you need the outcome',
 		);
-	const readme = readFileSync(join(__dirname, 'README.md'), 'utf8');
-	expect(readme).toContain(
+	const page = readFileSync(
+		join(__dirname, '../../docs/plugins/ortto/overview.mdx'),
+		'utf8',
+	).replace(/\s+/g, ' ');
+	expect(page).toContain(
 		'Transactional emails also go to people who unsubscribed',
 	);
-	expect(readme).not.toContain('Transactional messages also go');
-	expect(readme).toContain('without a status for anyone');
+	expect(page).not.toContain('Transactional messages also go');
+	expect(page).toContain('without a status for anyone');
 });
 
 test('permissions stay out of sends, events and their definitions', () => {
