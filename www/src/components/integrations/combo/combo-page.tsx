@@ -67,14 +67,16 @@ function ComboJsonLd({ combo }: { combo: ComboData }) {
 
 export function ComboPage({ combo }: { combo: ComboData }) {
 	const key = `${combo.slugA}-and-${combo.slugB}`;
+	// Only AppDetails needs the descriptions. Keep them out of both client payloads.
+	const clientCombo = { ...combo, introA: '', introB: '' };
 	return (
 		<main className="pb-16">
 			<ComboJsonLd combo={combo} />
 			<ComboHero combo={combo} />
-			<WorkflowBuilder key={`builder-${key}`} combo={combo} />
+			<WorkflowBuilder key={`builder-${key}`} combo={clientCombo} />
 			<ComboHubCta combo={combo} />
 			<ComboWorkflows combo={combo} />
-			<KbDemo key={`kb-${key}`} combo={combo} />
+			<KbDemo key={`kb-${key}`} combo={clientCombo} />
 			<AppDetails combo={combo} />
 			<IntegrationFaqAccordion
 				faqs={combo.faqs}

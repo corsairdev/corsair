@@ -2,17 +2,17 @@ import { unstable_cache } from 'next/cache';
 import { cache } from 'react';
 
 import { db } from '@/db';
+import {
+	CATALOG_INTEGRATIONS_CACHE_TAG,
+	catalogIntegrationCacheTag,
+} from '@/lib/catalog-cache-tags';
 import type { IntegrationDetailData } from '@/lib/integration-page.types';
 import type { IntegrationCatalogEntry } from '@/lib/integrations-catalog.types';
 import { isRedirectedIntegration } from '@/lib/redirected-integrations';
 import { nullIfNotFound } from '@/server/api/null-if-not-found';
 import { appRouter } from '@/server/api/root';
 
-export const CATALOG_INTEGRATIONS_CACHE_TAG = 'catalog-integrations';
-
-export function catalogIntegrationCacheTag(id: string) {
-	return `catalog-integration:${id}`;
-}
+export { CATALOG_INTEGRATIONS_CACHE_TAG, catalogIntegrationCacheTag };
 
 function createPublicCaller() {
 	return appRouter.createCaller({ db, session: null });

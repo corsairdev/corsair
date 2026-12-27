@@ -115,6 +115,7 @@ async function loadComboBundle(db: DB, comboId: string) {
 		.select({
 			id: catalogIntegrations.id,
 			displayName: catalogIntegrations.displayName,
+			description: catalogIntegrations.description,
 			apiCount: catalogIntegrations.apiCount,
 			webhooksCount: catalogIntegrations.webhooksCount,
 		})
@@ -124,12 +125,7 @@ async function loadComboBundle(db: DB, comboId: string) {
 	const displayNameById = new Map(
 		integrationRows.map((row) => [row.id, row.displayName]),
 	);
-	const countsById = new Map(
-		integrationRows.map((row) => [
-			row.id,
-			{ ops: row.apiCount, triggers: row.webhooksCount },
-		]),
-	);
+	const integrationById = new Map(integrationRows.map((row) => [row.id, row]));
 
 	const pickerById = new Map(pickerItems.map((row) => [row.id, row]));
 
@@ -206,11 +202,11 @@ async function loadComboBundle(db: DB, comboId: string) {
 	const worksWithB = members[1]?.worksWithBlurb ?? '';
 
 	const counts = members.map((member) => {
-		const count = countsById.get(member.integrationId);
+		const integration = integrationById.get(member.integrationId);
 		return {
 			id: member.integrationId,
-			ops: count?.ops ?? 0,
-			triggers: count?.triggers ?? 0,
+			ops: integration?.apiCount ?? 0,
+			triggers: integration?.webhooksCount ?? 0,
 		};
 	});
 
@@ -227,8 +223,8 @@ async function loadComboBundle(db: DB, comboId: string) {
 		displayB,
 		title: combo.title,
 		description: combo.description,
-		introA: '',
-		introB: '',
+		introA: integrationById.get(slugA)?.description ?? null,
+		introB: integrationById.get(slugB)?.description ?? null,
 		counts,
 		triggers,
 		actions,
