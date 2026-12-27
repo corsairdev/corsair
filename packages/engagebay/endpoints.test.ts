@@ -65,8 +65,12 @@ const refusal = (c: Case): Promise<ApiError> =>
 			throw new Error(c.id + ' was not refused');
 		},
 		(error: ApiError) => {
-			// What a caller gets to see is the body.
-			expect(error.body).toEqual({ message: error.message });
+			// A caller gets to see the body. An error without a status says that the change went
+			// out, so an approval for one call is not given back.
+			if (error.status !== undefined)
+				expect(error.body).toEqual({ message: error.message });
+			else
+				expect(error.message).toMatch(/Check the outcome|Look at the record/);
 			return error;
 		},
 	);
@@ -242,12 +246,12 @@ it('gives every sentence of its own a status that says if something went out', a
 	const send = cases.find((x) => x.id === 'sequences.addContact')!;
 	const read = cases.find((x) => x.id === 'tags.list')!;
 	mock().mockRejectedValueOnce(new Error('private'));
-	expect(await refusal(send)).toMatchObject({
-		status: 409,
-		statusText: 'Outcome unclear',
-	});
+	expect((await refusal(send)).status).toBeUndefined();
 	mock().mockResolvedValueOnce(Response.json({ message: 'Not added' }));
-	expect(await refusal(send)).toMatchObject({ status: 409 });
+	expect((await refusal(send)).status).toBeUndefined();
+	// The vendor's own refusal, and anything before the request, leaves the approval unused.
+	mock().mockResolvedValueOnce(Response.json({}, { status: 422 }));
+	expect(await refusal(send)).toMatchObject({ status: 422 });
 	mock().mockRejectedValueOnce(new Error('private'));
 	expect(await refusal(read)).toMatchObject({ status: 503 });
 	const wrong = { ...send, args: { ...send.args, sequenceId: 'delete' } };
@@ -383,7 +387,7 @@ it('does not take a reply for done that contradicts the change', async () => {
 		const error = await change({ price: '100', name: 'New' }, reply).catch(
 			(e) => e,
 		);
-		expect(error).toMatchObject({ status: 409 });
+		expect(error).not.toHaveProperty('status');
 		expect(error.message).toContain(
 			'now shows another ' + Object.keys(reply)[0],
 		);
@@ -518,7 +522,7 @@ describe('a record that goes back whole', () => {
 			const error = await refusal(change);
 			expect(error.message).toContain('made the change of deals.update');
 			expect(error.message).toContain('another ' + lost + '. Look at');
-			expect(error.status).toBe(409);
+			expect(error.status).toBeUndefined();
 		}
 		// The owner can come as a record of its own, and an amount as 60000.0.
 		const { owner_id: owner, ...named } = good;
@@ -558,6 +562,44 @@ describe('a record that goes back whole', () => {
 			expect(
 				JSON.parse(String(spy.mock.calls.at(-1)![1]?.body)).name_sort,
 			).toBe(ask.name ?? 'old');
+		}
+	});
+	it('takes the links a person gave for saved when EngageBay never shows them', async () => {
+		const { contact_ids: _, company_ids: __, ...plain } = saved;
+		const body = {
+			id: saved.id!,
+			amount: 5,
+			description: 'New',
+			contact_ids: [77],
+			company_ids: [],
+		};
+		mock()
+			.mockResolvedValueOnce(Response.json(plain))
+			.mockResolvedValueOnce(Response.json({ ...plain, amount: 5 }));
+		await expect(call(change.id, { body })).resolves.toBeTruthy();
+		// Shown and different is another matter.
+		mock()
+			.mockResolvedValueOnce(Response.json(plain))
+			.mockResolvedValueOnce(
+				Response.json({ ...plain, amount: 5, contact_ids: [] }),
+			);
+		const error = await refusal({ ...change, args: { body } });
+		expect(error.message).toContain('another contact_ids');
+	});
+	it('says that nothing changed when the read before it fails', async () => {
+		for (const [response, status] of [
+			[Response.json({}, { status: 503 }), 400],
+			[new Response('<html>'), 400],
+			[Response.json({}, { status: 404 }), 404],
+			[Response.json({}, { status: 429 }), 429],
+		] as const) {
+			const spy = mock();
+			spy.mockClear();
+			spy.mockResolvedValueOnce(response);
+			const error = await refusal(change);
+			expect(error).toMatchObject({ status });
+			if (status === 400) expect(error.message).toContain('changed nothing');
+			expect(spy).toHaveBeenCalledTimes(1);
 		}
 	});
 	// 3.2 and 6.2 of the reference show no links at all.
@@ -695,8 +737,13 @@ it('does not return a refusal inside a 200 as a record', async () => {
 		] as const) {
 			mock().mockResolvedValueOnce(Response.json(body));
 			const error = await refusal(c);
-			expect(error).toMatchObject({ status });
-			expect(error.message).toContain(c.id + ' failed with ' + status);
+			if (c === read) {
+				expect(error).toMatchObject({ status });
+				expect(error.message).toContain(c.id + ' failed with ' + status);
+			} else {
+				expect(error.status).toBeUndefined();
+				expect(error.message).toContain(c.id + ' with a refusal');
+			}
 			expect(error.message).not.toContain('private');
 		}
 });
@@ -717,7 +764,9 @@ it('takes only the documented answer to a change for done', async () => {
 		else if (!mayBeEmpty) words.push('{}');
 		for (const body of words) {
 			answer(c, new Response(body));
-			const { message } = await refusal(c);
+			const error = await refusal(c);
+			const { message } = error;
+			expect(error.status).toBeUndefined();
 			expect(message).toContain(c.id);
 			expect(message).toContain('Check the outcome before retrying');
 			expect(message).not.toContain('private');
@@ -728,7 +777,7 @@ it('does not take an error beside a record for done', async () => {
 	for (const c of cases.filter((x) => byId[x.id]!.riskLevel !== 'read')) {
 		answer(c, Response.json({ id: 1, error: 'private words' }));
 		const { message } = await refusal(c);
-		expect(message).toMatch(/failed with 400|Check the outcome/);
+		expect(message).toContain('Check the outcome');
 		expect(message).not.toContain('private');
 	}
 });
@@ -1341,7 +1390,7 @@ it('takes a blank answer where the reply says nothing', async () => {
 		Response.json({ error: { message: 'private' } }),
 	);
 	const { message } = await refusal(change);
-	expect(message).toContain(change.id + ' failed with 400');
+	expect(message).toContain(change.id + ' with a refusal');
 	expect(message).not.toContain('private');
 });
 

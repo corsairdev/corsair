@@ -13,8 +13,8 @@ type Fields = Record<string, Unchecked>;
 const MAX_REPLY = 32 * 1024 * 1024;
 
 type Said = { statusText?: string; method?: string; retryAfter?: number };
-/** Callers show the body of an ApiError and hide the text of any other error, so what
- * this plugin has to say stands in both. The words of the vendor never do. */
+/** What this plugin has to say stands in the text and in the body, since some callers show
+ * only the body. The words of the vendor never do. */
 export const say = (
 	id: string,
 	status: number,
@@ -27,18 +27,18 @@ export const say = (
 		message,
 		{ retryAfter },
 	);
-/** Refused by this plugin. Nothing went out. */
+/** Refused by this plugin before anything went out. A 4xx says so, and an approval that
+ * was given for one call can be used again. */
 export const notSent = (id: string, message: string) =>
 	say(id, 400, message, { statusText: 'Not sent' });
-/** A read can be tried again. A change must not be repeated before someone looked. */
+/** A read can be tried again. A change that went out may have run, whatever came back. So
+ * its error has no status: with a 4xx the approval would count as unused, and the same
+ * change could run a second time on it. */
 export const unclear = (
 	id: string,
 	route: Pick<Route, 'riskLevel'>,
 	message: string,
-) =>
-	route.riskLevel === 'read'
-		? say(id, 502, message)
-		: say(id, 409, message, { statusText: 'Outcome unclear' });
+) => (route.riskLevel === 'read' ? say(id, 502, message) : new Error(message));
 
 export function retryAfter(headers: Headers) {
 	const value = headers.get('retry-after');
@@ -166,7 +166,8 @@ function saysDone(value: Unchecked, route: Route) {
 // Numbers, switches and short words come back as they went out. Times, addresses and HTML
 // can change their form on the way, so they prove nothing.
 const comparable = (name: string, value: Unchecked) =>
-	!/(^|_)(time|date)s?$/.test(name) &&
+	// EngageBay sets the last three by rules of its own.
+	!/(^|_)(time|date)s?$|^(score|is_due|requester_name)$/.test(name) &&
 	(typeof value === 'number' ||
 		typeof value === 'boolean' ||
 		(typeof value === 'string' &&
@@ -422,6 +423,20 @@ export async function send(
 	// Some calls answer with a list that holds the one record.
 	if (route.single && Array.isArray(value)) value = value[0] ?? null;
 	const refused = response.ok && saysNo(value, route.empty);
+	const why: string | undefined = hint(value);
+	if (refused && route.riskLevel !== 'read')
+		throw unclear(
+			id,
+			route,
+			'EngageBay answered ' +
+				id +
+				' with a refusal' +
+				(why ? ': ' + why : '') +
+				shortCode(errorCode(value), key) +
+				refusedFields(value) +
+				'.' +
+				warning,
+		);
 	if (!response.ok || refused) {
 		const status = statusOf(
 			refused ? innerStatus(value) : response.status,
@@ -435,7 +450,7 @@ export async function send(
 				' failed with ' +
 				status +
 				'. ' +
-				(hint(value) ??
+				(why ??
 					reasons[status] ??
 					(status >= 500 ? 'Service unavailable' : 'Request refused')) +
 				shortCode(errorCode(value), key) +
@@ -503,6 +518,27 @@ const placeholder = (value: Unchecked): boolean => {
 		);
 	return /@(.+\.)?example\.(com|net|org)$/i.test(String(value));
 };
+// A read before a change that fails leaves the change undone. A refusal says so by its
+// status. Any other error has to say it, or the change would count as sent.
+async function readFirst(id: Id, reply: Promise<Unchecked>) {
+	try {
+		return await reply;
+	} catch (error) {
+		if (
+			error instanceof ApiError &&
+			error.status >= 400 &&
+			error.status < 500 &&
+			error.status !== 408
+		)
+			throw error;
+		throw notSent(
+			id,
+			'EngageBay ' +
+				id +
+				' changed nothing: the saved record could not be read. Try again later.',
+		);
+	}
+}
 const savedRecord = z.looseObject({ id: z.union([z.number(), z.string()]) });
 // Some replies name the owner only as a record of its own.
 const shown = (record: Unchecked, name: string) =>
@@ -515,27 +551,41 @@ function text(value: Unchecked) {
 	);
 	return list.sort().join(' ');
 }
-// What went out has to come back. A field that is missing in the reply counts as lost.
-function checkKept(id: Id, body: Unchecked, result: Unchecked, route: Route) {
+// What the read showed has to come back, and counts as lost when it is missing. What the
+// caller gave can be a field that EngageBay never shows, so it only counts when it does.
+function checkKept(
+	id: Id,
+	body: Unchecked,
+	result: Unchecked,
+	route: Route,
+	saved?: Fields,
+) {
 	if (!result) return;
-	const lost = (route.keeps ?? []).filter(
-		(name) => text(shown(result, name)) !== text(shown(body, name)),
-	);
+	const lost = (route.keeps ?? []).filter((name) => {
+		const got = shown(result, name);
+		const wasShown = saved !== undefined && text(shown(saved, name)) !== '';
+		return (
+			(got !== undefined || wasShown) && text(got) !== text(shown(body, name))
+		);
+	});
 	if (lost.length) throw changedOther(id, route, lost);
 }
 // EngageBay does not say what an update does to the fields it leaves out. So the saved
 // record is read first and goes back whole, with the change in it.
-async function whole(key: string, id: Id, args: Fields, route: Route) {
+async function whole(
+	key: string,
+	id: Id,
+	args: Fields,
+	route: Route,
+): Promise<{ body: Fields; saved: Fields }> {
 	const read = route.saved as Id;
 	const nothing = (why: string) =>
 		notSent(id, 'EngageBay ' + id + ' changed nothing: ' + why + '.');
 	// The body of these is an object with an ID, checked by its schema.
 	const change = args.body as Fields;
-	const reply = await send(
-		key,
-		read,
-		{ id: change.id, type: change.scope },
-		routes[read],
+	const reply = await readFirst(
+		id,
+		send(key, read, { id: change.id, type: change.scope }, routes[read]),
 	);
 	// Custom fields can only be read as a list. EngageBay would make a new one for an ID
 	// it does not know.
@@ -567,7 +617,7 @@ async function whole(key: string, id: Id, args: Fields, route: Route) {
 				unknown.join(', ') +
 				'. Ask the person what is linked and give all of it. [] takes every link away',
 		);
-	return body;
+	return { body, saved: saved.data };
 }
 
 export async function sendAuthorized(
@@ -588,7 +638,8 @@ export async function sendAuthorized(
 				' sent nothing: an address at example.org is a placeholder.',
 		);
 	let { body } = args;
-	if (route.saved) body = await whole(ctx.key, id, args, route);
+	let saved: Fields | undefined;
+	if (route.saved) ({ body, saved } = await whole(ctx.key, id, args, route));
 	// The reference wants the ID in the address and in the body.
 	if (id === 'products.replace') body = { id: args.id, ...(body as Fields) };
 	// Here null stands for none, and EngageBay takes no null: the field stays out.
@@ -604,6 +655,6 @@ export async function sendAuthorized(
 		{ ...args, body, asked: args.body },
 		route,
 	);
-	checkKept(id, body, result, route);
+	checkKept(id, body, result, route, saved);
 	return result;
 }
