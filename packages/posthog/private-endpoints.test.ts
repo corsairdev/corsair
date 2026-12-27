@@ -940,6 +940,37 @@ describe('PostHog sends each action to the right place', () => {
 			`${E}/session_recordings/r1/`,
 		],
 		[
+			'sessionRecordings.snapshots',
+			{ id: 'r1' },
+			'GET',
+			`${E}/session_recordings/r1/snapshots/`,
+		],
+		[
+			'sessionRecordings.timeline',
+			{ id: 'r1' },
+			'GET',
+			`${E}/session_recordings/r1/snapshots/`,
+		],
+		[
+			'sessionRecordings.consoleLogs',
+			{ id: 'r1', level: 'error' },
+			'GET',
+			`${P}/session_recordings/r1/console_logs/`,
+		],
+		[
+			'sessionRecordings.summarize',
+			{ id: 'r1' },
+			'POST',
+			`${P}/vision/scanners/inline_scan/`,
+			'session_ids',
+		],
+		[
+			'sessionRecordings.summaries',
+			{ id: 'r1' },
+			'GET',
+			`${P}/vision/observations/`,
+		],
+		[
 			'sessionRecordingPlaylists.list',
 			{},
 			'GET',
@@ -995,10 +1026,14 @@ describe('PostHog sends each action to the right place', () => {
 			const name = `${group}${action[0]!.toUpperCase()}${action.slice(1)}`;
 			// alerts.get has no recording (the project has no alerts); every other
 			// action must have one, so a missing file fails here.
+			// The timeline is made here, not by PostHog: with no parts stored yet it
+			// stops after asking for them. replay.test.ts covers the rest.
 			const body =
 				operation === 'alerts.get'
 					? { id: 'a1', name: 'Signups dropped', enabled: true }
-					: fixture(name);
+					: operation === 'sessionRecordings.timeline'
+						? { sources: [] }
+						: fixture(name);
 			const calls = mockFetch(() => ({ status: 200, body }));
 			const handler = tree[group]?.[action];
 			expect(handler).toBeDefined();
@@ -1048,6 +1083,8 @@ describe('PostHog retries', () => {
 	it('marks creates and captures as not safe to resend', () => {
 		expect(isNonIdempotent('insights.create')).toBe(true);
 		expect(isNonIdempotent('notebooks.create')).toBe(true);
+		expect(isNonIdempotent('sessionRecordings.summarize')).toBe(true);
+		expect(isNonIdempotent('sessionRecordings.summaries')).toBe(false);
 		expect(isNonIdempotent('events.eventCreate')).toBe(true);
 		expect(isNonIdempotent('events.trackPage')).toBe(true);
 		expect(isNonIdempotent('insights.update')).toBe(false);
@@ -1068,6 +1105,11 @@ describe('PostHog retries', () => {
 		).toBe(0);
 		expect(
 			(await handle(serverError, context('events.identityCreate'))).maxRetries,
+		).toBe(0);
+		// A second try could pay for a second scan.
+		expect(
+			(await handle(serverError, context('sessionRecordings.summarize')))
+				.maxRetries,
 		).toBe(0);
 	});
 

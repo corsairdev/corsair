@@ -19,11 +19,17 @@ const CAPTURE_OPERATIONS = new Set([
 
 /**
  * True for actions that create something (`insights.create`,
- * `notebooks.create`, ...) and for the five capture actions (`events.*`).
+ * `notebooks.create`, ...), start paid work (`sessionRecordings.summarize`),
+ * and for the five capture actions (`events.*`).
  */
 export function isNonIdempotent(operation: string): boolean {
 	const action = operation.split('.').pop() ?? '';
-	return action === 'create' || CAPTURE_OPERATIONS.has(action);
+	return (
+		action === 'create' ||
+		// Starts a scan that uses credits.
+		action === 'summarize' ||
+		CAPTURE_OPERATIONS.has(action)
+	);
 }
 
 export const errorHandlers = {
