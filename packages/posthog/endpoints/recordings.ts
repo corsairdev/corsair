@@ -150,7 +150,11 @@ export const sessionRecordingsTimeline =
 			const restorePages = async (events: TabEvent[]) => {
 				const waiting = new Map<string, TabEvent[]>();
 				for (const tab of tabsWithoutPage(events))
-					if (!timeline.knows(tab) && !searched.has(tab)) waiting.set(tab, []);
+					if (!timeline.knows(tab) && !searched.has(tab)) {
+						waiting.set(tab, []);
+						// The same parts would give the same answer next time.
+						searched.add(tab);
+					}
 				let end = first - 1;
 				while (waiting.size && end >= oldest && end >= first - PARTS_PER_CALL) {
 					const begin = Math.max(oldest, end - PARTS_PER_REQUEST + 1);
@@ -171,8 +175,6 @@ export const sessionRecordingsTimeline =
 					}
 					end = begin - 1;
 				}
-				// Not found: the same parts would give the same answer next time.
-				for (const tab of waiting.keys()) searched.add(tab);
 			};
 
 			let next = first;

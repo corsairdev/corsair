@@ -314,7 +314,30 @@ describe('ReplayTimeline', () => {
 			{ type: 3, timestamp: at(2), data: { source: 2, type: 2, id: body.id } },
 		]);
 		expect(timeline.steps.at(-1)?.type).toBe('click');
-		expect(timeline.unreadChanges).toBe(1);
+		// Once for the snapshot that lost its body, once for the change.
+		expect(timeline.unreadChanges).toBe(2);
+	});
+
+	it('places a node that is listed before its parent', () => {
+		const body = el('body');
+		const card = el('div');
+		const label = text('Connected');
+		const timeline = timelineOf([
+			{ type: 2, timestamp: at(0), data: { node: el('html', {}, body) } },
+			{
+				type: 3,
+				timestamp: at(1),
+				data: {
+					source: 0,
+					adds: [
+						{ parentId: card.id, nextId: null, node: label },
+						{ parentId: body.id, nextId: null, node: card },
+					],
+				},
+			},
+		]);
+		expect(timeline.steps.map((step) => step.text)).toEqual(['Connected']);
+		expect(timeline.unreadChanges).toBe(0);
 	});
 
 	it('drops a number it cannot use, not the step', () => {
@@ -563,6 +586,27 @@ describe('sessionRecordings.timeline', () => {
 			start_blob_key: 8,
 		});
 		expect(result.skipped_events).toBe(1);
+	});
+
+	it('counts a damaged earlier snapshot once', async () => {
+		const urls = mockPostHog((url) => {
+			if (url.searchParams.has('blob_v2'))
+				return json({ sources: sources(24) });
+			return Number(url.searchParams.get('start_blob_key')) === 0
+				? jsonl([line({ type: 2, timestamp: at(0), data: { node: {} } })])
+				: jsonl([
+						line({ type: 3, timestamp: at(9), data: { source: 0, texts: [] } }),
+					]);
+		});
+		const result = await sessionRecordingsTimeline(ctx, {
+			id: 'r1',
+			start_blob_key: 8,
+		});
+		// The snapshot, and the two changes that needed it.
+		expect(result.skipped_events).toBe(3);
+		expect(
+			urls.slice(1).map((url) => url.searchParams.get('start_blob_key')),
+		).toEqual(['8', '0', '16']);
 	});
 
 	it('looks back for a page once, not again for every range', async () => {

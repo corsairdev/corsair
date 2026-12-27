@@ -4,12 +4,69 @@
 
 import { gunzipSync } from 'node:zlib';
 
-/** One rrweb event. `data` depends on `type`, so it is read field by field. */
+/** A page node as rrweb records it. */
+export type RecordedNode = {
+	id?: number;
+	type?: number;
+	tagName?: string;
+	// unknown: rrweb writes strings, numbers and booleans here, and new kinds in new versions.
+	attributes?: Record<string, unknown> | null;
+	textContent?: string;
+	isStyle?: boolean;
+	childNodes?: RecordedNode[];
+};
+
+/** A node added to the page, before its sibling `nextId`. */
+type RecordedAdd = {
+	parentId?: number;
+	nextId?: number | null;
+	node?: RecordedNode;
+};
+
+/** A request as PostHog's network recorder lists it. */
+type RecordedRequest = {
+	name?: string;
+	responseStatus?: number;
+	status?: number;
+	duration?: number;
+	timestamp?: number;
+};
+
+/**
+ * The fields of rrweb's event payloads that are read here; which ones are set
+ * depends on the event. A damaged recording can hold anything in them, so a
+ * reader checks a value before relying on it.
+ */
+export type ReplayData = {
+	href?: string;
+	node?: RecordedNode;
+	source?: number;
+	type?: number;
+	id?: number;
+	x?: number;
+	y?: number;
+	text?: string;
+	isChecked?: boolean;
+	adds?: RecordedAdd[];
+	removes?: Array<{ id: number }>;
+	// unknown: the same attribute values as in RecordedNode.
+	attributes?: Array<{ id: number; attributes?: Record<string, unknown> }>;
+	texts?: Array<{ id: number; value?: string | null }>;
+	tag?: string;
+	plugin?: string;
+	payload?: {
+		href?: string;
+		level?: string;
+		payload?: string | string[];
+		requests?: RecordedRequest[];
+	};
+};
+
+/** One rrweb event. */
 export type ReplayEvent = {
 	type: number;
 	timestamp: number;
-	// Any rrweb payload; every reader below checks the fields it uses.
-	data?: any;
+	data?: ReplayData;
 	/** Set when PostHog gzipped parts of `data`. */
 	cv?: string;
 };
@@ -69,7 +126,10 @@ const LABEL_TEXT = 80;
 /** What is left of MAX_UNPACKED_BYTES while a range is read. */
 type Budget = { left: number };
 
-/** PostHog stores gzipped bytes as a string with one character per byte. */
+/**
+ * PostHog stores gzipped bytes as a string with one character per byte.
+ * unknown: it is a whole payload or one field of it, and the caller knows which.
+ */
 function unpack(value: string, budget: Budget): unknown {
 	if (budget.left < 1) throw new Error('recording range is too large');
 	let bytes: Buffer;
@@ -93,7 +153,9 @@ const isPacked = (value: unknown): value is string =>
 function unpackEvent(event: ReplayEvent, budget: Budget): ReplayEvent {
 	const { cv, ...rest } = event;
 	if (!cv) return event;
-	if (isPacked(rest.data)) return { ...rest, data: unpack(rest.data, budget) };
+	// Readers check each field they use, so unpacked JSON is taken as ReplayData.
+	if (isPacked(rest.data))
+		return { ...rest, data: unpack(rest.data, budget) as ReplayData };
 	if (!rest.data || typeof rest.data !== 'object') return rest;
 	return {
 		...rest,
@@ -108,6 +170,7 @@ function unpackEvent(event: ReplayEvent, budget: Budget): ReplayEvent {
 
 /** A JSON line as `[window_id, event]`; throws when it is anything else. */
 function readLine(line: string): [string, ReplayEvent] {
+	// unknown: a line is whatever PostHog sent until the checks below pass.
 	const value: unknown = JSON.parse(line);
 	const [windowId, event] = Array.isArray(value) ? value : [];
 	if (
@@ -140,6 +203,7 @@ export function readReplayPart(bytes: Uint8Array): ReplayPart {
 
 type PageNode = {
 	tag?: string;
+	// unknown: the values of RecordedNode's attributes.
 	attributes: Record<string, unknown>;
 	text?: string;
 	parent?: number;
@@ -162,6 +226,8 @@ const cut = (value: string, max: number) =>
 class Page {
 	private nodes = new Map<number, PageNode>();
 	private html?: number;
+	/** A node inside an added one had no place on the page. */
+	private lostChild = false;
 
 	constructor(private readonly foreign: Set<string>) {}
 
@@ -169,10 +235,36 @@ class Page {
 		return this.html !== undefined;
 	}
 
-	reset(root: any): void {
+	/** False when a part of the page could not be read. */
+	reset(root: RecordedNode): boolean {
 		this.nodes.clear();
 		this.html = undefined;
-		this.add(root);
+		this.lostChild = false;
+		return this.add(root) && !this.lostChild;
+	}
+
+	/**
+	 * Adds the nodes of one change. A child listed before its parent waits for
+	 * it. False when some never found their place.
+	 */
+	addAll(adds: RecordedAdd[]): boolean {
+		this.lostChild = false;
+		const waiting = new Map<number, RecordedAdd[]>();
+		const place = (add: RecordedAdd) => {
+			const parent = add.parentId ?? -1;
+			if (!this.add(add.node, parent, add.nextId)) {
+				const others = waiting.get(parent) ?? [];
+				others.push(add);
+				waiting.set(parent, others);
+				return;
+			}
+			const id = add.node?.id ?? -1;
+			const children = waiting.get(id) ?? [];
+			waiting.delete(id);
+			children.forEach(place);
+		};
+		adds.forEach(place);
+		return !waiting.size && !this.lostChild;
 	}
 
 	/**
@@ -180,7 +272,11 @@ class Page {
 	 * when its parent isn't on the page. That check also keeps this a tree: a
 	 * node put inside itself has just been removed, so nothing here can loop.
 	 */
-	add(node: any, parent?: number, next?: number | null): boolean {
+	private add(
+		node?: RecordedNode,
+		parent?: number,
+		next?: number | null,
+	): boolean {
 		if (typeof node?.id !== 'number') return false;
 		// A moved node is sent as an add with the id it already had.
 		this.remove(node.id);
@@ -199,7 +295,8 @@ class Page {
 		if (before === undefined || before < 0) siblings?.push(node.id);
 		else siblings?.splice(before, 0, node.id);
 		if (tag && this.isForeign(node.id)) this.foreign.add(this.label(node.id));
-		for (const child of node.childNodes ?? []) this.add(child, node.id);
+		for (const child of node.childNodes ?? [])
+			if (!this.add(child, node.id)) this.lostChild = true;
 		return true;
 	}
 
@@ -217,6 +314,7 @@ class Page {
 		if (node) node.text = text;
 	}
 
+	// unknown: the values of RecordedNode's attributes.
 	setAttributes(id: number, attributes: Record<string, unknown>): void {
 		const node = this.nodes.get(id);
 		if (node) node.attributes = { ...node.attributes, ...attributes };
@@ -463,7 +561,7 @@ export class ReplayTimeline {
 
 		if (event.type === FULL_SNAPSHOT) {
 			const before = page.pageText();
-			page.reset(data.node);
+			if (data.node && !page.reset(data.node)) this.unreadChanges += 1;
 			const text = page.pageText();
 			if (text !== before) show(text);
 			for (const id of page.outsiders())
@@ -492,7 +590,7 @@ export class ReplayTimeline {
 				for (const request of data.payload?.requests ?? []) {
 					const status = request.responseStatus ?? request.status;
 					const ms = Number.isFinite(request.duration)
-						? Math.round(request.duration)
+						? Math.round(request.duration ?? 0)
 						: 0;
 					const failed = typeof status === 'number' && status >= 400;
 					if (!failed && ms < SLOW_REQUEST_MS) continue;
@@ -521,18 +619,15 @@ export class ReplayTimeline {
 			}
 			for (const removed of data.removes ?? []) page.remove(removed.id);
 			const adds = (data.adds ?? []).filter(
-				(add: any) => typeof add?.node?.id === 'number',
+				(add) => typeof add?.node?.id === 'number',
 			);
-			let unattached = false;
-			for (const { parentId, nextId, node } of adds)
-				if (!page.add(node, parentId ?? -1, nextId)) unattached = true;
-			if (unattached) this.unreadChanges += 1;
+			if (!page.addAll(adds)) this.unreadChanges += 1;
 			// rrweb lists a new element's children as adds of their own: reading
 			// only the outermost ones gives each text once, in page order.
-			const ids = new Set(adds.map((add: any) => add.node.id));
+			const ids = new Set(adds.map((add) => add.node?.id));
 			const changed: number[] = adds
-				.filter((add: any) => !ids.has(add.parentId))
-				.map((add: any) => add.node.id);
+				.filter((add) => !ids.has(add.parentId))
+				.map((add) => add.node?.id ?? -1);
 			for (const { id, attributes } of data.attributes ?? [])
 				page.setAttributes(id, attributes ?? {});
 			for (const { id, value } of data.texts ?? []) {
@@ -554,8 +649,8 @@ export class ReplayTimeline {
 		if (data.source === MOUSE_INTERACTION && data.type === CLICK) {
 			tab.input = undefined;
 			push('click', {
-				...page.name(page.control(data.id)),
-				...(Number.isFinite(data.x) && Number.isFinite(data.y)
+				...page.name(page.control(data.id ?? -1)),
+				...(typeof data.x === 'number' && typeof data.y === 'number'
 					? { x: Math.round(data.x), y: Math.round(data.y) }
 					: {}),
 			});
