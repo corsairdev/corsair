@@ -387,8 +387,8 @@ export async function fetchComboSummaries(db: DB): Promise<ComboSummary[]> {
 	}
 	const out: ComboSummary[] = [];
 	byCombo.forEach((m) => {
-		if (m.length < 2) return;
-		const [a, b] = m as [(typeof rows)[number], (typeof rows)[number]];
+		const [a, b] = m;
+		if (!a?.integrationId || !b?.integrationId) return;
 		out.push({
 			slugA: a.integrationId,
 			slugB: b.integrationId,
