@@ -1,3 +1,4 @@
+import type { ApiError } from 'corsair/http';
 import { strToU8 } from 'fflate';
 import { retryAfterMs } from './client';
 import {
@@ -580,9 +581,10 @@ describe('refusals', () => {
 						})
 					: real(...args),
 		);
-		await expect(
-			client().slides.delete({ itemId: id, slide: 1 }),
-		).rejects.toMatchObject({
+		const refused = await client()
+			.slides.delete({ itemId: id, slide: 1 })
+			.catch((e: unknown) => e);
+		expect(refused).toMatchObject({
 			status: 412,
 			message: expect.stringContaining('changed by someone else'),
 			body: {
@@ -591,7 +593,13 @@ describe('refusals', () => {
 					innerError: { 'request-id': 'r1' },
 				},
 			},
+			cause: { status: 412, body: { error: { message: 'eTag mismatch' } } },
 		});
+		// The deck that was being saved is not handed on with the error.
+		const { request, cause } = refused as ApiError & { cause: ApiError };
+		expect(request.method).toBe('PUT');
+		expect(request).not.toHaveProperty('body');
+		expect(cause.request).not.toHaveProperty('body');
 		await expect(
 			client().presentations.create({ path: 'Decks/Review', slides: [] }),
 		).rejects.toMatchObject({
