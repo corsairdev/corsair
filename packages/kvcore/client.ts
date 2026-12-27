@@ -47,6 +47,7 @@ function errorCode(value: Unchecked): Unchecked {
 			return 'code' in value.error ? value.error.code : undefined;
 		return value.error;
 	}
+	if ('error_code' in value) return value.error_code;
 	return 'code' in value ? value.code : undefined;
 }
 
@@ -78,9 +79,11 @@ function saysNo(value: Unchecked, empty = false) {
 	if ('success' in value && typeof value.success === 'boolean')
 		return !value.success;
 	const bare = Object.keys(value).every((k) => REFUSAL.includes(k));
-	// {"status":"error","message":"..."} refuses. A record can have a status of its own.
+	// {"status":"error","message":"..."} refuses. A status alone can be the one field that
+	// somebody asked for.
 	if (
 		bare &&
+		Object.keys(value).length > 1 &&
 		'status' in value &&
 		/^(error|fail\w*|denied|refused)$/i.test(String(value.status))
 	)
@@ -113,8 +116,17 @@ function saysItWorked(value: Unchecked): boolean {
 	if (Array.isArray(value))
 		return value.every((item) => !blank(item) && saysItWorked(item));
 	// Untrusted JSON: any of these can be missing or of any type.
-	const { status, code, success, message, error, errors, data, ...record } =
-		value as Partial<Record<string, Unchecked>>;
+	const {
+		status,
+		code,
+		success,
+		message,
+		detail,
+		error,
+		errors,
+		data,
+		...record
+	} = value as Partial<Record<string, Unchecked>>;
 	if (
 		!blank(error) ||
 		!blank(errors) ||
@@ -123,6 +135,8 @@ function saysItWorked(value: Unchecked): boolean {
 	)
 		return false;
 	if (typeof message === 'string' && FAILED.test(message)) return false;
+	// Django puts its errors there.
+	if (typeof detail === 'string' && !saysItWorked(detail)) return false;
 	// A frame promises a record. An empty one is only fine beside a clear yes.
 	if (!blank(data)) return saysItWorked(data);
 	if (
@@ -132,7 +146,16 @@ function saysItWorked(value: Unchecked): boolean {
 	)
 		return true;
 	if (data !== undefined) return false;
-	if (Object.keys(record).length) return !blank(record);
+	// {"result":"error"} holds a word and no record.
+	if (Object.keys(record).length)
+		return (
+			!blank(record) &&
+			!Object.values(record).some(
+				(item) =>
+					typeof item === 'string' &&
+					/^(error|fail\w*|denied|rejected|refused)$/i.test(item),
+			)
+		);
 	const words = [status, message]
 		.filter((item) => typeof item === 'string' && item)
 		.join(' ');
@@ -191,8 +214,7 @@ function plain(value: Unchecked) {
 	return /^-?\d{1,15}(\.\d+)?$/.test(text) ? Number(text) : text;
 }
 // Numbers and short codes only. An address or a name stays out of the error.
-const say = (value: Unchecked) =>
-	/^[\w.:+-]{1,40}$/.test(String(value)) ? String(value) : 'something else';
+const short = (value: Unchecked) => /^[\w.:+-]{1,40}$/.test(String(value));
 /** What was saved, when it isn't what the request asked for. */
 function saved(asked: Unchecked, value: Unchecked, route: Route) {
 	const wanted = Object.entries(route.repeats ?? {}).map(
@@ -211,7 +233,9 @@ function saved(asked: Unchecked, value: Unchecked, route: Route) {
 		)
 			continue;
 		if (!right.some((item) => plain(item) === plain(found)))
-			return path + ' is ' + say(found) + ' and not ' + say(right[0]);
+			return short(found) && short(right[0])
+				? path + ' is ' + found + ' and not ' + right[0]
+				: path + ' is not what was asked for';
 	}
 }
 /** The status inside such a reply, such as {"status":422,"success":false}. */
@@ -525,6 +549,32 @@ function checkScheduled(reply: Unchecked, args: Fields) {
 		'BoldTrail (kvCORE) answered users.scheduleDeletion, but its reply leaves out at least one of the users. Read them with users.listScheduledDeletions.',
 	);
 }
+const vacation = z.object({
+	vacation: switched,
+	vacation_start_date: z.string().nullish(),
+	vacation_end_date: z.string().nullish(),
+});
+const DAY = 86_400_000;
+// A vacation that starts later answers with 0 until then, so its dates are compared, and
+// the switch only when the day is behind us in every time zone.
+function checkVacation(reply: Unchecked, args: Fields) {
+	const asked = vacation.parse(args.body);
+	const saved = vacation.safeParse(reply).data;
+	const date = (v?: string | null) => v?.slice(0, 10);
+	const { vacation_start_date: start, vacation_end_date: end } = asked;
+	const running =
+		(!start || Date.parse(date(start)!) < Date.now() - 2 * DAY) &&
+		(!end || Date.parse(date(end)!) > Date.now() + DAY);
+	const wrong =
+		!saved ||
+		(start && date(saved.vacation_start_date) !== date(start)) ||
+		(end && date(saved.vacation_end_date) !== date(end)) ||
+		(asked.vacation ? running && !saved.vacation : saved.vacation);
+	if (wrong)
+		throw new Error(
+			'BoldTrail (kvCORE) answered users.setVacation, but its reply shows another vacation than was asked for. Read it with users.getVacation before you change it again.',
+		);
+}
 export async function sendAuthorized(
 	ctx: Caller,
 	id: Id,
@@ -538,5 +588,6 @@ export async function sendAuthorized(
 	if (id === 'contacts.addTags') checkAdded(reply, args);
 	if (id === 'contacts.sendText') checkSent(reply, args);
 	if (id === 'users.scheduleDeletion') checkScheduled(reply, args);
+	if (id === 'users.setVacation') checkVacation(reply, args);
 	return reply;
 }

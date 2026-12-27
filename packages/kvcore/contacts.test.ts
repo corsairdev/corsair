@@ -217,6 +217,44 @@ it('checks that every user is on the list for deletion', async () => {
 	for (let i = 0; i < 2; i++)
 		await expect(schedule()).rejects.toThrow('leaves out at least one');
 });
+it('takes a vacation that starts later for saved, by its dates', async () => {
+	const day = (days: number) =>
+		new Date(Date.now() + days * 86_400_000).toISOString().slice(0, 10);
+	const set = (asked: object, saved: object) => {
+		mock().mockResolvedValueOnce(
+			Response.json({
+				vacation: 0,
+				vacation_start_date: null,
+				vacation_end_date: null,
+				...saved,
+			}),
+		);
+		return endpoints.users.setVacation(ctx, {
+			user_id: 1,
+			body: { vacation: 1, ...asked },
+		});
+	};
+	const later = { vacation_start_date: day(10), vacation_end_date: day(20) };
+	const now = { vacation_start_date: day(-10), vacation_end_date: day(20) };
+	await expect(set(later, later)).resolves.toMatchObject({ vacation: 0 });
+	await expect(set(now, { ...now, vacation: 1 })).resolves.toMatchObject({
+		vacation: 1,
+	});
+	await expect(set({}, { vacation: 1 })).resolves.toMatchObject({
+		vacation: 1,
+	});
+	await expect(set({ vacation: 0 }, {})).resolves.toMatchObject({
+		vacation: 0,
+	});
+	for (const [asked, saved] of [
+		[later, {}],
+		[later, { ...later, vacation_end_date: day(30) }],
+		[now, now],
+		[{}, {}],
+		[{ vacation: 0 }, { vacation: 1 }],
+	] as const)
+		await expect(set(asked, saved)).rejects.toThrow('shows another vacation');
+});
 it('keeps what the plain operations leave out', () => {
 	expect(routes['contacts.create'].riskLevel).toBe('write');
 	for (const id of [

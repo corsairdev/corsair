@@ -37,6 +37,9 @@ export type Route = {
 	 * blank body or a sentence that says it worked is a finished change. With tells, the
 	 * sentence has to be there. */
 	open?: true;
+	/** Only the status of the answer is documented. Any answer is a finished change, unless
+	 * it names an error. */
+	anyAnswer?: true;
 	/** An empty object is a real answer here, such as nothing found. */
 	mayBeEmpty?: true;
 	/** A finished change answers with at least one of these fields, such as data.id. */
@@ -180,7 +183,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'write',
 		description:
-			'Change the details of a contact, such as name, email, phone, address or property wishes. The agent is not notified. Status, agent, privacy and permissions for messages change with contacts.updateSettings. The permissions stay on for a new number or address, so switch them off there when the person did not agree to messages at it. It stops when the contact has no agent, because BoldTrail then gives the contact to one by its lead routing rules: name the agent with contacts.updateSettings first. The contact is read first, and its saved permissions for texts, emails and calls go along, because BoldTrail switches automated texts on when an update says nothing about them.',
+			'Change the details of a contact, such as name, email, phone, address or property wishes. The agent is not notified. Status, agent, privacy and permissions for messages change with contacts.updateSettings. The permissions stay on for a new number or address, so switch them off there when the person did not agree to messages at it. It stops when the contact has no agent, because BoldTrail then gives the contact to one by its lead routing rules: name the agent with contacts.updateSettings first. The contact is read right before the change, and its saved permissions for texts, emails and calls go along, because BoldTrail switches automated texts on when an update says nothing about them. BoldTrail cannot refuse a change when somebody else saved in between, so do not change the permissions of the same contact at the same moment.',
 		headers: {
 			'X-Account-ID': 'child_account_id',
 			'X-External-ID-2': 'child_user_external_id',
@@ -202,7 +205,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description:
-			'Change the status, agent, privacy or message permissions of a contact. A new status can start or stop campaigns that message them, and a permission set to 1 lets BoldTrail send them automated messages. Status 6 archives the contact. An agent can only be set while there is none. A contact without an agent gets one by the lead routing rules of the account unless you name one here. The contact is read first, and its saved permissions for texts, emails and calls go along, because BoldTrail switches automated texts on when an update says nothing about them.',
+			'Change the status, agent, privacy or message permissions of a contact. A new status can start or stop campaigns that message them, and a permission set to 1 lets BoldTrail send them automated messages. Status 6 archives the contact. An agent can only be set while there is none. A contact without an agent gets one by the lead routing rules of the account unless you name one here. The contact is read right before the change, and its saved permissions for texts, emails and calls go along, because BoldTrail switches automated texts on when an update says nothing about them. BoldTrail cannot refuse a change when somebody else saved in between, so do not change the permissions of the same contact at the same moment.',
 		headers: {
 			'X-Account-ID': 'child_account_id',
 			'X-External-ID-2': 'child_user_external_id',
@@ -953,12 +956,11 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description:
-			'Start or end the vacation of a user. New leads can go to others meanwhile. Without vacation_end_date it lasts until you send vacation 0. A start in the future begins by itself.',
+			'Start or end the vacation of a user. New leads can go to others meanwhile. Without vacation_end_date it lasts until you send vacation 0. A start in the future begins by itself, and the reply says vacation 0 until then.',
 		headers: {
 			'X-Account-ID': 'child_account_id',
 			'X-External-ID-2': 'child_user_external_id',
 		},
-		repeats: { vacation: 'vacation' },
 		tells: ['vacation', 'vacation_start_date', 'vacation_end_date'],
 	},
 	'users.getDetails': {
