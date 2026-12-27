@@ -61,16 +61,16 @@ const hook = z
 		(v) => !/(\*\*\*|%2a%2a%2a)/i.test(v),
 		'Give the whole address, *** stands for a part that is hidden',
 	)
-	.refine(
-		(v) => !/^https?:\/\/[^/?#]*@/i.test(v),
-		'Leave the login out of the address',
-	);
+	.refine((v) => {
+		const url = URL.canParse(v) ? new URL(v) : undefined;
+		return !url?.username && !url?.password;
+	}, 'Leave the login out of the address');
+// It is sent as it is, so the check looks past space around the document.
 const bxml = z
 	.string()
-	.trim()
 	.max(262144)
-	.regex(
-		/^(<\?xml[^>]*\?>\s*)?<Bxml[\s>][\s\S]*<\/Bxml>$/i,
+	.refine(
+		(v) => /^(<\?xml[^>]*\?>)?\s*<Bxml[\s>][\s\S]*<\/Bxml>$/i.test(v.trimEnd()),
 		'Use a whole BXML document, from <Bxml> to </Bxml>',
 	);
 const label = z
@@ -664,19 +664,19 @@ const messagesListInput = z
 		messageId: identifier
 			.optional()
 			.describe(
-				'The ID of the message to search for. Special characters need to be encoded using URL encoding. Message IDs could come in different formats, e.g., 9e0df4ca-b18d-40d7-a59f-82fcdf5ae8e6 and 1589228074636lm4k2je7j7jklbn2 are valid message ID formats. Note that you must include at least one query parameter.',
+				'The ID of the message to search for. Message IDs could come in different formats, e.g., 9e0df4ca-b18d-40d7-a59f-82fcdf5ae8e6 and 1589228074636lm4k2je7j7jklbn2 are valid message ID formats. Note that you must include at least one query parameter.',
 			),
 		sourceTn: z
 			.string()
 			.optional()
 			.describe(
-				"The phone number that sent the message. Accepted values are: a single full phone number a comma separated list of full phone numbers (maximum of 10) or a single partial phone number (minimum of 5 characters e.g. '%2B1919').",
+				"The phone number that sent the message. Accepted values are: a single full phone number a comma separated list of full phone numbers (maximum of 10) or a single partial phone number (minimum of 5 characters e.g. '+1919').",
 			),
 		destinationTn: z
 			.string()
 			.optional()
 			.describe(
-				"The phone number that received the message. Accepted values are: a single full phone number a comma separated list of full phone numbers (maximum of 10) or a single partial phone number (minimum of 5 characters e.g. '%2B1919').",
+				"The phone number that received the message. Accepted values are: a single full phone number a comma separated list of full phone numbers (maximum of 10) or a single partial phone number (minimum of 5 characters e.g. '+1919').",
 			),
 		messageStatus: z
 			.enum([
@@ -701,7 +701,7 @@ const messagesListInput = z
 			.string()
 			.optional()
 			.describe(
-				'The name of the carrier used for this message. Possible values include but are not limited to Verizon and TMobile. Special characters need to be encoded using URL encoding (i.e. AT&T should be passed as AT%26T).',
+				'The name of the carrier used for this message. Possible values include but are not limited to Verizon and TMobile.',
 			),
 		messageType: z
 			.enum(['sms', 'mms', 'rcs'])
@@ -1225,13 +1225,13 @@ const phoneNumbersListInServiceInput = z.strictObject({
 		.string()
 		.optional()
 		.describe(
-			'The starting date of a search in yy-mm-dd format. startdate and enddate <strong>must</strong> be used as a pair.',
+			'The starting date of a search in yy-mm-dd format. startdate and enddate must be used as a pair.',
 		),
 	endDate: z
 		.string()
 		.optional()
 		.describe(
-			'The ending date of a search in yy-mm-dd format. startdate and enddate <strong>must</strong> be used as a pair.',
+			'The ending date of a search in yy-mm-dd format. startdate and enddate must be used as a pair.',
 		),
 	countryCodeA3: z
 		.string()
@@ -1267,14 +1267,14 @@ const phoneNumbersListInServiceInput = z.strictObject({
 		.int()
 		.optional()
 		.describe(
-			'<p>The 6-digit prefix associated with the TN.</p><ul><li>Allowed number ranges for NPA are [2-9] for the first digit and [0-9] for both the second and third digits.</li><li>Allowed number ranges for NXX are [2-9] for the first digit and [0-9] for both the second and third digits.</li></ul>',
+			'The 6-digit prefix associated with the TN. Allowed number ranges for NPA are [2-9] for the first digit and [0-9] for both the second and third digits. Allowed number ranges for NXX are [2-9] for the first digit and [0-9] for both the second and third digits.',
 		),
 	npaNxxx: z
 		.number()
 		.int()
 		.optional()
 		.describe(
-			'<p>The 7-digit prefix associated with the TN.</p><ul><li>Allowed number ranges for NPA are [2-9] for the first digit and [0-9] for both the second and third digits.</li><li>Allowed number ranges for NXXX are [2-9] for the first digit and [0-9] the rest of the (X) digits.</li></ul>',
+			'The 7-digit prefix associated with the TN. Allowed number ranges for NPA are [2-9] for the first digit and [0-9] for both the second and third digits. Allowed number ranges for NXXX are [2-9] for the first digit and [0-9] the rest of the (X) digits.',
 		),
 	lata: z
 		.number()
@@ -1316,13 +1316,13 @@ const phoneNumbersListDisconnectedInput = z.strictObject({
 		.string()
 		.optional()
 		.describe(
-			'The starting date of a search in yy-mm-dd format. startdate and enddate <strong>must</strong> be used as a pair.',
+			'The starting date of a search in yy-mm-dd format. startdate and enddate must be used as a pair.',
 		),
 	endDate: z
 		.string()
 		.optional()
 		.describe(
-			'The ending date of a search in yy-mm-dd format. startdate and enddate <strong>must</strong> be used as a pair.',
+			'The ending date of a search in yy-mm-dd format. startdate and enddate must be used as a pair.',
 		),
 });
 const phoneNumbersCountDisconnectedInput = z.strictObject({
@@ -1330,19 +1330,21 @@ const phoneNumbersCountDisconnectedInput = z.strictObject({
 		.string()
 		.optional()
 		.describe(
-			'The starting date of a search in yy-mm-dd format. startdate and enddate <strong>must</strong> be used as a pair.',
+			'The starting date of a search in yy-mm-dd format. startdate and enddate must be used as a pair.',
 		),
 	endDate: z
 		.string()
 		.optional()
 		.describe(
-			'The ending date of a search in yy-mm-dd format. startdate and enddate <strong>must</strong> be used as a pair.',
+			'The ending date of a search in yy-mm-dd format. startdate and enddate must be used as a pair.',
 		),
 });
 const phoneNumbersGetInput = z.strictObject({ tn: tel });
 const phoneNumbersGetDetailsInput = z.strictObject({ tn: tel });
 const phoneNumbersGetEmergencyAddressInput = z.strictObject({
-	tn: tel.describe('A 10 Digit TN'),
+	tn: tel.describe(
+		'The number with + and the country code, such as +19195551234.',
+	),
 });
 const phoneNumbersGetRateCenterInput = z.strictObject({ tn: tel });
 const phoneNumbersGetLataInput = z.strictObject({ tn: tel });
@@ -1374,12 +1376,6 @@ const availableNumbersSearchInput = z.strictObject({
 		.optional()
 		.describe(
 			'The name of the city. The system defaults to return all cities when the query parameter is not passed. The countryCodeA3 is a required parameter with city. Some phone number types like TOLL_FREE may not have any associated cities.',
-		),
-	features: z
-		.string()
-		.optional()
-		.describe(
-			'**Deprecated** — use `capabilities` instead. The product features supported by the number. Multiple values can be specified by repeating the parameter.',
 		),
 	quantity: z
 		.number()
@@ -1467,8 +1463,15 @@ const availableNumbersSearchInput = z.strictObject({
 			'If set to true, restricts results to consecutive phone numbers only (NANP searches only). - At least one geographic or toll-free filter must be provided: `areaCode`, `npaNxx`, `npaNxxx`, `rateCenter`, `city`, `zip`, `state`, `lata`, `tollFreeVanity`, `tollFreeWildCardPattern`, or `localVanity`. - `quantity` must not exceed **100**.',
 		),
 	zip: z
-		.number()
-		.int()
+		.union([
+			z
+				.string()
+				.regex(
+					/^\d{5}(-\d{4})?$/,
+					'Write the ZIP code as text, such as 02108 or 27607-1234',
+				),
+			z.number().int().min(10000).max(99999),
+		])
 		.optional()
 		.describe('A five-digit (XXXXX) or nine-digit (XXXXX-XXXX) format value.'),
 	orderBy: z
@@ -1477,6 +1480,36 @@ const availableNumbersSearchInput = z.strictObject({
 		.describe(
 			'The field by which the results should be sorted. Possible values: fullNumber, npaNxxx, npaNxx, areaCode.',
 		),
+	capabilities: z
+		.array(
+			z.enum([
+				'INBOUND_VOICE',
+				'OUTBOUND_VOICE_NATIONAL',
+				'OUTBOUND_VOICE_INTERNATIONAL',
+				'EMERGENCY_SERVICES',
+				'MESSAGING',
+			]),
+		)
+		.min(1)
+		.describe(
+			'Only numbers that can do at least one of these. Needs countryCodeA3.',
+		)
+		.optional(),
+	excludeCapabilities: z
+		.array(
+			z.enum([
+				'INBOUND_VOICE',
+				'OUTBOUND_VOICE_NATIONAL',
+				'OUTBOUND_VOICE_INTERNATIONAL',
+				'EMERGENCY_SERVICES',
+				'MESSAGING',
+			]),
+		)
+		.min(1)
+		.describe(
+			'Only numbers that lack at least one of these. Needs countryCodeA3.',
+		)
+		.optional(),
 });
 const availableNumbersListExchangesInput = z.strictObject({
 	areaCode: z
@@ -1519,13 +1552,13 @@ const numberOrdersListInput = z.strictObject({
 		.string()
 		.optional()
 		.describe(
-			'The starting date of a search in yy-mm-dd format. startdate and enddate <strong>must</strong> be used as a pair.',
+			'The starting date of a search in yy-mm-dd format. startdate and enddate must be used as a pair.',
 		),
 	endDate: z
 		.string()
 		.optional()
 		.describe(
-			'The ending date of a search in yy-mm-dd format. startdate and enddate <strong>must</strong> be used as a pair.',
+			'The ending date of a search in yy-mm-dd format. startdate and enddate must be used as a pair.',
 		),
 	customerOrderId: identifier
 		.optional()
@@ -1695,13 +1728,13 @@ const disconnectsListInput = z.strictObject({
 		.string()
 		.optional()
 		.describe(
-			'The starting date of a search in yy-mm-dd format. startdate and enddate <strong>must</strong> be used as a pair.',
+			'The starting date of a search in yy-mm-dd format. startdate and enddate must be used as a pair.',
 		),
 	endDate: z
 		.string()
 		.optional()
 		.describe(
-			'The ending date of a search in yy-mm-dd format. startdate and enddate <strong>must</strong> be used as a pair.',
+			'The ending date of a search in yy-mm-dd format. startdate and enddate must be used as a pair.',
 		),
 	userid: z
 		.string()
@@ -2453,7 +2486,7 @@ const subAccountsListInput = z.strictObject({
 		.boolean()
 		.optional()
 		.describe(
-			'Provides a response payload with a list of locations for every Sub-Account on Account with fields: <ul> <li>LocationId (PeerId)</li> <li>LocationName (PeerName)</li> <li>Description</li> <li>IsDefaultLocation (IsDefaultPeer)</li> <li>Address</li> <li>FinalDestinationUri</li> <li>PremiseTrunks</li> <li>CallingName</li> <li>SsSendToCustomer</li> </ul> <p>Also each Sub-Account will contain a count of locations on it:</p> <ul> <li>SipPeerCount</li> </ul>',
+			'Provides a response payload with a list of locations for every Sub-Account on Account with fields:  LocationId (PeerId); LocationName (PeerName); Description; IsDefaultLocation (IsDefaultPeer); Address; FinalDestinationUri; PremiseTrunks; CallingName; SsSendToCustomer  Also each Sub-Account will contain a count of locations on it: SipPeerCount ',
 		),
 	summary: z
 		.boolean()
@@ -3964,17 +3997,17 @@ const portInsListInput = z.strictObject({
 		})
 		.optional()
 		.describe(
-			'Filter and sort parameter for processing status. Legacy scalar form (`status=complete`) is preserved for backward compatibility. V3 bracket form adds sort control: `status[eq]=COMPLETE` (filter) and `status[sort]=ASC` (sort). Multiple values may be comma-separated for OR semantics (e.g. `status[eq]=PENDING,COMPLETE`).',
+			'Filter and sort parameter for processing status. eq takes one status or more with commas between them, such as PENDING,COMPLETE.',
 		),
 	startdate: day
 		.optional()
 		.describe(
-			'<p>The earliest date that the order was last modified. <strong>NOTE: </strong> startdate and enddate must be simultaneously declared.</p>',
+			'The earliest date that the order was last modified. Note: startdate and enddate must be simultaneously declared.',
 		),
 	enddate: day
 		.optional()
 		.describe(
-			'<p>The latest date that the order was last modified. <strong>NOTE: </strong> startdate and enddate must be simultaneously declared.</p>',
+			'The latest date that the order was last modified. Note: startdate and enddate must be simultaneously declared.',
 		),
 	tn: z
 		.number()
@@ -3982,7 +4015,7 @@ const portInsListInput = z.strictObject({
 		.positive()
 		.optional()
 		.describe(
-			'<p><b class="required">*</b> The billing telephone number associated with the port-in(s). Note that tn cannot be combined with any of the date-based query parameters (date, startdate, or enddate).</p>',
+			'The billing telephone number associated with the port-in(s). Note that tn cannot be combined with any of the date-based query parameters (date, startdate, or enddate).',
 		),
 	countryCodeA3: z
 		.string()
@@ -4004,9 +4037,7 @@ const portInsListInput = z.strictObject({
 			sort: z.enum(['ASC', 'DESC']).optional(),
 		})
 		.optional()
-		.describe(
-			'Filter and sort parameter for Customer Order ID. Legacy scalar form (`customerOrderId=PO-58472159`) is preserved for backward compatibility. V3 bracket form adds sort control: `customerOrderId[eq]`, `customerOrderId[startsWith]`, `customerOrderId[sort]`.',
-		),
+		.describe('Filter and sort parameter for Customer Order ID.'),
 	pon: z
 		.strictObject({
 			eq: z.string().optional().describe('Exact match on PON.'),
@@ -4014,9 +4045,7 @@ const portInsListInput = z.strictObject({
 			sort: z.enum(['ASC', 'DESC']).optional(),
 		})
 		.optional()
-		.describe(
-			'Filter and sort parameter for PON (Port Order Number). Legacy scalar form (`pon=979E019287CDF6A1`) is preserved for backward compatibility. V3 bracket form adds sort control: `pon[eq]`, `pon[startsWith]`, `pon[sort]`.',
-		),
+		.describe('Filter and sort parameter for PON (Port Order Number).'),
 	date: day
 		.optional()
 		.describe(
@@ -4077,7 +4106,7 @@ const portInsGetStatusHistoryInput = z.strictObject({
 		.string()
 		.optional()
 		.describe(
-			'<p><b class="required">*</b> The port order number. Note that pon cannot be combined with any of the date-based query parameters (date, startdate, or enddate).</p>',
+			'The port order number. Note that pon cannot be combined with any of the date-based query parameters (date, startdate, or enddate).',
 		),
 	orderId: identifier
 		.optional()
@@ -4217,7 +4246,7 @@ const lineOptionsListInput = z.strictObject({
 		.string()
 		.optional()
 		.describe(
-			'<b>*</b> This search parameter represents the internal Bandwidth App API ID that has been assigned to the TN Options order. This parameter is the first few characters of the internal ID - the entire ID does not need to be specified.',
+			'This search parameter represents the internal Bandwidth App API ID that has been assigned to the TN Options order. This parameter is the first few characters of the internal ID - the entire ID does not need to be specified.',
 		),
 	orderDetails: z
 		.boolean()
@@ -4400,13 +4429,13 @@ const insightsListCallsInput = z.strictObject({
 		.string()
 		.optional()
 		.describe(
-			'Filter by the source IP address of the call. Accepts IPv4 or IPv6 format. IPv6 colons must be URL-encoded as `%3A`. Filter Type: Exact Match.',
+			'Filter by the source IP address of the call. Accepts IPv4 or IPv6 format. Filter Type: Exact Match.',
 		),
 	destinationIp: z
 		.string()
 		.optional()
 		.describe(
-			'Filter by the destination IP address of the call. Accepts IPv4 or IPv6 format. IPv6 colons must be URL-encoded as `%3A`. Filter Type: Exact Match.',
+			'Filter by the destination IP address of the call. Accepts IPv4 or IPv6 format. Filter Type: Exact Match.',
 		),
 	qualityStatus: z
 		.enum(['GOOD', 'AVERAGE', 'BAD'])

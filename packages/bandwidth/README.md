@@ -91,8 +91,8 @@ pnpm add @corsair-dev/bandwidth
 | `locations.listNumbers` | `bandwidth.api.locations.listNumbers` | `read` | List the numbers of a location. |
 | `locations.updateNumber` | `bandwidth.api.locations.updateNumber` | `destructive` | Change call forwarding, caller name display, number format or texting of a number. With callForward all calls to it go to another phone. |
 | `lookups.getBulk` | `bandwidth.api.lookups.getBulk` | `read` | Read the result of lookups.startBulk. |
-| `lookups.getCallerName` | `bandwidth.api.lookups.getCallerName` | `write` | Look up the name that shows for a caller. dryRun true only checks the request and is free. Bandwidth charges for it. |
-| `lookups.lookUp` | `bandwidth.api.lookups.lookUp` | `write` | Look up the carrier, the line type and whether a number works, for up to 100 numbers. Bandwidth charges for it. |
+| `lookups.getCallerName` | `bandwidth.api.lookups.getCallerName` | `read` | Look up the name that shows for a caller. dryRun true only checks the request and is free. Bandwidth charges for it. |
+| `lookups.lookUp` | `bandwidth.api.lookups.lookUp` | `read` | Look up the carrier, the line type and whether a number works, for up to 100 numbers. Bandwidth charges for it. |
 | `lookups.startBulk` | `bandwidth.api.lookups.startBulk` | `write` | Start a lookup of up to 15,000 numbers. lookups.getBulk has the result. Bandwidth charges for it. |
 | `media.delete` | `bandwidth.api.media.delete` | `destructive` | Delete a file. Texts that use it lose the picture. It cannot be undone. |
 | `media.download` | `bandwidth.api.media.download` | `read` | Download a file of a picture message. |
@@ -157,7 +157,7 @@ pnpm add @corsair-dev/bandwidth
 | `recordings.list` | `bandwidth.api.recordings.list` | `read` | List the recordings of all calls, up to 1,000, by number or time. |
 | `recordings.listByCall` | `bandwidth.api.recordings.listByCall` | `read` | List the recordings of one call. |
 | `recordings.setState` | `bandwidth.api.recordings.setState` | `destructive` | Pause or resume the recording of a running call. While it is paused nothing is kept. |
-| `recordings.transcribe` | `bandwidth.api.recordings.transcribe` | `write` | Turn a recording into text. It takes a while, then recordings.getTranscription has it. The recording has to be longer than half a second and shorter than 4 hours. Bandwidth charges for it. |
+| `recordings.transcribe` | `bandwidth.api.recordings.transcribe` | `destructive` | Turn a recording into text. It takes a while, then recordings.getTranscription has it. The recording has to be longer than half a second and shorter than 4 hours. Bandwidth charges for it. |
 | `reports.create` | `bandwidth.api.reports.create` | `write` | Make a report as a file. reports.get says when it is ready. Names and filters are in reports.listDefinitions. |
 | `reports.createSchedule` | `bandwidth.api.reports.createSchedule` | `write` | Let a report run by itself again and again. It goes on until you turn it off. ownerAccountId is the ID in account.get. |
 | `reports.deleteSchedule` | `bandwidth.api.reports.deleteSchedule` | `destructive` | Delete a schedule. Reports it made stay. It cannot be undone. |
@@ -172,7 +172,7 @@ pnpm add @corsair-dev/bandwidth
 | `reports.updateSchedule` | `bandwidth.api.reports.updateSchedule` | `destructive` | Change a schedule. Fields you leave out stay, but filters replaces all saved filters. |
 | `reputation.createGroup` | `bandwidth.api.reputation.createGroup` | `write` | Create a group for watched numbers. intent says what the calls are for, and carriers see it. |
 | `reputation.deleteGroup` | `bandwidth.api.reputation.deleteGroup` | `destructive` | Delete a group. Its numbers are no longer watched. It cannot be undone. |
-| `reputation.getAccount` | `bandwidth.api.reputation.getAccount` | `read` | Read how many numbers the account may have watched for spam labels, and how many it has. |
+| `reputation.getAccount` | `bandwidth.api.reputation.getAccount` | `read` | Read whether the account may have numbers watched for spam labels: status, type and features. reputation.getStats counts the numbers. |
 | `reputation.getGroup` | `bandwidth.api.reputation.getGroup` | `read` | Read one group of watched numbers. |
 | `reputation.getHistory` | `bandwidth.api.reputation.getHistory` | `read` | Read how carriers showed a number over time. |
 | `reputation.getStats` | `bandwidth.api.reputation.getStats` | `read` | Count watched numbers by how carriers show them. |

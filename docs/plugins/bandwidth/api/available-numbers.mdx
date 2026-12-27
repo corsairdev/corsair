@@ -65,7 +65,13 @@ Find numbers you can order, by area code, city, state, ZIP or a word in the digi
 **Risk:** `read`
 
 ```ts
-await corsair.bandwidth.api.availableNumbers.search({ areaCode: '919', quantity: 10, enableTNDetail: true });
+await corsair.bandwidth.api.availableNumbers.search({
+	countryCodeA3: 'USA',
+	areaCode: '919',
+	quantity: 10,
+	enableTNDetail: true,
+	capabilities: ['MESSAGING', 'INBOUND_VOICE'],
+});
 ```
 
 **Input**
@@ -76,7 +82,6 @@ await corsair.bandwidth.api.availableNumbers.search({ areaCode: '919', quantity:
 | `phoneNumberType` | `GEOGRAPHIC \| NATIONAL \| MOBILE \| TOLL_FREE \| SHARED_COST` | No | The type of phone number. The system defaults to return phone numbers of all types when the query parameter is not passed. The countryCodeA3 is a required parameter with phone number type. |
 | `areaCode` | `string` | No | The 1 to 6 digit area code associated with the phone number. The system defaults to return all area codes when the query parameter is not passed. The countryCodeA3 is a required parameter with areaCode. |
 | `city` | `string` | No | The name of the city. The system defaults to return all cities when the query parameter is not passed. The countryCodeA3 is a required parameter with city. Some phone number types like TOLL_FREE may not have any associated cities. |
-| `features` | `string` | No | **Deprecated** — use `capabilities` instead. The product features supported by the number. Multiple values can be specified by repeating the parameter. |
 | `quantity` | `number` | Yes | Maximum number of results to return. Defaults to 5000. - With `searchPattern` (consecutive search): must be **10**, **25**, **50**, or **100**. Returns up to 10 blocks, capped at 1000 total numbers. - With `enableConsecutive=true`: must not exceed **100**. |
 | `enableTNDetail` | `boolean` | No | If set to true, a list of details associated with the telephone number (rate center, abbreviation, city, etc.) will be displayed along with the TN. The default is false. |
 | `LCA` | `boolean` | No | If set to true, restricts results to phone numbers within the local calling area of the specified search criteria. Defaults to true. |
@@ -91,8 +96,10 @@ await corsair.bandwidth.api.availableNumbers.search({ areaCode: '919', quantity:
 | `localVanity` | `string` | No | Requested vanity number. Valid range is from 4 to 7 alphanumeric characters. |
 | `searchPattern` | `string` | No | Pattern used to search for consecutive blocks of available phone numbers. Supplying this parameter enables consecutive number search mode. |
 | `enableConsecutive` | `boolean` | No | If set to true, restricts results to consecutive phone numbers only (NANP searches only). - At least one geographic or toll-free filter must be provided: `areaCode`, `npaNxx`, `npaNxxx`, `rateCenter`, `city`, `zip`, `state`, `lata`, `tollFreeVanity`, `tollFreeWildCardPattern`, or `localVanity`. - `quantity` must not exceed **100**. |
-| `zip` | `number` | No | A five-digit (XXXXX) or nine-digit (XXXXX-XXXX) format value. |
+| `zip` | `string \| number` | No | A five-digit (XXXXX) or nine-digit (XXXXX-XXXX) format value. |
 | `orderBy` | `string` | No | The field by which the results should be sorted. Possible values: fullNumber, npaNxxx, npaNxx, areaCode. |
+| `capabilities` | `(INBOUND_VOICE \| OUTBOUND_VOICE_NATIONAL \| OUTBOUND_VOICE_INTERNATIONAL \| EMERGENCY_SERVICES \| MESSAGING)[]` | No | Only numbers that can do at least one of these. Needs countryCodeA3. |
+| `excludeCapabilities` | `(INBOUND_VOICE \| OUTBOUND_VOICE_NATIONAL \| OUTBOUND_VOICE_INTERNATIONAL \| EMERGENCY_SERVICES \| MESSAGING)[]` | No | Only numbers that lack at least one of these. Needs countryCodeA3. |
 
 
 

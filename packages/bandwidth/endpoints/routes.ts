@@ -302,7 +302,7 @@ export const routes = {
 		method: 'POST',
 		path: '/api/v2/accounts/:account/calls/{callId}/recordings/{recordingId}/transcription',
 		query: [],
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
 			'Turn a recording into text. It takes a while, then recordings.getTranscription has it. The recording has to be longer than half a second and shorter than 4 hours. Bandwidth charges for it.',
 		host: 'https://voice.bandwidth.com',
@@ -441,10 +441,9 @@ export const routes = {
 		method: 'POST',
 		path: '/v2/accounts/:account/phoneNumberLookup',
 		query: [],
-		riskLevel: 'write',
+		riskLevel: 'read',
 		description:
 			'Look up the carrier, the line type and whether a number works, for up to 100 numbers. Bandwidth charges for it.',
-		tells: ['links', 'data'],
 	},
 	'lookups.startBulk': {
 		method: 'POST',
@@ -466,10 +465,9 @@ export const routes = {
 		method: 'GET',
 		path: '/api/v2/accounts/:account/cnam/phone-numbers/{phoneNumber}',
 		query: ['dryRun'],
-		riskLevel: 'write',
+		riskLevel: 'read',
 		description:
 			'Look up the name that shows for a caller. dryRun true only checks the request and is free. Bandwidth charges for it.',
-		tells: ['links', 'data'],
 	},
 	'codes.sendByCall': {
 		method: 'POST',
@@ -574,6 +572,10 @@ export const routes = {
 		riskLevel: 'read',
 		description:
 			'Read everything about a number: features, place, carrier, messaging and emergency settings.',
+		hide: [
+			'phoneNumberOptions.portOutPasscode',
+			'hostedPhoneNumberDetails.*.phoneNumberOptions.portOutPasscode',
+		],
 	},
 	'phoneNumbers.getEmergencyAddress': {
 		method: 'GET',
@@ -633,7 +635,6 @@ export const routes = {
 			'phoneNumberType',
 			'areaCode',
 			'city',
-			'features',
 			'quantity',
 			'enableTNDetail',
 			'LCA',
@@ -650,10 +651,13 @@ export const routes = {
 			'enableConsecutive',
 			'zip',
 			'orderBy',
+			'capabilities',
+			'excludeCapabilities',
 		],
 		riskLevel: 'read',
 		description:
 			'Find numbers you can order, by area code, city, state, ZIP or a word in the digits. Use one kind of place at a time.',
+		csv: ['capabilities', 'excludeCapabilities'],
 	},
 	'availableNumbers.listExchanges': {
 		method: 'GET',
@@ -977,7 +981,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'read',
 		description:
-			'Read how many numbers the account may have watched for spam labels, and how many it has.',
+			'Read whether the account may have numbers watched for spam labels: status, type and features. reputation.getStats counts the numbers.',
 	},
 	'reputation.listNumbers': {
 		method: 'GET',
@@ -1628,6 +1632,7 @@ export const routes = {
 		riskLevel: 'read',
 		description:
 			'Read an order that brings numbers over: status, dates and errors.',
+		hide: ['subscriber.pinNumber', 'wirelessInfo.pinNumber'],
 	},
 	'portIns.getStatistics': {
 		method: 'GET',
@@ -1774,6 +1779,7 @@ export const routes = {
 		],
 		riskLevel: 'read',
 		description: 'List the orders that changed options of numbers.',
+		hide: ['orders.*.tnOptionGroups.*.portOutPasscode'],
 	},
 	'lineOptions.get': {
 		method: 'GET',

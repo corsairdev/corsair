@@ -343,6 +343,7 @@ it.each([
 	'recordings.setState',
 	'recordings.delete',
 	'recordings.deleteMedia',
+	'recordings.transcribe',
 	'recordings.deleteTranscription',
 	'transcriptions.delete',
 	'messages.send',
@@ -635,11 +636,16 @@ it('sends a file and an XML document as they are', async () => {
 		),
 	).toBe('iVBORw0KGgo=');
 	expect(xml![1]?.body).toBe(bxml);
+	await call('calls.runBxml', {
+		callId: 'c-1',
+		bxml: '\n<Bxml><Hangup/></Bxml>\n',
+	});
+	expect(spy.mock.calls[2]![1]?.body).toBe('\n<Bxml><Hangup/></Bxml>\n');
 	for (const bad of ['Hello', '<Response></Response>', '<Bxml><Hangup/>'])
 		await expect(
 			call('calls.runBxml', { callId: 'c-1', bxml: bad }),
 		).rejects.toThrow('input at bxml');
-	expect(spy).toHaveBeenCalledTimes(2);
+	expect(spy).toHaveBeenCalledTimes(3);
 });
 it('finds the next page in the headers', async () => {
 	const link =
@@ -711,6 +717,8 @@ it('leaves logins and paths of your own servers out', async () => {
 	for (const bad of [
 		'https://hooks.example.org/***',
 		'https://bob:pw@example.org/x',
+		'https:////bob:pw@example.org/x',
+		'hooks.example.org',
 	])
 		await expect(
 			call('applications.update', {
@@ -718,6 +726,47 @@ it('leaves logins and paths of your own servers out', async () => {
 				body: { msgCallbackUrl: bad },
 			}),
 		).rejects.toThrow('msgCallbackUrl');
+});
+it('leaves out what lets somebody move a number away', async () => {
+	const options = { portOutPasscode: 'private', sms: 'ON' };
+	mock()
+		.mockResolvedValueOnce(
+			Response.json({
+				phoneNumber: '+19195551234',
+				phoneNumberOptions: options,
+				hostedPhoneNumberDetails: [{ phoneNumberOptions: options }],
+			}),
+		)
+		.mockResolvedValueOnce(
+			Response.json({ orders: [{ tnOptionGroups: [options] }] }),
+		)
+		.mockResolvedValueOnce(
+			Response.json({
+				subscriber: { businessName: 'Acme', pinNumber: 'private' },
+				wirelessInfo: { pinNumber: 'private' },
+			}),
+		);
+	const seen = JSON.stringify([
+		await call('phoneNumbers.getDetails', { tn: '+19195551234' }),
+		await call('lineOptions.list', {}),
+		await call('portIns.get', { orderId: 'o1' }),
+	]);
+	expect(seen).toContain('Acme');
+	expect(seen).not.toContain('private');
+});
+it('takes ZIP codes with a leading zero and with four more digits', async () => {
+	const spy = mock();
+	const found = cases.find((x) => x.id === 'availableNumbers.search')!.response;
+	for (const zip of ['02108', '27607-1234', 27607]) {
+		spy.mockResolvedValueOnce(Response.json(found));
+		await call('availableNumbers.search', { quantity: 10, zip });
+		expect(String(spy.mock.lastCall![0])).toMatch(
+			new RegExp('zip=' + zip + '$'),
+		);
+	}
+	await expect(
+		call('availableNumbers.search', { quantity: 10, zip: 2108 }),
+	).rejects.toThrow('input at zip');
 });
 it('names what Bandwidth refuses, and nothing else of its answer', async () => {
 	const change = { applicationId: 'a1', body: { applicationName: 'b' } };
