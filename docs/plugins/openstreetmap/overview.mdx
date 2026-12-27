@@ -1,0 +1,174 @@
+---
+title: "OpenStreetMap plugin"
+sidebarTitle: "Overview"
+description: "Read the map data of OpenStreetMap, its history, notes and GPS traces, and edit the map with your own account."
+---
+
+Use **OpenStreetMap** through Corsair: one client, typed API calls.
+
+**Reading needs nothing.** `openstreetmap()` reads the map, its history, notes and mappers without an account. A sign-in is only for edits, notes, GPS traces and your own profile.
+
+**What you change is public, at once, for everybody.** Millions of maps and apps copy it. Change only what you know from being there, from local knowledge or from sources OpenStreetMap allows, never from another map. Changing many places at once needs the [agreement of the community](https://wiki.openstreetmap.org/wiki/Automated_Edits_code_of_conduct) first, and notes may not be written in masses by scripts or AI agents.
+
+**How an edit works:**
+
+1. `changesets.open` with a comment in the person's own words.
+2. `elements.get` for the element as it is now, with its `version`.
+3. `elements.update` with the whole element. Tags you leave out are taken off the map.
+4. `changesets.close`.
+
+`changesets.upload` does several edits in one go, such as a new path with its new points.
+
+**This is the editing API, not a search or a data service.** There is no search by name: start from an ID or from a small area with `map.getArea`. For many places or whole cities, use an Overpass server or an extract instead. OpenStreetMap can block apps that read too much, so two reads run at a time at most.
+
+**Show where the data comes from.** Map data is © OpenStreetMap contributors, under the [Open Database License](https://www.openstreetmap.org/copyright). Say so wherever you show it.
+
+Scopes for an OAuth application: `read_prefs`, `write_api`, `write_notes`, `read_gpx`, `write_gpx`.
+
+**What you get:**
+
+- 44 typed API operations, 22 of them without a key
+
+## Setup
+
+<Steps>
+
+<Step title="Install">
+<CodeGroup>
+```bash npm
+npm install corsair @corsair-dev/openstreetmap better-sqlite3
+npm install --save-dev @types/better-sqlite3
+```
+```bash yarn
+yarn add corsair @corsair-dev/openstreetmap better-sqlite3
+yarn add --dev @types/better-sqlite3
+```
+```bash pnpm
+pnpm install corsair @corsair-dev/openstreetmap better-sqlite3
+pnpm install --save-dev @types/better-sqlite3
+```
+```bash bun
+bun add corsair @corsair-dev/openstreetmap better-sqlite3
+bun add --dev @types/better-sqlite3
+```
+</CodeGroup>
+
+</Step>
+
+<Step title="Add the plugin">
+```ts corsair.ts
+import Database from 'better-sqlite3';
+import { createCorsair } from 'corsair';
+import { openstreetmap } from '@corsair-dev/openstreetmap';
+
+export const corsair = createCorsair({
+	plugins: [
+		openstreetmap({
+			authType: 'oauth_2',
+		}),
+	],
+	database: new Database('corsair.db'),
+	kek: process.env.CORSAIR_KEK!,
+	multiTenancy: true,
+	hub: {
+		projectApiKey: process.env.CORSAIR_API_KEY!,
+		signingSecret: process.env.CORSAIR_SIGNING_SECRET!,
+	},
+});
+```
+
+With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick start](/quick-start) for KEK + Hub keys, and [Multi-tenancy](/concepts/multi-tenancy) for account isolation.
+
+</Step>
+
+<Step title="Choose authentication">
+<Tabs>
+<Tab title="OAuth 2.0 (Recommended)">
+
+On openstreetmap.org, open My Settings, then OAuth 2 applications, and register a new application. Give it your Corsair redirect URL and the scopes listed in the overview, and copy the client ID and client secret.
+
+```ts
+openstreetmap({
+	authType: 'oauth_2',
+})
+```
+
+More: [OAuth 2.0](/concepts/oauth)
+
+</Tab>
+<Tab title="Managed OAuth">
+
+Managed sign-in requires a Corsair app registration and a Hub provider for openstreetmap. Until both are enabled, use your own OAuth app.
+
+```ts
+openstreetmap({
+	authType: 'managed',
+})
+```
+
+More: [Managed OAuth](/concepts/auth#managed)
+
+</Tab>
+<Tab title="API Key">
+
+Public reads run without a key. For editing the map, writing notes and reading what is yours, store `api_key` for the selected tenant and account. With Hub, enter the values on the connect page. Keep secrets out of shell arguments. See [API key auth](/concepts/api-key).
+
+```ts
+openstreetmap()
+```
+
+More: [API Key](/concepts/api-key)
+
+</Tab>
+</Tabs>
+
+</Step>
+
+<Step title="Connect a tenant">
+Mint a connect link and send the tenant to it. Hub hosts the page and delivers the result to your app — see [Connect / OAuth](/management/connect).
+
+```ts
+const { connectUrl } = await corsair.manage.connect.createLink({
+	plugin: 'openstreetmap',
+	tenantId: 'acme',
+});
+// redirect the user's browser to connectUrl
+```
+
+</Step>
+
+</Steps>
+
+## Example API calls
+
+**Read one element of the map with its tags, version and last editor**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.openstreetmap.api.elements.get({ type: 'node', id: 4326396331 });
+```
+
+
+**Open a changeset, which every edit needs**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.openstreetmap.api.changesets.open({ comment: 'Adding a cafe I visited', source: 'survey' });
+```
+
+
+See the full list on the [API](/plugins/openstreetmap/api) page.
+
+## What's next
+
+<CardGroup cols={2}>
+  <Card title="API reference" href="/plugins/openstreetmap/api">
+    Every `openstreetmap.api.*` operation with input and output types.
+  </Card>
+  <Card title="Connect / OAuth" href="/management/connect">
+    createLink, Hub delivery, and tenant connect flows.
+  </Card>
+  <Card title="Use with agents" href="/mcp-adapters/mcp-adapters">
+    Expose this plugin's operations as MCP tools.
+  </Card>
+</CardGroup>

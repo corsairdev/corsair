@@ -1,0 +1,292 @@
+displayName: OpenStreetMap
+domain: openstreetmap.org
+description: Read the map data of OpenStreetMap, its history, notes and GPS traces, and edit the map with your own account.
+category: data
+docsUrl: https://wiki.openstreetmap.org/wiki/API_v0.6
+recommendedAuth: oauth_2
+authInstructions:
+  oauth_2: On openstreetmap.org, open My Settings, then OAuth 2 applications, and register a new application. Give it your Corsair redirect URL and the scopes listed in the
+    overview, and copy the client ID and client secret.
+  managed: Managed sign-in requires a Corsair app registration and a Hub provider for openstreetmap. Until both are enabled, use your own OAuth app.
+connect:
+  fields:
+    api_key:
+      needed_for: editing the map, writing notes and reading what is yours
+      label: OpenStreetMap access token
+  without_key: ready
+  needs_key:
+  - changesets.open
+  - changesets.close
+  - changesets.upload
+  - changesets.comment
+  - changesets.subscribe
+  - changesets.unsubscribe
+  - elements.create
+  - elements.update
+  - elements.delete
+  - notes.create
+  - notes.comment
+  - notes.close
+  - notes.reopen
+  - notes.subscribe
+  - notes.unsubscribe
+  - traces.get
+  - traces.download
+  - traces.listMine
+  - traces.upload
+  - traces.delete
+  - users.getMe
+  - users.listMyBlocks
+  check:
+    op: users.getMe
+    args: {}
+overviewNote: '**Reading needs nothing.** `openstreetmap()` reads the map, its history, notes and mappers without an account. A sign-in is only for edits, notes, GPS traces
+  and your own profile.
+
+
+  **What you change is public, at once, for everybody.** Millions of maps and apps copy it. Change only what you know from being there, from local knowledge or from sources
+  OpenStreetMap allows, never from another map. Changing many places at once needs the [agreement of the community](https://wiki.openstreetmap.org/wiki/Automated_Edits_code_of_conduct)
+  first, and notes may not be written in masses by scripts or AI agents.
+
+
+  **How an edit works:**
+
+
+  1. `changesets.open` with a comment in the person''s own words.
+
+  2. `elements.get` for the element as it is now, with its `version`.
+
+  3. `elements.update` with the whole element. Tags you leave out are taken off the map.
+
+  4. `changesets.close`.
+
+
+  `changesets.upload` does several edits in one go, such as a new path with its new points.
+
+
+  **This is the editing API, not a search or a data service.** There is no search by name: start from an ID or from a small area with `map.getArea`. For many places or whole
+  cities, use an Overpass server or an extract instead. OpenStreetMap can block apps that read too much, so two reads run at a time at most.
+
+
+  **Show where the data comes from.** Map data is © OpenStreetMap contributors, under the [Open Database License](https://www.openstreetmap.org/copyright). Say so wherever
+  you show it.
+
+
+  Scopes for an OAuth application: `read_prefs`, `write_api`, `write_notes`, `read_gpx`, `write_gpx`.'
+examples:
+  write:
+    path: changesets.open
+    title: Open a changeset, which every edit needs
+    args:
+      comment: Adding a cafe I visited
+      source: survey
+  read:
+    path: elements.get
+    title: Read one element of the map with its tags, version and last editor
+    args:
+      type: node
+      id: 4326396331
+apiExamples:
+  elements.get:
+    args:
+      type: node
+      id: 4326396331
+  changesets.open:
+    args:
+      comment: Adding a cafe I visited
+      source: survey
+  map.getArea:
+    args:
+      bbox:
+        west: -0.001
+        south: 51.5005
+        east: 0.001
+        north: 51.5015
+  elements.getFull:
+    args:
+      type: way
+      id: 4000392204
+  elements.getNodes:
+    args:
+      nodes:
+      - 1
+      - 2
+  elements.getWays:
+    args:
+      ways:
+      - 1
+      - 2
+  elements.getRelations:
+    args:
+      relations:
+      - 1
+      - 2
+  elements.getVersion:
+    args:
+      type: node
+      id: 4326396331
+      version: 1
+  elements.getHistory:
+    args:
+      type: node
+      id: 4326396331
+  elements.listRelations:
+    args:
+      type: way
+      id: 4000392204
+  elements.listWays:
+    args:
+      id: 4326396331
+  changesets.list:
+    args:
+      display_name: mapper1
+      limit: 10
+  changesets.get:
+    args:
+      changeset_id: 10
+      include_discussion: true
+  changesets.getChanges:
+    args:
+      changeset_id: 10
+  changesets.listComments:
+    args:
+      user: 1234
+  changesets.close:
+    args:
+      changeset_id: 999999999
+  changesets.upload:
+    args:
+      changeset_id: 999999999
+      create:
+      - type: node
+        id: -1
+        lat: 51.5
+        lon: 0.0001
+      - type: node
+        id: -2
+        lat: 51.5001
+        lon: 0.0002
+      - type: way
+        id: -3
+        nodes:
+        - -1
+        - -2
+        tags:
+          highway: footway
+  changesets.comment:
+    args:
+      changeset_id: 999999999
+      body:
+        text: Thank you for the new names!
+  changesets.subscribe:
+    args:
+      changeset_id: 999999999
+  changesets.unsubscribe:
+    args:
+      changeset_id: 999999999
+  elements.create:
+    args:
+      changeset_id: 999999999
+      element:
+        type: node
+        lat: 51.5
+        lon: 0.0001
+        tags:
+          amenity: cafe
+          name: Blue Door
+  elements.update:
+    args:
+      changeset_id: 999999999
+      element:
+        type: node
+        id: 999999999
+        version: 2
+        lat: 31.9016302
+        lon: -81.5990471
+        tags:
+          amenity: cafe
+          name: Blue Door
+          opening_hours: Mo-Fr 08:00-17:00
+  elements.delete:
+    args:
+      changeset_id: 999999999
+      element:
+        type: node
+        id: 999999999
+        version: 2
+        lat: 31.9016302
+        lon: -81.5990471
+  notes.list:
+    args:
+      bbox:
+        west: -0.001
+        south: 51.5005
+        east: 0.001
+        north: 51.5015
+      limit: 20
+      closed: 0
+  notes.get:
+    args:
+      note_id: 16659
+  notes.search:
+    args:
+      q: closed shop
+      limit: 20
+  notes.create:
+    args:
+      body:
+        lat: 51.0
+        lon: 0.1
+        text: The bakery here closed in January. Sent with Corsair.
+  notes.comment:
+    args:
+      note_id: 999999999
+      text: 'I went there today: it is open again.'
+  notes.close:
+    args:
+      note_id: 999999999
+      text: Added the shop.
+  notes.reopen:
+    args:
+      note_id: 999999999
+      text: The name is still wrong.
+  notes.subscribe:
+    args:
+      note_id: 999999999
+  notes.unsubscribe:
+    args:
+      note_id: 999999999
+  traces.listPoints:
+    args:
+      bbox:
+        west: 0.05
+        south: 51.6
+        east: 0.06
+        north: 51.61
+      page: 0
+  traces.get:
+    args:
+      trace_id: 836619
+  traces.download:
+    args:
+      trace_id: 836619
+  traces.upload:
+    args:
+      body:
+        file:
+          base64: PGdweC8+
+          filename: ride.gpx
+          contentType: application/gpx+xml
+        description: Ride along the canal
+        tags: bike, canal
+        visibility: trackable
+  traces.delete:
+    args:
+      trace_id: 999999999
+  users.get:
+    args:
+      user_id: 1234
+  users.list:
+    args:
+      users:
+      - 1234
