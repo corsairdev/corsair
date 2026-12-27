@@ -58,6 +58,7 @@ it.each([
 	{},
 	[],
 	{ id: 't1', name: 'Jane' },
+	{ ...tenant, id: 't2' },
 	{ total: 0, data: [] },
 	{ data: [tenant, tenant] },
 ])('changes nothing when the record reads as %j', async (reply) => {
@@ -66,6 +67,45 @@ it.each([
 		endpoints.tenants.update(ctx, { tenant_id: 't1', body: { notes: 'New' } }),
 	).rejects.toThrow('Nothing was changed');
 	expect(spy).toHaveBeenCalledTimes(1);
+});
+it('leaves a field alone that is given as undefined', async () => {
+	const spy = mock()
+		.mockResolvedValueOnce(Response.json(tenant))
+		.mockResolvedValueOnce(Response.json(tenant));
+	const change = {
+		notes: 'New',
+		jobTitle: undefined,
+		prospectInfo: { maxRent: undefined },
+	};
+	await endpoints.tenants.update(ctx, { tenant_id: 't1', body: change });
+	expect(body(spy)).toEqual({ ...tenant, notes: 'New' });
+});
+it('changes no payment that DoorLoop processed', async () => {
+	const payment = {
+		id: 'y1',
+		lease: 'l1',
+		amountReceived: 5,
+		paymentMethod: 'EPAY',
+		ePayInfo: { method: 'CARD' },
+	};
+	const spy = mock().mockResolvedValueOnce(Response.json(payment));
+	await expect(
+		endpoints.leasePayments.update(ctx, {
+			lease_payment_id: 'y1',
+			body: { reference: '2' },
+		}),
+	).rejects.toThrow('processed this payment. Nothing was changed');
+	expect(spy).toHaveBeenCalledTimes(1);
+});
+it('writes a list in a filter the way DoorLoop reads it', async () => {
+	const spy = mock().mockResolvedValueOnce(
+		Response.json({ total: 0, data: [] }),
+	);
+	await endpoints.leaseCharges.list(ctx, { filter_accounts: ['a1', 'a2'] });
+	expect([...new URL(String(spy.mock.calls[0]![0])).searchParams]).toEqual([
+		['filter_accounts[]', 'a1'],
+		['filter_accounts[]', 'a2'],
+	]);
 });
 it('reads an account with and without a list around it', async () => {
 	const account = {

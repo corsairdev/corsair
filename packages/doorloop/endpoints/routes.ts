@@ -116,7 +116,7 @@ export const routes = {
 		riskLevel: 'destructive',
 		description:
 			'Change an account of the books. A new type moves what is booked on it to another part of the reports. The plugin reads the record first and sends it back with your changes, so fields that you leave out stay. A list is replaced as a whole.',
-		merge: { from: 'accounts.get', needs: ['name', 'type'] },
+		merge: { from: 'accounts.get', needs: ['id', 'name', 'type'] },
 		tells: ['id', 'name', 'active', 'type', 'description'],
 	},
 	'accounts.delete': {
@@ -214,7 +214,7 @@ export const routes = {
 		riskLevel: 'write',
 		description:
 			'Change the name, size, market rent, description, amenities or address of a unit. The market rent is for reports. The advertised rent is changed with units.setListing. The plugin reads the record first and sends it back with your changes, so fields that you leave out stay. A list is replaced as a whole.',
-		merge: { from: 'units.get', needs: ['name', 'property', 'active'] },
+		merge: { from: 'units.get', needs: ['id', 'name', 'property', 'active'] },
 		tells: ['id', 'active', 'address', 'addressSameAsProperty', 'name'],
 	},
 	'units.setListing': {
@@ -224,7 +224,7 @@ export const routes = {
 		riskLevel: 'destructive',
 		description:
 			'Publish the listing of a unit, change it, or take it off the market. listing.activeListing publishes on partner sites, listing.companySiteListingOnly only on the site of the company, both with the contact details of the user in listing.contact. A published unit always takes applications. To take it off, send all three switches as false. The plugin reads the record first and sends it back with your changes, so fields that you leave out stay. A list is replaced as a whole.',
-		merge: { from: 'units.get', needs: ['name', 'property', 'active'] },
+		merge: { from: 'units.get', needs: ['id', 'name', 'property', 'active'] },
 		tells: ['id', 'active', 'address', 'addressSameAsProperty', 'name'],
 	},
 	'units.setActive': {
@@ -234,7 +234,7 @@ export const routes = {
 		riskLevel: 'destructive',
 		description:
 			'Make a unit active or inactive. Inactive also ends its listing, and DoorLoop forgets the listing. It refuses this for a unit with an active lease. The plugin reads the record first and sends it back with your changes, so fields that you leave out stay. A list is replaced as a whole.',
-		merge: { from: 'units.get', needs: ['name', 'property', 'active'] },
+		merge: { from: 'units.get', needs: ['id', 'name', 'property', 'active'] },
 		tells: ['id', 'active', 'address', 'addressSameAsProperty', 'name'],
 	},
 	'units.orderPictures': {
@@ -365,6 +365,7 @@ export const routes = {
 		riskLevel: 'read',
 		description:
 			'List the charges on leases, such as rent and late fees, and filter them by lease, property or date.',
+		lists: 'brackets',
 	},
 	'leaseCharges.get': {
 		method: 'GET',
@@ -771,7 +772,7 @@ export const routes = {
 		riskLevel: 'write',
 		description:
 			'Change the details of a tenant or prospect. tenants.setPortalAccess changes the access to the tenant portal. The plugin reads the record first and sends it back with your changes, so fields that you leave out stay. A list is replaced as a whole.',
-		merge: { from: 'tenants.get', needs: ['type'] },
+		merge: { from: 'tenants.get', needs: ['id', 'name', 'type'] },
 		tells: ['id', 'name', 'firstName', 'middleName', 'lastName'],
 	},
 	'tenants.setPortalAccess': {
@@ -781,7 +782,7 @@ export const routes = {
 		riskLevel: 'destructive',
 		description:
 			'Let a tenant into the tenant portal, or shut them out. DoorLoop can write to the tenant about it. The plugin reads the record first and sends it back with your changes, so fields that you leave out stay. A list is replaced as a whole.',
-		merge: { from: 'tenants.get', needs: ['type'] },
+		merge: { from: 'tenants.get', needs: ['id', 'name', 'type'] },
 		tells: ['id', 'name', 'firstName', 'middleName', 'lastName'],
 	},
 	'tenants.delete': {
@@ -1070,7 +1071,7 @@ export const routes = {
 		riskLevel: 'write',
 		description:
 			'Change a note. The plugin reads the record first and sends it back with your changes, so fields that you leave out stay. A list is replaced as a whole.',
-		merge: { from: 'notes.get', needs: ['title', 'linkedResource'] },
+		merge: { from: 'notes.get', needs: ['id', 'title', 'linkedResource'] },
 		tells: ['id', 'title', 'body', 'tags', 'linkedResource'],
 	},
 	'notes.delete': {
@@ -1169,7 +1170,7 @@ export const routes = {
 			'Change an entry of the communication log. The plugin reads the record first and sends it back with your changes, so fields that you leave out stay. A list is replaced as a whole.',
 		merge: {
 			from: 'communications.get',
-			needs: ['subject', 'from', 'type', 'status'],
+			needs: ['id', 'subject', 'from', 'type', 'status'],
 		},
 		tells: ['id', 'threadId', 'externalId', 'subject', 'bodyHtml'],
 	},

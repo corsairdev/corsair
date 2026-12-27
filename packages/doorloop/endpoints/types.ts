@@ -2098,7 +2098,9 @@ const ownersSetActiveInput = z.strictObject({
 });
 const ownersSetTaxInfoInput = z.strictObject({
 	owner_id: segment,
-	body: z.strictObject({ federalTaxInfo: taxInfo.describe('null clears it.') }),
+	body: z.strictObject({
+		federalTaxInfo: taxInfo.nullable().describe('null clears it.'),
+	}),
 });
 const ownersDeleteInput = z.strictObject({ owner_id: segment });
 const vendorsListInput = z.strictObject({
@@ -2310,7 +2312,9 @@ const vendorsSetActiveInput = z.strictObject({
 });
 const vendorsSetTaxInfoInput = z.strictObject({
 	vendor_id: segment,
-	body: z.strictObject({ federalTaxInfo: taxInfo.describe('null clears it.') }),
+	body: z.strictObject({
+		federalTaxInfo: taxInfo.nullable().describe('null clears it.'),
+	}),
 });
 const vendorsDeleteInput = z.strictObject({ vendor_id: segment });
 const tasksListInput = z.strictObject({
@@ -3006,9 +3010,9 @@ const communicationsUpdateInput = z.strictObject({
 					linkedToId: identifier.optional(),
 				})
 				.optional(),
-			to: people.optional().optional().describe('null clears it.'),
-			cc: people.optional().optional().describe('null clears it.'),
-			bcc: people.optional().optional().describe('null clears it.'),
+			to: people.nullish().describe('null clears it.').optional(),
+			cc: people.nullish().describe('null clears it.').optional(),
+			bcc: people.nullish().describe('null clears it.').optional(),
 			sentAt: moment.nullable().optional().describe('null clears it.'),
 			type: z.enum(['EMAIL', 'PHONE', 'TEXT']).optional(),
 			threadId: identifier.nullable().optional().describe('null clears it.'),
