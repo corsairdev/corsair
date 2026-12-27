@@ -16,9 +16,6 @@ import {
 	validationError,
 } from './test-fixtures';
 
-// Core's 429 backoff sleeps 1 + 2 + 4 s before the last attempt.
-jest.setTimeout(30_000);
-
 const API_KEY = 'linkly-secret-test-key';
 
 let fetchMock: jest.SpyInstance;
@@ -59,6 +56,7 @@ beforeEach(() => {
 });
 
 afterEach(() => {
+	jest.useRealTimers();
 	fetchMock.mockRestore();
 });
 
@@ -177,12 +175,17 @@ describe('makeLinklyRequest', () => {
 	it('leaves 429 retries to core, then throws its ApiError with the body', async () => {
 		for (let i = 0; i < 4; i += 1) respond(rateLimited, 429);
 
-		const error = await failure(
+		jest.useFakeTimers();
+		const pending = failure(
 			makeLinklyRequest(API_KEY, {
 				method: 'GET',
 				path: '/api/v1/workspace/42/clicks',
 			}),
 		);
+		const [error] = await Promise.all([
+			pending,
+			jest.advanceTimersByTimeAsync(7_000),
+		]);
 		expect(error.status).toBe(429);
 		expect(linklyErrorCode(error.body)).toBe('rate_limit_exceeded');
 		expect(error.isRateLimitError()).toBe(true);
@@ -286,12 +289,17 @@ describe('makeLinklyRequest', () => {
 	it('throws a gateway 429 with no Linkly body after core retries', async () => {
 		for (let i = 0; i < 4; i += 1) respond('', 429);
 
-		const error = await failure(
+		jest.useFakeTimers();
+		const pending = failure(
 			makeLinklyRequest(API_KEY, {
 				method: 'GET',
 				path: '/api/v1/workspaces',
 			}),
 		);
+		const [error] = await Promise.all([
+			pending,
+			jest.advanceTimersByTimeAsync(7_000),
+		]);
 		expect(error.status).toBe(429);
 		expect(error.isRateLimitError()).toBe(true);
 	});

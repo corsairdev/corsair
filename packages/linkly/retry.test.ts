@@ -4,10 +4,8 @@ import { linkly } from './index';
 import { link } from './test-fixtures';
 
 /**
- * `requests.test.ts` calls the endpoints directly, and the HTTP client is
- * built with `maxRetries: 0`, so only `error-handlers.ts` decides what is
- * retried. This file goes through `createCorsair` to prove that layer
- * actually runs: it is the only place a 429 or a 5xx can be retried at all.
+ * Core's HTTP client retries 429s. Through createCorsair, the plugin's
+ * error handlers also decide which 5xx and network failures to retry.
  *
  * Reads, the /link upsert, the trash delete and restore are replay-safe;
  * links.create and webhooks.subscribe are not, and a repeat of either could
@@ -46,8 +44,17 @@ beforeEach(() => {
 });
 
 afterEach(() => {
+	jest.useRealTimers();
 	jest.restoreAllMocks();
 });
+
+async function afterBackoff<T>(request: Promise<T>, delayMs = 1_000) {
+	const [result] = await Promise.all([
+		request,
+		jest.advanceTimersByTimeAsync(delayMs),
+	]);
+	return result;
+}
 
 describe('rate-limit retries through createCorsair', () => {
 	it('retries a 429 on a read and returns the next response', async () => {
@@ -58,10 +65,12 @@ describe('rate-limit retries through createCorsair', () => {
 			respond('', 429);
 			respond(link);
 
-			const result = await corsair.linkly.api.links.get({
+			jest.useFakeTimers();
+			const pending = corsair.linkly.api.links.get({
 				id: 41657524,
 				workspace_id: 42,
 			});
+			const result = await afterBackoff(pending);
 
 			expect(result.id).toBe(41657524);
 			expect(fetchMock).toHaveBeenCalledTimes(2);
@@ -85,34 +94,38 @@ describe('rate-limit retries through createCorsair', () => {
 			);
 			respond(linkListBody());
 
-			const result = await corsair.linkly.api.links.list({
+			jest.useFakeTimers();
+			const pending = corsair.linkly.api.links.list({
 				workspace_id: 42,
 				page_size: 5,
 			});
+			const result = await afterBackoff(pending);
 
 			expect(result.total_entries).toBe(1);
 			expect(fetchMock).toHaveBeenCalledTimes(2);
 		} finally {
 			testDb.cleanup();
 		}
-	}, 30_000);
+	});
 
 	it('gives up after the builtin retry budget', async () => {
 		const { corsair, testDb } = await createClient();
 		try {
-			// The handler allows 3 retries, so 4 attempts in total.
+			// Core backs off for 1, 2 and 4 seconds before the final attempt.
 			for (let i = 0; i < 4; i += 1) {
 				respond('', 429);
 			}
 
-			await expect(
+			jest.useFakeTimers();
+			const pending = expect(
 				corsair.linkly.api.links.get({ id: 41657524, workspace_id: 42 }),
 			).rejects.toMatchObject({ status: 429 });
+			await afterBackoff(pending, 7_000);
 			expect(fetchMock).toHaveBeenCalledTimes(4);
 		} finally {
 			testDb.cleanup();
 		}
-	}, 30_000);
+	});
 
 	it('retries a 429 on the upsert write, which is an update in place', async () => {
 		const { corsair, testDb } = await createClient();
@@ -120,11 +133,13 @@ describe('rate-limit retries through createCorsair', () => {
 			respond('', 429);
 			respond(link);
 
-			const result = await corsair.linkly.api.links.update({
+			jest.useFakeTimers();
+			const pending = corsair.linkly.api.links.update({
 				id: 41657524,
 				workspace_id: 42,
 				name: 'Renamed',
 			});
+			const result = await afterBackoff(pending);
 
 			expect(result.id).toBe(41657524);
 			expect(fetchMock).toHaveBeenCalledTimes(2);
@@ -154,7 +169,6 @@ describe('rate-limit retries through createCorsair', () => {
 			await expect(promise).resolves.toMatchObject({ id: 41657524 });
 			expect(fetchMock).toHaveBeenCalledTimes(2);
 		} finally {
-			jest.useRealTimers();
 			testDb.cleanup();
 		}
 	});
@@ -185,10 +199,12 @@ describe('5xx replay safety through createCorsair', () => {
 			respond({ error: 'Boom', code: 'internal_error' }, 500);
 			respond('Link deleted.');
 
-			const result = await corsair.linkly.api.links.delete({
+			jest.useFakeTimers();
+			const pending = corsair.linkly.api.links.delete({
 				workspace_id: 42,
 				id: 30,
 			});
+			const result = await afterBackoff(pending);
 
 			expect(result).toBe('Link deleted.');
 			expect(fetchMock).toHaveBeenCalledTimes(2);
@@ -220,14 +236,16 @@ describe('5xx replay safety through createCorsair', () => {
 			fetchMock.mockRejectedValueOnce(new TypeError('fetch failed'));
 			respond([{ id: 42, name: 'Marketing' }]);
 
-			const result = await corsair.linkly.api.workspaces.listWorkspaces({});
+			jest.useFakeTimers();
+			const pending = corsair.linkly.api.workspaces.listWorkspaces({});
+			const result = await afterBackoff(pending);
 
 			expect(result).toEqual([{ id: 42, name: 'Marketing' }]);
 			expect(fetchMock).toHaveBeenCalledTimes(2);
 		} finally {
 			testDb.cleanup();
 		}
-	}, 30_000);
+	});
 });
 
 function linkListBody() {
