@@ -1,0 +1,488 @@
+---
+title: "Ninety API: Todos"
+sidebarTitle: "Todos"
+description: "Ninety API reference for Todos: 9 `ninety.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Ninety API reference](/plugins/ninety/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## addComment
+
+`todos.addComment`
+
+Comment on a To-Do. It is posted under your name and notifies everyone who follows the item. Nobody can edit or delete it afterwards, so agree the words first.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.ninety.api.todos.addComment({ id: '507f1f77bcf86cd799439014', text: 'Agreed, let\'s revisit this next week.' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Its id. |
+| `text` | `string` | Yes | The comment text. HTML is sanitized upstream, so send plain text unless you specifically need formatting. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  userId?: string | number | null,
+  text?: string | number | null,
+  createdDate?: string | number | null,
+  editedDate?: string | number | null,
+  mentionedUserIds?: (string | number)[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## create
+
+`todos.create`
+
+Add a To-Do. Without teamId it is private to its owner. It is yours unless userId names somebody else, and that person can get a notification.
+
+**Risk:** `write`
+
+```ts
+await corsair.ninety.api.todos.create({ title: 'Send the Q2 proposal', dueDate: '2026-12-15' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `title` | `string` | Yes | The title of the To-Do |
+| `description` | `string` | No | The description of the To-Do |
+| `dueDate` | `string` | No | Due date in YYYY-MM-DD format |
+| `teamId` | `string \| number` | No | Team that sees the To-Do: an id from teams.listAvailable. Left out, the To-Do is private. |
+| `repeat` | `string` | No | How often it comes back, such as weekly or monthly. Left out, it does not. |
+| `userId` | `string \| number` | No | id of the user to assign the To-Do to. Defaults to the person who made the token. |
+| `linkedItemId` | `string \| number` | No | The id of a Rock, Issue, or Milestone to link this To-Do to. Must be provided together with linkedItemType. The linked item must belong to the same company as the person who made the token. |
+| `linkedItemType` | `rock \| issue \| milestone` | No | The type of item linkedItemId refers to. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `title` | `string \| number \| null` | No | — |
+| `description` | `string \| number \| null` | No | — |
+| `dueDate` | `string \| number \| null` | No | — |
+| `isPersonal` | `boolean \| number \| string \| null` | No | — |
+| `completed` | `boolean \| number \| string \| null` | No | — |
+| `archived` | `boolean \| number \| string \| null` | No | — |
+| `teamId` | `string \| number \| null` | No | — |
+| `teamName` | `string \| number \| null` | No | — |
+| `userId` | `string \| number \| null` | No | — |
+| `companyId` | `string \| number \| null` | No | — |
+| `createdDate` | `string \| number \| null` | No | — |
+| `updatedDate` | `string \| number \| null` | No | — |
+| `comments` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="comments full type">
+
+```text
+{
+  userId?: string | number | null,
+  text?: string | number | null,
+  createdDate?: string | number | null,
+  editedDate?: string | number | null,
+  mentionedUserIds?: (string | number)[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`todos.delete`
+
+Delete a To-Do. A private one is gone for good. One on a team stays in the Trash for 90 days, by the help center. It no longer counts in the completion rate. To keep it, set archived with todos.update.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.ninety.api.todos.delete({ id: '507f1f77bcf86cd799439014' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Its id. |
+
+
+
+**Output:** `null`
+
+
+---
+
+## get
+
+`todos.get`
+
+Get one To-Do with its comments.
+
+**Risk:** `read`
+
+```ts
+await corsair.ninety.api.todos.get({ id: '507f1f77bcf86cd799439014' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Its id. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `title` | `string \| number \| null` | No | — |
+| `description` | `string \| number \| null` | No | — |
+| `dueDate` | `string \| number \| null` | No | — |
+| `isPersonal` | `boolean \| number \| string \| null` | No | — |
+| `completed` | `boolean \| number \| string \| null` | No | — |
+| `archived` | `boolean \| number \| string \| null` | No | — |
+| `teamId` | `string \| number \| null` | No | — |
+| `teamName` | `string \| number \| null` | No | — |
+| `userId` | `string \| number \| null` | No | — |
+| `companyId` | `string \| number \| null` | No | — |
+| `createdDate` | `string \| number \| null` | No | — |
+| `updatedDate` | `string \| number \| null` | No | — |
+| `comments` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="comments full type">
+
+```text
+{
+  userId?: string | number | null,
+  text?: string | number | null,
+  createdDate?: string | number | null,
+  editedDate?: string | number | null,
+  mentionedUserIds?: (string | number)[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## link
+
+`todos.link`
+
+Link a To-Do to a Rock, Issue or milestone. A link that is there already is refused.
+
+**Risk:** `write`
+
+```ts
+await corsair.ninety.api.todos.link({ todoId: '507f1f77bcf86cd799439014', linkedItemId: '507f1f77bcf86cd799439015', linkedItemType: 'issue' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `todoId` | `string \| number` | Yes | Id of the To-Do. |
+| `linkedItemId` | `string \| number` | Yes | The id of the existing Rock, Issue, or Milestone to link this To-Do to. Must belong to the same company as the person who made the token. |
+| `linkedItemType` | `rock \| issue \| milestone` | Yes | The type of item linkedItemId refers to. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `todoId` | `string \| number \| null` | No | — |
+| `linkedItemId` | `string \| number \| null` | No | — |
+| `linkedItemType` | `string \| number \| null` | No | — |
+| `createdDate` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## list
+
+`todos.list`
+
+List To-Dos with the total. Without teamId and userIds you get your own, and only those on a team: isPersonal true gives your private ones. page counts from 1. Give sort when you read more than one page.
+
+**Risk:** `read`
+
+```ts
+await corsair.ninety.api.todos.list({
+	teamId: '507f1f77bcf86cd799439011',
+	completed: false,
+	sort: 'dueDate',
+	order: 'asc',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `teamId` | `string \| number` | No | Filter results to a specific team id. Returns the To-Dos of every assignee on that team, not only your own - add userIds to narrow it to specific people. Cannot be combined with isPersonal. |
+| `sort` | `string` | No | The field to sort results by |
+| `order` | `asc \| desc` | No | Sort direction |
+| `page` | `number` | No | Page number (1-based) |
+| `pageSize` | `number` | No | Number of results per page (max 100) |
+| `isPersonal` | `boolean` | No | Selects which kind of To-Do to return. Personal and team To-Dos cannot be returned by the same call: pass true for personal To-Dos (no team), and omit or pass false for team To-Dos. Omitting it returns team To-Dos ONLY. Cannot be combined with teamId. |
+| `completed` | `boolean` | No | Filter by completed status |
+| `archived` | `boolean` | No | Filter by archived status |
+| `searchText` | `string` | No | Search text to match against To-Do title and description |
+| `title` | `string` | No | Filter by exact title match |
+| `userIds` | `(string \| number)[]` | No | An array of user ids to filter To-Dos by assignee. Omit it alongside teamId to return the whole team; omit it with no teamId to return only the caller's own To-Dos. Personal To-Dos belonging to other people are never returned. |
+| `dueDateFrom` | `string` | No | Earliest due date to return, as YYYY-MM-DD (UTC). Inclusive. |
+| `dueDateTo` | `string` | No | Latest due date to return, as YYYY-MM-DD (UTC). Inclusive of the whole day, so a To-Do due at 17:00 on this date is returned. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | — |
+| `totalCount` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id?: string | number | null,
+  title?: string | number | null,
+  description?: string | number | null,
+  dueDate?: string | number | null,
+  isPersonal?: boolean | number | string | null,
+  completed?: boolean | number | string | null,
+  archived?: boolean | number | string | null,
+  teamId?: string | number | null,
+  teamName?: string | number | null,
+  userId?: string | number | null,
+  companyId?: string | number | null,
+  createdDate?: string | number | null,
+  updatedDate?: string | number | null,
+  comments?: {
+    userId?: string | number | null,
+    text?: string | number | null,
+    createdDate?: string | number | null,
+    editedDate?: string | number | null,
+    mentionedUserIds?: (string | number)[] | null
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listCompany
+
+`todos.listCompany`
+
+List the To-Dos of the whole company, without private ones. Owners and Admins only.
+
+**Risk:** `read`
+
+```ts
+await corsair.ninety.api.todos.listCompany({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | Maximum number of items to return. Left out, Ninety uses 20. |
+| `nextToken` | `string` | No | Opaque cursor from a previous response's pagination.nextToken. Omit to fetch the first page. |
+| `completed` | `boolean` | No | Filter by completed status |
+| `archived` | `boolean` | No | Include archived To-Dos (excluded by default) |
+| `deleted` | `boolean` | No | Include deleted To-Dos (excluded by default) |
+| `searchText` | `string` | No | Search text to match against title, description, and comments |
+| `title` | `string` | No | Filter by title match |
+| `sortBy` | `createdDate \| completedDate \| title` | No | Field to sort results by. Defaults to insertion order when omitted. |
+| `sortOrder` | `asc \| desc` | No | Sort direction. Left out, Ninety uses desc. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `pagination` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  companyId?: string | number | null,
+  teamId?: string | number | null,
+  userId?: string | number | null,
+  title?: string | number | null,
+  description?: string | number | null,
+  dueDate?: string | number | null,
+  ownerFirstName?: string | number | null,
+  ownerLastName?: string | number | null,
+  teamName?: Record<string, JsonValue> | null,
+  originalDueDate?: Record<string, JsonValue> | null,
+  dueDateChanged?: boolean | number | string | null,
+  completed?: boolean | number | string | null,
+  archived?: boolean | number | string | null,
+  deleted?: boolean | number | string | null,
+  createdDate?: Record<string, JsonValue> | null,
+  completedDate?: Record<string, JsonValue> | null,
+  archivedDate?: Record<string, JsonValue> | null,
+  deletedDate?: Record<string, JsonValue> | null,
+  repeat?: string | number | null,
+  seriesId?: Record<string, JsonValue> | null,
+  milestoneId?: Record<string, JsonValue> | null
+}[]
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  nextToken?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## unlink
+
+`todos.unlink`
+
+Remove the link between a To-Do and another item. Both items stay.
+
+**Risk:** `write`
+
+```ts
+await corsair.ninety.api.todos.unlink({ todoId: '507f1f77bcf86cd799439014', linkedItemId: '507f1f77bcf86cd799439015' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `todoId` | `string \| number` | Yes | Id of the To-Do. |
+| `linkedItemId` | `string \| number` | Yes | Id of the linked item. |
+
+
+
+**Output:** `null`
+
+
+---
+
+## update
+
+`todos.update`
+
+Change, complete or archive a To-Do. What you leave out stays. Another userId hands it to that person, who can get a notification.
+
+**Risk:** `write`
+
+```ts
+await corsair.ninety.api.todos.update({ id: '507f1f77bcf86cd799439014', completed: true });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Its id. |
+| `completed` | `boolean` | No | true when it is done, false to open it again. |
+| `archived` | `boolean` | No | true to archive it, false to bring it back. |
+| `dueDate` | `string \| string` | No | Due date in ISO format |
+| `teamId` | `string \| number` | No | Move it to this team: an id from teams.listAvailable. |
+| `title` | `string` | No | The title of the todo |
+| `description` | `string` | No | The description of the todo |
+| `repeat` | `string` | No | How often it comes back, such as weekly or monthly. |
+| `userId` | `string \| number` | No | Hand it to this person: an id from users.list. |
+| `linkedItemId` | `string \| number` | No | The id of a Rock, Issue, or Milestone to link this existing To-Do to. Must be provided together with linkedItemType. The linked item must belong to the same company as the person who made the token. |
+| `linkedItemType` | `rock \| issue \| milestone` | No | The type of item linkedItemId refers to. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `title` | `string \| number \| null` | No | — |
+| `description` | `string \| number \| null` | No | — |
+| `dueDate` | `string \| number \| null` | No | — |
+| `isPersonal` | `boolean \| number \| string \| null` | No | — |
+| `completed` | `boolean \| number \| string \| null` | No | — |
+| `archived` | `boolean \| number \| string \| null` | No | — |
+| `teamId` | `string \| number \| null` | No | — |
+| `teamName` | `string \| number \| null` | No | — |
+| `userId` | `string \| number \| null` | No | — |
+| `companyId` | `string \| number \| null` | No | — |
+| `createdDate` | `string \| number \| null` | No | — |
+| `updatedDate` | `string \| number \| null` | No | — |
+| `comments` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="comments full type">
+
+```text
+{
+  userId?: string | number | null,
+  text?: string | number | null,
+  createdDate?: string | number | null,
+  editedDate?: string | number | null,
+  mentionedUserIds?: (string | number)[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

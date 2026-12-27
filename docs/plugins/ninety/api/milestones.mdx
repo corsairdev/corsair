@@ -1,0 +1,241 @@
+---
+title: "Ninety API: Milestones"
+sidebarTitle: "Milestones"
+description: "Ninety API reference for Milestones: 4 `ninety.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Ninety API reference](/plugins/ninety/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`milestones.create`
+
+Add a milestone to a Rock. It is yours.
+
+**Risk:** `write`
+
+```ts
+await corsair.ninety.api.milestones.create({
+	rockId: '507f1f77bcf86cd799439013',
+	title: 'Complete UX wireframes',
+	dueDate: '2026-12-15',
+	teamId: '507f1f77bcf86cd799439011',
+	isDone: false,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `rockId` | `string \| number` | Yes | The id of the Rock this Milestone belongs to |
+| `title` | `string` | Yes | The title of the Milestone |
+| `dueDate` | `string \| string` | Yes | The due date of the Milestone (ISO 8601) |
+| `teamId` | `string \| number` | Yes | Team of the milestone: the one of its Rock. |
+| `description` | `string` | No | The description of the Milestone |
+| `userOrdinal` | `number` | No | The ordinal position of this Milestone for the user (0-based) |
+| `toDoId` | `string \| number` | No | The id of a related To-Do item, if any |
+| `isDone` | `boolean` | No | True if the Milestone is already done at creation time |
+| `completedDate` | `string \| string` | No | The date the Milestone was completed (ISO 8601). Required when isDone is true. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_id` | `string \| number` | Yes | — |
+| `companyId` | `string \| number \| null` | No | — |
+| `rockId` | `string \| number \| null` | No | — |
+| `teamId` | `string \| number \| null` | No | — |
+| `ownedByUserId` | `string \| number \| null` | No | — |
+| `title` | `string \| number \| null` | No | — |
+| `description` | `string \| number \| null` | No | — |
+| `dueDate` | `string \| number \| null` | No | — |
+| `isDone` | `boolean \| number \| string \| null` | No | — |
+| `isDeleted` | `boolean \| number \| string \| null` | No | — |
+| `completedDate` | `string \| number \| null` | No | — |
+| `userOrdinal` | `number \| string \| null` | No | — |
+| `followers` | `(string \| number)[] \| null` | No | — |
+| `createdBy` | `string \| number \| null` | No | — |
+| `createdDate` | `string \| number \| null` | No | — |
+| `updatedAt` | `string \| number \| null` | No | — |
+| `toDoId` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## get
+
+`milestones.get`
+
+Get one milestone.
+
+**Risk:** `read`
+
+```ts
+await corsair.ninety.api.milestones.get({ id: '507f1f77bcf86cd799439014' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Its id. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_id` | `string \| number` | Yes | — |
+| `companyId` | `string \| number \| null` | No | — |
+| `rockId` | `string \| number \| null` | No | — |
+| `teamId` | `string \| number \| null` | No | — |
+| `ownedByUserId` | `string \| number \| null` | No | — |
+| `title` | `string \| number \| null` | No | — |
+| `description` | `string \| number \| null` | No | — |
+| `dueDate` | `string \| number \| null` | No | — |
+| `isDone` | `boolean \| number \| string \| null` | No | — |
+| `isDeleted` | `boolean \| number \| string \| null` | No | — |
+| `completedDate` | `string \| number \| null` | No | — |
+| `userOrdinal` | `number \| string \| null` | No | — |
+| `followers` | `(string \| number)[] \| null` | No | — |
+| `createdBy` | `string \| number \| null` | No | — |
+| `createdDate` | `string \| number \| null` | No | — |
+| `updatedAt` | `string \| number \| null` | No | — |
+| `toDoId` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## listCompany
+
+`milestones.listCompany`
+
+List the milestones of the whole company. Owners and Admins only.
+
+**Risk:** `read`
+
+```ts
+await corsair.ninety.api.milestones.listCompany({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | Maximum number of items to return. Left out, Ninety uses 20. |
+| `nextToken` | `string` | No | Opaque cursor from a previous response's pagination.nextToken. Omit to fetch the first page. |
+| `completed` | `boolean` | No | Filter by completed status |
+| `archived` | `boolean` | No | Include Milestones whose parent Rock is archived (excluded by default) |
+| `deleted` | `boolean` | No | Include deleted Milestones, or Milestones whose parent Rock is deleted (excluded by default) |
+| `searchText` | `string` | No | Search text to match against title and description |
+| `title` | `string` | No | Filter by title match |
+| `sortBy` | `createdDate \| completedDate \| title \| dueDate \| id` | No | Field to sort results by. Defaults to dueDate. |
+| `sortOrder` | `asc \| desc` | No | Sort direction. Left out, Ninety uses desc. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `pagination` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  companyId?: string | number | null,
+  rockId?: string | number | null,
+  teamId?: string | number | null,
+  userId?: string | number | null,
+  title?: string | number | null,
+  description?: Record<string, JsonValue> | null,
+  isDone?: boolean | number | string | null,
+  dueDate?: string | number | null,
+  completedDate?: Record<string, JsonValue> | null,
+  rockTitle?: string | number | null,
+  ownerFirstName?: Record<string, JsonValue> | null,
+  ownerLastName?: Record<string, JsonValue> | null
+}[]
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  nextToken?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`milestones.update`
+
+Change or complete a milestone. What you leave out stays. followers replaces the list of people who are told about it. There is no call that deletes a milestone.
+
+**Risk:** `write`
+
+```ts
+await corsair.ninety.api.milestones.update({ id: '507f1f77bcf86cd799439014', isDone: true, completedDate: '2026-12-10' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Its id. |
+| `title` | `string` | No | The title of the Milestone |
+| `description` | `string` | No | The description of the Milestone |
+| `dueDate` | `string \| string` | No | The due date of the Milestone (ISO 8601) |
+| `isDone` | `boolean` | No | Set to true to mark the Milestone as done |
+| `ownedByUserId` | `string \| number` | No | The id of the user who owns this Milestone |
+| `completedDate` | `string \| string` | No | The date the Milestone was completed (ISO 8601). Provide when setting isDone to true. |
+| `followers` | `string[]` | No | Array of user ids who are following this Milestone |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_id` | `string \| number` | Yes | — |
+| `companyId` | `string \| number \| null` | No | — |
+| `rockId` | `string \| number \| null` | No | — |
+| `teamId` | `string \| number \| null` | No | — |
+| `ownedByUserId` | `string \| number \| null` | No | — |
+| `title` | `string \| number \| null` | No | — |
+| `description` | `string \| number \| null` | No | — |
+| `dueDate` | `string \| number \| null` | No | — |
+| `isDone` | `boolean \| number \| string \| null` | No | — |
+| `isDeleted` | `boolean \| number \| string \| null` | No | — |
+| `completedDate` | `string \| number \| null` | No | — |
+| `userOrdinal` | `number \| string \| null` | No | — |
+| `followers` | `(string \| number)[] \| null` | No | — |
+| `createdBy` | `string \| number \| null` | No | — |
+| `createdDate` | `string \| number \| null` | No | — |
+| `updatedAt` | `string \| number \| null` | No | — |
+| `toDoId` | `string \| number \| null` | No | — |
+
+
+
+---
+
