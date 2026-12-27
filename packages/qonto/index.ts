@@ -26,6 +26,41 @@ export const qontoAuthConfig = {
 	oauth_2: {},
 	managed: {},
 } as const satisfies PluginAuthConfig;
+const oauthConfig = {
+	providerName: 'Qonto',
+	authUrl: 'https://oauth.qonto.com/oauth2/auth',
+	tokenUrl: 'https://oauth.qonto.com/oauth2/token',
+	scopes: [
+		'offline_access',
+		'organization.read',
+		'membership.read',
+		'user_organization.read',
+		'subscription.read',
+		'team.read',
+		'attachment.read',
+		'attachment.write',
+		'client.read',
+		'client.write',
+		'client_invoices.read',
+		'client_invoice.write',
+		'einvoicing.read',
+		'product.read',
+		'product.write',
+		'supplier_invoice.read',
+		'supplier_invoice.write',
+		'cash_flow_category.read',
+		'cash_flow_category.write',
+		'payment_link.read',
+		'payment_link.write',
+		'request_transfers.write',
+		'card.read',
+		'terminal.read',
+		'sepa_direct_debit.read',
+		'webhook',
+	],
+	requiresRegisteredRedirect: true,
+	tokenAuthMethod: 'body',
+} as const;
 const tokenUrl = 'https://oauth.qonto.com/oauth2/token';
 const defaultAuthType = 'oauth_2' as const;
 export type QontoPluginOptions = {
@@ -34,6 +69,8 @@ export type QontoPluginOptions = {
 	/** The secret that webhookSubscriptions.create returns. */
 	webhookSecret?: string;
 	webhookHooks?: QontoPlugin<QontoPluginOptions>['webhookHooks'];
+	/** Scopes to ask for besides the standard ones, such as payment.write. Your Qonto app needs them too. */
+	extraScopes?: readonly string[];
 	hooks?: QontoPlugin<QontoPluginOptions>['hooks'];
 	errorHandlers?: CorsairErrorHandler;
 	permissions?: PluginPermissionsConfig<typeof endpoints>;
@@ -73,39 +110,10 @@ export function qonto<const T extends QontoPluginOptions>(
 		id: 'qonto',
 		authConfig: qontoAuthConfig,
 		oauthConfig: {
-			providerName: 'Qonto',
-			authUrl: 'https://oauth.qonto.com/oauth2/auth',
-			tokenUrl: 'https://oauth.qonto.com/oauth2/token',
+			...oauthConfig,
 			scopes: [
-				'offline_access',
-				'organization.read',
-				'membership.read',
-				'user_organization.read',
-				'subscription.read',
-				'team.read',
-				'attachment.read',
-				'attachment.write',
-				'client.read',
-				'client.write',
-				'client_invoices.read',
-				'client_invoice.write',
-				'einvoicing.read',
-				'product.read',
-				'product.write',
-				'supplier_invoice.read',
-				'supplier_invoice.write',
-				'cash_flow_category.read',
-				'cash_flow_category.write',
-				'payment_link.read',
-				'payment_link.write',
-				'request_transfers.write',
-				'card.read',
-				'terminal.read',
-				'sepa_direct_debit.read',
-				'webhook',
+				...new Set([...oauthConfig.scopes, ...(options.extraScopes ?? [])]),
 			],
-			requiresRegisteredRedirect: true,
-			tokenAuthMethod: 'body',
 		},
 		schema: QontoSchema,
 		options,

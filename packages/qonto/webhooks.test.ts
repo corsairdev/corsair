@@ -1850,6 +1850,14 @@ describe('setting itself up', () => {
 		});
 		expect(hooks).toEqual([old]);
 	});
+	it('says what stays when it can not take back everything', async () => {
+		const hooks: Hook[] = [];
+		vendor(hooks, { broken: kinds.at(-1), stuck: 'n0' });
+		await expect(webhookContract.subscribe(ctx, ask)).rejects.toThrow(
+			/setup failed, and 1 new subscriptions could not be removed\. Delete them with webhookSubscriptions\.delete.*failed with 500/,
+		);
+		expect(hooks.map((h) => h.id)).toEqual(['n0']);
+	});
 	it('keeps the new ones when an old one can not be removed', async () => {
 		const hooks: Hook[] = [
 			{ id: 'old', callback_url: target, types: ['v1/cards'] },

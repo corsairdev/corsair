@@ -1233,7 +1233,7 @@ const transactionsListInput = z.strictObject({
 		.min(1)
 		.optional()
 		.describe(
-			"Number of transactions per page (cf. Pagination). Values outside the 1 to 100 range are clamped to it. A value that isn't an integer, such as `50.0`, is treated as 1. The default is 100.",
+			'Number of transactions per page (cf. Pagination). From 1 to 100. The default is 100.',
 		),
 });
 const transactionsGetInput = z.strictObject({

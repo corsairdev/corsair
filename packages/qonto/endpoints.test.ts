@@ -565,6 +565,28 @@ it('keeps a saved record whose own status is a failure', async () => {
 		await expect(call(c.id, c.args)).resolves.toBeTruthy();
 	}
 });
+it('hides every part of a saved address but its host', async () => {
+	const c = cases.find((x) => byId[x.id]!.maskUrls)!;
+	const field = byId[c.id]!.maskUrls![0]!.split('.').at(-1)!;
+	for (const [saved, shown] of [
+		['https://example.org', 'https://example.org'],
+		['https://example.org/', 'https://example.org'],
+		['https://example.org/private/..', 'https://example.org/***'],
+		['https://example.org/private/%2e%2e/', 'https://example.org/***'],
+		['https://user:private@example.org/', 'https://example.org/***'],
+		['https://example.org/?key=private', 'https://example.org/***'],
+		['https://example.org/#private', 'https://example.org/***'],
+		['private', '***'],
+	]) {
+		const body = JSON.parse(JSON.stringify(c.response), (name, item) =>
+			name === field && item ? saved : item,
+		);
+		answer(c, Response.json(body));
+		const text = JSON.stringify(await call(c.id, c.args));
+		expect(text).toContain(JSON.stringify(field) + ':' + JSON.stringify(shown));
+		expect(text).not.toContain('private');
+	}
+});
 
 // Each of these publishes, shares, or replaces or removes something saved.
 it.each([

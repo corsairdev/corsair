@@ -332,7 +332,19 @@ export const webhookContract = {
 			if (!made.length) throw denied;
 		} catch (error) {
 			// Nothing would know about these. The first error says what went wrong.
-			await Promise.allSettled(made.map((id) => remove(ctx, id)));
+			const undone = await Promise.allSettled(
+				made.map((id) => remove(ctx, id)),
+			);
+			const left = undone.filter(({ status }) => status === 'rejected').length;
+			if (left)
+				throw new Error(
+					'Qonto webhook setup failed, and ' +
+						left +
+						' new subscriptions could not be removed. Delete them with webhookSubscriptions.delete: their description is ' +
+						LABEL +
+						'. ' +
+						(error instanceof Error ? error.message : ''),
+				);
 			if (error === denied)
 				throw new WebhookSubscribeError('missing_scope', 'webhook');
 			throw error;

@@ -157,9 +157,11 @@ function drop(node: object, [head, ...rest]: string[]): void {
 function maskUrl(value: Unchecked) {
 	if (typeof value !== 'string' || !value) return value;
 	try {
-		const url = new URL(value);
-		const bare = !url.username && !url.password && !url.search && !url.hash;
-		return bare && url.pathname === '/' ? url.origin : url.origin + '/***';
+		const { origin } = new URL(value);
+		// Judged as it was saved: parsing turns https://host/key/.. into https://host/.
+		return /^https?:\/\/[^\s/?#\\@]+\/?$/i.test(value)
+			? origin
+			: origin + '/***';
 	} catch {
 		return '***';
 	}
