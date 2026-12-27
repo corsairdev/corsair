@@ -51,9 +51,9 @@ export const routes = {
 		method: 'POST',
 		path: '/events/{event_id}/rsvps',
 		body: 'json',
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
-			'Add an attendee to an event without a confirmation email. Reminders and follow-ups the event is set up to send still go to this address.',
+			'Add an attendee to an event without a confirmation email. Reminders and follow-ups the event is set up to send still go to this address. A new notification flow has two of them, 1 day and 1 hour before the start.',
 	},
 	'rsvps.createAndNotify': {
 		method: 'POST',
@@ -89,9 +89,9 @@ export const routes = {
 		method: 'PATCH',
 		path: '/calendars/{calendar_id}',
 		body: 'json',
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
-			'Change the title, texts, time zone or look of a calendar. What you leave out stays.',
+			'Change the title, texts, time zone or look of a calendar. Title and description stand on its public page, so everyone sees the change at once. What you leave out stays.',
 	},
 	'calendars.delete': {
 		method: 'DELETE',
@@ -114,7 +114,17 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'destructive',
 		description:
-			'Change an event. What you leave out stays. The change also reaches the calendars of everyone who follows this calendar, and not those of people who added the event by itself. AddEvent emails nobody about it.',
+			'Change an event. What you leave out stays. The change also reaches the calendars of everyone who follows this calendar, and not those of people who added the event by itself. AddEvent emails nobody about the change itself, but the reminders to attendees follow the new time. RSVP can be turned on here and not off: see events.disableRsvp.',
+	},
+	'events.disableRsvp': {
+		method: 'PATCH',
+		path: '/events/{event_id}',
+		body: 'json',
+		fixed: { rsvp_enabled: false },
+		riskLevel: 'destructive',
+		irreversible: true,
+		description:
+			'Turn RSVP off for an event. AddEvent: "you will lose all attendee information collected", and it "is not recoverable". Attendees also get no more emails about the event. Read rsvps.list first if the answers are still needed. To only stop new answers, use Last chance to RSVP in the RSVP settings in AddEvent.',
 	},
 	'events.delete': {
 		method: 'DELETE',
@@ -135,9 +145,9 @@ export const routes = {
 		method: 'PATCH',
 		path: '/rsvps/{attendee_id}',
 		body: 'json',
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
-			'Change the email, the answer or the form values of an attendee. What you leave out stays. If the account has notification flows for attendees, those can send an email.',
+			'Change the email, the answer or the form values of an attendee. What you leave out stays. If the event has a notification flow for changed answers, AddEvent emails the attendee at once. A new email address gets the reminders from then on.',
 	},
 	'rsvps.delete': {
 		method: 'DELETE',

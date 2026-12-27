@@ -222,15 +222,7 @@ it('takes a change without an answer as done, and says when it cannot read one',
 			['{"id":', 'its reply could not be read'],
 			['{"error":"private"}', 'the answer reports an error'],
 			['{"status":"error"}', 'the answer reports an error'],
-			['{"message":"private"}', 'a shape this operation does not know'],
 		] as const) {
-			// Where a reply is documented as an open object, a message is one.
-			const schema: z.ZodType = addeventEndpointSchemas[c.id].output;
-			if (
-				body.includes('message') &&
-				schema.safeParse(JSON.parse(body)).success
-			)
-				continue;
 			mock.mockResolvedValueOnce(new Response(body));
 			const error: Error = await call(c.id, c.args).then(
 				() => new Error('no failure'),
@@ -252,6 +244,30 @@ it('takes a change without an answer as done, and says when it cannot read one',
 			);
 		}
 	}
+});
+
+it('takes no message, refusal in words or error code for a finished change', async () => {
+	const changes = wire.filter(
+		(c) => c.risk !== 'read' && c.accept === 'application/json',
+	);
+	expect(changes.length).toBeGreaterThan(0);
+	for (const c of changes)
+		for (const body of [
+			{ message: 'Not saved' },
+			{ message: 'Not saved', request_id: 'r1' },
+			{ status: 'rejected' },
+			{ status: 'declined', message: 'Not saved' },
+			{ code: 400, message: 'Not saved' },
+			{ status: 422 },
+		]) {
+			mock.mockResolvedValueOnce(Response.json(body));
+			const error: Error = await call(c.id, c.args).then(
+				() => new Error('no failure'),
+				(e) => e,
+			);
+			expect(error.message).toContain('Check the outcome before retrying.');
+			expect(error.message).not.toContain('Not saved');
+		}
 });
 
 it('does not take a bare false, 0 or word for a finished change', async () => {
@@ -378,6 +394,7 @@ const PATHS: Partial<Record<Id, readonly string[]>> = {
 	'calendars.delete': ['calendar_id'],
 	'events.get': ['event_id'],
 	'events.update': ['event_id'],
+	'events.disableRsvp': ['event_id'],
 	'events.delete': ['event_id'],
 	'rsvps.get': ['attendee_id'],
 	'rsvps.update': ['attendee_id'],

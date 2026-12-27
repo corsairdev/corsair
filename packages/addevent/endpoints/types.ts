@@ -276,7 +276,7 @@ export const addeventEndpointInputSchemas = {
 			datetime_max: moment
 				.optional()
 				.describe(
-					'Only events that start at or before this time. Zones are not looked at: the times are compared as they are written.',
+					'Only events that start at or before this time. Zones are not looked at: the times are compared as they are written. A day on its own probably leaves out what starts later that day, so give its last minute: 2026-11-28 23:59.',
 				),
 			search: z
 				.string()
@@ -565,7 +565,11 @@ export const addeventEndpointInputSchemas = {
 		.strictObject({
 			event_id: segment.describe('Unique identifier for the event.'),
 			title: line.optional().describe('One line of text.'),
-			calendar_id: id.optional().describe('The calendar the event is on.'),
+			calendar_id: id
+				.optional()
+				.describe(
+					'Moves the event to this calendar. An event is on one calendar at a time, so it should go away for everyone who follows the present one and appear for those who follow the new one.',
+				),
 			datetime_start: moment
 				.optional()
 				.describe(
@@ -652,10 +656,10 @@ export const addeventEndpointInputSchemas = {
 					'Page design: default, or an id from templates.listForEvents.',
 				),
 			rsvp_enabled: z
-				.boolean()
+				.literal(true)
 				.optional()
 				.describe(
-					'People have to answer before they can add the event to their calendar.',
+					'People have to answer before they can add the event to their calendar. Only true: turning it off deletes all attendees and is events.disableRsvp.',
 				),
 			rsvp_form_id: id
 				.optional()
@@ -685,6 +689,9 @@ export const addeventEndpointInputSchemas = {
 			(value) => endsAfterStart(value),
 			'datetime_end is before datetime_start',
 		),
+	'events.disableRsvp': z.strictObject({
+		event_id: segment.describe('Unique identifier for the event.'),
+	}),
 	'events.delete': z.strictObject({
 		event_id: segment.describe('Unique identifier for the event.'),
 	}),
@@ -988,6 +995,39 @@ export const addeventEndpointOutputSchemas = {
 		modified: text.nullish(),
 	}),
 	'events.update': z.looseObject({
+		id: text,
+		unique_key: text.nullish(),
+		title: text.nullish(),
+		calendar_id: text.nullish(),
+		datetime_start: text.nullish(),
+		datetime_end: text.nullish(),
+		all_day_event: flag.nullish(),
+		timezone: text.nullish(),
+		recurring_rule: text.nullish(),
+		description: text.nullish(),
+		internal_name: text.nullish(),
+		location: text.nullish(),
+		location_id: text.nullish(),
+		organizer_name: text.nullish(),
+		organizer_email: text.nullish(),
+		reminder: count.nullish(),
+		color: count.nullish(),
+		free_busy: text.nullish(),
+		landing_page_template_id: text.nullish(),
+		rsvp_enabled: flag.nullish(),
+		rsvp: z
+			.looseObject({
+				settings: eventRsvpSettingsReply.nullish(),
+				stats: eventRsvpStatsReply.nullish(),
+			})
+			.nullish(),
+		custom_data: map.nullish(),
+		link_long: text.nullish(),
+		link_short: text.nullish(),
+		created: text.nullish(),
+		modified: text.nullish(),
+	}),
+	'events.disableRsvp': z.looseObject({
 		id: text,
 		unique_key: text.nullish(),
 		title: text.nullish(),

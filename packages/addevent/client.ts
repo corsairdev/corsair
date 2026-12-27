@@ -21,6 +21,14 @@ function problem(status: number, body: unknown): Problem {
 	};
 }
 
+/** Replies give the id of a calendar as a number, and a request wants these ids as text. */
+const IDS = [
+	'calendar_id',
+	'rsvp_form_id',
+	'landing_page_template_id',
+	'embeddable_calendar_template_id',
+];
+
 /** Sends one operation with an API key. */
 export async function send(resolved: string, id: Id, args: Loose) {
 	const { key }: { key: string } = JSON.parse(resolved);
@@ -29,5 +37,11 @@ export async function send(resolved: string, id: Id, args: Loose) {
 		headers: { Authorization: `Bearer ${key}` },
 		secrets: [key],
 	};
-	return run(id, routes[id], target, args, problem);
+	const sent = Object.fromEntries(
+		Object.entries(args).map(([name, value]) => [
+			name,
+			IDS.includes(name) && typeof value === 'number' ? String(value) : value,
+		]),
+	);
+	return run(id, routes[id], target, sent, problem);
 }

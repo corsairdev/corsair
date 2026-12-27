@@ -259,9 +259,9 @@ await corsair.addevent.api.calendars.list({});
 
 `calendars.update`
 
-Change the title, texts, time zone or look of a calendar. What you leave out stays.
+Change the title, texts, time zone or look of a calendar. Title and description stand on its public page, so everyone sees the change at once. What you leave out stays.
 
-**Risk:** `write`
+**Risk:** `destructive`
 
 ```ts
 await corsair.addevent.api.calendars.update({ calendar_id: '1701121309493871', description: 'Every Tuesday at noon' });
@@ -450,6 +450,86 @@ await corsair.addevent.api.events.delete({ event_id: 'evt-0f571af553d8437eb6a9ce
 
 ---
 
+### disableRsvp
+
+`events.disableRsvp`
+
+Turn RSVP off for an event. AddEvent: "you will lose all attendee information collected", and it "is not recoverable". Attendees also get no more emails about the event. Read rsvps.list first if the answers are still needed. To only stop new answers, use Last chance to RSVP in the RSVP settings in AddEvent.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.addevent.api.events.disableRsvp({ event_id: 'evt-0f571af553d8437eb6a9ce22384fdcba' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event_id` | `string \| number` | Yes | Unique identifier for the event. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `unique_key` | `string \| number \| null` | No | — |
+| `title` | `string \| number \| null` | No | — |
+| `calendar_id` | `string \| number \| null` | No | — |
+| `datetime_start` | `string \| number \| null` | No | — |
+| `datetime_end` | `string \| number \| null` | No | — |
+| `all_day_event` | `boolean \| number \| string \| null` | No | — |
+| `timezone` | `string \| number \| null` | No | — |
+| `recurring_rule` | `string \| number \| null` | No | — |
+| `description` | `string \| number \| null` | No | — |
+| `internal_name` | `string \| number \| null` | No | — |
+| `location` | `string \| number \| null` | No | — |
+| `location_id` | `string \| number \| null` | No | — |
+| `organizer_name` | `string \| number \| null` | No | — |
+| `organizer_email` | `string \| number \| null` | No | — |
+| `reminder` | `number \| string \| null` | No | — |
+| `color` | `number \| string \| null` | No | — |
+| `free_busy` | `string \| number \| null` | No | — |
+| `landing_page_template_id` | `string \| number \| null` | No | — |
+| `rsvp_enabled` | `boolean \| number \| string \| null` | No | — |
+| `rsvp` | `object \| null` | No | — |
+| `custom_data` | `Record<string, JsonValue> \| null` | No | — |
+| `link_long` | `string \| number \| null` | No | — |
+| `link_short` | `string \| number \| null` | No | — |
+| `created` | `string \| number \| null` | No | — |
+| `modified` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="rsvp full type">
+
+```text
+{
+  settings?: {
+    rsvp_form_id?: string | number | null,
+    seats_limited?: boolean | number | string | null,
+    seats_limit?: number | string | null,
+    inactive?: boolean | number | string | null,
+    notify_emails?: string | number | null,
+    notify_frequency?: string | number | null
+  } | null,
+  stats?: {
+    seats_left?: number | string | null,
+    count_total?: number | string | null,
+    count_going?: number | string | null,
+    count_maybe?: number | string | null,
+    count_cantgo?: number | string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
 ### get
 
 `events.get`
@@ -549,7 +629,7 @@ await corsair.addevent.api.events.list({});
 | `calendar_ids` | `(string \| number)[]` | No | Only these calendars. |
 | `event_ids` | `(string \| number)[]` | No | Only these events. |
 | `datetime_min` | `string` | No | Only events that end at or after this time. Zones are not looked at: the times are compared as they are written. |
-| `datetime_max` | `string` | No | Only events that start at or before this time. Zones are not looked at: the times are compared as they are written. |
+| `datetime_max` | `string` | No | Only events that start at or before this time. Zones are not looked at: the times are compared as they are written. A day on its own probably leaves out what starts later that day, so give its last minute: 2026-11-28 23:59. |
 | `search` | `string` | No | Search term that searches across an event's title, internal_name, description, and location. Searches are case-insensitive. |
 | `custom_data_key` | `string` | No | Limits search results to objects with a given key-value pair in the custom_data field. If custom_data_key is provided, then custom_data_value must also be provided. |
 | `custom_data_value` | `string` | No | Limits search results to objects with a given key-value pair in the custom_data field. If custom_data_value is provided, then custom_data_key must also be provided. |
@@ -652,7 +732,7 @@ await corsair.addevent.api.events.list({});
 
 `events.update`
 
-Change an event. What you leave out stays. The change also reaches the calendars of everyone who follows this calendar, and not those of people who added the event by itself. AddEvent emails nobody about it.
+Change an event. What you leave out stays. The change also reaches the calendars of everyone who follows this calendar, and not those of people who added the event by itself. AddEvent emails nobody about the change itself, but the reminders to attendees follow the new time. RSVP can be turned on here and not off: see events.disableRsvp.
 
 **Risk:** `destructive`
 
@@ -666,7 +746,7 @@ await corsair.addevent.api.events.update({ event_id: 'evt-0f571af553d8437eb6a9ce
 |------|------|----------|-------------|
 | `event_id` | `string \| number` | Yes | Unique identifier for the event. |
 | `title` | `string` | No | One line of text. |
-| `calendar_id` | `string \| number` | No | The calendar the event is on. |
+| `calendar_id` | `string \| number` | No | Moves the event to this calendar. An event is on one calendar at a time, so it should go away for everyone who follows the present one and appear for those who follow the new one. |
 | `datetime_start` | `string` | No | Start, such as 2026-11-28 10:00, in the time zone of the event. |
 | `datetime_end` | `string` | No | End, such as 2026-11-28 11:00. |
 | `all_day_event` | `boolean` | No | Only the days count, not the times. |
@@ -682,7 +762,7 @@ await corsair.addevent.api.events.update({ event_id: 'evt-0f571af553d8437eb6a9ce
 | `color` | `number` | No | A color of the palette, 1 to 20. |
 | `free_busy` | `free \| busy \| default` | No | Whether the event blocks the calendar of a person. default leaves it to their app. |
 | `landing_page_template_id` | `string \| number` | No | Page design: default, or an id from templates.listForEvents. |
-| `rsvp_enabled` | `boolean` | No | People have to answer before they can add the event to their calendar. |
+| `rsvp_enabled` | `true` | No | People have to answer before they can add the event to their calendar. Only true: turning it off deletes all attendees and is events.disableRsvp. |
 | `rsvp_form_id` | `string \| number` | No | RSVP form: default, or an id from rsvpForms.list. |
 | `custom_data` | `Record<string, JsonValue>` | No | Values of your own, with names_like_this. AddEvent does not say whether a change keeps the names you leave out, so send all of them. |
 
@@ -790,9 +870,9 @@ await corsair.addevent.api.rsvpForms.list({});
 
 `rsvps.create`
 
-Add an attendee to an event without a confirmation email. Reminders and follow-ups the event is set up to send still go to this address.
+Add an attendee to an event without a confirmation email. Reminders and follow-ups the event is set up to send still go to this address. A new notification flow has two of them, 1 day and 1 hour before the start.
 
-**Risk:** `write`
+**Risk:** `destructive`
 
 ```ts
 await corsair.addevent.api.rsvps.create({
@@ -1079,9 +1159,9 @@ await corsair.addevent.api.rsvps.list({});
 
 `rsvps.update`
 
-Change the email, the answer or the form values of an attendee. What you leave out stays. If the account has notification flows for attendees, those can send an email.
+Change the email, the answer or the form values of an attendee. What you leave out stays. If the event has a notification flow for changed answers, AddEvent emails the attendee at once. A new email address gets the reminders from then on.
 
-**Risk:** `write`
+**Risk:** `destructive`
 
 ```ts
 await corsair.addevent.api.rsvps.update({ attendee_id: 'MNerUCWg1191', attending: 'maybe' });

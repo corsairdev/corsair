@@ -57,8 +57,55 @@ test('emails an attendee only when asked', async () => {
 			notify: 'active',
 		}).success,
 	).toBe(false);
-	expect(endpointMeta['rsvps.create'].riskLevel).toBe('write');
-	expect(endpointMeta['rsvps.createAndNotify'].riskLevel).toBe('destructive');
+	// Reminders and changed answers lead to emails without notify, too.
+	for (const id of [
+		'rsvps.create',
+		'rsvps.createAndNotify',
+		'rsvps.update',
+	] as const)
+		expect(endpointMeta[id].riskLevel).toBe('destructive');
+});
+
+test('turning RSVP off is an operation of its own', async () => {
+	const update = (rsvp_enabled: boolean) =>
+		inputs['events.update'].safeParse({ event_id: 'evt-1', rsvp_enabled })
+			.success;
+	expect([update(true), update(false)]).toEqual([true, false]);
+	mock.mockResolvedValueOnce(
+		Response.json({ id: 'evt-1', rsvp_enabled: false }),
+	);
+	await api.events.disableRsvp({ event_id: 'evt-1' });
+	expect(sent().body).toEqual({ rsvp_enabled: false });
+	expect(
+		inputs['events.disableRsvp'].safeParse({ event_id: 'evt-1', title: 'New' })
+			.success,
+	).toBe(false);
+	expect(endpointMeta['events.disableRsvp']).toMatchObject({
+		riskLevel: 'destructive',
+		irreversible: true,
+		description: expect.stringContaining('not recoverable'),
+	});
+	expect(endpointMeta['calendars.update'].riskLevel).toBe('destructive');
+});
+
+test('ids read from a reply go out as text', async () => {
+	mock.mockImplementation(async () =>
+		Response.json({ id: 'evt-1' }, { status: 201 }),
+	);
+	await api.events.create({
+		...event,
+		calendar_id: 1701121309493871,
+		rsvp_form_id: 12,
+		landing_page_template_id: 7,
+	});
+	expect(sent().body).toEqual({
+		...event,
+		calendar_id: '1701121309493871',
+		rsvp_form_id: '12',
+		landing_page_template_id: '7',
+	});
+	await api.events.update({ event_id: 'evt-1', calendar_id: 1701121309493871 });
+	expect(sent().body).toEqual({ calendar_id: '1701121309493871' });
 });
 
 test('the default form needs a name, so form values are never left out', () => {
