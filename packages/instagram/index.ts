@@ -718,6 +718,12 @@ export function instagram<const T extends InstagramPluginOptions>(
 					appSecret: clientSecret,
 				});
 			} catch (error) {
+				// Meta may refuse to exchange a configuration's own token. It works
+				// until it expires, and only a new sign-in replaces it then.
+				if (options.configurationId) {
+					if (Number(expiresAt) > Date.now() / 1000) return accessToken;
+					throw new AuthMissingError('instagram', 'oauth_2');
+				}
 				throw new Error(
 					`[corsair:instagram] Failed to obtain valid access token: ${error instanceof Error ? error.message : String(error)}`,
 				);

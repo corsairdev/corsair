@@ -1,3 +1,4 @@
+import { AuthMissingError } from 'corsair/core';
 import * as client from './client';
 import * as Conversations from './endpoints/conversations';
 import * as Messages from './endpoints/messages';
@@ -11,11 +12,14 @@ jest.mock('corsair/core', () => ({
 	logEventFromContext: jest.fn(),
 }));
 
+// `never`: these calls read only the key and an empty database, and the full
+// context type needs a database and every bound endpoint.
 const ctx = { key: 'EAAsystem', db: {} } as never;
 const api = jest.spyOn(client, 'makeAuthenticatedInstagramRequest');
 const pages = jest.spyOn(globalThis, 'fetch');
 
 beforeEach(() => {
+	// `never`: the function is generic, so its spy has no one reply type.
 	api.mockReset().mockResolvedValue({ data: [] } as never);
 	pages.mockReset();
 });
@@ -24,6 +28,7 @@ afterAll(() => jest.restoreAllMocks());
 const IG = '17841400000000001';
 
 describe('messaging an account with no Facebook Page', () => {
+	// `unknown`: ten operations with ten reply types; the test reads none of them.
 	const calls: [string, () => Promise<unknown>, string][] = [
 		[
 			'conversations.list',
@@ -216,6 +221,7 @@ describe('profile.listAccounts', () => {
 			.mockResolvedValueOnce({ data: [] })
 			.mockResolvedValueOnce({ ...linked, ...more('p9') });
 		const { next_cursor } = await listAccounts(ctx, {});
+		// `never`: the same generic spy.
 		api.mockClear().mockResolvedValueOnce(linked as never);
 		await listAccounts(ctx, { after: next_cursor });
 		expect(api.mock.calls.map(([path]) => path)).toEqual(['/me/accounts']);
@@ -263,24 +269,40 @@ describe('configurationId, for a self-hosted Meta app', () => {
 		expect(oauthConfig?.scopes).toContain('pages_show_list');
 	});
 
-	it('uses a token that never expires as it is', async () => {
-		const context = {
+	// `never`: a double with the three getters the key builder reads.
+	const signedIn = (expiresAt: number | null) =>
+		({
 			authType: 'oauth_2',
 			keys: {
-				get_access_token: async () => 'EAAnever',
-				get_expires_at: async () => null,
+				get_access_token: async () => 'EAAconfigured',
+				get_expires_at: async () => expiresAt && String(expiresAt),
 				get_integration_credentials: async () => ({
 					client_id: 'app-id',
 					client_secret: 'secret',
 				}),
 			},
-		} as never;
-		await expect(
-			instagram({ configurationId: '1234567' }).keyBuilder?.(
-				context,
-				'endpoint',
-			),
-		).resolves.toBe('EAAnever');
+		}) as never;
+	const token = (expiresAt: number | null) =>
+		instagram({ configurationId: '1234567' }).keyBuilder?.(
+			signedIn(expiresAt),
+			'endpoint',
+		);
+	const inDays = (days: number) =>
+		Math.floor(Date.now() / 1000) + days * 24 * 3600;
+
+	it('uses a token that never expires as it is', async () => {
+		await expect(token(null)).resolves.toBe('EAAconfigured');
 		expect(pages).not.toHaveBeenCalled();
+	});
+
+	it('uses a 60-day token until it expires, even when Meta refuses to exchange it', async () => {
+		pages.mockImplementation(
+			async () => new Response('refused', { status: 400 }),
+		);
+		await expect(token(inDays(30))).resolves.toBe('EAAconfigured');
+		expect(pages).not.toHaveBeenCalled();
+		await expect(token(inDays(2))).resolves.toBe('EAAconfigured');
+		expect(pages).toHaveBeenCalledTimes(1);
+		await expect(token(inDays(-1))).rejects.toThrow(AuthMissingError);
 	});
 });
