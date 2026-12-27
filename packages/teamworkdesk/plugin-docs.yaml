@@ -3,9 +3,10 @@ domain: teamwork.com
 description: 'Answer customers in Teamwork Desk: tickets, replies, notes and drafts, customers and companies, tags,
   canned responses, time, reminders, help docs, ratings, SLAs and ticket events.'
 category: support
-readmeAuthLine: 'In Teamwork Desk, click your avatar, open View Profile, then API Keys, and create an API key. It
-  needs an active seat in Desk and works as you: it sees and changes what you can. The site is the first part of
-  your address: acme for acme.teamwork.com, acme.eu for acme.eu.teamwork.com.'
+readmeAuthLine: 'In Teamwork Desk, click your avatar, open View Profile, then API Keys, and create an API key. Choose
+  v2 as its type: a v1 key does not work here, and neither does a key from Teamwork.com projects. It needs an active
+  seat in Desk and works as you: it sees and changes what you can. The site is the first part of your address: acme
+  for acme.teamwork.com, acme.eu for acme.eu.teamwork.com.'
 recommendedAuth: api_key
 connect:
   fields:
@@ -19,16 +20,21 @@ connect:
       label: API key
   check:
     op: users.getMe
-overviewNote: 'In Teamwork Desk, click your avatar, open View Profile, then API Keys, and create an API key. It
-  needs an active seat in Desk and works as you: it sees and changes what you can. The site is the first part of
-  your address: acme for acme.teamwork.com, acme.eu for acme.eu.teamwork.com.
+overviewNote: 'In Teamwork Desk, click your avatar, open View Profile, then API Keys, and create an API key. Choose
+  v2 as its type: a v1 key does not work here, and neither does a key from Teamwork.com projects. It needs an active
+  seat in Desk and works as you: it sees and changes what you can. The site is the first part of your address: acme
+  for acme.teamwork.com, acme.eu for acme.eu.teamwork.com.
 
 
   Everything runs as the person who made the key, with their inboxes and permissions.
 
 
   messages.reply sends an email to the customer. messages.addNote is only for your team, and messages.saveDraft
-  leaves a reply in the ticket for somebody to check and send.
+  leaves a reply in the ticket for somebody to check and send. After a note the plugin looks at what Desk saved,
+  and stops with a warning when it is not a note.
+
+
+  Replies of an agent in Training Wheels can wait for a review before they go out.
 
 
   Desk acts on changes by itself: triggers can answer, assign or close a ticket, an inbox can send an auto-reply
@@ -50,8 +56,9 @@ overviewNote: 'In Teamwork Desk, click your avatar, open View Profile, then API 
 
 
   For events, an administrator adds a webhook in the settings of Desk, with the address, the events and a Secret
-  Token. The same token goes into the webhook secret of this plugin. Desk signs what an event says, but not its
-  name, so read the record before you act on one.
+  Token. The same token goes into the webhook secret of this plugin: store it as webhook_signature for each account
+  that gets events. The webhookSecret option counts only for the default account. Desk signs what an event says,
+  but not its name, so read the record before you act on one.
 
 
   [Teamwork Desk API reference](https://apidocs.teamwork.com/docs/desk)'
@@ -278,7 +285,7 @@ apiExamples:
   spamRules.create:
     args:
       term: spammer@example.com
-      type: whitelist
+      type: blacklist
   spamRules.delete:
     args:
       ruleId: 38114
@@ -307,7 +314,7 @@ apiExamples:
       name: Example
       tagIds:
       - 477463
-      - 477463
+      - 477464
   priorities.list:
     args: {}
   priorities.create:
@@ -369,6 +376,10 @@ apiExamples:
   tickets.update:
     args:
       ticketId: 14427658
+      addTagIds:
+      - 477463
+      removeTagIds:
+      - 477464
       priorityId: 50312
   tickets.assign:
     args:
@@ -418,7 +429,7 @@ apiExamples:
   messages.addNote:
     args:
       ticketId: 14427658
-      message: <p>Hi Joe, thanks for writing.</p>
+      message: <p>The customer called. Billing looks into invoice 1042.</p>
   messages.saveDraft:
     args:
       ticketId: 14427658

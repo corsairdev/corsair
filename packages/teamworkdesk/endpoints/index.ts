@@ -3,6 +3,7 @@ import type { z } from 'zod';
 import { send } from '../client';
 import type { TeamworkDeskContext } from '../index';
 import type { Route } from '../transport';
+import { notSent, TeamworkDeskAPIError } from '../transport';
 import { routes } from './routes';
 import {
 	teamworkdeskEndpointInputSchemas as inputs,
@@ -36,6 +37,36 @@ const yes = (raw: unknown) =>
 				(name === 'status' && /^(ok|success)$/i.test(String(value))),
 		));
 
+/** A message on its own can be "Not saved", so it is no yes. A status beside it can make it one. */
+// The reply has passed no schema yet.
+const onlyWords = (raw: unknown) => {
+	const names = Object.keys(Object(raw));
+	return (
+		names.some(
+			(name) =>
+				/^(message|msg|details?|description|reason)$/i.test(name) &&
+				typeof Object(raw)[name] !== 'object',
+		) &&
+		names.every((name) =>
+			/^(message|msg|details?|description|reason|title|type|code|status|timestamp|(request|trace|correlation)_?id)$/i.test(
+				name,
+			),
+		) &&
+		!/^(ok|success)$/i.test(String(Object(raw).status))
+	);
+};
+
+/** Why a change that was accepted cannot be called done. */
+// The reply has passed no schema yet.
+function doubt(route: Route, raw: unknown) {
+	if (route.riskLevel === 'read') return undefined;
+	if (onlyWords(raw))
+		return 'its reply is only a message, which does not say that it worked';
+	return undefined;
+}
+
+const LOOK = ' Check the outcome before retrying.';
+
 function operation<K extends Id>(
 	id: K,
 ): CorsairEndpoint<TeamworkDeskContext, Input<K>, Output<K>> {
@@ -43,12 +74,19 @@ function operation<K extends Id>(
 		const input = inputs[id].safeParse(args ?? {});
 		if (!input.success) {
 			const issue = input.error.issues[0];
-			throw new Error(
+			throw notSent(
+				id,
 				`Invalid Teamwork Desk ${id} input at ${place(issue, 'request')}: ${reason(issue)}`,
 			);
 		}
 		// Every input schema is an object. The transport reads only the keys the route names.
 		const raw = await send(ctx.key, id, input.data as Record<string, unknown>);
+		const unclear = doubt(routes[id], raw);
+		if (unclear)
+			throw new TeamworkDeskAPIError(
+				`Teamwork Desk accepted ${id}, but ${unclear}.`,
+				LOOK,
+			);
 		const output = outputs[id].safeParse(raw);
 		const { empty, riskLevel }: Route = routes[id];
 		// Nothing has to come back from this change. Beside no answer, only a plain yes means that it is done.
@@ -56,11 +94,14 @@ function operation<K extends Id>(
 			return null as Output<K>;
 		if (!output.success) {
 			const where = place(output.error.issues[0], 'the top level');
-			throw new Error(
-				riskLevel === 'read'
-					? `Teamwork Desk ${id} answered in a shape this operation does not know, at ${where}.`
-					: `Teamwork Desk accepted ${id}, but its reply has a shape this operation does not know, at ${where}. Check the outcome before retrying.`,
-			);
+			throw riskLevel === 'read'
+				? new TeamworkDeskAPIError(
+						`Teamwork Desk ${id} answered in a shape this operation does not know, at ${where}.`,
+					)
+				: new TeamworkDeskAPIError(
+						`Teamwork Desk accepted ${id}, but its reply has a shape this operation does not know, at ${where}.`,
+						LOOK,
+					);
 		}
 		// The schema for this id checked the value; indexing by id widened its type.
 		return output.data as Output<K>;

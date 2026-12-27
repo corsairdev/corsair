@@ -207,10 +207,17 @@ function parse(
 type Delivery = { headers: RawWebhookRequest['headers']; rawBody?: string };
 
 const SIGNATURE = /^[0-9a-f]{64}$/i;
+// The guide prints some events under other names than the help center. Both are taken.
+const NEWER: Partial<Record<string, Event>> = {
+	'note.added': 'ticket.note',
+	'agent.added': 'agent.created',
+	'customer.updated': 'customer.edited',
+	'tag.updated': 'tag.edited',
+	'inbox.updated': 'inbox.edited',
+};
 const named = (headers: RawWebhookRequest['headers']) => {
 	const name = header(headers, 'x-desk-event');
-	// The guide prints a new note under this name, the help center as ticket.note.
-	return name === 'note.added' ? 'ticket.note' : name;
+	return name && Object.hasOwn(NEWER, name) ? NEWER[name] : name;
 };
 const isEvent = (name: string | undefined): name is Event =>
 	name !== undefined && Object.hasOwn(events, name);

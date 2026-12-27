@@ -6,11 +6,13 @@ description: "Answer customers in Teamwork Desk: tickets, replies, notes and dra
 
 Use **Teamwork Desk** through Corsair: one client, typed API calls, and incoming webhooks.
 
-In Teamwork Desk, click your avatar, open View Profile, then API Keys, and create an API key. It needs an active seat in Desk and works as you: it sees and changes what you can. The site is the first part of your address: acme for acme.teamwork.com, acme.eu for acme.eu.teamwork.com.
+In Teamwork Desk, click your avatar, open View Profile, then API Keys, and create an API key. Choose v2 as its type: a v1 key does not work here, and neither does a key from Teamwork.com projects. It needs an active seat in Desk and works as you: it sees and changes what you can. The site is the first part of your address: acme for acme.teamwork.com, acme.eu for acme.eu.teamwork.com.
 
 Everything runs as the person who made the key, with their inboxes and permissions.
 
-messages.reply sends an email to the customer. messages.addNote is only for your team, and messages.saveDraft leaves a reply in the ticket for somebody to check and send.
+messages.reply sends an email to the customer. messages.addNote is only for your team, and messages.saveDraft leaves a reply in the ticket for somebody to check and send. After a note the plugin looks at what Desk saved, and stops with a warning when it is not a note.
+
+Replies of an agent in Training Wheels can wait for a review before they go out.
 
 Desk acts on changes by itself: triggers can answer, assign or close a ticket, an inbox can send an auto-reply to a new ticket, and it can ask for a rating by email when a ticket is solved. triggers.list and inboxes.get show what is set up.
 
@@ -20,7 +22,7 @@ A filter is an object, such as &#123;"state": "active"&#125; or &#123;"createdAt
 
 Deleted tickets stay in the trash for 30 days. Archived tickets, which are solved or closed ones that nobody touched for 120 days, cannot be changed any more and skip the trash. Desk takes 120 requests a minute.
 
-For events, an administrator adds a webhook in the settings of Desk, with the address, the events and a Secret Token. The same token goes into the webhook secret of this plugin. Desk signs what an event says, but not its name, so read the record before you act on one.
+For events, an administrator adds a webhook in the settings of Desk, with the address, the events and a Secret Token. The same token goes into the webhook secret of this plugin: store it as webhook_signature for each account that gets events. The webhookSecret option counts only for the default account. Desk signs what an event says, but not its name, so read the record before you act on one.
 
 [Teamwork Desk API reference](https://apidocs.teamwork.com/docs/desk)
 

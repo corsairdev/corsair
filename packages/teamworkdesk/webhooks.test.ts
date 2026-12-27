@@ -129,11 +129,20 @@ test('names an event by its place in the plugin', () => {
 	expect(webhookContract.eventName(delivery('ticket.note', { id: 1 }))).toBe(
 		'ticket.noteAdded',
 	);
+	// The help center and the newer guide name some events in two ways.
+	for (const [group, names, path] of [
+		['customer', ['customer.edited', 'customer.updated'], 'customer.updated'],
+		['agent', ['agent.created', 'agent.added'], 'agent.created'],
+		['tag', ['tag.edited', 'tag.updated'], 'tag.updated'],
+		['inbox', ['inbox.edited', 'inbox.updated'], 'inbox.updated'],
+	] as const)
+		for (const name of names)
+			expect(
+				webhookContract.eventName(delivery(name, { [group]: { id: 1 } })),
+			).toBe(path);
 	expect(
-		webhookContract.eventName(
-			delivery('customer.edited', { customer: { id: 1 } }),
-		),
-	).toBe('customer.updated');
+		webhookContract.eventName(delivery('constructor', { id: 1 })),
+	).toBeNull();
 });
 
 test('every event has a place', () => {

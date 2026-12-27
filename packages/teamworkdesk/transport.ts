@@ -51,6 +51,36 @@ export type Problem = {
 };
 
 const MB = 1024 * 1024;
+
+/** Our own words as the body of an error, because a caller may read nothing else of it. The warning stays when they are cut. */
+export const told = (words: string, warning = '') => ({
+	message: words.slice(0, 200 - warning.length) + warning,
+});
+
+/** A request that was refused here, so nothing was sent. */
+export const notSent = (id: string, words: string) =>
+	new ApiError(
+		{ method: 'POST', url: id },
+		{
+			url: id,
+			ok: false,
+			status: 400,
+			statusText: 'Not sent',
+			body: told(words),
+		},
+		words,
+	);
+
+/** No answer, or one that does not say what happened. It has no status, so that nobody takes it for a fault that passes when the call is sent again. */
+export class TeamworkDeskAPIError extends Error {
+	override readonly name = 'TeamworkDeskAPIError';
+	readonly body: { message: string };
+	constructor(words: string, warning = '') {
+		super(words + warning);
+		this.body = told(words, warning);
+	}
+}
+
 const WORDS: Record<number, string> = {
 	400: 'the request was not accepted',
 	401: 'the credentials were not accepted',
@@ -65,12 +95,14 @@ const WORDS: Record<number, string> = {
 };
 
 function retryAfter(response: Response) {
-	const header = response.headers.get('Retry-After');
-	if (!header) return undefined;
-	const ms = Number.isFinite(Number(header))
-		? Number(header) * 1000
-		: Date.parse(header) - Date.now();
-	return Number.isFinite(ms) ? Math.max(0, ms) : undefined;
+	const header =
+		response.headers.get('Retry-After') ??
+		response.headers.get('X-Rate-Limit-Reset');
+	const seconds = Number(header);
+	// A larger number would be a moment, not a wait.
+	return header && Number.isFinite(seconds) && seconds <= 3600
+		? Math.max(0, seconds) * 1000
+		: undefined;
 }
 
 class TooLarge extends Error {}
@@ -115,24 +147,30 @@ const isRecord = (data: unknown) =>
 			Boolean(value),
 	);
 
+const NO =
+	/^(error|fail(ed|ure)?|reject(ed)?|refused|denied|declined|invalid|not[ _-]?(saved|done|found|allowed|accepted))$/i;
+
 /** A reply can say no with a status that says yes. */
 // The reply has passed no schema yet.
 function refused(route: Route, data: unknown) {
-	const { error, errors, success, ok, status } = Object(data);
+	const { error, errors, success, ok, status, code, statusCode } = Object(data);
 	return (
 		success === false ||
 		ok === false ||
-		// Beside an id, or in a read, the status is that of the record: a task can be saved as "Failed".
+		// Beside an id, or in a read, these are the values of the record: a task can be saved as "Failed".
 		(route.riskLevel !== 'read' &&
-			/^(error|fail(ed|ure)?)$/i.test(String(status)) &&
-			!isRecord(data)) ||
+			!isRecord(data) &&
+			(NO.test(String(status)) ||
+				[status, code, statusCode].some((value) =>
+					/^[45]\d\d$/.test(String(value)),
+				))) ||
 		(!route.mixed && Boolean(error || Object.keys(Object(errors)).length))
 	);
 }
 
 /** One path part. A value that would leave its place in the path is refused. */
 // Arguments are typed per operation; here they are looked up by name.
-function segment(name: string, value: unknown) {
+function segment(id: string, name: string, value: unknown) {
 	const text = String(value ?? '');
 	const wrong = /^\.{1,2}$|[\\/%?#\s\u0000-\u001f\u007f]/;
 	if (
@@ -140,7 +178,7 @@ function segment(name: string, value: unknown) {
 		!text ||
 		wrong.test(text)
 	)
-		throw new Error(`Invalid ${name}`);
+		throw notSent(id, `Invalid ${name}. Nothing was sent.`);
 	return encodeURIComponent(text);
 }
 
@@ -173,7 +211,13 @@ const argument = (name: string) =>
 
 function filename(response: Response) {
 	const header = response.headers.get('Content-Disposition') ?? '';
-	const name = /filename="?([^";]+)"?/i.exec(header)?.[1]?.trim();
+	const coded = /filename\*=UTF-8'[^']*'([^;\s]+)/i.exec(header)?.[1];
+	let name = /filename="?([^";]+)"?/i.exec(header)?.[1]?.trim();
+	try {
+		if (coded) name = decodeURIComponent(coded).trim();
+	} catch {
+		// The plain name stays when the other one cannot be read.
+	}
 	return name && !/[\\/\u0000-\u001f\u007f]/.test(name) ? name : undefined;
 }
 
@@ -242,12 +286,22 @@ async function encode(
 	return form;
 }
 
-/** Desk can answer for a file with the address where it is kept. That address needs no key, so it gets none. */
+/** Marks a file whose name was read off its address. */
+const FROM_ADDRESS = 'X-Name-From-Address';
+const sameName = (part: string, name: string) => {
+	try {
+		return decodeURIComponent(part) === name;
+	} catch {
+		return part === name;
+	}
+};
+
+/** Teamwork Desk can answer for a file with the address where it is kept. That address needs no key, so it gets none. */
 async function kept(id: string, location: string | null) {
 	const url =
 		location && URL.canParse(location) ? new URL(location) : undefined;
 	if (url?.protocol !== 'https:')
-		throw new Error(
+		throw new TeamworkDeskAPIError(
 			`Teamwork Desk ${id}: the file came without an address to read it from.`,
 		);
 	// Refuses private addresses, also after another redirect, and sends none of our headers.
@@ -257,17 +311,16 @@ async function kept(id: string, location: string | null) {
 	).catch(() => undefined);
 	// The address works like a key, so it is not repeated.
 	if (!file)
-		throw new Error(
+		throw new TeamworkDeskAPIError(
 			`Teamwork Desk ${id}: the file could not be read from where it is kept.`,
 		);
+	const last = url.pathname.split('/').at(-1) ?? '';
 	return new Response(new Uint8Array(file.bytes), {
 		headers: {
 			'Content-Type': file.contentType,
-			// The name can be made up from the address. JSON gets none, so a refusal in it is still looked for.
-			...(!/^application\/json\b/i.test(file.contentType) &&
-				/^[\w .()-]+$/.test(file.filename) && {
-					'Content-Disposition': `attachment; filename="${file.filename}"`,
-				}),
+			'Content-Disposition': `attachment; filename*=UTF-8''${encodeURIComponent(file.filename.replace(/\p{Surrogate}/gu, ''))}`,
+			// Only a name of its own says that this is a file and not a refusal.
+			...(sameName(last, file.filename) && { [FROM_ADDRESS]: 'yes' }),
 		},
 	});
 }
@@ -285,7 +338,7 @@ export async function run(
 	const used = new Set<string>();
 	const path = route.path.replace(/\{([^}]+)\}/g, (_, name: string) => {
 		used.add(name);
-		return segment(name, args[name]);
+		return segment(id, name, args[name]);
 	});
 	const url = new URL(target.base + path);
 	for (const [name, value] of Object.entries(target.query ?? {}))
@@ -325,8 +378,9 @@ export async function run(
 		});
 	} catch {
 		// The cause can hold the address and headers, so it is not passed on.
-		throw new Error(
-			`Teamwork Desk ${id}: no answer from the server.${warning}`,
+		throw new TeamworkDeskAPIError(
+			`Teamwork Desk ${id}: no answer from the server.`,
+			warning,
 		);
 	}
 	if (route.reply === 'file' && response.status >= 300 && response.status < 400)
@@ -358,6 +412,9 @@ export async function run(
 			text ??
 			WORDS[status] ??
 			(status >= 500 ? 'the server had a fault' : 'the request failed');
+		const said =
+			words + '.' + (fields.length ? ` Check ${fields.join(', ')}.` : '');
+		const unsure = status >= 500 ? warning : '';
 		throw new ApiError(
 			{ method: route.method, url: id },
 			{
@@ -365,11 +422,9 @@ export async function run(
 				ok: false,
 				status,
 				statusText: 'Request failed',
-				body: undefined,
+				body: told(said, unsure),
 			},
-			`Teamwork Desk ${id} failed (${status}${code}): ${words}.` +
-				(fields.length ? ` Check ${fields.join(', ')}.` : '') +
-				(status >= 500 ? warning : ''),
+			`Teamwork Desk ${id} failed (${status}${code}): ${said}${unsure}`,
 			{ retryAfter: retryAfter(response) },
 		);
 	}
@@ -378,8 +433,9 @@ export async function run(
 	try {
 		bytes = await read(response, (file ? 100 : 25) * MB);
 	} catch (error) {
-		throw new Error(
-			`Teamwork Desk ${id}: ${error instanceof TooLarge ? 'the answer is too large to read' : 'the answer broke off'}.${warning}`,
+		throw new TeamworkDeskAPIError(
+			`Teamwork Desk ${id}: ${error instanceof TooLarge ? 'the answer is too large to read' : 'the answer broke off'}.`,
+			warning,
 		);
 	}
 	const type = response.headers.get('Content-Type')?.split(';')[0]?.trim();
@@ -387,18 +443,28 @@ export async function run(
 	const checked = (data: unknown) => {
 		if (!refused(route, data)) return data;
 		const { code, fields, text } = explain(data);
-		throw new Error(
+		throw new TeamworkDeskAPIError(
 			`Teamwork Desk ${id}: the answer reports an error${code}${text ? `, ${text}` : ''}.` +
-				(fields.length ? ` Check ${fields.join(', ')}.` : '') +
-				warning,
+				(fields.length ? ` Check ${fields.join(', ')}.` : ''),
+			warning,
 		);
 	};
 	if (file) {
-		// A file has a name; JSON without one can be a refusal.
-		if (type === 'application/json' && !filename(response))
+		// A file has a name of its own; JSON without one can be a refusal.
+		if (
+			type === 'application/json' &&
+			(!filename(response) || response.headers.has(FROM_ADDRESS))
+		)
 			checked(parse(bytes.toString('utf8')));
+		if (
+			type === 'text/html' &&
+			(!filename(response) || response.headers.has(FROM_ADDRESS))
+		)
+			throw new TeamworkDeskAPIError(
+				`Teamwork Desk ${id}: a web page came back in place of the file.`,
+			);
 		if (!bytes.length)
-			throw new Error(`Teamwork Desk ${id}: the file is empty.`);
+			throw new TeamworkDeskAPIError(`Teamwork Desk ${id}: the file is empty.`);
 		return toFileOutput(bytes, type || 'application/octet-stream', {
 			filename: filename(response),
 			maxBytes: 100 * MB,
@@ -412,10 +478,11 @@ export async function run(
 	if (route.empty && !text.trim()) return null;
 	const data = parse(text);
 	if (data === undefined)
-		throw new Error(
+		throw new TeamworkDeskAPIError(
 			warning
-				? `Teamwork Desk accepted ${id}, but its reply could not be read.${warning}`
+				? `Teamwork Desk accepted ${id}, but its reply could not be read.`
 				: `Teamwork Desk ${id}: the answer was not JSON.`,
+			warning,
 		);
 	return checked(data);
 }

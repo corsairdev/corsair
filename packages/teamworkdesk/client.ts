@@ -1,9 +1,11 @@
 import { routes } from './endpoints/routes';
 import { baseOf } from './site';
-import type { Problem } from './transport';
-import { run } from './transport';
+import type { Problem, Route } from './transport';
+import { notSent, run, TeamworkDeskAPIError } from './transport';
 
 type Id = keyof typeof routes;
+// Arguments and replies differ per operation; both are checked by its schemas.
+type Loose = Record<string, unknown>;
 
 /** Desk answers with a list of faults, each with a short code such as E5. */
 // The body has passed no schema; only its code is repeated.
@@ -13,7 +15,7 @@ function problem(status: number, body: unknown): Problem {
 		code: Object(first).code,
 		text:
 			status === 401
-				? 'the API key was not accepted. Check the key and the site'
+				? 'the API key was not accepted. It has to be a v2 key of Teamwork Desk, and the site has to be yours'
 				: undefined,
 	};
 }
@@ -47,26 +49,122 @@ function shown(value: unknown): unknown {
 	);
 }
 
-/** Sends one operation with an API key, to the site it belongs to. */
-// Arguments and replies differ per operation; both are checked by its schemas.
-export async function send(
-	resolved: string,
-	id: Id,
-	args: Record<string, unknown>,
+/** What a message in a ticket is. The guides show it as a word, as a number, or as both together: 1 is a message, 3 a note. */
+// The reply has passed no schema yet.
+function kindOf(message: unknown) {
+	const { threadType } = Object(message);
+	const { id, name } = Object(threadType);
+	const kind = String(name ?? id ?? threadType ?? '').toLowerCase();
+	return kind === '1' ? 'message' : kind === '3' ? 'note' : kind;
+}
+
+type Ask = (id: Id, args: Loose, route?: Route) => Promise<unknown>;
+
+/** What a message of a ticket is by the conversation in it, or nothing when it is not there. */
+async function kindInTicket(
+	ask: Ask,
+	ticketId: unknown,
+	isIt: (message: Loose) => boolean,
 ) {
-	const { key, site }: { key: string; site: string } = JSON.parse(resolved);
-	const route = routes[id];
-	const answer = await run(
-		id,
-		route,
-		{
-			base: `${baseOf(site)}/desk/api`,
-			headers: { Authorization: `Bearer ${key}` },
-			secrets: [key],
-		},
-		args,
-		problem,
+	const route: Route = { ...routes['messages.list'], query: ['page'] };
+	// Ten pages are enough for any conversation, and stop a list that never ends.
+	for (let page = 1; page <= 10; page++) {
+		const { messages, pagination } = Object(
+			await ask(
+				'messages.list',
+				{ ticketId, ...(page > 1 && { page }) },
+				route,
+			),
+		);
+		const found = [messages].flat().find((message) => isIt(Object(message)));
+		if (found) return kindOf(found);
+		if (Object(pagination).hasMorePages !== true) return '';
+	}
+	return '';
+}
+
+/** The letters and digits of a text, because Desk may write its HTML in another way. */
+const letters = (text: unknown) =>
+	String(text ?? '')
+		.replace(/<[^>]*>|&\w+;/g, '')
+		.replace(/[^\p{L}\p{N}]/gu, '');
+const has = (id: unknown) => (message: Loose) =>
+	String(message.id) === String(id);
+
+const LOOK = ' Look at the ticket before you do anything else.';
+
+/** Stops when Desk saved something else than was asked for, because that can have been sent. */
+async function checkSaved(ask: Ask, id: Id, args: Loose, answer: unknown) {
+	const saved = Object(answer).message ?? Object(answer).thread;
+	if (id === 'messages.saveDraft' && Object(saved).isDraft === false)
+		throw new TeamworkDeskAPIError(
+			'Teamwork Desk says that this is no draft, so it can have been sent to the customer.',
+			LOOK,
+		);
+	const savedId = Object(saved).id;
+	// An answer that names nothing is refused by the output schema.
+	if (
+		id !== 'messages.addNote' ||
+		!(savedId || Object(Object(answer).ticket).id)
+	)
+		return;
+	// The reference names the ticket as the answer, and then only the text tells which one it is.
+	const isIt = savedId
+		? has(savedId)
+		: ({ htmlBody, textBody }: Loose) =>
+				letters(htmlBody ?? textBody) === letters(args.message);
+	const kind =
+		kindOf(saved) ||
+		(await kindInTicket(ask, args.ticketId, isIt).catch(() => ''));
+	if (kind === 'note') return;
+	throw new TeamworkDeskAPIError(
+		`Teamwork Desk ${kind ? 'did not save this as a note' : 'does not say whether this was saved as a note'}, so it can have gone to the customer.`,
+		LOOK,
 	);
+}
+
+/** The reference writes these names in small letters, the vendor's own code does not. */
+const SPELLED: Partial<Record<string, string>> = {
+	timeLog: 'timelog',
+	timeLogs: 'timelogs',
+};
+const respelled = (answer: unknown) =>
+	Object.fromEntries(
+		Object.entries(Object(answer)).map(([name, value]) => [
+			SPELLED[name] ?? name,
+			value,
+		]),
+	);
+
+/** Sends one operation with an API key, to the site it belongs to. */
+export async function send(resolved: string, id: Id, args: Loose) {
+	const { key, site }: { key: string; site: string } = JSON.parse(resolved);
+	const target = {
+		base: `${baseOf(id, site)}/desk/api`,
+		headers: { Authorization: `Bearer ${key}` },
+		secrets: [key],
+	};
+	const ask: Ask = (name, values, route = routes[name]) =>
+		run(name, route, target, values, problem);
+	if (id === 'messages.updateAndResend') {
+		const kind = await kindInTicket(ask, args.ticketId, has(args.messageId));
+		if (kind !== 'message')
+			throw notSent(
+				id,
+				kind === 'note'
+					? 'This is a note for your team, not a message to the customer. Nothing was changed or sent.'
+					: 'The ticket does not show this as a message to the customer. Nothing was changed or sent.',
+			);
+	}
+	const answer = await ask(id, args);
+	await checkSaved(ask, id, args, answer);
 	// A file is not a record, so nothing in it is a field.
-	return 'reply' in route ? answer : shown(answer);
+	if ('reply' in routes[id]) return answer;
+	const answered = shown(answer);
+	return id.startsWith('timelogs.') &&
+		typeof answered === 'object' &&
+		answered !== null &&
+		!Array.isArray(answered)
+		? respelled(answered)
+		: answered;
 }

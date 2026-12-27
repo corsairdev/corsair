@@ -83,7 +83,7 @@ test('a ticket emails the customer only when that was asked for', async () => {
 });
 
 test('a note and a draft never go to the customer', async () => {
-	answers({ message: { id: 5 } }, 201);
+	answers({ message: { id: 5, threadType: 'note' } }, 201);
 	await api.messages.addNote({
 		ticketId: 7,
 		message: 'Ask billing',
@@ -130,19 +130,53 @@ test('a note and a draft never go to the customer', async () => {
 		riskLevel: 'destructive',
 		irreversible: true,
 	});
-	expect(endpointMeta['messages.addNote'].riskLevel).toBe('write');
+	expect(endpointMeta['messages.addNote'].riskLevel).toBe('destructive');
 });
 
 test('correcting a message sends nothing unless asked', async () => {
 	answers({ message: { id: 5 } });
 	await api.messages.update({ ticketId: 7, messageId: 5, message: 'Better' });
 	expect(sent().body).toEqual({ message: 'Better', resendNotification: false });
+	mock.mockImplementation(async (_, init) =>
+		Response.json(
+			init?.method === 'GET'
+				? {
+						messages: [
+							{ id: 5, threadType: 'message' },
+							{ id: 6, threadType: { id: 3, name: 'note' } },
+						],
+					}
+				: { message: { id: 5 } },
+		),
+	);
 	await api.messages.updateAndResend({
 		ticketId: 7,
 		messageId: 5,
 		message: 'Better',
 	});
 	expect(sent().body).toEqual({ message: 'Better', resendNotification: true });
+	// A note is for the team, and what the ticket does not show may be one.
+	mock.mockClear();
+	await expect(
+		api.messages.updateAndResend({
+			ticketId: 7,
+			messageId: 6,
+			message: 'Better',
+		}),
+	).rejects.toMatchObject({
+		status: 400,
+		body: { message: expect.stringContaining('This is a note for your team') },
+	});
+	await expect(
+		api.messages.updateAndResend({
+			ticketId: 7,
+			messageId: 9,
+			message: 'Better',
+		}),
+	).rejects.toThrow('Nothing was changed or sent.');
+	expect(mock.mock.calls.every(([, init]) => init?.method === 'GET')).toBe(
+		true,
+	);
 });
 
 test('an ordinary change of a ticket cannot solve, move or hand it to another customer', () => {
@@ -280,7 +314,20 @@ test('a sender is somebody, not everybody', () => {
 		' acme.test ',
 	])
 		expect(takes('spamRules.create', { term, type: 'blacklist' })).toBe(true);
-	for (const term of ['*', '**', '*@*', '@', ' ', '.', '*.test'])
+	for (const term of [
+		'*',
+		'**',
+		'*@*',
+		'@',
+		' ',
+		'.',
+		'*.test',
+		'com',
+		'.org',
+		'@net',
+		'de',
+		'co.uk',
+	])
 		expect(takes('spamRules.create', { term, type: 'blacklist' })).toBe(false);
 	expect(takes('customers.list', { orderBy: 'password' })).toBe(false);
 	expect(takes('customers.search', { orderBy: 'lastName,createdAt' })).toBe(
@@ -384,13 +431,34 @@ test('a file kept elsewhere is read without the key', async () => {
 	);
 	// A refusal of the file server is no file, though the address gives it a name.
 	const refusal = Buffer.from('{"success":false,"error":"not available"}');
-	fetched.mockResolvedValueOnce({
-		bytes: refusal,
-		filename: 'a.pdf',
-		contentType: 'application/json',
-		file: new File([refusal], 'a.pdf'),
-	});
+	const gives = (filename: string, contentType: string, content = bytes) =>
+		fetched.mockResolvedValueOnce({
+			bytes: content,
+			filename,
+			contentType,
+			file: new File([new Uint8Array(content)], filename),
+		});
+	gives('a.pdf', 'application/json', refusal);
 	await expect(get()).rejects.toThrow('the answer reports an error');
+	gives('a.pdf', 'text/html');
+	await expect(get()).rejects.toThrow('a web page came back');
+	// A name of its own says that it is the file, whatever stands in it.
+	for (const [name, type, content] of [
+		['result.json', 'application/json', refusal],
+		['page.html', 'text/html', bytes],
+		['report+2026, "final".csv', 'text/csv', bytes],
+		['Übersicht.csv', 'application/octet-stream', bytes],
+	] as const) {
+		gives(name, type, content);
+		await expect(get()).resolves.toMatchObject({
+			filename: name,
+			contentType: type,
+			byteLength: content.length,
+		});
+	}
+	// So does JSON that is no refusal, by the name in its address.
+	gives('a.pdf', 'application/json', Buffer.from('{"total":3}'));
+	await expect(get()).resolves.toMatchObject({ filename: 'a.pdf' });
 	fetched.mockRejectedValueOnce(new Error('private'));
 	const failed = get();
 	await expect(failed).rejects.toThrow(
@@ -459,9 +527,12 @@ test('the key goes only to a site of Teamwork', () => {
 		[' https://Acme.teamwork.com/desk/tickets/1 ', 'https://acme.teamwork.com'],
 		['acme.eu.teamwork.com', 'https://acme.eu.teamwork.com'],
 	] as const)
-		expect(baseOf(given)).toBe(base);
+		expect(baseOf('users.getMe', given)).toBe(base);
 	for (const wrong of [
 		'',
+		'www',
+		'eu',
+		'www.teamwork.com',
 		'support.example.com',
 		'acme.teamwork.com.evil.test',
 		'evil.test/acme.teamwork.com',
@@ -472,7 +543,9 @@ test('the key goes only to a site of Teamwork', () => {
 		'.eu',
 		'acme.us',
 	])
-		expect(() => baseOf(wrong)).toThrow('needs the name of your site');
+		expect(() => baseOf('users.getMe', wrong)).toThrow(
+			'needs the name of your site',
+		);
 });
 
 test('says which fault it was without repeating the answer', async () => {
@@ -490,6 +563,179 @@ test('says which fault it was without repeating the answer', async () => {
 		401,
 	);
 	await expect(api.users.getMe({})).rejects.toThrow(
-		/401 E5\): the API key was not accepted\. Check the key and the site\.$/,
+		/401 E5\): the API key was not accepted\. It has to be a v2 key/,
 	);
+});
+
+test('a note that Desk did not save as a note is never reported as done', async () => {
+	const note = (saved: object, listed?: object[]) => {
+		mock.mockReset().mockImplementation(async (_, init) =>
+			Response.json(init?.method === 'GET' ? { messages: listed } : saved, {
+				status: init?.method === 'GET' ? 200 : 201,
+			}),
+		);
+		return api.messages.addNote({ ticketId: 7, message: 'Ask billing' });
+	};
+	// Every way in which the guides write it.
+	for (const threadType of ['note', 3, { id: 3, name: 'note' }]) {
+		await expect(
+			note({ message: { id: 5, threadType } }),
+		).resolves.toMatchObject({ message: { id: 5 } });
+		expect(mock).toHaveBeenCalledTimes(1);
+		await expect(
+			note({ message: { id: 5 } }, [
+				{ id: 4, threadType: 1 },
+				{ id: 5, threadType },
+			]),
+		).resolves.toMatchObject({ message: { id: 5 } });
+	}
+	for (const threadType of ['message', 1, { id: 1, name: 'message' }]) {
+		await expect(note({ message: { id: 5, threadType } })).rejects.toThrow(
+			'did not save this as a note, so it can have gone to the customer. Look at the ticket',
+		);
+		await expect(
+			note({ message: { id: 5 } }, [{ id: 5, threadType }]),
+		).rejects.toMatchObject({
+			body: {
+				message: expect.stringContaining('it can have gone to the customer'),
+			},
+		});
+	}
+	await expect(note({ message: { id: 5 } }, [])).rejects.toThrow(
+		'does not say whether this was saved as a note',
+	);
+	// The reference shows the ticket as the answer. Then the text tells which message it is.
+	const others = { id: 4, htmlBody: '<p>Hello</p>', threadType: 'message' };
+	await expect(
+		note({ ticket: { id: 7 } }, [
+			others,
+			{ id: 5, htmlBody: '<p>Ask&nbsp;billing</p>', threadType: 'note' },
+		]),
+	).resolves.toMatchObject({ ticket: { id: 7 } });
+	await expect(
+		note({ ticket: { id: 7 } }, [
+			others,
+			{ id: 5, htmlBody: 'Ask billing', threadType: 'message' },
+		]),
+	).rejects.toThrow('it can have gone to the customer');
+	answers({ message: { id: 5, isDraft: false } }, 201);
+	await expect(
+		api.messages.saveDraft({ ticketId: 7, message: 'Hi' }),
+	).rejects.toThrow('this is no draft, so it can have been sent');
+	answers({ message: { id: 5 } }, 201);
+	await expect(
+		api.messages.saveDraft({ ticketId: 7, message: 'Hi' }),
+	).resolves.toMatchObject({ message: { id: 5 } });
+});
+
+test('looks for a message on the later pages of a long ticket too', async () => {
+	const asked: (string | null)[] = [];
+	mock.mockImplementation(async (address, init) => {
+		if (init?.method !== 'GET') return Response.json({ message: { id: 5 } });
+		const page = new URL(String(address)).searchParams.get('page');
+		asked.push(page);
+		return Response.json({
+			messages: [{ id: page === '2' ? 5 : 1, threadType: 'message' }],
+			pagination: { hasMorePages: true },
+		});
+	});
+	await api.messages.updateAndResend({
+		ticketId: 7,
+		messageId: 5,
+		message: 'Better',
+	});
+	expect(asked).toEqual([null, '2']);
+	asked.length = 0;
+	await expect(
+		api.messages.updateAndResend({
+			ticketId: 7,
+			messageId: 99,
+			message: 'Better',
+		}),
+	).rejects.toThrow('Nothing was changed or sent.');
+	expect(asked).toHaveLength(10);
+});
+
+test('an empty text never goes out', () => {
+	for (const message of ['', '   ', '<p></p>', '<p>&nbsp;</p><br/>']) {
+		for (const id of [
+			'messages.reply',
+			'messages.addNote',
+			'messages.saveDraft',
+		] as const)
+			expect(takes(id, { ticketId: 7, message })).toBe(false);
+		expect(
+			takes('messages.updateAndResend', { ticketId: 7, messageId: 5, message }),
+		).toBe(false);
+		expect(
+			takes('tickets.createAndEmail', {
+				subject: 'Invoice',
+				message,
+				inboxId: 1,
+				customerId: 2,
+			}),
+		).toBe(false);
+	}
+	expect(
+		takes('messages.reply', {
+			ticketId: 7,
+			message: '<img src="https://acme.test/a.png">',
+		}),
+	).toBe(true);
+});
+
+test('the same tag is not added and taken off, or merged with itself', () => {
+	expect(
+		takes('tickets.update', {
+			ticketId: 1,
+			addTagIds: [7],
+			removeTagIds: ['7'],
+		}),
+	).toBe(false);
+	expect(takes('tags.merge', { name: 'Billing', tagIds: [7, '7'] })).toBe(
+		false,
+	);
+	expect(takes('tags.merge', { name: 'Billing', tagIds: [7, 8] })).toBe(true);
+});
+
+test('a time log is read in both spellings', async () => {
+	const log = {
+		ticketId: 7,
+		seconds: 1800,
+		date: '2026-12-15T09:00:00Z',
+		billable: false,
+	};
+	for (const name of ['timelog', 'timeLog']) {
+		answers({ [name]: { id: 4 } }, 201);
+		await expect(api.timelogs.create(log)).resolves.toMatchObject({
+			timelog: { id: 4 },
+		});
+	}
+	answers({ timeLogs: [{ id: 4 }] });
+	await expect(api.timelogs.list({})).resolves.toMatchObject({
+		timelogs: [{ id: 4 }],
+	});
+});
+
+test('waits as long as Desk says in its own header', async () => {
+	mock.mockImplementation(
+		async () =>
+			new Response(null, {
+				status: 429,
+				headers: { 'X-Rate-Limit-Reset': '20' },
+			}),
+	);
+	await expect(
+		api.messages.reply({ ticketId: 7, message: 'Hi' }),
+	).rejects.toMatchObject({ status: 429, retryAfter: 20_000 });
+	mock.mockImplementation(
+		async () =>
+			new Response(null, {
+				status: 429,
+				headers: { 'X-Rate-Limit-Reset': '1798761600' },
+			}),
+	);
+	await expect(
+		api.messages.reply({ ticketId: 7, message: 'Hi' }),
+	).rejects.toMatchObject({ status: 429, retryAfter: undefined });
 });

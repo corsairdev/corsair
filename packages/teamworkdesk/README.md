@@ -63,14 +63,14 @@ pnpm add @corsair-dev/teamworkdesk
 | `insights.listSuggestedReplies` | `teamworkdesk.api.insights.listSuggestedReplies` | `read` | List the replies Desk suggests for tickets. |
 | `insights.listSummaries` | `teamworkdesk.api.insights.listSummaries` | `read` | List the summaries Desk wrote about tickets. |
 | `insights.listTrends` | `teamworkdesk.api.insights.listTrends` | `read` | List the trends Desk found in tickets. |
-| `messages.addNote` | `teamworkdesk.api.messages.addNote` | `write` | Add a note to a ticket. Only your team sees it, not the customer. Followers and the agents you mention get a notification. |
+| `messages.addNote` | `teamworkdesk.api.messages.addNote` | `destructive` | Add a note to a ticket, for your team and not for the customer. Followers and the agents you mention get a notification. The reference is unclear about how a note is told from a message, so the plugin checks what Desk saved. If it is not a note, it can have gone to the customer, and the error says so. |
 | `messages.delete` | `teamworkdesk.api.messages.delete` | `destructive` | Delete a message or note from a ticket. An email that went out stays with the customer. |
 | `messages.deleteDraft` | `teamworkdesk.api.messages.deleteDraft` | `destructive` | Delete your draft in a ticket. |
 | `messages.list` | `teamworkdesk.api.messages.list` | `read` | List the messages and notes of a ticket. threadType tells them apart, and deliveryStatus shows whether an email arrived. |
-| `messages.reply` | `teamworkdesk.api.messages.reply` | `destructive` | Reply to the customer of a ticket. It is sent as an email, and a sent reply cannot be taken back. Agree the words first, or use messages.saveDraft. tickets.undoSend can stop it for a short time on some plans. |
-| `messages.saveDraft` | `teamworkdesk.api.messages.saveDraft` | `write` | Save a reply as a draft in the ticket, without sending it. It can take the place of your draft that is there. |
+| `messages.reply` | `teamworkdesk.api.messages.reply` | `destructive` | Reply in a ticket by email. Without to, Desk picks who gets it: in the app that is the customer of the ticket, and people who were copied before can get it too. The reference does not say it for the API. With to, it can go to somebody who is not the customer. An inbox can add CC and BCC addresses to every reply by itself. A sent reply cannot be taken back, so agree the words first, or use messages.saveDraft. tickets.undoSend can stop it for a short time on some plans. |
+| `messages.saveDraft` | `teamworkdesk.api.messages.saveDraft` | `write` | Save a reply as a draft in the ticket, without sending it. It can take the place of your draft that is there. If Desk answers that it is no draft, the error says that it can have been sent. |
 | `messages.update` | `teamworkdesk.api.messages.update` | `destructive` | Correct a message or note in a ticket. The email that went out before does not change, and none is sent. |
-| `messages.updateAndResend` | `teamworkdesk.api.messages.updateAndResend` | `destructive` | Correct a message in a ticket and send it to its recipients again. |
+| `messages.updateAndResend` | `teamworkdesk.api.messages.updateAndResend` | `destructive` | Correct a message in a ticket and send it to its recipients again. The plugin looks at the message first and refuses a note, which is only for your team. |
 | `notifications.countUnread` | `teamworkdesk.api.notifications.countUnread` | `read` | Count your unread notifications. |
 | `notifications.list` | `teamworkdesk.api.notifications.list` | `read` | List your notifications. |
 | `notifications.markAllRead` | `teamworkdesk.api.notifications.markAllRead` | `write` | Mark all your notifications as read. |
@@ -94,7 +94,7 @@ pnpm add @corsair-dev/teamworkdesk
 | `slas.getBreachOfTicket` | `teamworkdesk.api.slas.getBreachOfTicket` | `read` | Work out when a ticket breaches its SLA. |
 | `slas.list` | `teamworkdesk.api.slas.list` | `read` | List the SLAs of the site. |
 | `sources.list` | `teamworkdesk.api.sources.list` | `read` | List the ticket sources, such as email or phone. |
-| `spamRules.create` | `teamworkdesk.api.spamRules.create` | `destructive` | Always allow or always block a sender for the whole site. Mail from a blocked sender counts as spam. An allowed sender wins over a blocked one. |
+| `spamRules.create` | `teamworkdesk.api.spamRules.create` | `destructive` | Always allow or always block a sender for the whole site. Mail from a blocked sender counts as spam. A domain counts for everybody with an address there, so gmail.com would block all customers with Gmail. An allowed sender wins over a blocked one. |
 | `spamRules.delete` | `teamworkdesk.api.spamRules.delete` | `destructive` | Remove an allowed or blocked sender. The spam filter decides about their mail again. |
 | `spamRules.list` | `teamworkdesk.api.spamRules.list` | `read` | List the allowed and blocked senders. |
 | `statuses.create` | `teamworkdesk.api.statuses.create` | `write` | Add a ticket status for the whole site. |
@@ -110,8 +110,8 @@ pnpm add @corsair-dev/teamworkdesk
 | `templates.get` | `teamworkdesk.api.templates.get` | `read` | Get one ticket template. |
 | `templates.list` | `teamworkdesk.api.templates.list` | `read` | List the ticket templates. |
 | `tickets.assign` | `teamworkdesk.api.tickets.assign` | `write` | Give a ticket to an agent, who can get a notification. Triggers of the site can act on the change, such as sending an email. |
-| `tickets.create` | `teamworkdesk.api.tickets.create` | `destructive` | Open a ticket for a customer, as if they had written it. This call does not email them, but an auto-reply of the inbox or a trigger can, because Desk takes it for a message from the customer. An email address Desk does not know becomes a new customer, who can get the welcome email of the customer portal. |
-| `tickets.createAndEmail` | `teamworkdesk.api.tickets.createAndEmail` | `destructive` | Start a conversation: open a ticket and send its message to the customer by email. An email address Desk does not know becomes a new customer. |
+| `tickets.create` | `teamworkdesk.api.tickets.create` | `destructive` | Open a ticket for a customer, as if they had written it. This call does not email them, but an auto-reply of the inbox or a trigger can, because Desk takes it for a message from the customer. An email address Desk does not know becomes a new customer, who can get the welcome email of the customer portal. With a status that counts as solved, the inbox can ask for a rating by email. |
+| `tickets.createAndEmail` | `teamworkdesk.api.tickets.createAndEmail` | `destructive` | Start a conversation: open a ticket and have Desk send its message to the customer by email. An email address Desk does not know becomes a new customer, who can get the welcome email of the customer portal too. With a status that counts as solved, the inbox can also ask for a rating by email. For an agent in Training Wheels the message waits for a review first. |
 | `tickets.delete` | `teamworkdesk.api.tickets.delete` | `destructive` | Delete a ticket with its conversation. It stays in the trash for 30 days, and tickets.restore brings it back until then. An archived ticket is gone at once. |
 | `tickets.downloadAllFiles` | `teamworkdesk.api.tickets.downloadAllFiles` | `read` | Download all attachments of a ticket as one ZIP file. |
 | `tickets.downloadFile` | `teamworkdesk.api.tickets.downloadFile` | `read` | Download one attachment of a ticket. tickets.get with files in includes gives the ids. |
@@ -153,7 +153,7 @@ pnpm add @corsair-dev/teamworkdesk
 
 ## Auth
 
-In Teamwork Desk, click your avatar, open View Profile, then API Keys, and create an API key. It needs an active seat in Desk and works as you: it sees and changes what you can. The site is the first part of your address: acme for acme.teamwork.com, acme.eu for acme.eu.teamwork.com.
+In Teamwork Desk, click your avatar, open View Profile, then API Keys, and create an API key. Choose v2 as its type: a v1 key does not work here, and neither does a key from Teamwork.com projects. It needs an active seat in Desk and works as you: it sees and changes what you can. The site is the first part of your address: acme for acme.teamwork.com, acme.eu for acme.eu.teamwork.com.
 
 ## Webhooks
 

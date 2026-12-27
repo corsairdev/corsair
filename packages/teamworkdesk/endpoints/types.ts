@@ -9,10 +9,12 @@ const count = z.union([z.number(), z.string()]);
 const flag = z.union([z.boolean(), z.number(), z.string()]);
 // Left open: the reference gives no fields for these.
 const open = z.json();
-// The API reference does not say what comes back. false, 0 or a word is not taken for a finished change.
+// The API reference does not say what comes back. Nothing at all, false, 0 or a word is not taken for a finished change.
 const done = z.union([
-	z.record(z.string(), z.json()),
-	z.array(z.json()),
+	z
+		.record(z.string(), z.json())
+		.refine((reply) => Object.keys(reply).length > 0, 'Nothing came back'),
+	z.array(z.json()).min(1),
 	z.literal(true),
 ]);
 // Named values that differ per account.
@@ -36,6 +38,15 @@ const order = z
 		(value) => !/password|token|s3link|smtp/i.test(value),
 		'This plugin does not sort by passwords or keys',
 	);
+// An empty message would go out as an empty email.
+const body = z
+	.string()
+	.refine(
+		(value) =>
+			/<img\b/i.test(value) ||
+			/[^\s\u200b]/.test(value.replace(/<[^>]*>|&nbsp;|&#160;/gi, '')),
+		'Write something in the message',
+	);
 // Desk takes * for everyone.
 const sender = z
 	.string()
@@ -43,6 +54,13 @@ const sender = z
 	.refine(
 		(value) => /[^\W_]{2}/.test(value) && !value.includes('*'),
 		'Name one sender. A star would count for everybody',
+	)
+	.refine(
+		(value) =>
+			!/^@?\.?(com|net|org|edu|gov|info|biz|[a-z]{2})(\.[a-z]{2})?$/i.test(
+				value,
+			),
+		'The end of a domain, such as com or co.uk, would count for far too many senders',
 	);
 // A filter can name any field of the record, with a value or operators in it.
 const filter = z
@@ -61,7 +79,7 @@ const word = z.string().regex(/^[a-z]\w*$/i, 'Give one name for each item');
 const relationshipReply = z.looseObject({
 	id: text.nullish(),
 	type: text.nullish(),
-	meta: map.nullish(),
+	meta: open.nullish(),
 });
 const businessHourReplySchema = z.looseObject({
 	businesshourholidays: z.array(relationshipReply).nullish(),
@@ -159,7 +177,7 @@ const customerReplySchema = z.looseObject({
 	contacts: z.array(relationshipReply).nullish(),
 	createdAt: text.nullish(),
 	createdBy: relationshipReply.nullish(),
-	customerwelcomeemails: z.array(relationshipReply).nullish(),
+	customerwelcomeemails: open.nullish(),
 	deletedAt: text.nullish(),
 	deletedBy: relationshipReply.nullish(),
 	email: text.nullish(),
@@ -168,7 +186,7 @@ const customerReplySchema = z.looseObject({
 	facebookURL: text.nullish(),
 	firstName: text.nullish(),
 	id: text.nullish(),
-	jobTitle: text.nullish(),
+	jobTitle: open.nullish(),
 	lastName: text.nullish(),
 	linkedinURL: text.nullish(),
 	mobile: text.nullish(),
@@ -394,7 +412,7 @@ const inboxReplySchema = z.looseObject({
 	id: text.nullish(),
 	inboxaliases: z.array(relationshipReply).nullish(),
 	inboxcnames: z.array(relationshipReply).nullish(),
-	inboxemailrefs: z.array(relationshipReply).nullish(),
+	inboxemailrefs: open.nullish(),
 	includeTicketHistoryOnForward: flag.nullish(),
 	isAdmin: flag.nullish(),
 	isFreeDomain: flag.nullish(),
@@ -406,7 +424,7 @@ const inboxReplySchema = z.looseObject({
 	onClosedWait: count.nullish(),
 	projects: z.array(relationshipReply).nullish(),
 	publicIconImage: text.nullish(),
-	restricteddomains: z.array(relationshipReply).nullish(),
+	restricteddomains: open.nullish(),
 	sendEmailsFrom: text.nullish(),
 	showTrends: flag.nullish(),
 	signature: text.nullish(),
@@ -417,10 +435,10 @@ const inboxReplySchema = z.looseObject({
 	spamThreshold: count.nullish(),
 	starred: flag.nullish(),
 	state: text.nullish(),
-	syncAccountId: text.nullish(),
-	syncDays: count.nullish(),
+	syncAccountId: open.nullish(),
+	syncDays: open.nullish(),
 	syncForceImport: flag.nullish(),
-	syncSubscriptionId: text.nullish(),
+	syncSubscriptionId: open.nullish(),
 	synced: flag.nullish(),
 	ticketstatus: relationshipReply.nullish(),
 	tickettypes: z.array(relationshipReply).nullish(),
@@ -494,7 +512,7 @@ const notificationTypeReply = z.looseObject({
 	name: text.nullish(),
 	value: text.nullish(),
 });
-const notificationKindsReply = z.looseObject({ Values: map.nullish() });
+const notificationKindsReply = z.looseObject({ Values: open.nullish() });
 const notificationReplySchema = z.looseObject({
 	conversation: relationshipReply.nullish(),
 	conversationCustomerContact: relationshipReply.nullish(),
@@ -602,7 +620,7 @@ const ticketReplySchema = z.looseObject({
 	slatickets: z.array(relationshipReply).nullish(),
 	solvedBy: relationshipReply.nullish(),
 	source: relationshipReply.nullish(),
-	spam_rules: text.nullish(),
+	spam_rules: open.nullish(),
 	spam_score: count.nullish(),
 	state: text.nullish(),
 	status: relationshipReply.nullish(),
@@ -699,7 +717,7 @@ const threadReplySchema = z.looseObject({
 	suggestedResponse: relationshipReply.nullish(),
 	taskId: relationshipReply.nullish(),
 	textBody: text.nullish(),
-	threadType: count.nullish(),
+	threadType: open.nullish(),
 	threademailrefs: z.array(relationshipReply).nullish(),
 	threadreactions: z.array(relationshipReply).nullish(),
 	ticket: relationshipReply.nullish(),
@@ -947,7 +965,7 @@ export interface TicketSourceReply
 const ticketSourceReply: z.ZodType<TicketSourceReply> = ticketSourceReplySchema;
 const ticketSourcesApibodyReply = z.looseObject({
 	groups: aggregateGroupsReply.nullish(),
-	included: z.record(z.string(), z.array(map)).nullish(),
+	included: z.record(z.string(), z.array(open)).nullish(),
 	meta: z.looseObject({ page: paginationReply.nullish() }).nullish(),
 	pagination: paginationReply.nullish(),
 	ticketsources: z.array(ticketSourceReply).nullish(),
@@ -1049,7 +1067,7 @@ const timelogReplySchema = z.looseObject({
 	state: text.nullish(),
 	task: relationshipReply.nullish(),
 	ticket: relationshipReply.nullish(),
-	timelogs_id: text.nullish(),
+	timelogs_id: open.nullish(),
 	timezoneOffset: count.nullish(),
 	updatedAt: text.nullish(),
 	updatedBy: relationshipReply.nullish(),
@@ -2412,10 +2430,15 @@ export const teamworkdeskEndpointInputSchemas = {
 			'Give at least one value to change',
 		),
 	'tags.delete': z.strictObject({ tagId: recordId }),
-	'tags.merge': z.strictObject({
-		name: z.string().min(1).describe('Name of the tag they become.'),
-		tagIds: z.array(recordId).min(2).describe('Tags to merge, at least two.'),
-	}),
+	'tags.merge': z
+		.strictObject({
+			name: z.string().min(1).describe('Name of the tag they become.'),
+			tagIds: z.array(recordId).min(2).describe('Tags to merge, at least two.'),
+		})
+		.refine(
+			({ tagIds }) => new Set(tagIds.map(String)).size === tagIds.length,
+			'The same tag is in the list twice',
+		),
 	'priorities.list': z.strictObject({
 		filter: filter
 			.optional()
@@ -2563,12 +2586,9 @@ export const teamworkdeskEndpointInputSchemas = {
 	'tickets.create': z
 		.strictObject({
 			subject: z.string().min(1).describe('Subject of the ticket.'),
-			message: z
-				.string()
-				.min(1)
-				.describe(
-					'First message. Text, as HTML unless editMethod is markdown.',
-				),
+			message: body.describe(
+				'First message. Text, as HTML unless editMethod is markdown.',
+			),
 			inboxId: recordId.describe('Inbox it goes into, from inboxes.list.'),
 			customerId: recordId
 				.optional()
@@ -2603,12 +2623,9 @@ export const teamworkdeskEndpointInputSchemas = {
 	'tickets.createAndEmail': z
 		.strictObject({
 			subject: z.string().min(1).describe('Subject of the ticket.'),
-			message: z
-				.string()
-				.min(1)
-				.describe(
-					'First message. Text, as HTML unless editMethod is markdown.',
-				),
+			message: body.describe(
+				'First message. Text, as HTML unless editMethod is markdown.',
+			),
 			inboxId: recordId.describe('Inbox it goes into, from inboxes.list.'),
 			customerId: recordId
 				.optional()
@@ -2686,6 +2703,13 @@ export const teamworkdeskEndpointInputSchemas = {
 			({ ticketId: record, ...rest }) =>
 				Object.values(rest).some((part) => part !== undefined),
 			'Give at least one value to change',
+		)
+		.refine(
+			({ addTagIds = [], removeTagIds = [] }) =>
+				!addTagIds.some((tag) =>
+					removeTagIds.some((other) => String(other) === String(tag)),
+				),
+			'The same tag is in addTagIds and removeTagIds',
 		),
 	'tickets.assign': z.strictObject({
 		ticketId: recordId,
@@ -2758,15 +2782,14 @@ export const teamworkdeskEndpointInputSchemas = {
 	}),
 	'messages.reply': z.strictObject({
 		ticketId: recordId,
-		message: z
-			.string()
-			.min(1)
-			.describe('Text, as HTML unless editMethod is markdown.'),
+		message: body.describe('Text, as HTML unless editMethod is markdown.'),
 		to: z
 			.array(email)
 			.min(1)
 			.optional()
-			.describe('Email addresses it goes to.'),
+			.describe(
+				'Email addresses it goes to. They need not be the customer. Left out, Desk picks who gets it.',
+			),
 		cc: z
 			.array(email)
 			.min(1)
@@ -2789,10 +2812,9 @@ export const teamworkdeskEndpointInputSchemas = {
 	}),
 	'messages.addNote': z.strictObject({
 		ticketId: recordId,
-		message: z
-			.string()
-			.min(1)
-			.describe('Text, as HTML unless editMethod is markdown.'),
+		message: body.describe(
+			'A remark for the team. Text, as HTML unless editMethod is markdown.',
+		),
 		mentionIds: z
 			.array(recordId)
 			.min(1)
@@ -2809,15 +2831,14 @@ export const teamworkdeskEndpointInputSchemas = {
 	}),
 	'messages.saveDraft': z.strictObject({
 		ticketId: recordId,
-		message: z
-			.string()
-			.min(1)
-			.describe('Text, as HTML unless editMethod is markdown.'),
+		message: body.describe('Text, as HTML unless editMethod is markdown.'),
 		to: z
 			.array(email)
 			.min(1)
 			.optional()
-			.describe('Email addresses it goes to.'),
+			.describe(
+				'Email addresses it goes to. They need not be the customer. Left out, Desk picks who gets it.',
+			),
 		cc: z
 			.array(email)
 			.min(1)
@@ -2836,22 +2857,16 @@ export const teamworkdeskEndpointInputSchemas = {
 	'messages.update': z.strictObject({
 		ticketId: recordId,
 		messageId: recordId,
-		message: z
-			.string()
-			.min(1)
-			.describe(
-				'New text. HTML, or Markdown when the message was written that way.',
-			),
+		message: body.describe(
+			'New text. HTML, or Markdown when the message was written that way.',
+		),
 	}),
 	'messages.updateAndResend': z.strictObject({
 		ticketId: recordId,
 		messageId: recordId,
-		message: z
-			.string()
-			.min(1)
-			.describe(
-				'New text. HTML, or Markdown when the message was written that way.',
-			),
+		message: body.describe(
+			'New text. HTML, or Markdown when the message was written that way.',
+		),
 	}),
 	'messages.delete': z.strictObject({
 		ticketId: recordId,
@@ -3357,25 +3372,25 @@ export const teamworkdeskEndpointOutputSchemas = {
 	'businessHours.list': z.looseObject({
 		businesshours: z.array(businessHourReply),
 		groups: aggregateGroupsReply.nullish(),
-		included: z.record(z.string(), z.array(map)).nullish(),
+		included: z.record(z.string(), z.array(open)).nullish(),
 		meta: z.looseObject({ page: paginationReply.nullish() }).nullish(),
 		pagination: paginationReply.nullish(),
 	}),
 	'businessHours.get': z.looseObject({
 		businesshour: businessHourReply,
-		included: z.record(z.string(), z.array(map)).nullish(),
+		included: z.record(z.string(), z.array(open)).nullish(),
 	}),
 	'cannedResponses.list': z.looseObject({
 		cannedresponses: z.array(cannedResponseReply),
 		groups: aggregateGroupsReply.nullish(),
-		included: z.record(z.string(), z.array(map)).nullish(),
+		included: z.record(z.string(), z.array(open)).nullish(),
 		meta: z.looseObject({ page: paginationReply.nullish() }).nullish(),
 		pagination: paginationReply.nullish(),
 	}),
 	'cannedResponses.create': z
 		.looseObject({
 			cannedresponse: cannedResponseReply,
-			included: z.record(z.string(), z.array(map)).nullish(),
+			included: z.record(z.string(), z.array(open)).nullish(),
 		})
 		.refine(
 			({ cannedresponse: record }) => Boolean(record.id),
@@ -3383,12 +3398,12 @@ export const teamworkdeskEndpointOutputSchemas = {
 		),
 	'cannedResponses.get': z.looseObject({
 		cannedresponse: cannedResponseReply,
-		included: z.record(z.string(), z.array(map)).nullish(),
+		included: z.record(z.string(), z.array(open)).nullish(),
 	}),
 	'cannedResponses.update': z
 		.looseObject({
 			cannedresponse: cannedResponseReply,
-			included: z.record(z.string(), z.array(map)).nullish(),
+			included: z.record(z.string(), z.array(open)).nullish(),
 		})
 		.refine(
 			({ cannedresponse: record }) => Boolean(record.id),
@@ -3398,7 +3413,7 @@ export const teamworkdeskEndpointOutputSchemas = {
 	'companies.list': z.looseObject({
 		companies: z.array(companyReply),
 		groups: aggregateGroupsReply.nullish(),
-		included: z.record(z.string(), z.array(map)).nullish(),
+		included: z.record(z.string(), z.array(open)).nullish(),
 		meta: z.looseObject({ page: paginationReply.nullish() }).nullish(),
 		pagination: paginationReply.nullish(),
 	}),
@@ -3406,7 +3421,7 @@ export const teamworkdeskEndpointOutputSchemas = {
 		.looseObject({
 			company: companyReply,
 			createInProjects: flag.nullish(),
-			included: z.record(z.string(), z.array(map)).nullish(),
+			included: z.record(z.string(), z.array(open)).nullish(),
 		})
 		.refine(
 			({ company: record }) => Boolean(record.id),
@@ -3415,13 +3430,13 @@ export const teamworkdeskEndpointOutputSchemas = {
 	'companies.get': z.looseObject({
 		company: companyReply,
 		createInProjects: flag.nullish(),
-		included: z.record(z.string(), z.array(map)).nullish(),
+		included: z.record(z.string(), z.array(open)).nullish(),
 	}),
 	'companies.update': z
 		.looseObject({
 			company: companyReply,
 			createInProjects: flag.nullish(),
-			included: z.record(z.string(), z.array(map)).nullish(),
+			included: z.record(z.string(), z.array(open)).nullish(),
 		})
 		.refine(
 			({ company: record }) => Boolean(record.id),
@@ -3431,7 +3446,7 @@ export const teamworkdeskEndpointOutputSchemas = {
 		.looseObject({
 			company: companyReply,
 			createInProjects: flag.nullish(),
-			included: z.record(z.string(), z.array(map)).nullish(),
+			included: z.record(z.string(), z.array(open)).nullish(),
 		})
 		.refine(
 			({ company: record }) => Boolean(record.id),
@@ -3441,14 +3456,14 @@ export const teamworkdeskEndpointOutputSchemas = {
 	'customers.list': z.looseObject({
 		customers: z.array(customerReply),
 		groups: aggregateGroupsReply.nullish(),
-		included: z.record(z.string(), z.array(map)).nullish(),
+		included: z.record(z.string(), z.array(open)).nullish(),
 		meta: z.looseObject({ page: paginationReply.nullish() }).nullish(),
 		pagination: paginationReply.nullish(),
 	}),
 	'customers.create': z
 		.looseObject({
 			customer: customerReply,
-			included: z.record(z.string(), z.array(map)).nullish(),
+			included: z.record(z.string(), z.array(open)).nullish(),
 		})
 		.refine(
 			({ customer: record }) => Boolean(record.id),
@@ -3457,7 +3472,7 @@ export const teamworkdeskEndpointOutputSchemas = {
 	'customers.createAndWelcome': z
 		.looseObject({
 			customer: customerReply,
-			included: z.record(z.string(), z.array(map)).nullish(),
+			included: z.record(z.string(), z.array(open)).nullish(),
 		})
 		.refine(
 			({ customer: record }) => Boolean(record.id),
@@ -3465,12 +3480,12 @@ export const teamworkdeskEndpointOutputSchemas = {
 		),
 	'customers.get': z.looseObject({
 		customer: customerReply,
-		included: z.record(z.string(), z.array(map)).nullish(),
+		included: z.record(z.string(), z.array(open)).nullish(),
 	}),
 	'customers.update': z
 		.looseObject({
 			customer: customerReply,
-			included: z.record(z.string(), z.array(map)).nullish(),
+			included: z.record(z.string(), z.array(open)).nullish(),
 		})
 		.refine(
 			({ customer: record }) => Boolean(record.id),
@@ -3479,7 +3494,7 @@ export const teamworkdeskEndpointOutputSchemas = {
 	'customers.setEmail': z
 		.looseObject({
 			customer: customerReply,
-			included: z.record(z.string(), z.array(map)).nullish(),
+			included: z.record(z.string(), z.array(open)).nullish(),
 		})
 		.refine(
 			({ customer: record }) => Boolean(record.id),
@@ -3488,7 +3503,7 @@ export const teamworkdeskEndpointOutputSchemas = {
 	'customers.setCompany': z
 		.looseObject({
 			customer: customerReply,
-			included: z.record(z.string(), z.array(map)).nullish(),
+			included: z.record(z.string(), z.array(open)).nullish(),
 		})
 		.refine(
 			({ customer: record }) => Boolean(record.id),
@@ -3498,7 +3513,7 @@ export const teamworkdeskEndpointOutputSchemas = {
 	'customers.resendWelcome': z
 		.looseObject({
 			customer: customerReply,
-			included: z.record(z.string(), z.array(map)).nullish(),
+			included: z.record(z.string(), z.array(open)).nullish(),
 		})
 		.refine(
 			({ customer: record }) => Boolean(record.id),
@@ -3507,7 +3522,7 @@ export const teamworkdeskEndpointOutputSchemas = {
 	'customers.restore': z
 		.looseObject({
 			customer: customerReply,
-			included: z.record(z.string(), z.array(map)).nullish(),
+			included: z.record(z.string(), z.array(open)).nullish(),
 		})
 		.refine(
 			({ customer: record }) => Boolean(record.id),
@@ -3516,50 +3531,50 @@ export const teamworkdeskEndpointOutputSchemas = {
 	'customFields.listOptions': z.looseObject({
 		customfieldoptions: z.array(customFieldOptionReply),
 		groups: aggregateGroupsReply.nullish(),
-		included: z.record(z.string(), z.array(map)).nullish(),
+		included: z.record(z.string(), z.array(open)).nullish(),
 		meta: z.looseObject({ page: paginationReply.nullish() }).nullish(),
 		pagination: paginationReply.nullish(),
 	}),
 	'customFields.list': z.looseObject({
 		customfields: z.array(customFieldReply),
 		groups: aggregateGroupsReply.nullish(),
-		included: z.record(z.string(), z.array(map)).nullish(),
+		included: z.record(z.string(), z.array(open)).nullish(),
 		meta: z.looseObject({ page: paginationReply.nullish() }).nullish(),
 		pagination: paginationReply.nullish(),
 	}),
 	'customFields.get': z.looseObject({
 		customfield: customFieldReply,
-		included: z.record(z.string(), z.array(map)).nullish(),
+		included: z.record(z.string(), z.array(open)).nullish(),
 	}),
 	'ratings.listOptions': z.looseObject({
 		groups: aggregateGroupsReply.nullish(),
 		happinessratingoptions: z.array(happinessRatingOptionReply),
-		included: z.record(z.string(), z.array(map)).nullish(),
+		included: z.record(z.string(), z.array(open)).nullish(),
 		meta: z.looseObject({ page: paginationReply.nullish() }).nullish(),
 		pagination: paginationReply.nullish(),
 	}),
 	'ratings.list': z.looseObject({
 		groups: aggregateGroupsReply.nullish(),
 		happinessratings: z.array(happinessRatingReply),
-		included: z.record(z.string(), z.array(map)).nullish(),
+		included: z.record(z.string(), z.array(open)).nullish(),
 		meta: z.looseObject({ page: paginationReply.nullish() }).nullish(),
 		pagination: paginationReply.nullish(),
 	}),
 	'ratings.get': z.looseObject({
 		happinessrating: happinessRatingReply,
-		included: z.record(z.string(), z.array(map)).nullish(),
+		included: z.record(z.string(), z.array(open)).nullish(),
 	}),
 	'helpDocs.listCategories': z.looseObject({
 		groups: aggregateGroupsReply.nullish(),
 		helpdocscategories: z.array(helpdocsCategoryReply),
-		included: z.record(z.string(), z.array(map)).nullish(),
+		included: z.record(z.string(), z.array(open)).nullish(),
 		meta: z.looseObject({ page: paginationReply.nullish() }).nullish(),
 		pagination: paginationReply.nullish(),
 	}),
 	'helpDocs.createCategory': z
 		.looseObject({
 			helpdocscategory: helpdocsCategoryReply,
-			included: z.record(z.string(), z.array(map)).nullish(),
+			included: z.record(z.string(), z.array(open)).nullish(),
 		})
 		.refine(
 			({ helpdocscategory: record }) => Boolean(record.id),
@@ -3567,12 +3582,12 @@ export const teamworkdeskEndpointOutputSchemas = {
 		),
 	'helpDocs.getCategory': z.looseObject({
 		helpdocscategory: helpdocsCategoryReply,
-		included: z.record(z.string(), z.array(map)).nullish(),
+		included: z.record(z.string(), z.array(open)).nullish(),
 	}),
 	'helpDocs.updateCategory': z
 		.looseObject({
 			helpdocscategory: helpdocsCategoryReply,
-			included: z.record(z.string(), z.array(map)).nullish(),
+			included: z.record(z.string(), z.array(open)).nullish(),
 		})
 		.refine(
 			({ helpdocscategory: record }) => Boolean(record.id),
@@ -3582,18 +3597,18 @@ export const teamworkdeskEndpointOutputSchemas = {
 	'helpDocs.listSites': z.looseObject({
 		groups: aggregateGroupsReply.nullish(),
 		helpdocssites: z.array(helpdocsSiteReply),
-		included: z.record(z.string(), z.array(map)).nullish(),
+		included: z.record(z.string(), z.array(open)).nullish(),
 		meta: z.looseObject({ page: paginationReply.nullish() }).nullish(),
 		pagination: paginationReply.nullish(),
 	}),
 	'helpDocs.getSite': z.looseObject({
 		helpdocssite: helpdocsSiteReply,
-		included: z.record(z.string(), z.array(map)).nullish(),
+		included: z.record(z.string(), z.array(open)).nullish(),
 	}),
 	'helpDocs.createArticle': z
 		.looseObject({
 			helpdocarticle: helpdocArticleReply,
-			included: z.record(z.string(), z.array(map)).nullish(),
+			included: z.record(z.string(), z.array(open)).nullish(),
 		})
 		.refine(
 			({ helpdocarticle: record }) => Boolean(record.id),
@@ -3601,12 +3616,12 @@ export const teamworkdeskEndpointOutputSchemas = {
 		),
 	'helpDocs.getArticle': z.looseObject({
 		helpdocarticle: helpdocArticleReply,
-		included: z.record(z.string(), z.array(map)).nullish(),
+		included: z.record(z.string(), z.array(open)).nullish(),
 	}),
 	'helpDocs.updateArticle': z
 		.looseObject({
 			helpdocarticle: helpdocArticleReply,
-			included: z.record(z.string(), z.array(map)).nullish(),
+			included: z.record(z.string(), z.array(open)).nullish(),
 		})
 		.refine(
 			({ helpdocarticle: record }) => Boolean(record.id),
@@ -3615,7 +3630,7 @@ export const teamworkdeskEndpointOutputSchemas = {
 	'helpDocs.setArticleStatus': z
 		.looseObject({
 			helpdocarticle: helpdocArticleReply,
-			included: z.record(z.string(), z.array(map)).nullish(),
+			included: z.record(z.string(), z.array(open)).nullish(),
 		})
 		.refine(
 			({ helpdocarticle: record }) => Boolean(record.id),
@@ -3625,23 +3640,23 @@ export const teamworkdeskEndpointOutputSchemas = {
 	'helpDocs.listArticles': z.looseObject({
 		groups: aggregateGroupsReply.nullish(),
 		helpdocarticles: z.array(helpdocArticleReply),
-		included: z.record(z.string(), z.array(map)).nullish(),
+		included: z.record(z.string(), z.array(open)).nullish(),
 		meta: z.looseObject({ page: paginationReply.nullish() }).nullish(),
 		pagination: paginationReply.nullish(),
 	}),
 	'inboxes.list': z.looseObject({
 		groups: aggregateGroupsReply.nullish(),
 		inboxes: z.array(inboxReply),
-		included: z.record(z.string(), z.array(map)).nullish(),
+		included: z.record(z.string(), z.array(open)).nullish(),
 		meta: z.looseObject({ page: paginationReply.nullish() }).nullish(),
-		newTicketCounts: map.nullish(),
+		newTicketCounts: open.nullish(),
 		pagination: paginationReply.nullish(),
 	}),
 	'inboxes.get': z.looseObject({
 		customDKIM: text.nullish(),
 		inbox: inboxReply,
-		included: z.record(z.string(), z.array(map)).nullish(),
-		ticketcounts: map.nullish(),
+		included: z.record(z.string(), z.array(open)).nullish(),
+		ticketcounts: open.nullish(),
 	}),
 	'inboxes.getSyncStatus': z.looseObject({
 		active: flag.nullish(),
@@ -3671,12 +3686,12 @@ export const teamworkdeskEndpointOutputSchemas = {
 		trainingwheelcounts: z.array(ticketCountReply).nullish(),
 	}),
 	'users.getMe': z.looseObject({
-		included: z.record(z.string(), z.array(map)).nullish(),
+		included: z.record(z.string(), z.array(open)).nullish(),
 		user: userReply,
 	}),
 	'notifications.list': z.looseObject({
 		groups: aggregateGroupsReply.nullish(),
-		included: z.record(z.string(), z.array(map)).nullish(),
+		included: z.record(z.string(), z.array(open)).nullish(),
 		meta: z.looseObject({ page: paginationReply.nullish() }).nullish(),
 		notifications: z.array(notificationReply),
 		pagination: paginationReply.nullish(),
@@ -3685,13 +3700,13 @@ export const teamworkdeskEndpointOutputSchemas = {
 	'notifications.countUnread': z.looseObject({ unreadCount: count }),
 	'scheduledReplies.list': z.looseObject({
 		groups: aggregateGroupsReply.nullish(),
-		included: z.record(z.string(), z.array(map)).nullish(),
+		included: z.record(z.string(), z.array(open)).nullish(),
 		meta: z.looseObject({ page: paginationReply.nullish() }).nullish(),
 		pagination: paginationReply.nullish(),
 		scheduledemails: z.array(scheduledEmailReply),
 	}),
 	'scheduledReplies.get': z.looseObject({
-		included: z.record(z.string(), z.array(map)).nullish(),
+		included: z.record(z.string(), z.array(open)).nullish(),
 		scheduledemail: scheduledEmailReply,
 		sendNow: flag.nullish(),
 	}),
@@ -3699,34 +3714,34 @@ export const teamworkdeskEndpointOutputSchemas = {
 	'customers.search': z.looseObject({
 		customers: z.array(customerReply),
 		groups: aggregateGroupsReply.nullish(),
-		included: z.record(z.string(), z.array(map)).nullish(),
+		included: z.record(z.string(), z.array(open)).nullish(),
 		meta: z.looseObject({ page: paginationReply.nullish() }).nullish(),
 		pagination: paginationReply.nullish(),
 	}),
 	'helpDocs.searchArticles': z.looseObject({
 		groups: aggregateGroupsReply.nullish(),
 		helpdocarticles: z.array(helpdocArticleReply),
-		included: z.record(z.string(), z.array(map)).nullish(),
+		included: z.record(z.string(), z.array(open)).nullish(),
 		meta: z.looseObject({ page: paginationReply.nullish() }).nullish(),
 		pagination: paginationReply.nullish(),
 	}),
 	'tickets.search': z.looseObject({
 		groups: aggregateGroupsReply.nullish(),
-		included: z.record(z.string(), z.array(map)).nullish(),
+		included: z.record(z.string(), z.array(open)).nullish(),
 		meta: z.looseObject({ page: paginationReply.nullish() }).nullish(),
 		pagination: paginationReply.nullish(),
 		tickets: z.array(ticketReply),
 	}),
 	'tickets.listShared': z.looseObject({
 		groups: aggregateGroupsReply.nullish(),
-		included: z.record(z.string(), z.array(map)).nullish(),
+		included: z.record(z.string(), z.array(open)).nullish(),
 		meta: z.looseObject({ page: paginationReply.nullish() }).nullish(),
 		pagination: paginationReply.nullish(),
 		sharedtickets: z.array(sharedTicketReply),
 	}),
 	'tickets.share': z
 		.looseObject({
-			included: z.record(z.string(), z.array(map)).nullish(),
+			included: z.record(z.string(), z.array(open)).nullish(),
 			sharedticket: sharedTicketReply,
 		})
 		.refine(
@@ -3735,31 +3750,31 @@ export const teamworkdeskEndpointOutputSchemas = {
 		),
 	'slas.list': z.looseObject({
 		groups: aggregateGroupsReply.nullish(),
-		included: z.record(z.string(), z.array(map)).nullish(),
+		included: z.record(z.string(), z.array(open)).nullish(),
 		meta: z.looseObject({ page: paginationReply.nullish() }).nullish(),
 		pagination: paginationReply.nullish(),
 		slas: z.array(slaReply),
 	}),
 	'slas.get': z.looseObject({
-		included: z.record(z.string(), z.array(map)).nullish(),
+		included: z.record(z.string(), z.array(open)).nullish(),
 		sla: slaReply,
 	}),
 	'slas.getBreachOfTicket': slabreachApibodyReply,
 	'slas.checkTicket': slabreachApibodyReply,
 	'views.list': z.looseObject({
 		groups: aggregateGroupsReply.nullish(),
-		included: z.record(z.string(), z.array(map)).nullish(),
+		included: z.record(z.string(), z.array(open)).nullish(),
 		meta: z.looseObject({ page: paginationReply.nullish() }).nullish(),
 		pagination: paginationReply.nullish(),
 		smartinboxes: z.array(smartInboxReply),
 	}),
 	'views.get': z.looseObject({
-		included: z.record(z.string(), z.array(map)).nullish(),
+		included: z.record(z.string(), z.array(open)).nullish(),
 		smartinbox: smartInboxReply,
 	}),
 	'views.listTickets': z.looseObject({
 		groups: aggregateGroupsReply.nullish(),
-		included: z.record(z.string(), z.array(map)).nullish(),
+		included: z.record(z.string(), z.array(open)).nullish(),
 		meta: z.looseObject({ page: paginationReply.nullish() }).nullish(),
 		pagination: paginationReply.nullish(),
 		tickets: z.array(ticketReply),
@@ -3769,14 +3784,14 @@ export const teamworkdeskEndpointOutputSchemas = {
 	}),
 	'spamRules.list': z.looseObject({
 		groups: aggregateGroupsReply.nullish(),
-		included: z.record(z.string(), z.array(map)).nullish(),
+		included: z.record(z.string(), z.array(open)).nullish(),
 		meta: z.looseObject({ page: paginationReply.nullish() }).nullish(),
 		pagination: paginationReply.nullish(),
 		spamlists: z.array(spamListReply),
 	}),
 	'spamRules.create': z
 		.looseObject({
-			included: z.record(z.string(), z.array(map)).nullish(),
+			included: z.record(z.string(), z.array(open)).nullish(),
 			spamlist: spamListReply,
 		})
 		.refine(
@@ -3786,25 +3801,25 @@ export const teamworkdeskEndpointOutputSchemas = {
 	'spamRules.delete': z.null(),
 	'insights.listSuggestedReplies': z.looseObject({
 		groups: aggregateGroupsReply.nullish(),
-		included: z.record(z.string(), z.array(map)).nullish(),
+		included: z.record(z.string(), z.array(open)).nullish(),
 		meta: z.looseObject({ page: paginationReply.nullish() }).nullish(),
 		pagination: paginationReply.nullish(),
 		suggestedResponses: z.array(suggestedResponseReply),
 	}),
 	'insights.getSuggestedReply': z.looseObject({
-		included: z.record(z.string(), z.array(map)).nullish(),
+		included: z.record(z.string(), z.array(open)).nullish(),
 		suggestedResponse: suggestedResponseReply,
 	}),
 	'tags.list': z.looseObject({
 		groups: aggregateGroupsReply.nullish(),
-		included: z.record(z.string(), z.array(map)).nullish(),
+		included: z.record(z.string(), z.array(open)).nullish(),
 		meta: z.looseObject({ page: paginationReply.nullish() }).nullish(),
 		pagination: paginationReply.nullish(),
 		tags: z.array(tagReply),
 	}),
 	'tags.create': z
 		.looseObject({
-			included: z.record(z.string(), z.array(map)).nullish(),
+			included: z.record(z.string(), z.array(open)).nullish(),
 			tag: tagReply,
 		})
 		.refine(
@@ -3812,12 +3827,12 @@ export const teamworkdeskEndpointOutputSchemas = {
 			'The answer names no record',
 		),
 	'tags.get': z.looseObject({
-		included: z.record(z.string(), z.array(map)).nullish(),
+		included: z.record(z.string(), z.array(open)).nullish(),
 		tag: tagReply,
 	}),
 	'tags.update': z
 		.looseObject({
-			included: z.record(z.string(), z.array(map)).nullish(),
+			included: z.record(z.string(), z.array(open)).nullish(),
 			tag: tagReply,
 		})
 		.refine(
@@ -3828,14 +3843,14 @@ export const teamworkdeskEndpointOutputSchemas = {
 	'tags.merge': z.null(),
 	'priorities.list': z.looseObject({
 		groups: aggregateGroupsReply.nullish(),
-		included: z.record(z.string(), z.array(map)).nullish(),
+		included: z.record(z.string(), z.array(open)).nullish(),
 		meta: z.looseObject({ page: paginationReply.nullish() }).nullish(),
 		pagination: paginationReply.nullish(),
 		ticketpriorities: z.array(ticketPriorityReply),
 	}),
 	'priorities.create': z
 		.looseObject({
-			included: z.record(z.string(), z.array(map)).nullish(),
+			included: z.record(z.string(), z.array(open)).nullish(),
 			ticketpriority: ticketPriorityReply,
 		})
 		.refine(
@@ -3843,12 +3858,12 @@ export const teamworkdeskEndpointOutputSchemas = {
 			'The answer names no record',
 		),
 	'priorities.get': z.looseObject({
-		included: z.record(z.string(), z.array(map)).nullish(),
+		included: z.record(z.string(), z.array(open)).nullish(),
 		ticketpriority: ticketPriorityReply,
 	}),
 	'priorities.update': z
 		.looseObject({
-			included: z.record(z.string(), z.array(map)).nullish(),
+			included: z.record(z.string(), z.array(open)).nullish(),
 			ticketpriority: ticketPriorityReply,
 		})
 		.refine(
@@ -3857,14 +3872,14 @@ export const teamworkdeskEndpointOutputSchemas = {
 		),
 	'reminders.list': z.looseObject({
 		groups: aggregateGroupsReply.nullish(),
-		included: z.record(z.string(), z.array(map)).nullish(),
+		included: z.record(z.string(), z.array(open)).nullish(),
 		meta: z.looseObject({ page: paginationReply.nullish() }).nullish(),
 		pagination: paginationReply.nullish(),
 		ticketreminders: z.array(ticketReminderReply),
 	}),
 	'reminders.create': z
 		.looseObject({
-			included: z.record(z.string(), z.array(map)).nullish(),
+			included: z.record(z.string(), z.array(open)).nullish(),
 			ticketreminder: ticketReminderReply,
 		})
 		.refine(
@@ -3872,12 +3887,12 @@ export const teamworkdeskEndpointOutputSchemas = {
 			'The answer names no record',
 		),
 	'reminders.get': z.looseObject({
-		included: z.record(z.string(), z.array(map)).nullish(),
+		included: z.record(z.string(), z.array(open)).nullish(),
 		ticketreminder: ticketReminderReply,
 	}),
 	'reminders.update': z
 		.looseObject({
-			included: z.record(z.string(), z.array(map)).nullish(),
+			included: z.record(z.string(), z.array(open)).nullish(),
 			ticketreminder: ticketReminderReply,
 		})
 		.refine(
@@ -3887,7 +3902,7 @@ export const teamworkdeskEndpointOutputSchemas = {
 	'reminders.delete': z.null(),
 	'tickets.list': z.looseObject({
 		groups: aggregateGroupsReply.nullish(),
-		included: z.record(z.string(), z.array(map)).nullish(),
+		included: z.record(z.string(), z.array(open)).nullish(),
 		meta: z.looseObject({ page: paginationReply.nullish() }).nullish(),
 		pagination: paginationReply.nullish(),
 		tickets: z.array(ticketReply),
@@ -3895,7 +3910,7 @@ export const teamworkdeskEndpointOutputSchemas = {
 	'tickets.create': z
 		.looseObject({
 			delayed: flag.nullish(),
-			included: z.record(z.string(), z.array(map)).nullish(),
+			included: z.record(z.string(), z.array(open)).nullish(),
 			ticket: ticketReply,
 		})
 		.refine(
@@ -3905,7 +3920,7 @@ export const teamworkdeskEndpointOutputSchemas = {
 	'tickets.createAndEmail': z
 		.looseObject({
 			delayed: flag.nullish(),
-			included: z.record(z.string(), z.array(map)).nullish(),
+			included: z.record(z.string(), z.array(open)).nullish(),
 			ticket: ticketReply,
 		})
 		.refine(
@@ -3916,13 +3931,13 @@ export const teamworkdeskEndpointOutputSchemas = {
 	'tickets.markUnread': z.null(),
 	'tickets.get': z.looseObject({
 		delayed: flag.nullish(),
-		included: z.record(z.string(), z.array(map)).nullish(),
+		included: z.record(z.string(), z.array(open)).nullish(),
 		ticket: ticketReply,
 	}),
 	'tickets.update': z
 		.looseObject({
 			delayed: flag.nullish(),
-			included: z.record(z.string(), z.array(map)).nullish(),
+			included: z.record(z.string(), z.array(open)).nullish(),
 			ticket: ticketReply,
 		})
 		.refine(
@@ -3932,7 +3947,7 @@ export const teamworkdeskEndpointOutputSchemas = {
 	'tickets.assign': z
 		.looseObject({
 			delayed: flag.nullish(),
-			included: z.record(z.string(), z.array(map)).nullish(),
+			included: z.record(z.string(), z.array(open)).nullish(),
 			ticket: ticketReply,
 		})
 		.refine(
@@ -3942,7 +3957,7 @@ export const teamworkdeskEndpointOutputSchemas = {
 	'tickets.setStatus': z
 		.looseObject({
 			delayed: flag.nullish(),
-			included: z.record(z.string(), z.array(map)).nullish(),
+			included: z.record(z.string(), z.array(open)).nullish(),
 			ticket: ticketReply,
 		})
 		.refine(
@@ -3952,7 +3967,7 @@ export const teamworkdeskEndpointOutputSchemas = {
 	'tickets.moveToInbox': z
 		.looseObject({
 			delayed: flag.nullish(),
-			included: z.record(z.string(), z.array(map)).nullish(),
+			included: z.record(z.string(), z.array(open)).nullish(),
 			ticket: ticketReply,
 		})
 		.refine(
@@ -3962,7 +3977,7 @@ export const teamworkdeskEndpointOutputSchemas = {
 	'tickets.setCustomer': z
 		.looseObject({
 			delayed: flag.nullish(),
-			included: z.record(z.string(), z.array(map)).nullish(),
+			included: z.record(z.string(), z.array(open)).nullish(),
 			ticket: ticketReply,
 		})
 		.refine(
@@ -3974,7 +3989,7 @@ export const teamworkdeskEndpointOutputSchemas = {
 	'tickets.restore': z
 		.looseObject({
 			delayed: flag.nullish(),
-			included: z.record(z.string(), z.array(map)).nullish(),
+			included: z.record(z.string(), z.array(open)).nullish(),
 			ticket: ticketReply,
 		})
 		.refine(
@@ -3987,7 +4002,7 @@ export const teamworkdeskEndpointOutputSchemas = {
 	'tickets.downloadFile': FileOutputSchema,
 	'messages.list': z.looseObject({
 		groups: aggregateGroupsReply.nullish(),
-		included: z.record(z.string(), z.array(map)).nullish(),
+		included: z.record(z.string(), z.array(open)).nullish(),
 		messages: z.array(threadReply),
 		meta: z.looseObject({ page: paginationReply.nullish() }).nullish(),
 		pagination: paginationReply.nullish(),
@@ -3998,7 +4013,7 @@ export const teamworkdeskEndpointOutputSchemas = {
 			thread: threadReply.nullish(),
 			ticket: ticketReply.nullish(),
 			delayed: flag.nullish(),
-			included: z.record(z.string(), z.array(map)).nullish(),
+			included: z.record(z.string(), z.array(open)).nullish(),
 		})
 		.refine(
 			({ message, thread, ticket }) =>
@@ -4011,7 +4026,7 @@ export const teamworkdeskEndpointOutputSchemas = {
 			thread: threadReply.nullish(),
 			ticket: ticketReply.nullish(),
 			delayed: flag.nullish(),
-			included: z.record(z.string(), z.array(map)).nullish(),
+			included: z.record(z.string(), z.array(open)).nullish(),
 		})
 		.refine(
 			({ message, thread, ticket }) =>
@@ -4024,7 +4039,7 @@ export const teamworkdeskEndpointOutputSchemas = {
 			thread: threadReply.nullish(),
 			ticket: ticketReply.nullish(),
 			delayed: flag.nullish(),
-			included: z.record(z.string(), z.array(map)).nullish(),
+			included: z.record(z.string(), z.array(open)).nullish(),
 		})
 		.refine(
 			({ message, thread, ticket }) =>
@@ -4033,7 +4048,7 @@ export const teamworkdeskEndpointOutputSchemas = {
 		),
 	'messages.update': z
 		.looseObject({
-			included: z.record(z.string(), z.array(map)).nullish(),
+			included: z.record(z.string(), z.array(open)).nullish(),
 			message: threadReply,
 		})
 		.refine(
@@ -4042,7 +4057,7 @@ export const teamworkdeskEndpointOutputSchemas = {
 		),
 	'messages.updateAndResend': z
 		.looseObject({
-			included: z.record(z.string(), z.array(map)).nullish(),
+			included: z.record(z.string(), z.array(open)).nullish(),
 			message: threadReply,
 		})
 		.refine(
@@ -4054,7 +4069,7 @@ export const teamworkdeskEndpointOutputSchemas = {
 	'tickets.listActivities': z.looseObject({
 		activities: z.array(ticketActivityReply),
 		groups: aggregateGroupsReply.nullish(),
-		included: z.record(z.string(), z.array(map)).nullish(),
+		included: z.record(z.string(), z.array(open)).nullish(),
 		meta: z.looseObject({ page: paginationReply.nullish() }).nullish(),
 		pagination: paginationReply.nullish(),
 	}),
@@ -4065,14 +4080,14 @@ export const teamworkdeskEndpointOutputSchemas = {
 	),
 	'statuses.list': z.looseObject({
 		groups: aggregateGroupsReply.nullish(),
-		included: z.record(z.string(), z.array(map)).nullish(),
+		included: z.record(z.string(), z.array(open)).nullish(),
 		meta: z.looseObject({ page: paginationReply.nullish() }).nullish(),
 		pagination: paginationReply.nullish(),
 		ticketstatuses: z.array(ticketStatusReply),
 	}),
 	'statuses.create': z
 		.looseObject({
-			included: z.record(z.string(), z.array(map)).nullish(),
+			included: z.record(z.string(), z.array(open)).nullish(),
 			ticketstatus: ticketStatusReply,
 		})
 		.refine(
@@ -4080,12 +4095,12 @@ export const teamworkdeskEndpointOutputSchemas = {
 			'The answer names no record',
 		),
 	'statuses.get': z.looseObject({
-		included: z.record(z.string(), z.array(map)).nullish(),
+		included: z.record(z.string(), z.array(open)).nullish(),
 		ticketstatus: ticketStatusReply,
 	}),
 	'statuses.update': z
 		.looseObject({
-			included: z.record(z.string(), z.array(map)).nullish(),
+			included: z.record(z.string(), z.array(open)).nullish(),
 			ticketstatus: ticketStatusReply,
 		})
 		.refine(
@@ -4094,36 +4109,36 @@ export const teamworkdeskEndpointOutputSchemas = {
 		),
 	'insights.listSummaries': z.looseObject({
 		groups: aggregateGroupsReply.nullish(),
-		included: z.record(z.string(), z.array(map)).nullish(),
+		included: z.record(z.string(), z.array(open)).nullish(),
 		meta: z.looseObject({ page: paginationReply.nullish() }).nullish(),
 		pagination: paginationReply.nullish(),
 		ticketsummaries: z.array(ticketSummaryReply),
 	}),
 	'insights.getSummary': z.looseObject({
-		included: z.record(z.string(), z.array(map)).nullish(),
+		included: z.record(z.string(), z.array(open)).nullish(),
 		ticketsummary: ticketSummaryReply,
 	}),
 	'templates.list': z.looseObject({
 		groups: aggregateGroupsReply.nullish(),
-		included: z.record(z.string(), z.array(map)).nullish(),
+		included: z.record(z.string(), z.array(open)).nullish(),
 		meta: z.looseObject({ page: paginationReply.nullish() }).nullish(),
 		pagination: paginationReply.nullish(),
 		tickettemplates: z.array(ticketTemplateReply),
 	}),
 	'templates.get': z.looseObject({
-		included: z.record(z.string(), z.array(map)).nullish(),
+		included: z.record(z.string(), z.array(open)).nullish(),
 		tickettemplate: ticketTemplateReply,
 	}),
 	'types.list': z.looseObject({
 		groups: aggregateGroupsReply.nullish(),
-		included: z.record(z.string(), z.array(map)).nullish(),
+		included: z.record(z.string(), z.array(open)).nullish(),
 		meta: z.looseObject({ page: paginationReply.nullish() }).nullish(),
 		pagination: paginationReply.nullish(),
 		tickettypes: z.array(ticketTypeReply),
 	}),
 	'types.create': z
 		.looseObject({
-			included: z.record(z.string(), z.array(map)).nullish(),
+			included: z.record(z.string(), z.array(open)).nullish(),
 			tickettype: ticketTypeReply,
 		})
 		.refine(
@@ -4131,12 +4146,12 @@ export const teamworkdeskEndpointOutputSchemas = {
 			'The answer names no record',
 		),
 	'types.get': z.looseObject({
-		included: z.record(z.string(), z.array(map)).nullish(),
+		included: z.record(z.string(), z.array(open)).nullish(),
 		tickettype: ticketTypeReply,
 	}),
 	'types.update': z
 		.looseObject({
-			included: z.record(z.string(), z.array(map)).nullish(),
+			included: z.record(z.string(), z.array(open)).nullish(),
 			tickettype: ticketTypeReply,
 		})
 		.refine(
@@ -4145,14 +4160,14 @@ export const teamworkdeskEndpointOutputSchemas = {
 		),
 	'timelogs.list': z.looseObject({
 		groups: aggregateGroupsReply.nullish(),
-		included: z.record(z.string(), z.array(map)).nullish(),
+		included: z.record(z.string(), z.array(open)).nullish(),
 		meta: z.looseObject({ page: paginationReply.nullish() }).nullish(),
 		pagination: paginationReply.nullish(),
 		timelogs: z.array(timelogReply),
 	}),
 	'timelogs.create': z
 		.looseObject({
-			included: z.record(z.string(), z.array(map)).nullish(),
+			included: z.record(z.string(), z.array(open)).nullish(),
 			timelog: timelogReply,
 		})
 		.refine(
@@ -4160,12 +4175,12 @@ export const teamworkdeskEndpointOutputSchemas = {
 			'The answer names no record',
 		),
 	'timelogs.get': z.looseObject({
-		included: z.record(z.string(), z.array(map)).nullish(),
+		included: z.record(z.string(), z.array(open)).nullish(),
 		timelog: timelogReply,
 	}),
 	'timelogs.update': z
 		.looseObject({
-			included: z.record(z.string(), z.array(map)).nullish(),
+			included: z.record(z.string(), z.array(open)).nullish(),
 			timelog: timelogReply,
 		})
 		.refine(
@@ -4175,38 +4190,38 @@ export const teamworkdeskEndpointOutputSchemas = {
 	'timelogs.delete': z.null(),
 	'insights.listTrends': z.looseObject({
 		groups: aggregateGroupsReply.nullish(),
-		included: z.record(z.string(), z.array(map)).nullish(),
+		included: z.record(z.string(), z.array(open)).nullish(),
 		meta: z.looseObject({ page: paginationReply.nullish() }).nullish(),
 		pagination: paginationReply.nullish(),
 		trends: z.array(trendReply),
 	}),
 	'insights.getTrend': z.looseObject({
-		included: z.record(z.string(), z.array(map)).nullish(),
+		included: z.record(z.string(), z.array(open)).nullish(),
 		trend: trendReply,
 	}),
 	'triggers.list': z.looseObject({
 		groups: aggregateGroupsReply.nullish(),
-		included: z.record(z.string(), z.array(map)).nullish(),
+		included: z.record(z.string(), z.array(open)).nullish(),
 		meta: z.looseObject({ page: paginationReply.nullish() }).nullish(),
 		pagination: paginationReply.nullish(),
 		triggers: z.array(triggerReply),
 	}),
 	'triggers.get': z.looseObject({
 		applyToExistingTickets: flag.nullish(),
-		included: z.record(z.string(), z.array(map)).nullish(),
+		included: z.record(z.string(), z.array(open)).nullish(),
 		jobId: text.nullish(),
 		trigger: triggerReply,
 		viewApplicableTickets: flag.nullish(),
 	}),
 	'users.list': z.looseObject({
 		groups: aggregateGroupsReply.nullish(),
-		included: z.record(z.string(), z.array(map)).nullish(),
+		included: z.record(z.string(), z.array(open)).nullish(),
 		meta: z.looseObject({ page: paginationReply.nullish() }).nullish(),
 		pagination: paginationReply.nullish(),
 		users: z.array(userReply),
 	}),
 	'users.get': z.looseObject({
-		included: z.record(z.string(), z.array(map)).nullish(),
+		included: z.record(z.string(), z.array(open)).nullish(),
 		user: userReply,
 	}),
 	'users.countReplies': z.looseObject({

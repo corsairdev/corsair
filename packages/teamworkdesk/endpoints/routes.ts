@@ -617,7 +617,7 @@ export const routes = {
 		wrap: 'spamlist',
 		riskLevel: 'destructive',
 		description:
-			'Always allow or always block a sender for the whole site. Mail from a blocked sender counts as spam. An allowed sender wins over a blocked one.',
+			'Always allow or always block a sender for the whole site. Mail from a blocked sender counts as spam. A domain counts for everybody with an address there, so gmail.com would block all customers with Gmail. An allowed sender wins over a blocked one.',
 	},
 	'spamRules.delete': {
 		method: 'DELETE',
@@ -798,7 +798,7 @@ export const routes = {
 		fixed: { notifyCustomer: false },
 		riskLevel: 'destructive',
 		description:
-			'Open a ticket for a customer, as if they had written it. This call does not email them, but an auto-reply of the inbox or a trigger can, because Desk takes it for a message from the customer. An email address Desk does not know becomes a new customer, who can get the welcome email of the customer portal.',
+			'Open a ticket for a customer, as if they had written it. This call does not email them, but an auto-reply of the inbox or a trigger can, because Desk takes it for a message from the customer. An email address Desk does not know becomes a new customer, who can get the welcome email of the customer portal. With a status that counts as solved, the inbox can ask for a rating by email.',
 	},
 	'tickets.createAndEmail': {
 		method: 'POST',
@@ -820,7 +820,7 @@ export const routes = {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
-			'Start a conversation: open a ticket and send its message to the customer by email. An email address Desk does not know becomes a new customer.',
+			'Start a conversation: open a ticket and have Desk send its message to the customer by email. An email address Desk does not know becomes a new customer, who can get the welcome email of the customer portal too. With a status that counts as solved, the inbox can also ask for a rating by email. For an agent in Training Wheels the message waits for a review first.',
 	},
 	'tickets.markRead': {
 		method: 'POST',
@@ -970,7 +970,7 @@ export const routes = {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
-			'Reply to the customer of a ticket. It is sent as an email, and a sent reply cannot be taken back. Agree the words first, or use messages.saveDraft. tickets.undoSend can stop it for a short time on some plans.',
+			'Reply in a ticket by email. Without to, Desk picks who gets it: in the app that is the customer of the ticket, and people who were copied before can get it too. The reference does not say it for the API. With to, it can go to somebody who is not the customer. An inbox can add CC and BCC addresses to every reply by itself. A sent reply cannot be taken back, so agree the words first, or use messages.saveDraft. tickets.undoSend can stop it for a short time on some plans.',
 	},
 	'messages.addNote': {
 		method: 'POST',
@@ -978,9 +978,9 @@ export const routes = {
 		body: 'json',
 		links: { mentionIds: { field: 'mentions', type: 'users' } },
 		fixed: { threadType: 'note', isDraft: false },
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
-			'Add a note to a ticket. Only your team sees it, not the customer. Followers and the agents you mention get a notification.',
+			'Add a note to a ticket, for your team and not for the customer. Followers and the agents you mention get a notification. The reference is unclear about how a note is told from a message, so the plugin checks what Desk saved. If it is not a note, it can have gone to the customer, and the error says so.',
 	},
 	'messages.saveDraft': {
 		method: 'POST',
@@ -989,7 +989,7 @@ export const routes = {
 		fixed: { threadType: 'message', isDraft: true },
 		riskLevel: 'write',
 		description:
-			'Save a reply as a draft in the ticket, without sending it. It can take the place of your draft that is there.',
+			'Save a reply as a draft in the ticket, without sending it. It can take the place of your draft that is there. If Desk answers that it is no draft, the error says that it can have been sent.',
 	},
 	'messages.update': {
 		method: 'PATCH',
@@ -1008,7 +1008,7 @@ export const routes = {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
-			'Correct a message in a ticket and send it to its recipients again.',
+			'Correct a message in a ticket and send it to its recipients again. The plugin looks at the message first and refuses a note, which is only for your team.',
 	},
 	'messages.delete': {
 		method: 'DELETE',
