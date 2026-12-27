@@ -187,9 +187,11 @@ describe.each(MODES)('%s', (authType) => {
 		const seen = jest.mocked(globalThis.fetch).mock.calls;
 		await expect(api.tasks.list({})).rejects.toThrow('is not on wrike.com');
 		expect(calls).toEqual([]);
-		expect(seen.filter(([url]) => String(url).includes('example.org'))).toEqual(
-			[],
-		);
+		expect(
+			seen
+				.map(([url]) => new URL(String(url)).hostname)
+				.filter((host) => host !== 'hub.test'),
+		).toEqual([]);
 	});
 
 	it.each([

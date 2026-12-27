@@ -94,7 +94,7 @@ function wire(
 		const url = new URL(String(input));
 		if (url.href === HUB_REFRESH || url.href === TOKEN_URL)
 			return renew.answer(init);
-		if (!url.hostname.endsWith('api.resend.com')) return Response.json({});
+		if (url.hostname !== 'api.resend.com') return Response.json({});
 		const call = {
 			url,
 			method: init?.method ?? 'GET',
