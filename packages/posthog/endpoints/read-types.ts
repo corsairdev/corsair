@@ -578,6 +578,11 @@ export const ErrorTrackingIssuesEventsResponseSchema = z
 				})
 				.loose(),
 		),
+		hasMore: z.boolean().nullable().optional(),
+		limit: z.number().nullable().optional(),
+		offset: z.number().nullable().optional(),
+		/** Pass it as `offset` for the next page; null on the last one. */
+		nextOffset: z.number().nullable().optional(),
 	})
 	.loose();
 
