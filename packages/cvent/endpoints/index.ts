@@ -3,6 +3,7 @@ import type { z } from 'zod';
 import { send } from '../client';
 import type { CventContext } from '../index';
 import type { Route } from '../transport';
+import { CventAPIError, notSent } from '../transport';
 import { routes } from './routes';
 import {
 	cventEndpointInputSchemas as inputs,
@@ -36,6 +37,51 @@ const yes = (raw: unknown) =>
 				(name === 'status' && /^(ok|success)$/i.test(String(value))),
 		));
 
+/** A message on its own can be "Not saved", so it is no yes. A status beside it can make it one. */
+// The reply has passed no schema yet.
+const onlyWords = (raw: unknown) => {
+	const names = Object.keys(Object(raw));
+	return (
+		names.some((name) =>
+			/^(message|msg|details?|description|reason)$/i.test(name),
+		) &&
+		names.every((name) =>
+			/^(message|msg|details?|description|reason|title|type|code|status|timestamp|(request|trace|correlation)_?id)$/i.test(
+				name,
+			),
+		) &&
+		!/^(ok|success)$/i.test(String(Object(raw).status))
+	);
+};
+
+/** A value in a reply by its place, such as `attendee.id`. */
+// The reply has passed no schema yet.
+const at = (reply: unknown, place: string) =>
+	place.split('.').reduce<unknown>((part, name) => Object(part)[name], reply);
+
+/** Why a change that was accepted cannot be called done. */
+// Arguments and replies differ per operation; here they are looked up by name.
+function doubt(route: Route, args: Record<string, unknown>, raw: unknown) {
+	if (route.riskLevel === 'read') return undefined;
+	if (onlyWords(raw))
+		return 'its reply is only a message, which does not say that it worked';
+	if (route.tells && !at(raw, route.tells))
+		return 'its reply does not name the record';
+	for (const [where, name] of Object.entries(route.shows ?? {}))
+		if (
+			String(at(raw, where)).toLowerCase() !== String(args[name]).toLowerCase()
+		)
+			return `its reply does not show ${name} as it was sent`;
+	const sent = route.lines && args[route.lines];
+	if (!Array.isArray(sent)) return undefined;
+	const back = Array.isArray(raw) ? raw.length : 0;
+	return back === sent.length
+		? undefined
+		: `its reply is about ${back} of ${sent.length} that were sent`;
+}
+
+const LOOK = ' Check the outcome before retrying.';
+
 function operation<K extends Id>(
 	id: K,
 ): CorsairEndpoint<CventContext, Input<K>, Output<K>> {
@@ -43,12 +89,17 @@ function operation<K extends Id>(
 		const input = inputs[id].safeParse(args ?? {});
 		if (!input.success) {
 			const issue = input.error.issues[0];
-			throw new Error(
+			throw notSent(
+				id,
 				`Invalid Cvent ${id} input at ${place(issue, 'request')}: ${reason(issue)}`,
 			);
 		}
 		// Every input schema is an object. The transport reads only the keys the route names.
-		const raw = await send(ctx.key, id, input.data as Record<string, unknown>);
+		const values = input.data as Record<string, unknown>;
+		const raw = await send(ctx.key, id, values);
+		const unclear = doubt(routes[id], values, raw);
+		if (unclear)
+			throw new CventAPIError(`Cvent accepted ${id}, but ${unclear}.`, LOOK);
 		const output = outputs[id].safeParse(raw);
 		const { empty, riskLevel }: Route = routes[id];
 		// Nothing has to come back from this change. Beside no answer, only a plain yes means that it is done.
@@ -56,11 +107,14 @@ function operation<K extends Id>(
 			return null as Output<K>;
 		if (!output.success) {
 			const where = place(output.error.issues[0], 'the top level');
-			throw new Error(
-				riskLevel === 'read'
-					? `Cvent ${id} answered in a shape this operation does not know, at ${where}.`
-					: `Cvent accepted ${id}, but its reply has a shape this operation does not know, at ${where}. Check the outcome before retrying.`,
-			);
+			throw riskLevel === 'read'
+				? new CventAPIError(
+						`Cvent ${id} answered in a shape this operation does not know, at ${where}.`,
+					)
+				: new CventAPIError(
+						`Cvent accepted ${id}, but its reply has a shape this operation does not know, at ${where}.`,
+						LOOK,
+					);
 		}
 		// The schema for this id checked the value; indexing by id widened its type.
 		return output.data as Output<K>;

@@ -972,7 +972,7 @@ await corsair.cvent.api.contacts.listTypes({});
 
 `contacts.merge`
 
-Merge one or two other contacts into this one. The others are gone afterwards, and their events and surveys belong to this one. There is no call that splits them again.
+Merge one or two other contacts into this one. The others are gone afterwards, and their events and surveys belong to this one. Where several of them are in one event, invitations with the status No Response or Visited of the ones that are not kept are deleted. There is no call that splits them again.
 
 **Risk:** `destructive` · **Irreversible**
 
@@ -1212,7 +1212,7 @@ await corsair.cvent.api.contacts.merge({
 
 `contacts.obfuscate`
 
-Make all data of a contact unreadable for good, for a privacy request. It runs in the background: see contacts.getObfuscationStatus. Nobody can bring the data back.
+Make all data of a contact unreadable for good, for a privacy request. The Cvent account team has to switch this on for the account first, otherwise Cvent answers 409. It runs in the background: see contacts.getObfuscationStatus. Nobody can bring the data back.
 
 **Risk:** `destructive` · **Irreversible**
 
@@ -1232,8 +1232,8 @@ await corsair.cvent.api.contacts.obfuscate({ contactId: '04ca6ae2-0dc3-487b-953e
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `status` | `string \| number` | Yes | — |
-| `obfuscateId` | `string \| number \| null` | No | — |
+| `status` | `string \| number \| null` | No | — |
+| `obfuscateId` | `string \| number` | Yes | — |
 | `contact` | `object \| null` | No | — |
 
 <AccordionGroup>
@@ -1299,7 +1299,7 @@ await corsair.cvent.api.contacts.setCustomField({
 |------|------|----------|-------------|
 | `contactId` | `string \| number` | Yes | — |
 | `customFieldId` | `string \| number` | Yes | — |
-| `value` | `string[]` | Yes | The answer, as a list of texts: one for a text or a single choice, several for a multiple choice. |
+| `value` | `string[]` | Yes | The answer, as a list of texts: one for a text or a single choice, several for a multiple choice. An empty list deletes the answer. |
 
 
 
@@ -1548,12 +1548,12 @@ await corsair.cvent.api.contacts.setOptOut({
 
 `contacts.update`
 
-Change values of a contact. What you leave out stays, and null deletes a value. Registrations of this person show the new values. For the email opt-out use contacts.setOptOut.
+Change values of a contact. What you leave out stays, and null deletes a value. Registrations of this person show the new values, except in events that keep the contact as it was when they registered. For the email opt-out use contacts.setOptOut.
 
 **Risk:** `write`
 
 ```ts
-await corsair.cvent.api.contacts.update({ contactId: '04ca6ae2-0dc3-487b-953e-86d6abbdf7d3', company: 'Acme GmbH', workPhone: null });
+await corsair.cvent.api.contacts.update({ contactId: '04ca6ae2-0dc3-487b-953e-86d6abbdf7d3', company: 'Acme GmbH' });
 ```
 
 **Input**

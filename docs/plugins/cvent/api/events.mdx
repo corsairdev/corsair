@@ -735,21 +735,21 @@ await corsair.cvent.api.events.getCreationStatus({ eventCreationId: '3fa85f64-57
 
 `events.launchFeature`
 
-Launch a feature of an event, so that the audience can use it: the website and registration go live. deleteTestData removes all test registrations with it.
+Launch a feature of an event, so that the audience can use it: the website and registration go live. The reference contradicts itself about deleteTestData: by its name true deletes the test data, by its description true keeps it. Look in Cvent which test registrations are left.
 
 **Risk:** `destructive` · **Irreversible**
 
 ```ts
-await corsair.cvent.api.events.launchFeature({ eventId: '3fa85f64-5717-4562-b3fc-2c963f66afa6', type: 'Registration', deleteTestData: true });
+await corsair.cvent.api.events.launchFeature({ type: 'Registration', eventId: '3fa85f64-5717-4562-b3fc-2c963f66afa6', deleteTestData: false });
 ```
 
 **Input**
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
+| `type` | `Website \| Registration \| OnArrival \| AttendeeHub \| Appointments \| Planning \| Agenda \| Travel \| Marketing \| Surveys \| Speakers \| Exhibitors \| Vendors \| EventAds \| EventCredits \| CreditsAndCertificates` | Yes | Feature. events.listFeatures shows which the event has. |
 | `eventId` | `string \| number` | Yes | — |
-| `type` | `string \| number` | Yes | — |
-| `deleteTestData` | `boolean` | Yes | true to delete all test registrations, false to keep them. |
+| `deleteTestData` | `boolean` | Yes | What happens to test registrations. By its name true deletes them, but the reference says that true keeps email data from test mode. Left out, Cvent uses false. Look at the result in Cvent. |
 
 
 
@@ -2566,41 +2566,22 @@ await corsair.cvent.api.events.setCustomField({
 
 `events.setFeature`
 
-Switch a feature of an event on or off, such as Registration or Website. Switched off, attendees can no longer use it. It can also change what the event costs.
+Switch a feature of an event on or off, such as Registration or Website. Switched off, attendees can no longer use it. It can also change what the event costs you. Prices, payment methods and the account that payments go to cannot be changed here: do that in Cvent, and look at them there after you switch Registration.
 
 **Risk:** `destructive`
 
 ```ts
-await corsair.cvent.api.events.setFeature({ eventId: '3fa85f64-5717-4562-b3fc-2c963f66afa6', type: 'Registration', enabled: true });
+await corsair.cvent.api.events.setFeature({ type: 'Surveys', eventId: '3fa85f64-5717-4562-b3fc-2c963f66afa6', enabled: true });
 ```
 
 **Input**
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
+| `type` | `Website \| Registration \| OnArrival \| AttendeeHub \| Appointments \| Planning \| Agenda \| Travel \| Marketing \| Surveys \| Speakers \| Exhibitors \| Vendors \| EventAds \| EventCredits \| CreditsAndCertificates` | Yes | Feature. events.listFeatures shows which the event has. |
 | `eventId` | `string \| number` | Yes | — |
-| `type` | `string \| number` | Yes | — |
 | `enabled` | `boolean` | Yes | true to switch it on, false to switch it off. |
 | `enabledTier` | `PRO \| PREMIER \| ESSENTIALS \| BASIC \| PREMIUM` | No | Represents the type of license that the user can choose. |
-| `config` | `object` | No | Feature configuration. |
-
-<AccordionGroup>
-<Accordion title="config full type">
-
-```text
-{
-  pricing?: {
-    enabled: boolean,
-    invoicePrefix?: string,
-    revenueGoal?: number,
-    merchantAccount?: string,
-    currency?: string,
-    allowedPaymentMethods?: (AIRPLUS | American Express | Aurora | Aurore | Authorize.Net SIM | BCMC | Bank Transfer | Billy | CB | Cash | Check | Cofinoga | Corporate Card | Credit | CyberSource Hosted Order Page | CyberSource Secure Acceptance | Dankort | Diners Club | Direct Bill | Discover | Eurocard Mastercard | Invoice | JCB | Laser | Maestro | MaestroUK | Mastercard | Mastercard Debit | Money Order | NetReserve | Other | Other 2 | Other 3 | P-Card | PRIVILEGE | Pay.gov | PayPal | Payment Credits | Purchase Order | Solo | TouchNet | UATP | UnionPay | Visa | Visa Debit | Visa Electron | WPM)[]
-  }
-}
-```
-</Accordion>
-</AccordionGroup>
 
 
 
@@ -2608,8 +2589,8 @@ await corsair.cvent.api.events.setFeature({ eventId: '3fa85f64-5717-4562-b3fc-2c
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `type` | `string \| number \| null` | No | — |
-| `enabled` | `boolean \| number \| string \| null` | No | — |
+| `type` | `string \| number` | Yes | — |
+| `enabled` | `boolean \| number \| string` | Yes | — |
 | `locked` | `boolean \| number \| string \| null` | No | — |
 | `lockedReason` | `string \| number \| null` | No | — |
 | `enabledTier` | `string \| number \| null` | No | — |
@@ -3088,7 +3069,7 @@ Open or close a registration type for registration, with dates and capacity. It 
 **Risk:** `destructive`
 
 ```ts
-await corsair.cvent.api.events.updateRegistrationType({ eventId: '3fa85f64-5717-4562-b3fc-2c963f66afa6', registrationTypeId: 'abc123', openForRegistration: true });
+await corsair.cvent.api.events.updateRegistrationType({ eventId: '3fa85f64-5717-4562-b3fc-2c963f66afa6', registrationTypeId: 'abc123', openForRegistration: false });
 ```
 
 **Input**

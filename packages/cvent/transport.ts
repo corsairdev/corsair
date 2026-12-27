@@ -21,6 +21,12 @@ export type Route = {
 	empty?: boolean;
 	/** The reply has a documented place for what failed, beside what worked. */
 	mixed?: boolean;
+	/** The list in the request that has one line in the reply for each of its records. */
+	lines?: string;
+	/** Where the reply names the record that was made or changed. */
+	tells?: string;
+	/** Where the reply shows a value of the request, which has to be the one that was sent. */
+	shows?: Readonly<Record<string, string>>;
 	riskLevel: 'read' | 'write' | 'destructive';
 	irreversible?: boolean;
 	description: string;
@@ -45,6 +51,36 @@ export type Problem = {
 };
 
 const MB = 1024 * 1024;
+
+/** Our own words as the body of an error, because a caller may read nothing else of it. The warning stays when they are cut. */
+export const told = (words: string, warning = '') => ({
+	message: words.slice(0, 200 - warning.length) + warning,
+});
+
+/** A request that was refused here, so nothing was sent. */
+export const notSent = (id: string, words: string) =>
+	new ApiError(
+		{ method: 'POST', url: id },
+		{
+			url: id,
+			ok: false,
+			status: 400,
+			statusText: 'Not sent',
+			body: told(words),
+		},
+		words,
+	);
+
+/** No answer, or one that does not say what happened. It has no status, so that nobody takes it for a fault that passes when the call is sent again. */
+export class CventAPIError extends Error {
+	override readonly name = 'CventAPIError';
+	readonly body: { message: string };
+	constructor(words: string, warning = '') {
+		super(words + warning);
+		this.body = told(words, warning);
+	}
+}
+
 const WORDS: Record<number, string> = {
 	400: 'the request was not accepted',
 	401: 'the credentials were not accepted',
@@ -109,25 +145,31 @@ const isRecord = (data: unknown) =>
 			Boolean(value),
 	);
 
+const NO =
+	/^(error|fail(ed|ure)?|reject(ed)?|refused|denied|declined|invalid|not[ _-]?(saved|done|found|allowed|accepted))$/i;
+
 /** A reply can say no with a status that says yes. */
 // The reply has passed no schema yet.
 function refused(route: Route, data: unknown) {
-	const { error, errors, success, ok, status } = Object(data);
+	const { error, errors, success, ok, status, code, statusCode } = Object(data);
 	return (
 		// Read on its own, a payment that failed says so beside its id. That is the answer.
 		(success === false && !(route.riskLevel === 'read' && isRecord(data))) ||
 		ok === false ||
-		// Beside an id, or in a read, the status is that of the record: a task can be saved as "Failed".
+		// Beside an id, or in a read, these are the values of the record: a task can be saved as "Failed".
 		(route.riskLevel !== 'read' &&
-			/^(error|fail(ed|ure)?)$/i.test(String(status)) &&
-			!isRecord(data)) ||
+			!isRecord(data) &&
+			(NO.test(String(status)) ||
+				[status, code, statusCode].some((value) =>
+					/^[45]\d\d$/.test(String(value)),
+				))) ||
 		(!route.mixed && Boolean(error || Object.keys(Object(errors)).length))
 	);
 }
 
 /** One path part. A value that would leave its place in the path is refused. */
 // Arguments are typed per operation; here they are looked up by name.
-function segment(name: string, value: unknown) {
+function segment(id: string, name: string, value: unknown) {
 	const text = String(value ?? '');
 	const wrong = /^\.{1,2}$|[\\/%?#\s\u0000-\u001f\u007f]/;
 	if (
@@ -135,7 +177,7 @@ function segment(name: string, value: unknown) {
 		!text ||
 		wrong.test(text)
 	)
-		throw new Error(`Invalid ${name}`);
+		throw notSent(id, `Invalid ${name}. Nothing was sent.`);
 	return encodeURIComponent(text);
 }
 
@@ -223,7 +265,7 @@ export async function run(
 	const used = new Set<string>();
 	const path = route.path.replace(/\{([^}]+)\}/g, (_, name: string) => {
 		used.add(name);
-		return segment(name, args[name]);
+		return segment(id, name, args[name]);
 	});
 	const url = new URL(target.base + path);
 	for (const [name, value] of Object.entries(target.query ?? {}))
@@ -260,7 +302,7 @@ export async function run(
 		});
 	} catch {
 		// The cause can hold the address and headers, so it is not passed on.
-		throw new Error(`Cvent ${id}: no answer from the server.${warning}`);
+		throw new CventAPIError(`Cvent ${id}: no answer from the server.`, warning);
 	}
 	const { status } = response;
 	// The body has passed no schema; only its code and field names are repeated.
@@ -289,6 +331,9 @@ export async function run(
 			text ??
 			WORDS[status] ??
 			(status >= 500 ? 'the server had a fault' : 'the request failed');
+		const said =
+			words + '.' + (fields.length ? ` Check ${fields.join(', ')}.` : '');
+		const unsure = status >= 500 ? warning : '';
 		throw new ApiError(
 			{ method: route.method, url: id },
 			{
@@ -296,11 +341,9 @@ export async function run(
 				ok: false,
 				status,
 				statusText: 'Request failed',
-				body: undefined,
+				body: told(said, unsure),
 			},
-			`Cvent ${id} failed (${status}${code}): ${words}.` +
-				(fields.length ? ` Check ${fields.join(', ')}.` : '') +
-				(status >= 500 ? warning : ''),
+			`Cvent ${id} failed (${status}${code}): ${said}${unsure}`,
 			{ retryAfter: retryAfter(response) },
 		);
 	}
@@ -309,8 +352,9 @@ export async function run(
 	try {
 		bytes = await read(response, (file ? 100 : 25) * MB);
 	} catch (error) {
-		throw new Error(
-			`Cvent ${id}: ${error instanceof TooLarge ? 'the answer is too large to read' : 'the answer broke off'}.${warning}`,
+		throw new CventAPIError(
+			`Cvent ${id}: ${error instanceof TooLarge ? 'the answer is too large to read' : 'the answer broke off'}.`,
+			warning,
 		);
 	}
 	const type = response.headers.get('Content-Type')?.split(';')[0]?.trim();
@@ -318,17 +362,18 @@ export async function run(
 	const checked = (data: unknown) => {
 		if (!refused(route, data)) return data;
 		const { code, fields, text } = explain(data);
-		throw new Error(
+		throw new CventAPIError(
 			`Cvent ${id}: the answer reports an error${code}${text ? `, ${text}` : ''}.` +
-				(fields.length ? ` Check ${fields.join(', ')}.` : '') +
-				warning,
+				(fields.length ? ` Check ${fields.join(', ')}.` : ''),
+			warning,
 		);
 	};
 	if (file) {
 		// A file has a name; JSON without one can be a refusal.
 		if (type === 'application/json' && !filename(response))
 			checked(parse(bytes.toString('utf8')));
-		if (!bytes.length) throw new Error(`Cvent ${id}: the file is empty.`);
+		if (!bytes.length)
+			throw new CventAPIError(`Cvent ${id}: the file is empty.`);
 		return toFileOutput(bytes, type || 'application/octet-stream', {
 			filename: filename(response),
 			maxBytes: 100 * MB,
@@ -342,10 +387,11 @@ export async function run(
 	if (route.empty && !text.trim()) return null;
 	const data = parse(text);
 	if (data === undefined)
-		throw new Error(
+		throw new CventAPIError(
 			warning
-				? `Cvent accepted ${id}, but its reply could not be read.${warning}`
+				? `Cvent accepted ${id}, but its reply could not be read.`
 				: `Cvent ${id}: the answer was not JSON.`,
+			warning,
 		);
 	return checked(data);
 }

@@ -14,6 +14,13 @@ export function tokenStore(limit: number) {
 		for (const [key, { ready }] of kept)
 			if (ready && ready.until <= Date.now()) kept.delete(key);
 	};
+	/** The oldest tokens make room. A sign-in under way stays, because other calls can be waiting for it. */
+	const makeRoom = (most: number) => {
+		for (const [key, { ready }] of kept) {
+			if (kept.size <= most) return;
+			if (ready) kept.delete(key);
+		}
+	};
 	return {
 		/** The token under this key, or a new one. Calls that need the same one wait for the same sign-in. */
 		async get(key: string, signIn: () => Promise<Token>) {
@@ -21,15 +28,15 @@ export function tokenStore(limit: number) {
 			const known = kept.get(key);
 			// A sign-in that is under way counts for every call that waits for it, however short its token lasts.
 			if (known) return (await known.token).value;
-			// The oldest token makes room. A sign-in under way stays, because other calls can be waiting for it.
 			// Nothing waits between the look above and the new entry, so only one call signs in.
-			const oldest = [...kept].find(([, { ready }]) => ready)?.[0];
-			if (oldest !== undefined && kept.size >= limit) kept.delete(oldest);
+			makeRoom(limit - 1);
 			const next: SignIn = { token: signIn() };
 			kept.set(key, next);
 			next.token.then(
 				(token) => {
 					next.ready = token;
+					// Many sign-ins at once can have filled the store past its limit.
+					makeRoom(limit);
 				},
 				() => {
 					if (kept.get(key) === next) kept.delete(key);

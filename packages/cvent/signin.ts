@@ -3,6 +3,7 @@ import { ApiError } from 'corsair/http';
 import { z } from 'zod';
 import type { Token } from './tokens';
 import { tokenStore } from './tokens';
+import { CventAPIError, notSent, told } from './transport';
 
 /** One token for each pair of credentials. */
 const tokens = tokenStore(500);
@@ -19,13 +20,16 @@ const HOSTS: Partial<Record<string, string>> = {
 };
 
 /** The data center of the account. An account is in one of the two, and the other does not know it. */
-export function host({ region }: Credentials) {
+export function host(id: string, { region }: Credentials) {
 	const name = (region?.trim() || 'north_america')
 		.toLowerCase()
 		.replace(/[\s-]+/g, '_');
 	const found = HOSTS[name];
 	if (!found)
-		throw new Error('The Cvent region has to be north_america or europe.');
+		throw notSent(
+			id,
+			'The Cvent region has to be north_america or europe. Correct it in the connection.',
+		);
 	return found;
 }
 
@@ -57,7 +61,7 @@ function failure(
 			ok: false,
 			status,
 			statusText: 'Request failed',
-			body: undefined,
+			body: told(`${words}.`),
 		},
 		`Cvent ${id} failed (${status}): ${words}.`,
 		{
@@ -75,7 +79,7 @@ const granted = z.looseObject({
 
 async function signIn(id: string, credentials: Credentials): Promise<Token> {
 	const { clientId, clientSecret } = credentials;
-	const response = await fetch(`${host(credentials)}/ea/oauth2/token`, {
+	const response = await fetch(`${host(id, credentials)}/ea/oauth2/token`, {
 		method: 'POST',
 		headers: {
 			Accept: 'application/json',
@@ -89,7 +93,7 @@ async function signIn(id: string, credentials: Credentials): Promise<Token> {
 		signal: AbortSignal.timeout(30_000),
 	}).catch(() => {
 		// The cause can hold the request.
-		throw new Error(
+		throw new CventAPIError(
 			`Cvent ${id}: the sign-in did not answer. Nothing was changed.`,
 		);
 	});
@@ -109,7 +113,7 @@ async function signIn(id: string, credentials: Credentials): Promise<Token> {
 		);
 	const token = granted.safeParse(await response.json().catch(() => undefined));
 	if (!token.success)
-		throw new Error(
+		throw new CventAPIError(
 			`Cvent ${id}: the sign-in gave no token. Nothing was changed.`,
 		);
 	return {

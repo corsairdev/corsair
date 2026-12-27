@@ -167,12 +167,12 @@ Add a session to an event. displayOnAgenda and openForRegistration decide whethe
 
 ```ts
 await corsair.cvent.api.sessions.create({
-	event: { id: 'abc123' },
-	title: 'Day 1 Keynote Session',
-	start: '2020-02-03T13:00:00.000Z',
-	end: '2020-02-07T17:00:00.000Z',
+	event: { id: '3fa85f64-5717-4562-b3fc-2c963f66afa6' },
+	title: 'Opening keynote',
+	start: '2027-06-01T09:00:00Z',
+	end: '2027-06-01T10:00:00Z',
 	status: 'Active',
-	displayOnAgenda: true,
+	displayOnAgenda: false,
 	openForRegistration: false,
 });
 ```
@@ -1320,19 +1320,12 @@ await corsair.cvent.api.sessions.unregisterAttendee({ sessionId: '5b1c9a60-3a0e-
 
 `sessions.update`
 
-Replace the details of a session: time, place, capacity, status. People who signed up see it at once, and the status Cancelled calls it off. Send every value you want to keep, because the reference does not say what happens to the others. sessions.get shows them.
+Replace the details of a session: time, place, capacity, status. People who signed up see it at once, and the status Cancelled calls it off. What you leave out stays, because the plugin reads the session first and sends it back whole. null empties a value. A change that somebody else makes in the same moment can be lost.
 
 **Risk:** `destructive`
 
 ```ts
-await corsair.cvent.api.sessions.update({
-	sessionId: '5b1c9a60-3a0e-4a57-8d7a-1f0c2e9b7d11',
-	event: { id: 'abc123' },
-	title: 'Day 1 Keynote Session',
-	start: '2020-02-03T13:00:00.000Z',
-	end: '2020-02-07T17:00:00.000Z',
-	status: 'Active',
-});
+await corsair.cvent.api.sessions.update({ sessionId: '5b1c9a60-3a0e-4a57-8d7a-1f0c2e9b7d11', title: 'Opening keynote' });
 ```
 
 **Input**
@@ -1340,54 +1333,44 @@ await corsair.cvent.api.sessions.update({
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `sessionId` | `string \| number` | Yes | — |
-| `event` | `object` | Yes | Event of the session: its id. |
-| `title` | `string` | Yes | Title of the session. For example, Keynote Session. |
-| `code` | `string` | No | A unique code for this session. |
-| `category` | `object` | No | A Named object |
-| `type` | `object` | No | — |
-| `location` | `object` | No | A location identified by its ID, code, and name. |
-| `description` | `string` | No | Detailed description of the session. HTML is supported, but only a limited set of elements and attributes are allowed. Use of HTML will count towards the character limit. Planners are responsible for confirming the visual output of HTML content. |
-| `start` | `string` | Yes | The ISO 8601 formatted date and time when the session starts. |
-| `end` | `string` | Yes | The ISO 8601 formatted date and time when the session ends. |
-| `status` | `Active \| Cancelled \| Closed` | Yes | Active: The registration process is visible to invitees and accepts new registrations. Closed: The registration process is visible but does not accept new registrations or submissions. Cancelled: The planner cancelled the registration process. |
-| `automaticallyOpensOn` | `string` | No | The ISO 8601 formatted date when the session registration automatically opens. |
-| `automaticallyClosesOn` | `string` | No | The ISO 8601 formatted date when the session registration automatically closes. |
-| `enableWaitlist` | `boolean` | No | Indicates if the waitlist is supported for the session. |
-| `waitlistCapacity` | `number` | No | The maximum number of attendees who can waitlist for the in-person portion of the session. |
-| `enableWaitlistVirtual` | `boolean` | No | Indicates if the virtual waitlist for the session is open. |
-| `capacity` | `number` | No | The maximum number of attendees who can enroll in the in-person portion of the session. |
-| `capacityUnlimited` | `boolean` | No | Indicates whether a given session has unlimited in-person capacity. |
-| `capacityVirtual` | `number` | No | The maximum number of attendees who can enroll in the virtual portion of the session. |
-| `virtualCapacityUnlimited` | `boolean` | No | Indicates whether a given session has unlimited virtual capacity. |
-| `waitlistCapacityVirtual` | `number` | No | The maximum number of attendees who can waitlist the virtual portion of the session. |
-| `displayOnAgenda` | `boolean` | No | Indicates whether to display the session on Agenda. Left out, Cvent uses true. |
-| `featured` | `boolean` | No | Indicates if the session is featured |
-| `group` | `object` | No | The session group, if the session belongs to one. |
-| `admissionItems` | `string[]` | No | IDs of admission items associated with the session, if any. |
-| `openForRegistration` | `boolean` | No | Indicates if the session is open for registration. |
-| `openForAttendeeHub` | `boolean` | No | Indicates if the session is open for AttendeeHub. |
-| `registrationTypes` | `string[]` | No | Registration type IDs associated with this session. |
-| `presentationType` | `string` | No | The presentation type of the session. |
-| `dataTagCode` | `string` | No | A tag associated with the session. |
-| `order` | `number` | No | The display order of session, set by planner for concurrent sessions |
+| `title` | `string` | No | Title of the session. For example, Keynote Session. |
+| `code` | `string \| null` | No | A unique code for this session. |
+| `category` | `object \| null` | No | A Named object |
+| `type` | `object \| null` | No | — |
+| `location` | `object \| null` | No | Place: its id from sessions.listLocations. |
+| `description` | `string \| null` | No | Detailed description of the session. HTML is supported, but only a limited set of elements and attributes are allowed. Use of HTML will count towards the character limit. Planners are responsible for confirming the visual output of HTML content. |
+| `start` | `string` | No | The ISO 8601 formatted date and time when the session starts. |
+| `end` | `string` | No | The ISO 8601 formatted date and time when the session ends. |
+| `status` | `Active \| Cancelled \| Closed` | No | Active: The registration process is visible to invitees and accepts new registrations. Closed: The registration process is visible but does not accept new registrations or submissions. Cancelled: The planner cancelled the registration process. |
+| `automaticallyOpensOn` | `string \| null` | No | The ISO 8601 formatted date when the session registration automatically opens. |
+| `automaticallyClosesOn` | `string \| null` | No | The ISO 8601 formatted date when the session registration automatically closes. |
+| `enableWaitlist` | `boolean \| null` | No | Indicates if the waitlist is supported for the session. |
+| `waitlistCapacity` | `number \| null` | No | The maximum number of attendees who can waitlist for the in-person portion of the session. |
+| `enableWaitlistVirtual` | `boolean \| null` | No | Indicates if the virtual waitlist for the session is open. |
+| `capacity` | `number \| null` | No | The maximum number of attendees who can enroll in the in-person portion of the session. |
+| `capacityUnlimited` | `boolean \| null` | No | Indicates whether a given session has unlimited in-person capacity. |
+| `capacityVirtual` | `number \| null` | No | The maximum number of attendees who can enroll in the virtual portion of the session. |
+| `virtualCapacityUnlimited` | `boolean \| null` | No | Indicates whether a given session has unlimited virtual capacity. |
+| `waitlistCapacityVirtual` | `number \| null` | No | The maximum number of attendees who can waitlist the virtual portion of the session. |
+| `displayOnAgenda` | `boolean \| null` | No | Indicates whether to display the session on Agenda. |
+| `featured` | `boolean \| null` | No | Indicates if the session is featured |
+| `group` | `object \| null` | No | The session group, if the session belongs to one. |
+| `admissionItems` | `string[] \| null` | No | IDs of admission items associated with the session, if any. |
+| `openForRegistration` | `boolean \| null` | No | Indicates if the session is open for registration. |
+| `openForAttendeeHub` | `boolean \| null` | No | Indicates if the session is open for AttendeeHub. |
+| `registrationTypes` | `string[] \| null` | No | Registration type IDs associated with this session. |
+| `presentationType` | `string \| null` | No | The presentation type of the session. |
+| `dataTagCode` | `string \| null` | No | A tag associated with the session. |
+| `order` | `number \| null` | No | The display order of session, set by planner for concurrent sessions |
 
 <AccordionGroup>
-<Accordion title="event full type">
-
-```text
-{
-  id: string | number
-}
-```
-</Accordion>
-
 <Accordion title="category full type">
 
 ```text
 {
   id?: string | number,
   name?: string
-}
+} | null
 ```
 </Accordion>
 
@@ -1398,7 +1381,7 @@ await corsair.cvent.api.sessions.update({
   id?: string | number,
   code?: string,
   name?: string
-}
+} | null
 ```
 </Accordion>
 
@@ -1406,8 +1389,8 @@ await corsair.cvent.api.sessions.update({
 
 ```text
 {
-  id?: string | number
-}
+  id: string | number
+} | null
 ```
 </Accordion>
 
@@ -1416,7 +1399,7 @@ await corsair.cvent.api.sessions.update({
 ```text
 {
   id?: string | number
-}
+} | null
 ```
 </Accordion>
 </AccordionGroup>

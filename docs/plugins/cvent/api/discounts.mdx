@@ -13,7 +13,7 @@ Part of the [Cvent API reference](/plugins/cvent/api), which lists every operati
 
 `discounts.create`
 
-Add a discount to an event: a code people enter, or one by volume. active decides whether it counts at once.
+Add a discount to an event: a code people enter, or one by volume. active decides whether it counts at once, autoApply whether everybody gets it without a code, capacity.total how often it can be used.
 
 **Risk:** `destructive`
 
@@ -21,20 +21,15 @@ Add a discount to an event: a code people enter, or one by volume. active decide
 await corsair.cvent.api.discounts.create({
 	eventId: '3fa85f64-5717-4562-b3fc-2c963f66afa6',
 	body: {
-		name: '10% off',
-		active: true,
-		stackable: true,
-		method: { value: 10 },
-		effectiveFrom: '2025-01-01',
-		effectiveTo: '2025-02-01',
-		note: '10% off for early birds.',
-		code: '10OFF',
-		audienceType: 'ALL',
-		includeGuestsTowardsCapacity: true,
-		autoApply: true,
-		applyToAllAgendaItems: false,
 		type: 'DISCOUNT_CODE',
-		capacity: {},
+		name: '10% off for early birds',
+		code: 'EARLY10',
+		method: { type: 'BY_PERCENTAGE', value: 10 },
+		active: false,
+		autoApply: false,
+		capacity: { total: 50 },
+		effectiveFrom: '2027-01-01',
+		effectiveTo: '2027-02-01',
 	},
 });
 ```
@@ -55,7 +50,7 @@ await corsair.cvent.api.discounts.create({
   active: boolean,
   stackable?: boolean,
   method: {
-    type?: BY_AMOUNT | BY_PERCENTAGE | FLAT_PRICE,
+    type: BY_AMOUNT | BY_PERCENTAGE | FLAT_PRICE,
     value: number
   },
   effectiveFrom?: string,
@@ -64,18 +59,18 @@ await corsair.cvent.api.discounts.create({
   code: string,
   audienceType?: PRIMARY | GUEST | ALL,
   includeGuestsTowardsCapacity?: boolean,
-  autoApply?: boolean,
+  autoApply: boolean,
   applyToAllAgendaItems?: boolean,
   type: DISCOUNT_CODE,
-  capacity?: {
-    total?: number
+  capacity: {
+    total: number
   }
 } | {
   name: string,
   active: boolean,
   stackable?: boolean,
   method: {
-    type?: BY_AMOUNT | BY_PERCENTAGE | FLAT_PRICE,
+    type: BY_AMOUNT | BY_PERCENTAGE | FLAT_PRICE,
     value: number
   },
   effectiveFrom?: string,
@@ -409,7 +404,7 @@ await corsair.cvent.api.discounts.unlinkAgendaItem({ eventId: '3fa85f64-5717-456
 
 `discounts.update`
 
-Replace a discount. Every value you leave out goes back to its default, so send all of them: discounts.list shows them.
+Replace a discount. Every value you leave out goes back to its default, so send all of them: discounts.list shows them. A discount without method.type is an amount of money.
 
 **Risk:** `destructive`
 
@@ -418,20 +413,20 @@ await corsair.cvent.api.discounts.update({
 	eventId: '3fa85f64-5717-4562-b3fc-2c963f66afa6',
 	discountId: '04ca6ae2-0dc3-487b-953e-86d6abbdf7d3',
 	body: {
-		name: '10% off',
-		active: true,
-		stackable: true,
-		method: { value: 10 },
-		effectiveFrom: '2025-01-01',
-		effectiveTo: '2025-02-01',
-		note: '10% off for early birds.',
-		code: '10OFF',
-		audienceType: 'ALL',
-		includeGuestsTowardsCapacity: true,
-		autoApply: true,
-		applyToAllAgendaItems: false,
 		type: 'DISCOUNT_CODE',
-		capacity: {},
+		name: '10% off for early birds',
+		code: 'EARLY10',
+		method: { type: 'BY_PERCENTAGE', value: 10 },
+		active: false,
+		autoApply: false,
+		capacity: { total: 50 },
+		effectiveFrom: '2027-01-01',
+		effectiveTo: '2027-02-01',
+		audienceType: 'ALL',
+		stackable: false,
+		includeGuestsTowardsCapacity: true,
+		applyToAllAgendaItems: false,
+		note: 'Agreed with the finance team',
 	},
 });
 ```
@@ -453,7 +448,7 @@ await corsair.cvent.api.discounts.update({
   active: boolean,
   stackable?: boolean,
   method: {
-    type?: BY_AMOUNT | BY_PERCENTAGE | FLAT_PRICE,
+    type: BY_AMOUNT | BY_PERCENTAGE | FLAT_PRICE,
     value: number
   },
   effectiveFrom?: string,
@@ -462,18 +457,18 @@ await corsair.cvent.api.discounts.update({
   code: string,
   audienceType?: PRIMARY | GUEST | ALL,
   includeGuestsTowardsCapacity?: boolean,
-  autoApply?: boolean,
+  autoApply: boolean,
   applyToAllAgendaItems?: boolean,
   type: DISCOUNT_CODE,
-  capacity?: {
-    total?: number
+  capacity: {
+    total: number
   }
 } | {
   name: string,
   active: boolean,
   stackable?: boolean,
   method: {
-    type?: BY_AMOUNT | BY_PERCENTAGE | FLAT_PRICE,
+    type: BY_AMOUNT | BY_PERCENTAGE | FLAT_PRICE,
     value: number
   },
   effectiveFrom?: string,

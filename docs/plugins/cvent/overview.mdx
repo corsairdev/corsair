@@ -6,19 +6,27 @@ description: "Plan and run events in Cvent: events, attendees and check-in, cont
 
 Use **Cvent** through Corsair: one client, typed API calls.
 
-An administrator opens REST API in the Cvent Admin menu and invites a developer to a workspace. In the Cvent developer portal, open Applications, create a Machine to machine application, give it the scopes for what you want to use, and copy its client ID and client secret. Set the region to europe if your account is in the European data center.
+A Cvent administrator sets this up. In Cvent, open Admin, then REST API, create a workspace, choose its scopes and invite yourself as a developer. In the Cvent developer portal, open Applications, create a Machine to machine application in that workspace, give it the scopes for what you want to use, and copy its client ID and client secret. Choose at most 50 scopes: Cvent refuses every call of an application with more. The overview has a ready list for each job. Set the region to europe if your account is in the European data center.
 
-Each part of Cvent has its own scope, such as event/events:read or event/attendees:write. "The application lacks the scope" means that it has to be added to the application in the developer portal. The next token then has it.
+Each part of Cvent has its own scope, such as event/events:read or event/attendees:write. An application can have 50 of them at most, and Select All gives it more. These lists are enough for one job each, and all five together stay under the limit:
+
+- Events and attendees: event/events:read, event/events:write, event/attendees:read, event/attendees:write, event/contacts:read, event/contacts:write, event/admission-items:read, event/registration-types:read, event/event-features:read, event/custom-fields:read.
+- Sessions and speakers: event/events:read, event/sessions:read, event/sessions:write, event/speakers:read, event/speakers:write, event/session-enrollment:read, event/session-enrollment:write, event/session-attendance:read, event/session-attendance:write, event/session-categories:read, event/speaker-categories:read.
+- Event emails: event/events:read, event/attendees:read, event/event-emails:read, event/event-emails:write, event/event-email-status:read, email/emails:read, email/bounces:read.
+- Money: event/events:read, event/orders:read, event/transactions:read, event/transactions:write, event/event-discounts:read, event/event-discounts:write, event/fee-items:read, event/quantity-items:read, event/quantity-items:write, event/taxes:read, event/vouchers:read.
+- Surveys: event/events:read, survey/surveys:read, survey/survey-questions:read, survey/survey-respondents:read, survey/survey-responses:read, survey/standard-surveys:read, survey/standard-survey-questions:read, survey/standard-survey-respondents:read, survey/standard-survey-responses:read, survey/standard-survey-email-templates:read, survey/standard-survey-email:write.
+
+"The application lacks the scope" means that it has to be added to the workspace and to the application. The next token then has it. The other parts, such as exhibitors, appointments, budgets, seating and travel, have scopes under their own names.
 
 The smallest plan allows 1,000 calls a day and 2 a second, and a refused call counts too. The day starts at midnight UTC. account.getUsage shows how many are left.
 
-Lists take a filter, such as event.id eq '...' and status eq 'Accepted'. They give 100 records unless you ask for up to 200. For the next page give paging.nextToken as token.
+Lists take a filter, such as event.id eq '...' and status eq 'Accepted'. A value with an apostrophe goes in double quotes: lastName eq "O'Keenan". They give 100 records unless you ask for up to 200. For the next page give paging.nextToken as token.
 
-Updates of events, attendees, sessions, speakers, exhibitors and budget items replace the record. The reference does not say what happens to a value you leave out, so read the record first and send everything you want to keep. contacts.update changes only what you give.
+Updates of events, attendees, speakers, exhibitors and budget items replace the record. The reference does not say what happens to a value you leave out, so read the record first and send everything you want to keep. contacts.update and sessions.update change only what you give. For sessions the plugin reads the session first and sends it back whole, because Cvent blanks what is missing.
 
 Times are in UTC. Amounts are in the currency of the event, such as 99.5.
 
-Social security, passport and national ID numbers are never shown or changed here, and the personal web links of attendees are left out, because they open a registration without a sign-in.
+Social security, passport, national ID, redress and known traveler numbers are left out of every reply, and cannot be changed here. A custom field or question loses its answer when its own name says that it holds such a number. When only the id of the question is there, the plugin cannot tell. The personal web links of attendees and survey respondents are left out too, because they open a registration or survey without a sign-in, and so are the access codes of lead capture licenses.
 
 [Cvent API reference](https://developers.cvent.com/documentation)
 

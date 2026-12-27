@@ -418,7 +418,7 @@ await corsair.cvent.api.transactions.listItemsForEvent({ eventId: '3fa85f64-5717
 
 `transactions.recordOffline`
 
-Record a payment or refund that took place outside Cvent. No card is charged and no money is sent. Without partialPayment it covers the whole remaining amount of the order. There is no call that takes it back.
+Record a payment or refund that took place outside Cvent. No card is charged and no money is sent. With partialPayment false it covers the whole remaining amount of the order, with true the amount you give. There is no call that takes it back.
 
 **Risk:** `destructive` · **Irreversible**
 
@@ -427,8 +427,10 @@ await corsair.cvent.api.transactions.recordOffline({
 	eventId: '3fa85f64-5717-4562-b3fc-2c963f66afa6',
 	partialPayment: true,
 	paymentType: 'Offline Charge',
-	paymentMethod: 'Mastercard',
-	date: '2018-01-13T02:00:00Z',
+	paymentMethod: 'Bank Transfer',
+	date: '2027-06-01T10:00:00Z',
+	amount: 99.5,
+	attendee: { id: '8d9f2b14-6c1e-4b0a-9f55-0a5c1d2e3f40' },
 });
 ```
 
@@ -444,7 +446,7 @@ await corsair.cvent.api.transactions.recordOffline({
 | `date` | `string` | Yes | The ISO 8601 zoned date time when attendee made the transaction. |
 | `batchNumber` | `string` | No | Batch number of this transaction. |
 | `referenceNumber` | `string` | No | Reference number of this transaction. |
-| `amount` | `number` | No | Amount of the transaction. Can only be included in request body if the partialPayment query parameter is true. |
+| `amount` | `number` | No | How much was paid or given back, in the currency of the event. Give it with partialPayment true, and only then. |
 | `paymentNote` | `string` | No | Payment notes about this transaction. |
 | `transactionItems` | `object[]` | No | The list of order items to which the transaction amount is applied. Values in the array must sum to the amount in the request body. Can only be included in the request body if partialPayment query parameter is true. |
 

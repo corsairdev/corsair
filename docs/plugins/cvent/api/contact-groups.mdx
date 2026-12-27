@@ -13,9 +13,9 @@ Part of the [Cvent API reference](/plugins/cvent/api), which lists every operati
 
 `contactGroups.addContact`
 
-Put a contact into a group. If the group is a distribution list, the person gets its emails: do that only when they agreed.
+Put a contact into a group. Look at its type with contactGroups.get first. In a block list (type BLACKLIST) the person cannot register for any of your events. In a distribution list they get its emails: do that only when they agreed.
 
-**Risk:** `write`
+**Risk:** `destructive`
 
 ```ts
 await corsair.cvent.api.contactGroups.addContact({ groupId: '7d3e1c82-5c20-4c79-af9c-3b2e401d9f33', contactId: '04ca6ae2-0dc3-487b-953e-86d6abbdf7d3' });
@@ -94,7 +94,7 @@ await corsair.cvent.api.contactGroups.create({ name: 'group name' });
 
 `contactGroups.delete`
 
-Delete a contact group. Its contacts stay.
+Delete a contact group. Its contacts stay. If it is a block list (type BLACKLIST), everybody in it can register for your events again. contactGroups.get shows the type.
 
 **Risk:** `destructive` · **Irreversible**
 
@@ -324,9 +324,9 @@ await corsair.cvent.api.contactGroups.listContacts({ groupId: '7d3e1c82-5c20-4c7
 
 `contactGroups.removeContact`
 
-Take a contact out of a group.
+Take a contact out of a group. Out of a block list (type BLACKLIST), the person can register for your events again. Out of a distribution list, they no longer get its emails. contactGroups.get shows the type.
 
-**Risk:** `write`
+**Risk:** `destructive`
 
 ```ts
 await corsair.cvent.api.contactGroups.removeContact({ groupId: '7d3e1c82-5c20-4c79-af9c-3b2e401d9f33', contactId: '04ca6ae2-0dc3-487b-953e-86d6abbdf7d3' });

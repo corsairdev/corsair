@@ -56,7 +56,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'destructive',
 		description:
-			'Replace the details of an appointment: time, place, people. suppressNotifications decides whether the people in it are told. Send every value you want to keep, because the reference does not say what happens to the others.',
+			'Replace the details of an appointment: time, place, people. suppressNotifications decides whether the people in it are told. Send every value you want to keep, because the reference does not say what happens to the others. appointments.get shows them under other names: name is subject here, start is startTime, end is endTime, and the participants are hosts and attendees.',
 	},
 	'appointments.cancel': {
 		method: 'DELETE',
@@ -130,9 +130,10 @@ export const routes = {
 		path: '/attendees',
 		body: 'json',
 		whole: true,
+		lines: 'body',
 		riskLevel: 'destructive',
 		description:
-			'Add contacts to an event. The status Accepted registers them, No Response only puts them on the invitation list. sendEmail decides whether each one gets the email that belongs to it. A registration takes a place and can owe a fee. The reply has one answer for each: a status of 400 or more means that this one failed.',
+			'Add contacts to an event. The status Accepted registers them, No Response only puts them on the invitation list. sendEmail decides about the confirmation email. An invitation is not sent by this: use emails.send. A registration takes a place and can owe a fee. One call registers one person, or invites up to 100. The reply has one answer for each: a status of 400 or more means that this one failed.',
 	},
 	'attendees.listActivities': {
 		method: 'GET',
@@ -171,12 +172,13 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'destructive',
 		description:
-			'Change the registration of an attendee: status, admission item, registration type, answers. The status Cancelled cancels it. sendEmail decides whether they are told. Send every value you want to keep, because the reference does not say what happens to the others. attendees.get shows them.',
+			'Change the registration of an attendee: status, admission item, registration type, answers. The status Cancelled cancels it. Cvent sends no email about a cancellation, so tell the person yourself. The reference says nothing about a refund: orders.listForEvent shows what was paid. For other changes sendEmail decides about the confirmation email. Send every value you want to keep, because the reference does not say what happens to the others. attendees.get shows them.',
 	},
 	'attendees.setEmailSubscription': {
 		method: 'PUT',
 		path: '/attendees/{attendeeId}/email-subscriptions',
 		body: 'json',
+		shows: { 'attendee.id': 'attendeeId', unsubscribed: 'unsubscribed' },
 		riskLevel: 'destructive',
 		description:
 			'Unsubscribe an attendee from the emails of an event, or subscribe them again. Subscribe somebody again only when they asked for it.',
@@ -306,7 +308,8 @@ export const routes = {
 		empty: true,
 		riskLevel: 'destructive',
 		irreversible: true,
-		description: 'Delete a contact group. Its contacts stay.',
+		description:
+			'Delete a contact group. Its contacts stay. If it is a block list (type BLACKLIST), everybody in it can register for your events again. contactGroups.get shows the type.',
 	},
 	'contactGroups.listContacts': {
 		method: 'GET',
@@ -319,16 +322,17 @@ export const routes = {
 		method: 'PUT',
 		path: '/contact-groups/{groupId}/contacts/{contactId}',
 		empty: true,
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
-			'Put a contact into a group. If the group is a distribution list, the person gets its emails: do that only when they agreed.',
+			'Put a contact into a group. Look at its type with contactGroups.get first. In a block list (type BLACKLIST) the person cannot register for any of your events. In a distribution list they get its emails: do that only when they agreed.',
 	},
 	'contactGroups.removeContact': {
 		method: 'DELETE',
 		path: '/contact-groups/{groupId}/contacts/{contactId}',
 		empty: true,
-		riskLevel: 'write',
-		description: 'Take a contact out of a group.',
+		riskLevel: 'destructive',
+		description:
+			'Take a contact out of a group. Out of a block list (type BLACKLIST), the person can register for your events again. Out of a distribution list, they no longer get its emails. contactGroups.get shows the type.',
 	},
 	'contacts.listTypes': {
 		method: 'GET',
@@ -350,6 +354,7 @@ export const routes = {
 		path: '/contacts',
 		body: 'json',
 		whole: true,
+		lines: 'body',
 		riskLevel: 'write',
 		description:
 			'Add contacts to the address book. One with the same name and email as a contact there is refused, and nothing there changes. The reply has one answer for each: a status of 400 or more means that this one failed.',
@@ -379,7 +384,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'write',
 		description:
-			'Change values of a contact. What you leave out stays, and null deletes a value. Registrations of this person show the new values. For the email opt-out use contacts.setOptOut.',
+			'Change values of a contact. What you leave out stays, and null deletes a value. Registrations of this person show the new values, except in events that keep the contact as it was when they registered. For the email opt-out use contacts.setOptOut.',
 	},
 	'contacts.setOptOut': {
 		method: 'PATCH',
@@ -413,7 +418,7 @@ export const routes = {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
-			'Merge one or two other contacts into this one. The others are gone afterwards, and their events and surveys belong to this one. There is no call that splits them again.',
+			'Merge one or two other contacts into this one. The others are gone afterwards, and their events and surveys belong to this one. Where several of them are in one event, invitations with the status No Response or Visited of the ones that are not kept are deleted. There is no call that splits them again.',
 	},
 	'contacts.obfuscate': {
 		method: 'POST',
@@ -421,7 +426,7 @@ export const routes = {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
-			'Make all data of a contact unreadable for good, for a privacy request. It runs in the background: see contacts.getObfuscationStatus. Nobody can bring the data back.',
+			'Make all data of a contact unreadable for good, for a privacy request. The Cvent account team has to switch this on for the account first, otherwise Cvent answers 409. It runs in the background: see contacts.getObfuscationStatus. Nobody can bring the data back.',
 	},
 	'contacts.listRelated': {
 		method: 'GET',
@@ -599,6 +604,7 @@ export const routes = {
 		path: '/events/{eventId}/check-in',
 		body: 'json',
 		whole: true,
+		lines: 'body',
 		riskLevel: 'write',
 		description:
 			'Check attendees in to an event, or record when they left. The reply has one answer for each: a status of 400 or more means that this one failed.',
@@ -638,9 +644,10 @@ export const routes = {
 		path: '/events/{eventId}/discounts',
 		body: 'json',
 		whole: true,
+		tells: 'id',
 		riskLevel: 'destructive',
 		description:
-			'Add a discount to an event: a code people enter, or one by volume. active decides whether it counts at once.',
+			'Add a discount to an event: a code people enter, or one by volume. active decides whether it counts at once, autoApply whether everybody gets it without a code, capacity.total how often it can be used.',
 	},
 	'discounts.listAgendaItems': {
 		method: 'GET',
@@ -654,9 +661,10 @@ export const routes = {
 		path: '/events/{eventId}/discounts/{discountId}',
 		body: 'json',
 		whole: true,
+		tells: 'id',
 		riskLevel: 'destructive',
 		description:
-			'Replace a discount. Every value you leave out goes back to its default, so send all of them: discounts.list shows them.',
+			'Replace a discount. Every value you leave out goes back to its default, so send all of them: discounts.list shows them. A discount without method.type is an amount of money.',
 	},
 	'discounts.linkAgendaItem': {
 		method: 'PUT',
@@ -831,9 +839,10 @@ export const routes = {
 		path: '/events/{eventId}/features/{type}',
 		body: 'json',
 		repeat: ['type'],
+		shows: { type: 'type', enabled: 'enabled' },
 		riskLevel: 'destructive',
 		description:
-			'Switch a feature of an event on or off, such as Registration or Website. Switched off, attendees can no longer use it. It can also change what the event costs.',
+			'Switch a feature of an event on or off, such as Registration or Website. Switched off, attendees can no longer use it. It can also change what the event costs you. Prices, payment methods and the account that payments go to cannot be changed here: do that in Cvent, and look at them there after you switch Registration.',
 	},
 	'events.launchFeature': {
 		method: 'POST',
@@ -843,7 +852,7 @@ export const routes = {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
-			'Launch a feature of an event, so that the audience can use it: the website and registration go live. deleteTestData removes all test registrations with it.',
+			'Launch a feature of an event, so that the audience can use it: the website and registration go live. The reference contradicts itself about deleteTestData: by its name true deletes the test data, by its description true keeps it. Look in Cvent which test registrations are left.',
 	},
 	'events.listFeeItems': {
 		method: 'GET',
@@ -1011,7 +1020,7 @@ export const routes = {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
-			'Record a payment or refund that took place outside Cvent. No card is charged and no money is sent. Without partialPayment it covers the whole remaining amount of the order. There is no call that takes it back.',
+			'Record a payment or refund that took place outside Cvent. No card is charged and no money is sent. With partialPayment false it covers the whole remaining amount of the order, with true the amount you give. There is no call that takes it back.',
 	},
 	'transactions.listItemsForEvent': {
 		method: 'GET',
@@ -1175,7 +1184,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'destructive',
 		description:
-			'Replace the details of a session: time, place, capacity, status. People who signed up see it at once, and the status Cancelled calls it off. Send every value you want to keep, because the reference does not say what happens to the others. sessions.get shows them.',
+			'Replace the details of a session: time, place, capacity, status. People who signed up see it at once, and the status Cancelled calls it off. What you leave out stays, because the plugin reads the session first and sends it back whole. null empties a value. A change that somebody else makes in the same moment can be lost.',
 	},
 	'sessions.delete': {
 		method: 'DELETE',
@@ -1199,6 +1208,7 @@ export const routes = {
 		path: '/sessions/{sessionId}/check-in',
 		body: 'json',
 		whole: true,
+		lines: 'body',
 		riskLevel: 'write',
 		description:
 			'Check attendees in to a session. The reply has one answer for each: a status of 400 or more means that this one failed.',
@@ -1208,6 +1218,7 @@ export const routes = {
 		path: '/sessions/{sessionId}/check-in',
 		body: 'json',
 		whole: true,
+		lines: 'body',
 		riskLevel: 'write',
 		description:
 			'Record when attendees left a session, or how long they stayed. The reply has one answer for each: a status of 400 or more means that this one failed.',
@@ -1352,6 +1363,7 @@ export const routes = {
 	'surveys.sendEmail': {
 		method: 'POST',
 		path: '/standard-surveys/{surveyId}/respondents/{respondentId}/email-templates/{emailTemplateId}/email',
+		shows: { 'respondent.id': 'respondentId' },
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:

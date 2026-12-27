@@ -1,10 +1,11 @@
 import { ApiError } from 'corsair/http';
 import { routes } from './endpoints/routes';
+import { cventEndpointInputSchemas } from './endpoints/types';
 import type { Credentials } from './signin';
 import { forget, host, tokenFor } from './signin';
 import type { Problem } from './transport';
-import { run } from './transport';
-import { USED_UP } from './used-up';
+import { CventAPIError, run } from './transport';
+import { TOO_FAST, USED_UP } from './used-up';
 
 // Arguments and replies differ per operation; both are checked by its schemas.
 type Loose = Record<string, unknown>;
@@ -18,9 +19,13 @@ function problem(status: number, body: unknown): Problem {
 		text:
 			status === 403
 				? 'the application lacks the scope for this, or the account does not have this part of Cvent'
-				: status === 429 && /limit exceeded/i.test(message)
-					? USED_UP
-					: undefined,
+				: status === 431
+					? 'the application has more than 50 scopes, and Cvent refuses every call then. Take scopes away from it in the Cvent developer portal'
+					: status === 429 && /limit exceeded/i.test(message)
+						? USED_UP
+						: status === 429 && /too many requests/i.test(message)
+							? TOO_FAST
+							: undefined,
 	};
 }
 
@@ -32,7 +37,7 @@ async function request(resolved: string, id: Id, args: Loose) {
 			id,
 			routes[id],
 			{
-				base: `${host(credentials)}/ea`,
+				base: `${host(id, credentials)}/ea`,
 				headers: { Authorization: `Bearer ${token}` },
 				secrets: [token, credentials.clientSecret],
 			},
@@ -69,41 +74,105 @@ const AGAIN: Partial<Record<Id, Record<string, string>>> = {
 	'transactions.recordOffline': { event: 'eventId' },
 };
 
-/** Government numbers, and links that open the registration of one person without a sign-in. */
+/** Government numbers, access codes, and links that open the registration or survey of one person without a sign-in. */
 const HIDDEN = new Set([
 	'socialSecurityNumber',
 	'passportNumber',
 	'passport',
 	'nationalIdentificationNumber',
 	'redressNumber',
+	'knownTravelerNumber',
 	'webLinks',
+	'surveyUrl',
+	'licenseCode',
 ]);
 
-/** The same fields by the names people read, as the history of a contact gives them. */
+/** The same numbers by the names people read, as a history, a custom field or a question gives them. */
 const HIDDEN_LABEL =
-	/social\s*security|\bssn\b|passport|national\s*id|redress|web\s*links?/i;
+	/social\s*security|\bssn\b|passport|national\s*id|redress|known\s*travel/i;
+/** What stands beside such a name. */
+const ANSWERS = new Set([
+	'value',
+	'values',
+	'secondaryValue',
+	'compositeValue',
+	'answer',
+	'answers',
+	'response',
+	'responses',
+	'oldValue',
+	'newValue',
+]);
+
+/** Whether a record is the answer to a field or question that names a hidden number. */
+// Replies have passed no schema yet, so anything can come in.
+function secret(record: object) {
+	const { updatedFieldName, name, fieldName, question, amount }: Loose = {
+		...record,
+	};
+	if (/web\s*links?/i.test(String(updatedFieldName))) return true;
+	// A discount has a name and a value too, beside its amount.
+	const names = [
+		updatedFieldName,
+		amount === undefined && name,
+		fieldName,
+		...['name', 'text', 'shortText'].map((part) => Object(question)[part]),
+	];
+	return names.some(
+		(label) => typeof label === 'string' && HIDDEN_LABEL.test(label),
+	);
+}
 
 /** Leaves the fields above out, wherever a record stands in a reply. */
 // Replies have passed no schema yet, so anything can come in.
 function shown(value: unknown): unknown {
 	if (Array.isArray(value)) return value.map(shown);
 	if (typeof value !== 'object' || value === null) return value;
-	// A line of a history names the field and carries its values under names of their own.
-	const secret =
-		'updatedFieldName' in value &&
-		HIDDEN_LABEL.test(String(value.updatedFieldName));
+	const answers = secret(value);
 	return Object.fromEntries(
 		Object.entries(value).flatMap(([name, part]) =>
-			HIDDEN.has(name) ||
-			(secret && (name === 'oldValue' || name === 'newValue'))
+			HIDDEN.has(name) || (answers && ANSWERS.has(name))
 				? []
 				: [[name, shown(part)]],
 		),
 	);
 }
 
+/** Cvent blanks every value of a session that a save leaves out. So the save carries what is there, with the changes on top. */
+async function wholeSession(
+	resolved: string,
+	{ sessionId, ...changes }: Loose,
+) {
+	const saved = Object(await request(resolved, 'sessions.get', { sessionId }));
+	const eventId = Object(saved.event).id;
+	if (
+		String(saved.id).toLowerCase() !== String(sessionId).toLowerCase() ||
+		!eventId ||
+		!saved.title
+	)
+		throw new CventAPIError(
+			'Cvent sessions.update: the session could not be read first, so nothing was changed.',
+		);
+	const kept = Object.keys(cventEndpointInputSchemas['sessions.update'].shape)
+		.filter((name) => saved[name] !== undefined && saved[name] !== null)
+		.map((name) => [name, saved[name]]);
+	const place = Object(saved.location).id;
+	return {
+		...Object.fromEntries(kept),
+		event: { id: eventId },
+		// The code and name of a place can only be read.
+		...(place && { location: { id: place } }),
+		...Object.fromEntries(
+			Object.entries(changes).filter(([, value]) => value !== undefined),
+		),
+		sessionId,
+	};
+}
+
 /** Sends one operation with the credentials of an application. */
-export async function send(resolved: string, id: Id, args: Loose) {
+export async function send(resolved: string, id: Id, input: Loose) {
+	const args =
+		id === 'sessions.update' ? await wholeSession(resolved, input) : input;
 	const same = SAME[id];
 	const again = Object.entries(AGAIN[id] ?? {}).map(([name, from]) => [
 		name,

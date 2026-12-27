@@ -869,10 +869,6 @@ const externalActivityMetadataReply = z.looseObject({
 	description: text.nullish(),
 	fields: z.array(externalActivityAdditionalFieldsMetadataReply).nullish(),
 });
-const attendeeSubscriptionResponseReply = z.looseObject({
-	attendee: z.looseObject({ id: text.nullish() }).nullish(),
-	unsubscribed: flag.nullish(),
-});
 const optionalItemReply = z.looseObject({
 	id: text.nullish(),
 	event: z.looseObject({ id: text.nullish() }).nullish(),
@@ -2023,18 +2019,6 @@ const pricingConfigJsonReply = z.looseObject({
 	currency: text.nullish(),
 	allowedPaymentMethods: z.array(text).nullish(),
 });
-const eventFeaturesResponseReply = z.looseObject({
-	type: text.nullish(),
-	enabled: flag.nullish(),
-	locked: flag.nullish(),
-	lockedReason: text.nullish(),
-	enabledTier: text.nullish(),
-	availableTiers: z.array(featureTierJsonReply).nullish(),
-	config: z
-		.looseObject({ pricing: pricingConfigJsonReply.nullish() })
-		.nullish(),
-	weblink: text.nullish(),
-});
 const product1Reply = z.looseObject({
 	id: text.nullish(),
 	type: text.nullish(),
@@ -2640,7 +2624,7 @@ const leadReplySchema = z.looseObject({
 	matched: flag.nullish(),
 	transcriptionStatus: text.nullish(),
 	qualified: flag.nullish(),
-	additionalBadgekitFields: map.nullish(),
+	additionalBadgekitFields: open.nullish(),
 	id: text.nullish(),
 });
 export interface LeadReply extends z.infer<typeof leadReplySchema> {}
@@ -3032,11 +3016,6 @@ export interface StandardSurveyRespondentReply
 	extends z.infer<typeof standardSurveyRespondentReplySchema> {}
 const standardSurveyRespondentReply: z.ZodType<StandardSurveyRespondentReply> =
 	standardSurveyRespondentReplySchema;
-const standardSurveySendEmailResponseReply = z.looseObject({
-	survey: z.looseObject({ id: text.nullish() }).nullish(),
-	respondent: z.looseObject({ id: text.nullish() }).nullish(),
-	emailTemplate: z.looseObject({ id: text.nullish() }).nullish(),
-});
 const surveyReplySchema = z.looseObject({
 	created: text.nullish(),
 	createdBy: text.nullish(),
@@ -3495,102 +3474,120 @@ export const cventEndpointInputSchemas = {
 				"Filter, such as contact.id eq '04ca6ae2-0dc3-487b-953e-86d6abbdf7d3' or checkedIn eq 'true'. Fields: event.id, id, confirmationNumber, checkedIn, checkIn, checkOut, registrationPath.id, invitationList.id, registrationType.id, referenceId, externalReference.type, externalReference.id, externalReference.referenceId, note, guest, group.leader, group.id, unsubscribed, registeredAt, registrationLastModified and more.",
 			),
 	}),
-	'attendees.add': z.strictObject({
-		body: z
-			.array(
-				z.strictObject({
-					event: z
-						.strictObject({ id: id })
-						.describe('Event: its id from events.list.'),
-					contact: z
-						.strictObject({ id: id })
-						.describe('Contact: its id from contacts.list.'),
-					invitationList: z
-						.strictObject({
-							id: id.optional().describe('The invitation list ID.'),
-						})
-						.optional()
-						.describe('The invitation list associated with the attendee.'),
-					referenceId: id
-						.optional()
-						.describe(
-							'Reference ID. A planner-defined string that tracks the link that the attendee used to reach the event registration.',
-						),
-					note: z
-						.string()
-						.max(300)
-						.optional()
-						.describe(
-							'A planner created note for an attendee, used to track details about the attendee.',
-						),
-					administrator: z
-						.strictObject({
-							id: id.optional().describe('The administrator contact ID.'),
-						})
-						.optional()
-						.describe(
-							'The administrator contact who registered this attendee.',
-						),
-					admissionItem: z
-						.strictObject({ id: id })
-						.optional()
-						.describe('Admission item: its id from events.listAdmissionItems.'),
-					visibility: z
-						.enum(['Private', 'Public'])
-						.optional()
-						.describe(
-							'Denotes the visibility of the attendee profile to other attendees. Private: Their profile is not visible. Public: Their profile is visible.',
-						),
-					answers: z
-						.array(
-							z.strictObject({
-								question: z
-									.strictObject({ id: id.optional().describe('Question ID.') })
-									.describe('The registration question.'),
-								value: z
-									.array(z.string())
-									.describe('The set of answers to the given question.'),
-							}),
-						)
-						.optional()
-						.describe(
-							"The list of answers to the attendee's registration questions.",
-						),
-					sendEmail: z
-						.boolean()
-						.describe('true to email them, false to keep quiet.'),
-					status: z
-						.enum(['No Response', 'Accepted', 'Pending Approval'])
-						.describe(
-							'Accepted registers them. No Response puts them on the invitation list. Pending Approval waits for an approval.',
-						),
-					registrationPath: z
-						.strictObject({
-							id: id.optional().describe('Registration path ID.'),
-						})
-						.optional()
-						.describe(
-							"The attendee's registration path. Registration paths control the registration experience of the attendee.",
-						),
-					registrationType: z
-						.strictObject({
-							id: id.optional().describe('Registration type ID.'),
-						})
-						.optional()
-						.describe(
-							"The attendee's registration type. Registration type controls pricing, agenda item availability, and registration experience.",
-						),
-					guest: z
-						.boolean()
-						.optional()
-						.describe('true for a guest of an attendee. Give primaryId too.'),
-					primaryId: id
-						.optional()
-						.describe('Attendee the guest comes with: their attendee id.'),
-				}),
-			)
-			.min(1),
-	}),
+	'attendees.add': z
+		.strictObject({
+			body: z
+				.array(
+					z.strictObject({
+						event: z
+							.strictObject({ id: id })
+							.describe('Event: its id from events.list.'),
+						contact: z
+							.strictObject({ id: id })
+							.describe('Contact: its id from contacts.list.'),
+						invitationList: z
+							.strictObject({
+								id: id.optional().describe('The invitation list ID.'),
+							})
+							.optional()
+							.describe('The invitation list associated with the attendee.'),
+						referenceId: id
+							.optional()
+							.describe(
+								'Reference ID. A planner-defined string that tracks the link that the attendee used to reach the event registration.',
+							),
+						note: z
+							.string()
+							.max(300)
+							.optional()
+							.describe(
+								'A planner created note for an attendee, used to track details about the attendee.',
+							),
+						administrator: z
+							.strictObject({
+								id: id.optional().describe('The administrator contact ID.'),
+							})
+							.optional()
+							.describe(
+								'The administrator contact who registered this attendee.',
+							),
+						admissionItem: z
+							.strictObject({ id: id })
+							.optional()
+							.describe(
+								'Admission item: its id from events.listAdmissionItems. Needed with the status Accepted.',
+							),
+						visibility: z
+							.enum(['Private', 'Public'])
+							.optional()
+							.describe(
+								'Denotes the visibility of the attendee profile to other attendees. Private: Their profile is not visible. Public: Their profile is visible.',
+							),
+						answers: z
+							.array(
+								z.strictObject({
+									question: z
+										.strictObject({
+											id: id.optional().describe('Question ID.'),
+										})
+										.describe('The registration question.'),
+									value: z
+										.array(z.string())
+										.describe('The set of answers to the given question.'),
+								}),
+							)
+							.optional()
+							.describe(
+								"The list of answers to the attendee's registration questions.",
+							),
+						sendEmail: z
+							.boolean()
+							.describe(
+								'true to send a confirmation email, false to keep quiet. It does not send an invitation.',
+							),
+						status: z
+							.enum(['No Response', 'Accepted', 'Pending Approval'])
+							.describe(
+								'Accepted registers them. No Response puts them on the invitation list. Pending Approval waits for an approval.',
+							),
+						registrationPath: z
+							.strictObject({
+								id: id.optional().describe('Registration path ID.'),
+							})
+							.optional()
+							.describe(
+								"The attendee's registration path. Registration paths control the registration experience of the attendee.",
+							),
+						registrationType: z
+							.strictObject({
+								id: id.optional().describe('Registration type ID.'),
+							})
+							.optional()
+							.describe(
+								"The attendee's registration type. Registration type controls pricing, agenda item availability, and registration experience.",
+							),
+						guest: z
+							.boolean()
+							.optional()
+							.describe('true for a guest of an attendee. Give primaryId too.'),
+						primaryId: id
+							.optional()
+							.describe('Attendee the guest comes with: their attendee id.'),
+					}),
+				)
+				.min(1)
+				.max(100),
+		})
+		.refine(
+			({ body }) =>
+				body.length === 1 || body.every((one) => one.status === 'No Response'),
+			'Cvent registers one person in a call. Only invitations, with the status No Response, go together',
+		)
+		.refine(
+			({ body }) =>
+				body.every((one) => one.status !== 'Accepted' || one.admissionItem),
+			'A registration needs an admissionItem',
+		),
 	'attendees.listActivities': z.strictObject({
 		after: moment
 			.optional()
@@ -3701,83 +3698,97 @@ export const cventEndpointInputSchemas = {
 			.optional()
 			.describe('What to add to each result. It can need another scope.'),
 	}),
-	'attendees.update': z.strictObject({
-		attendeeId: segment,
-		event: z
-			.strictObject({ id: id })
-			.describe('Event of the attendee: its id.'),
-		contact: z
-			.strictObject({ id: id })
-			.describe('Contact of the attendee: its id.'),
-		invitationList: z
-			.strictObject({ id: id.optional().describe('The invitation list ID.') })
-			.optional()
-			.describe('The invitation list associated with the attendee.'),
-		referenceId: id
-			.optional()
-			.describe(
-				'Reference ID. A planner-defined string that tracks the link that the attendee used to reach the event registration.',
-			),
-		note: z
-			.string()
-			.max(300)
-			.optional()
-			.describe(
-				'A planner created note for an attendee, used to track details about the attendee.',
-			),
-		administrator: z
-			.strictObject({
-				id: id.optional().describe('The administrator contact ID.'),
-			})
-			.optional()
-			.describe('The administrator contact who registered this attendee.'),
-		admissionItem: z
-			.strictObject({ id: id.optional().describe('The admission item ID.') })
-			.optional()
-			.describe(
-				"The attendee's admission item. Required when registering, updating a registered attendee, or cancelling an attendee.",
-			),
-		visibility: z
-			.enum(['Private', 'Public'])
-			.optional()
-			.describe(
-				'Denotes the visibility of the attendee profile to other attendees. Private: Their profile is not visible. Public: Their profile is visible.',
-			),
-		answers: z
-			.array(
-				z.strictObject({
-					question: z
-						.strictObject({ id: id.optional().describe('Question ID.') })
-						.describe('The registration question.'),
-					value: z
-						.array(z.string())
-						.describe('The set of answers to the given question.'),
-				}),
-			)
-			.optional()
-			.describe(
-				"The list of answers to the attendee's registration questions.",
-			),
-		sendEmail: z.boolean().describe('true to email them, false to keep quiet.'),
-		status: z
-			.enum([
-				'No Response',
-				'Accepted',
-				'Cancelled',
-				'Visited',
-				'Declined',
-				'Pending Approval',
-				'Denied Approval',
-				'Waitlisted',
-			])
-			.describe(
-				'Status of the registration. Cancelled cancels it. Give the present one to leave it.',
-			),
-		registrationType: z
-			.strictObject({ id: id.optional().describe('Registration type ID.') })
-			.optional()
-			.describe("The attendee's registration type."),
-	}),
+	'attendees.update': z
+		.strictObject({
+			attendeeId: segment,
+			event: z
+				.strictObject({ id: id })
+				.describe('Event of the attendee: its id.'),
+			contact: z
+				.strictObject({ id: id })
+				.describe('Contact of the attendee: its id.'),
+			invitationList: z
+				.strictObject({ id: id.optional().describe('The invitation list ID.') })
+				.optional()
+				.describe('The invitation list associated with the attendee.'),
+			referenceId: id
+				.optional()
+				.describe(
+					'Reference ID. A planner-defined string that tracks the link that the attendee used to reach the event registration.',
+				),
+			note: z
+				.string()
+				.max(300)
+				.optional()
+				.describe(
+					'A planner created note for an attendee, used to track details about the attendee.',
+				),
+			administrator: z
+				.strictObject({
+					id: id.optional().describe('The administrator contact ID.'),
+				})
+				.optional()
+				.describe('The administrator contact who registered this attendee.'),
+			admissionItem: z
+				.strictObject({ id: id })
+				.optional()
+				.describe(
+					'Admission item: its id from events.listAdmissionItems. Needed with the status Accepted or Cancelled.',
+				),
+			visibility: z
+				.enum(['Private', 'Public'])
+				.optional()
+				.describe(
+					'Denotes the visibility of the attendee profile to other attendees. Private: Their profile is not visible. Public: Their profile is visible.',
+				),
+			answers: z
+				.array(
+					z.strictObject({
+						question: z
+							.strictObject({ id: id.optional().describe('Question ID.') })
+							.describe('The registration question.'),
+						value: z
+							.array(z.string())
+							.describe('The set of answers to the given question.'),
+					}),
+				)
+				.optional()
+				.describe(
+					"The list of answers to the attendee's registration questions.",
+				),
+			sendEmail: z
+				.boolean()
+				.describe(
+					'true to send a confirmation email, false to keep quiet. With the status Cancelled it has to be false, because Cvent sends none then.',
+				),
+			status: z
+				.enum([
+					'No Response',
+					'Accepted',
+					'Cancelled',
+					'Visited',
+					'Declined',
+					'Pending Approval',
+					'Denied Approval',
+					'Waitlisted',
+				])
+				.describe(
+					'Status of the registration. Cancelled cancels it. Give the present one to leave it.',
+				),
+			registrationType: z
+				.strictObject({ id: id.optional().describe('Registration type ID.') })
+				.optional()
+				.describe("The attendee's registration type."),
+		})
+		.refine(
+			({ status, admissionItem }) =>
+				!['Accepted', 'Cancelled'].includes(status) || admissionItem,
+			'The status Accepted or Cancelled needs the admissionItem of the attendee',
+		)
+		.refine(
+			({ status, sendEmail }) => status !== 'Cancelled' || !sendEmail,
+			'Cvent sends no email about a cancellation. Give sendEmail false, and tell the person yourself',
+		),
 	'attendees.setEmailSubscription': z.strictObject({
 		attendeeId: segment.describe('Attendee ID.'),
 		unsubscribed: z
@@ -4373,7 +4384,8 @@ export const cventEndpointInputSchemas = {
 						.describe('Represents the preferred pronouns of a contact.'),
 				}),
 			)
-			.min(1),
+			.min(1)
+			.max(10),
 	}),
 	'contacts.getObfuscationStatus': z.strictObject({ obfuscateId: segment }),
 	'contacts.getHistory': z.strictObject({
@@ -4701,9 +4713,8 @@ export const cventEndpointInputSchemas = {
 		customFieldId: segment,
 		value: z
 			.array(z.string().max(16000))
-			.min(1)
 			.describe(
-				'The answer, as a list of texts: one for a text or a single choice, several for a multiple choice.',
+				'The answer, as a list of texts: one for a text or a single choice, several for a multiple choice. An empty list deletes the answer.',
 			),
 	}),
 	'contacts.merge': z.strictObject({
@@ -5822,7 +5833,8 @@ export const cventEndpointInputSchemas = {
 						),
 				}),
 			)
-			.min(1),
+			.min(1)
+			.max(100),
 	}),
 	'events.undoCheckIn': z.strictObject({
 		eventId: segment,
@@ -5964,162 +5976,172 @@ export const cventEndpointInputSchemas = {
 			.optional()
 			.describe('Only what was made or changed from this time on.'),
 	}),
-	'discounts.create': z.strictObject({
-		eventId: segment.describe('Unique ID of an event.'),
-		body: z.union([
-			z.strictObject({
-				name: z.string().max(50).describe('Name of the discount.'),
-				active: z.boolean().describe('true to let it count now.'),
-				stackable: z
-					.boolean()
-					.optional()
-					.describe(
-						'True indicates that the discount can be clubbed together with other stackable discounts. Left out, Cvent uses true.',
-					),
-				method: z
-					.strictObject({
-						type: z
-							.enum(['BY_AMOUNT', 'BY_PERCENTAGE', 'FLAT_PRICE'])
-							.optional()
-							.describe(
-								'The method of the discount. All methods use the value field to determine the amount discounted. BY_PERCENTAGE: Discounts the item by a percentage. BY_AMOUNT: Discount the item by a specific amount. FLAT_PRICE: Set the price of the item to a specific value. Left out, Cvent uses BY_AMOUNT.',
-							),
-						value: z.number().describe('The method value of the discount.'),
-					})
-					.describe('Details about how the discount applies.'),
-				effectiveFrom: day
-					.optional()
-					.describe(
-						'The ISO 8601 formatted date from which the discount is effective.',
-					),
-				effectiveTo: day
-					.optional()
-					.describe(
-						'The ISO 8601 formatted date to which the discount is effective.',
-					),
-				note: z
-					.string()
-					.max(300)
-					.optional()
-					.describe('Note about the discount.'),
-				code: z.string().max(30).describe('Code of the discount.'),
-				audienceType: z
-					.enum(['PRIMARY', 'GUEST', 'ALL'])
-					.optional()
-					.describe(
-						"Audiences which are eligible for the discount.PRIMARY: All attendees. Includes primary registrants and their guests. GUEST: Any attendee invited to the event. ALL: An attendee who's the guest of a primary registrant. Left out, Cvent uses ALL.",
-					),
-				includeGuestsTowardsCapacity: z
-					.boolean()
-					.optional()
-					.describe(
-						"True indicates that guests will be included along with primary registrants towards the discount code's capacity. Left out, Cvent uses false.",
-					),
-				autoApply: z
-					.boolean()
-					.optional()
-					.describe(
-						'True indicates that the discount is auto-applied to registrants. Left out, Cvent uses false.',
-					),
-				applyToAllAgendaItems: z
-					.boolean()
-					.optional()
-					.describe(
-						'True indicates that the discount is applied to all agenda items and requires at least one item to be associated. False indicates that the discount is applied to the final total. this is specific to event level discount. Left out, Cvent uses false.',
-					),
-				type: z
-					.enum(['DISCOUNT_CODE'])
-					.describe(
-						'The type of discount. For account-level discounts, all discounts are of type DISCOUNT_CODE. DISCOUNT_CODE: A code the user or system applies to induce a discount. VOLUME_DISCOUNT: A discount that applies when a certain volume of items are purchased.',
-					),
-				capacity: z
-					.strictObject({
-						total: z
-							.number()
-							.int()
-							.min(-1)
-							.max(32767)
-							.optional()
-							.describe(
-								'The total number of instances the discount can be used event wide. Default value of -1 indicates unlimited capacity.',
-							),
-					})
-					.optional()
-					.describe('Details about the discount capacity.'),
-			}),
-			z.strictObject({
-				name: z.string().max(50).describe('Name of the discount.'),
-				active: z.boolean().describe('true to let it count now.'),
-				stackable: z
-					.boolean()
-					.optional()
-					.describe(
-						'True indicates that the discount can be clubbed together with other stackable discounts. Left out, Cvent uses true.',
-					),
-				method: z
-					.strictObject({
-						type: z
-							.enum(['BY_AMOUNT', 'BY_PERCENTAGE', 'FLAT_PRICE'])
-							.optional()
-							.describe(
-								'The method of the discount. All methods use the value field to determine the amount discounted. BY_PERCENTAGE: Discounts the item by a percentage. BY_AMOUNT: Discount the item by a specific amount. FLAT_PRICE: Set the price of the item to a specific value. Left out, Cvent uses BY_AMOUNT.',
-							),
-						value: z.number().describe('The method value of the discount.'),
-					})
-					.describe('Details about how the discount applies.'),
-				effectiveFrom: day
-					.optional()
-					.describe(
-						'The ISO 8601 formatted date from which the discount is effective.',
-					),
-				effectiveTo: day
-					.optional()
-					.describe(
-						'The ISO 8601 formatted date to which the discount is effective.',
-					),
-				note: z
-					.string()
-					.max(300)
-					.optional()
-					.describe('Note about the discount.'),
-				thresholdType: z
-					.enum([
-						'ALL',
-						'AFTER_THRESHOLD_LIMIT',
-						'BEFORE_THRESHOLD_LIMIT',
-						'EVERY_NTH_REGISTRANT',
-					])
-					.optional()
-					.describe(
-						'Specifies who will receive the discount once the threshold for the number of ordered items is met or exceeded, depending on the type. ALL: All registrations receive the discount once the threshold is exceeded. AFTER_THRESHOLD_LIMIT: Every registration beyond the threshold receives the discount. BEFORE_THRESHOLD_LIMIT: Every registration, including those at the threshold, are discounted. Left out, Cvent uses AFTER_THRESHOLD_LIMIT.',
-					),
-				thresholdLimit: z
-					.number()
-					.int()
-					.describe('Defines the threshold limit for the volume discount.'),
-				interval: z
-					.number()
-					.int()
-					.min(1)
-					.max(10)
-					.optional()
-					.describe(
-						'Defines the interval for the volume discount when threshold type is EVERY_NTH_REGISTRANT. Every Nth registration counting from the threshold receives a discount. Left out, Cvent uses 1.',
-					),
-				includePrimaryRegistrant: z
-					.boolean()
-					.optional()
-					.describe(
-						'True indicates if the primary registrant is included in evaluating if threshold is met for the volume discount when threshold type is BEFORE_THRESHOLD_LIMIT. Left out, Cvent uses false.',
-					),
-				type: z
-					.enum(['VOLUME_DISCOUNT'])
-					.describe(
-						'The type of discount. For account-level discounts, all discounts are of type DISCOUNT_CODE. DISCOUNT_CODE: A code the user or system applies to induce a discount. VOLUME_DISCOUNT: A discount that applies when a certain volume of items are purchased.',
-					),
-			}),
-		]),
-	}),
+	'discounts.create': z
+		.strictObject({
+			eventId: segment.describe('Unique ID of an event.'),
+			body: z.union([
+				z.strictObject({
+					name: z.string().max(50).describe('Name of the discount.'),
+					active: z.boolean().describe('true to let it count now.'),
+					stackable: z
+						.boolean()
+						.optional()
+						.describe(
+							'True indicates that the discount can be clubbed together with other stackable discounts. Left out, Cvent uses true.',
+						),
+					method: z
+						.strictObject({
+							type: z
+								.enum(['BY_AMOUNT', 'BY_PERCENTAGE', 'FLAT_PRICE'])
+								.describe(
+									'BY_PERCENTAGE takes value percent off. BY_AMOUNT takes value off in the currency of the event. FLAT_PRICE makes value the price.',
+								),
+							value: z
+								.number()
+								.min(0)
+								.describe(
+									'The number for the method: 10 with BY_PERCENTAGE is 10 percent, 10 with BY_AMOUNT is 10 in money.',
+								),
+						})
+						.describe('Details about how the discount applies.'),
+					effectiveFrom: day
+						.optional()
+						.describe(
+							'The ISO 8601 formatted date from which the discount is effective.',
+						),
+					effectiveTo: day
+						.optional()
+						.describe(
+							'The ISO 8601 formatted date to which the discount is effective.',
+						),
+					note: z
+						.string()
+						.max(300)
+						.optional()
+						.describe('Note about the discount.'),
+					code: z.string().max(30).describe('Code of the discount.'),
+					audienceType: z
+						.enum(['PRIMARY', 'GUEST', 'ALL'])
+						.optional()
+						.describe(
+							'Who can use it. The reference mixes up its three explanations, so check in Cvent what PRIMARY, GUEST and ALL mean before you use anything but ALL. Left out, Cvent uses ALL.',
+						),
+					includeGuestsTowardsCapacity: z
+						.boolean()
+						.optional()
+						.describe(
+							"True indicates that guests will be included along with primary registrants towards the discount code's capacity. Left out, Cvent uses false.",
+						),
+					autoApply: z
+						.boolean()
+						.describe(
+							'true to give it to everybody who registers, without a code. false to ask for the code.',
+						),
+					applyToAllAgendaItems: z
+						.boolean()
+						.optional()
+						.describe(
+							'True indicates that the discount is applied to all agenda items and requires at least one item to be associated. False indicates that the discount is applied to the final total. this is specific to event level discount. Left out, Cvent uses false.',
+						),
+					type: z
+						.enum(['DISCOUNT_CODE'])
+						.describe(
+							'The type of discount. For account-level discounts, all discounts are of type DISCOUNT_CODE. DISCOUNT_CODE: A code the user or system applies to induce a discount. VOLUME_DISCOUNT: A discount that applies when a certain volume of items are purchased.',
+						),
+					capacity: z
+						.strictObject({
+							total: z
+								.number()
+								.int()
+								.min(-1)
+								.describe(
+									'How often it can be used in the event. -1 is without a limit.',
+								),
+						})
+						.describe('How often it can be used.'),
+				}),
+				z.strictObject({
+					name: z.string().max(50).describe('Name of the discount.'),
+					active: z.boolean().describe('true to let it count now.'),
+					stackable: z
+						.boolean()
+						.optional()
+						.describe(
+							'True indicates that the discount can be clubbed together with other stackable discounts. Left out, Cvent uses true.',
+						),
+					method: z
+						.strictObject({
+							type: z
+								.enum(['BY_AMOUNT', 'BY_PERCENTAGE', 'FLAT_PRICE'])
+								.describe(
+									'BY_PERCENTAGE takes value percent off. BY_AMOUNT takes value off in the currency of the event. FLAT_PRICE makes value the price.',
+								),
+							value: z
+								.number()
+								.min(0)
+								.describe(
+									'The number for the method: 10 with BY_PERCENTAGE is 10 percent, 10 with BY_AMOUNT is 10 in money.',
+								),
+						})
+						.describe('Details about how the discount applies.'),
+					effectiveFrom: day
+						.optional()
+						.describe(
+							'The ISO 8601 formatted date from which the discount is effective.',
+						),
+					effectiveTo: day
+						.optional()
+						.describe(
+							'The ISO 8601 formatted date to which the discount is effective.',
+						),
+					note: z
+						.string()
+						.max(300)
+						.optional()
+						.describe('Note about the discount.'),
+					thresholdType: z
+						.enum([
+							'ALL',
+							'AFTER_THRESHOLD_LIMIT',
+							'BEFORE_THRESHOLD_LIMIT',
+							'EVERY_NTH_REGISTRANT',
+						])
+						.optional()
+						.describe(
+							'Specifies who will receive the discount once the threshold for the number of ordered items is met or exceeded, depending on the type. ALL: All registrations receive the discount once the threshold is exceeded. AFTER_THRESHOLD_LIMIT: Every registration beyond the threshold receives the discount. BEFORE_THRESHOLD_LIMIT: Every registration, including those at the threshold, are discounted. Left out, Cvent uses AFTER_THRESHOLD_LIMIT.',
+						),
+					thresholdLimit: z
+						.number()
+						.int()
+						.describe('Defines the threshold limit for the volume discount.'),
+					interval: z
+						.number()
+						.int()
+						.min(1)
+						.max(10)
+						.optional()
+						.describe(
+							'Defines the interval for the volume discount when threshold type is EVERY_NTH_REGISTRANT. Every Nth registration counting from the threshold receives a discount. Left out, Cvent uses 1.',
+						),
+					includePrimaryRegistrant: z
+						.boolean()
+						.optional()
+						.describe(
+							'True indicates if the primary registrant is included in evaluating if threshold is met for the volume discount when threshold type is BEFORE_THRESHOLD_LIMIT. Left out, Cvent uses false.',
+						),
+					type: z
+						.enum(['VOLUME_DISCOUNT'])
+						.describe(
+							'The type of discount. For account-level discounts, all discounts are of type DISCOUNT_CODE. DISCOUNT_CODE: A code the user or system applies to induce a discount. VOLUME_DISCOUNT: A discount that applies when a certain volume of items are purchased.',
+						),
+				}),
+			]),
+		})
+		.refine(
+			({ body }) =>
+				body.method.type !== 'BY_PERCENTAGE' || body.method.value <= 100,
+			'A percentage is at most 100',
+		),
 	'discounts.listAgendaItems': z.strictObject({
 		eventId: segment.describe('Unique ID of an event.'),
 		limit: z
@@ -6142,163 +6164,173 @@ export const cventEndpointInputSchemas = {
 				"Filter, such as type eq 'AdmissionItem' and discount.id in ('1b01ae34-6970-41f2-a4e8-b4f39185dc15', '1b01ae34-6970-41f2-a4e8-b4f39185dc16'). Fields: discount.id, type.",
 			),
 	}),
-	'discounts.update': z.strictObject({
-		eventId: segment.describe('Unique ID of an event.'),
-		discountId: segment.describe('Unique ID of a discount.'),
-		body: z.union([
-			z.strictObject({
-				name: z.string().max(50).describe('Name of the discount.'),
-				active: z.boolean().describe('true to let it count now.'),
-				stackable: z
-					.boolean()
-					.optional()
-					.describe(
-						'True indicates that the discount can be clubbed together with other stackable discounts. Left out, Cvent uses true.',
-					),
-				method: z
-					.strictObject({
-						type: z
-							.enum(['BY_AMOUNT', 'BY_PERCENTAGE', 'FLAT_PRICE'])
-							.optional()
-							.describe(
-								'The method of the discount. All methods use the value field to determine the amount discounted. BY_PERCENTAGE: Discounts the item by a percentage. BY_AMOUNT: Discount the item by a specific amount. FLAT_PRICE: Set the price of the item to a specific value. Left out, Cvent uses BY_AMOUNT.',
-							),
-						value: z.number().describe('The method value of the discount.'),
-					})
-					.describe('Details about how the discount applies.'),
-				effectiveFrom: day
-					.optional()
-					.describe(
-						'The ISO 8601 formatted date from which the discount is effective.',
-					),
-				effectiveTo: day
-					.optional()
-					.describe(
-						'The ISO 8601 formatted date to which the discount is effective.',
-					),
-				note: z
-					.string()
-					.max(300)
-					.optional()
-					.describe('Note about the discount.'),
-				code: z.string().max(30).describe('Code of the discount.'),
-				audienceType: z
-					.enum(['PRIMARY', 'GUEST', 'ALL'])
-					.optional()
-					.describe(
-						"Audiences which are eligible for the discount.PRIMARY: All attendees. Includes primary registrants and their guests. GUEST: Any attendee invited to the event. ALL: An attendee who's the guest of a primary registrant. Left out, Cvent uses ALL.",
-					),
-				includeGuestsTowardsCapacity: z
-					.boolean()
-					.optional()
-					.describe(
-						"True indicates that guests will be included along with primary registrants towards the discount code's capacity. Left out, Cvent uses false.",
-					),
-				autoApply: z
-					.boolean()
-					.optional()
-					.describe(
-						'True indicates that the discount is auto-applied to registrants. Left out, Cvent uses false.',
-					),
-				applyToAllAgendaItems: z
-					.boolean()
-					.optional()
-					.describe(
-						'True indicates that the discount is applied to all agenda items and requires at least one item to be associated. False indicates that the discount is applied to the final total. this is specific to event level discount. Left out, Cvent uses false.',
-					),
-				type: z
-					.enum(['DISCOUNT_CODE'])
-					.describe(
-						'The type of discount. For account-level discounts, all discounts are of type DISCOUNT_CODE. DISCOUNT_CODE: A code the user or system applies to induce a discount. VOLUME_DISCOUNT: A discount that applies when a certain volume of items are purchased.',
-					),
-				capacity: z
-					.strictObject({
-						total: z
-							.number()
-							.int()
-							.min(-1)
-							.max(32767)
-							.optional()
-							.describe(
-								'The total number of instances the discount can be used event wide. Default value of -1 indicates unlimited capacity.',
-							),
-					})
-					.optional()
-					.describe('Details about the discount capacity.'),
-			}),
-			z.strictObject({
-				name: z.string().max(50).describe('Name of the discount.'),
-				active: z.boolean().describe('true to let it count now.'),
-				stackable: z
-					.boolean()
-					.optional()
-					.describe(
-						'True indicates that the discount can be clubbed together with other stackable discounts. Left out, Cvent uses true.',
-					),
-				method: z
-					.strictObject({
-						type: z
-							.enum(['BY_AMOUNT', 'BY_PERCENTAGE', 'FLAT_PRICE'])
-							.optional()
-							.describe(
-								'The method of the discount. All methods use the value field to determine the amount discounted. BY_PERCENTAGE: Discounts the item by a percentage. BY_AMOUNT: Discount the item by a specific amount. FLAT_PRICE: Set the price of the item to a specific value. Left out, Cvent uses BY_AMOUNT.',
-							),
-						value: z.number().describe('The method value of the discount.'),
-					})
-					.describe('Details about how the discount applies.'),
-				effectiveFrom: day
-					.optional()
-					.describe(
-						'The ISO 8601 formatted date from which the discount is effective.',
-					),
-				effectiveTo: day
-					.optional()
-					.describe(
-						'The ISO 8601 formatted date to which the discount is effective.',
-					),
-				note: z
-					.string()
-					.max(300)
-					.optional()
-					.describe('Note about the discount.'),
-				thresholdType: z
-					.enum([
-						'ALL',
-						'AFTER_THRESHOLD_LIMIT',
-						'BEFORE_THRESHOLD_LIMIT',
-						'EVERY_NTH_REGISTRANT',
-					])
-					.optional()
-					.describe(
-						'Specifies who will receive the discount once the threshold for the number of ordered items is met or exceeded, depending on the type. ALL: All registrations receive the discount once the threshold is exceeded. AFTER_THRESHOLD_LIMIT: Every registration beyond the threshold receives the discount. BEFORE_THRESHOLD_LIMIT: Every registration, including those at the threshold, are discounted. Left out, Cvent uses AFTER_THRESHOLD_LIMIT.',
-					),
-				thresholdLimit: z
-					.number()
-					.int()
-					.describe('Defines the threshold limit for the volume discount.'),
-				interval: z
-					.number()
-					.int()
-					.min(1)
-					.max(10)
-					.optional()
-					.describe(
-						'Defines the interval for the volume discount when threshold type is EVERY_NTH_REGISTRANT. Every Nth registration counting from the threshold receives a discount. Left out, Cvent uses 1.',
-					),
-				includePrimaryRegistrant: z
-					.boolean()
-					.optional()
-					.describe(
-						'True indicates if the primary registrant is included in evaluating if threshold is met for the volume discount when threshold type is BEFORE_THRESHOLD_LIMIT. Left out, Cvent uses false.',
-					),
-				type: z
-					.enum(['VOLUME_DISCOUNT'])
-					.describe(
-						'The type of discount. For account-level discounts, all discounts are of type DISCOUNT_CODE. DISCOUNT_CODE: A code the user or system applies to induce a discount. VOLUME_DISCOUNT: A discount that applies when a certain volume of items are purchased.',
-					),
-			}),
-		]),
-	}),
+	'discounts.update': z
+		.strictObject({
+			eventId: segment.describe('Unique ID of an event.'),
+			discountId: segment.describe('Unique ID of a discount.'),
+			body: z.union([
+				z.strictObject({
+					name: z.string().max(50).describe('Name of the discount.'),
+					active: z.boolean().describe('true to let it count now.'),
+					stackable: z
+						.boolean()
+						.optional()
+						.describe(
+							'True indicates that the discount can be clubbed together with other stackable discounts. Left out, Cvent uses true.',
+						),
+					method: z
+						.strictObject({
+							type: z
+								.enum(['BY_AMOUNT', 'BY_PERCENTAGE', 'FLAT_PRICE'])
+								.describe(
+									'BY_PERCENTAGE takes value percent off. BY_AMOUNT takes value off in the currency of the event. FLAT_PRICE makes value the price.',
+								),
+							value: z
+								.number()
+								.min(0)
+								.describe(
+									'The number for the method: 10 with BY_PERCENTAGE is 10 percent, 10 with BY_AMOUNT is 10 in money.',
+								),
+						})
+						.describe('Details about how the discount applies.'),
+					effectiveFrom: day
+						.optional()
+						.describe(
+							'The ISO 8601 formatted date from which the discount is effective.',
+						),
+					effectiveTo: day
+						.optional()
+						.describe(
+							'The ISO 8601 formatted date to which the discount is effective.',
+						),
+					note: z
+						.string()
+						.max(300)
+						.optional()
+						.describe('Note about the discount.'),
+					code: z.string().max(30).describe('Code of the discount.'),
+					audienceType: z
+						.enum(['PRIMARY', 'GUEST', 'ALL'])
+						.optional()
+						.describe(
+							'Who can use it. The reference mixes up its three explanations, so check in Cvent what PRIMARY, GUEST and ALL mean before you use anything but ALL. Left out, Cvent uses ALL.',
+						),
+					includeGuestsTowardsCapacity: z
+						.boolean()
+						.optional()
+						.describe(
+							"True indicates that guests will be included along with primary registrants towards the discount code's capacity. Left out, Cvent uses false.",
+						),
+					autoApply: z
+						.boolean()
+						.describe(
+							'true to give it to everybody who registers, without a code. false to ask for the code.',
+						),
+					applyToAllAgendaItems: z
+						.boolean()
+						.optional()
+						.describe(
+							'True indicates that the discount is applied to all agenda items and requires at least one item to be associated. False indicates that the discount is applied to the final total. this is specific to event level discount. Left out, Cvent uses false.',
+						),
+					type: z
+						.enum(['DISCOUNT_CODE'])
+						.describe(
+							'The type of discount. For account-level discounts, all discounts are of type DISCOUNT_CODE. DISCOUNT_CODE: A code the user or system applies to induce a discount. VOLUME_DISCOUNT: A discount that applies when a certain volume of items are purchased.',
+						),
+					capacity: z
+						.strictObject({
+							total: z
+								.number()
+								.int()
+								.min(-1)
+								.describe(
+									'How often it can be used in the event. -1 is without a limit.',
+								),
+						})
+						.describe('How often it can be used.'),
+				}),
+				z.strictObject({
+					name: z.string().max(50).describe('Name of the discount.'),
+					active: z.boolean().describe('true to let it count now.'),
+					stackable: z
+						.boolean()
+						.optional()
+						.describe(
+							'True indicates that the discount can be clubbed together with other stackable discounts. Left out, Cvent uses true.',
+						),
+					method: z
+						.strictObject({
+							type: z
+								.enum(['BY_AMOUNT', 'BY_PERCENTAGE', 'FLAT_PRICE'])
+								.describe(
+									'BY_PERCENTAGE takes value percent off. BY_AMOUNT takes value off in the currency of the event. FLAT_PRICE makes value the price.',
+								),
+							value: z
+								.number()
+								.min(0)
+								.describe(
+									'The number for the method: 10 with BY_PERCENTAGE is 10 percent, 10 with BY_AMOUNT is 10 in money.',
+								),
+						})
+						.describe('Details about how the discount applies.'),
+					effectiveFrom: day
+						.optional()
+						.describe(
+							'The ISO 8601 formatted date from which the discount is effective.',
+						),
+					effectiveTo: day
+						.optional()
+						.describe(
+							'The ISO 8601 formatted date to which the discount is effective.',
+						),
+					note: z
+						.string()
+						.max(300)
+						.optional()
+						.describe('Note about the discount.'),
+					thresholdType: z
+						.enum([
+							'ALL',
+							'AFTER_THRESHOLD_LIMIT',
+							'BEFORE_THRESHOLD_LIMIT',
+							'EVERY_NTH_REGISTRANT',
+						])
+						.optional()
+						.describe(
+							'Specifies who will receive the discount once the threshold for the number of ordered items is met or exceeded, depending on the type. ALL: All registrations receive the discount once the threshold is exceeded. AFTER_THRESHOLD_LIMIT: Every registration beyond the threshold receives the discount. BEFORE_THRESHOLD_LIMIT: Every registration, including those at the threshold, are discounted. Left out, Cvent uses AFTER_THRESHOLD_LIMIT.',
+						),
+					thresholdLimit: z
+						.number()
+						.int()
+						.describe('Defines the threshold limit for the volume discount.'),
+					interval: z
+						.number()
+						.int()
+						.min(1)
+						.max(10)
+						.optional()
+						.describe(
+							'Defines the interval for the volume discount when threshold type is EVERY_NTH_REGISTRANT. Every Nth registration counting from the threshold receives a discount. Left out, Cvent uses 1.',
+						),
+					includePrimaryRegistrant: z
+						.boolean()
+						.optional()
+						.describe(
+							'True indicates if the primary registrant is included in evaluating if threshold is met for the volume discount when threshold type is BEFORE_THRESHOLD_LIMIT. Left out, Cvent uses false.',
+						),
+					type: z
+						.enum(['VOLUME_DISCOUNT'])
+						.describe(
+							'The type of discount. For account-level discounts, all discounts are of type DISCOUNT_CODE. DISCOUNT_CODE: A code the user or system applies to induce a discount. VOLUME_DISCOUNT: A discount that applies when a certain volume of items are purchased.',
+						),
+				}),
+			]),
+		})
+		.refine(
+			({ body }) =>
+				body.method.type !== 'BY_PERCENTAGE' || body.method.value <= 100,
+			'A percentage is at most 100',
+		),
 	'discounts.linkAgendaItem': z.strictObject({
 		eventId: segment,
 		discountId: segment,
@@ -6941,8 +6973,27 @@ export const cventEndpointInputSchemas = {
 			.describe("Filter, such as enabled eq 'true'. Fields: enabled."),
 	}),
 	'events.setFeature': z.strictObject({
+		type: z
+			.enum([
+				'Website',
+				'Registration',
+				'OnArrival',
+				'AttendeeHub',
+				'Appointments',
+				'Planning',
+				'Agenda',
+				'Travel',
+				'Marketing',
+				'Surveys',
+				'Speakers',
+				'Exhibitors',
+				'Vendors',
+				'EventAds',
+				'EventCredits',
+				'CreditsAndCertificates',
+			])
+			.describe('Feature. events.listFeatures shows which the event has.'),
 		eventId: segment,
-		type: segment,
 		enabled: z
 			.boolean()
 			.describe('true to switch it on, false to switch it off.'),
@@ -6950,108 +7001,34 @@ export const cventEndpointInputSchemas = {
 			.enum(['PRO', 'PREMIER', 'ESSENTIALS', 'BASIC', 'PREMIUM'])
 			.optional()
 			.describe('Represents the type of license that the user can choose.'),
-		config: z
-			.strictObject({
-				pricing: z
-					.strictObject({
-						enabled: z
-							.boolean()
-							.describe('True enables pricing for the event.'),
-						invoicePrefix: z
-							.string()
-							.max(6)
-							.optional()
-							.describe(
-								'A prefix helps distinguish invoices for this event from those of other events.',
-							),
-						revenueGoal: z
-							.number()
-							.optional()
-							.describe('Revenue goal for the event.'),
-						merchantAccount: z
-							.string()
-							.optional()
-							.describe(
-								'Name of the merchant account associated with the event. This merchant account is where all event payments are deposited and refunds are withdrawn.',
-							),
-						currency: z
-							.string()
-							.max(3)
-							.optional()
-							.describe(
-								'The ISO 4217 standard format currency code representing the currency used for event pricing.',
-							),
-						allowedPaymentMethods: z
-							.array(
-								z.enum([
-									'AIRPLUS',
-									'American Express',
-									'Aurora',
-									'Aurore',
-									'Authorize.Net SIM',
-									'BCMC',
-									'Bank Transfer',
-									'Billy',
-									'CB',
-									'Cash',
-									'Check',
-									'Cofinoga',
-									'Corporate Card',
-									'Credit',
-									'CyberSource Hosted Order Page',
-									'CyberSource Secure Acceptance',
-									'Dankort',
-									'Diners Club',
-									'Direct Bill',
-									'Discover',
-									'Eurocard Mastercard',
-									'Invoice',
-									'JCB',
-									'Laser',
-									'Maestro',
-									'MaestroUK',
-									'Mastercard',
-									'Mastercard Debit',
-									'Money Order',
-									'NetReserve',
-									'Other',
-									'Other 2',
-									'Other 3',
-									'P-Card',
-									'PRIVILEGE',
-									'Pay.gov',
-									'PayPal',
-									'Payment Credits',
-									'Purchase Order',
-									'Solo',
-									'TouchNet',
-									'UATP',
-									'UnionPay',
-									'Visa',
-									'Visa Debit',
-									'Visa Electron',
-									'WPM',
-								]),
-							)
-							.optional()
-							.describe(
-								'Names of allowed payment methods for the merchant account. Not all options are valid for all merchants.',
-							),
-					})
-					.optional()
-					.describe(
-						"Represents the configuration of the event's pricing feature.",
-					),
-			})
-			.optional()
-			.describe('Feature configuration.'),
 	}),
 	'events.launchFeature': z.strictObject({
+		type: z
+			.enum([
+				'Website',
+				'Registration',
+				'OnArrival',
+				'AttendeeHub',
+				'Appointments',
+				'Planning',
+				'Agenda',
+				'Travel',
+				'Marketing',
+				'Surveys',
+				'Speakers',
+				'Exhibitors',
+				'Vendors',
+				'EventAds',
+				'EventCredits',
+				'CreditsAndCertificates',
+			])
+			.describe('Feature. events.listFeatures shows which the event has.'),
 		eventId: segment,
-		type: segment,
 		deleteTestData: z
 			.boolean()
-			.describe('true to delete all test registrations, false to keep them.'),
+			.describe(
+				'What happens to test registrations. By its name true deletes them, but the reference says that true keeps email data from test mode. Left out, Cvent uses false. Look at the result in Cvent.',
+			),
 	}),
 	'events.listFeeItems': z.strictObject({
 		eventId: segment.describe('Unique ID of an event.'),
@@ -7577,131 +7554,139 @@ export const cventEndpointInputSchemas = {
 				"Filter, such as attendee.id eq 'f4af0b94-4427-46f8-bea0-b06af2a0af80' AND (paymentType eq 'Online Charge' OR paymentType eq 'Online Refund'). Fields: id, processorTransactionId, attendee.id, event.id, success, paymentType, created, lastModified.",
 			),
 	}),
-	'transactions.recordOffline': z.strictObject({
-		eventId: segment.describe('Unique ID of an Event.'),
-		partialPayment: z
-			.boolean()
-			.describe(
-				'true to record the amounts you give, false to record the whole remaining amount.',
-			),
-		attendee: z
-			.strictObject({
-				id: id.describe(
-					"Unique ID of the primary invitee for the current attendee's registration.",
+	'transactions.recordOffline': z
+		.strictObject({
+			eventId: segment.describe('Unique ID of an Event.'),
+			partialPayment: z
+				.boolean()
+				.describe(
+					'true to record the amounts you give, false to record the whole remaining amount.',
 				),
-			})
-			.optional()
-			.describe(
-				'The reference to the attendee. Contains only the ID of the attendee.',
+			attendee: z
+				.strictObject({
+					id: id.describe(
+						"Unique ID of the primary invitee for the current attendee's registration.",
+					),
+				})
+				.optional()
+				.describe(
+					'The reference to the attendee. Contains only the ID of the attendee.',
+				),
+			paymentType: z
+				.enum(['Offline Charge', 'Offline Refund'])
+				.describe(
+					"Denotes the type of transaction you're creating. Offline Charge: The transaction is a payment made to the attendee's order electronically in another system of record, or paid in physical currency. To create an offline charge, the attendee must have a balance owing. Offline Refund: The transaction is a refund issued to the attendee electronically in another system of record, or paid in physical currency.",
+				),
+			paymentMethod: z
+				.enum([
+					'AIRPLUS',
+					'American Express',
+					'Aurora',
+					'Aurore',
+					'Authorize.Net SIM',
+					'Bank Transfer',
+					'BCMC',
+					'Billy',
+					'Cash',
+					'CB',
+					'Check',
+					'Corporate Card',
+					'Cofinoga',
+					'Credit',
+					'Cybersource Hosted Order Page',
+					'Cybersource Secure Acceptance',
+					'Diners Club',
+					'Direct Bill',
+					'Discover',
+					'Dankort',
+					'Eurocard Mastercard',
+					'Invoice',
+					'JCB',
+					'Laser',
+					'Maestro',
+					'Maestrouk',
+					'Mastercard',
+					'Mastercard Debit',
+					'Money Order',
+					'Netreserve',
+					'Other',
+					'Other 2',
+					'Other 3',
+					'Pay.gov',
+					'Paypal',
+					'P-Card',
+					'Payment Credits',
+					'PRIVILEGE',
+					'Purchase Order',
+					'Solo',
+					'Touchnet',
+					'UATP',
+					'Unionpay',
+					'Visa',
+					'Visa Debit',
+					'Visa Electron',
+					'WPM',
+					'Express Payment',
+				])
+				.describe('This denotes the payment method in a transaction.'),
+			date: moment.describe(
+				'The ISO 8601 zoned date time when attendee made the transaction.',
 			),
-		paymentType: z
-			.enum(['Offline Charge', 'Offline Refund'])
-			.describe(
-				"Denotes the type of transaction you're creating. Offline Charge: The transaction is a payment made to the attendee's order electronically in another system of record, or paid in physical currency. To create an offline charge, the attendee must have a balance owing. Offline Refund: The transaction is a refund issued to the attendee electronically in another system of record, or paid in physical currency.",
-			),
-		paymentMethod: z
-			.enum([
-				'AIRPLUS',
-				'American Express',
-				'Aurora',
-				'Aurore',
-				'Authorize.Net SIM',
-				'Bank Transfer',
-				'BCMC',
-				'Billy',
-				'Cash',
-				'CB',
-				'Check',
-				'Corporate Card',
-				'Cofinoga',
-				'Credit',
-				'Cybersource Hosted Order Page',
-				'Cybersource Secure Acceptance',
-				'Diners Club',
-				'Direct Bill',
-				'Discover',
-				'Dankort',
-				'Eurocard Mastercard',
-				'Invoice',
-				'JCB',
-				'Laser',
-				'Maestro',
-				'Maestrouk',
-				'Mastercard',
-				'Mastercard Debit',
-				'Money Order',
-				'Netreserve',
-				'Other',
-				'Other 2',
-				'Other 3',
-				'Pay.gov',
-				'Paypal',
-				'P-Card',
-				'Payment Credits',
-				'PRIVILEGE',
-				'Purchase Order',
-				'Solo',
-				'Touchnet',
-				'UATP',
-				'Unionpay',
-				'Visa',
-				'Visa Debit',
-				'Visa Electron',
-				'WPM',
-				'Express Payment',
-			])
-			.describe('This denotes the payment method in a transaction.'),
-		date: moment.describe(
-			'The ISO 8601 zoned date time when attendee made the transaction.',
+			batchNumber: z
+				.string()
+				.max(30)
+				.optional()
+				.describe('Batch number of this transaction.'),
+			referenceNumber: z
+				.string()
+				.max(30)
+				.optional()
+				.describe('Reference number of this transaction.'),
+			amount: z
+				.number()
+				.optional()
+				.describe(
+					'How much was paid or given back, in the currency of the event. Give it with partialPayment true, and only then.',
+				),
+			paymentNote: z
+				.string()
+				.optional()
+				.describe('Payment notes about this transaction.'),
+			transactionItems: z
+				.array(
+					z.strictObject({
+						product: z
+							.strictObject({
+								id: id
+									.optional()
+									.describe(
+										'A string that has to be a format matching the industry standard uuid',
+									),
+							})
+							.optional()
+							.describe(
+								'This is used to denote the product details in an order item',
+							),
+						amount: z
+							.number()
+							.optional()
+							.describe(
+								"Amount of the transaction allocated to the specified product, in the event's currency.",
+							),
+					}),
+				)
+				.optional()
+				.describe(
+					'The list of order items to which the transaction amount is applied. Values in the array must sum to the amount in the request body. Can only be included in the request body if partialPayment query parameter is true.',
+				),
+		})
+		.refine(
+			({ partialPayment, amount, transactionItems }) =>
+				partialPayment
+					? amount !== undefined
+					: amount === undefined && transactionItems === undefined,
+			'Give an amount with partialPayment true, and no amount or transactionItems with false',
 		),
-		batchNumber: z
-			.string()
-			.max(30)
-			.optional()
-			.describe('Batch number of this transaction.'),
-		referenceNumber: z
-			.string()
-			.max(30)
-			.optional()
-			.describe('Reference number of this transaction.'),
-		amount: z
-			.number()
-			.optional()
-			.describe(
-				'Amount of the transaction. Can only be included in request body if the partialPayment query parameter is true.',
-			),
-		paymentNote: z
-			.string()
-			.optional()
-			.describe('Payment notes about this transaction.'),
-		transactionItems: z
-			.array(
-				z.strictObject({
-					product: z
-						.strictObject({
-							id: id
-								.optional()
-								.describe(
-									'A string that has to be a format matching the industry standard uuid',
-								),
-						})
-						.optional()
-						.describe(
-							'This is used to denote the product details in an order item',
-						),
-					amount: z
-						.number()
-						.optional()
-						.describe(
-							"Amount of the transaction allocated to the specified product, in the event's currency.",
-						),
-				}),
-			)
-			.optional()
-			.describe(
-				'The list of order items to which the transaction amount is applied. Values in the array must sum to the amount in the request body. Can only be included in the request body if partialPayment query parameter is true.',
-			),
-	}),
 	'transactions.listItemsForEvent': z.strictObject({
 		eventId: segment.describe('Unique ID of an Event.'),
 		after: moment
@@ -8298,188 +8283,218 @@ export const cventEndpointInputSchemas = {
 			),
 	}),
 	'sessions.get': z.strictObject({ sessionId: segment }),
-	'sessions.update': z.strictObject({
-		sessionId: segment,
-		event: z.strictObject({ id: id }).describe('Event of the session: its id.'),
-		title: z
-			.string()
-			.max(500)
-			.describe('Title of the session. For example, Keynote Session.'),
-		code: z
-			.string()
-			.max(30)
-			.optional()
-			.describe('A unique code for this session.'),
-		category: z
-			.strictObject({
-				id: id
-					.optional()
-					.describe(
-						'A string that has to be a format matching the industry standard uuid',
-					),
-				name: z.string().optional().describe('Name of the object'),
-			})
-			.optional()
-			.describe('A Named object'),
-		type: z
-			.strictObject({
-				id: id
-					.optional()
-					.describe(
-						'A string that has to be a format matching the industry standard uuid',
-					),
-				code: z
-					.string()
-					.max(30)
-					.optional()
-					.describe('Code / Abbreviation of the lookup item.'),
-				name: z
-					.string()
-					.max(30)
-					.optional()
-					.describe('Name of the lookup item.'),
-			})
-			.optional(),
-		location: z
-			.strictObject({
-				id: id
-					.optional()
-					.describe(
-						'A string that has to be a format matching the industry standard uuid',
-					),
-			})
-			.optional()
-			.describe('A location identified by its ID, code, and name.'),
-		description: z
-			.string()
-			.max(5000)
-			.optional()
-			.describe(
-				'Detailed description of the session. HTML is supported, but only a limited set of elements and attributes are allowed. Use of HTML will count towards the character limit. Planners are responsible for confirming the visual output of HTML content.',
-			),
-		start: moment.describe(
-			'The ISO 8601 formatted date and time when the session starts.',
+	'sessions.update': z
+		.strictObject({
+			sessionId: segment,
+			title: z
+				.string()
+				.max(500)
+				.optional()
+				.describe('Title of the session. For example, Keynote Session.'),
+			code: z
+				.string()
+				.max(30)
+				.nullable()
+				.optional()
+				.describe('A unique code for this session.'),
+			category: z
+				.strictObject({
+					id: id
+						.optional()
+						.describe(
+							'A string that has to be a format matching the industry standard uuid',
+						),
+					name: z.string().optional().describe('Name of the object'),
+				})
+				.nullable()
+				.optional()
+				.describe('A Named object'),
+			type: z
+				.strictObject({
+					id: id
+						.optional()
+						.describe(
+							'A string that has to be a format matching the industry standard uuid',
+						),
+					code: z
+						.string()
+						.max(30)
+						.optional()
+						.describe('Code / Abbreviation of the lookup item.'),
+					name: z
+						.string()
+						.max(30)
+						.optional()
+						.describe('Name of the lookup item.'),
+				})
+				.nullable()
+				.optional(),
+			location: z
+				.strictObject({ id: id })
+				.nullable()
+				.optional()
+				.describe('Place: its id from sessions.listLocations.'),
+			description: z
+				.string()
+				.max(5000)
+				.nullable()
+				.optional()
+				.describe(
+					'Detailed description of the session. HTML is supported, but only a limited set of elements and attributes are allowed. Use of HTML will count towards the character limit. Planners are responsible for confirming the visual output of HTML content.',
+				),
+			start: moment
+				.optional()
+				.describe(
+					'The ISO 8601 formatted date and time when the session starts.',
+				),
+			end: moment
+				.optional()
+				.describe(
+					'The ISO 8601 formatted date and time when the session ends.',
+				),
+			status: z
+				.enum(['Active', 'Cancelled', 'Closed'])
+				.optional()
+				.describe(
+					'Active: The registration process is visible to invitees and accepts new registrations. Closed: The registration process is visible but does not accept new registrations or submissions. Cancelled: The planner cancelled the registration process.',
+				),
+			automaticallyOpensOn: day
+				.nullable()
+				.optional()
+				.describe(
+					'The ISO 8601 formatted date when the session registration automatically opens.',
+				),
+			automaticallyClosesOn: day
+				.nullable()
+				.optional()
+				.describe(
+					'The ISO 8601 formatted date when the session registration automatically closes.',
+				),
+			enableWaitlist: z
+				.boolean()
+				.nullable()
+				.optional()
+				.describe('Indicates if the waitlist is supported for the session.'),
+			waitlistCapacity: z
+				.number()
+				.int()
+				.nullable()
+				.optional()
+				.describe(
+					'The maximum number of attendees who can waitlist for the in-person portion of the session.',
+				),
+			enableWaitlistVirtual: z
+				.boolean()
+				.nullable()
+				.optional()
+				.describe('Indicates if the virtual waitlist for the session is open.'),
+			capacity: z
+				.number()
+				.int()
+				.nullable()
+				.optional()
+				.describe(
+					'The maximum number of attendees who can enroll in the in-person portion of the session.',
+				),
+			capacityUnlimited: z
+				.boolean()
+				.nullable()
+				.optional()
+				.describe(
+					'Indicates whether a given session has unlimited in-person capacity.',
+				),
+			capacityVirtual: z
+				.number()
+				.int()
+				.nullable()
+				.optional()
+				.describe(
+					'The maximum number of attendees who can enroll in the virtual portion of the session.',
+				),
+			virtualCapacityUnlimited: z
+				.boolean()
+				.nullable()
+				.optional()
+				.describe(
+					'Indicates whether a given session has unlimited virtual capacity.',
+				),
+			waitlistCapacityVirtual: z
+				.number()
+				.int()
+				.nullable()
+				.optional()
+				.describe(
+					'The maximum number of attendees who can waitlist the virtual portion of the session.',
+				),
+			displayOnAgenda: z
+				.boolean()
+				.nullable()
+				.optional()
+				.describe('Indicates whether to display the session on Agenda.'),
+			featured: z
+				.boolean()
+				.nullable()
+				.optional()
+				.describe('Indicates if the session is featured'),
+			group: z
+				.strictObject({
+					id: id
+						.optional()
+						.describe(
+							'The ID of the session group, if the session belongs to one.',
+						),
+				})
+				.nullable()
+				.optional()
+				.describe('The session group, if the session belongs to one.'),
+			admissionItems: z
+				.array(z.string())
+				.nullable()
+				.optional()
+				.describe(
+					'IDs of admission items associated with the session, if any.',
+				),
+			openForRegistration: z
+				.boolean()
+				.nullable()
+				.optional()
+				.describe('Indicates if the session is open for registration.'),
+			openForAttendeeHub: z
+				.boolean()
+				.nullable()
+				.optional()
+				.describe('Indicates if the session is open for AttendeeHub.'),
+			registrationTypes: z
+				.array(z.string())
+				.nullable()
+				.optional()
+				.describe('Registration type IDs associated with this session.'),
+			presentationType: z
+				.string()
+				.max(100)
+				.nullable()
+				.optional()
+				.describe('The presentation type of the session.'),
+			dataTagCode: z
+				.string()
+				.max(30)
+				.nullable()
+				.optional()
+				.describe('A tag associated with the session.'),
+			order: z
+				.number()
+				.int()
+				.nullable()
+				.optional()
+				.describe(
+					'The display order of session, set by planner for concurrent sessions',
+				),
+		})
+		.refine(
+			({ sessionId: session, ...rest }) =>
+				Object.values(rest).some((part) => part !== undefined),
+			'Give at least one value to change',
 		),
-		end: moment.describe(
-			'The ISO 8601 formatted date and time when the session ends.',
-		),
-		status: z
-			.enum(['Active', 'Cancelled', 'Closed'])
-			.describe(
-				'Active: The registration process is visible to invitees and accepts new registrations. Closed: The registration process is visible but does not accept new registrations or submissions. Cancelled: The planner cancelled the registration process.',
-			),
-		automaticallyOpensOn: day
-			.optional()
-			.describe(
-				'The ISO 8601 formatted date when the session registration automatically opens.',
-			),
-		automaticallyClosesOn: day
-			.optional()
-			.describe(
-				'The ISO 8601 formatted date when the session registration automatically closes.',
-			),
-		enableWaitlist: z
-			.boolean()
-			.optional()
-			.describe('Indicates if the waitlist is supported for the session.'),
-		waitlistCapacity: z
-			.number()
-			.int()
-			.optional()
-			.describe(
-				'The maximum number of attendees who can waitlist for the in-person portion of the session.',
-			),
-		enableWaitlistVirtual: z
-			.boolean()
-			.optional()
-			.describe('Indicates if the virtual waitlist for the session is open.'),
-		capacity: z
-			.number()
-			.int()
-			.optional()
-			.describe(
-				'The maximum number of attendees who can enroll in the in-person portion of the session.',
-			),
-		capacityUnlimited: z
-			.boolean()
-			.optional()
-			.describe(
-				'Indicates whether a given session has unlimited in-person capacity.',
-			),
-		capacityVirtual: z
-			.number()
-			.int()
-			.optional()
-			.describe(
-				'The maximum number of attendees who can enroll in the virtual portion of the session.',
-			),
-		virtualCapacityUnlimited: z
-			.boolean()
-			.optional()
-			.describe(
-				'Indicates whether a given session has unlimited virtual capacity.',
-			),
-		waitlistCapacityVirtual: z
-			.number()
-			.int()
-			.optional()
-			.describe(
-				'The maximum number of attendees who can waitlist the virtual portion of the session.',
-			),
-		displayOnAgenda: z
-			.boolean()
-			.optional()
-			.describe(
-				'Indicates whether to display the session on Agenda. Left out, Cvent uses true.',
-			),
-		featured: z
-			.boolean()
-			.optional()
-			.describe('Indicates if the session is featured'),
-		group: z
-			.strictObject({
-				id: id
-					.optional()
-					.describe(
-						'The ID of the session group, if the session belongs to one.',
-					),
-			})
-			.optional()
-			.describe('The session group, if the session belongs to one.'),
-		admissionItems: z
-			.array(z.string())
-			.optional()
-			.describe('IDs of admission items associated with the session, if any.'),
-		openForRegistration: z
-			.boolean()
-			.optional()
-			.describe('Indicates if the session is open for registration.'),
-		openForAttendeeHub: z
-			.boolean()
-			.optional()
-			.describe('Indicates if the session is open for AttendeeHub.'),
-		registrationTypes: z
-			.array(z.string())
-			.optional()
-			.describe('Registration type IDs associated with this session.'),
-		presentationType: z
-			.string()
-			.max(100)
-			.optional()
-			.describe('The presentation type of the session.'),
-		dataTagCode: z
-			.string()
-			.max(30)
-			.optional()
-			.describe('A tag associated with the session.'),
-		order: z
-			.number()
-			.int()
-			.optional()
-			.describe(
-				'The display order of session, set by planner for concurrent sessions',
-			),
-	}),
 	'sessions.delete': z.strictObject({ sessionId: segment }),
 	'sessions.undoCheckIn': z.strictObject({
 		sessionId: segment,
@@ -8513,7 +8528,8 @@ export const cventEndpointInputSchemas = {
 					),
 				}),
 			)
-			.min(1),
+			.min(1)
+			.max(100),
 	}),
 	'sessions.updateCheckIn': z.strictObject({
 		sessionId: segment,
@@ -8540,7 +8556,8 @@ export const cventEndpointInputSchemas = {
 						),
 				}),
 			)
-			.min(1),
+			.min(1)
+			.max(100),
 	}),
 	'sessions.setCustomField': z.strictObject({
 		sessionId: segment,
@@ -9342,7 +9359,10 @@ export const cventEndpointOutputSchemas = {
 		appointmentGroups: z.array(appointmentGroupReply).nullish(),
 		credit: count.nullish(),
 	}),
-	'attendees.setEmailSubscription': attendeeSubscriptionResponseReply,
+	'attendees.setEmailSubscription': z.looseObject({
+		attendee: z.looseObject({ id: text.nullish() }),
+		unsubscribed: flag,
+	}),
 	'attendees.setInternalAnswer': z.looseObject({
 		question: z
 			.looseObject({ id: text.nullish(), code: text.nullish() })
@@ -9666,8 +9686,8 @@ export const cventEndpointOutputSchemas = {
 		event: z.looseObject({ id: text.nullish() }).nullish(),
 	}),
 	'contacts.obfuscate': z.looseObject({
-		status: text,
-		obfuscateId: text.nullish(),
+		status: text.nullish(),
+		obfuscateId: text,
 		contact: contactIdReply.nullish(),
 	}),
 	'contacts.listRelated': z.looseObject({
@@ -10117,7 +10137,18 @@ export const cventEndpointOutputSchemas = {
 		paging: pagingJsonReply.nullish(),
 		data: z.array(eventFeatureJsonReply),
 	}),
-	'events.setFeature': eventFeaturesResponseReply,
+	'events.setFeature': z.looseObject({
+		type: text,
+		enabled: flag,
+		locked: flag.nullish(),
+		lockedReason: text.nullish(),
+		enabledTier: text.nullish(),
+		availableTiers: z.array(featureTierJsonReply).nullish(),
+		config: z
+			.looseObject({ pricing: pricingConfigJsonReply.nullish() })
+			.nullish(),
+		weblink: text.nullish(),
+	}),
 	'events.launchFeature': z.null(),
 	'events.listFeeItems': z.looseObject({
 		paging: pagingReply.nullish(),
@@ -10605,7 +10636,11 @@ export const cventEndpointOutputSchemas = {
 		paging: pagingReply.nullish(),
 		data: z.array(standardSurveyRespondentReply),
 	}),
-	'surveys.sendEmail': standardSurveySendEmailResponseReply,
+	'surveys.sendEmail': z.looseObject({
+		survey: z.looseObject({ id: text.nullish() }).nullish(),
+		respondent: z.looseObject({ id: text.nullish() }),
+		emailTemplate: z.looseObject({ id: text.nullish() }).nullish(),
+	}),
 	'surveys.list': z.looseObject({
 		paging: pagingReply.nullish(),
 		data: z.array(surveyReply),

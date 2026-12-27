@@ -13,31 +13,17 @@ Part of the [Cvent API reference](/plugins/cvent/api), which lists every operati
 
 `attendees.add`
 
-Add contacts to an event. The status Accepted registers them, No Response only puts them on the invitation list. sendEmail decides whether each one gets the email that belongs to it. A registration takes a place and can owe a fee. The reply has one answer for each: a status of 400 or more means that this one failed.
+Add contacts to an event. The status Accepted registers them, No Response only puts them on the invitation list. sendEmail decides about the confirmation email. An invitation is not sent by this: use emails.send. A registration takes a place and can owe a fee. One call registers one person, or invites up to 100. The reply has one answer for each: a status of 400 or more means that this one failed.
 
 **Risk:** `destructive`
 
 ```ts
 await corsair.cvent.api.attendees.add({
 	body: [{
-		event: { id: 'abc123' },
-		contact: { id: 'abc123' },
-		invitationList: {},
-		referenceId: 'refid-marketingwebsite',
-		note: 'Would like to sit near the front of the room for sessions.',
-		administrator: {},
-		admissionItem: { id: 'abc123' },
-		visibility: 'Private',
-		answers: [{
-			question: {},
-			value: ['1234'],
-		}],
+		event: { id: '3fa85f64-5717-4562-b3fc-2c963f66afa6' },
+		contact: { id: '04ca6ae2-0dc3-487b-953e-86d6abbdf7d3' },
+		status: 'No Response',
 		sendEmail: false,
-		status: 'Accepted',
-		registrationPath: {},
-		registrationType: {},
-		guest: true,
-		primaryId: 'abc123',
 	}],
 });
 ```
@@ -1806,8 +1792,8 @@ await corsair.cvent.api.attendees.setEmailSubscription({ attendeeId: '8d9f2b14-6
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `attendee` | `object \| null` | No | — |
-| `unsubscribed` | `boolean \| number \| string \| null` | No | — |
+| `attendee` | `object` | Yes | — |
+| `unsubscribed` | `boolean \| number \| string` | Yes | — |
 
 <AccordionGroup>
 <Accordion title="attendee full type">
@@ -1815,7 +1801,7 @@ await corsair.cvent.api.attendees.setEmailSubscription({ attendeeId: '8d9f2b14-6
 ```text
 {
   id?: string | number | null
-} | null
+}
 ```
 </Accordion>
 </AccordionGroup>
@@ -1889,17 +1875,19 @@ await corsair.cvent.api.attendees.setInternalAnswer({
 
 `attendees.update`
 
-Change the registration of an attendee: status, admission item, registration type, answers. The status Cancelled cancels it. sendEmail decides whether they are told. Send every value you want to keep, because the reference does not say what happens to the others. attendees.get shows them.
+Change the registration of an attendee: status, admission item, registration type, answers. The status Cancelled cancels it. Cvent sends no email about a cancellation, so tell the person yourself. The reference says nothing about a refund: orders.listForEvent shows what was paid. For other changes sendEmail decides about the confirmation email. Send every value you want to keep, because the reference does not say what happens to the others. attendees.get shows them.
 
 **Risk:** `destructive`
 
 ```ts
 await corsair.cvent.api.attendees.update({
 	attendeeId: '8d9f2b14-6c1e-4b0a-9f55-0a5c1d2e3f40',
-	event: { id: 'abc123' },
-	contact: { id: 'abc123' },
+	event: { id: '3fa85f64-5717-4562-b3fc-2c963f66afa6' },
+	contact: { id: '04ca6ae2-0dc3-487b-953e-86d6abbdf7d3' },
 	sendEmail: false,
 	status: 'Accepted',
+	admissionItem: { id: '0b6b3f0e-6d1c-4e0c-8d55-2f6a4f1f9a10' },
+	note: 'Needs a wheelchair ramp',
 });
 ```
 
@@ -1914,10 +1902,10 @@ await corsair.cvent.api.attendees.update({
 | `referenceId` | `string \| number` | No | Reference ID. A planner-defined string that tracks the link that the attendee used to reach the event registration. |
 | `note` | `string` | No | A planner created note for an attendee, used to track details about the attendee. |
 | `administrator` | `object` | No | The administrator contact who registered this attendee. |
-| `admissionItem` | `object` | No | The attendee's admission item. Required when registering, updating a registered attendee, or cancelling an attendee. |
+| `admissionItem` | `object` | No | Admission item: its id from events.listAdmissionItems. Needed with the status Accepted or Cancelled. |
 | `visibility` | `Private \| Public` | No | Denotes the visibility of the attendee profile to other attendees. Private: Their profile is not visible. Public: Their profile is visible. |
 | `answers` | `object[]` | No | The list of answers to the attendee's registration questions. |
-| `sendEmail` | `boolean` | Yes | true to email them, false to keep quiet. |
+| `sendEmail` | `boolean` | Yes | true to send a confirmation email, false to keep quiet. With the status Cancelled it has to be false, because Cvent sends none then. |
 | `status` | `No Response \| Accepted \| Cancelled \| Visited \| Declined \| Pending Approval \| Denied Approval \| Waitlisted` | Yes | Status of the registration. Cancelled cancels it. Give the present one to leave it. |
 | `registrationType` | `object` | No | The attendee's registration type. |
 
@@ -1962,7 +1950,7 @@ await corsair.cvent.api.attendees.update({
 
 ```text
 {
-  id?: string | number
+  id: string | number
 }
 ```
 </Accordion>

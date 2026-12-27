@@ -98,10 +98,16 @@ export function cvent<const T extends CventPluginOptions>(
 			const fallback =
 				ctx.tenantId === 'default' && ctx.hasExplicitAccount === false;
 			if (source !== 'endpoint') return '';
+			// Asked for together, so they come from one read of the account and belong to each other.
+			const values = await Promise.all([
+				storedValue(() => ctx.keys?.get_client_id?.()),
+				storedValue(() => ctx.keys?.get_client_secret?.()),
+				storedValue(() => ctx.keys?.get_region?.()),
+			]);
 			const stored = {
-				clientId: await storedValue(() => ctx.keys?.get_client_id?.()),
-				clientSecret: await storedValue(() => ctx.keys?.get_client_secret?.()),
-				region: await storedValue(() => ctx.keys?.get_region?.()),
+				clientId: values[0],
+				clientSecret: values[1],
+				region: values[2],
 			};
 			// Stored values and options are never mixed: options count only when nothing is stored.
 			const inline = fallback && Object.values(stored).every((value) => !value);
