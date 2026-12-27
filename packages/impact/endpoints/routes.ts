@@ -1541,7 +1541,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description:
-			'Report a sale from the side of the partner, such as a card-linked offer. The brand pays for it when it is accepted. Amounts are in whole currency units, and negative ones are refused. impact.com works on it in the background.',
+			'Report a sale from the side of the partner, such as a card-linked offer. The brand pays for it when it is accepted. Amounts are in whole currency units, and negative ones are refused. impact.com works on it in the background and has no call for partners that shows the outcome: look for it in partnerActions.list later, and do not send it again.',
 		items: 'Items',
 		custom: 'Custom',
 		side: 'partner',
@@ -1901,7 +1901,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description:
-			'Have pages checked for the rules of a program. With Monitored or Cadence impact.com keeps checking them. AdvertiserId and CampaignId name the brand and the program. The end of QueuedUri is the ID for agencyCompliance.getStatus.',
+			'Have pages checked for the rules of a program. With Monitored true impact.com keeps checking them, as often as Cadence says. AdvertiserId and CampaignId name the brand and the program. The end of QueuedUri is the ID for agencyCompliance.getStatus.',
 		side: 'agency',
 		says: { Status: 'ok|queued' },
 	},
@@ -1943,7 +1943,8 @@ export const routes = {
 		path: '/:any/Jobs/{JobId}/Download?Mode=Stream',
 		query: [],
 		riskLevel: 'read',
-		description: 'Download the file of an export job that is COMPLETED.',
+		description:
+			'Download the file of an export job that is COMPLETED, up to 32 MB. Export a shorter time or fewer rows when it is larger.',
 		side: 'any',
 		binary: true,
 		filename: 'result.csv',

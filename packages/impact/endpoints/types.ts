@@ -191,6 +191,13 @@ const paging = {
 	'@total': reference.nullish(),
 	'@nextpageuri': reference.nullish(),
 };
+const taxNumber = z
+	.string()
+	.min(1)
+	.refine(
+		(v) => !v.includes('***'),
+		'Give the whole number, *** stands for a part that is hidden',
+	);
 
 const brandAccountGetInput = z.strictObject({
 	BrandId: segment
@@ -905,10 +912,7 @@ const brandContactsListInput = z.strictObject({
 	AccountId: identifier
 		.optional()
 		.describe("Filter by a contact's partner account ID."),
-	Title: z
-		.string()
-		.optional()
-		.describe("Filter by a contact's title (must be URL-encoded)."),
+	Title: z.string().optional().describe("Filter by a contact's title."),
 	Page: z.number().int().min(1).optional().describe('The first page is 1.'),
 	PageSize: z
 		.number()
@@ -2752,7 +2756,7 @@ const brandClicksExportInput = z.strictObject({
 			'ID of the ad that was clicked. Can be repeated for multiple ads.',
 		),
 	Date: day.describe(
-		"The date for the clicks to be exported, in 'yyyy-MM-dd' format. Defaults to today. Only dates after April 9, 2024 are supported.",
+		"The date for the clicks to be exported, in 'yyyy-MM-dd' format. Only dates after April 9, 2024 are supported.",
 	),
 	MediaId: z
 		.array(identifier)
@@ -2921,7 +2925,7 @@ const brandCatalogItemsListInput = z.strictObject({
 		.string()
 		.optional()
 		.describe(
-			"Sort results by a specific attribute (e.g., 'CurrentPrice'). Use SortOrder for direction. Eligible fields: `CatalogItemId`, `Name`, `Description`, `Labels`, `Manufacturer`, `CurrentPrice`, `StockAvailability`, `Gtin`, `Category`, `DiscountPercentage`, `Gender`, `Color`, `Size`.",
+			"Sort results by a specific attribute (e.g., 'CurrentPrice'). Eligible fields: `CatalogItemId`, `Name`, `Description`, `Labels`, `Manufacturer`, `CurrentPrice`, `StockAvailability`, `Gtin`, `Category`, `DiscountPercentage`, `Gender`, `Color`, `Size`.",
 		),
 	Page: z.number().int().min(1).optional().describe('The first page is 1.'),
 	PageSize: z
@@ -5229,13 +5233,13 @@ const partnerTrackingLinksCreateInput = z
 			.enum(['Regular', 'Vanity'])
 			.optional()
 			.describe(
-				'The type of tracking link to generate. - `Regular`: System-generated short link. - `Vanity`: Branded link with a custom path (requires `CustomPath`). The default is Regular.',
+				'The type of tracking link to generate. - `Regular`: System-generated short link. - `Vanity`: Branded link with a custom path. The default is Regular.',
 			),
 		CustomPath: z
 			.string()
 			.optional()
 			.describe(
-				'Custom path that follows the tracking domain (e.g., `SummerSale` produces `https://example.sjv.io/SummerSale`). Required when `Type=Vanity`. If omitted on a vanity link, a random path is generated.',
+				'Custom path that follows the tracking domain (e.g., `SummerSale` produces `https://example.sjv.io/SummerSale`). Only with Type Vanity. Without it impact.com makes up a path.',
 			),
 		AdId: identifier
 			.optional()
@@ -5437,9 +5441,7 @@ const partnerClicksExportInput = z.strictObject({
 		.describe(
 			'Filter to clicks on a specific ad. Repeat the parameter to include multiple ads.',
 		),
-	Date: day.describe(
-		'Click date to export in `yyyy-MM-dd` format. Defaults to today if omitted.',
-	),
+	Date: day.describe('Click date to export in `yyyy-MM-dd` format.'),
 	SubId: z
 		.array(identifier)
 		.min(1)
@@ -5666,8 +5668,7 @@ const agencyAccountUpdateInput = z.strictObject({
 				.describe(
 					'Whether the agency is registered for indirect taxes. Boolean as string.',
 				),
-			IndirectTaxNumber: z
-				.string()
+			IndirectTaxNumber: taxNumber
 				.optional()
 				.describe("The agency's indirect tax registration number."),
 			OrganizationType: z

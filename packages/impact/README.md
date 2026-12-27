@@ -18,7 +18,7 @@ pnpm add @corsair-dev/impact
 | `agencyBrands.list` | `impact.api.agencyBrands.list` | `read` | List the brands the agency works for. Every brand call takes such an ID as BrandId. |
 | `agencyCompliance.getResults` | `impact.api.agencyCompliance.getResults` | `read` | Read the result for each page once the check is COMPLETED. |
 | `agencyCompliance.getStatus` | `impact.api.agencyCompliance.getStatus` | `read` | Read how far a check of pages is. |
-| `agencyCompliance.submit` | `impact.api.agencyCompliance.submit` | `destructive` | Have pages checked for the rules of a program. With Monitored or Cadence impact.com keeps checking them. AdvertiserId and CampaignId name the brand and the program. The end of QueuedUri is the ID for agencyCompliance.getStatus. |
+| `agencyCompliance.submit` | `impact.api.agencyCompliance.submit` | `destructive` | Have pages checked for the rules of a program. With Monitored true impact.com keeps checking them, as often as Cadence says. AdvertiserId and CampaignId name the brand and the program. The end of QueuedUri is the ID for agencyCompliance.getStatus. |
 | `brandAccount.get` | `impact.api.brandAccount.get` | `read` | Read the company profile of the brand, with addresses and contacts. The tax ID shows its last 4 characters only. |
 | `brandAccount.getLegalEntity` | `impact.api.brandAccount.getLegalEntity` | `read` | Read one legal entity of the brand. |
 | `brandAccount.listLegalEntities` | `impact.api.brandAccount.listLegalEntities` | `read` | List the legal entities of the brand with their billing address and tax details. |
@@ -142,7 +142,7 @@ pnpm add @corsair-dev/impact
 | `brandSurveys.setCover` | `impact.api.brandSurveys.setCover` | `destructive` | Upload the picture at the top of a survey. Partners see it at once. |
 | `brandSurveys.update` | `impact.api.brandSurveys.update` | `destructive` | Change a survey that has no answers yet. Fields you leave out stay. A question with an Id is changed, one without is added. |
 | `brandTrackingLinks.create` | `impact.api.brandTrackingLinks.create` | `write` | Make a tracking link for a partner of the brand. DeepLink is the page it opens. CustomPath needs Type Vanity. |
-| `jobs.download` | `impact.api.jobs.download` | `read` | Download the file of an export job that is COMPLETED. |
+| `jobs.download` | `impact.api.jobs.download` | `read` | Download the file of an export job that is COMPLETED, up to 32 MB. Export a shorter time or fewer rows when it is larger. |
 | `jobs.get` | `impact.api.jobs.get` | `read` | Read the state of an export job. When it is COMPLETED, take it to jobs.download. |
 | `jobs.list` | `impact.api.jobs.list` | `read` | List the export jobs with their state. |
 | `jobs.rerun` | `impact.api.jobs.rerun` | `write` | Run an export job again to get newer data. A finished job can run again after 60 minutes, a failed one after 15. |
@@ -161,7 +161,7 @@ pnpm add @corsair-dev/impact
 | `partnerClicks.get` | `impact.api.partnerClicks.get` | `read` | Read what is known about a click. |
 | `partnerContracts.get` | `impact.api.partnerContracts.get` | `read` | Read one contract with its terms and payouts. |
 | `partnerContracts.list` | `impact.api.partnerContracts.list` | `read` | List the contracts of the partner with brands. |
-| `partnerConversions.submit` | `impact.api.partnerConversions.submit` | `destructive` | Report a sale from the side of the partner, such as a card-linked offer. The brand pays for it when it is accepted. Amounts are in whole currency units, and negative ones are refused. impact.com works on it in the background. |
+| `partnerConversions.submit` | `impact.api.partnerConversions.submit` | `destructive` | Report a sale from the side of the partner, such as a card-linked offer. The brand pays for it when it is accepted. Amounts are in whole currency units, and negative ones are refused. impact.com works on it in the background and has no call for partners that shows the outcome: look for it in partnerActions.list later, and do not send it again. |
 | `partnerDeals.get` | `impact.api.partnerDeals.get` | `read` | Read one deal of a program. |
 | `partnerDeals.list` | `impact.api.partnerDeals.list` | `read` | List the deals of a program that the partner can promote. |
 | `partnerExceptionLists.get` | `impact.api.partnerExceptionLists.get` | `read` | Read an exception list, which pays the partner another rate for some categories or SKUs. |

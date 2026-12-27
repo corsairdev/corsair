@@ -708,6 +708,37 @@ it('does not take a job that still runs for its file', async () => {
 		filename: 'clicks.csv',
 	});
 });
+it('shows a job that failed, and why', async () => {
+	const failed = {
+		Id: '3f9a1c2e',
+		Status: 'ERROR',
+		StatusMessage: 'The report has too many rows',
+		Replayable: true,
+	};
+	mock()
+		.mockResolvedValueOnce(Response.json(failed))
+		.mockResolvedValueOnce(
+			Response.json({ Status: 'ERROR', Message: 'private' }),
+		);
+	expect(await call('jobs.get', { JobId: '3f9a1c2e' })).toEqual(failed);
+	await expect(call('jobs.get', { JobId: '3f9a1c2e' })).rejects.toThrow(
+		'jobs.get failed with 400',
+	);
+});
+it('shortens every kind of tax number', async () => {
+	mock().mockResolvedValueOnce(
+		Response.json({
+			CompanyName: 'Acme',
+			IndirectTaxNumber: 'GB123456789',
+			IndirectTax: { Country: 'GB', Number: 'GB123456789' },
+		}),
+	);
+	expect(await call('brandAccount.get', {})).toEqual({
+		CompanyName: 'Acme',
+		IndirectTaxNumber: '***6789',
+		IndirectTax: { Country: 'GB', Number: '***6789' },
+	});
+});
 it('passes the filters of a report on under the names it lists', async () => {
 	const spy = mock().mockResolvedValueOnce(Response.json([{ Clicks: '12' }]));
 	expect(

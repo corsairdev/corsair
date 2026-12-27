@@ -80,7 +80,12 @@ const REFUSAL = ['success', 'status', 'error', 'errors', 'code', 'message'];
 // error in it. An error beside a record belongs to that record.
 function saysNo(value: Unchecked, empty = false) {
 	if (!value || typeof value !== 'object' || Array.isArray(value)) return false;
-	if ('Status' in value && String(value.Status).toUpperCase() === 'ERROR')
+	// A job that failed is a record with an Id. A refusal has none.
+	if (
+		'Status' in value &&
+		String(value.Status).toUpperCase() === 'ERROR' &&
+		!('Id' in value)
+	)
 		return true;
 	if ('success' in value && typeof value.success === 'boolean')
 		return !value.success;
@@ -232,20 +237,20 @@ function flat(body: Unchecked, { items, custom }: Route): Fields {
 }
 // Tax IDs and bank accounts come back as their last 4 characters.
 const PRIVATE = [
-	'EinSsnForeignTaxId',
-	'TaxId',
-	'BankAccountNumber',
-	'BeneficiaryTaxPayerId',
+	...['EinSsnForeignTaxId', 'TaxId', 'BeneficiaryTaxPayerId'],
+	...['BankAccountNumber', 'IndirectTaxNumber', 'IndirectTax.Number'],
 ];
-function shortened(value: Unchecked): Unchecked {
-	if (Array.isArray(value)) return value.map(shortened);
+function shortened(value: Unchecked, within = ''): Unchecked {
+	if (Array.isArray(value)) return value.map((item) => shortened(item, within));
 	if (!value || typeof value !== 'object') return value;
 	return Object.fromEntries(
 		Object.entries(value).map(([name, item]) => [
 			name,
-			PRIVATE.includes(name) && item && typeof item !== 'object'
+			(PRIVATE.includes(name) || PRIVATE.includes(within + '.' + name)) &&
+			item &&
+			typeof item !== 'object'
 				? '***' + (String(item).length > 6 ? String(item).slice(-4) : '')
-				: shortened(item),
+				: shortened(item, name),
 		]),
 	);
 }
