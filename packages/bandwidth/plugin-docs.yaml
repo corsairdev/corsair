@@ -9,7 +9,8 @@ connect:
     url: https://app.bandwidth.com/
     label: Open Bandwidth
     steps: As an account admin, open Account, then API Credentials, and create a credential with the roles agents need. Copy the client ID and the client secret, which shows
-      once. The account number is at the top of the page.
+      once. The account number is at the top of the page. A Bandwidth Build account can call and send texts. Buying numbers, sub-accounts and toll-free texting need a full
+      account.
     guide:
       url: https://dev.bandwidth.com/docs/account/credentials/management
       label: How API credentials work
@@ -32,19 +33,28 @@ overviewNote: '**API credentials, not a login.** An account admin creates a clie
   without the messaging role, for example, texts are refused. Tokens last an hour and are renewed by the plugin.
 
 
+  **Bandwidth Build, the account people open themselves,** makes calls and sends texts, no pictures. In the free trial a text only reaches the mobile number that was verified.
+  Build has no number orders, sub-accounts or toll-free texting: the plugin says so before it sends anything. Those need a full account, which Bandwidth''s sales team opens.
+
+
+  **One account is for one company.** To call or text for customers of yours, you need Bandwidth''s agreement for resellers.
+
+
   **This reaches real people and costs money.** Calls, texts, codes, number orders and lookups are all billed. The laws of many countries, and the rules of Bandwidth, want
   the consent of the person before an automated call or text.
 
 
   **Before the first text to a US number** the number has to be on a registered campaign: `campaigns.list` shows yours, and `lineOptions.create` puts numbers on one. A toll-free
-  number needs its own check: `tollFree.getVerification`.
+  number needs its own check: `tollFree.getVerification`. The messaging application also has to be linked to the location of the number, or texts are accepted and never arrive:
+  `applications.listLocations` shows the link.
 
 
-  **A call needs a server of yours.** When the person answers, Bandwidth asks `answerUrl` for BXML that says what to do. `calls.runBxml` changes a call that is running.
+  **A call needs a server of yours.** When the person answers, Bandwidth asks `answerUrl` for BXML that says what to do. `calls.runBxml` changes a call that is running. Emergency
+  numbers, short service numbers and US premium numbers are never called.
 
 
-  **Find and buy a number:** `availableNumbers.search`, then `numberOrders.create`, then `numberOrders.get` to see what came. `disconnects.create` gives numbers back, and they
-  may be gone for good.
+  **Find and buy a number:** `availableNumbers.search`, then `numberOrders.create`, then `numberOrders.get` to see what came. An order that was placed can still fail. `disconnects.create`
+  gives numbers back. For some weeks only your own account can order them again.
 
 
   **Where things live:** an account has sub-accounts (sites), those have locations (SIP peers), and a location holds the numbers. An application says which address on your
@@ -271,10 +281,6 @@ apiExamples:
   lookups.getBulk:
     args:
       requestId: 004223a0-8b17-41b1-bf81-20732adf5590
-  lookups.getCallerName:
-    args:
-      phoneNumber: '+19195551234'
-      dryRun: true
   codes.sendByCall:
     args:
       body:
@@ -385,18 +391,13 @@ apiExamples:
   numberOrders.create:
     args:
       body:
-        backOrderRequested: false
-        customerOrderId: example-customer-order-id
-        orderType:
-          areaCode: '617'
-          endsIn: false
-          localVanity: newcars
-          quantity: 1
-          type: combinedSearchAndOrderType
         subAccountId: 999999999
-        tags:
-        - tagName: customerId
-          tagValue: 11111111-1111-1111-1111-111111111111
+        backOrderRequested: false
+        orderType:
+          type: combinedSearchAndOrderType
+          areaCode: '617'
+          quantity: 1
+        customerOrderId: example-customer-order-id
   numberOrders.update:
     args:
       orderId: example-order-id
@@ -596,22 +597,6 @@ apiExamples:
       siteId: '487'
       sippeerId: '500026'
       tn: '+19195551234'
-  locations.updateNumber:
-    args:
-      siteId: example-site-id
-      sippeerId: example-sippeer-id
-      tn: '+19195551234'
-      body:
-        phoneNumber: '+12052160156'
-        rpidFormat: 10digit
-        rewriteUser: 'false'
-        callForward: '+17042661720'
-        callingNameDisplay: 'true'
-        tnAttributes:
-        - Protected
-        - External
-        messagingSettings:
-          smsEnabled: true
   applications.get:
     args:
       applicationId: 04e88489-df02-4e34-a0ee-27a91849555f
@@ -700,6 +685,9 @@ apiExamples:
           imageUrls:
           - https://example.org/opt-in.png
         businessEntityType: PRIVATE_PROFIT
+        businessRegistrationNumber: 12-3456789
+        businessRegistrationType: EIN
+        businessRegistrationIssuingCountry: USA
         privacyPolicyUrl: https://example.org/privacy
         termsAndConditionsUrl: https://example.org/terms
         phoneNumbers:
@@ -730,6 +718,9 @@ apiExamples:
             imageUrls:
             - https://example.org/opt-in.png
           businessEntityType: PRIVATE_PROFIT
+          businessRegistrationNumber: 12-3456789
+          businessRegistrationType: EIN
+          businessRegistrationIssuingCountry: USA
           privacyPolicyUrl: https://example.org/privacy
           termsAndConditionsUrl: https://example.org/terms
   tollFree.deleteVerification:
@@ -823,11 +814,6 @@ apiExamples:
   portIns.getActivation:
     args:
       orderId: 4bf48140-59ba-45d0-8d52-661574781ab0
-  portIns.activate:
-    args:
-      orderId: example-order-id
-      body:
-        autoActivationDate: '2014-08-30T18:30:00+03:00'
   portIns.cancel:
     args:
       orderId: example-order-id
@@ -983,16 +969,13 @@ apiExamples:
         domain: MESSAGING
         reportName: Messaging Detail Records (MDRs)
         ownerAccountId: example-owner-account-id
-        scheduleName: Monthly messaging usage by location
-        accountIds:
-        - example-account-ids
+        scheduleName: Texts of last month
         region: US
         filters:
           receivedTime:
-          - '2026-10-01T00:00:00.000Z'
-          - '2026-10-31T23:59:59.999Z'
+          - ${}-${-1}-01T00:00:00.000Z
+          - ${}-${-1}-${END}T23:59:59.999Z
         cronExpression: 0 9 1 * ? *
-        breakdown: LOCATION_NAME
   reports.updateSchedule:
     args:
       scheduleId: example-schedule-id
@@ -1001,3 +984,5 @@ apiExamples:
   reports.deleteSchedule:
     args:
       scheduleId: example-schedule-id
+  portIns.activate:
+    call: '{ orderId: ''<order ID>'', body: { autoActivationDate: ''<a day and time from portIns.listDates>'' } }'

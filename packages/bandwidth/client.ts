@@ -30,9 +30,13 @@ function shortCode(value: Unchecked, key: string) {
 		? ' (' + value + ')'
 		: '';
 }
+const lacksScope = (text: string, headers: Headers) =>
+	/insufficient[ _]?(scope|permission|privilege)/i.test(
+		text.slice(0, 2000) + ' ' + headers.get('www-authenticate'),
+	);
 const reasons: Record<number, string> = {
 	400: 'Check the request fields',
-	401: 'Reconnect the account',
+	401: 'Bandwidth refused the credential. Check the account number and the roles of the credential, then reconnect',
 	402: 'The plan does not cover this',
 	403: 'The account or its granted access does not allow this',
 	404: 'Not found',
@@ -62,7 +66,7 @@ function errorCode(value: Unchecked): Unchecked {
 
 // Which fields were refused. Their names come from the reference. The messages
 // beside them can repeat customer data, so they stay out.
-function refusedFields(value: Unchecked) {
+function refusedFields(value: Unchecked, key: string) {
 	if (!value || typeof value !== 'object') return '';
 	const inner = 'error' in value ? value.error : undefined;
 	const all: Record<string, Unchecked> = {
@@ -76,7 +80,7 @@ function refusedFields(value: Unchecked) {
 		)
 		// The filter above leaves objects only, which TypeScript can't carry over.
 		.flatMap((group) => Object.keys(group as object))
-		.filter((name) => /^[\w.]{1,80}$/.test(name));
+		.filter((name) => /^[\w.]{1,80}$/.test(name) && !name.includes(key));
 	if ('fieldErrors' in value && Array.isArray(value.fieldErrors))
 		for (const item of value.fieldErrors) {
 			const name =
@@ -120,6 +124,23 @@ function says(value: Unchecked, wanted: Readonly<Record<string, string>>) {
 		);
 	});
 }
+// Whether there is anything in it beside the words for how it went. 0 as an ID, an
+// empty record and {"message":"Not saved"} show nothing.
+const shows = (value: Unchecked, isId = false): boolean =>
+	value && typeof value === 'object'
+		? Object.entries(value).some(
+				([name, item]) => !REFUSAL.includes(name) && shows(item),
+			)
+		: Boolean(value === 0 ? !isId : value) && !(isId && value === '0');
+// Finds a value by a path such as data.id.
+const at = (value: Unchecked, path: string): Unchecked =>
+	path
+		.split('.')
+		.reduce<Unchecked>(
+			(node, name) =>
+				node && typeof node === 'object' ? Reflect.get(node, name) : undefined,
+			value,
+		);
 // A 200 can also refuse in words, such as {"status":"rejected"} or {"message":"Not
 // saved"}. A change is done when the documented reply comes back, or nothing where
 // nothing is documented.
@@ -134,18 +155,17 @@ function saysDone(value: Unchecked, route: Route): boolean {
 	if (route.says && !route.tells) return false;
 	if (value === null || typeof value !== 'object')
 		return !route.empty || value === null || value === true;
-	const names = Object.entries(value)
-		.filter(
-			([, item]) =>
-				item !== null &&
-				item !== false &&
-				item !== '' &&
-				!(Array.isArray(item) && !item.length),
-		)
-		.map(([name]) => name);
 	if (route.empty || !Object.keys(value).length)
-		return !names.length && Boolean(route.empty || route.mayBeEmpty);
-	return !route.tells || names.some((name) => route.tells?.includes(name));
+		return (
+			Object.values(value).every((item) => item === null) &&
+			Boolean(route.empty || route.mayBeEmpty)
+		);
+	return (
+		!route.tells ||
+		route.tells.some((path) =>
+			shows(at(value, path), /(^|[._])(id|uuid)$|[a-z]I[dD]$/i.test(path)),
+		)
+	);
 }
 /** The status inside such a reply, such as {"status":422,"success":false}. */
 function innerStatus(value: Unchecked) {
@@ -197,6 +217,33 @@ const nameOf = (headers: Headers, fallback?: string) =>
 	/filename\*?=(?:UTF-8'')?"?([^";\r\n]+)/i.exec(
 		headers.get('content-disposition') ?? '',
 	)?.[1] ?? fallback;
+/** Whether the account is one of Bandwidth Build, the prepaid plan people open themselves.
+ * The token says so. It has fewer services, and its texts go to another address. */
+export function isBuild(token: string) {
+	try {
+		const claims: Unchecked = JSON.parse(
+			Buffer.from(token.split('.')[1] ?? '', 'base64url').toString(),
+		);
+		return at(claims, 'express') === true;
+	} catch {
+		return false;
+	}
+}
+const BUILD_HOST = 'https://api.bandwidth.com';
+function onBuild(id: string, message: string) {
+	return new ApiError(
+		{ method: 'POST', url: id },
+		{
+			status: 400,
+			ok: false,
+			statusText: 'Request failed',
+			url: id,
+			body: { message },
+		},
+		'Bandwidth ' + id + ' failed. ' + message,
+	);
+}
+
 /** Where the next page starts, for the lists that say so in a header. */
 function nextPage(headers: Headers, from: 'link' | 'Continuation-Token') {
 	const value = headers.get(from);
@@ -238,9 +285,22 @@ export async function send(
 	route: Route,
 	// The reply's shape depends on the operation, which checks it.
 ): Promise<Unchecked> {
+	const build = isBuild(token);
+	if (build && route.full)
+		throw onBuild(
+			id,
+			'This is a Bandwidth Build account, which does not have this. Nothing was sent. It needs a full account from Bandwidth.',
+		);
+	if (build && route.build && at(args.body, 'media') !== undefined)
+		throw onBuild(
+			id,
+			'A Bandwidth Build account sends text only. Nothing was sent. Leave media out.',
+		);
 	const url = new URL(
-		(route.host ?? 'https://api.bandwidth.com') +
-			route.path
+		(build && route.build
+			? BUILD_HOST
+			: (route.host ?? 'https://api.bandwidth.com')) +
+			(build && route.build ? route.build : route.path)
 				.replace(':account', encodeURIComponent(accountId))
 				.replace(/\{(\w+)\}/g, (_, n: string) =>
 					encodeURIComponent(String(args[n])),
@@ -306,7 +366,8 @@ export async function send(
 					...(args.body as object | undefined),
 				}
 			: args.body;
-		if (content !== undefined) body = JSON.stringify(content);
+		if (content !== undefined && route.method !== 'GET')
+			body = JSON.stringify(content);
 		if (route.method !== 'GET') headers.set('Content-Type', 'application/json');
 	}
 	const warning =
@@ -361,21 +422,32 @@ export async function send(
 	}
 	const refused = response.ok && saysNo(value, route.empty);
 	if (!response.ok || refused) {
-		const status = refused ? innerStatus(value) : response.status;
+		const status = refused
+			? innerStatus(value)
+			: // A missing scope is a permission. A new token would not help.
+				response.status === 401 && lacksScope(text, response.headers)
+				? 403
+				: response.status;
+		const message =
+			((build && status === 403
+				? 'A Bandwidth Build account may not have this. It can need a full account'
+				: reasons[status]) ??
+				(status >= 500 ? 'Service unavailable' : 'Request refused')) +
+			shortCode(errorCode(value), token) +
+			refusedFields(value, token) +
+			'.' +
+			(status >= 500 || status === 408 ? warning : '');
 		throw new ApiError(
 			{ method: route.method, url: id },
-			{ status, ok: false, statusText: 'Request failed', url: id, body: {} },
-			'Bandwidth ' +
-				id +
-				' failed with ' +
-				status +
-				'. ' +
-				(reasons[status] ??
-					(status >= 500 ? 'Service unavailable' : 'Request refused')) +
-				shortCode(errorCode(value), token) +
-				refusedFields(value) +
-				'.' +
-				(status >= 500 || status === 408 ? warning : ''),
+			// Callers that read the body get this sentence too, never the vendor's text.
+			{
+				status,
+				ok: false,
+				statusText: 'Request failed',
+				url: id,
+				body: { message },
+			},
+			'Bandwidth ' + id + ' failed with ' + status + '. ' + message,
 			{ retryAfter: retryAfter(response.headers) },
 		);
 	}
@@ -388,6 +460,34 @@ export async function send(
 						", but its reply couldn't be read." +
 						warning,
 		);
+	if (route.made) {
+		// https://api.bandwidth.com/api/accounts/1/TnReservation/8da0f39c-043c-4806-9f0f-497b2d197bc5.
+		const made = /\/([\w-]{8,})\.?$/.exec(
+			response.headers.get('location')?.trim() ?? '',
+		)?.[1];
+		if (!made || (value && !saysDone(value, { ...route, empty: true })))
+			throw new Error(
+				'Bandwidth answered ' +
+					id +
+					' without the ID of the new record.' +
+					warning,
+			);
+		return { [route.made]: made };
+	}
+	if (route.fails && says(value, route.fails.when)) {
+		const message = route.fails.say + '.';
+		throw new ApiError(
+			{ method: route.method, url: id },
+			{
+				status: 409,
+				ok: false,
+				statusText: 'Request failed',
+				url: id,
+				body: { message },
+			},
+			'Bandwidth ' + id + ' failed. ' + message,
+		);
+	}
 	if (route.riskLevel !== 'read' && !saysDone(value, route))
 		throw new Error(
 			'Bandwidth answered ' + id + ' in a way it does not document.' + warning,

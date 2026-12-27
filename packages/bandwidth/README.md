@@ -16,7 +16,7 @@ pnpm add @corsair-dev/bandwidth
 | `account.get` | `bandwidth.api.account.get` | `read` | Read the account: company, contact, status and what it can do. |
 | `account.getCallQueue` | `bandwidth.api.account.getCallQueue` | `read` | Read how many calls wait in the queue and how many fit. |
 | `activation.check` | `bandwidth.api.activation.check` | `read` | See whether calls, texts and emergency calls work on numbers, and what is missing. |
-| `activation.createOrder` | `bandwidth.api.activation.createOrder` | `destructive` | Switch calls, texts or emergency calls on or off for numbers. DEACTIVATE stops them, 911 too. Bandwidth charges for it. |
+| `activation.createOrder` | `bandwidth.api.activation.createOrder` | `destructive` | Switch calls, texts or emergency calls on or off for numbers. DEACTIVATE stops them, 911 too. This only places the order. Read activation.getOrder before you say that it worked. |
 | `activation.getOrder` | `bandwidth.api.activation.getOrder` | `read` | Read an order that switched service on or off. |
 | `activation.listOrders` | `bandwidth.api.activation.listOrders` | `read` | List the orders that switched service on or off. |
 | `applications.create` | `bandwidth.api.applications.create` | `write` | Create an application for calls (Voice-V2) or texts (Messaging-V2). It does nothing before a location uses it. |
@@ -24,8 +24,8 @@ pnpm add @corsair-dev/bandwidth
 | `applications.get` | `bandwidth.api.applications.get` | `read` | Read one application. The addresses show their host only. |
 | `applications.list` | `bandwidth.api.applications.list` | `read` | List the voice and messaging applications. An application says which address on your server gets calls or texts. The addresses show their host only. |
 | `applications.listLocations` | `bandwidth.api.applications.listLocations` | `read` | List the locations that use an application. |
-| `applications.update` | `bandwidth.api.applications.update` | `destructive` | Change an application. Fields you leave out stay. A new address sends all calls or texts of its numbers there at once. |
-| `assignments.create` | `bandwidth.api.assignments.create` | `destructive` | Mark numbers as given to a customer, or as free again. Regulators ask for this in some countries. |
+| `applications.update` | `bandwidth.api.applications.update` | `destructive` | Change an application. Fields you leave out stay. A new address sends all calls or texts of its numbers there at once. When a login is saved for the old address, the new one most likely gets it: check that in the Bandwidth app. |
+| `assignments.create` | `bandwidth.api.assignments.create` | `destructive` | Mark numbers as given to a customer, or as free again. Regulators ask for this in some countries. PARTIAL means that some failed, and errors says which. This only places the order. Read assignments.get before you say that it worked. |
 | `assignments.get` | `bandwidth.api.assignments.get` | `read` | Read an order that marked numbers. |
 | `assignments.list` | `bandwidth.api.assignments.list` | `read` | List the orders that marked numbers as given to a customer. |
 | `availableNumbers.listExchanges` | `bandwidth.api.availableNumbers.listExchanges` | `read` | List the area codes and exchanges that have free numbers. |
@@ -33,10 +33,10 @@ pnpm add @corsair-dev/bandwidth
 | `brands.get` | `bandwidth.api.brands.get` | `read` | Read one brand and whether its identity is confirmed. |
 | `brands.list` | `bandwidth.api.brands.list` | `read` | List the brands: the companies behind the campaigns. |
 | `brands.listVettings` | `bandwidth.api.brands.listVettings` | `read` | List the checks of a brand and their scores. |
-| `calls.create` | `bandwidth.api.calls.create` | `destructive` | Call a phone number. The phone of a real person rings. When they answer, Bandwidth asks answerUrl on your server for BXML that says what to do. Automated calls need consent in many countries. Bandwidth charges for it. |
+| `calls.create` | `bandwidth.api.calls.create` | `destructive` | Call a phone number. The phone of a real person rings. When they answer, Bandwidth asks answerUrl on your server for BXML that says what to do. Automated calls need consent in many countries. A call lasts up to 24 hours unless your server ends it, and each minute is charged. Emergency numbers are not taken. |
 | `calls.get` | `bandwidth.api.calls.get` | `read` | Read the state of one call. It can lag a few seconds behind. |
 | `calls.list` | `bandwidth.api.calls.list` | `read` | List calls by number or time. next_page_token leads to the next page. |
-| `calls.runBxml` | `bandwidth.api.calls.runBxml` | `destructive` | Replace what a running call does with a BXML document, such as a sentence to speak, a transfer or a hang-up. A transfer calls another phone. Bandwidth charges for it. |
+| `calls.runBxml` | `bandwidth.api.calls.runBxml` | `destructive` | Replace what a running call does with a BXML document, such as a sentence to speak, a transfer or a hang-up. A transfer calls another phone. Bandwidth charges for it. Recording a call or streaming it to another address needs the consent of everybody on it in many places. |
 | `calls.update` | `bandwidth.api.calls.update` | `destructive` | Hang up a call with state completed, or send it to new BXML at redirectUrl. The person on the phone notices it at once. |
 | `campaigns.deactivate` | `bandwidth.api.campaigns.deactivate` | `destructive` | End a campaign for good. Texts from its numbers to US phones are blocked, and a new one costs fees and a review. It cannot be undone. |
 | `campaigns.get` | `bandwidth.api.campaigns.get` | `read` | Read one campaign with its sample texts and how carriers see it. |
@@ -56,7 +56,7 @@ pnpm add @corsair-dev/bandwidth
 | `conferences.getRecording` | `bandwidth.api.conferences.getRecording` | `read` | Read length, format and status of a conference recording. |
 | `conferences.list` | `bandwidth.api.conferences.list` | `read` | List conferences by name or time. |
 | `conferences.listRecordings` | `bandwidth.api.conferences.listRecordings` | `read` | List the recordings of a conference. |
-| `conferences.runBxml` | `bandwidth.api.conferences.runBxml` | `destructive` | Do something in a running conference with a BXML document, such as speak, or start and stop a recording. Everybody in it hears it. |
+| `conferences.runBxml` | `bandwidth.api.conferences.runBxml` | `destructive` | Do something in a running conference with a BXML document, such as speak, or start and stop a recording. Everybody in it hears it. Recording a call or streaming it to another address needs the consent of everybody on it in many places. |
 | `conferences.update` | `bandwidth.api.conferences.update` | `destructive` | End a conference for everybody with status completed, or send it to new BXML at redirectUrl. |
 | `conferences.updateMember` | `bandwidth.api.conferences.updateMember` | `destructive` | Mute somebody in a conference, put them on hold, or change whom they coach. |
 | `coverage.getRateCenter` | `bandwidth.api.coverage.getRateCenter` | `read` | Read one rate center with its ZIP codes, cities and free numbers. |
@@ -64,7 +64,7 @@ pnpm add @corsair-dev/bandwidth
 | `coverage.listCountries` | `bandwidth.api.coverage.listCountries` | `read` | List the countries and cities where Bandwidth has numbers. |
 | `coverage.listCoveredRateCenters` | `bandwidth.api.coverage.listCoveredRateCenters` | `read` | List the rate centers Bandwidth covers, by state, city, ZIP or area code. |
 | `coverage.listRateCenters` | `bandwidth.api.coverage.listRateCenters` | `read` | List the rate centers of a US state or Canadian province. |
-| `disconnects.create` | `bandwidth.api.disconnects.create` | `destructive` | Give numbers back. Calls and texts to them stop, and somebody else can get them. There is no sure way to get a number back. |
+| `disconnects.create` | `bandwidth.api.disconnects.create` | `destructive` | Give numbers back, 100 at most in one call. Calls and texts to them stop, and 911 with them. For 60 days in the US and Canada, and longer elsewhere, your own account can order the same number again with numberOrders.create. After that anybody can. protected FALSE also takes the guard off numbers that are protected against this. This only places the order. Read disconnects.get before you say that it worked. |
 | `disconnects.get` | `bandwidth.api.disconnects.get` | `read` | Read an order that gave numbers back. |
 | `disconnects.list` | `bandwidth.api.disconnects.list` | `read` | List the orders that gave numbers back. |
 | `insights.getAverageDurations` | `bandwidth.api.insights.getAverageDurations` | `read` | Read how long calls last, over time. Without timestamp it covers the last 7 days. |
@@ -80,33 +80,31 @@ pnpm add @corsair-dev/bandwidth
 | `insights.getNetworkEfficiency` | `bandwidth.api.insights.getNetworkEfficiency` | `read` | Read which share of calls the network delivered, over time. Without timestamp it covers the last 7 days. |
 | `insights.getShortCalls` | `bandwidth.api.insights.getShortCalls` | `read` | Count very short calls, a sign of spam, over time. Without timestamp it covers the last 7 days. |
 | `insights.listCalls` | `bandwidth.api.insights.listCalls` | `read` | Search the call records of all voice services with result, quality and who hung up. Without times it covers the last 24 hours. |
-| `lineOptions.create` | `bandwidth.api.lineOptions.create` | `destructive` | Change options of numbers: texting, US campaign, call forwarding, caller name display or protection. This is how numbers join a campaign. |
+| `lineOptions.create` | `bandwidth.api.lineOptions.create` | `destructive` | Change options of numbers: texting, US campaign, call forwarding, caller name display or protection. This is how numbers join a campaign. This only places the order. Read lineOptions.get before you say that it worked. |
 | `lineOptions.get` | `bandwidth.api.lineOptions.get` | `read` | Read an order that changed options. |
 | `lineOptions.getHistory` | `bandwidth.api.lineOptions.getHistory` | `read` | List what happened to an order that changed options. |
 | `lineOptions.list` | `bandwidth.api.lineOptions.list` | `read` | List the orders that changed options of numbers. |
 | `locations.countNumbers` | `bandwidth.api.locations.countNumbers` | `read` | Count the numbers of a location. |
 | `locations.get` | `bandwidth.api.locations.get` | `read` | Read one location with its hosts and routes. |
-| `locations.getNumber` | `bandwidth.api.locations.getNumber` | `read` | Read forwarding, caller name and messaging settings of a number. |
+| `locations.getNumber` | `bandwidth.api.locations.getNumber` | `read` | Read forwarding, caller name and messaging settings of a number. lineOptions.create changes them. |
 | `locations.list` | `bandwidth.api.locations.list` | `read` | List the locations of a sub-account, which Bandwidth also calls SIP peers. A location decides where calls go. |
 | `locations.listNumbers` | `bandwidth.api.locations.listNumbers` | `read` | List the numbers of a location. |
-| `locations.updateNumber` | `bandwidth.api.locations.updateNumber` | `destructive` | Change call forwarding, caller name display, number format or texting of a number. With callForward all calls to it go to another phone. |
 | `lookups.getBulk` | `bandwidth.api.lookups.getBulk` | `read` | Read the result of lookups.startBulk. |
-| `lookups.getCallerName` | `bandwidth.api.lookups.getCallerName` | `read` | Look up the name that shows for a caller. dryRun true only checks the request and is free. Bandwidth charges for it. |
 | `lookups.lookUp` | `bandwidth.api.lookups.lookUp` | `read` | Look up the carrier, the line type and whether a number works, for up to 100 numbers. Bandwidth charges for it. |
-| `lookups.startBulk` | `bandwidth.api.lookups.startBulk` | `write` | Start a lookup of up to 15,000 numbers. lookups.getBulk has the result. Bandwidth charges for it. |
+| `lookups.startBulk` | `bandwidth.api.lookups.startBulk` | `destructive` | Start a lookup of up to 15,000 numbers, each of which is charged. lookups.getBulk has the result. |
 | `media.delete` | `bandwidth.api.media.delete` | `destructive` | Delete a file. Texts that use it lose the picture. It cannot be undone. |
 | `media.download` | `bandwidth.api.media.download` | `read` | Download a file of a picture message. |
 | `media.list` | `bandwidth.api.media.list` | `read` | List the files for picture messages with their size, up to 1,000. |
 | `media.upload` | `bandwidth.api.media.upload` | `destructive` | Upload a file for picture messages. A file with the same name is replaced, and texts can then carry the wrong picture. |
 | `messages.list` | `bandwidth.api.messages.list` | `read` | Find texts of the last 14 days by number, time, status or campaign. The text itself is not kept, only who, when and how it went. totalCount is a guess for large results. |
-| `messages.send` | `bandwidth.api.messages.send` | `destructive` | Send a text or picture message to one or more people. The media addresses have to be public. Texts to US numbers need a registered campaign and the consent of the person. Bandwidth charges for it. |
-| `messages.sendMultiChannel` | `bandwidth.api.messages.sendMultiChannel` | `destructive` | Send a message over the first channel that works, in the order of channelList: RBM is RCS, then SMS or MMS. The person needs to have agreed to messages. Bandwidth charges for it. |
+| `messages.send` | `bandwidth.api.messages.send` | `destructive` | Send a text or picture message to one or more people. The answer says that Bandwidth accepted it, not that it arrived: look with messages.list. A text is lost without an error when the application is not linked to the location of the number. Texts to US numbers need a registered campaign and the consent of the person. Each person and each part of about 160 characters is charged, 70 with emoji or accents. An account of Bandwidth Build sends text only, and in its trial only to the number that was verified. |
+| `messages.sendMultiChannel` | `bandwidth.api.messages.sendMultiChannel` | `destructive` | Send a message over the first channel that works, in the order of channelList: RBM is RCS, then SMS or MMS. The person needs to have agreed to messages. The answer says that it was accepted, not that it arrived. Not on Bandwidth Build. Bandwidth charges for it. |
 | `moves.check` | `bandwidth.api.moves.check` | `read` | Try out a move: it says which numbers could be moved and what is wrong with the others. Nothing is moved. |
-| `moves.create` | `bandwidth.api.moves.create` | `destructive` | Move numbers to another sub-account and location. They take the settings of the new place, so calls can go elsewhere. e911ServiceAction DELETE also removes the emergency address. Try moves.check first. |
+| `moves.create` | `bandwidth.api.moves.create` | `destructive` | Move numbers to another sub-account and location. They take the settings of the new place, so calls can go elsewhere. With sourceAccountId the numbers leave another account that this credential reaches, and e911ServiceAction DELETE then also removes the emergency address. Try moves.check first. This only places the order. Read moves.get before you say that it worked. |
 | `moves.get` | `bandwidth.api.moves.get` | `read` | Read an order that moved numbers. PARTIAL means that some were not moved. |
 | `moves.getHistory` | `bandwidth.api.moves.getHistory` | `read` | List what happened to an order that moved numbers. |
 | `moves.list` | `bandwidth.api.moves.list` | `read` | List the orders that moved numbers between sub-accounts or locations. |
-| `numberOrders.create` | `bandwidth.api.numberOrders.create` | `destructive` | Buy phone numbers. orderType says which: numbers you found before, or any that fit a place. They cost a monthly fee until numbers are given back with disconnects.create. |
+| `numberOrders.create` | `bandwidth.api.numberOrders.create` | `destructive` | Buy phone numbers, 100 at most in one call. orderType says which: numbers you found before, or any that fit a place. They cost a monthly fee until numbers are given back with disconnects.create. backOrderRequested true goes on buying later, whenever numbers turn up, without asking again. Service is switched on at once unless autoActivate is false. This only places the order. Read numberOrders.get before you say that it worked. |
 | `numberOrders.get` | `bandwidth.api.numberOrders.get` | `read` | Read an order: how many numbers came, and which failed and why. |
 | `numberOrders.getHistory` | `bandwidth.api.numberOrders.getHistory` | `read` | List what happened to an order. |
 | `numberOrders.list` | `bandwidth.api.numberOrders.list` | `read` | List the orders for new numbers. page is the ID of the first order of a page, 1 for the start. |
@@ -154,7 +152,7 @@ pnpm add @corsair-dev/bandwidth
 | `recordings.download` | `bandwidth.api.recordings.download` | `read` | Download a recording as WAV or MP3. |
 | `recordings.get` | `bandwidth.api.recordings.get` | `read` | Read length, format and status of a recording. |
 | `recordings.getTranscription` | `bandwidth.api.recordings.getTranscription` | `read` | Read the text of a recording. |
-| `recordings.list` | `bandwidth.api.recordings.list` | `read` | List the recordings of all calls, up to 1,000, by number or time. |
+| `recordings.list` | `bandwidth.api.recordings.list` | `read` | List the recordings of all calls, up to 1,000, by number or time. Bandwidth keeps recordings and transcriptions for 30 days. |
 | `recordings.listByCall` | `bandwidth.api.recordings.listByCall` | `read` | List the recordings of one call. |
 | `recordings.setState` | `bandwidth.api.recordings.setState` | `destructive` | Pause or resume the recording of a running call. While it is paused nothing is kept. |
 | `recordings.transcribe` | `bandwidth.api.recordings.transcribe` | `destructive` | Turn a recording into text. It takes a while, then recordings.getTranscription has it. The recording has to be longer than half a second and shorter than 4 hours. Bandwidth charges for it. |
@@ -180,7 +178,7 @@ pnpm add @corsair-dev/bandwidth
 | `reputation.listNumbers` | `bandwidth.api.reputation.listNumbers` | `read` | List watched numbers and whether carriers show them as spam. FLAGGED ones have a problem. |
 | `reputation.setNumbers` | `bandwidth.api.reputation.setNumbers` | `destructive` | Add numbers to a group or take them out. Taken out, they are no longer watched. updatedPhoneNumbers shows which ones worked. Bandwidth charges for it. |
 | `reputation.updateGroup` | `bandwidth.api.reputation.updateGroup` | `destructive` | Change the name, description or purpose of a group. Carriers see the purpose. |
-| `reservations.create` | `bandwidth.api.reservations.create` | `write` | Hold an available number for 4 hours, so that nobody else orders it. |
+| `reservations.create` | `bandwidth.api.reservations.create` | `write` | Hold an available number for 4 hours, so that nobody else orders it. The ID that comes back is for reservations.get, reservations.delete and reservationIds in numberOrders.create. |
 | `reservations.delete` | `bandwidth.api.reservations.delete` | `destructive` | Let go of a held number. Somebody else can order it at once. |
 | `reservations.get` | `bandwidth.api.reservations.get` | `read` | Read a held number and when the hold ends. |
 | `shortCodes.get` | `bandwidth.api.shortCodes.get` | `read` | Read one short code. |

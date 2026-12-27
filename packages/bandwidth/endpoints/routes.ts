@@ -35,11 +35,13 @@ export type Route = {
 	maskUrls?: readonly string[];
 	/** An empty object is a real answer here, such as nothing found. */
 	mayBeEmpty?: true;
-	/** A finished change answers with at least one of these fields. */
+	/** A finished change answers with at least one of these fields, by path. */
 	tells?: readonly string[];
 	/** What a finished change answers: a field by its path, and its value, or several with | between them. One is enough. */
 	says?: Readonly<Record<string, string>>;
-	/** The list a finished delete answers with, empty or not. */
+	/** What a refusal looks like in a reply that seems fine, by path and value, and what it means. */
+	fails?: Readonly<{ when: Readonly<Record<string, string>>; say: string }>;
+	/** The list a finished delete answers with, empty or not, by path. */
 	emptied?: string;
 	/** JSON:API: the type of the record, the path field with its ID, and the input
 	 * fields that name other records, each with its relationship and type. */
@@ -52,6 +54,12 @@ export type Route = {
 	files?: readonly string[];
 	/** The body goes out as application/x-www-form-urlencoded. Lists are joined by commas. */
 	urlencoded?: true;
+	/** Where a Bandwidth Build account finds this. */
+	build?: string;
+	/** Not there on a Bandwidth Build account. */
+	full?: true;
+	/** The new record comes back only as an address in the Location header. Its ID is returned under this name. */
+	made?: string;
 	/** The query field that takes the ID of the connected account. */
 	account?: string;
 	/** The input field with the file that is the whole body, or with an XML document. */
@@ -99,11 +107,11 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description:
-			'Call a phone number. The phone of a real person rings. When they answer, Bandwidth asks answerUrl on your server for BXML that says what to do. Automated calls need consent in many countries. Bandwidth charges for it.',
+			'Call a phone number. The phone of a real person rings. When they answer, Bandwidth asks answerUrl on your server for BXML that says what to do. Automated calls need consent in many countries. A call lasts up to 24 hours unless your server ends it, and each minute is charged. Emergency numbers are not taken.',
 		hide: ['username', 'password', 'fallbackUsername', 'fallbackPassword'],
 		maskUrls: ['answerUrl', 'answerFallbackUrl', 'disconnectUrl'],
+		tells: ['callId'],
 		host: 'https://voice.bandwidth.com',
-		tells: ['applicationId', 'accountId', 'callId'],
 	},
 	'calls.update': {
 		method: 'POST',
@@ -121,7 +129,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description:
-			'Replace what a running call does with a BXML document, such as a sentence to speak, a transfer or a hang-up. A transfer calls another phone. Bandwidth charges for it.',
+			'Replace what a running call does with a BXML document, such as a sentence to speak, a transfer or a hang-up. A transfer calls another phone. Bandwidth charges for it. Recording a call or streaming it to another address needs the consent of everybody on it in many places.',
 		xml: 'bxml',
 		host: 'https://voice.bandwidth.com',
 		empty: true,
@@ -176,7 +184,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description:
-			'Do something in a running conference with a BXML document, such as speak, or start and stop a recording. Everybody in it hears it.',
+			'Do something in a running conference with a BXML document, such as speak, or start and stop a recording. Everybody in it hears it. Recording a call or streaming it to another address needs the consent of everybody on it in many places.',
 		xml: 'bxml',
 		host: 'https://voice.bandwidth.com',
 		empty: true,
@@ -231,7 +239,7 @@ export const routes = {
 		query: ['to', 'from', 'minStartTime', 'maxStartTime'],
 		riskLevel: 'read',
 		description:
-			'List the recordings of all calls, up to 1,000, by number or time.',
+			'List the recordings of all calls, up to 1,000, by number or time. Bandwidth keeps recordings and transcriptions for 30 days.',
 		host: 'https://voice.bandwidth.com',
 	},
 	'recordings.listByCall': {
@@ -373,6 +381,7 @@ export const routes = {
 		riskLevel: 'read',
 		description:
 			'Find texts of the last 14 days by number, time, status or campaign. The text itself is not kept, only who, when and how it went. totalCount is a guess for large results.',
+		build: '/v1/build/accounts/:account/messages',
 		host: 'https://messaging.bandwidth.com',
 	},
 	'messages.send': {
@@ -381,7 +390,8 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description:
-			'Send a text or picture message to one or more people. The media addresses have to be public. Texts to US numbers need a registered campaign and the consent of the person. Bandwidth charges for it.',
+			'Send a text or picture message to one or more people. The answer says that Bandwidth accepted it, not that it arrived: look with messages.list. A text is lost without an error when the application is not linked to the location of the number. Texts to US numbers need a registered campaign and the consent of the person. Each person and each part of about 160 characters is charged, 70 with emoji or accents. An account of Bandwidth Build sends text only, and in its trial only to the number that was verified.',
+		build: '/v1/build/accounts/:account/messages',
 		host: 'https://messaging.bandwidth.com',
 		tells: ['id'],
 	},
@@ -391,9 +401,10 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description:
-			'Send a message over the first channel that works, in the order of channelList: RBM is RCS, then SMS or MMS. The person needs to have agreed to messages. Bandwidth charges for it.',
+			'Send a message over the first channel that works, in the order of channelList: RBM is RCS, then SMS or MMS. The person needs to have agreed to messages. The answer says that it was accepted, not that it arrived. Not on Bandwidth Build. Bandwidth charges for it.',
+		full: true,
 		host: 'https://messaging.bandwidth.com',
-		tells: ['links', 'data'],
+		tells: ['data.id'],
 	},
 	'media.list': {
 		method: 'GET',
@@ -449,10 +460,10 @@ export const routes = {
 		method: 'POST',
 		path: '/v2/accounts/:account/phoneNumberLookup/bulk',
 		query: [],
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
-			'Start a lookup of up to 15,000 numbers. lookups.getBulk has the result. Bandwidth charges for it.',
-		tells: ['links', 'data'],
+			'Start a lookup of up to 15,000 numbers, each of which is charged. lookups.getBulk has the result.',
+		tells: ['data.requestId'],
 	},
 	'lookups.getBulk': {
 		method: 'GET',
@@ -460,14 +471,6 @@ export const routes = {
 		query: [],
 		riskLevel: 'read',
 		description: 'Read the result of lookups.startBulk.',
-	},
-	'lookups.getCallerName': {
-		method: 'GET',
-		path: '/api/v2/accounts/:account/cnam/phone-numbers/{phoneNumber}',
-		query: ['dryRun'],
-		riskLevel: 'read',
-		description:
-			'Look up the name that shows for a caller. dryRun true only checks the request and is free. Bandwidth charges for it.',
 	},
 	'codes.sendByCall': {
 		method: 'POST',
@@ -672,8 +675,8 @@ export const routes = {
 		query: [],
 		riskLevel: 'write',
 		description:
-			'Hold an available number for 4 hours, so that nobody else orders it.',
-		empty: true,
+			'Hold an available number for 4 hours, so that nobody else orders it. The ID that comes back is for reservations.get, reservations.delete and reservationIds in numberOrders.create.',
+		made: 'reservation_id',
 	},
 	'reservations.get': {
 		method: 'GET',
@@ -734,8 +737,13 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description:
-			'Buy phone numbers. orderType says which: numbers you found before, or any that fit a place. They cost a monthly fee until numbers are given back with disconnects.create.',
-		tells: ['order'],
+			'Buy phone numbers, 100 at most in one call. orderType says which: numbers you found before, or any that fit a place. They cost a monthly fee until numbers are given back with disconnects.create. backOrderRequested true goes on buying later, whenever numbers turn up, without asking again. Service is switched on at once unless autoActivate is false. This only places the order. Read numberOrders.get before you say that it worked.',
+		tells: ['order.id'],
+		full: true,
+		fails: {
+			when: { orderStatus: 'failed' },
+			say: 'Bandwidth took the order and failed it. numberOrders.get says why. Do not order again before you have read it',
+		},
 	},
 	'numberOrders.update': {
 		method: 'PUT',
@@ -766,8 +774,13 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description:
-			'Give numbers back. Calls and texts to them stop, and somebody else can get them. There is no sure way to get a number back.',
+			'Give numbers back, 100 at most in one call. Calls and texts to them stop, and 911 with them. For 60 days in the US and Canada, and longer elsewhere, your own account can order the same number again with numberOrders.create. After that anybody can. protected FALSE also takes the guard off numbers that are protected against this. This only places the order. Read disconnects.get before you say that it worked.',
 		tells: ['id'],
+		full: true,
+		fails: {
+			when: { orderStatus: 'failed' },
+			say: 'Bandwidth took the order and failed it. disconnects.get says why. Do not order again before you have read it',
+		},
 	},
 	'coverage.listCountries': {
 		method: 'GET',
@@ -843,7 +856,7 @@ export const routes = {
 		riskLevel: 'destructive',
 		description:
 			'Put a tag on numbers with MOVE, or take it off with REMOVE. MOVE replaces another value they have for the same tag.',
-		tells: ['data'],
+		tells: ['data.tags'],
 	},
 	'tags.delete': {
 		method: 'DELETE',
@@ -902,14 +915,13 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description:
-			'Move numbers to another sub-account and location. They take the settings of the new place, so calls can go elsewhere. e911ServiceAction DELETE also removes the emergency address. Try moves.check first.',
-		tells: [
-			'orderId',
-			'accountId',
-			'customerOrderId',
-			'subAccountId',
-			'sourceAccountId',
-		],
+			'Move numbers to another sub-account and location. They take the settings of the new place, so calls can go elsewhere. With sourceAccountId the numbers leave another account that this credential reaches, and e911ServiceAction DELETE then also removes the emergency address. Try moves.check first. This only places the order. Read moves.get before you say that it worked.',
+		tells: ['orderId'],
+		full: true,
+		fails: {
+			when: { orderStatus: 'failed' },
+			say: 'Bandwidth took the order and failed it. moves.get says why. Do not order again before you have read it',
+		},
 	},
 	'activation.check': {
 		method: 'POST',
@@ -939,8 +951,13 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description:
-			'Switch calls, texts or emergency calls on or off for numbers. DEACTIVATE stops them, 911 too. Bandwidth charges for it.',
-		tells: ['links', 'data'],
+			'Switch calls, texts or emergency calls on or off for numbers. DEACTIVATE stops them, 911 too. This only places the order. Read activation.getOrder before you say that it worked.',
+		tells: ['data.orderId'],
+		full: true,
+		fails: {
+			when: { 'data.orderStatus': 'failed' },
+			say: 'Bandwidth took the order and failed it. activation.getOrder says why. Do not order again before you have read it',
+		},
 	},
 	'assignments.list': {
 		method: 'GET',
@@ -972,8 +989,13 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description:
-			'Mark numbers as given to a customer, or as free again. Regulators ask for this in some countries.',
-		tells: ['accountId', 'orderId', 'customerOrderId'],
+			'Mark numbers as given to a customer, or as free again. Regulators ask for this in some countries. PARTIAL means that some failed, and errors says which. This only places the order. Read assignments.get before you say that it worked.',
+		tells: ['orderId'],
+		full: true,
+		fails: {
+			when: { processingStatus: 'failed' },
+			say: 'Bandwidth took the order and failed it. assignments.get says why. Do not order again before you have read it',
+		},
 	},
 	'reputation.getAccount': {
 		method: 'GET',
@@ -1038,7 +1060,7 @@ export const routes = {
 		riskLevel: 'write',
 		description:
 			'Create a group for watched numbers. intent says what the calls are for, and carriers see it.',
-		tells: ['data'],
+		tells: ['data.groupId'],
 	},
 	'reputation.updateGroup': {
 		method: 'PATCH',
@@ -1047,7 +1069,7 @@ export const routes = {
 		riskLevel: 'destructive',
 		description:
 			'Change the name, description or purpose of a group. Carriers see the purpose.',
-		tells: ['data'],
+		tells: ['data.groupId'],
 	},
 	'reputation.deleteGroup': {
 		method: 'DELETE',
@@ -1065,7 +1087,7 @@ export const routes = {
 		riskLevel: 'destructive',
 		description:
 			'Add numbers to a group or take them out. Taken out, they are no longer watched. updatedPhoneNumbers shows which ones worked. Bandwidth charges for it.',
-		tells: ['data'],
+		tells: ['data.groupId'],
 	},
 	'account.get': {
 		method: 'GET',
@@ -1155,17 +1177,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'read',
 		description:
-			'Read forwarding, caller name and messaging settings of a number.',
-	},
-	'locations.updateNumber': {
-		method: 'PUT',
-		path: '/api/v2/accounts/:account/sites/{siteId}/sippeers/{sippeerId}/tns/{tn}',
-		query: [],
-		riskLevel: 'destructive',
-		description:
-			'Change call forwarding, caller name display, number format or texting of a number. With callForward all calls to it go to another phone.',
-		tells: ['sipPeerTelephoneNumber'],
-		mayBeEmpty: true,
+			'Read forwarding, caller name and messaging settings of a number. lineOptions.create changes them.',
 	},
 	'applications.list': {
 		method: 'GET',
@@ -1249,7 +1261,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description:
-			'Change an application. Fields you leave out stay. A new address sends all calls or texts of its numbers there at once.',
+			'Change an application. Fields you leave out stay. A new address sends all calls or texts of its numbers there at once. When a login is saved for the old address, the new one most likely gets it: check that in the Bandwidth app.',
 		tells: ['applicationId'],
 		hide: [
 			'callInitiatedFallbackCreds',
@@ -1331,7 +1343,7 @@ export const routes = {
 		riskLevel: 'destructive',
 		description:
 			'End a campaign for good. Texts from its numbers to US phones are blocked, and a new one costs fees and a review. It cannot be undone.',
-		tells: ['links', 'data'],
+		tells: ['data.campaignId', 'data.bandwidthId'],
 	},
 	'campaigns.nudge': {
 		method: 'POST',
@@ -1428,6 +1440,7 @@ export const routes = {
 		riskLevel: 'destructive',
 		description:
 			'Ask carriers to let toll-free numbers send texts. The company and contact details go to them, so they have to be true.',
+		full: true,
 		empty: true,
 	},
 	'tollFree.updateVerification': {
@@ -1802,9 +1815,14 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description:
-			'Change options of numbers: texting, US campaign, call forwarding, caller name display or protection. This is how numbers join a campaign.',
+			'Change options of numbers: texting, US campaign, call forwarding, caller name display or protection. This is how numbers join a campaign. This only places the order. Read lineOptions.get before you say that it worked.',
+		tells: ['orderId'],
+		full: true,
+		fails: {
+			when: { processingStatus: 'failed' },
+			say: 'Bandwidth took the order and failed it. lineOptions.get says why. Do not order again before you have read it',
+		},
 		hide: ['tnOptionGroups.*.portOutPasscode'],
-		tells: ['orderId', 'accountId', 'customerOrderId'],
 	},
 	'insights.listCalls': {
 		method: 'GET',
@@ -2138,7 +2156,7 @@ export const routes = {
 		description:
 			'Make a report as a file. reports.get says when it is ready. Names and filters are in reports.listDefinitions.',
 		host: 'https://insights.bandwidth.com',
-		tells: ['links', 'data'],
+		tells: ['data.reportId'],
 	},
 	'reports.listSchedules': {
 		method: 'GET',
@@ -2178,7 +2196,7 @@ export const routes = {
 		description:
 			'Let a report run by itself again and again. It goes on until you turn it off. ownerAccountId is the ID in account.get.',
 		host: 'https://insights.bandwidth.com',
-		tells: ['links', 'data'],
+		tells: ['data.id'],
 	},
 	'reports.updateSchedule': {
 		method: 'PATCH',
@@ -2188,7 +2206,7 @@ export const routes = {
 		description:
 			'Change a schedule. Fields you leave out stay, but filters replaces all saved filters.',
 		host: 'https://insights.bandwidth.com',
-		tells: ['links', 'data'],
+		tells: ['data.id'],
 	},
 	'reports.deleteSchedule': {
 		method: 'DELETE',

@@ -1,7 +1,7 @@
 ---
 title: "Bandwidth API: Lookups"
 sidebarTitle: "Lookups"
-description: "Bandwidth API reference for Lookups: 4 `bandwidth.api.*` operations with input and output types."
+description: "Bandwidth API reference for Lookups: 3 `bandwidth.api.*` operations with input and output types."
 robots: "noindex"
 ---
 
@@ -84,79 +84,6 @@ await corsair.bandwidth.api.lookups.getBulk({ requestId: '004223a0-8b17-41b1-bf8
     phoneNumbers?: string[] | null,
     message?: string | null,
     code?: number | string | null
-  } | null
-}[] | null
-```
-</Accordion>
-</AccordionGroup>
-
-
-
----
-
-## getCallerName
-
-`lookups.getCallerName`
-
-Look up the name that shows for a caller. dryRun true only checks the request and is free. Bandwidth charges for it.
-
-**Risk:** `read`
-
-```ts
-await corsair.bandwidth.api.lookups.getCallerName({ phoneNumber: '+19195551234', dryRun: true });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `phoneNumber` | `string` | Yes | The calling number (ANI) to look up, in E.164 format, starting with '+' (plus) symbol. |
-| `dryRun` | `boolean` | Yes | If set to `true`, the request is performed as a dry run: a placeholder caller name is returned and the dip is not billed. Currently required to be `true`: during the first phase of the production rollout, billed dips are not yet available. |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `links` | `object[]` | Yes | — |
-| `data` | `object \| null` | No | — |
-| `errors` | `object[] \| null` | Yes | — |
-
-<AccordionGroup>
-<Accordion title="links full type">
-
-```text
-{
-  href?: string | null,
-  rel?: string | null,
-  method?: string | null
-}[]
-```
-</Accordion>
-
-<Accordion title="data full type">
-
-```text
-{
-  callerName?: string | null,
-  requestId?: number | string | null,
-  dryRun?: boolean | null
-} | null
-```
-</Accordion>
-
-<Accordion title="errors full type">
-
-```text
-{
-  type?: string | null,
-  description?: string | null,
-  code?: string | null,
-  source?: {
-    parameter?: string | null,
-    reference?: string | null,
-    method?: string | null
   } | null
 }[] | null
 ```
@@ -272,9 +199,9 @@ await corsair.bandwidth.api.lookups.lookUp({
 
 `lookups.startBulk`
 
-Start a lookup of up to 15,000 numbers. lookups.getBulk has the result. Bandwidth charges for it.
+Start a lookup of up to 15,000 numbers, each of which is charged. lookups.getBulk has the result.
 
-**Risk:** `write`
+**Risk:** `destructive`
 
 ```ts
 await corsair.bandwidth.api.lookups.startBulk({

@@ -30,6 +30,8 @@ type Case = {
 	status?: number;
 	headers?: Record<string, string>;
 	body?: Value;
+	/** Headers of the reply that the operation reads. */
+	replyHeaders?: Record<string, string>;
 	/** What the operation looks up before its change. */
 	before?: { method: string; url: string; response: Value }[];
 };
@@ -96,7 +98,10 @@ it.each(cases)('$id sends $method and reads the reply', async (c) => {
 		c,
 		byId[c.id]!.binary
 			? file(c.response)
-			: reply(c.response, c.status ? { status: c.status } : undefined),
+			: reply(c.response, {
+					...(c.status ? { status: c.status } : {}),
+					...(c.replyHeaders ? { headers: c.replyHeaders } : {}),
+				}),
 	);
 	expect(await call(c.id, c.args)).toEqual(
 		byId[c.id]!.empty ? null : (c.result ?? c.response),
@@ -202,10 +207,30 @@ it('reports the status, code and wait of a throttled read', async () => {
 	expect(error).toMatchObject({ status: 429, retryAfter: 4000 });
 	expect(error.message).toContain('');
 	expect(error.message).not.toContain('private');
+	// Our own sentence, for callers that show the body.
+	const { message } = error.body as { message: string };
+	expect(message).toContain('Rate limit reached');
+	expect(error.message).toBe(
+		'Bandwidth ' + c.id + ' failed with 429. ' + message,
+	);
 	expect(await errorHandlers.RATE_LIMIT.handler(error)).toMatchObject({
 		maxRetries: 3,
 		headersRetryAfterMs: 4000,
 	});
+});
+it('takes a missing scope for a permission and does not send the change again', async () => {
+	const c = byRisk('destructive');
+	const spy = mock().mockResolvedValueOnce(
+		Response.json({ error: 'insufficient_scope' }, { status: 401 }),
+	);
+	const refresh = jest.fn(async () => 'fresh');
+	const error = await call(c.id, c.args, { key, _refreshAuth: refresh }).catch(
+		(e) => e,
+	);
+	expect(error).toMatchObject({ status: 403 });
+	expect(error.message).not.toContain('Reconnect');
+	expect(refresh).not.toHaveBeenCalled();
+	expect(spy).toHaveBeenCalledTimes(1);
 });
 it('keeps the status and the wait of an error whose text breaks off', async () => {
 	const broken = new ReadableStream({
@@ -308,13 +333,26 @@ it('takes only the documented answer to a change for done', async () => {
 			'"Failed"',
 			'{"status":"error","message":"private"}',
 		];
+		words.push('"FAILED"', '{"approved":false}', '{"error_message":"private"}');
 		if (empty) words.push('false', '0', '["x"]');
-		else if (!mayBeEmpty) words.push('{}', '[]');
+		else if (!mayBeEmpty) words.push('{}', '[]', '{"id":0}');
+		// The same inside the frame that the documented reply comes in.
+		// What stands under errors is a refusal of its own kind.
+		for (const [frame, inside] of Object.entries(c.response ?? {}))
+			if (frame !== 'errors' && inside && typeof inside === 'object')
+				for (const word of [
+					...(mayBeEmpty ? [] : [{}]),
+					...['Failed', { message: 'Not saved' }, { status: 'rejected' }],
+				])
+					words.push(JSON.stringify({ [frame]: word }));
 		for (const body of words) {
 			answer(c, new Response(body));
 			const { message } = await refusal(c);
 			expect(message).toContain(c.id);
-			expect(message).toContain('Check the outcome before retrying');
+			// Some refusals have a sentence of their own.
+			const { fails } = byId[c.id]!;
+			if (!fails || !message.includes(fails.say))
+				expect(message).toContain('Check the outcome before retrying');
 			expect(message).not.toContain('private');
 		}
 	}
@@ -350,6 +388,7 @@ it.each([
 	'messages.sendMultiChannel',
 	'media.upload',
 	'media.delete',
+	'lookups.startBulk',
 	'codes.sendByCall',
 	'codes.sendByText',
 	'reservations.delete',
@@ -365,7 +404,6 @@ it.each([
 	'reputation.deleteGroup',
 	'reputation.setNumbers',
 	'subAccounts.delete',
-	'locations.updateNumber',
 	'applications.update',
 	'applications.delete',
 	'campaigns.deactivate',
@@ -466,7 +504,620 @@ it.each<[string, Json, string]>([
 		},
 		'body.digits',
 	],
-	['numberOrders.create', { body: { subAccountId: 1 } }, 'body.orderType'],
+	[
+		'numberOrders.create',
+		{ body: { subAccountId: 1, backOrderRequested: false } },
+		'body.orderType',
+	],
+	[
+		'numberOrders.create',
+		{
+			body: {
+				subAccountId: 1,
+				backOrderRequested: false,
+				orderType: {
+					type: 'combinedSearchAndOrderType',
+					areaCode: '617',
+					quantity: 0,
+				},
+			},
+		},
+		'body.orderType',
+	],
+	[
+		'numberOrders.create',
+		{
+			body: {
+				subAccountId: 1,
+				backOrderRequested: false,
+				orderType: {
+					type: 'combinedSearchAndOrderType',
+					areaCode: '617',
+					quantity: -1,
+				},
+			},
+		},
+		'body.orderType',
+	],
+	[
+		'numberOrders.create',
+		{
+			body: {
+				subAccountId: 1,
+				backOrderRequested: false,
+				orderType: {
+					type: 'combinedSearchAndOrderType',
+					areaCode: '617',
+					quantity: 101,
+				},
+			},
+		},
+		'body.orderType',
+	],
+	[
+		'numberOrders.create',
+		{
+			body: {
+				subAccountId: 1,
+				backOrderRequested: false,
+				orderType: {
+					type: 'combinedSearchAndOrderType',
+					areaCode: '617',
+					quantity: 1000000,
+				},
+			},
+		},
+		'body.orderType',
+	],
+	[
+		'numberOrders.create',
+		{
+			body: {
+				subAccountId: 1,
+				backOrderRequested: false,
+				orderType: {
+					type: 'combinedSearchAndOrderType',
+					areaCode: '617',
+					quantity: 1.5,
+				},
+			},
+		},
+		'body.orderType',
+	],
+	[
+		'numberOrders.create',
+		{
+			body: {
+				subAccountId: 1,
+				backOrderRequested: false,
+				orderType: { type: 'combinedSearchAndOrderType', quantity: 1 },
+			},
+		},
+		'body.orderType.areaCode',
+	],
+	[
+		'numberOrders.create',
+		{
+			body: {
+				subAccountId: 1,
+				backOrderRequested: false,
+				orderType: { type: 'existingPhoneNumberOrderType', phoneNumbers: [] },
+			},
+		},
+		'body.orderType',
+	],
+	[
+		'numberOrders.create',
+		{
+			body: {
+				subAccountId: 1,
+				backOrderRequested: false,
+				orderType: {
+					type: 'existingPhoneNumberOrderType',
+					phoneNumbers: ['919'],
+				},
+			},
+		},
+		'body.orderType',
+	],
+	[
+		'numberOrders.create',
+		{
+			body: {
+				subAccountId: 1,
+				backOrderRequested: false,
+				orderType: {
+					type: 'existingPhoneNumberOrderType',
+					phoneNumbers: [
+						'+19195551234',
+						'+19195551234',
+						'+19195551234',
+						'+19195551234',
+						'+19195551234',
+						'+19195551234',
+						'+19195551234',
+						'+19195551234',
+						'+19195551234',
+						'+19195551234',
+						'+19195551234',
+						'+19195551234',
+						'+19195551234',
+						'+19195551234',
+						'+19195551234',
+						'+19195551234',
+						'+19195551234',
+						'+19195551234',
+						'+19195551234',
+						'+19195551234',
+						'+19195551234',
+						'+19195551234',
+						'+19195551234',
+						'+19195551234',
+						'+19195551234',
+						'+19195551234',
+						'+19195551234',
+						'+19195551234',
+						'+19195551234',
+						'+19195551234',
+						'+19195551234',
+						'+19195551234',
+						'+19195551234',
+						'+19195551234',
+						'+19195551234',
+						'+19195551234',
+						'+19195551234',
+						'+19195551234',
+						'+19195551234',
+						'+19195551234',
+						'+19195551234',
+						'+19195551234',
+						'+19195551234',
+						'+19195551234',
+						'+19195551234',
+						'+19195551234',
+						'+19195551234',
+						'+19195551234',
+						'+19195551234',
+						'+19195551234',
+						'+19195551234',
+						'+19195551234',
+						'+19195551234',
+						'+19195551234',
+						'+19195551234',
+						'+19195551234',
+						'+19195551234',
+						'+19195551234',
+						'+19195551234',
+						'+19195551234',
+						'+19195551234',
+						'+19195551234',
+						'+19195551234',
+						'+19195551234',
+						'+19195551234',
+						'+19195551234',
+						'+19195551234',
+						'+19195551234',
+						'+19195551234',
+						'+19195551234',
+						'+19195551234',
+						'+19195551234',
+						'+19195551234',
+						'+19195551234',
+						'+19195551234',
+						'+19195551234',
+						'+19195551234',
+						'+19195551234',
+						'+19195551234',
+						'+19195551234',
+						'+19195551234',
+						'+19195551234',
+						'+19195551234',
+						'+19195551234',
+						'+19195551234',
+						'+19195551234',
+						'+19195551234',
+						'+19195551234',
+						'+19195551234',
+						'+19195551234',
+						'+19195551234',
+						'+19195551234',
+						'+19195551234',
+						'+19195551234',
+						'+19195551234',
+						'+19195551234',
+						'+19195551234',
+						'+19195551234',
+						'+19195551234',
+						'+19195551234',
+						'+19195551234',
+					],
+				},
+			},
+		},
+		'body.orderType',
+	],
+	[
+		'numberOrders.create',
+		{
+			body: {
+				subAccountId: 1,
+				orderType: {
+					type: 'combinedSearchAndOrderType',
+					areaCode: '617',
+					quantity: 1,
+				},
+			},
+		},
+		'body.backOrderRequested',
+	],
+	[
+		'disconnects.create',
+		{
+			body: {
+				disconnectOrderType: {
+					phoneNumbers: [
+						'+19195551234',
+						'+19195551234',
+						'+19195551234',
+						'+19195551234',
+						'+19195551234',
+						'+19195551234',
+						'+19195551234',
+						'+19195551234',
+						'+19195551234',
+						'+19195551234',
+						'+19195551234',
+						'+19195551234',
+						'+19195551234',
+						'+19195551234',
+						'+19195551234',
+						'+19195551234',
+						'+19195551234',
+						'+19195551234',
+						'+19195551234',
+						'+19195551234',
+						'+19195551234',
+						'+19195551234',
+						'+19195551234',
+						'+19195551234',
+						'+19195551234',
+						'+19195551234',
+						'+19195551234',
+						'+19195551234',
+						'+19195551234',
+						'+19195551234',
+						'+19195551234',
+						'+19195551234',
+						'+19195551234',
+						'+19195551234',
+						'+19195551234',
+						'+19195551234',
+						'+19195551234',
+						'+19195551234',
+						'+19195551234',
+						'+19195551234',
+						'+19195551234',
+						'+19195551234',
+						'+19195551234',
+						'+19195551234',
+						'+19195551234',
+						'+19195551234',
+						'+19195551234',
+						'+19195551234',
+						'+19195551234',
+						'+19195551234',
+						'+19195551234',
+						'+19195551234',
+						'+19195551234',
+						'+19195551234',
+						'+19195551234',
+						'+19195551234',
+						'+19195551234',
+						'+19195551234',
+						'+19195551234',
+						'+19195551234',
+						'+19195551234',
+						'+19195551234',
+						'+19195551234',
+						'+19195551234',
+						'+19195551234',
+						'+19195551234',
+						'+19195551234',
+						'+19195551234',
+						'+19195551234',
+						'+19195551234',
+						'+19195551234',
+						'+19195551234',
+						'+19195551234',
+						'+19195551234',
+						'+19195551234',
+						'+19195551234',
+						'+19195551234',
+						'+19195551234',
+						'+19195551234',
+						'+19195551234',
+						'+19195551234',
+						'+19195551234',
+						'+19195551234',
+						'+19195551234',
+						'+19195551234',
+						'+19195551234',
+						'+19195551234',
+						'+19195551234',
+						'+19195551234',
+						'+19195551234',
+						'+19195551234',
+						'+19195551234',
+						'+19195551234',
+						'+19195551234',
+						'+19195551234',
+						'+19195551234',
+						'+19195551234',
+						'+19195551234',
+						'+19195551234',
+						'+19195551234',
+						'+19195551234',
+					],
+					protected: 'UNCHANGED',
+				},
+			},
+		},
+		'body.disconnectOrderType.phoneNumbers',
+	],
+	[
+		'activation.createOrder',
+		{
+			body: {
+				phoneNumbers: ['+19195551234'],
+				services: {},
+				action: 'DEACTIVATE',
+			},
+		},
+		'body.services',
+	],
+	[
+		'reports.createSchedule',
+		{
+			body: {
+				category: 'USAGE',
+				domain: 'MESSAGING',
+				reportName: 'a',
+				ownerAccountId: '1',
+				region: 'US',
+				cronExpression: '0 6 1 * *',
+			},
+		},
+		'body.cronExpression',
+	],
+	[
+		'reports.createSchedule',
+		{
+			body: {
+				category: 'USAGE',
+				domain: 'MESSAGING',
+				reportName: 'a',
+				ownerAccountId: '1',
+				region: 'US',
+				cronExpression: '0 6 1 * * *',
+			},
+		},
+		'body.cronExpression',
+	],
+	[
+		'reports.createSchedule',
+		{
+			body: {
+				category: 'USAGE',
+				domain: 'MESSAGING',
+				reportName: 'a',
+				ownerAccountId: '1',
+				region: 'US',
+				cronExpression: '0 6 ? * ? *',
+			},
+		},
+		'body.cronExpression',
+	],
+	[
+		'reports.createSchedule',
+		{
+			body: {
+				category: 'USAGE',
+				domain: 'MESSAGING',
+				reportName: 'a',
+				ownerAccountId: '1',
+				region: 'US',
+				cronExpression: '0 6 1 * ? 2027',
+			},
+		},
+		'body.cronExpression',
+	],
+	[
+		'tollFree.requestVerification',
+		{
+			body: {
+				businessAddress: {
+					name: 'Acme',
+					addr1: '2230 Bandmate Way',
+					city: 'Raleigh',
+					state: 'NC',
+					zip: '27607',
+					url: 'https://example.org',
+				},
+				businessContact: {
+					firstName: 'Sam',
+					lastName: 'Rivera',
+					email: 'sam@example.org',
+					phoneNumber: '+19195551234',
+				},
+				messageVolume: 1000,
+				useCase: 'Appointments',
+				useCaseSummary: 'Reminders for appointments people booked.',
+				productionMessageContent: 'Your visit is tomorrow at 9.',
+				optInWorkflow: {
+					description: 'People tick a box when they book.',
+					imageUrls: ['https://example.org/opt-in.png'],
+				},
+				businessEntityType: 'PRIVATE_PROFIT',
+				businessRegistrationType: 'EIN',
+				businessRegistrationIssuingCountry: 'USA',
+				privacyPolicyUrl: 'https://example.org/privacy',
+				termsAndConditionsUrl: 'https://example.org/terms',
+				phoneNumbers: ['+19195551234'],
+			},
+		},
+		'body.businessRegistrationNumber',
+	],
+	[
+		'tollFree.requestVerification',
+		{
+			body: {
+				businessAddress: {
+					name: 'Acme',
+					addr1: '2230 Bandmate Way',
+					city: 'Raleigh',
+					state: 'NC',
+					zip: '27607',
+					url: 'https://example.org',
+				},
+				businessContact: {
+					firstName: 'Sam',
+					lastName: 'Rivera',
+					email: 'sam@example.org',
+					phoneNumber: '+19195551234',
+				},
+				messageVolume: 1000,
+				useCase: 'Appointments',
+				useCaseSummary: 'Reminders for appointments people booked.',
+				productionMessageContent: 'Your visit is tomorrow at 9.',
+				optInWorkflow: {
+					description: 'People tick a box when they book.',
+					imageUrls: ['https://example.org/opt-in.png'],
+				},
+				businessEntityType: 'SOLE_PROPRIETOR',
+				businessRegistrationNumber: '12-3456789',
+				businessRegistrationType: 'EIN',
+				businessRegistrationIssuingCountry: 'USA',
+				privacyPolicyUrl: 'https://example.org/privacy',
+				termsAndConditionsUrl: 'https://example.org/terms',
+				phoneNumbers: ['+19195551234'],
+			},
+		},
+		'body.businessRegistrationNumber',
+	],
+	[
+		'tollFree.updateVerification',
+		{
+			phoneNumber: '+18005551234',
+			body: {
+				submission: {
+					businessAddress: {
+						name: 'Acme',
+						addr1: '2230 Bandmate Way',
+						city: 'Raleigh',
+						state: 'NC',
+						zip: '27607',
+						url: 'https://example.org',
+					},
+					businessContact: {
+						firstName: 'Sam',
+						lastName: 'Rivera',
+						email: 'sam@example.org',
+						phoneNumber: '+19195551234',
+					},
+					messageVolume: 1000,
+					useCase: 'Appointments',
+					useCaseSummary: 'Reminders for appointments people booked.',
+					productionMessageContent: 'Your visit is tomorrow at 9.',
+					optInWorkflow: {
+						description: 'People tick a box when they book.',
+						imageUrls: ['https://example.org/opt-in.png'],
+					},
+					businessEntityType: 'PRIVATE_PROFIT',
+					businessRegistrationNumber: '12-3456789',
+					businessRegistrationIssuingCountry: 'USA',
+					privacyPolicyUrl: 'https://example.org/privacy',
+					termsAndConditionsUrl: 'https://example.org/terms',
+				},
+			},
+		},
+		'body.submission.businessRegistrationNumber',
+	],
+	[
+		'messages.send',
+		{
+			body: {
+				applicationId: 'a',
+				to: ['+19195551234'],
+				from: '+19195554321',
+				text: '',
+			},
+		},
+		'body.text',
+	],
+	[
+		'messages.send',
+		{
+			body: {
+				applicationId: 'a',
+				to: [
+					'+19195551234',
+					'+19195551234',
+					'+19195551234',
+					'+19195551234',
+					'+19195551234',
+					'+19195551234',
+					'+19195551234',
+					'+19195551234',
+					'+19195551234',
+					'+19195551234',
+					'+19195551234',
+					'+19195551234',
+					'+19195551234',
+					'+19195551234',
+					'+19195551234',
+					'+19195551234',
+					'+19195551234',
+					'+19195551234',
+					'+19195551234',
+					'+19195551234',
+					'+19195551234',
+					'+19195551234',
+					'+19195551234',
+					'+19195551234',
+					'+19195551234',
+					'+19195551234',
+					'+19195551234',
+					'+19195551234',
+					'+19195551234',
+					'+19195551234',
+					'+19195551234',
+					'+19195551234',
+					'+19195551234',
+					'+19195551234',
+					'+19195551234',
+					'+19195551234',
+					'+19195551234',
+					'+19195551234',
+					'+19195551234',
+					'+19195551234',
+					'+19195551234',
+					'+19195551234',
+					'+19195551234',
+					'+19195551234',
+					'+19195551234',
+					'+19195551234',
+					'+19195551234',
+					'+19195551234',
+					'+19195551234',
+					'+19195551234',
+					'+19195551234',
+				],
+				from: '+19195554321',
+				text: 'a',
+			},
+		},
+		'body.to',
+	],
 	[
 		'disconnects.create',
 		{ body: { customerOrderId: 'a' } },
@@ -558,6 +1209,14 @@ it.each<[string, Json, string]>([
 		{ phoneNumber: '+18005551234', body: {} },
 		'body',
 	],
+	[
+		'portIns.activate',
+		{
+			orderId: '<order ID>',
+			body: { autoActivationDate: '<a day and time from portIns.listDates>' },
+		},
+		'orderId',
+	],
 ])('%s refuses %j', async (id, args, place) => {
 	const spy = mock();
 	await expect(call(id, args)).rejects.toThrow('input at ' + place + '.');
@@ -610,6 +1269,226 @@ it('never retries a throttled write and warns after an uncertain one', async () 
 		await expect(call(c.id, c.args)).rejects.toThrow(
 			'Check the outcome before retrying',
 		);
+});
+// The payload of a token is not signed over here. Only one field of it is read.
+const buildKey =
+	'a.' +
+	Buffer.from(JSON.stringify({ express: true })).toString('base64url') +
+	'.c';
+it('sends texts of a Bandwidth Build account to its own address', async () => {
+	jest
+		.spyOn(jest.requireMock('./auth'), 'accessToken')
+		.mockResolvedValue(buildKey);
+	const text = {
+		applicationId: 'a',
+		to: ['+19195551234'],
+		from: '+19195554321',
+		text: 'Hi',
+	};
+	const spy = mock().mockImplementation(async () =>
+		Response.json({ id: 'm1' }, { status: 202 }),
+	);
+	await call('messages.send', { body: text });
+	expect(String(spy.mock.calls[0]![0])).toBe(
+		'https://api.bandwidth.com/v1/build/accounts/9900000/messages',
+	);
+	expect(JSON.parse(String(spy.mock.calls[0]![1]?.body))).toEqual(text);
+	for (const [id, args, wanted] of [
+		[
+			'messages.send',
+			{ body: { ...text, media: ['https://example.org/a.png'] } },
+			'text only',
+		],
+		[
+			'messages.sendMultiChannel',
+			cases.find((c) => c.id === 'messages.sendMultiChannel')!.args,
+			'does not have this',
+		],
+		[
+			'numberOrders.create',
+			cases.find((c) => c.id === 'numberOrders.create')!.args,
+			'does not have this',
+		],
+	] as [string, Json, string][]) {
+		const error = await call(id, args).catch((e) => e);
+		expect(error).toMatchObject({ status: 400 });
+		expect(error.body.message).toContain('Bandwidth Build account');
+		expect(error.message).toContain(wanted);
+		expect(error.message).toContain('Nothing was sent');
+	}
+	expect(spy).toHaveBeenCalledTimes(1);
+	spy.mockResolvedValueOnce(
+		Response.json({ type: 'forbidden' }, { status: 403 }),
+	);
+	await expect(call('phoneNumbers.countInService', {})).rejects.toThrow(
+		'can need a full account',
+	);
+});
+it('returns the ID of a held number from the header', async () => {
+	const hold = { body: { phoneNumber: '+19195551234' } };
+	const at = (Location?: string, body: string | null = null) =>
+		mock().mockResolvedValueOnce(
+			new Response(body, {
+				status: 201,
+				...(Location ? { headers: { Location } } : {}),
+			}),
+		);
+	at(
+		'https://api.bandwidth.com/api/accounts/1/TnReservation/8da0f39c-043c-4806-9f0f-497b2d197bc5',
+	);
+	expect(await call('reservations.create', hold)).toEqual({
+		reservation_id: '8da0f39c-043c-4806-9f0f-497b2d197bc5',
+	});
+	for (const [header, body] of [
+		[undefined, null],
+		['https://api.bandwidth.com/', null],
+		['https://api.bandwidth.com/x/8da0f39c-043c', '"Failed"'],
+	] as const) {
+		at(header, body);
+		await expect(call('reservations.create', hold)).rejects.toThrow(
+			'Check the outcome',
+		);
+	}
+});
+it('takes an order that failed for a failure', async () => {
+	for (const [id, field] of [
+		['numberOrders.create', 'orderStatus'],
+		['disconnects.create', 'orderStatus'],
+		['moves.create', 'orderStatus'],
+		['lineOptions.create', 'processingStatus'],
+		['assignments.create', 'processingStatus'],
+	] as const) {
+		const c = cases.find((x) => x.id === id)!;
+		mock().mockResolvedValueOnce(
+			Response.json(
+				{ ...(c.response as Json), [field]: 'FAILED' },
+				{ status: 201 },
+			),
+		);
+		const error = await refusal(c);
+		expect(error.message).toContain(
+			id + ' failed. Bandwidth took the order and failed it',
+		);
+		expect((error.body as { message: string }).message).toContain(
+			'Do not order again',
+		);
+	}
+	const c = cases.find((x) => x.id === 'activation.createOrder')!;
+	mock().mockResolvedValueOnce(
+		Response.json(
+			{ data: { orderId: 'o1', orderStatus: 'FAILED' } },
+			{ status: 201 },
+		),
+	);
+	expect((await refusal(c)).message).toContain('failed it');
+});
+it('does not take links without a record for done', async () => {
+	for (const id of [
+		'lookups.startBulk',
+		'messages.sendMultiChannel',
+		'reports.create',
+		'campaigns.deactivate',
+	]) {
+		mock().mockResolvedValueOnce(
+			Response.json({
+				links: [{ href: '/a', rel: 'self' }],
+				data: {},
+				errors: [],
+			}),
+		);
+		await expect(
+			refusal(cases.find((x) => x.id === id)!),
+		).resolves.toMatchObject({
+			message: expect.stringContaining('Check the outcome'),
+		});
+	}
+});
+it('needs the ID of a new call or move, not only the account', async () => {
+	for (const id of ['calls.create', 'moves.create']) {
+		mock().mockResolvedValueOnce(
+			Response.json({ accountId: '9900000' }, { status: 201 }),
+		);
+		await expect(
+			refusal(cases.find((x) => x.id === id)!),
+		).resolves.toMatchObject({
+			message: expect.stringContaining('Check the outcome'),
+		});
+	}
+});
+it('never calls or texts an emergency number', async () => {
+	const spy = mock();
+	const ring = {
+		from: '+19195554321',
+		applicationId: 'a',
+		answerUrl: 'https://example.org/a',
+	};
+	const transfer = (inside: string) =>
+		'<Bxml><Transfer>' + inside + '</Transfer></Bxml>';
+	for (const to of [
+		'911',
+		'+911',
+		'+1911',
+		'112',
+		'+44999',
+		'999',
+		'000',
+		'933',
+		'+1933',
+		'+19115551234',
+		'+19005551234',
+		'+1919555123',
+		'sip:911@example.org',
+		'sip:+1911@example.org',
+		'sip:112@pbx.example.org',
+		'9195551234',
+	])
+		await expect(
+			call('calls.create', { body: { ...ring, to } }),
+		).rejects.toThrow('input at body.to');
+	for (const inside of [
+		'<PhoneNumber>911</PhoneNumber>',
+		'<PhoneNumber> +1911 </PhoneNumber>',
+		'<PhoneNumber>&#57;11</PhoneNumber>',
+		'<PhoneNumber><![CDATA[911]]></PhoneNumber>',
+		'<PhoneNumber transferAnswerUrl="/a">112</PhoneNumber >',
+		'<phonenumber>999</phonenumber>',
+		'<SipUri>sip:911@example.org</SipUri>',
+	])
+		await expect(
+			call('calls.runBxml', { callId: 'c-1', bxml: transfer(inside) }),
+		).rejects.toThrow('input at bxml');
+	await expect(
+		call('messages.send', {
+			body: {
+				applicationId: 'a',
+				to: ['+1911'],
+				from: '+19195554321',
+				text: 'a',
+			},
+		}),
+	).rejects.toThrow('input at body.to.0');
+	expect(spy).not.toHaveBeenCalled();
+	spy.mockImplementation(async () =>
+		Response.json({ callId: 'c1', accountId: '1' }, { status: 201 }),
+	);
+	for (const to of [
+		'+19195551234',
+		'+442071838750',
+		'+4930901820',
+		'sip:sam@example.org',
+		'sip:1001@pbx.example.org',
+	])
+		await call('calls.create', { body: { ...ring, to } }).catch((error) =>
+			expect(String(error)).not.toContain('input at'),
+		);
+	expect(spy).toHaveBeenCalledTimes(5);
+	spy.mockImplementation(async () => new Response(null, { status: 204 }));
+	await call('calls.runBxml', {
+		callId: 'c-1',
+		bxml: transfer(
+			'<PhoneNumber>+19195551234</PhoneNumber><SipUri>sip:sam@example.org</SipUri>',
+		),
+	});
 });
 it('sends a file and an XML document as they are', async () => {
 	const spy = mock().mockImplementation(

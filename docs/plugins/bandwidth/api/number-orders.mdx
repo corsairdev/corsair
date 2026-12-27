@@ -13,24 +13,17 @@ Part of the [Bandwidth API reference](/plugins/bandwidth/api), which lists every
 
 `numberOrders.create`
 
-Buy phone numbers. orderType says which: numbers you found before, or any that fit a place. They cost a monthly fee until numbers are given back with disconnects.create.
+Buy phone numbers, 100 at most in one call. orderType says which: numbers you found before, or any that fit a place. They cost a monthly fee until numbers are given back with disconnects.create. backOrderRequested true goes on buying later, whenever numbers turn up, without asking again. Service is switched on at once unless autoActivate is false. This only places the order. Read numberOrders.get before you say that it worked.
 
 **Risk:** `destructive`
 
 ```ts
 await corsair.bandwidth.api.numberOrders.create({
 	body: {
-		backOrderRequested: false,
-		customerOrderId: 'example-customer-order-id',
-		orderType: {
-			areaCode: '617',
-			endsIn: false,
-			localVanity: 'newcars',
-			quantity: 1,
-			type: 'combinedSearchAndOrderType',
-		},
 		subAccountId: 999999999,
-		tags: [{ tagName: 'customerId', tagValue: '11111111-1111-1111-1111-111111111111' }],
+		backOrderRequested: false,
+		orderType: { type: 'combinedSearchAndOrderType', areaCode: '617', quantity: 1 },
+		customerOrderId: 'example-customer-order-id',
 	},
 });
 ```
@@ -47,30 +40,29 @@ await corsair.bandwidth.api.numberOrders.create({
 ```text
 {
   autoActivate?: boolean,
-  backOrderRequested?: boolean | null,
-  closeOrder?: boolean | null,
+  backOrderRequested: boolean,
   customerOrderId?: number | string,
   locationId?: number | string,
   name?: string,
   orderType: {
+    type: existingPhoneNumberOrderType,
     phoneNumbers: string[],
-    reservationIds?: string[],
-    type: existingPhoneNumberOrderType
+    reservationIds?: string[]
   } | {
+    type: combinedSearchAndOrderType,
+    quantity: number,
     areaCode?: string,
     city?: string,
-    countryCodeA3?: string,
-    enableLCA?: boolean,
-    endsIn?: boolean | null,
+    state?: string,
+    zip?: string,
+    rateCenter?: string,
     lata?: string,
-    localVanity?: string,
     npaNxx?: string,
     npaNxxX?: string,
-    quantity: number,
-    rateCenter?: string,
-    state?: string,
-    type: combinedSearchAndOrderType,
-    zip?: string
+    localVanity?: string,
+    endsIn?: boolean,
+    enableLCA?: boolean,
+    countryCodeA3?: string
   } | {
     type: countryAndPhoneNumberTypeSearchAndOrderType,
     countryCodeA3: string,

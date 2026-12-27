@@ -158,7 +158,6 @@ const lookups = {
 	lookUp: operation('lookups.lookUp'),
 	startBulk: operation('lookups.startBulk'),
 	getBulk: operation('lookups.getBulk'),
-	getCallerName: operation('lookups.getCallerName'),
 };
 const codes = {
 	sendByCall: operation('codes.sendByCall'),
@@ -259,7 +258,6 @@ const locations = {
 	listNumbers: operation('locations.listNumbers'),
 	countNumbers: operation('locations.countNumbers'),
 	getNumber: operation('locations.getNumber'),
-	updateNumber: operation('locations.updateNumber'),
 };
 const applications = {
 	list: operation('applications.list'),

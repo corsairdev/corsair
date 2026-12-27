@@ -52,6 +52,7 @@ async function exchange(credentials: Credentials): Promise<Token> {
 		)
 			? 401
 			: response.status;
+		const message = `Check the client ID and client secret.`;
 		throw new ApiError(
 			{ method: 'POST', url: 'sign-in' },
 			{
@@ -59,9 +60,9 @@ async function exchange(credentials: Credentials): Promise<Token> {
 				ok: false,
 				status,
 				statusText: 'Request failed',
-				body: undefined,
+				body: { message },
 			},
-			`Bandwidth sign-in failed (${status}). Check the client ID and client secret.`,
+			`Bandwidth sign-in failed (${status}). ${message}`,
 			{ retryAfter: retryAfter(response.headers) },
 		);
 	}

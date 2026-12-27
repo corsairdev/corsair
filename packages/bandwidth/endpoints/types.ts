@@ -53,6 +53,35 @@ const tel = z
 		'Write the number with + and the country code, such as +19195551234',
 	);
 const tels = z.array(tel).min(1);
+// A number to ring or to text. Bandwidth does not say where a call to an emergency
+// number ends, and no agent should place one. Short service numbers and US premium
+// numbers are left out with them.
+const reachable = (v: string) =>
+	/^\+[1-9]\d{7,14}$/.test(v) &&
+	(!v.startsWith('+1') ||
+		(/^\+1[2-9]\d{2}[2-9]\d{6}$/.test(v) && !/^\+1(900|976|.11)/.test(v)));
+const NOT_REACHABLE =
+	'Write a whole number with + and the country code, such as +19195551234. Emergency, short and premium numbers are not taken';
+const person = z.string().refine(reachable, NOT_REACHABLE);
+const EMERGENCY = /^sips?:\+?(1?911|933|988|112|999|000|110|118|119|995)(@|$)/i;
+const callee = z
+	.string()
+	.max(1024)
+	.refine(
+		(v) =>
+			/^sips?:/i.test(v)
+				? /^sips?:[^\s@]+@[^\s@]+$/i.test(v) && !EMERGENCY.test(v)
+				: reachable(v),
+		'Write a whole number with + and the country code, or a SIP address. Emergency, short and premium numbers are not taken',
+	);
+/** Whom a BXML document calls: every PhoneNumber and SipUri of a transfer. */
+const calledIn = (document: string) =>
+	[
+		...document.matchAll(/<(PhoneNumber|SipUri)\b[^>]*>([\s\S]*?)<\/\1\s*>/gi),
+	].map(([, kind, inside]) => ({
+		kind: kind!.toLowerCase(),
+		to: inside!.trim(),
+	}));
 // An address that came back with its path hidden can't be saved.
 const hook = z
 	.url({ protocol: /^https?$/ })
@@ -72,7 +101,42 @@ const bxml = z
 	.refine(
 		(v) => /^(<\?xml[^>]*\?>)?\s*<Bxml[\s>][\s\S]*<\/Bxml>$/i.test(v.trimEnd()),
 		'Use a whole BXML document, from <Bxml> to </Bxml>',
+	)
+	.refine(
+		(v) =>
+			calledIn(v).every(({ kind, to }) =>
+				kind === 'sipuri'
+					? /^sips?:/i.test(to) && !EMERGENCY.test(to)
+					: reachable(to),
+			),
+		'A transfer needs a whole number with + and the country code. Emergency, short and premium numbers are not taken',
 	);
+// Six fields. One of day-of-month and day-of-week is ?, and the year is *.
+const cron = z.string().refine((v) => {
+	const parts = v.trim().split(/\s+/);
+	return (
+		parts.length === 6 &&
+		parts[5] === '*' &&
+		[parts[2], parts[4]].filter((x) => x === '?').length === 1
+	);
+}, 'Six fields: minute, hour, day of month, month, day of week, year. One of the two days is ?, and the year is *, such as 0 6 1 * ? *');
+// Since 19 October 2026 Bandwidth refuses a request without these three, and one of a sole proprietor with them.
+type Company = {
+	businessEntityType?: string | null;
+	businessRegistrationNumber?: string | null;
+	businessRegistrationType?: string | null;
+	businessRegistrationIssuingCountry?: string | null;
+};
+const registered = (v: Company) => {
+	const given = [
+		v.businessRegistrationNumber,
+		v.businessRegistrationType,
+		v.businessRegistrationIssuingCountry,
+	].filter((x) => x != null).length;
+	return v.businessEntityType === 'SOLE_PROPRIETOR' ? given === 0 : given === 3;
+};
+const REGISTRATION =
+	'Give businessRegistrationNumber, businessRegistrationType and businessRegistrationIssuingCountry. Only a SOLE_PROPRIETOR leaves all three out';
 const label = z
 	.string()
 	.regex(/^[\w-]{1,255}$/, 'Use letters, digits, - and _ only');
@@ -96,7 +160,7 @@ const buttons = z
 			z.strictObject({
 				type: z.literal('DIAL_PHONE'),
 				...button,
-				phoneNumber: tel,
+				phoneNumber: person,
 			}),
 			z.strictObject({
 				type: z.literal('OPEN_URL'),
@@ -201,10 +265,7 @@ const callsGetInput = z.strictObject({
 });
 const callsCreateInput = z.strictObject({
 	body: z.strictObject({
-		to: z
-			.string()
-			.min(1)
-			.describe('A number such as +19195551234, or a SIP address.'),
+		to: callee.describe('A number such as +19195551234, or a SIP address.'),
 		from: tel.describe(
 			'A Bandwidth phone number on your account the call should come from (must be in E.164 format, like `+15555551212`) even if `privacy` is set to true.',
 		),
@@ -228,14 +289,14 @@ const callsCreateInput = z.strictObject({
 			.nullable()
 			.optional()
 			.describe(
-				"A comma-separated list of 'User-To-User' headers to be sent in the INVITE when calling a SIP URI. Each value must end with an 'encoding' parameter as described in <a href='https://tools.ietf.org/html/rfc7433'>RFC 7433</a>. Only 'jwt', 'base64' and 'hex' encodings are allowed.",
+				"A comma-separated list of 'User-To-User' headers to be sent in the INVITE when calling a SIP URI. Each value must end with an 'encoding' parameter as described in RFC 7433. Only 'jwt', 'base64' and 'hex' encodings are allowed.",
 			),
 		requestedAttestationLevel: z
 			.enum(['A', 'B', 'C'])
 			.nullable()
 			.optional()
 			.describe(
-				"The STIR/SHAKEN attestation level (`A`, `B`, or `C`) you request Bandwidth sign this call with. Applies to outbound calls to US destinations only, and only to accounts that use the <a href='/docs/voice/stir-shaken/hosted-signing-service'>Hosted Signing Service</a>; it is ignored for all other accounts. Cannot be combined with `identity`.",
+				'The STIR/SHAKEN attestation level (`A`, `B`, or `C`) you request Bandwidth sign this call with. Applies to outbound calls to US destinations only, and only to accounts that use the Hosted Signing Service; it is ignored for all other accounts. Cannot be combined with `identity`.',
 			),
 		identity: z
 			.string()
@@ -250,7 +311,7 @@ const callsCreateInput = z.strictObject({
 			'The id of the application associated with the `from` number.',
 		),
 		answerUrl: hook.describe(
-			"The full URL to send the <a href='/docs/voice/webhooks/answer'>Answer</a> event to when the called party answers. This endpoint should return the first <a href='/docs/voice/bxml'>BXML document</a> to be executed in the call. Must use `https` if specifying `username` and `password`.",
+			'The full URL to send the Answer event to when the called party answers. This endpoint should return the first BXML document to be executed in the call. Must use `https` if specifying `username` and `password`.',
 		),
 		answerMethod: z
 			.enum(['GET', 'POST'])
@@ -274,7 +335,7 @@ const callsCreateInput = z.strictObject({
 		disconnectUrl: hook
 			.optional()
 			.describe(
-				"The URL to send the <a href='/docs/voice/webhooks/disconnect'>Disconnect</a> event to when the call ends. This event does not expect a BXML response.",
+				'The URL to send the Disconnect event to when the call ends. This event does not expect a BXML response.',
 			),
 		disconnectMethod: z
 			.enum(['GET', 'POST'])
@@ -378,7 +439,7 @@ const callsCreateInput = z.strictObject({
 			})
 			.optional()
 			.describe(
-				"The machine detection request used to perform <a href='/docs/voice/guides/machineDetection'>machine detection</a> on the call. Currently, there is an issue where decimal values are not getting processed correctly. Please use whole number values. We are working to resolve this issue.",
+				'The machine detection request used to perform machine detection on the call. Currently, there is an issue where decimal values are not getting processed correctly. Please use whole number values. We are working to resolve this issue.',
 			),
 		priority: z
 			.number()
@@ -396,7 +457,7 @@ const callsCreateInput = z.strictObject({
 			.nullable()
 			.optional()
 			.describe(
-				'A custom string that will be sent with all webhooks for this call unless overwritten by a future <a href=\'/docs/voice/bxml/tag\'>`<Tag>`</a> verb or `tag` attribute on another verb, or cleared. May be cleared by setting `tag=""` Max length 4096 characters.',
+				'A custom string that will be sent with all webhooks for this call unless overwritten by a future `<Tag>` verb or `tag` attribute on another verb, or cleared. May be cleared by setting `tag=""` Max length 4096 characters.',
 			),
 	}),
 });
@@ -834,10 +895,11 @@ const messagesSendInput = z.strictObject({
 				'The ID of the Application your from number or senderId is associated with in the Bandwidth App.',
 			),
 			to: z
-				.array(tel)
+				.array(person)
 				.min(1)
+				.max(50)
 				.describe(
-					'More than one makes a group message where everybody sees everybody.',
+					'More than one makes a group message where everybody sees everybody. At most 50 here.',
 				),
 			from: z
 				.string()
@@ -848,17 +910,13 @@ const messagesSendInput = z.strictObject({
 			text: z
 				.string()
 				.max(2048)
-				.optional()
-				.describe(
-					'The contents of the text message. Must be 2048 characters or less.',
-				),
+				.describe('Up to 2,048 characters, which are about 14 parts.')
+				.optional(),
 			media: z
 				.array(z.url())
 				.min(1)
-				.optional()
-				.describe(
-					'A list of URLs to include as media attachments as part of the message. Each URL can be at most 4096 characters.',
-				),
+				.describe('Public addresses of the pictures. Not on Bandwidth Build.')
+				.optional(),
 			tag: z
 				.string()
 				.optional()
@@ -877,14 +935,14 @@ const messagesSendInput = z.strictObject({
 					'A string with the date/time value that the message will automatically expire by. This must be a valid RFC-3339 value, e.g., 2021-03-14T01:59:26Z or 2021-03-13T20:59:26-05:00. Must be a date-time in the future.',
 				),
 		})
-		.refine((v) => v.text !== undefined || v.media !== undefined, {
+		.refine((v) => Boolean(v.text?.trim()) || v.media !== undefined, {
 			path: ['text'],
 			message: 'Give a text, media or both',
 		}),
 });
 const messagesSendMultiChannelInput = z.strictObject({
 	body: z.strictObject({
-		to: tel,
+		to: person,
 		channelList: z.array(channel).min(1).max(4),
 		tag: z.string().max(1024).optional(),
 		priority: z.enum(['default', 'high']).optional(),
@@ -933,19 +991,9 @@ const lookupsGetBulkInput = z.strictObject({
 		'The phone number lookup request ID from Bandwidth.',
 	),
 });
-const lookupsGetCallerNameInput = z.strictObject({
-	phoneNumber: tel.describe(
-		"The calling number (ANI) to look up, in E.164 format, starting with '+' (plus) symbol.",
-	),
-	dryRun: z
-		.boolean()
-		.describe(
-			'If set to `true`, the request is performed as a dry run: a placeholder caller name is returned and the dip is not billed. Currently required to be `true`: during the first phase of the production rollout, billed dips are not yet available.',
-		),
-});
 const codesSendByCallInput = z.strictObject({
 	body: z.strictObject({
-		to: tel.describe('The phone number to send the mfa code to.'),
+		to: person.describe('The phone number to send the mfa code to.'),
 		from: z
 			.string()
 			.min(1)
@@ -980,7 +1028,7 @@ const codesSendByCallInput = z.strictObject({
 });
 const codesSendByTextInput = z.strictObject({
 	body: z.strictObject({
-		to: tel.describe('The phone number to send the mfa code to.'),
+		to: person.describe('The phone number to send the mfa code to.'),
 		from: z
 			.string()
 			.min(1)
@@ -1597,17 +1645,14 @@ const numberOrdersCreateInput = z.strictObject({
 	body: z.strictObject({
 		autoActivate: z
 			.boolean()
-			.optional()
 			.describe(
-				'AutoActivate is used to indicate whether the service should be activated upon completion of the order. If not specified, the default value is true.',
-			),
-		backOrderRequested: z.boolean().nullable().optional(),
-		closeOrder: z
+				'Switch calls and texts on once the numbers are there. true when it is left out.',
+			)
+			.optional(),
+		backOrderRequested: z
 			.boolean()
-			.nullable()
-			.optional()
 			.describe(
-				'Applicable to new phone number orders where backOrderRequested=true and the order is still in progress. Setting this property to true will close the backorder process and set the order to a terminal state. The default is false.',
+				'true keeps the order open and buys numbers later, as soon as some fit. The safe value is false.',
 			),
 		customerOrderId: identifier
 			.optional()
@@ -1618,29 +1663,85 @@ const numberOrdersCreateInput = z.strictObject({
 		name: z.string().optional(),
 		orderType: z.union([
 			z.strictObject({
-				phoneNumbers: z.array(z.string()),
-				reservationIds: z.array(z.string()).optional(),
-				type: z.enum(['existingPhoneNumberOrderType']),
+				type: z.literal('existingPhoneNumberOrderType'),
+				phoneNumbers: tels
+					.max(100)
+					.describe(
+						'The numbers from availableNumbers.search, 100 at most in one call.',
+					),
+				reservationIds: z
+					.array(z.string().min(1))
+					.min(1)
+					.max(100)
+					.optional()
+					.describe('From reservations.create.'),
 			}),
+			z
+				.strictObject({
+					type: z.literal('combinedSearchAndOrderType'),
+					quantity: z
+						.number()
+						.int()
+						.min(1)
+						.max(100)
+						.describe('How many, 100 at most in one call.'),
+					areaCode: z
+						.string()
+						.regex(/^\d{3}$/)
+						.optional(),
+					city: z.string().min(1).optional(),
+					state: z.string().min(1).optional(),
+					zip: z
+						.string()
+						.regex(/^\d{5}(-\d{4})?$/)
+						.optional(),
+					rateCenter: z.string().min(1).optional(),
+					lata: z.string().min(1).optional(),
+					npaNxx: z
+						.string()
+						.regex(/^\d{6}$/)
+						.optional(),
+					npaNxxX: z
+						.string()
+						.regex(/^\d{7}$/)
+						.optional(),
+					localVanity: z
+						.string()
+						.min(1)
+						.optional()
+						.describe('A word or digits in the number.'),
+					endsIn: z
+						.boolean()
+						.optional()
+						.describe('true: the number ends with localVanity.'),
+					enableLCA: z
+						.boolean()
+						.optional()
+						.describe('Also numbers from which the place is a local call.'),
+					countryCodeA3: z.string().length(3).optional(),
+				})
+				.refine(
+					(v) =>
+						[
+							v.areaCode,
+							v.city,
+							v.state,
+							v.zip,
+							v.rateCenter,
+							v.lata,
+							v.npaNxx,
+							v.npaNxxX,
+							v.localVanity,
+						].some((x) => x !== undefined),
+					{
+						path: ['areaCode'],
+						message:
+							'Say where the numbers should be, such as areaCode or city with state',
+					},
+				),
 			z.strictObject({
-				areaCode: z.string().optional(),
-				city: z.string().optional(),
-				countryCodeA3: z.string().optional(),
-				enableLCA: z.boolean().optional(),
-				endsIn: z.boolean().nullable().optional(),
-				lata: z.string().optional(),
-				localVanity: z.string().optional(),
-				npaNxx: z.string().optional(),
-				npaNxxX: z.string().optional(),
-				quantity: z.number().int(),
-				rateCenter: z.string().optional(),
-				state: z.string().optional(),
-				type: z.enum(['combinedSearchAndOrderType']),
-				zip: z.string().optional(),
-			}),
-			z.strictObject({
-				type: z.enum(['countryAndPhoneNumberTypeSearchAndOrderType']),
-				countryCodeA3: z.string().min(1),
+				type: z.literal('countryAndPhoneNumberTypeSearchAndOrderType'),
+				countryCodeA3: z.string().length(3),
 				phoneNumberType: z.enum([
 					'GEOGRAPHIC',
 					'NATIONAL',
@@ -1650,7 +1751,12 @@ const numberOrdersCreateInput = z.strictObject({
 				]),
 				areaCode: z.string().min(1),
 				city: z.string().min(1),
-				quantity: z.number().int(),
+				quantity: z
+					.number()
+					.int()
+					.min(1)
+					.max(100)
+					.describe('How many, 100 at most in one call.'),
 			}),
 		]),
 		partialAllowed: z.boolean().nullable().optional(),
@@ -1760,7 +1866,7 @@ const disconnectsCreateInput = z.strictObject({
 			),
 		disconnectOrderType: z.strictObject({
 			phoneNumbers: tels
-				.max(5000)
+				.max(100)
 				.describe('A list of telephone numbers to disconnect.'),
 			protected: z
 				.enum(['TRUE', 'FALSE', 'UNCHANGED'])
@@ -2054,9 +2160,11 @@ const movesCheckInput = z.strictObject({
 });
 const movesCreateInput = z.strictObject({
 	body: z.strictObject({
-		phoneNumbers: tels.describe(
-			'List of phone numbers to be moved. Maximum of 5,000 allowed per POST.',
-		),
+		phoneNumbers: tels
+			.max(1000)
+			.describe(
+				'List of phone numbers to be moved. Maximum of 5,000 allowed per POST.',
+			),
 		subAccountId: identifier.describe(
 			'The ID of the sub-account (site) to which the phone number will be moved.',
 		),
@@ -2137,31 +2245,36 @@ const activationGetOrderInput = z.strictObject({
 	orderId: segment.describe('ID of order to retrieve'),
 });
 const activationCreateOrderInput = z.strictObject({
-	body: z.strictObject({
-		customerOrderId: identifier
-			.optional()
-			.describe(
-				'An optional customer-defined reference ID for this order. Not unique — Bandwidth applies no uniqueness constraint, so multiple orders may share the same value. Each order receives its own unique Bandwidth-assigned `orderId`. Only alphanumeric values, dashes, and spaces are allowed. Max length is 255 characters.',
-			),
-		phoneNumbers: tels,
-		services: z
-			.strictObject({
-				voice: z
-					.array(
-						z.enum([
-							'ALL',
-							'INBOUND',
-							'OUTBOUND_NATIONAL',
-							'OUTBOUND_INTERNATIONAL',
-						]),
-					)
-					.optional(),
-				messaging: z.array(z.enum(['ALL'])).optional(),
-				emergency: z.array(z.enum(['ALL'])).optional(),
-			})
-			.describe('Service types on which to apply specific action'),
-		action: z.enum(['ACTIVATE', 'DEACTIVATE']),
-	}),
+	body: z
+		.strictObject({
+			customerOrderId: identifier
+				.optional()
+				.describe(
+					'An optional customer-defined reference ID for this order. Not unique — Bandwidth applies no uniqueness constraint, so multiple orders may share the same value. Each order receives its own unique Bandwidth-assigned `orderId`. Only alphanumeric values, dashes, and spaces are allowed. Max length is 255 characters.',
+				),
+			phoneNumbers: tels.max(1000),
+			services: z
+				.strictObject({
+					voice: z
+						.array(
+							z.enum([
+								'ALL',
+								'INBOUND',
+								'OUTBOUND_NATIONAL',
+								'OUTBOUND_INTERNATIONAL',
+							]),
+						)
+						.optional(),
+					messaging: z.array(z.enum(['ALL'])).optional(),
+					emergency: z.array(z.enum(['ALL'])).optional(),
+				})
+				.describe('Service types on which to apply specific action'),
+			action: z.enum(['ACTIVATE', 'DEACTIVATE']),
+		})
+		.refine((v) => Object.values(v.services ?? {}).some((x) => x?.length), {
+			path: ['services'],
+			message: 'Name at least one service',
+		}),
 });
 const assignmentsListInput = z.strictObject({
 	status: z
@@ -2232,9 +2345,9 @@ const assignmentsCreateInput = z.strictObject({
 			.describe(
 				'The assignment action to perform on the provided phone numbers.',
 			),
-		phoneNumbers: tels.describe(
-			'List of phone numbers in E.164 format to assign or unassign.',
-		),
+		phoneNumbers: tels
+			.max(1000)
+			.describe('List of phone numbers in E.164 format to assign or unassign.'),
 	}),
 });
 const reputationGetAccountInput = z.strictObject({});
@@ -2553,47 +2666,6 @@ const locationsGetNumberInput = z.strictObject({
 	siteId: segment.describe('Site ID, also known as Sub-Account'),
 	sippeerId: segment.describe('ID of the Sip Peer to retrieve TN information'),
 	tn: tel.describe('A E.164 Telephone Number'),
-});
-const locationsUpdateNumberInput = z.strictObject({
-	siteId: segment.describe('ID of the sub-account (site).'),
-	sippeerId: segment.describe('ID of the SIP peer (location).'),
-	tn: tel.describe('A E.164 phone number.'),
-	body: some(
-		z.strictObject({
-			phoneNumber: z.string().optional().describe('The E.164 phone number.'),
-			rpidFormat: z
-				.enum(['10digit', '11digit', 'e164', 'false'])
-				.optional()
-				.describe('RPID format for the phone number.'),
-			rewriteUser: z
-				.string()
-				.max(25)
-				.optional()
-				.describe('Rewrite user setting.'),
-			callForward: z
-				.string()
-				.optional()
-				.describe('Call forwarding number in E.164 format.'),
-			callingNameDisplay: z
-				.enum(['true', 'false'])
-				.optional()
-				.describe('Whether calling name display is enabled.'),
-			tnAttributes: z
-				.array(z.string())
-				.optional()
-				.describe(
-					'TN attributes (NANP only). Valid values include Protected, External, Imported.',
-				),
-			messagingSettings: z
-				.strictObject({
-					smsEnabled: z
-						.boolean()
-						.optional()
-						.describe('Whether SMS is enabled for this number.'),
-				})
-				.optional(),
-		}),
-	),
 });
 const applicationsListInput = z.strictObject({});
 const applicationsGetInput = z.strictObject({
@@ -3102,196 +3174,8 @@ const tollFreeGetVerificationInput = z.strictObject({
 });
 const tollFreeListUseCasesInput = z.strictObject({});
 const tollFreeRequestVerificationInput = z.strictObject({
-	body: z.strictObject({
-		businessAddress: z.strictObject({
-			name: z
-				.string()
-				.min(1)
-				.max(500)
-				.describe('The name of the business using the toll-free number.'),
-			addr1: z
-				.string()
-				.min(1)
-				.max(500)
-				.describe('The address of the business using the toll-free number.'),
-			addr2: z
-				.string()
-				.max(500)
-				.nullable()
-				.optional()
-				.describe('The address of the business using the toll-free number.'),
-			city: z
-				.string()
-				.min(1)
-				.max(500)
-				.describe('The city of the business using the toll-free number.'),
-			state: z
-				.string()
-				.min(1)
-				.max(500)
-				.describe('The state of the business using the toll-free number.'),
-			zip: z
-				.string()
-				.min(1)
-				.describe('The zip of the business using the toll-free number.'),
-			url: z
-				.url()
-				.describe('The website of the business using the toll-free number.'),
-		}),
-		businessContact: z.strictObject({
-			firstName: z
-				.string()
-				.min(1)
-				.max(500)
-				.describe(
-					'The first name of the business contact using the toll-free number.',
-				),
-			lastName: z
-				.string()
-				.min(1)
-				.max(500)
-				.describe(
-					'The last name of the business contact using the toll-free number.',
-				),
-			email: email,
-			phoneNumber: z
-				.string()
-				.min(1)
-				.max(500)
-				.describe('Contact telephone number'),
-		}),
-		messageVolume: z
-			.number()
-			.int()
-			.min(10)
-			.max(10000000)
-			.describe(
-				'Estimated monthly volume of messages from the toll-free number.',
-			),
-		phoneNumbers: tels,
-		useCase: z
-			.string()
-			.min(1)
-			.max(500)
-			.describe(
-				'The category of the use case. Must be a single value that exactly matches one of the values returned by tollFree.listUseCases. Starting February 2, 2027, requests with a value that is not on that list will be rejected.',
-			),
-		useCaseSummary: z
-			.string()
-			.min(1)
-			.max(500)
-			.describe('A general idea of the use case and customer.'),
-		productionMessageContent: z
-			.string()
-			.min(1)
-			.max(1000)
-			.describe('Example of message content.'),
-		optInWorkflow: z.strictObject({
-			description: z.string().min(1).max(500),
-			imageUrls: z.array(z.string().min(1).max(500)),
-			confirmationResponse: z.string().max(500).nullable().optional(),
-		}),
-		additionalInformation: z
-			.string()
-			.max(500)
-			.nullable()
-			.optional()
-			.describe('Any additional information.'),
-		isvReseller: z
-			.string()
-			.max(500)
-			.nullable()
-			.optional()
-			.describe('ISV name.'),
-		privacyPolicyUrl: z
-			.string()
-			.max(500)
-			.optional()
-			.describe(
-				'The Toll-Free Verification request privacy policy URL. This field will become required in February 2027.',
-			),
-		termsAndConditionsUrl: z
-			.string()
-			.max(500)
-			.optional()
-			.describe(
-				'The Toll-Free Verification request terms and conditions policy URL. This field will become required in February 2027.',
-			),
-		businessDba: z
-			.string()
-			.max(500)
-			.optional()
-			.describe("The company 'Doing Business As'."),
-		businessRegistrationNumber: z
-			.string()
-			.max(500)
-			.nullable()
-			.optional()
-			.describe(
-				'Government-issued business identifying number. **As of October 19th, 2026 this field is required when `businessEntityType` is _not_ `SOLE_PROPRIETOR`. If this field is provided, `businessRegistrationType` and `businessRegistrationIssuingCountry` are also required.**',
-			),
-		businessRegistrationType: z
-			.enum([
-				'EIN',
-				'CBN',
-				'NEQ',
-				'PROVINCIAL_NUMBER',
-				'CRN',
-				'VAT',
-				'ACN',
-				'ABN',
-				'BRN',
-				'SIREN',
-				'SIRET',
-				'NZBN',
-				'UST_IDNR',
-				'CIF',
-				'NIF',
-				'CNPJ',
-				'UID',
-				'OTHER',
-			])
-			.nullable()
-			.optional()
-			.describe(
-				'The type of business registration number. **As of October 19th, 2026 this field is required when `businessRegistrationNumber` is provided.**',
-			),
-		businessRegistrationIssuingCountry: z
-			.string()
-			.nullable()
-			.optional()
-			.describe(
-				'The country issuing the business registration in ISO-3166-1 alpha-3 format. Alpha-2 format is accepted by the API, but alpha-3 is highly encouraged.',
-			),
-		businessEntityType: z
-			.enum([
-				'SOLE_PROPRIETOR',
-				'PRIVATE_PROFIT',
-				'PUBLIC_PROFIT',
-				'NON_PROFIT',
-				'GOVERNMENT',
-			])
-			.describe(
-				'The type of registered business. **As of October 19th, 2026 submissions using a value other than `SOLE_PROPRIETOR` must provide a value for `businessRegistrationNumber`, `businessRegistrationType`, and `businessRegistrationIssuingCountry`. Failure to adhere to these constraints will result in a 400 Bad Request rejection.**',
-			),
-		helpMessageResponse: z
-			.string()
-			.max(500)
-			.nullable()
-			.optional()
-			.describe('A message that gets sent to users requesting help.'),
-		ageGatedContent: z
-			.boolean()
-			.optional()
-			.describe('Indicates whether the content is age-gated.'),
-	}),
-});
-const tollFreeUpdateVerificationInput = z.strictObject({
-	phoneNumber: tel.describe(
-		'Valid Toll-Free telephone number in E.164 format.',
-	),
-	body: z.strictObject({
-		submission: z.strictObject({
+	body: z
+		.strictObject({
 			businessAddress: z.strictObject({
 				name: z
 					.string()
@@ -3357,6 +3241,7 @@ const tollFreeUpdateVerificationInput = z.strictObject({
 				.describe(
 					'Estimated monthly volume of messages from the toll-free number.',
 				),
+			phoneNumbers: tels,
 			useCase: z
 				.string()
 				.min(1)
@@ -3444,6 +3329,13 @@ const tollFreeUpdateVerificationInput = z.strictObject({
 				.describe(
 					'The type of business registration number. **As of October 19th, 2026 this field is required when `businessRegistrationNumber` is provided.**',
 				),
+			businessRegistrationIssuingCountry: z
+				.string()
+				.nullable()
+				.optional()
+				.describe(
+					'The country issuing the business registration in ISO-3166-1 alpha-3 format. Alpha-2 format is accepted by the API, but alpha-3 is highly encouraged.',
+				),
 			businessEntityType: z
 				.enum([
 					'SOLE_PROPRIETOR',
@@ -3455,13 +3347,6 @@ const tollFreeUpdateVerificationInput = z.strictObject({
 				.describe(
 					'The type of registered business. **As of October 19th, 2026 submissions using a value other than `SOLE_PROPRIETOR` must provide a value for `businessRegistrationNumber`, `businessRegistrationType`, and `businessRegistrationIssuingCountry`. Failure to adhere to these constraints will result in a 400 Bad Request rejection.**',
 				),
-			businessRegistrationIssuingCountry: z
-				.string()
-				.nullable()
-				.optional()
-				.describe(
-					'The country issuing the business registration in ISO-3166-1 alpha-3 format. Alpha-2 format is accepted by the API, but alpha-3 is highly encouraged.',
-				),
 			helpMessageResponse: z
 				.string()
 				.max(500)
@@ -3472,7 +3357,210 @@ const tollFreeUpdateVerificationInput = z.strictObject({
 				.boolean()
 				.optional()
 				.describe('Indicates whether the content is age-gated.'),
+		})
+		.refine(registered, {
+			path: ['businessRegistrationNumber'],
+			message: REGISTRATION,
 		}),
+});
+const tollFreeUpdateVerificationInput = z.strictObject({
+	phoneNumber: tel.describe(
+		'Valid Toll-Free telephone number in E.164 format.',
+	),
+	body: z.strictObject({
+		submission: z
+			.strictObject({
+				businessAddress: z.strictObject({
+					name: z
+						.string()
+						.min(1)
+						.max(500)
+						.describe('The name of the business using the toll-free number.'),
+					addr1: z
+						.string()
+						.min(1)
+						.max(500)
+						.describe(
+							'The address of the business using the toll-free number.',
+						),
+					addr2: z
+						.string()
+						.max(500)
+						.nullable()
+						.optional()
+						.describe(
+							'The address of the business using the toll-free number.',
+						),
+					city: z
+						.string()
+						.min(1)
+						.max(500)
+						.describe('The city of the business using the toll-free number.'),
+					state: z
+						.string()
+						.min(1)
+						.max(500)
+						.describe('The state of the business using the toll-free number.'),
+					zip: z
+						.string()
+						.min(1)
+						.describe('The zip of the business using the toll-free number.'),
+					url: z
+						.url()
+						.describe(
+							'The website of the business using the toll-free number.',
+						),
+				}),
+				businessContact: z.strictObject({
+					firstName: z
+						.string()
+						.min(1)
+						.max(500)
+						.describe(
+							'The first name of the business contact using the toll-free number.',
+						),
+					lastName: z
+						.string()
+						.min(1)
+						.max(500)
+						.describe(
+							'The last name of the business contact using the toll-free number.',
+						),
+					email: email,
+					phoneNumber: z
+						.string()
+						.min(1)
+						.max(500)
+						.describe('Contact telephone number'),
+				}),
+				messageVolume: z
+					.number()
+					.int()
+					.min(10)
+					.max(10000000)
+					.describe(
+						'Estimated monthly volume of messages from the toll-free number.',
+					),
+				useCase: z
+					.string()
+					.min(1)
+					.max(500)
+					.describe(
+						'The category of the use case. Must be a single value that exactly matches one of the values returned by tollFree.listUseCases. Starting February 2, 2027, requests with a value that is not on that list will be rejected.',
+					),
+				useCaseSummary: z
+					.string()
+					.min(1)
+					.max(500)
+					.describe('A general idea of the use case and customer.'),
+				productionMessageContent: z
+					.string()
+					.min(1)
+					.max(1000)
+					.describe('Example of message content.'),
+				optInWorkflow: z.strictObject({
+					description: z.string().min(1).max(500),
+					imageUrls: z.array(z.string().min(1).max(500)),
+					confirmationResponse: z.string().max(500).nullable().optional(),
+				}),
+				additionalInformation: z
+					.string()
+					.max(500)
+					.nullable()
+					.optional()
+					.describe('Any additional information.'),
+				isvReseller: z
+					.string()
+					.max(500)
+					.nullable()
+					.optional()
+					.describe('ISV name.'),
+				privacyPolicyUrl: z
+					.string()
+					.max(500)
+					.optional()
+					.describe(
+						'The Toll-Free Verification request privacy policy URL. This field will become required in February 2027.',
+					),
+				termsAndConditionsUrl: z
+					.string()
+					.max(500)
+					.optional()
+					.describe(
+						'The Toll-Free Verification request terms and conditions policy URL. This field will become required in February 2027.',
+					),
+				businessDba: z
+					.string()
+					.max(500)
+					.optional()
+					.describe("The company 'Doing Business As'."),
+				businessRegistrationNumber: z
+					.string()
+					.max(500)
+					.nullable()
+					.optional()
+					.describe(
+						'Government-issued business identifying number. **As of October 19th, 2026 this field is required when `businessEntityType` is _not_ `SOLE_PROPRIETOR`. If this field is provided, `businessRegistrationType` and `businessRegistrationIssuingCountry` are also required.**',
+					),
+				businessRegistrationType: z
+					.enum([
+						'EIN',
+						'CBN',
+						'NEQ',
+						'PROVINCIAL_NUMBER',
+						'CRN',
+						'VAT',
+						'ACN',
+						'ABN',
+						'BRN',
+						'SIREN',
+						'SIRET',
+						'NZBN',
+						'UST_IDNR',
+						'CIF',
+						'NIF',
+						'CNPJ',
+						'UID',
+						'OTHER',
+					])
+					.nullable()
+					.optional()
+					.describe(
+						'The type of business registration number. **As of October 19th, 2026 this field is required when `businessRegistrationNumber` is provided.**',
+					),
+				businessEntityType: z
+					.enum([
+						'SOLE_PROPRIETOR',
+						'PRIVATE_PROFIT',
+						'PUBLIC_PROFIT',
+						'NON_PROFIT',
+						'GOVERNMENT',
+					])
+					.describe(
+						'The type of registered business. **As of October 19th, 2026 submissions using a value other than `SOLE_PROPRIETOR` must provide a value for `businessRegistrationNumber`, `businessRegistrationType`, and `businessRegistrationIssuingCountry`. Failure to adhere to these constraints will result in a 400 Bad Request rejection.**',
+					),
+				businessRegistrationIssuingCountry: z
+					.string()
+					.nullable()
+					.optional()
+					.describe(
+						'The country issuing the business registration in ISO-3166-1 alpha-3 format. Alpha-2 format is accepted by the API, but alpha-3 is highly encouraged.',
+					),
+				helpMessageResponse: z
+					.string()
+					.max(500)
+					.nullable()
+					.optional()
+					.describe('A message that gets sent to users requesting help.'),
+				ageGatedContent: z
+					.boolean()
+					.optional()
+					.describe('Indicates whether the content is age-gated.'),
+			})
+			.refine(registered, {
+				path: ['businessRegistrationNumber'],
+				message: REGISTRATION,
+			}),
 	}),
 });
 const tollFreeDeleteVerificationInput = z.strictObject({
@@ -4276,7 +4364,7 @@ const lineOptionsCreateInput = z.strictObject({
 				some(
 					z
 						.strictObject({
-							phoneNumbers: tels,
+							phoneNumbers: tels.max(1000),
 							sms: z
 								.enum(['ON', 'OFF', 'UNCHANGED', 'SYSTEM_DEFAULT'])
 								.optional(),
@@ -4299,7 +4387,7 @@ const lineOptionsCreateInput = z.strictObject({
 								.optional()
 								.describe('AS_SPECIFIED puts the numbers on the campaign.'),
 							callForward: z
-								.union([tel, z.enum(['UNCHANGED', 'SYSTEM_DEFAULT'])])
+								.union([person, z.enum(['UNCHANGED', 'SYSTEM_DEFAULT'])])
 								.optional()
 								.describe('All calls go to this phone.'),
 							callingNameDisplay: z
@@ -6123,19 +6211,16 @@ const reportsCreateScheduleInput = z.strictObject({
 				"The accounts whose data the report covers. These are the same account IDs you would use if you ran the report yourself. They are not necessarily the account that owns the schedule (see `ownerAccountId`). If omitted, defaults to the account(s) tied to the caller's token.",
 			),
 		filters: z
-			.record(z.string(), z.array(z.string()))
+			.record(z.string(), z.array(z.string()).min(1))
 			.nullable()
-			.optional()
 			.describe(
-				'Narrows down what the report includes (for example, a date range or a phone number). Each key is a filter name and each value is a list of the values to match. Use the Get Report Definitions endpoint to see which filters a report supports. `${END}` is the last day of the month.',
-			),
+				'Filters by name, from reports.listDefinitions. A date can move with each run: ${} is the current year, month or day, ${-1} the one before and ${END} the last day of the month, such as ${}-${-1}-01T00:00:00.000Z.',
+			)
+			.optional(),
 		region: z.enum(['US', 'EU']).nullable().optional(),
-		cronExpression: z
-			.string()
-			.min(9)
-			.describe(
-				'Five cron fields in UTC, such as 0 6 1 * * for the 1st of each month at 6.',
-			),
+		cronExpression: cron.describe(
+			'Six fields in UTC: minute, hour, day of month, month, day of week, year. One of the two days is ?, and the year is *. 0 6 1 * ? * is the 1st of each month at 6.',
+		),
 		startsAt: moment
 			.nullable()
 			.optional()
@@ -6193,12 +6278,12 @@ const reportsUpdateScheduleInput = z.strictObject({
 					'The accounts whose data the report covers. These are the same account IDs you would use if you ran the report yourself. They are not necessarily the account that owns the schedule (see `ownerAccountId`). Sending `null` has no effect; the schedule keeps its existing accounts.',
 				),
 			filters: z
-				.record(z.string(), z.array(z.string()))
+				.record(z.string(), z.array(z.string()).min(1))
 				.nullable()
-				.optional()
 				.describe(
-					"Replaces the schedule's filters completely. Send an empty object (`{}`) to clear all filters, but only if the report has no required filters; otherwise the request is rejected with a 400, so include every required filter. Sending `null` or leaving it out keeps the existing filters.",
-				),
+					'Filters by name, from reports.listDefinitions. A date can move with each run: ${} is the current year, month or day, ${-1} the one before and ${END} the last day of the month, such as ${}-${-1}-01T00:00:00.000Z.',
+				)
+				.optional(),
 			region: z
 				.enum(['US', 'EU'])
 				.nullable()
@@ -6206,11 +6291,9 @@ const reportsUpdateScheduleInput = z.strictObject({
 				.describe(
 					'Sending `null` has no effect; the schedule keeps its existing region.',
 				),
-			cronExpression: z
-				.string()
-				.min(9)
+			cronExpression: cron
 				.describe(
-					'Five cron fields in UTC, such as 0 6 1 * * for the 1st of each month at 6.',
+					'Six fields in UTC: minute, hour, day of month, month, day of week, year. One of the two days is ?, and the year is *. 0 6 1 * ? * is the 1st of each month at 6.',
 				)
 				.optional(),
 			startsAt: moment
@@ -6300,7 +6383,6 @@ export const bandwidthEndpointInputSchemas: {
 	'lookups.lookUp': typeof lookupsLookUpInput;
 	'lookups.startBulk': typeof lookupsStartBulkInput;
 	'lookups.getBulk': typeof lookupsGetBulkInput;
-	'lookups.getCallerName': typeof lookupsGetCallerNameInput;
 	'codes.sendByCall': typeof codesSendByCallInput;
 	'codes.sendByText': typeof codesSendByTextInput;
 	'codes.verify': typeof codesVerifyInput;
@@ -6375,7 +6457,6 @@ export const bandwidthEndpointInputSchemas: {
 	'locations.listNumbers': typeof locationsListNumbersInput;
 	'locations.countNumbers': typeof locationsCountNumbersInput;
 	'locations.getNumber': typeof locationsGetNumberInput;
-	'locations.updateNumber': typeof locationsUpdateNumberInput;
 	'applications.list': typeof applicationsListInput;
 	'applications.get': typeof applicationsGetInput;
 	'applications.listLocations': typeof applicationsListLocationsInput;
@@ -6501,7 +6582,6 @@ export const bandwidthEndpointInputSchemas: {
 	'lookups.lookUp': lookupsLookUpInput,
 	'lookups.startBulk': lookupsStartBulkInput,
 	'lookups.getBulk': lookupsGetBulkInput,
-	'lookups.getCallerName': lookupsGetCallerNameInput,
 	'codes.sendByCall': codesSendByCallInput,
 	'codes.sendByText': codesSendByTextInput,
 	'codes.verify': codesVerifyInput,
@@ -6576,7 +6656,6 @@ export const bandwidthEndpointInputSchemas: {
 	'locations.listNumbers': locationsListNumbersInput,
 	'locations.countNumbers': locationsCountNumbersInput,
 	'locations.getNumber': locationsGetNumberInput,
-	'locations.updateNumber': locationsUpdateNumberInput,
 	'applications.list': applicationsListInput,
 	'applications.get': applicationsGetInput,
 	'applications.listLocations': applicationsListLocationsInput,
@@ -6733,10 +6812,6 @@ const callsCreateOutput = z.looseObject({
 	answerFallbackUrl: z.string().nullish(),
 	disconnectMethod: z.string().nullish(),
 	disconnectUrl: z.string().nullish(),
-	username: z.string().nullish(),
-	password: z.string().nullish(),
-	fallbackUsername: z.string().nullish(),
-	fallbackPassword: z.string().nullish(),
 	priority: numeric.nullish(),
 	requestedAttestationLevel: z.string().nullish(),
 	identity: z.string().nullish(),
@@ -7254,38 +7329,6 @@ const lookupsGetBulkOutput = z.looseObject({
 		)
 		.nullish(),
 });
-const lookupsGetCallerNameOutput = z.looseObject({
-	links: z.array(
-		z.looseObject({
-			href: z.string().nullish(),
-			rel: z.string().nullish(),
-			method: z.string().nullish(),
-		}),
-	),
-	data: z
-		.looseObject({
-			callerName: z.string().nullish(),
-			requestId: reference.nullish(),
-			dryRun: z.boolean().nullish(),
-		})
-		.nullish(),
-	errors: z
-		.array(
-			z.looseObject({
-				type: z.string().nullish(),
-				description: z.string().nullish(),
-				code: z.string().nullish(),
-				source: z
-					.looseObject({
-						parameter: z.string().nullish(),
-						reference: z.string().nullish(),
-						method: z.string().nullish(),
-					})
-					.nullish(),
-			}),
-		)
-		.nullable(),
-});
 const codesSendByCallOutput = z.looseObject({ callId: reference.nullish() });
 const codesSendByTextOutput = z.looseObject({ messageId: reference.nullish() });
 const codesVerifyOutput = z.looseObject({ valid: z.boolean().nullish() });
@@ -7605,7 +7648,6 @@ const phoneNumbersGetDetailsOutput = z.looseObject({
 						finalDestinationUri: z.string().nullish(),
 						numberFormat: z.string().nullish(),
 						pindropEnabled: z.string().nullish(),
-						portOutPasscode: z.string().nullish(),
 						rewriteUser: z.string().nullish(),
 						rpidFormat: z.string().nullish(),
 					})
@@ -7922,7 +7964,6 @@ const phoneNumbersGetDetailsOutput = z.looseObject({
 			finalDestinationUri: z.string().nullish(),
 			numberFormat: z.string().nullish(),
 			pindropEnabled: z.string().nullish(),
-			portOutPasscode: z.string().nullish(),
 			rewriteUser: z.string().nullish(),
 			rpidFormat: z.string().nullish(),
 		})
@@ -8226,7 +8267,7 @@ const availableNumbersListExchangesOutput = z.looseObject({
 		)
 		.nullish(),
 });
-const reservationsCreateOutput = z.null();
+const reservationsCreateOutput = z.strictObject({ reservation_id: z.string() });
 const reservationsGetOutput = z.looseObject({
 	accountId: reference.nullish(),
 	phoneNumber: z.string().nullish(),
@@ -10541,20 +10582,6 @@ const locationsGetNumberOutput = z.looseObject({
 		.looseObject({ smsEnabled: z.boolean().nullish() })
 		.nullish(),
 });
-const locationsUpdateNumberOutput = z.looseObject({
-	sipPeerTelephoneNumber: z
-		.looseObject({
-			warnings: z
-				.array(
-					z.looseObject({
-						phoneNumber: z.string().nullish(),
-						description: z.string().nullish(),
-					}),
-				)
-				.nullish(),
-		})
-		.nullish(),
-});
 const applicationsListOutput = z.looseObject({
 	applications: z
 		.array(
@@ -10562,39 +10589,15 @@ const applicationsListOutput = z.looseObject({
 				applicationId: reference.nullish(),
 				applicationName: z.string().nullish(),
 				callInitiatedCallbackUrl: z.string().nullish(),
-				callInitiatedFallbackCreds: z
-					.looseObject({
-						password: z.string().nullish(),
-						userId: reference.nullish(),
-					})
-					.nullish(),
 				callInitiatedFallbackMethod: z.string().nullish(),
 				callInitiatedFallbackUrl: z.string().nullish(),
 				callInitiatedMethod: z.string().nullish(),
 				callStatusCallbackUrl: z.string().nullish(),
 				callStatusMethod: z.string().nullish(),
-				callbackCreds: z
-					.looseObject({
-						password: z.string().nullish(),
-						userId: reference.nullish(),
-					})
-					.nullish(),
 				callbackTimeout: z.string().nullish(),
 				callbackUrl: z.string().nullish(),
-				inboundCallbackCreds: z
-					.looseObject({
-						password: z.string().nullish(),
-						userId: reference.nullish(),
-					})
-					.nullish(),
 				inboundCallbackUrl: z.string().nullish(),
 				msgCallbackUrl: z.string().nullish(),
-				outboundCallbackCreds: z
-					.looseObject({
-						password: z.string().nullish(),
-						userId: reference.nullish(),
-					})
-					.nullish(),
 				outboundCallbackUrl: z.string().nullish(),
 				requestedCallbackTypes: z.array(z.string()).nullish(),
 				serviceType: z.string().nullish(),
@@ -10606,39 +10609,15 @@ const applicationsGetOutput = z.looseObject({
 	applicationId: reference.nullish(),
 	applicationName: z.string().nullish(),
 	callInitiatedCallbackUrl: z.string().nullish(),
-	callInitiatedFallbackCreds: z
-		.looseObject({
-			password: z.string().nullish(),
-			userId: reference.nullish(),
-		})
-		.nullish(),
 	callInitiatedFallbackMethod: z.string().nullish(),
 	callInitiatedFallbackUrl: z.string().nullish(),
 	callInitiatedMethod: z.string().nullish(),
 	callStatusCallbackUrl: z.string().nullish(),
 	callStatusMethod: z.string().nullish(),
-	callbackCreds: z
-		.looseObject({
-			password: z.string().nullish(),
-			userId: reference.nullish(),
-		})
-		.nullish(),
 	callbackTimeout: z.string().nullish(),
 	callbackUrl: z.string().nullish(),
-	inboundCallbackCreds: z
-		.looseObject({
-			password: z.string().nullish(),
-			userId: reference.nullish(),
-		})
-		.nullish(),
 	inboundCallbackUrl: z.string().nullish(),
 	msgCallbackUrl: z.string().nullish(),
-	outboundCallbackCreds: z
-		.looseObject({
-			password: z.string().nullish(),
-			userId: reference.nullish(),
-		})
-		.nullish(),
 	outboundCallbackUrl: z.string().nullish(),
 	requestedCallbackTypes: z.array(z.string()).nullish(),
 	serviceType: z.string().nullish(),
@@ -10659,39 +10638,15 @@ const applicationsCreateOutput = z.looseObject({
 	applicationId: reference.nullish(),
 	applicationName: z.string().nullish(),
 	callInitiatedCallbackUrl: z.string().nullish(),
-	callInitiatedFallbackCreds: z
-		.looseObject({
-			password: z.string().nullish(),
-			userId: reference.nullish(),
-		})
-		.nullish(),
 	callInitiatedFallbackMethod: z.string().nullish(),
 	callInitiatedFallbackUrl: z.string().nullish(),
 	callInitiatedMethod: z.string().nullish(),
 	callStatusCallbackUrl: z.string().nullish(),
 	callStatusMethod: z.string().nullish(),
-	callbackCreds: z
-		.looseObject({
-			password: z.string().nullish(),
-			userId: reference.nullish(),
-		})
-		.nullish(),
 	callbackTimeout: z.string().nullish(),
 	callbackUrl: z.string().nullish(),
-	inboundCallbackCreds: z
-		.looseObject({
-			password: z.string().nullish(),
-			userId: reference.nullish(),
-		})
-		.nullish(),
 	inboundCallbackUrl: z.string().nullish(),
 	msgCallbackUrl: z.string().nullish(),
-	outboundCallbackCreds: z
-		.looseObject({
-			password: z.string().nullish(),
-			userId: reference.nullish(),
-		})
-		.nullish(),
 	outboundCallbackUrl: z.string().nullish(),
 	requestedCallbackTypes: z.array(z.string()).nullish(),
 	serviceType: z.string().nullish(),
@@ -10700,39 +10655,15 @@ const applicationsUpdateOutput = z.looseObject({
 	applicationId: reference.nullish(),
 	applicationName: z.string().nullish(),
 	callInitiatedCallbackUrl: z.string().nullish(),
-	callInitiatedFallbackCreds: z
-		.looseObject({
-			password: z.string().nullish(),
-			userId: reference.nullish(),
-		})
-		.nullish(),
 	callInitiatedFallbackMethod: z.string().nullish(),
 	callInitiatedFallbackUrl: z.string().nullish(),
 	callInitiatedMethod: z.string().nullish(),
 	callStatusCallbackUrl: z.string().nullish(),
 	callStatusMethod: z.string().nullish(),
-	callbackCreds: z
-		.looseObject({
-			password: z.string().nullish(),
-			userId: reference.nullish(),
-		})
-		.nullish(),
 	callbackTimeout: z.string().nullish(),
 	callbackUrl: z.string().nullish(),
-	inboundCallbackCreds: z
-		.looseObject({
-			password: z.string().nullish(),
-			userId: reference.nullish(),
-		})
-		.nullish(),
 	inboundCallbackUrl: z.string().nullish(),
 	msgCallbackUrl: z.string().nullish(),
-	outboundCallbackCreds: z
-		.looseObject({
-			password: z.string().nullish(),
-			userId: reference.nullish(),
-		})
-		.nullish(),
 	outboundCallbackUrl: z.string().nullish(),
 	requestedCallbackTypes: z.array(z.string()).nullish(),
 	serviceType: z.string().nullish(),
@@ -11100,7 +11031,6 @@ const brandsListVettingsOutput = z.looseObject({
 				bandwidthId: reference.nullish(),
 				evpId: reference.nullish(),
 				vettingId: reference.nullish(),
-				vettingToken: z.string().nullish(),
 				vettingClass: z.string().nullish(),
 				vettingStatus: z.string().nullish(),
 				vettingScore: numeric.nullish(),
@@ -11309,7 +11239,6 @@ const tollFreeGetVerificationOutput = z.looseObject({
 		.nullish(),
 	blocked: z.boolean().nullish(),
 	blockedReason: z.string().nullish(),
-	cvToken: z.string().nullish(),
 });
 const tollFreeListUseCasesOutput = z.array(z.string());
 const tollFreeRequestVerificationOutput = z.null();
@@ -12370,7 +12299,6 @@ const portInsGetOutput = z.union([
 				lastName: z.string().nullish(),
 				middleInitial: z.string().nullish(),
 				name: z.string().nullish(),
-				pinNumber: z.string().nullish(),
 				serviceAddress: z
 					.looseObject({
 						addressLine2: z.string().nullish(),
@@ -12407,10 +12335,7 @@ const portInsGetOutput = z.union([
 			.nullish(),
 		triggered: z.boolean().nullish(),
 		wirelessInfo: z
-			.looseObject({
-				accountNumber: z.string().nullish(),
-				pinNumber: z.string().nullish(),
-			})
+			.looseObject({ accountNumber: z.string().nullish() })
 			.nullish(),
 	}),
 	z.looseObject({
@@ -12840,7 +12765,6 @@ const lineOptionsListOutput = z.union([
 								rewriteUser: z.string().nullish(),
 								callForward: z.string().nullish(),
 								callingNameDisplay: z.string().nullish(),
-								portOutPasscode: z.string().nullish(),
 								protected: z.string().nullish(),
 								sms: z.string().nullish(),
 								finalDestinationUri: z.string().nullish(),
@@ -12903,7 +12827,6 @@ const lineOptionsGetOutput = z.looseObject({
 				rewriteUser: z.string().nullish(),
 				callForward: z.string().nullish(),
 				callingNameDisplay: z.string().nullish(),
-				portOutPasscode: z.string().nullish(),
 				protected: z.string().nullish(),
 				sms: z.string().nullish(),
 				finalDestinationUri: z.string().nullish(),
@@ -12985,7 +12908,6 @@ const lineOptionsCreateOutput = z.looseObject({
 				rewriteUser: z.string().nullish(),
 				callForward: z.string().nullish(),
 				callingNameDisplay: z.string().nullish(),
-				portOutPasscode: z.string().nullish(),
 				protected: z.string().nullish(),
 				sms: z.string().nullish(),
 				finalDestinationUri: z.string().nullish(),
@@ -14037,7 +13959,6 @@ export const bandwidthEndpointOutputSchemas: {
 	'lookups.lookUp': typeof lookupsLookUpOutput;
 	'lookups.startBulk': typeof lookupsStartBulkOutput;
 	'lookups.getBulk': typeof lookupsGetBulkOutput;
-	'lookups.getCallerName': typeof lookupsGetCallerNameOutput;
 	'codes.sendByCall': typeof codesSendByCallOutput;
 	'codes.sendByText': typeof codesSendByTextOutput;
 	'codes.verify': typeof codesVerifyOutput;
@@ -14112,7 +14033,6 @@ export const bandwidthEndpointOutputSchemas: {
 	'locations.listNumbers': typeof locationsListNumbersOutput;
 	'locations.countNumbers': typeof locationsCountNumbersOutput;
 	'locations.getNumber': typeof locationsGetNumberOutput;
-	'locations.updateNumber': typeof locationsUpdateNumberOutput;
 	'applications.list': typeof applicationsListOutput;
 	'applications.get': typeof applicationsGetOutput;
 	'applications.listLocations': typeof applicationsListLocationsOutput;
@@ -14238,7 +14158,6 @@ export const bandwidthEndpointOutputSchemas: {
 	'lookups.lookUp': lookupsLookUpOutput,
 	'lookups.startBulk': lookupsStartBulkOutput,
 	'lookups.getBulk': lookupsGetBulkOutput,
-	'lookups.getCallerName': lookupsGetCallerNameOutput,
 	'codes.sendByCall': codesSendByCallOutput,
 	'codes.sendByText': codesSendByTextOutput,
 	'codes.verify': codesVerifyOutput,
@@ -14313,7 +14232,6 @@ export const bandwidthEndpointOutputSchemas: {
 	'locations.listNumbers': locationsListNumbersOutput,
 	'locations.countNumbers': locationsCountNumbersOutput,
 	'locations.getNumber': locationsGetNumberOutput,
-	'locations.updateNumber': locationsUpdateNumberOutput,
 	'applications.list': applicationsListOutput,
 	'applications.get': applicationsGetOutput,
 	'applications.listLocations': applicationsListLocationsOutput,
