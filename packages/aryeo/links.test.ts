@@ -33,6 +33,22 @@ it('hides the open links of an order, also inside other records', async () => {
 		title: 'payment_url',
 	});
 });
+it('hides them also in a record that comes without its type', async () => {
+	reply({ id: 'o1', payment_url: 'private', total_amount: 5 });
+	expect(
+		JSON.stringify(await endpoints.orders.get(ctx, { order_id: 'o1' })),
+	).not.toContain('private');
+});
+it('says so when a new session comes without its link', async () => {
+	for (const data of [{ id: 's1' }, { id: 's1', url: '' }]) {
+		reply(data);
+		await expect(
+			endpoints.orderForms.createSession(ctx, {
+				body: { order_form_id: 'f1', customer_id: 'c1', address_id: 'a1' },
+			}),
+		).rejects.toThrow('has no link');
+	}
+});
 it('shows them when somebody asks for the links', async () => {
 	reply(order());
 	expect(

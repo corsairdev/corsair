@@ -1873,18 +1873,6 @@ const appointmentsCreateInput = z.strictObject({
 				.boolean()
 				.describe('true tells the team members of the appointment.'),
 			notifyCustomer: z.boolean().describe('true tells the customer.'),
-			notify: z
-				.boolean()
-				.describe(
-					'true sends a message to the customer about it, false sends none.',
-				)
-				.optional(),
-			waive_fee: z
-				.boolean()
-				.describe(
-					'true waives the late postponement fee, false lets Aryeo charge it.',
-				)
-				.optional(),
 		})
 		.refine((v) => Date.parse(v.start_at) < Date.parse(v.end_at), {
 			path: ['end_at'],
@@ -1938,12 +1926,6 @@ const appointmentsRescheduleInput = z.strictObject({
 				.describe(
 					'true sends a message to the customer about it, false sends none.',
 				),
-			waive_fee: z
-				.boolean()
-				.describe(
-					'true waives the late postponement fee, false lets Aryeo charge it.',
-				)
-				.optional(),
 		})
 		.refine((v) => Date.parse(v.start_at) < Date.parse(v.end_at), {
 			path: ['end_at'],
@@ -1981,12 +1963,6 @@ const appointmentsUpdateInput = z.strictObject({
 			.describe(
 				'true sends a message to the customer about it, false sends none.',
 			),
-		waive_fee: z
-			.boolean()
-			.describe(
-				'true waives the late postponement fee, false lets Aryeo charge it.',
-			)
-			.optional(),
 	}),
 });
 const appointmentsSetItemsInput = z.strictObject({
@@ -2008,8 +1984,6 @@ const appointmentsPostponeInput = z.strictObject({
 			.describe(
 				'true waives the late postponement fee, false lets Aryeo charge it.',
 			),
-		start_at: moment.optional(),
-		end_at: moment.optional(),
 	}),
 });
 const appointmentsCancelInput = z.strictObject({
@@ -2020,14 +1994,6 @@ const appointmentsCancelInput = z.strictObject({
 			.describe(
 				'true sends a message to the customer about it, false sends none.',
 			),
-		start_at: moment.optional(),
-		end_at: moment.optional(),
-		waive_fee: z
-			.boolean()
-			.describe(
-				'true waives the late postponement fee, false lets Aryeo charge it.',
-			)
-			.optional(),
 	}),
 });
 const appointmentsAcceptInput = z.strictObject({

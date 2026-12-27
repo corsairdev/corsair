@@ -102,7 +102,7 @@ export const routes = {
 		description:
 			'Read one order with its payment, status and invoice links. Anybody who has a link can open it without a sign-in, so give them only to the customer.',
 		csv: ['include'],
-		tells: ['data', 'timestamp'],
+		tells: ['data'],
 	},
 	'orders.create': {
 		method: 'POST',
@@ -111,7 +111,7 @@ export const routes = {
 		riskLevel: 'destructive',
 		description:
 			'Create an order for a customer, who then owes its total. With notify true the customer and the team hear about it, which needs an address and a customer. Amounts of custom items are in cents.',
-		tells: ['data', 'timestamp'],
+		tells: ['data'],
 	},
 	'orders.setNotes': {
 		method: 'PUT',
@@ -120,7 +120,7 @@ export const routes = {
 		riskLevel: 'write',
 		description:
 			'Replace the internal notes of an order. Only the team sees them. null removes them.',
-		tells: ['data', 'timestamp'],
+		tells: ['data'],
 	},
 	'orders.setBillingAddress': {
 		method: 'PUT',
@@ -129,7 +129,7 @@ export const routes = {
 		riskLevel: 'destructive',
 		description:
 			'Change the billing address of an order. Send the whole address: Aryeo does not say what happens to the parts you leave out.',
-		tells: ['data', 'timestamp'],
+		tells: ['data'],
 	},
 	'orders.recordPayment': {
 		method: 'POST',
@@ -138,7 +138,7 @@ export const routes = {
 		riskLevel: 'destructive',
 		description:
 			'Record that an order was paid outside of Aryeo, such as in cash or by check. It takes no money, but the customer then owes less. Amounts are in cents.',
-		tells: ['data', 'timestamp'],
+		tells: ['data'],
 	},
 	'orders.refundPayment': {
 		method: 'POST',
@@ -147,7 +147,7 @@ export const routes = {
 		riskLevel: 'destructive',
 		description:
 			'Refund a payment of an order. Money can go back to the customer, and the API has no way to undo it. Aryeo names no unit for these two amounts, while its other amounts are in cents: read the payment with orders.get first.',
-		tells: ['data', 'timestamp'],
+		tells: ['data'],
 	},
 	'orders.getPaymentInfo': {
 		method: 'GET',
@@ -164,7 +164,7 @@ export const routes = {
 		riskLevel: 'destructive',
 		description:
 			'Take a discount off an order, from a saved coupon or for this order only. The customer owes less.',
-		tells: ['data', 'timestamp'],
+		tells: ['data'],
 	},
 	'orders.removeDiscount': {
 		method: 'DELETE',
@@ -189,7 +189,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description: 'Add a tax to an order. The customer owes more.',
-		tells: ['data', 'timestamp'],
+		tells: ['data'],
 	},
 	'orders.removeTax': {
 		method: 'DELETE',
@@ -206,7 +206,7 @@ export const routes = {
 		riskLevel: 'write',
 		description:
 			'Put a tag on an order. Take one from Aryeo by tag_id, or make a new one with tag.',
-		tells: ['data', 'timestamp'],
+		tells: ['data'],
 	},
 	'orders.setTags': {
 		method: 'PUT',
@@ -215,7 +215,7 @@ export const routes = {
 		riskLevel: 'destructive',
 		description:
 			'Replace all tags of an order. Tags that are not in the list come off, and an empty list takes all of them off.',
-		tells: ['data', 'timestamp'],
+		tells: ['data'],
 	},
 	'orders.removeTag': {
 		method: 'DELETE',
@@ -240,7 +240,7 @@ export const routes = {
 		riskLevel: 'destructive',
 		description:
 			'Add an item to an order. The customer owes more. Take it from a product variant, or give title, subtitle, description and unit_price_amount for a custom one. Amounts are in cents.',
-		tells: ['data', 'timestamp'],
+		tells: ['data'],
 	},
 	'orderItems.update': {
 		method: 'PUT',
@@ -249,7 +249,7 @@ export const routes = {
 		riskLevel: 'destructive',
 		description:
 			'Change an item of an order. A new quantity or price changes what the customer owes. Amounts are in cents.',
-		tells: ['data', 'timestamp'],
+		tells: ['data'],
 	},
 	'orderItems.delete': {
 		method: 'DELETE',
@@ -308,7 +308,7 @@ export const routes = {
 		riskLevel: 'destructive',
 		description:
 			'Book an appointment for an order. Check scheduling.listTimeslots first. The team and the customer get a message when you say so.',
-		tells: ['data', 'timestamp'],
+		tells: ['data'],
 	},
 	'appointments.schedule': {
 		method: 'PUT',
@@ -317,7 +317,7 @@ export const routes = {
 		riskLevel: 'destructive',
 		description:
 			'Give an appointment that has no time yet its time and its team.',
-		tells: ['data', 'timestamp'],
+		tells: ['data'],
 	},
 	'appointments.reschedule': {
 		method: 'PUT',
@@ -325,7 +325,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description: 'Move an appointment to another time.',
-		tells: ['data', 'timestamp'],
+		tells: ['data'],
 	},
 	'appointments.update': {
 		method: 'PUT',
@@ -334,7 +334,7 @@ export const routes = {
 		riskLevel: 'destructive',
 		description:
 			'Change the team, items, time or length of an appointment. The lists replace the saved ones. appointments.reschedule is the usual way to move one.',
-		tells: ['data', 'timestamp'],
+		tells: ['data'],
 	},
 	'appointments.setItems': {
 		method: 'PUT',
@@ -343,7 +343,7 @@ export const routes = {
 		riskLevel: 'destructive',
 		description:
 			'Replace the order items that are done at an appointment. Items that are not in the list come off.',
-		tells: ['data', 'timestamp'],
+		tells: ['data'],
 	},
 	'appointments.postpone': {
 		method: 'PUT',
@@ -351,7 +351,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description: 'Take the time off an appointment until a new one is found.',
-		tells: ['data', 'timestamp'],
+		tells: ['data'],
 	},
 	'appointments.cancel': {
 		method: 'PUT',
@@ -359,7 +359,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description: 'Cancel an appointment.',
-		tells: ['data', 'timestamp'],
+		tells: ['data'],
 	},
 	'appointments.accept': {
 		method: 'PUT',
@@ -367,7 +367,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description: 'Accept an appointment that was offered to a team member.',
-		tells: ['data', 'timestamp'],
+		tells: ['data'],
 	},
 	'appointments.decline': {
 		method: 'PUT',
@@ -376,7 +376,7 @@ export const routes = {
 		riskLevel: 'destructive',
 		description:
 			'Decline an appointment that was offered to a team member. The reason has to be one of those the company set up.',
-		tells: ['data', 'timestamp'],
+		tells: ['data'],
 	},
 	'appointments.deleteDraft': {
 		method: 'DELETE',
@@ -485,7 +485,7 @@ export const routes = {
 		riskLevel: 'write',
 		description:
 			'Block time in the calendar of team members, so that nobody books them.',
-		tells: ['data', 'timestamp'],
+		tells: ['data'],
 	},
 	'scheduling.getBlock': {
 		method: 'GET',
@@ -564,7 +564,7 @@ export const routes = {
 		riskLevel: 'write',
 		description:
 			'Create a listing for an address, to which photos and videos can be added in Aryeo.',
-		tells: ['data', 'timestamp'],
+		tells: ['data'],
 	},
 	'listings.update': {
 		method: 'PUT',
@@ -573,7 +573,7 @@ export const routes = {
 		riskLevel: 'write',
 		description:
 			'Change the title, description, size, rooms, MLS number or type of a listing. The property website shows it. Aryeo does not say whether fields you leave out stay, so read the listing first and send all of these that it should keep. listings.updateStatus changes status and price.',
-		tells: ['data', 'timestamp'],
+		tells: ['data'],
 	},
 	'listings.updateStatus': {
 		method: 'PUT',
@@ -582,7 +582,7 @@ export const routes = {
 		riskLevel: 'destructive',
 		description:
 			'Change the status, price, address, showcase or draft state of a listing. The property website shows it at once.',
-		tells: ['data', 'timestamp'],
+		tells: ['data'],
 	},
 	'listings.searchDetails': {
 		method: 'GET',
@@ -620,7 +620,7 @@ export const routes = {
 		riskLevel: 'write',
 		description:
 			'Change the title of a video. The property website can show it.',
-		tells: ['data', 'timestamp'],
+		tells: ['data'],
 	},
 	'videos.delete': {
 		method: 'DELETE',
@@ -637,7 +637,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'write',
 		description: 'Save an address for an order or a listing.',
-		tells: ['data', 'timestamp'],
+		tells: ['data'],
 	},
 	'addresses.get': {
 		method: 'GET',
@@ -653,7 +653,7 @@ export const routes = {
 		riskLevel: 'write',
 		description:
 			'Correct an address. Every order, listing and appointment that uses it changes too.',
-		tells: ['data', 'timestamp'],
+		tells: ['data'],
 	},
 	'customers.list': {
 		method: 'GET',
@@ -692,7 +692,7 @@ export const routes = {
 		riskLevel: 'destructive',
 		description:
 			'Create a customer who can sign in and order. With customer_team_id they join that team and see its orders. Aryeo has activation emails for customers and does not say whether this sends one.',
-		tells: ['data', 'timestamp'],
+		tells: ['data'],
 	},
 	'customers.listUsers': {
 		method: 'GET',
@@ -772,7 +772,7 @@ export const routes = {
 		riskLevel: 'destructive',
 		description:
 			'Add a person to the customer team with this affiliate ID. They can then see and place orders of the team.',
-		tells: ['data', 'timestamp'],
+		tells: ['data'],
 	},
 	'customerTeams.addTag': {
 		method: 'POST',
@@ -781,7 +781,7 @@ export const routes = {
 		riskLevel: 'write',
 		description:
 			'Put a tag on a customer team. Take one from Aryeo by tag_id, or make a new one with tag.',
-		tells: ['data', 'timestamp'],
+		tells: ['data'],
 	},
 	'customerTeams.setTags': {
 		method: 'PUT',
@@ -869,7 +869,7 @@ export const routes = {
 		riskLevel: 'write',
 		description:
 			'Put a tag on a product. Take one from Aryeo by tag_id, or make a new one with tag.',
-		tells: ['data', 'timestamp'],
+		tells: ['data'],
 	},
 	'products.setTags': {
 		method: 'PUT',
@@ -878,7 +878,7 @@ export const routes = {
 		riskLevel: 'destructive',
 		description:
 			'Replace all tags of a product. Tags that are not in the list come off, and an empty list takes all of them off.',
-		tells: ['data', 'timestamp'],
+		tells: ['data'],
 	},
 	'products.removeTag': {
 		method: 'DELETE',
@@ -911,7 +911,7 @@ export const routes = {
 		riskLevel: 'destructive',
 		description:
 			'Prepare a filled-in order form and get its link. The link opens without a sign-in and shows the data of the customer, so give it only to them. Nobody gets a message, and nothing is ordered until they send the form.',
-		tells: ['data', 'timestamp'],
+		tells: ['data'],
 	},
 	'tags.create': {
 		method: 'POST',
@@ -919,7 +919,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'write',
 		description: 'Create a tag.',
-		tells: ['data', 'timestamp'],
+		tells: ['data'],
 	},
 	'tags.update': {
 		method: 'PUT',
@@ -949,7 +949,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'write',
 		description: 'Create a task for a team member.',
-		tells: ['data', 'timestamp'],
+		tells: ['data'],
 	},
 	'tasks.update': {
 		method: 'PUT',
@@ -958,7 +958,7 @@ export const routes = {
 		riskLevel: 'write',
 		description:
 			'Change a task. Aryeo does not say whether fields you leave out stay, so read it first and send all of them.',
-		tells: ['data', 'timestamp'],
+		tells: ['data'],
 	},
 	'tasks.complete': {
 		method: 'PUT',
@@ -966,7 +966,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'write',
 		description: 'Mark a task as done.',
-		tells: ['data', 'timestamp'],
+		tells: ['data'],
 	},
 	'tasks.reopen': {
 		method: 'PUT',
@@ -974,7 +974,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'write',
 		description: 'Open a task again that was done.',
-		tells: ['data', 'timestamp'],
+		tells: ['data'],
 	},
 	'tasks.delete': {
 		method: 'DELETE',

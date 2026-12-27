@@ -251,6 +251,7 @@ it('does not return a refusal inside a 200 as a record', async () => {
 			[{ status: 422, success: false, message: 'private' }, 422],
 			[{ success: false }, 400],
 			[{ error: { code: 'no_stock', message: 'private' } }, 400],
+			[{ status: 'error', message: 'private' }, 400],
 		] as const) {
 			mock().mockResolvedValueOnce(Response.json(body));
 			const error = await refusal(c);
@@ -333,6 +334,53 @@ it.each([
 	expect(endpointMeta[id].riskLevel).toBe('destructive');
 });
 it.each<[string, Json, string]>([
+	[
+		'appointments.create',
+		{
+			body: {
+				order_id: 'a',
+				start_at: '2027-06-30T20:30:00Z',
+				end_at: '2027-06-30T21:30:00Z',
+				notifyCompany: true,
+				notifyCustomer: true,
+				waive_fee: true,
+			},
+		},
+		'body',
+	],
+	[
+		'appointments.reschedule',
+		{
+			appointment_id: 'a',
+			body: {
+				start_at: '2027-06-30T20:30:00Z',
+				end_at: '2027-06-30T21:30:00Z',
+				notify: true,
+				waive_fee: true,
+			},
+		},
+		'body',
+	],
+	[
+		'appointments.cancel',
+		{
+			appointment_id: 'a',
+			body: { notify: true, start_at: '2027-06-30T20:30:00Z' },
+		},
+		'body',
+	],
+	[
+		'appointments.postpone',
+		{
+			appointment_id: 'a',
+			body: {
+				notify: true,
+				waive_fee: false,
+				start_at: '2027-06-30T20:30:00Z',
+			},
+		},
+		'body',
+	],
 	['orders.create', { body: { customer_id: 'a' } }, 'body.notify'],
 	['appointments.cancel', { appointment_id: 'a', body: {} }, 'body.notify'],
 	[
@@ -501,12 +549,24 @@ it('reads a reply the reference does not show', async () => {
 		'false',
 		'0',
 		'"Failed"',
+		'["Failed"]',
+		'[{"success":false,"id":1}]',
 		'{"message":"Could not be updated"}',
 		'{"status":"pending"}',
 	]) {
 		mock().mockResolvedValueOnce(new Response(body));
 		expect((await refusal(change)).message).toContain(
 			'in a way it does not document. Check the outcome before retrying',
+		);
+	}
+	mock().mockResolvedValueOnce(new Response('Successfully created'));
+	expect(await call(change.id, change.args)).toEqual({
+		message: 'Successfully created',
+	});
+	for (const body of ['Could not be created', '<p>Successfully created</p>']) {
+		mock().mockResolvedValueOnce(new Response(body));
+		expect((await refusal(change)).message).toContain(
+			"but its reply couldn't be read",
 		);
 	}
 });
