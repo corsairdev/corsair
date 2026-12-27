@@ -56,6 +56,10 @@ export type Route = {
 	accepted?: true;
 	/** Words in a reply that is no JSON, and that mean the change is made. */
 	says?: string;
+	/** The read whose settings go along with this change. */
+	saved?: string;
+	/** Links that this reply is allowed to show. */
+	reveals?: readonly string[];
 	/** Email addresses this writes to, so they can not be placeholders. */
 	mails?: readonly string[];
 	/** The reply is a file. It comes back as base64 with its type and size. */
@@ -90,7 +94,6 @@ export const routes = {
 		query: [
 			'timing',
 			'show_template',
-			'bmid',
 			'sort_start_date',
 			'included_sub_channel_ids',
 			'page',
@@ -159,13 +162,7 @@ export const routes = {
 		description:
 			'Create a channel under one of yours. The organizer gets control of it. BigMarker does not say if they get an email about it.',
 		mails: ['organizer_email'],
-		tells: [
-			'channel_id',
-			'description',
-			'channel_hosts',
-			'channel_url',
-			'name',
-		],
+		tells: ['channel_id'],
 	},
 	'channels.deleteSubchannel': {
 		method: 'DELETE',
@@ -234,9 +231,9 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description:
-			'Give someone full admin rights on a channel: they can change and delete its webinars and see all registrations.',
+			'Give someone full admin rights on a channel: they can change and delete its webinars and see all registrations. BigMarker does not say if they get an email about it.',
 		mails: ['email'],
-		tells: ['admin_id', 'first_name', 'last_name', 'bio', 'title'],
+		tells: ['admin_id'],
 	},
 	'admins.update': {
 		method: 'PUT',
@@ -245,7 +242,7 @@ export const routes = {
 		riskLevel: 'write',
 		description:
 			'Change the name, photo, title or bio of an admin. People see them at once on the pages of the channel.',
-		tells: ['admin_id', 'first_name', 'last_name', 'bio', 'title'],
+		tells: ['admin_id'],
 	},
 	'admins.delete': {
 		method: 'DELETE',
@@ -280,7 +277,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'read',
 		description:
-			'Read one webinar: its times, page, settings, dial-in data and recording. Webhook addresses show their host only.',
+			'Read one webinar: its times, page, settings, phone access and recording. dial_in_information has the passcode with which anyone can call in. Webhook addresses show their host only.',
 		matches: { conference_id: 'id' },
 	},
 	'conferences.search': {
@@ -338,14 +335,8 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description:
-			'Create a webinar. A public one is listed for everybody at once. Unless you turn them off, BigMarker emails its presenters, and later everybody who registers: a confirmation, reminders and a request for a review. Everybody can watch the recording unless who_can_watch_recording says otherwise.',
-		tells: [
-			'copy_webinar_id',
-			'master_webinar_id',
-			'channel_id',
-			'id',
-			'duration',
-		],
+			'Create a webinar. A public one is listed for everybody at once. Unless you turn them off, BigMarker emails its presenters, and later everybody who registers: a confirmation, reminders and a request for a review. Everybody can watch the recording unless who_can_watch_recording says otherwise. Read the webinar right afterwards: with auto_invite_all_channel_members BigMarker invites everybody who follows the channel after 24 hours, and that is switched off in BigMarker.',
+		tells: ['id'],
 	},
 	'conferences.update': {
 		method: 'PUT',
@@ -353,15 +344,10 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description:
-			'Change a webinar. People see it at once on its page. BigMarker does not say if registered people get an email about a new time, and only says of one field that it stays when it is left out, so read the webinar before and after.',
+			'Change a webinar. People see it at once on its page. BigMarker names defaults for fields that are left out, such as a recording that everyone can watch. So the plugin reads the webinar first and sends its privacy, recording access, length, webcast mode and presenter reminders along. Webhooks and the title banner cannot be read and may fall back: set them again. BigMarker has an email for a new date and does not say if this call sends it.',
 		matches: { conference_id: 'id' },
-		tells: [
-			'copy_webinar_id',
-			'master_webinar_id',
-			'channel_id',
-			'id',
-			'duration',
-		],
+		saved: 'conferences.get',
+		tells: ['id'],
 	},
 	'conferences.setWebhooks': {
 		method: 'PUT',
@@ -369,15 +355,10 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description:
-			'Set where BigMarker sends the registrations, attendance and other events of a webinar. That address then gets names, emails and personal join links. Most kinds need an Enterprise plan.',
+			'Set where BigMarker sends the registrations, attendance and other events of a webinar. That address then gets names, emails and personal join links. BigMarker switches off what is left out by default and does not show what is on, so send every webhook that should stay. Privacy and recording access are read first and sent along. Most kinds need an Enterprise plan.',
 		matches: { conference_id: 'id' },
-		tells: [
-			'copy_webinar_id',
-			'master_webinar_id',
-			'channel_id',
-			'id',
-			'duration',
-		],
+		saved: 'conferences.get',
+		tells: ['id'],
 	},
 	'conferences.cancel': {
 		method: 'POST',
@@ -385,7 +366,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description:
-			'Cancel a webinar, or one session of a recurring one. It stays on record, its reminders stop, and people can reopen it in BigMarker. No cancellation email goes out: people who registered do not hear of it unless you tell them.',
+			'Cancel a webinar, or one session of a recurring one. It stays on record, its reminders stop, and people can reopen it in BigMarker. No cancellation email goes out, whatever send_cancellation_email says: people who registered do not hear of it unless you tell them.',
 		proof: { status: 'cancelled' },
 		matches: { conference_id: 'conference_id' },
 		tells: ['conference_id'],
@@ -396,7 +377,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description:
-			'Delete a webinar for good, with its registrations, content and settings. conferences.cancel keeps them.',
+			'Delete a webinar for good, with its registrations, content and settings. BigMarker does not say if registered people get an email about it. conferences.cancel keeps everything.',
 		empty: true,
 	},
 	'conferences.createEntryLink': {
@@ -416,7 +397,7 @@ export const routes = {
 		riskLevel: 'write',
 		description:
 			'Load a file into a webinar before it starts, such as slides or a video. BigMarker fetches it from a public address. Attendees see it when a presenter shows it, or by itself with autoplay.',
-		tells: ['id', 'file_type'],
+		tells: ['id'],
 	},
 	'files.delete': {
 		method: 'PUT',
@@ -434,7 +415,7 @@ export const routes = {
 		riskLevel: 'destructive',
 		description:
 			'Give the attendees of a webinar a file or a link. They can open it at once in the room, and on the page of the webinar where handouts are shown.',
-		tells: ['id', 'handout_name', 'icon_url', 'handout_link', 'handout_url'],
+		tells: ['id'],
 	},
 	'handouts.list': {
 		method: 'GET',
@@ -451,7 +432,7 @@ export const routes = {
 		description:
 			'Change the title, file or link of a handout. Attendees get the new one at once.',
 		matches: { handout_id: 'id' },
-		tells: ['id', 'handout_name', 'icon_url', 'handout_link', 'handout_url'],
+		tells: ['id'],
 	},
 	'handouts.delete': {
 		method: 'POST',
@@ -475,7 +456,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description:
-			'Publish the recording of a webinar. Who can watch it depends on who_can_watch_recording of the webinar, which is everyone unless it was changed.',
+			'Publish the recording of a webinar. Who can watch it depends on who_can_watch_recording of the webinar, which is everyone unless it was changed. BigMarker has an email for this that goes to everybody who registered. In BigMarker a person chooses who gets it, here nobody is asked: look at the emails of the webinar first.',
 		proof: { published_status: 'Your recording is now published.' },
 		tells: ['published_status'],
 	},
@@ -545,7 +526,7 @@ export const routes = {
 		],
 		riskLevel: 'read',
 		description:
-			'List who registered for a webinar. enter_url lets anyone into the webinar as that person. The reply does not say if there are more, so ask for the next page until one comes back with fewer rows.',
+			'List who registered for a webinar. Personal join links and BMIDs are left out: registrations.revealJoinLink gives the link of one person. The reply does not say if there are more, so ask for the next page until one comes back with fewer rows.',
 	},
 	'registrations.listWithFields': {
 		method: 'GET',
@@ -562,7 +543,7 @@ export const routes = {
 		],
 		riskLevel: 'read',
 		description:
-			'List who registered for a webinar, newest first, with their answers on the form, status, country and attendance. enter_url lets anyone into the webinar as that person. BigMarker returns one page at a time: total_pages says how many there are.',
+			'List who registered for a webinar, newest first, with their answers on the form, status, country and attendance. Personal join links and BMIDs are left out: registrations.revealJoinLink gives the link of one person. BigMarker returns one page at a time: total_pages says how many there are.',
 	},
 	'registrations.listCheckedIn': {
 		method: 'GET',
@@ -570,7 +551,7 @@ export const routes = {
 		query: ['page', 'per_page', 'start_time', 'end_time'],
 		riskLevel: 'read',
 		description:
-			'List who checked in to a webinar in person. enter_url lets anyone into the webinar as that person. BigMarker returns one page at a time: total_pages says how many there are.',
+			'List who checked in to a webinar in person. Personal join links and BMIDs are left out: registrations.revealJoinLink gives the link of one person. BigMarker returns one page at a time: total_pages says how many there are.',
 		matches: { page: 'current_page' },
 	},
 	'registrations.listForChannel': {
@@ -582,12 +563,11 @@ export const routes = {
 			'start_time',
 			'end_time',
 			'email',
-			'bmid',
 			'use_api_name',
 		],
 		riskLevel: 'read',
 		description:
-			'List who registered for any webinar of a channel. The same person comes once for each webinar. enter_url lets anyone into the webinar as that person. The reply does not say if there are more, so ask for the next page until one comes back with fewer rows.',
+			'List who registered for any webinar of a channel. The same person comes once for each webinar. Personal join links and BMIDs are left out: registrations.revealJoinLink gives the link of one person. The reply does not say if there are more, so ask for the next page until one comes back with fewer rows.',
 	},
 	'registrations.listConferences': {
 		method: 'GET',
@@ -596,6 +576,16 @@ export const routes = {
 		riskLevel: 'read',
 		description:
 			'List the IDs of the webinars of a channel that an email address is registered for.',
+	},
+	'registrations.revealJoinLink': {
+		method: 'GET',
+		path: '/conferences/registrations_with_fields/{conference_id}',
+		query: ['email'],
+		riskLevel: 'destructive',
+		description:
+			'Get the personal join link of one person who registered. Whoever has it gets into the webinar as that person, so give it to nobody else. BigMarker already emails it to them with the confirmation.',
+		reveals: ['enter_url'],
+		tells: ['registrations'],
 	},
 	'registrations.getStatus': {
 		method: 'GET',
@@ -610,8 +600,9 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description:
-			'Register someone for a webinar. The reply has their personal link into the room. BigMarker emails them a confirmation and reminders, unless those are turned off for the webinar. For someone who is registered already use registrations.createOrUpdate.',
+			'Register someone for a webinar. The reply has their personal link into the room. Ask the person first: this skips the consent box of the form. BigMarker emails them a confirmation and reminders, unless those are turned off for the webinar. For someone who is registered already use registrations.createOrUpdate.',
 		tells: ['conference_url', 'conference_registration'],
+		reveals: ['conference_url', 'assessment_url'],
 		form: [
 			'id',
 			'email',
@@ -631,8 +622,9 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description:
-			'Register someone for a webinar, or change the registration they have. Only the answers you send change. The reply has their personal link into the room. BigMarker emails them a confirmation and reminders, unless those are turned off for the webinar.',
+			'Register someone for a webinar, or change the registration they have. Only the answers you send change. The reply has their personal link into the room. Ask the person first: this skips the consent box of the form. BigMarker emails them a confirmation and reminders, unless those are turned off for the webinar.',
 		tells: ['conference_url', 'conference_registration'],
+		reveals: ['conference_url', 'assessment_url'],
 		form: [
 			'id',
 			'email',
@@ -652,7 +644,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description:
-			'Unregister someone from a webinar. BigMarker does not say if their data goes too: registrations.cancel keeps it.',
+			'Unregister someone from a webinar. Their data is removed from the registrations for good. registrations.cancel keeps it.',
 		empty: true,
 		form: ['id', 'email'],
 	},
@@ -662,10 +654,10 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description:
-			'Cancel the registration of someone. Their data stays, and their link no longer lets them in.',
+			'Cancel the registration of someone. Their data stays, and their link no longer lets them in. BigMarker can email them a cancellation.',
 		proof: { registration_status: 'cancelled' },
 		form: ['id', 'email'],
-		tells: ['registration_id', 'email', 'registration_status'],
+		tells: ['registration_id'],
 	},
 	'registrations.setWaitlistStatus': {
 		method: 'PUT',
@@ -676,13 +668,7 @@ export const routes = {
 			'Accept or deny someone on the waitlist. BigMarker emails them about it when that email is on for the webinar. For a recurring webinar give the ID of the session. registrations.listWithFields with include_all_status shows who waits.',
 		proof: { waitlist_status: 'args.status' },
 		form: ['status', 'bmid', 'email'],
-		tells: [
-			'registration_id',
-			'email',
-			'bmid',
-			'waitlist_status',
-			'registration_status',
-		],
+		tells: ['registration_id'],
 	},
 	'registrations.checkIn': {
 		method: 'PUT',
@@ -756,19 +742,13 @@ export const routes = {
 		riskLevel: 'destructive',
 		description:
 			'Add a presenter to a webinar. They can speak in it, and with can_manage or is_moderator also run it. No email goes to them unless you ask for it.',
+		tells: ['presenter_id', 'member_id'],
 		fixed: {
 			send_presenter_invitation_email_on_create: false,
 			schedule_presenter_reminder_email_on_create: false,
 			add_to_channel_subscriber_list: false,
 		},
 		mails: ['presenter_email'],
-		tells: [
-			'presenter_id',
-			'presenter_dial_in_id',
-			'member_id',
-			'conference_id',
-			'display_name',
-		],
 	},
 	'presenters.list': {
 		method: 'GET',
@@ -791,13 +771,7 @@ export const routes = {
 		riskLevel: 'write',
 		description:
 			'Change the profile of a presenter: name, photo, texts, links and where they show. Fields you leave out stay, and an empty text clears one. People see it at once on the page of the webinar. Their rights have presenters.setRights.',
-		tells: [
-			'presenter_id',
-			'presenter_dial_in_id',
-			'member_id',
-			'conference_id',
-			'display_name',
-		],
+		tells: ['presenter_id', 'member_id'],
 	},
 	'presenters.setRights': {
 		method: 'PUT',
@@ -806,13 +780,7 @@ export const routes = {
 		riskLevel: 'destructive',
 		description:
 			'Set what a presenter may do: manage or moderate the webinar, share their screen, mute people, start and end it, or download reports. Rights you leave out stay. The allow_to_… rights count only with enable_individual.',
-		tells: [
-			'presenter_id',
-			'presenter_dial_in_id',
-			'member_id',
-			'conference_id',
-			'display_name',
-		],
+		tells: ['presenter_id', 'member_id'],
 	},
 	'presenters.delete': {
 		method: 'DELETE',
@@ -829,7 +797,7 @@ export const routes = {
 		riskLevel: 'write',
 		description:
 			'Create a poll for a webinar. It waits until someone opens it with polls.setState or in the room. polls.update can put it on the landing page.',
-		tells: ['id', 'club_profile_id', 'selection_method', 'question', 'choices'],
+		tells: ['id'],
 	},
 	'polls.update': {
 		method: 'PUT',
@@ -839,7 +807,7 @@ export const routes = {
 		description:
 			'Change a poll, or put it on the landing page of the webinar, where everybody can answer it. BigMarker does not say what new choices do to answers that were given.',
 		matches: { 'body.poll_id': 'id' },
-		tells: ['id', 'club_profile_id', 'selection_method', 'question', 'choices'],
+		tells: ['id'],
 	},
 	'polls.setState': {
 		method: 'PUT',
@@ -916,7 +884,7 @@ export const routes = {
 		riskLevel: 'destructive',
 		description:
 			'Create a meeting space, a room that is always open under its own address.',
-		tells: ['id', 'title', 'url', 'knock_to_enter', 'auto_share_camera'],
+		tells: ['id'],
 	},
 	'meetingSpaces.get': {
 		method: 'GET',
@@ -932,9 +900,10 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description:
-			'Change a meeting space. BigMarker wants the title and url every time: another url breaks the address people have. It does not say if other fields stay when they are left out.',
+			'Change a meeting space. BigMarker wants the title and url every time: another url breaks the address people have. The plugin reads it first and sends the camera, phone and style settings along, because BigMarker names defaults for them. It does not say if pictures and the owner stay when they are left out.',
 		matches: { meeting_space_id: 'id' },
-		tells: ['id', 'title', 'url', 'knock_to_enter', 'auto_share_camera'],
+		saved: 'meetingSpaces.get',
+		tells: ['id'],
 	},
 	'automations.list': {
 		method: 'GET',
@@ -1006,7 +975,7 @@ export const routes = {
 		query: ['current_page', 'per_page'],
 		riskLevel: 'read',
 		description:
-			'List the chat messages of a webinar. BigMarker returns one page at a time: total_pages says how many there are.',
+			'List the chat messages of a webinar, with the name and email of who wrote them. BigMarker does not say if private messages are among them. BigMarker returns one page at a time: total_pages says how many there are.',
 		matches: { current_page: 'current_page' },
 	},
 	'reports.questions': {

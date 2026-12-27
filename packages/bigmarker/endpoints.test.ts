@@ -70,7 +70,11 @@ const refusal = (c: Case): Promise<ApiError> =>
 		() => {
 			throw new Error(c.id + ' was not refused');
 		},
-		(error: ApiError) => error,
+		(error: ApiError) => {
+			// What a caller gets to see is the body.
+			expect(error.body).toEqual({ message: error.message });
+			return error;
+		},
 	);
 
 it('has a request fixture for every route', () => {
@@ -93,6 +97,9 @@ it.each(cases)('$id sends $method and reads the reply', async (c) => {
 			.slice(0, -1)
 			.map(([url, init]) => [init?.method, String(url)]),
 	).toEqual((c.before ?? []).map((look) => [look.method, look.url]));
+	// fetch refuses what a mock takes, such as a GET with a body.
+	for (const [sentTo, options] of spy.mock.calls)
+		expect(() => new Request(sentTo, options)).not.toThrow();
 	const [url, init] = spy.mock.calls.at(-1)!;
 	expect(String(url)).toBe(c.url);
 	expect(init?.method).toBe(c.method);
@@ -185,12 +192,22 @@ it('keeps a refusal apart from a key that is not accepted', async () => {
 		],
 		[
 			{ error: 'This is not a recurring conference.' },
-			403,
+			409,
 			'This is not a recurring conference',
 		],
 		[
+			{ error: 'This recording is already published.' },
+			409,
+			'already published',
+		],
+		[
+			{ type: 'premium_channel_required', message: 'x' },
+			402,
+			'upgrade your account',
+		],
+		[
 			{ type: 'conference_already_cancelled', message: 'x' },
-			403,
+			409,
 			'has already been cancelled',
 		],
 		[
@@ -215,8 +232,12 @@ it('keeps a refusal apart from a key that is not accepted', async () => {
 		expect(error.message).toContain(text);
 		expect(error.message).not.toContain('private');
 	}
-	mock().mockResolvedValueOnce(new Response('', { status: 401 }));
-	expect(await refusal(c)).toMatchObject({ status: 401 });
+	for (const body of ['', '<html>', '{}']) {
+		mock().mockResolvedValueOnce(new Response(body, { status: 401 }));
+		const error = await refusal(c);
+		expect(error).toMatchObject({ status: 401 });
+		expect(error.message).toContain('gave no reason. The key can be wrong');
+	}
 	mock().mockResolvedValueOnce(
 		Response.json({ error: { type: 'conference_ended' } }, { status: 400 }),
 	);
@@ -364,6 +385,286 @@ it('tries the second address of a file only when the first is not there', async 
 	spy.mockResolvedValueOnce(Response.json({}, { status: 500 }));
 	expect(await refusal(c)).toMatchObject({ status: 500 });
 });
+it('sends the saved privacy and recording access along with every change', async () => {
+	for (const id of ['conferences.update', 'conferences.setWebhooks']) {
+		const c = find(id);
+		const saved = c.before![0]!.response as Json;
+		const spy = mock();
+		// What the change itself names wins over what is saved.
+		if (id === 'conferences.update') {
+			answer(c, Response.json({ id: c.args.conference_id! }));
+			await call(id, {
+				...c.args,
+				body: { privacy: 'public', duration_minutes: 30 },
+			});
+			expect(JSON.parse(lastBody(spy))).toMatchObject({
+				privacy: 'public',
+				duration_minutes: 30,
+				who_can_watch_recording: 'channel_admin_only',
+			});
+		}
+		for (const name of ['privacy', 'who_can_watch_recording']) {
+			spy.mockClear();
+			spy.mockResolvedValueOnce(Response.json({ ...saved, [name]: null }));
+			const error = await refusal(c);
+			expect(error).toMatchObject({ status: 400, statusText: 'Not sent' });
+			expect(error.message).toContain('does not show ' + name);
+			expect(spy.mock.calls.map(([, init]) => init?.method)).toEqual(['GET']);
+		}
+		// A room that is always open has no length that an update takes.
+		answer(
+			{
+				...c,
+				before: [{ ...c.before![0]!, response: { ...saved, duration: 1440 } }],
+			},
+			Response.json(c.response),
+		);
+		await call(id, c.args);
+		expect(JSON.parse(lastBody(spy)).duration_minutes).toBeUndefined();
+	}
+});
+it.each<[string, Json, Json, string]>([
+	['conferences.update', { title: 'New' }, { title: 'Old' }, 'title'],
+	[
+		'conferences.update',
+		{ title: 'New' },
+		{ who_can_watch_recording: 'everyone' },
+		'who_can_watch_recording',
+	],
+	[
+		'conferences.create',
+		{ channel_id: 'c1', title: 'Demo', privacy: 'private' },
+		{ privacy: 'public' },
+		'privacy',
+	],
+	[
+		'meetingSpaces.update',
+		{ title: 'Room', url: 'acme-team', knock_to_enter: 'Closed' },
+		{ knock_to_enter: 'Open' },
+		'knock_to_enter',
+	],
+	[
+		'presenters.setRights',
+		{ can_manage: false },
+		{ can_manage: true },
+		'can_manage',
+	],
+])(
+	'%s with %j is not done when the reply shows %j',
+	async (id, body, shown, name) => {
+		const c = find(id);
+		answer(
+			c,
+			Response.json({
+				...(c.response as Json),
+				title: (body.title ?? null) as Value,
+				...shown,
+			}),
+		);
+		const error = await refusal({ ...c, args: { ...c.args, body } });
+		expect(error).toMatchObject({ status: 409 });
+		expect(error.message).toContain('now shows another ' + name + '. Look at');
+	},
+);
+it('takes only the documented words for a finished deletion', async () => {
+	for (const c of cases.filter((x) => byId[x.id]!.empty)) {
+		for (const success of [
+			'Nothing was deleted',
+			'Not deleted',
+			'false',
+			'Your handout has not been deleted!',
+			'x',
+		]) {
+			answer(c, Response.json({ success }));
+			expect((await refusal(c)).message).toContain('Check the outcome');
+		}
+		for (const success of [
+			'Your handout has been deleted!',
+			'Your file has been successfully deleted!',
+			'Successfully added!',
+		]) {
+			answer(c, Response.json({ success }));
+			expect(await call(c.id, c.args)).toBeNull();
+		}
+	}
+});
+const JOIN = 'https://www.bigmarker.com/acme/tour?bmid=private';
+it('shows no personal link or BMID in any read', async () => {
+	const person = {
+		email: 'jane@acme.test',
+		enter_url: JOIN,
+		bmid: 'private',
+		BMID: 'private',
+	};
+	for (const [id, args, body] of [
+		[
+			'registrations.list',
+			{ conference_id: 'a1' },
+			{ registrations: [person] },
+		],
+		[
+			'registrations.listWithFields',
+			{ conference_id: 'a1' },
+			{ registrations: [person] },
+		],
+		[
+			'registrations.listForChannel',
+			{ channel_url: 'acme' },
+			{ registrations: [person] },
+		],
+		[
+			'admins.list',
+			{ channel_url: 'acme' },
+			[{ admin_id: 'd1', bmid: 'private' }],
+		],
+		[
+			'presenters.list',
+			{ conference_id: 'a1' },
+			{ presenters: [{ presenter_id: 'p1', presenter_url: JOIN }] },
+		],
+		[
+			'reports.registrations',
+			{ conference_id: 'a1' },
+			{ registrations: [person] },
+		],
+		[
+			'reports.chats',
+			{ conference_id: 'a1' },
+			{ chats: [{ ...person, chat: 'hi' }] },
+		],
+	] as [string, Json, Value][]) {
+		mock().mockResolvedValueOnce(Response.json(body));
+		expect(JSON.stringify(await call(id, args))).not.toContain('private');
+	}
+	// Someone who is registered here gets their link from the one who registers them.
+	const c = find('registrations.create');
+	mock().mockResolvedValueOnce(
+		Response.json({ conference_url: JOIN, conference_registration: person }),
+	);
+	expect(await call(c.id, c.args)).toEqual({
+		conference_url: JOIN,
+		conference_registration: { email: 'jane@acme.test' },
+	});
+});
+it('gives the link of the one person who was asked for', async () => {
+	const args = { conference_id: 'a1', email: 'jane@acme.test' };
+	const other = {
+		email: 'xjane@acme.test',
+		enter_url: 'https://www.bigmarker.com/private',
+	};
+	const jane = {
+		email: 'Jane@acme.test',
+		enter_url: JOIN,
+		conference_id: 'a1',
+	};
+	mock().mockResolvedValueOnce(Response.json({ registrations: [other, jane] }));
+	expect(await call('registrations.revealJoinLink', args)).toEqual({
+		links: [{ conference_id: 'a1', enter_url: JOIN }],
+	});
+	for (const registrations of [[], [other], [{ email: 'jane@acme.test' }]]) {
+		mock().mockResolvedValueOnce(Response.json({ registrations }));
+		const error = await call('registrations.revealJoinLink', args).catch(
+			(e) => e,
+		);
+		expect(error).toMatchObject({ status: 404 });
+		expect(String(error)).not.toContain('jane');
+	}
+});
+it.each<[string, Json, string, Value[], Value[]]>([
+	[
+		'conferences.update',
+		{ conference_id: 'a1', body: {} },
+		'auto_unpublish_after',
+		['never', 'specific', '48'],
+		['soon', '2 days', '-1'],
+	],
+	[
+		'conferences.update',
+		{ conference_id: 'a1', body: {} },
+		'banner_filter_percentage',
+		['0', '0.6', '0.25'],
+		['0.7', '1', '60%'],
+	],
+	[
+		'conferences.update',
+		{ conference_id: 'a1', body: {} },
+		'sub_url',
+		['product-tour', 'tour_2'],
+		['a b', 'a/b', 'ü'],
+	],
+	[
+		'conferences.update',
+		{ conference_id: 'a1', body: {} },
+		'duration_minutes',
+		[1, 720, '45'],
+		[0, 721, '45 min'],
+	],
+	[
+		'conferences.update',
+		{ conference_id: 'a1', body: {} },
+		'recurring_start_times',
+		[['2027-01-20 15:00:00+02:00'], ['2027-01-20 15:00-05:00']],
+		[['2027-01-20 15:00'], ['2027-02-30 15:00:00+02:00'], []],
+	],
+	[
+		'meetingSpaces.update',
+		{ meeting_space_id: 'm1', body: { title: 'Room', knock_to_enter: 'Open' } },
+		'url',
+		['acme', 'acme-team-2', 'A'],
+		['-acme', 'acme-', 'acme.team', ''],
+	],
+	[
+		'series.addSessions',
+		{ body: { series_id: 's1' } },
+		'session_ids',
+		['a1', 'a1,b2', 'a1 , b2'],
+		['', 'a1,', 'a1 b2'],
+	],
+	[
+		'channels.addToList',
+		{ channel_id: 'c1', body: { list_type: 'block_list' } },
+		'emails',
+		['a@acme.test', '*@acme.test, b@acme.test'],
+		['*', '*@*', '*@*.*', 'a@*.*', 'acme.test', ''],
+	],
+])('%s with %j checks %s', (id, args, field, good, bad) => {
+	const { input } = endpointSchemas[id as keyof typeof endpointSchemas];
+	const takes = (value: Value) =>
+		input.safeParse({
+			...args,
+			body: { ...(args.body as Json), [field]: value },
+		}).success;
+	expect(good.filter((value) => !takes(value))).toEqual([]);
+	expect(bad.filter(takes)).toEqual([]);
+});
+it('takes a time zone by its full name only', () => {
+	const { input } = endpointSchemas['channels.listLogins'];
+	const takes = (time_zone: string) =>
+		input.safeParse({ channel_id: 'acme', time_zone }).success;
+	expect(
+		[
+			'UTC',
+			'America/New_York',
+			'America/Argentina/Buenos_Aires',
+			'Etc/GMT+5',
+		].filter((z) => !takes(z)),
+	).toEqual([]);
+	expect(['CST', 'America', 'New York'].filter(takes)).toEqual([]);
+});
+it('keeps its own defaults when a field is given as undefined', async () => {
+	const spy = mock().mockImplementation(async () =>
+		Response.json({ member_id: 'm1' }),
+	);
+	const input = {
+		conference_id: 'a1',
+		name: 'Jane',
+		presenter_email: 'jane@acme.test',
+	};
+	const body = { ...input, add_to_channel_subscriber_list: undefined };
+	// A caller in JavaScript can send undefined, which JSON does not have.
+	await call('presenters.create', { body } as unknown as Json);
+	expect(JSON.parse(lastBody(spy)).add_to_channel_subscriber_list).toBe(false);
+});
 it('hides what lets someone in as a presenter, and where webhooks go', async () => {
 	const hook = 'https://hooks.acme.test/private';
 	const page = {
@@ -497,14 +798,14 @@ it('never reports a finished change as failed', async () => {
 	)!;
 	// One reply is not what the reference shows, the others can't be read at all.
 	const replies: [string, string][] = [
-		['"text"', 'but its reply was unexpected'],
+		['{"unexpected":1}', 'Check the outcome'],
 		['{"id":', "but its reply couldn't be read"],
 		['<html>', "but its reply couldn't be read"],
 	];
 	for (const [body, text] of replies) {
 		mock().mockResolvedValueOnce(new Response(body));
 		const { message } = await refusal(change);
-		expect(message).toContain('BigMarker accepted ' + change.id);
+		expect(message).toContain(change.id);
 		expect(message).toContain(text);
 		expect(message).toContain('Check the outcome before retrying');
 	}
@@ -537,8 +838,11 @@ it('takes only the documented answer to a change for done', async () => {
 			'{"status":"rejected"}',
 			'{"message":"Not saved"}',
 			'{"status":"error","message":"private"}',
+			'{"id":1,"status":"FAILED"}',
+			'{"id":1,"message":"Not saved"}',
+			...['false', '0', '"Failed"', '["x"]'],
 		];
-		if (empty) words.push('false', '0', '"Failed"', '["x"]');
+		if (empty) words.push('{"id":0}');
 		else if (!mayBeEmpty) words.push('{}');
 		for (const body of words) {
 			answer(c, new Response(body));
@@ -547,6 +851,14 @@ it('takes only the documented answer to a change for done', async () => {
 			expect(message).toContain('Check the outcome before retrying');
 			expect(message).not.toContain('private');
 		}
+	}
+});
+it('does not take an error beside a record for done', async () => {
+	for (const c of cases.filter((x) => byId[x.id]!.riskLevel !== 'read')) {
+		answer(c, Response.json({ id: 1, error: 'private words' }));
+		const { message } = await refusal(c);
+		expect(message).toMatch(/failed with 400|Check the outcome/);
+		expect(message).not.toContain('private');
 	}
 });
 it('keeps a saved record whose own status is a failure', async () => {
@@ -593,6 +905,7 @@ it.each([
 	'series.update',
 	'series.addSessions',
 	'series.removeSessions',
+	'registrations.revealJoinLink',
 	'registrations.create',
 	'registrations.createOrUpdate',
 	'registrations.delete',
@@ -745,6 +1058,33 @@ it.each<[string, Json, string]>([
 		'body.role',
 	],
 	['conferences.list', { start_time: 1548893746000 }, 'start_time'],
+	['conferences.delete', { conference_id: 'register' }, 'conference_id'],
+	[
+		'channels.deleteSubchannel',
+		{ channel_url: 'block_list', parent_channel_url: 'main' },
+		'channel_url',
+	],
+	[
+		'conferences.cancel',
+		{ conference_id: 'cancel_registration' },
+		'conference_id',
+	],
+	[
+		'channels.addSubscriber',
+		{
+			channel_id: 'Block_List',
+			body: { first_name: 'A', last_name: 'B', email: 'a@acme.test' },
+		},
+		'channel_id',
+	],
+	[
+		'channels.addToList',
+		{
+			channel_id: 'add_subscriber',
+			body: { list_type: 'block_list', emails: 'a@acme.test' },
+		},
+		'channel_id',
+	],
 	[
 		'registrations.create',
 		{

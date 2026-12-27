@@ -13,7 +13,7 @@ Part of the [BigMarker API reference](/plugins/bigmarker/api), which lists every
 
 `conferences.cancel`
 
-Cancel a webinar, or one session of a recurring one. It stays on record, its reminders stop, and people can reopen it in BigMarker. No cancellation email goes out: people who registered do not hear of it unless you tell them.
+Cancel a webinar, or one session of a recurring one. It stays on record, its reminders stop, and people can reopen it in BigMarker. No cancellation email goes out, whatever send_cancellation_email says: people who registered do not hear of it unless you tell them.
 
 **Risk:** `destructive`
 
@@ -44,7 +44,7 @@ await corsair.bigmarker.api.conferences.cancel({ conference_id: 'a1b2c3d4e5f6' }
 
 `conferences.create`
 
-Create a webinar. A public one is listed for everybody at once. Unless you turn them off, BigMarker emails its presenters, and later everybody who registers: a confirmation, reminders and a request for a review. Everybody can watch the recording unless who_can_watch_recording says otherwise.
+Create a webinar. A public one is listed for everybody at once. Unless you turn them off, BigMarker emails its presenters, and later everybody who registers: a confirmation, reminders and a request for a review. Everybody can watch the recording unless who_can_watch_recording says otherwise. Read the webinar right afterwards: with auto_invite_all_channel_members BigMarker invites everybody who follows the channel after 24 hours, and that is switched off in BigMarker.
 
 **Risk:** `destructive`
 
@@ -279,7 +279,7 @@ await corsair.bigmarker.api.conferences.createEntryLink({
 
 `conferences.delete`
 
-Delete a webinar for good, with its registrations, content and settings. conferences.cancel keeps them.
+Delete a webinar for good, with its registrations, content and settings. BigMarker does not say if registered people get an email about it. conferences.cancel keeps everything.
 
 **Risk:** `destructive`
 
@@ -304,7 +304,7 @@ await corsair.bigmarker.api.conferences.delete({ conference_id: 'a1b2c3d4e5f6' }
 
 `conferences.get`
 
-Read one webinar: its times, page, settings, dial-in data and recording. Webhook addresses show their host only.
+Read one webinar: its times, page, settings, phone access and recording. dial_in_information has the passcode with which anyone can call in. Webhook addresses show their host only.
 
 **Risk:** `read`
 
@@ -1020,7 +1020,7 @@ await corsair.bigmarker.api.conferences.search({
 
 `conferences.setWebhooks`
 
-Set where BigMarker sends the registrations, attendance and other events of a webinar. That address then gets names, emails and personal join links. Most kinds need an Enterprise plan.
+Set where BigMarker sends the registrations, attendance and other events of a webinar. That address then gets names, emails and personal join links. BigMarker switches off what is left out by default and does not show what is on, so send every webhook that should stay. Privacy and recording access are read first and sent along. Most kinds need an Enterprise plan.
 
 **Risk:** `destructive`
 
@@ -1155,7 +1155,7 @@ await corsair.bigmarker.api.conferences.setWebhooks({
 
 `conferences.update`
 
-Change a webinar. People see it at once on its page. BigMarker does not say if registered people get an email about a new time, and only says of one field that it stays when it is left out, so read the webinar before and after.
+Change a webinar. People see it at once on its page. BigMarker names defaults for fields that are left out, such as a recording that everyone can watch. So the plugin reads the webinar first and sends its privacy, recording access, length, webcast mode and presenter reminders along. Webhooks and the title banner cannot be read and may fall back: set them again. BigMarker has an email for a new date and does not say if this call sends it.
 
 **Risk:** `destructive`
 

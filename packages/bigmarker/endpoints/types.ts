@@ -41,15 +41,36 @@ const email = z.string().regex(/^[^\s@*]+@[^\s@*.]+(\.[^\s@*.]+)+$/);
 // The reference calls most values text and its examples show numbers for some of them.
 const textual = z.union([z.string(), z.number()]);
 const flag = z.union([z.boolean(), z.string(), z.number()]);
-const conferenceId = segment.describe(
+// An ID of BigMarker has digits in it. A word in its place can be the address of another
+// call, such as DELETE /conferences/register.
+const code = segment.refine(
+	(v) => /\d/.test(String(v)),
+	'This is a word and no ID',
+);
+const conferenceId = code.describe(
 	'The ID of the webinar, from conferences.list.',
 );
-const channelId = segment.describe('The channel_id, from channels.list.');
-const channelSlug = segment.describe(
+// Words that stand in the same place in the address of another call.
+const RESERVED = [
+	'block_list',
+	'sub_channels',
+	'conferences',
+	'subscribers',
+	'list_registered_conferences',
+	'add_subscriber',
+	'remove_subscriber',
+	'delete_member',
+];
+const channelPart = segment.refine(
+	(v) => !RESERVED.includes(String(v).toLowerCase()),
+	'This is no channel',
+);
+const channelId = channelPart.describe('The channel_id, from channels.list.');
+const channelSlug = channelPart.describe(
 	'The last part of the address of the channel, such as my-channel. channels.list shows the address as channel_url.',
 );
 const bmid = segment.describe(
-	'The BMID of the person, from registrations.list.',
+	'The BMID of the person. It opens their personal link, so no read here shows it: use email where you can.',
 );
 const page = z.number().int().min(1).optional();
 const unixTime = z
@@ -586,11 +607,6 @@ export const bigmarkerEndpointInputSchemas = {
 			.boolean()
 			.optional()
 			.describe('Show webinar templates. Defaults to false.'),
-		bmid: bmid
-			.optional()
-			.describe(
-				'Only return conferences containing a registrant with the BMID.',
-			),
 		sort_start_date: z
 			.enum(['ascending', 'descending'])
 			.optional()
@@ -662,7 +678,7 @@ export const bigmarkerEndpointInputSchemas = {
 			.describe('The last day, which counts whole, read in time_zone.'),
 		time_zone: z
 			.string()
-			.regex(/^(UTC|[A-Za-z_]+\/[A-Za-z_\/+-]+)$/)
+			.regex(/^(UTC|[A-Za-z_]+\/[A-Za-z0-9_\/+-]+)$/)
 			.optional()
 			.describe(
 				'A name such as America/New_York or UTC. Without it the zone of your user counts.',
@@ -776,7 +792,7 @@ export const bigmarkerEndpointInputSchemas = {
 		}),
 	}),
 	'admins.update': z.strictObject({
-		admin_id: segment.describe('From admins.list.'),
+		admin_id: code.describe('From admins.list.'),
 		body: z
 			.strictObject({
 				first_name: z.string().optional(),
@@ -791,7 +807,7 @@ export const bigmarkerEndpointInputSchemas = {
 			.refine(hasChange, NO_CHANGE),
 	}),
 	'admins.delete': z.strictObject({
-		body: z.strictObject({ admin_id: segment.describe('From admins.list.') }),
+		body: z.strictObject({ admin_id: code.describe('From admins.list.') }),
 	}),
 	'conferences.list': z.strictObject({
 		role: z
@@ -959,7 +975,7 @@ export const bigmarkerEndpointInputSchemas = {
 				time_zone: timeZone
 					.optional()
 					.describe(
-						"The time zone of your start time. Please visit the Time Zones section for a list of acceptable values. Defaults to 'Central Time (US & Canada)'.",
+						"The time zone of your start time. Defaults to 'Central Time (US & Canada)'.",
 					),
 				room_logo: publicUrl
 					.optional()
@@ -1045,7 +1061,7 @@ export const bigmarkerEndpointInputSchemas = {
 					.boolean()
 					.optional()
 					.describe(
-						'Defaults to false. Set it to true to import a webinar that already happened, keeping the past start_time instead of having it rejected for not being in the future. Intended for migrating a webinar history from another platform. It only creates a one-time live webinar - see the note below for what it cannot be combined with.',
+						'Defaults to false. Set it to true to import a webinar that already happened, keeping the past start_time instead of having it rejected for not being in the future. Intended for migrating a webinar history from another platform. It only creates a one-time live webinar.',
 					),
 				enable_knock_to_enter: z
 					.boolean()
@@ -1105,7 +1121,7 @@ export const bigmarkerEndpointInputSchemas = {
 					.boolean()
 					.optional()
 					.describe(
-						'Defaults to true to notify all registrants that a conference was cancelled. Set this to false to prevent these notifications.',
+						'Counts when someone cancels the webinar in BigMarker. conferences.cancel never emails anybody.',
 					),
 				exit_url: publicUrl
 					.optional()
@@ -1122,7 +1138,7 @@ export const bigmarkerEndpointInputSchemas = {
 					.string()
 					.optional()
 					.describe(
-						'ID of the main conference presenter; defaults to the original channel admin. To get the channel admin IDs use the View Channel Admins API. https://docs.bigmarker.com/#view-channel-admins.',
+						'ID of the main conference presenter; defaults to the original channel admin.',
 					),
 				background_image_url: publicUrl
 					.optional()
@@ -1139,7 +1155,7 @@ export const bigmarkerEndpointInputSchemas = {
 					.string()
 					.optional()
 					.describe(
-						'Set the display language on landing page and webinar room. (Please get the language name from the Edit Webinar Section).',
+						'Set the display language on landing page and webinar room.',
 					),
 				show_handout_on_page: z
 					.boolean()
@@ -1252,9 +1268,7 @@ export const bigmarkerEndpointInputSchemas = {
 					.describe('A description of your conference.'),
 				time_zone: timeZone
 					.optional()
-					.describe(
-						'The time zone of your start time. Please visit the Time Zones section for a list of acceptable values.',
-					),
+					.describe('The time zone of your start time.'),
 				room_logo: publicUrl
 					.optional()
 					.describe('A URL to the image to the room logo.'),
@@ -1359,7 +1373,7 @@ export const bigmarkerEndpointInputSchemas = {
 					.boolean()
 					.optional()
 					.describe(
-						'Set to true to notify all registrants that a conference was cancelled. Set this to false to prevent these notifications.',
+						'Counts when someone cancels the webinar in BigMarker. conferences.cancel never emails anybody.',
 					),
 				background_image_url: publicUrl
 					.optional()
@@ -1388,7 +1402,7 @@ export const bigmarkerEndpointInputSchemas = {
 					.string()
 					.optional()
 					.describe(
-						'Set the display language on landing page and webinar room. (Please get the language name from the Edit Webinar Section).',
+						'Set the display language on landing page and webinar room.',
 					),
 				enable_knock_to_enter: z
 					.boolean()
@@ -1543,7 +1557,7 @@ export const bigmarkerEndpointInputSchemas = {
 	}),
 	'files.delete': z.strictObject({
 		conference_id: conferenceId,
-		file_id: segment.describe('The id that files.add returned.'),
+		file_id: code.describe('The id that files.add returned.'),
 	}),
 	'handouts.create': z.strictObject({
 		conference_id: conferenceId,
@@ -1563,7 +1577,7 @@ export const bigmarkerEndpointInputSchemas = {
 	}),
 	'handouts.list': z.strictObject({ conference_id: conferenceId }),
 	'handouts.update': z.strictObject({
-		handout_id: segment.describe('From handouts.list.'),
+		handout_id: code.describe('From handouts.list.'),
 		body: z
 			.strictObject({
 				title: z.string().min(1).optional(),
@@ -1573,7 +1587,7 @@ export const bigmarkerEndpointInputSchemas = {
 			.refine(hasChange, NO_CHANGE),
 	}),
 	'handouts.delete': z.strictObject({
-		handout_id: segment.describe('From handouts.list.'),
+		handout_id: code.describe('From handouts.list.'),
 	}),
 	'recordings.getStatus': z.strictObject({
 		conference_id: conferenceId,
@@ -1695,13 +1709,16 @@ export const bigmarkerEndpointInputSchemas = {
 			.optional()
 			.describe('Only people who registered before this time, in seconds.'),
 		email: email.optional(),
-		bmid: bmid.optional(),
 		use_api_name: z.boolean().optional(),
 	}),
 	'registrations.listConferences': z.strictObject({
 		channel_id: channelId,
 		email: email,
 		page: page,
+	}),
+	'registrations.revealJoinLink': z.strictObject({
+		conference_id: conferenceId,
+		email: email,
 	}),
 	'registrations.getStatus': z
 		.strictObject({
@@ -2054,7 +2071,7 @@ export const bigmarkerEndpointInputSchemas = {
 		channel_id: channelId,
 	}),
 	'presenters.update': z.strictObject({
-		presenter_id: segment.describe('The presenter_id, from presenters.list.'),
+		presenter_id: code.describe('The presenter_id, from presenters.list.'),
 		body: z
 			.strictObject({
 				name: z.string().min(1).optional(),
@@ -2137,7 +2154,7 @@ export const bigmarkerEndpointInputSchemas = {
 			.refine(hasChange, NO_CHANGE),
 	}),
 	'presenters.setRights': z.strictObject({
-		presenter_id: segment.describe('The presenter_id, from presenters.list.'),
+		presenter_id: code.describe('The presenter_id, from presenters.list.'),
 		body: z
 			.strictObject({
 				can_manage: z
@@ -2236,7 +2253,7 @@ export const bigmarkerEndpointInputSchemas = {
 			.refine(hasChange, NO_CHANGE),
 	}),
 	'presenters.delete': z.strictObject({
-		presenter_id: segment.describe('The presenter_id, from presenters.list.'),
+		presenter_id: code.describe('The presenter_id, from presenters.list.'),
 	}),
 	'polls.create': z.strictObject({
 		body: pollFields
@@ -2268,11 +2285,11 @@ export const bigmarkerEndpointInputSchemas = {
 		body: z.strictObject({ poll_id: segment }),
 	}),
 	'polls.updateChoice': z.strictObject({
-		choice_id: segment.describe('The id of the answer, from polls.create.'),
+		choice_id: code.describe('The id of the answer, from polls.create.'),
 		body: z.strictObject({ poll_id: segment, choice_title: z.string().min(1) }),
 	}),
 	'polls.deleteChoice': z.strictObject({
-		choice_id: segment.describe('The id of the answer, from polls.create.'),
+		choice_id: code.describe('The id of the answer, from polls.create.'),
 		body: z.strictObject({ poll_id: segment }),
 	}),
 	'categories.create': z.strictObject({
@@ -2354,9 +2371,9 @@ export const bigmarkerEndpointInputSchemas = {
 				),
 		}),
 	}),
-	'meetingSpaces.get': z.strictObject({ meeting_space_id: segment }),
+	'meetingSpaces.get': z.strictObject({ meeting_space_id: code }),
 	'meetingSpaces.update': z.strictObject({
-		meeting_space_id: segment,
+		meeting_space_id: code,
 		body: z.strictObject({
 			auto_share_camera: z
 				.boolean()
@@ -2524,7 +2541,7 @@ export const bigmarkerEndpointInputSchemas = {
 	}),
 	'reports.refresh': z.strictObject({ conference_id: conferenceId }),
 	'emails.getAnalytics': z.strictObject({
-		custom_email_id: segment.describe(
+		custom_email_id: code.describe(
 			'The id of an email, from emails.getStatistics.',
 		),
 		date_start: unixMillis.optional(),
@@ -2536,7 +2553,7 @@ export const bigmarkerEndpointInputSchemas = {
 		per_page: page,
 	}),
 	'emails.listSuppressed': z.strictObject({
-		custom_email_id: segment.describe(
+		custom_email_id: code.describe(
 			'The id of an email, from emails.getStatistics.',
 		),
 	}),
@@ -2819,6 +2836,17 @@ export const bigmarkerEndpointOutputSchemas = {
 		total_count: numeric.nullish(),
 		total_entries: numeric.nullish(),
 		total_pages: numeric.nullish(),
+	}),
+	'registrations.revealJoinLink': z.object({
+		links: z
+			.array(
+				z.object({
+					conference_id: reference.nullish(),
+					conference_title: z.string().nullish(),
+					enter_url: z.string(),
+				}),
+			)
+			.min(1),
 	}),
 	'registrations.getStatus': z.looseObject({ registration_status: z.string() }),
 	'registrations.create': z.looseObject({

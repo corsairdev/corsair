@@ -14,19 +14,28 @@ connect:
       placeholder: https://www.bigmarker.com
   check:
     op: channels.list
-overviewNote: 'To get the key, sign in to BigMarker as an admin of the channel and open your settings, then API Keys. The page shows the key with its base URL. If that is not
-  `https://www.bigmarker.com`, such as `https://web.bigmarker.com`, enter it as the base URL. Asking for a new key there stops the old one.
+overviewNote: 'API access is part of BigMarker''s Enterprise plans, which are sold by their sales team.
+
+
+  To get the key, sign in to BigMarker as an admin of the channel and open your settings, then API Keys. The page shows the key with its base URL. If that is not `https://www.bigmarker.com`,
+  such as `https://web.bigmarker.com`, enter it as the base URL. Asking for a new key there stops the old one.
 
 
   BigMarker calls a webinar a conference, and the ID of a webinar is its `conference_id`.
 
 
   **Emails.** Registering someone emails them a confirmation and later reminders, unless they are turned off for the webinar with `registration_conf_emails`. `presenters.create`
-  emails nobody unless you ask for it. `conferences.cancel` does not tell anyone: people who registered have to be told another way.
+  emails nobody unless you ask for it. `conferences.cancel` does not tell anyone: people who registered have to be told another way. `registrations.cancel` and `recordings.publish`
+  can send an email, the second one to everybody who registered. Look at the emails of the webinar in BigMarker before you use them.
 
 
-  **Personal links.** The `enter_url` of a registration and the links from `registrations.create` and `conferences.createEntryLink` let whoever has them into the room as that
-  person.
+  **Personal links.** Whoever has the join link of a person gets into the room as that person. The reads leave out these links and the BMID that opens them. `registrations.revealJoinLink`
+  gives the link of one person, and `registrations.create` and `conferences.createEntryLink` return the one they make.
+
+
+  **Changing a webinar.** BigMarker names defaults for fields that an update leaves out, such as a recording that everyone can watch. `conferences.update` and `conferences.setWebhooks`
+  read the webinar first and send its privacy, recording access, length, webcast mode and presenter reminders along. When BigMarker does not show the first two, nothing is
+  changed.
 
 
   **Lists show future webinars** unless you ask for others: set `type` in `conferences.list` and `timing` in the lists of a channel.
@@ -301,6 +310,10 @@ apiExamples:
     args:
       channel_id: c1d2e3f4a5b6
       email: john.doe@example.org
+  registrations.revealJoinLink:
+    args:
+      conference_id: a1b2c3d4e5f6
+      email: jane.doe@acme.test
   registrations.getStatus:
     args:
       conference_id: a1b2c3d4e5f6

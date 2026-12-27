@@ -12,6 +12,34 @@ type Id = keyof typeof routes;
 type Fields = Record<string, Unchecked>;
 const MAX_REPLY = 32 * 1024 * 1024;
 
+type Said = { statusText?: string; method?: string; retryAfter?: number };
+/** Callers show the body of an ApiError and hide the text of any other error, so what
+ * this plugin has to say stands in both. The words of the vendor never do. */
+export const say = (
+	id: string,
+	status: number,
+	message: string,
+	{ statusText = 'Request failed', method = 'POST', retryAfter }: Said = {},
+) =>
+	new ApiError(
+		{ method: method as Route['method'], url: id },
+		{ status, ok: false, statusText, url: id, body: { message } },
+		message,
+		{ retryAfter },
+	);
+/** Refused by this plugin. Nothing went out. */
+export const notSent = (id: string, message: string) =>
+	say(id, 400, message, { statusText: 'Not sent' });
+/** A read can be tried again. A change must not be repeated before someone looked. */
+export const unclear = (
+	id: string,
+	route: Pick<Route, 'riskLevel'>,
+	message: string,
+) =>
+	route.riskLevel === 'read'
+		? say(id, 502, message)
+		: say(id, 409, message, { statusText: 'Outcome unclear' });
+
 export function retryAfter(headers: Headers) {
 	const value = headers.get('retry-after');
 	if (!value) return;
@@ -31,9 +59,9 @@ function shortCode(value: Unchecked, key: string) {
 }
 const reasons: Record<number, string> = {
 	400: 'Check the request fields',
-	401: 'The key is not accepted. Asking for a new one in BigMarker stops the old one',
+	401: 'BigMarker gave no reason. The key can be wrong, or your user is not allowed to do this',
 	402: 'The plan does not cover this',
-	403: 'Your user is not allowed to do this, or the plan does not cover it',
+	403: 'Your user is not allowed to do this',
 	404: 'Not found',
 	409: 'Conflicts with the current record',
 	422: 'Check the supplied values',
@@ -86,32 +114,97 @@ function saysNo(value: Unchecked, empty = false) {
 		failed && (empty || Object.keys(value).every((k) => REFUSAL.includes(k)))
 	);
 }
+const fieldOf = (row: Unchecked, name: string): Unchecked =>
+	row && typeof row === 'object' ? Reflect.get(row, name) : undefined;
+const DONE =
+	/\bbeen (\w+ly )?(deleted|added|removed)\b|^successfully (deleted|added|removed)\b/i;
+const REFUSED = /^(error|fail\w*|denied|rejected|refused|invalid)$/i;
+const DENIES =
+	/\b(not|nothing|never|cannot|unable|unsuccess\w*|fail\w*|errors?|denied|rejected|refused|invalid)\b|n['\u2019]t\b/i;
+// A refusal can stand beside the record: {"id":1,"status":"FAILED"} or {"id":1,"message":"Not
+// saved"}.
+const denies = (value: Unchecked) =>
+	REFUSED.test(String(fieldOf(value, 'status'))) ||
+	Boolean(fieldOf(value, 'error')) ||
+	['message', 'success'].some((name) => {
+		const text = fieldOf(value, name);
+		return typeof text === 'string' && DENIES.test(text);
+	});
 // A 200 can also refuse in words, such as {"status":"rejected"} or {"message":"Not
 // saved"}. A change is done when the documented reply comes back, or nothing where
 // nothing is documented.
 function saysDone(value: Unchecked, route: Route, args: Fields) {
+	if (denies(value)) return false;
 	const expected = Object.entries(route.proof ?? {});
 	if (route.proves) expected.push([String(args[route.proves]), 'enable']);
 	if (
 		expected.some(([name, text]) => {
 			const wanted = text.startsWith('args.') ? args[text.slice(5)] : text;
-			return plain(String(fieldOf(value, name))) !== plain(String(wanted));
+			return words(String(fieldOf(value, name))) !== words(String(wanted));
 		})
 	)
 		return false;
 	if (route.accepted)
-		return plain(String(fieldOf(value, 'status'))) === 'success';
+		return words(String(fieldOf(value, 'status'))) === 'success';
 	// "Your handout has been deleted!" comes in a field called success.
-	if (route.empty && typeof fieldOf(value, 'success') === 'string') return true;
-	if (value === null || typeof value !== 'object' || Array.isArray(value))
-		return !route.empty || value === null || value === true;
-	const names = Object.entries(value)
-		.filter(([, item]) => item !== null && item !== false && item !== '')
-		.map(([name]) => name);
-	if (route.empty || !Object.keys(value).length)
-		return !names.length && Boolean(route.empty || route.mayBeEmpty);
-	return !route.tells || names.some((name) => route.tells?.includes(name));
+	if (route.empty && DONE.test(String(fieldOf(value, 'success')))) return true;
+	if (denies(value)) return false;
+	if (value === null) return true;
+	if (value === true) return Boolean(route.empty || route.mayBeEmpty);
+	// false, 0 and "Failed" are answers, and none of them is a yes.
+	if (typeof value !== 'object') return false;
+	if (Array.isArray(value)) return !route.empty && !route.tells;
+	if (!Object.keys(value).length)
+		return Boolean(route.empty || route.mayBeEmpty);
+	if (route.empty) return false;
+	// An ID of 0 stands for no record.
+	return (
+		!route.tells || route.tells.some((name) => Boolean(fieldOf(value, name)))
+	);
 }
+// Numbers, switches and short words come back as they went out. Times, addresses and HTML
+// can change their form on the way, so they prove nothing.
+const comparable = (name: string, value: Unchecked) =>
+	!/(^|_)(time|date)s?$/.test(name) &&
+	(typeof value === 'number' ||
+		typeof value === 'boolean' ||
+		(typeof value === 'string' &&
+			/\S/.test(value) &&
+			!/[<>&]|:\/\/|\d[-/]\d/.test(value)));
+const plain = (value: Unchecked) => {
+	const text = String(typeof value === 'boolean' ? Number(value) : value)
+		.trim()
+		.toLowerCase()
+		.replace(/^true$/, '1')
+		.replace(/^false$/, '0');
+	return Number.isNaN(Number(text)) ? text : Number(text);
+};
+/** The fields of a change that its own reply contradicts. */
+const contradicted = (sent: Unchecked, value: Unchecked) =>
+	Object.entries(sent && typeof sent === 'object' ? sent : {})
+		.filter(([name, wanted]) => {
+			const got = fieldOf(value, name);
+			return (
+				comparable(name, wanted) &&
+				comparable(name, got) &&
+				plain(got) !== plain(wanted)
+			);
+		})
+		.map(([name]) => name);
+export const changedOther = (
+	id: string,
+	route: Pick<Route, 'riskLevel'>,
+	names: string[],
+) =>
+	unclear(
+		id,
+		route,
+		'BigMarker made the change of ' +
+			id +
+			', but now shows another ' +
+			names.join(', ') +
+			'. Look at the record before you change it again.',
+	);
 /** The status inside such a reply, such as {"status":422,"success":false}. */
 function innerStatus(value: Unchecked) {
 	const status =
@@ -121,8 +214,6 @@ function innerStatus(value: Unchecked) {
 	return status >= 400 && status < 600 ? status : 400;
 }
 
-const fieldOf = (row: Unchecked, name: string): Unchecked =>
-	row && typeof row === 'object' ? Reflect.get(row, name) : undefined;
 const inputOf = (args: Fields, input: string) =>
 	input.startsWith('body.') ? fieldOf(args.body, input.slice(5)) : args[input];
 // A server that does not know a page or an ID can answer with something else. Returns
@@ -139,7 +230,7 @@ const misfit = (value: Unchecked, route: Route, args: Fields) =>
 		);
 	})?.[0];
 // Same text, whatever quotes, case and final dot it has.
-const plain = (text: string) =>
+const words = (text: string) =>
 	text
 		.toLowerCase()
 		.replace(/[\u2018\u2019]/g, "'")
@@ -153,11 +244,13 @@ const saidBy = (value: Unchecked) =>
 			return item && typeof item === 'object' ? Object.values(item) : [item];
 		})
 		.filter((item) => typeof item === 'string')
-		.map(plain);
+		.map(words);
 function documented(value: Unchecked) {
 	const said = saidBy(value);
+	if (said.some((text) => text.includes('api key')))
+		return 'The key is not accepted. Asking for a new one in BigMarker stops the old one';
 	const [, theirs, ours] =
-		refusals.find(([, text]) => said.includes(plain(text))) ?? [];
+		refusals.find(([, text]) => said.includes(words(text))) ?? [];
 	const exact = ours ?? theirs;
 	if (exact) return exact.replace(/\.$/, '');
 	// One code can stand for several refusals. Then the code itself says more than a guess.
@@ -166,23 +259,43 @@ function documented(value: Unchecked) {
 		? 'BigMarker says ' + byCode[0]?.[0]
 		: byCode[0]?.[1].replace(/\.$/, '');
 }
-// BigMarker also answers 401 when someone has no rights on a channel. That is no reason
-// to connect again, so only what it says about the key stays a 401.
-const statusOf = (status: number, value: Unchecked) =>
-	status === 401 &&
-	saidBy(value).length &&
-	!saidBy(value).some((t) => t.includes('api key'))
-		? 403
-		: status;
-// Whoever has one of these gets in as the presenter, or as the user of the key.
-const PRIVATE = ['presenter_dial_in_passcode', 'api_token'];
-function tidy(value: Unchecked): void {
+// BigMarker answers 401 to much more than a wrong key. Only that is a reason to enter the
+// key again, and only a missing right is one to look at the user's access.
+function statusOf(status: number, value: Unchecked) {
+	const said = saidBy(value);
+	if (
+		status !== 401 ||
+		!said.length ||
+		said.some((text) => text.includes('api key'))
+	)
+		return status;
+	if (said.some((text) => /upgrade your account|premium|suspended/.test(text)))
+		return 402;
+	if (said.some((text) => /already|not a recurring|unix timestamp/.test(text)))
+		return 409;
+	return said.some((text) => /not found in this category/.test(text))
+		? 404
+		: 403;
+}
+// Whoever has one of these gets into a webinar as that person, or uses the account.
+const PRIVATE = [
+	'bmid',
+	'enter_url',
+	'presenter_dial_in_passcode',
+	'api_token',
+];
+function tidy(value: Unchecked, reveals: readonly string[] = []): void {
 	if (!value || typeof value !== 'object') return;
-	for (const [name, item] of Object.entries(value))
-		if (PRIVATE.includes(name)) Reflect.deleteProperty(value, name);
+	for (const [name, item] of Object.entries(value)) {
+		if (reveals.includes(name)) continue;
+		if (PRIVATE.includes(name.toLowerCase()))
+			Reflect.deleteProperty(value, name);
 		else if (name.endsWith('webhook_url'))
 			Reflect.set(value, name, maskUrl(item));
-		else tidy(item);
+		else if (name.endsWith('_url') && typeof item === 'string')
+			Reflect.set(value, name, item.replace(/([?&]bmid=)[^&#]*/gi, '$1***'));
+		else tidy(item, reveals);
+	}
 }
 // A webhook address can hold a key in its login, path or query.
 function maskUrl(value: Unchecked) {
@@ -295,7 +408,9 @@ export async function send(
 					...(args.body as object | undefined),
 				}
 			: args.body;
-		if (content !== undefined) body = JSON.stringify(content);
+		// fetch refuses a GET with a body, and a look-up before a change has none to send.
+		if (content !== undefined && route.method !== 'GET')
+			body = JSON.stringify(content);
 		if (route.method !== 'GET') headers.set('Content-Type', 'application/json');
 	}
 	const warning =
@@ -310,7 +425,9 @@ export async function send(
 			signal: AbortSignal.timeout(route.timeout ?? 60_000),
 		});
 	} catch {
-		throw new Error('BigMarker ' + id + ' connection failed.' + warning);
+		throw route.riskLevel === 'read'
+			? say(id, 503, 'BigMarker ' + id + ' connection failed.')
+			: unclear(id, route, 'BigMarker ' + id + ' connection failed.' + warning);
 	}
 	// The reference gives two addresses for this one. Nothing ran when the first is not there.
 	if (route.alternate && response.status === 404) {
@@ -323,13 +440,19 @@ export async function send(
 		bytes = await readBody(response);
 	} catch {
 		if (response.ok)
-			throw new Error('BigMarker ' + id + ' connection failed.' + warning);
+			throw unclear(
+				id,
+				route,
+				'BigMarker ' + id + ' connection failed.' + warning,
+			);
 		// An error keeps its status and its wait, even when its text can't be read.
 		bytes = Buffer.alloc(0);
 	}
 	if (!bytes) {
 		if (response.ok)
-			throw new Error(
+			throw unclear(
+				id,
+				route,
 				'BigMarker ' +
 					id +
 					' reply is over 32 MB, which is more than this can read.' +
@@ -367,9 +490,9 @@ export async function send(
 			refused ? innerStatus(value) : response.status,
 			value,
 		);
-		throw new ApiError(
-			{ method: route.method, url: id },
-			{ status, ok: false, statusText: 'Request failed', url: id, body: {} },
+		throw say(
+			id,
+			status,
 			'BigMarker ' +
 				id +
 				' failed with ' +
@@ -382,11 +505,13 @@ export async function send(
 				refusedFields(value) +
 				'.' +
 				(status >= 500 || status === 408 ? warning : ''),
-			{ retryAfter: retryAfter(response.headers) },
+			{ method: route.method, retryAfter: retryAfter(response.headers) },
 		);
 	}
 	if (malformed)
-		throw new Error(
+		throw unclear(
+			id,
+			route,
 			route.riskLevel === 'read'
 				? 'BigMarker ' + id + ' returned an unreadable reply.'
 				: 'BigMarker accepted ' +
@@ -395,13 +520,20 @@ export async function send(
 						warning,
 		);
 	if (route.riskLevel !== 'read' && !saysDone(value, route, args))
-		throw new Error(
+		throw unclear(
+			id,
+			route,
 			'BigMarker answered ' + id + ' in a way it does not document.' + warning,
 		);
+	const other =
+		route.riskLevel === 'read' ? [] : contradicted(args.body, value);
+	if (other.length) throw changedOther(id, route, other);
 	if (route.empty) return null;
 	const odd = misfit(value, route, args);
 	if (odd)
-		throw new Error(
+		throw unclear(
+			id,
+			route,
 			route.riskLevel === 'read'
 				? 'BigMarker ' +
 						id +
@@ -415,7 +547,7 @@ export async function send(
 						'.' +
 						warning,
 		);
-	tidy(value);
+	tidy(value, route.reveals);
 	return value;
 }
 
@@ -424,7 +556,75 @@ export async function send(
 const placeholder = (value: Unchecked) =>
 	/@(.+\.)?example\.(com|net|org)$/i.test(String(value));
 const nothing = (id: string, why: string) =>
-	new Error('BigMarker ' + id + ' sent nothing: ' + why + '.');
+	notSent(id, 'BigMarker ' + id + ' sent nothing: ' + why + '.');
+// The reference names a default for each of these when an update leaves it out, and
+// "everyone" for the recording. So what is saved goes along with every change. On the
+// left the field of the update, on the right that of the saved record.
+const KEEP: Partial<
+	Record<Id, readonly (readonly [field: string, saved: string])[]>
+> = {
+	'conferences.get': [
+		['who_can_watch_recording', 'who_can_watch_recording'],
+		['privacy', 'privacy'],
+		[
+			'registration_required_to_view_recording',
+			'registration_required_to_view_recording',
+		],
+		['duration_minutes', 'duration'],
+		['webcast_mode', 'webcast_mode'],
+		[
+			'send_reminder_emails_to_presenters',
+			'send_reminder_emails_to_presenters',
+		],
+	],
+	'meetingSpaces.get': [
+		['auto_share_camera', 'auto_share_camera'],
+		['display_dial_in', 'display_dial_in'],
+		['meeting_style', 'meeting_style'],
+	],
+};
+async function withSaved(
+	credential: string,
+	id: Id,
+	args: Fields,
+	read: Id,
+): Promise<Fields> {
+	const { conference_id, meeting_space_id } = args;
+	const saved = await send(
+		credential,
+		read,
+		{ conference_id, meeting_space_id },
+		routes[read],
+	);
+	const kept = (KEEP[read] ?? [])
+		.map(([field, name]) => [field, fieldOf(saved, name)] as const)
+		.filter(([field, value]) =>
+			// An open room lasts longer than the longest webinar that can be asked for.
+			field === 'duration_minutes'
+				? Number(value) >= 1 && Number(value) <= 720
+				: value !== undefined && value !== null && value !== '',
+		);
+	const body: Fields = {
+		...Object.fromEntries(kept),
+		...(args.body as Fields),
+	};
+	if (read === 'conferences.get') {
+		const unknown = ['privacy', 'who_can_watch_recording'].filter(
+			(name) => body[name] === undefined,
+		);
+		if (unknown.length)
+			throw nothing(
+				id,
+				'BigMarker does not show ' +
+					unknown.join(' and ') +
+					' of this webinar, and the change could open it to everyone. ' +
+					(id === 'conferences.update'
+						? 'Give both with the change'
+						: 'Make this change in BigMarker'),
+			);
+	}
+	return { ...args, body };
+}
 /** Checks and prepares what one call needs before it goes out. */
 async function prepared(
 	credential: string,
@@ -435,6 +635,7 @@ async function prepared(
 	for (const name of route.mails ?? [])
 		if (placeholder(args[name] ?? fieldOf(args.body, name)))
 			throw nothing(id, 'an address at example.org is a placeholder');
+	if (route.saved) return withSaved(credential, id, args, route.saved as Id);
 	if (id === 'channels.deleteSubchannel') {
 		// The same address deletes any channel, also the main one.
 		const parent = 'channels.listSubchannels';
@@ -470,9 +671,43 @@ async function prepared(
 	}
 	return args;
 }
+// The filter by email can be ignored, or find someone whose address only looks alike.
+function linksOf(id: Id, email: string, reply: Unchecked) {
+	const list = fieldOf(reply, 'registrations');
+	const links = (Array.isArray(list) ? list : [])
+		.filter(
+			(row) =>
+				String(fieldOf(row, 'email')).toLowerCase() === email.toLowerCase(),
+		)
+		.filter((row) => fieldOf(row, 'enter_url'))
+		.map((row) => ({
+			conference_id: fieldOf(row, 'conference_id'),
+			conference_title: fieldOf(row, 'conference_title'),
+			enter_url: fieldOf(row, 'enter_url'),
+		}));
+	if (!links.length)
+		throw say(
+			id,
+			404,
+			'BigMarker ' +
+				id +
+				' found no confirmed registration of this person with a link.',
+		);
+	return { links };
+}
 
-export const sendAuthorized = async (
+export async function sendAuthorized(
 	ctx: { key: string },
 	id: Id,
 	args: Fields,
-) => send(ctx.key, id, await prepared(ctx.key, id, args), routes[id]);
+) {
+	const reply = await send(
+		ctx.key,
+		id,
+		await prepared(ctx.key, id, args),
+		routes[id],
+	);
+	return id === 'registrations.revealJoinLink'
+		? linksOf(id, String(args.email), reply)
+		: reply;
+}
