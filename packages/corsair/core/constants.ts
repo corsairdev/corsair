@@ -1926,6 +1926,7 @@ export const BaseProviders = [
 	'ynab',
 	'youcanbookme',
 	'youcom',
+	'youform',
 	'youtrack',
 	'youtube',
 	'zammad',
@@ -3890,6 +3891,7 @@ export const ProviderDisplayNames = {
 	ynab: 'YNAB',
 	youcanbookme: 'YouCanBookMe',
 	youcom: 'You.com',
+	youform: 'Youform',
 	youtrack: 'YouTrack',
 	youtube: 'YouTube',
 	zammad: 'Zammad',
@@ -5861,6 +5863,7 @@ export type AllProviders =
 	| 'ynab'
 	| 'youcanbookme'
 	| 'youcom'
+	| 'youform'
 	| 'youtrack'
 	| 'youtube'
 	| 'zammad'
