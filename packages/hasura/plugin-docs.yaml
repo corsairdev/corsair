@@ -1,0 +1,336 @@
+displayName: Hasura
+domain: hasura.io
+description: 'Work with the databases behind your Hasura and with Hasura itself: find, count, add and change rows,
+  run GraphQL and SQL, offer tables, link them, decide which role sees what, and set up event triggers and scheduled
+  calls.'
+category: databases
+readmeAuthLine: 'You need the address you open Hasura at, such as https://my-app.hasura.app, and its admin secret.
+  In Hasura Cloud, open the project, then Env vars, and copy HASURA_GRAPHQL_ADMIN_SECRET. On your own server it
+  is the value of the same variable or of the start option --admin-secret. The admin secret can do everything in
+  Hasura and in its databases, so Corsair can as well: role in the graphql operations shows what other people get.
+  Corsair has to reach the server over HTTPS, and Corsair Cloud reaches it from the internet.'
+recommendedAuth: api_key
+connect:
+  fields:
+    base_url:
+      required: true
+      label: Server address
+      placeholder: https://my-app.hasura.app
+    api_key:
+      required: true
+      label: Admin secret
+      placeholder: From Env vars > HASURA_GRAPHQL_ADMIN_SECRET
+  check:
+    op: server.getInfo
+overviewNote: 'You need the address you open Hasura at, such as https://my-app.hasura.app, and its admin secret.
+  In Hasura Cloud, open the project, then Env vars, and copy HASURA_GRAPHQL_ADMIN_SECRET. On your own server it
+  is the value of the same variable or of the start option --admin-secret. The admin secret can do everything in
+  Hasura and in its databases, so Corsair can as well: role in the graphql operations shows what other people get.
+  Corsair has to reach the server over HTTPS, and Corsair Cloud reaches it from the internet.
+
+
+  Made for the Hasura GraphQL Engine 2, from 2.36 on, on your own server and in Hasura Cloud. Hasura DDN, version
+  3, is another product and does not work here. The operations for tables, permissions and rows work with Postgres
+  databases; for the other kinds, use graphql.query, graphql.mutate and sql.run. Call tables.get first: it shows
+  the columns, the links and what each role may do. A change to permissions, functions or remote services counts
+  at once for everybody who uses the API. Rows added or changed here also set off the event triggers of Hasura.
+  Header values and the paths of addresses are left out of every answer, because they can hold keys. Hasura does
+  not sign the calls of event triggers, so there are no triggers in Corsair.
+
+
+  [Hasura API reference](https://hasura.io/docs/2.0/api-reference/overview/)'
+examples:
+  read:
+    path: rows.list
+    title: Find drafts
+    args:
+      table:
+        schema: shop
+        name: article
+      columns:
+      - id
+      - title
+      where:
+        status:
+          _eq: draft
+      limit: 10
+  write:
+    path: rows.insert
+    title: Add an article
+    args:
+      table:
+        schema: shop
+        name: article
+      rows:
+      - title: Opening hours
+        status: draft
+      returning:
+      - id
+apiExamples:
+  server.getInfo:
+    args: {}
+  metadata.listProblems:
+    args: {}
+  metadata.reload:
+    args: {}
+  metadata.dropProblems:
+    args:
+      problems: 1
+  sources.list:
+    args: {}
+  tables.list:
+    args:
+      search: article
+  tables.get:
+    args:
+      table:
+        schema: shop
+        name: article
+  tables.track:
+    args:
+      tables:
+      - schema: shop
+        name: article
+  tables.untrack:
+    args:
+      table:
+        schema: shop
+        name: article
+  relationships.suggest:
+    args: {}
+  relationships.create:
+    args:
+      table:
+        schema: shop
+        name: article
+      name: author
+      kind: object
+      to:
+        schema: shop
+        name: author
+      columns:
+        author_id: id
+  relationships.rename:
+    args:
+      table:
+        schema: shop
+        name: article
+      name: author
+      newName: writer
+  relationships.delete:
+    args:
+      table:
+        schema: shop
+        name: article
+      name: author
+  permissions.set:
+    args:
+      table:
+        schema: shop
+        name: article
+      role: editor
+      action: select
+      rows:
+        status:
+          _eq: published
+      columns:
+      - id
+      - title
+      maxRows: 100
+  permissions.delete:
+    args:
+      table:
+        schema: shop
+        name: article
+      role: editor
+      action: delete
+  functions.list:
+    args: {}
+  functions.track:
+    args:
+      function:
+        schema: shop
+        name: search_articles
+  functions.untrack:
+    args:
+      function:
+        schema: shop
+        name: search_articles
+  remoteSchemas.list:
+    args: {}
+  remoteSchemas.add:
+    args:
+      name: weather
+      url: https://weather.example.org/graphql
+      headers:
+      - name: Authorization
+        env: WEATHER_KEY
+  remoteSchemas.reload:
+    args:
+      name: weather
+  remoteSchemas.delete:
+    args:
+      name: weather
+  eventTriggers.list:
+    args: {}
+  eventTriggers.create:
+    args:
+      name: article_added
+      table:
+        schema: shop
+        name: article
+      webhook: https://backend.example.org/article-added
+      insert: true
+  eventTriggers.delete:
+    args:
+      name: article_added
+  eventTriggers.listEvents:
+    args:
+      name: article_added
+      status: pending
+      limit: 10
+  eventTriggers.getEvent:
+    args:
+      eventId: 8b7c0f7e-5a0b-4c3d-9e61-0f6f0c1d2e3a
+  eventTriggers.redeliver:
+    args:
+      eventId: 8b7c0f7e-5a0b-4c3d-9e61-0f6f0c1d2e3a
+  eventTriggers.run:
+    args:
+      name: article_added
+      row:
+        id: 900001
+        title: Opening hours
+  cronTriggers.list:
+    args: {}
+  cronTriggers.create:
+    args:
+      name: weekly_report
+      webhook: https://backend.example.org/weekly-report
+      schedule: 0 3 * * 1
+  cronTriggers.delete:
+    args:
+      name: weekly_report
+  scheduledEvents.list:
+    args:
+      type: one_off
+      status:
+      - scheduled
+      limit: 10
+  scheduledEvents.create:
+    args:
+      webhook: https://backend.example.org/remind
+      at: '2030-01-31T09:00:00Z'
+      payload:
+        order: 900001
+  scheduledEvents.delete:
+    args:
+      type: one_off
+      eventId: 8b7c0f7e-5a0b-4c3d-9e61-0f6f0c1d2e3a
+  scheduledEvents.listAttempts:
+    args:
+      type: one_off
+      limit: 10
+  actions.list:
+    args: {}
+  restEndpoints.list:
+    args: {}
+  rows.list:
+    args:
+      table:
+        schema: shop
+        name: article
+      columns:
+      - id
+      - title
+      - name: author
+        columns:
+        - name
+      where:
+        status:
+          _eq: draft
+      orderBy:
+      - column: id
+        type: desc
+      limit: 10
+  rows.count:
+    args:
+      table:
+        schema: shop
+        name: article
+      where:
+        status:
+          _eq: draft
+  rows.insert:
+    args:
+      table:
+        schema: shop
+        name: article
+      rows:
+      - title: Opening hours
+        status: draft
+      returning:
+      - id
+      - title
+  rows.upsert:
+    args:
+      table:
+        schema: shop
+        name: author
+      rows:
+      - email: sam@example.org
+        name: Sam Example
+      match:
+      - email
+  rows.update:
+    args:
+      table:
+        schema: shop
+        name: article
+      where:
+        id:
+          _eq: 900001
+      max: 1
+      set:
+        title: Opening hours
+      returning:
+      - id
+      - title
+  rows.delete:
+    args:
+      table:
+        schema: shop
+        name: article
+      where:
+        id:
+          _eq: 900001
+      max: 1
+  sql.query:
+    args:
+      sql: select status, count(*) from shop.article group by status order by 2 desc
+      limit: 50
+  sql.run:
+    args:
+      sql: alter table shop.article add column subtitle text
+  graphql.query:
+    args:
+      query: 'query ($n: Int!) { article(limit: $n) { id title } }'
+      variables:
+        n: 5
+  graphql.mutate:
+    args:
+      mutation: 'mutation ($id: Int!, $title: String!) { update_article_by_pk(pk_columns: { id: $id }, _set: { title:
+        $title }) { id title } }'
+      variables:
+        id: 900001
+        title: Opening hours
+  graphql.listFields:
+    args:
+      kind: query
+      search: article
+  graphql.getType:
+    args:
+      name: article_bool_exp
+  graphql.explain:
+    args:
+      query: '{ article(where: { status: { _eq: "draft" } }) { id } }'
