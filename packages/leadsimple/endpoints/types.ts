@@ -92,41 +92,6 @@ const listOf = <T extends z.ZodType>(item: T) =>
 		z.looseObject({ data: z.array(item), meta: pageMeta.nullish() }),
 		z.array(item),
 	]);
-const outAccount = z.looseObject({
-	accounting_software: scalar.nullish(),
-	created_at: z.string().nullish(),
-	door_count: scalar.nullish(),
-	gclid: z.string().nullish(),
-	how_did_you_hear: z.string().nullish(),
-	how_did_you_hear_other: z.string().nullish(),
-	id: reference.nullish(),
-	mrr: scalar.nullish(),
-	name: z.string().nullish(),
-	owner_email: z.string().nullish(),
-	owner_name: z.string().nullish(),
-	owner_phone: z.string().nullish(),
-	plan_name: z.string().nullish(),
-	spoke_to_sales: z.boolean().nullish(),
-	trial_status: z.boolean().nullish(),
-	uid: z.string().nullish(),
-	unit_type: z.string().nullish(),
-	updated_at: z.string().nullish(),
-});
-const outUser = z.looseObject({
-	created_at: z.string().nullish(),
-	email: z.string().nullish(),
-	id: reference.nullish(),
-	link: z.string().nullish(),
-	name: z.string().nullish(),
-	updated_at: z.string().nullish(),
-});
-const outPipeline = z.looseObject({
-	created_at: z.string().nullish(),
-	id: reference.nullish(),
-	link: z.string().nullish(),
-	name: z.string().nullish(),
-	updated_at: z.string().nullish(),
-});
 const outCustomField = z.looseObject({
 	category: z.string().nullish(),
 	created_at: z.string().nullish(),
@@ -152,6 +117,14 @@ const outAddress = z.looseObject({
 	region: z.string().nullish(),
 	updated_at: z.string().nullish(),
 });
+const outUser = z.looseObject({
+	created_at: z.string().nullish(),
+	email: z.string().nullish(),
+	id: reference.nullish(),
+	link: z.string().nullish(),
+	name: z.string().nullish(),
+	updated_at: z.string().nullish(),
+});
 const outContact = z.looseObject({
 	company_name: z.string().nullish(),
 	contact_type: z.string().nullish(),
@@ -166,6 +139,13 @@ const outContact = z.looseObject({
 	name: z.string().nullish(),
 	phone_numbers: z.json().nullish(),
 	tags: z.array(z.json()).nullish(),
+	updated_at: z.string().nullish(),
+});
+const outPipeline = z.looseObject({
+	created_at: z.string().nullish(),
+	id: reference.nullish(),
+	link: z.string().nullish(),
+	name: z.string().nullish(),
 	updated_at: z.string().nullish(),
 });
 const outPropertyGroup = z.looseObject({
@@ -230,6 +210,13 @@ const outStage = z.looseObject({
 	status: z.string().nullish(),
 	updated_at: z.string().nullish(),
 });
+const outProcessType = z.looseObject({
+	created_at: z.string().nullish(),
+	id: reference.nullish(),
+	link: z.string().nullish(),
+	name: z.string().nullish(),
+	updated_at: z.string().nullish(),
+});
 const outDeal = z.looseObject({
 	assignee: outUser.nullish(),
 	closed_at: z.string().nullish(),
@@ -273,22 +260,6 @@ const outDeal = z.looseObject({
 	updated_at: z.string().nullish(),
 	value: scalar.nullish(),
 });
-const outStep = z.looseObject({
-	created_at: z.string().nullish(),
-	delay_minutes: scalar.nullish(),
-	description: z.string().nullish(),
-	id: reference.nullish(),
-	kind: scalar.nullish(),
-	sort_order: scalar.nullish(),
-	updated_at: z.string().nullish(),
-});
-const outProcessType = z.looseObject({
-	created_at: z.string().nullish(),
-	id: reference.nullish(),
-	link: z.string().nullish(),
-	name: z.string().nullish(),
-	updated_at: z.string().nullish(),
-});
 const outProcess = z.looseObject({
 	assignee_roles: z.json().nullish(),
 	closed_at: z.string().nullish(),
@@ -308,46 +279,6 @@ const outProcess = z.looseObject({
 	time_to_close: numeric.nullish(),
 	updated_at: z.string().nullish(),
 	user: outUser.nullish(),
-});
-const outAssigneeRole = z.looseObject({
-	created_at: z.string().nullish(),
-	id: reference.nullish(),
-	key: z.string().nullish(),
-	name: z.string().nullish(),
-	updated_at: z.string().nullish(),
-	user: outUser.nullish(),
-});
-const outContactRole = z.looseObject({
-	contacts: z.union([z.array(outContact), outContact]).nullish(),
-	created_at: z.string().nullish(),
-	id: reference.nullish(),
-	key: z.string().nullish(),
-	name: z.string().nullish(),
-	updated_at: z.string().nullish(),
-});
-const outUnit = z.looseObject({
-	address: outAddress.nullish(),
-	amount_receivable: scalar.nullish(),
-	created_at: z.string().nullish(),
-	current_lease_move_in: scalar.nullish(),
-	current_lease_move_out: scalar.nullish(),
-	current_rent: scalar.nullish(),
-	custom_fields: z.union([z.array(outCustomField), outCustomField]).nullish(),
-	delinquent_rent: scalar.nullish(),
-	estimated_rent: scalar.nullish(),
-	future_lease_move_in: z.string().nullish(),
-	future_lease_move_out: z.string().nullish(),
-	id: reference.nullish(),
-	lease_end_date: z.string().nullish(),
-	lease_start_date: z.string().nullish(),
-	link: z.string().nullish(),
-	market_rent: scalar.nullish(),
-	num_bathrooms: scalar.nullish(),
-	num_bedrooms: scalar.nullish(),
-	occupancy: scalar.nullish(),
-	square_feet: scalar.nullish(),
-	unit_number: scalar.nullish(),
-	updated_at: z.string().nullish(),
 });
 const outCall = z.looseObject({
 	created_at: z.string().nullish(),
@@ -402,111 +333,14 @@ const outConversation = z.looseObject({
 	subject: z.string().nullish(),
 	updated_at: z.string().nullish(),
 });
-const outConversationTag = z.looseObject({
+const outStep = z.looseObject({
 	created_at: z.string().nullish(),
-	id: reference.nullish(),
-	name: z.string().nullish(),
-	updated_at: z.string().nullish(),
-});
-const outTask = z.looseObject({
-	assignee: outUser.nullish(),
-	auto_send: z.boolean().nullish(),
-	auto_send_error: z.string().nullish(),
-	completed_at: z.string().nullish(),
-	created_at: z.string().nullish(),
-	deal: outDeal.nullish(),
+	delay_minutes: scalar.nullish(),
 	description: z.string().nullish(),
-	due_at: z.string().nullish(),
 	id: reference.nullish(),
 	kind: scalar.nullish(),
-	process: outProcess.nullish(),
-	remind_at: z.string().nullish(),
-	skipped: z.boolean().nullish(),
-	step: outStep.nullish(),
+	sort_order: scalar.nullish(),
 	updated_at: z.string().nullish(),
-});
-const outReportsDealAging = z.looseObject({
-	'0-7 days': numeric.nullish(),
-	'31-90 days': numeric.nullish(),
-	'8-30 days': numeric.nullish(),
-	'91-365 days': numeric.nullish(),
-	id: reference.nullish(),
-	name: z.string().nullish(),
-	never: scalar.nullish(),
-	older: numeric.nullish(),
-	total: scalar.nullish(),
-});
-const outReportsDealCost = z.looseObject({
-	id: reference.nullish(),
-	name: z.string().nullish(),
-	total: scalar.nullish(),
-});
-const outReportsDealCostByMonth = z.looseObject({
-	apr: z.string().nullish(),
-	aug: z.string().nullish(),
-	dec: z.string().nullish(),
-	feb: z.string().nullish(),
-	id: reference.nullish(),
-	jan: z.string().nullish(),
-	jul: z.string().nullish(),
-	jun: z.string().nullish(),
-	mar: z.string().nullish(),
-	may: z.string().nullish(),
-	name: z.string().nullish(),
-	nov: z.string().nullish(),
-	oct: z.string().nullish(),
-	sep: z.string().nullish(),
-});
-const outReportsDealPersistence = z.looseObject({
-	'1-2': numeric.nullish(),
-	'11-20': numeric.nullish(),
-	'21+': numeric.nullish(),
-	'3-5': numeric.nullish(),
-	'6-10': numeric.nullish(),
-	id: reference.nullish(),
-	name: z.string().nullish(),
-	no: numeric.nullish(),
-	total: scalar.nullish(),
-});
-const outReportsDealStatus = z.looseObject({
-	active: numeric.nullish(),
-	id: reference.nullish(),
-	invalid: numeric.nullish(),
-	lost: numeric.nullish(),
-	name: z.string().nullish(),
-	passive: numeric.nullish(),
-	total: scalar.nullish(),
-	won: numeric.nullish(),
-});
-const outReportsDealTimeToClose = z.looseObject({
-	'1-7 days': numeric.nullish(),
-	'30-90 days': numeric.nullish(),
-	'7-30 days': numeric.nullish(),
-	'90-180 days': numeric.nullish(),
-	id: reference.nullish(),
-	longer: numeric.nullish(),
-	name: z.string().nullish(),
-	never: scalar.nullish(),
-	total: scalar.nullish(),
-});
-const outReportsDealTimeToContact = z.looseObject({
-	'0-3 minutes': numeric.nullish(),
-	'1-3 hours': numeric.nullish(),
-	'15 min - 1 hr': numeric.nullish(),
-	'3-15 minutes': numeric.nullish(),
-	id: reference.nullish(),
-	longer: numeric.nullish(),
-	name: z.string().nullish(),
-	never: scalar.nullish(),
-	total: scalar.nullish(),
-});
-const outWebhookSubscription = z.looseObject({
-	created_at: z.string().nullish(),
-	event_name: z.string().nullish(),
-	id: reference.nullish(),
-	target_url: z.string().nullish(),
-	updated_at: z.string().nullish(),
-	version: scalar.nullish(),
 });
 
 const accountGetInput = z.strictObject({});
@@ -910,12 +744,6 @@ const dealsMoveInput = z.strictObject({
 	body: z.strictObject({
 		pipeline_id: identifier.describe('Pipeline of the new stage.'),
 		stage_id: identifier.describe('The new stage, from pipelines.listStages.'),
-		closed_at: time.describe('When the deal was closed at').optional(),
-		contact_ids: texts.optional(),
-		created_at: time.describe('When the deal was created at').optional(),
-		property_ids: texts.optional(),
-		tags: texts.optional(),
-		unit_ids: texts.optional(),
 	}),
 });
 const dealsListStageChangesInput = z.strictObject({
@@ -1018,7 +846,7 @@ const contactsCreateInput = z.strictObject({
 				.optional(),
 			tags: texts.optional().describe('Tags to assign to contact'),
 		})
-		.refine((v) => Boolean(v.first_name ?? v.last_name ?? v.company_name), {
+		.refine((v) => [v.first_name, v.last_name, v.company_name].some(Boolean), {
 			path: ['first_name'],
 			message: 'Give a name or a company',
 		}),
@@ -1444,10 +1272,6 @@ const processesMoveInput = z.strictObject({
 		stage_id: identifier.describe(
 			'The new stage, from processTypes.listStages.',
 		),
-		closed_at: time.describe('When the process is closed').optional(),
-		created_at: time.describe('When the process was created at').optional(),
-		due_at: time.describe('When the process is due').optional(),
-		tags: texts.optional(),
 	}),
 });
 const propertiesListInput = z.strictObject({
@@ -2279,7 +2103,28 @@ const accountGetUserOutput = z.looseObject({
 	name: z.string().nullish(),
 	updated_at: z.string().nullish(),
 });
-const accountsListOutput = listOf(outAccount);
+const accountsListOutput = listOf(
+	z.looseObject({
+		accounting_software: scalar.nullish(),
+		created_at: z.string().nullish(),
+		door_count: scalar.nullish(),
+		gclid: z.string().nullish(),
+		how_did_you_hear: z.string().nullish(),
+		how_did_you_hear_other: z.string().nullish(),
+		id: reference.nullish(),
+		mrr: scalar.nullish(),
+		name: z.string().nullish(),
+		owner_email: z.string().nullish(),
+		owner_name: z.string().nullish(),
+		owner_phone: z.string().nullish(),
+		plan_name: z.string().nullish(),
+		spoke_to_sales: z.boolean().nullish(),
+		trial_status: z.boolean().nullish(),
+		uid: z.string().nullish(),
+		unit_type: z.string().nullish(),
+		updated_at: z.string().nullish(),
+	}),
+);
 const accountsGetOutput = z.looseObject({
 	accounting_software: scalar.nullish(),
 	created_at: z.string().nullish(),
@@ -2300,8 +2145,25 @@ const accountsGetOutput = z.looseObject({
 	unit_type: z.string().nullish(),
 	updated_at: z.string().nullish(),
 });
-const usersListOutput = listOf(outUser);
-const dealsListOutput = listOf(outPipeline);
+const usersListOutput = listOf(
+	z.looseObject({
+		created_at: z.string().nullish(),
+		email: z.string().nullish(),
+		id: reference.nullish(),
+		link: z.string().nullish(),
+		name: z.string().nullish(),
+		updated_at: z.string().nullish(),
+	}),
+);
+const dealsListOutput = listOf(
+	z.looseObject({
+		created_at: z.string().nullish(),
+		id: reference.nullish(),
+		link: z.string().nullish(),
+		name: z.string().nullish(),
+		updated_at: z.string().nullish(),
+	}),
+);
 const dealsGetOutput = z.looseObject({
 	assignee: z
 		.looseObject({
@@ -4491,7 +4353,24 @@ const dealsListAllStageChangesOutput = z.looseObject({
 		})
 		.nullish(),
 });
-const contactsListOutput = listOf(outContact);
+const contactsListOutput = listOf(
+	z.looseObject({
+		company_name: z.string().nullish(),
+		contact_type: z.string().nullish(),
+		created_at: z.string().nullish(),
+		custom_fields: z.union([z.array(outCustomField), outCustomField]).nullish(),
+		emails: z.json().nullish(),
+		first_name: z.string().nullish(),
+		id: reference.nullish(),
+		last_name: z.string().nullish(),
+		link: z.string().nullish(),
+		mailing_address: outAddress.nullish(),
+		name: z.string().nullish(),
+		phone_numbers: z.json().nullish(),
+		tags: z.array(z.json()).nullish(),
+		updated_at: z.string().nullish(),
+	}),
+);
 const contactsCreateOutput = z.looseObject({
 	company_name: z.string().nullish(),
 	contact_type: z.string().nullish(),
@@ -4608,7 +4487,15 @@ const contactsUpdateOutput = z.looseObject({
 	tags: z.array(z.json()).nullish(),
 	updated_at: z.string().nullish(),
 });
-const pipelinesListOutput = listOf(outPipeline);
+const pipelinesListOutput = listOf(
+	z.looseObject({
+		created_at: z.string().nullish(),
+		id: reference.nullish(),
+		link: z.string().nullish(),
+		name: z.string().nullish(),
+		updated_at: z.string().nullish(),
+	}),
+);
 const pipelinesGetOutput = z.looseObject({
 	created_at: z.string().nullish(),
 	id: reference.nullish(),
@@ -4616,8 +4503,61 @@ const pipelinesGetOutput = z.looseObject({
 	name: z.string().nullish(),
 	updated_at: z.string().nullish(),
 });
-const pipelinesListDealsOutput = listOf(outDeal);
-const pipelinesListStagesOutput = listOf(outStage);
+const pipelinesListDealsOutput = listOf(
+	z.looseObject({
+		assignee: outUser.nullish(),
+		closed_at: z.string().nullish(),
+		comments: z.string().nullish(),
+		contacts: z.union([z.array(outContact), outContact]).nullish(),
+		cost: scalar.nullish(),
+		created_at: z.string().nullish(),
+		custom_fields: z.union([z.array(outCustomField), outCustomField]).nullish(),
+		first_contacted_at: z.string().nullish(),
+		id: reference.nullish(),
+		last_assigned_at: z.string().nullish(),
+		last_called_at: z.string().nullish(),
+		last_emailed_at: z.string().nullish(),
+		last_inbound_touch_at: z.string().nullish(),
+		link: z.string().nullish(),
+		marketing_gclid: z.string().nullish(),
+		marketing_utm_campaign: z.string().nullish(),
+		marketing_utm_content: z.string().nullish(),
+		marketing_utm_id: reference.nullish(),
+		marketing_utm_medium: z.string().nullish(),
+		marketing_utm_source: z.string().nullish(),
+		marketing_utm_source_platform: z.string().nullish(),
+		marketing_utm_term: z.string().nullish(),
+		name: z.string().nullish(),
+		next_task_due_at: z.string().nullish(),
+		next_task_kind: scalar.nullish(),
+		num_outbound_calls: scalar.nullish(),
+		num_outbound_emails: scalar.nullish(),
+		num_outbound_touches: scalar.nullish(),
+		num_units: scalar.nullish(),
+		pipeline: outPipeline.nullish(),
+		pipeline_id: reference.nullish(),
+		properties: z.union([z.array(outProperty), outProperty]).nullish(),
+		source: outSource.nullish(),
+		stage: outStage.nullish(),
+		tags: z.array(z.json()).nullish(),
+		time_to_close: numeric.nullish(),
+		time_to_first_call: numeric.nullish(),
+		time_to_first_email: numeric.nullish(),
+		time_to_first_touch: numeric.nullish(),
+		updated_at: z.string().nullish(),
+		value: scalar.nullish(),
+	}),
+);
+const pipelinesListStagesOutput = listOf(
+	z.looseObject({
+		created_at: z.string().nullish(),
+		id: reference.nullish(),
+		link: z.string().nullish(),
+		name: z.string().nullish(),
+		status: z.string().nullish(),
+		updated_at: z.string().nullish(),
+	}),
+);
 const pipelinesGetStageOutput = z.looseObject({
 	created_at: z.string().nullish(),
 	id: reference.nullish(),
@@ -4626,11 +4566,57 @@ const pipelinesGetStageOutput = z.looseObject({
 	status: z.string().nullish(),
 	updated_at: z.string().nullish(),
 });
-const pipelinesListStepsOutput = listOf(outStep);
-const pipelinesListSourcesOutput = listOf(outSource);
-const pipelinesListCustomFieldsOutput = listOf(outCustomField);
-const pipelinesListUsersOutput = listOf(outUser);
-const processTypesListOutput = listOf(outProcessType);
+const pipelinesListStepsOutput = listOf(
+	z.looseObject({
+		created_at: z.string().nullish(),
+		delay_minutes: scalar.nullish(),
+		description: z.string().nullish(),
+		id: reference.nullish(),
+		kind: scalar.nullish(),
+		sort_order: scalar.nullish(),
+		updated_at: z.string().nullish(),
+	}),
+);
+const pipelinesListSourcesOutput = listOf(
+	z.looseObject({
+		created_at: z.string().nullish(),
+		id: reference.nullish(),
+		name: z.string().nullish(),
+		updated_at: z.string().nullish(),
+	}),
+);
+const pipelinesListCustomFieldsOutput = listOf(
+	z.looseObject({
+		category: z.string().nullish(),
+		created_at: z.string().nullish(),
+		data_type: z.string().nullish(),
+		key: z.string().nullish(),
+		label: z.string().nullish(),
+		label_id: reference.nullish(),
+		options: z.array(z.json()).nullish(),
+		updated_at: z.string().nullish(),
+		value: scalar.nullish(),
+	}),
+);
+const pipelinesListUsersOutput = listOf(
+	z.looseObject({
+		created_at: z.string().nullish(),
+		email: z.string().nullish(),
+		id: reference.nullish(),
+		link: z.string().nullish(),
+		name: z.string().nullish(),
+		updated_at: z.string().nullish(),
+	}),
+);
+const processTypesListOutput = listOf(
+	z.looseObject({
+		created_at: z.string().nullish(),
+		id: reference.nullish(),
+		link: z.string().nullish(),
+		name: z.string().nullish(),
+		updated_at: z.string().nullish(),
+	}),
+);
 const processTypesGetOutput = z.looseObject({
 	created_at: z.string().nullish(),
 	id: reference.nullish(),
@@ -4638,8 +4624,38 @@ const processTypesGetOutput = z.looseObject({
 	name: z.string().nullish(),
 	updated_at: z.string().nullish(),
 });
-const processTypesListProcessesOutput = listOf(outProcess);
-const processTypesListStagesOutput = listOf(outStage);
+const processTypesListProcessesOutput = listOf(
+	z.looseObject({
+		assignee_roles: z.json().nullish(),
+		closed_at: z.string().nullish(),
+		comments: z.string().nullish(),
+		contact_roles: z.json().nullish(),
+		created_at: z.string().nullish(),
+		custom_fields: z.union([z.array(outCustomField), outCustomField]).nullish(),
+		due_at: z.string().nullish(),
+		id: reference.nullish(),
+		link: z.string().nullish(),
+		name: z.string().nullish(),
+		process_type: outProcessType.nullish(),
+		process_type_id: reference.nullish(),
+		properties: z.union([z.array(outProperty), outProperty]).nullish(),
+		stage: outStage.nullish(),
+		tags: z.array(z.json()).nullish(),
+		time_to_close: numeric.nullish(),
+		updated_at: z.string().nullish(),
+		user: outUser.nullish(),
+	}),
+);
+const processTypesListStagesOutput = listOf(
+	z.looseObject({
+		created_at: z.string().nullish(),
+		id: reference.nullish(),
+		link: z.string().nullish(),
+		name: z.string().nullish(),
+		status: z.string().nullish(),
+		updated_at: z.string().nullish(),
+	}),
+);
 const processTypesGetStageOutput = z.looseObject({
 	created_at: z.string().nullish(),
 	id: reference.nullish(),
@@ -4648,12 +4664,82 @@ const processTypesGetStageOutput = z.looseObject({
 	status: z.string().nullish(),
 	updated_at: z.string().nullish(),
 });
-const processTypesListStepsOutput = listOf(outStep);
-const processTypesListAssigneeRolesOutput = listOf(outAssigneeRole);
-const processTypesListContactRolesOutput = listOf(outContactRole);
-const processTypesListCustomFieldsOutput = listOf(outCustomField);
-const processTypesListUsersOutput = listOf(outUser);
-const processesListOutput = listOf(outProcess);
+const processTypesListStepsOutput = listOf(
+	z.looseObject({
+		created_at: z.string().nullish(),
+		delay_minutes: scalar.nullish(),
+		description: z.string().nullish(),
+		id: reference.nullish(),
+		kind: scalar.nullish(),
+		sort_order: scalar.nullish(),
+		updated_at: z.string().nullish(),
+	}),
+);
+const processTypesListAssigneeRolesOutput = listOf(
+	z.looseObject({
+		created_at: z.string().nullish(),
+		id: reference.nullish(),
+		key: z.string().nullish(),
+		name: z.string().nullish(),
+		updated_at: z.string().nullish(),
+		user: outUser.nullish(),
+	}),
+);
+const processTypesListContactRolesOutput = listOf(
+	z.looseObject({
+		contacts: z.union([z.array(outContact), outContact]).nullish(),
+		created_at: z.string().nullish(),
+		id: reference.nullish(),
+		key: z.string().nullish(),
+		name: z.string().nullish(),
+		updated_at: z.string().nullish(),
+	}),
+);
+const processTypesListCustomFieldsOutput = listOf(
+	z.looseObject({
+		category: z.string().nullish(),
+		created_at: z.string().nullish(),
+		data_type: z.string().nullish(),
+		key: z.string().nullish(),
+		label: z.string().nullish(),
+		label_id: reference.nullish(),
+		options: z.array(z.json()).nullish(),
+		updated_at: z.string().nullish(),
+		value: scalar.nullish(),
+	}),
+);
+const processTypesListUsersOutput = listOf(
+	z.looseObject({
+		created_at: z.string().nullish(),
+		email: z.string().nullish(),
+		id: reference.nullish(),
+		link: z.string().nullish(),
+		name: z.string().nullish(),
+		updated_at: z.string().nullish(),
+	}),
+);
+const processesListOutput = listOf(
+	z.looseObject({
+		assignee_roles: z.json().nullish(),
+		closed_at: z.string().nullish(),
+		comments: z.string().nullish(),
+		contact_roles: z.json().nullish(),
+		created_at: z.string().nullish(),
+		custom_fields: z.union([z.array(outCustomField), outCustomField]).nullish(),
+		due_at: z.string().nullish(),
+		id: reference.nullish(),
+		link: z.string().nullish(),
+		name: z.string().nullish(),
+		process_type: outProcessType.nullish(),
+		process_type_id: reference.nullish(),
+		properties: z.union([z.array(outProperty), outProperty]).nullish(),
+		stage: outStage.nullish(),
+		tags: z.array(z.json()).nullish(),
+		time_to_close: numeric.nullish(),
+		updated_at: z.string().nullish(),
+		user: outUser.nullish(),
+	}),
+);
 const processesGetOutput = z.looseObject({
 	assignee_roles: z.json().nullish(),
 	closed_at: z.string().nullish(),
@@ -5758,7 +5844,50 @@ const processesMoveOutput = z.looseObject({
 		})
 		.nullish(),
 });
-const propertiesListOutput = listOf(outProperty);
+const propertiesListOutput = listOf(
+	z.looseObject({
+		address: z.string().nullish(),
+		city: z.string().nullish(),
+		created_at: z.string().nullish(),
+		custom_fields: z.union([z.array(outCustomField), outCustomField]).nullish(),
+		full_address: outAddress.nullish(),
+		id: reference.nullish(),
+		link: z.string().nullish(),
+		property_groups: z
+			.union([z.array(outPropertyGroup), outPropertyGroup])
+			.nullish(),
+		property_type: z.string().nullish(),
+		state: z.string().nullish(),
+		tags: z.array(z.json()).nullish(),
+		unit: z
+			.looseObject({
+				amount_receivable: scalar.nullish(),
+				created_at: z.string().nullish(),
+				current_lease_move_in: scalar.nullish(),
+				current_lease_move_out: scalar.nullish(),
+				current_rent: scalar.nullish(),
+				custom_fields: z.json().nullish(),
+				delinquent_rent: scalar.nullish(),
+				estimated_rent: scalar.nullish(),
+				future_lease_move_in: z.string().nullish(),
+				future_lease_move_out: z.string().nullish(),
+				id: reference.nullish(),
+				lease_end_date: z.string().nullish(),
+				lease_start_date: z.string().nullish(),
+				market_rent: scalar.nullish(),
+				num_bathrooms: scalar.nullish(),
+				num_bedrooms: scalar.nullish(),
+				occupancy: scalar.nullish(),
+				square_feet: scalar.nullish(),
+				unit_number: scalar.nullish(),
+				updated_at: z.string().nullish(),
+			})
+			.nullish(),
+		unit_count: scalar.nullish(),
+		updated_at: z.string().nullish(),
+		zip_code: z.string().nullish(),
+	}),
+);
 const propertiesGetOutput = z.looseObject({
 	address: z.string().nullish(),
 	city: z.string().nullish(),
@@ -5957,7 +6086,32 @@ const propertiesUpdateOutput = z.looseObject({
 	updated_at: z.string().nullish(),
 	zip_code: z.string().nullish(),
 });
-const propertiesListUnitsOutput = listOf(outUnit);
+const propertiesListUnitsOutput = listOf(
+	z.looseObject({
+		address: outAddress.nullish(),
+		amount_receivable: scalar.nullish(),
+		created_at: z.string().nullish(),
+		current_lease_move_in: scalar.nullish(),
+		current_lease_move_out: scalar.nullish(),
+		current_rent: scalar.nullish(),
+		custom_fields: z.union([z.array(outCustomField), outCustomField]).nullish(),
+		delinquent_rent: scalar.nullish(),
+		estimated_rent: scalar.nullish(),
+		future_lease_move_in: z.string().nullish(),
+		future_lease_move_out: z.string().nullish(),
+		id: reference.nullish(),
+		lease_end_date: z.string().nullish(),
+		lease_start_date: z.string().nullish(),
+		link: z.string().nullish(),
+		market_rent: scalar.nullish(),
+		num_bathrooms: scalar.nullish(),
+		num_bedrooms: scalar.nullish(),
+		occupancy: scalar.nullish(),
+		square_feet: scalar.nullish(),
+		unit_number: scalar.nullish(),
+		updated_at: z.string().nullish(),
+	}),
+);
 const propertiesUpdateUnitOutput = z.looseObject({
 	address: z
 		.looseObject({
@@ -6024,22 +6178,23 @@ const propertiesUpdateUnitOutput = z.looseObject({
 	unit_number: scalar.nullish(),
 	updated_at: z.string().nullish(),
 });
-const propertyGroupsListOutput = listOf(outPropertyGroup);
-const conversationsListOutput = listOf(
+const propertyGroupsListOutput = listOf(
 	z.looseObject({
-		data: z.array(outConversation).nullish(),
-		meta: z
-			.looseObject({
-				page_number: numeric.nullish(),
-				per_page: numeric.nullish(),
-				total_count: numeric.nullish(),
-				total_count_exact: z.boolean().nullish(),
-				total_pages: numeric.nullish(),
-			})
-			.nullish(),
+		created_at: z.string().nullish(),
+		id: reference.nullish(),
+		name: z.string().nullish(),
+		updated_at: z.string().nullish(),
 	}),
 );
-const conversationsListTagsOutput = listOf(outConversationTag);
+const conversationsListOutput = listOf(outConversation);
+const conversationsListTagsOutput = listOf(
+	z.looseObject({
+		created_at: z.string().nullish(),
+		id: reference.nullish(),
+		name: z.string().nullish(),
+		updated_at: z.string().nullish(),
+	}),
+);
 const conversationsUpdateOutput = z.looseObject({
 	assigned: z.boolean().nullish(),
 	created_at: z.string().nullish(),
@@ -7562,7 +7717,24 @@ const conversationsTagOutput = z.looseObject({
 	subject: z.string().nullish(),
 	updated_at: z.string().nullish(),
 });
-const callsListOutput = listOf(outCall);
+const callsListOutput = listOf(
+	z.looseObject({
+		created_at: z.string().nullish(),
+		deal: outDeal.nullish(),
+		description: z.string().nullish(),
+		direction: z.string().nullish(),
+		duration: numeric.nullish(),
+		from: z.string().nullish(),
+		id: reference.nullish(),
+		manually_added: z.boolean().nullish(),
+		originally_dialed_number: z.string().nullish(),
+		outcome: z.string().nullish(),
+		process: outProcess.nullish(),
+		recording_url: z.string().nullish(),
+		to: z.string().nullish(),
+		updated_at: z.string().nullish(),
+	}),
+);
 const callsLogOutput = z.looseObject({
 	created_at: z.string().nullish(),
 	deal: z
@@ -9005,7 +9177,19 @@ const callsUpdateOutput = z.looseObject({
 	to: z.string().nullish(),
 	updated_at: z.string().nullish(),
 });
-const textMessagesListOutput = listOf(outTextMessage);
+const textMessagesListOutput = listOf(
+	z.looseObject({
+		body: z.string().nullish(),
+		created_at: z.string().nullish(),
+		description: z.string().nullish(),
+		direction: z.string().nullish(),
+		from: z.string().nullish(),
+		id: reference.nullish(),
+		manually_added: z.boolean().nullish(),
+		to: z.string().nullish(),
+		updated_at: z.string().nullish(),
+	}),
+);
 const textMessagesGetOutput = z.looseObject({
 	body: z.string().nullish(),
 	created_at: z.string().nullish(),
@@ -9764,8 +9948,38 @@ const notesCreateOutput = z.looseObject({
 		})
 		.nullish(),
 });
-const tasksListOutput = listOf(outTask);
-const customFieldsListOutput = listOf(outCustomField);
+const tasksListOutput = listOf(
+	z.looseObject({
+		assignee: outUser.nullish(),
+		auto_send: z.boolean().nullish(),
+		auto_send_error: z.string().nullish(),
+		completed_at: z.string().nullish(),
+		created_at: z.string().nullish(),
+		deal: outDeal.nullish(),
+		description: z.string().nullish(),
+		due_at: z.string().nullish(),
+		id: reference.nullish(),
+		kind: scalar.nullish(),
+		process: outProcess.nullish(),
+		remind_at: z.string().nullish(),
+		skipped: z.boolean().nullish(),
+		step: outStep.nullish(),
+		updated_at: z.string().nullish(),
+	}),
+);
+const customFieldsListOutput = listOf(
+	z.looseObject({
+		category: z.string().nullish(),
+		created_at: z.string().nullish(),
+		data_type: z.string().nullish(),
+		key: z.string().nullish(),
+		label: z.string().nullish(),
+		label_id: reference.nullish(),
+		options: z.array(z.json()).nullish(),
+		updated_at: z.string().nullish(),
+		value: scalar.nullish(),
+	}),
+);
 const customFieldsCreateOutput = z.looseObject({
 	category: z.string().nullish(),
 	created_at: z.string().nullish(),
@@ -9777,14 +9991,105 @@ const customFieldsCreateOutput = z.looseObject({
 	updated_at: z.string().nullish(),
 	value: scalar.nullish(),
 });
-const reportsDealAgingOutput = listOf(outReportsDealAging);
-const reportsDealCostOutput = listOf(outReportsDealCost);
-const reportsDealCostByMonthOutput = listOf(outReportsDealCostByMonth);
-const reportsDealPersistenceOutput = listOf(outReportsDealPersistence);
-const reportsDealStatusOutput = listOf(outReportsDealStatus);
-const reportsDealTimeToCloseOutput = listOf(outReportsDealTimeToClose);
-const reportsDealTimeToContactOutput = listOf(outReportsDealTimeToContact);
-const webhookSubscriptionsListOutput = listOf(outWebhookSubscription);
+const reportsDealAgingOutput = listOf(
+	z.looseObject({
+		'0-7 days': numeric.nullish(),
+		'31-90 days': numeric.nullish(),
+		'8-30 days': numeric.nullish(),
+		'91-365 days': numeric.nullish(),
+		id: reference.nullish(),
+		name: z.string().nullish(),
+		never: scalar.nullish(),
+		older: numeric.nullish(),
+		total: scalar.nullish(),
+	}),
+);
+const reportsDealCostOutput = listOf(
+	z.looseObject({
+		id: reference.nullish(),
+		name: z.string().nullish(),
+		total: scalar.nullish(),
+	}),
+);
+const reportsDealCostByMonthOutput = listOf(
+	z.looseObject({
+		apr: z.string().nullish(),
+		aug: z.string().nullish(),
+		dec: z.string().nullish(),
+		feb: z.string().nullish(),
+		id: reference.nullish(),
+		jan: z.string().nullish(),
+		jul: z.string().nullish(),
+		jun: z.string().nullish(),
+		mar: z.string().nullish(),
+		may: z.string().nullish(),
+		name: z.string().nullish(),
+		nov: z.string().nullish(),
+		oct: z.string().nullish(),
+		sep: z.string().nullish(),
+	}),
+);
+const reportsDealPersistenceOutput = listOf(
+	z.looseObject({
+		'1-2': numeric.nullish(),
+		'11-20': numeric.nullish(),
+		'21+': numeric.nullish(),
+		'3-5': numeric.nullish(),
+		'6-10': numeric.nullish(),
+		id: reference.nullish(),
+		name: z.string().nullish(),
+		no: numeric.nullish(),
+		total: scalar.nullish(),
+	}),
+);
+const reportsDealStatusOutput = listOf(
+	z.looseObject({
+		active: numeric.nullish(),
+		id: reference.nullish(),
+		invalid: numeric.nullish(),
+		lost: numeric.nullish(),
+		name: z.string().nullish(),
+		passive: numeric.nullish(),
+		total: scalar.nullish(),
+		won: numeric.nullish(),
+	}),
+);
+const reportsDealTimeToCloseOutput = listOf(
+	z.looseObject({
+		'1-7 days': numeric.nullish(),
+		'30-90 days': numeric.nullish(),
+		'7-30 days': numeric.nullish(),
+		'90-180 days': numeric.nullish(),
+		id: reference.nullish(),
+		longer: numeric.nullish(),
+		name: z.string().nullish(),
+		never: scalar.nullish(),
+		total: scalar.nullish(),
+	}),
+);
+const reportsDealTimeToContactOutput = listOf(
+	z.looseObject({
+		'0-3 minutes': numeric.nullish(),
+		'1-3 hours': numeric.nullish(),
+		'15 min - 1 hr': numeric.nullish(),
+		'3-15 minutes': numeric.nullish(),
+		id: reference.nullish(),
+		longer: numeric.nullish(),
+		name: z.string().nullish(),
+		never: scalar.nullish(),
+		total: scalar.nullish(),
+	}),
+);
+const webhookSubscriptionsListOutput = listOf(
+	z.looseObject({
+		created_at: z.string().nullish(),
+		event_name: z.string().nullish(),
+		id: reference.nullish(),
+		target_url: z.string().nullish(),
+		updated_at: z.string().nullish(),
+		version: scalar.nullish(),
+	}),
+);
 const webhookSubscriptionsGetOutput = z.looseObject({
 	created_at: z.string().nullish(),
 	event_name: z.string().nullish(),

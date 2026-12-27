@@ -26,7 +26,7 @@ pnpm add @corsair-dev/leadsimple
 | `conversations.listTags` | `leadsimple.api.conversations.listTags` | `read` | List the tags that conversations can have. |
 | `conversations.tag` | `leadsimple.api.conversations.tag` | `write` | Put one of the allowed tags on a conversation. conversations.listTags has them. |
 | `conversations.update` | `leadsimple.api.conversations.update` | `write` | Open, close or snooze a conversation, or assign it to a user. Nobody outside gets a message. |
-| `customFields.create` | `leadsimple.api.customFields.create` | `write` | Create a custom field. The API has no way to delete it. |
+| `customFields.create` | `leadsimple.api.customFields.create` | `destructive` | Create a custom field for the whole account. The API has no way to delete it. |
 | `customFields.list` | `leadsimple.api.customFields.list` | `read` | List the custom fields of the account. |
 | `deals.create` | `leadsimple.api.deals.create` | `write` | Create a deal with its contact and property. The workflow of its stage starts and can send emails and texts by itself. A known email or phone goes to the Duplicate stage unless accept_duplicates is true. |
 | `deals.createWithTextConsent` | `leadsimple.api.deals.createWithTextConsent` | `destructive` | Create a deal like deals.create, and record for each phone number whether the person agreed to texts. LeadSimple can then text them by itself. Send true only when you have their consent. LeadSimple support has to switch on SMS consent controls first, or this is refused. The workflow of its stage starts and can send emails and texts by itself. |
@@ -36,7 +36,7 @@ pnpm add @corsair-dev/leadsimple
 | `deals.listStageChanges` | `leadsimple.api.deals.listStageChanges` | `read` | List when a deal changed its stage, and who or what moved it. Oldest first. Moves between pipelines before July 2026 can look like a first entry. |
 | `deals.move` | `leadsimple.api.deals.move` | `destructive` | Move a deal to another stage or pipeline. The workflow of the new stage starts and can send emails and texts by itself, also when the deal has been in that stage before. |
 | `deals.update` | `leadsimple.api.deals.update` | `write` | Change the details, assigned user, tags or linked records of a deal. The deal stays in its pipeline and stage: deals.move changes those. The plugin reads the deal first, because LeadSimple wants its pipeline with every change. LeadSimple does not say whether the lists of contacts, properties and units replace the saved ones, so send all of them. |
-| `files.upload` | `leadsimple.api.files.upload` | `write` | Add a file of up to 25 25 to a deal or a process. Only people who are signed in to LeadSimple can open it. |
+| `files.upload` | `leadsimple.api.files.upload` | `write` | Add a file of up to 25 MB to a deal or a process. Only people who are signed in to LeadSimple can open it. |
 | `notes.create` | `leadsimple.api.notes.create` | `write` | Add a note to a deal or a process. It can stand for an email, call or text that happened elsewhere, and sends nothing. |
 | `pipelines.get` | `leadsimple.api.pipelines.get` | `read` | Read one pipeline. |
 | `pipelines.getStage` | `leadsimple.api.pipelines.getStage` | `read` | Read one stage of a pipeline. |

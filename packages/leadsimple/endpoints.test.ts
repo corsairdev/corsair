@@ -270,6 +270,7 @@ it('does not return a refusal inside a 200 as a record', async () => {
 			[{ status: 422, success: false, message: 'private' }, 422],
 			[{ success: false }, 400],
 			[{ error: { code: 'no_stock', message: 'private' } }, 400],
+			[{ status: 'error', message: 'private' }, 400],
 		] as const) {
 			mock().mockResolvedValueOnce(Response.json(body));
 			const error = await refusal(c);
@@ -283,11 +284,7 @@ it('takes only the documented answer to a change for done', async () => {
 	expect(changes.length).toBeGreaterThan(0);
 	for (const c of changes) {
 		const { empty, mayBeEmpty, open } = byId[c.id]!;
-		const words = [
-			'{"status":"rejected"}',
-			'{"message":"Not saved"}',
-			'{"status":"error","message":"private"}',
-		];
+		const words = ['{"status":"rejected"}', '{"message":"Not saved"}'];
 		if (empty) words.push('false', '0', '"Failed"', '["x"]');
 		else if (!mayBeEmpty && !open) words.push('{}');
 		for (const body of words) {
@@ -318,6 +315,7 @@ it.each([
 	'deals.move',
 	'processes.move',
 	'textMessages.create',
+	'customFields.create',
 	'webhookSubscriptions.create',
 	'webhookSubscriptions.update',
 	'webhookSubscriptions.delete',
@@ -325,6 +323,26 @@ it.each([
 	expect(endpointMeta[id].riskLevel).toBe('destructive');
 });
 it.each<[string, Json, string]>([
+	[
+		'deals.move',
+		{ deal_id: 'a', body: { stage_id: 'b', closed_at: '2027-01-01' } },
+		'body',
+	],
+	[
+		'deals.move',
+		{ deal_id: 'a', body: { stage_id: 'b', tags: ['c'] } },
+		'body',
+	],
+	[
+		'processes.move',
+		{ process_id: 'a', body: { stage_id: 'b', due_at: '2027-01-01' } },
+		'body',
+	],
+	[
+		'processes.move',
+		{ process_id: 'a', body: { stage_id: 'b', contact_ids: ['c'] } },
+		'body',
+	],
 	['deals.create', { body: { contact: { full_name: 'a' } } }, 'body.deal'],
 	[
 		'deals.create',
@@ -390,6 +408,51 @@ it.each([
 	mock().mockResolvedValueOnce(Response.json(body, { status: 403 }));
 	const { message } = await refusal(byRisk('destructive'));
 	expect(message).toContain(text);
+});
+// Puts a value where a path such as data.*.url points, and counts the places.
+function place(node: object, [head, ...rest]: string[], value: string): number {
+	let places = 0;
+	for (const name of head === '*' ? Object.keys(node) : [head!]) {
+		const child = Reflect.get(node, name);
+		if (rest.length && child && typeof child === 'object')
+			places += place(child, rest, value);
+		else if (!rest.length && child !== undefined)
+			places += Number(Reflect.set(node, name, value));
+	}
+	return places;
+}
+it('shows only the host of an address that can hold a key', async () => {
+	const host = 'https://hooks.example.org';
+	const hidden = [
+		'/private',
+		'/private/..',
+		'/private/../',
+		'/.',
+		'?k=private',
+		'/#private',
+		' ',
+	];
+	const saved: [string, string][] = [
+		[host, host],
+		[host + '/', host],
+		['https://user:private@hooks.example.org', host + '/***'],
+		['private', '***'],
+		...hidden.map((end): [string, string] => [host + end, host + '/***']),
+	];
+	let places = 0;
+	for (const c of cases.filter((x) => byId[x.id]!.maskUrls))
+		for (const [address, shown] of saved) {
+			// Every reply here is an object or a list, or it would have no such path.
+			const body = structuredClone(c.response) as object;
+			const expected = structuredClone(c.result) as object;
+			for (const path of byId[c.id]!.maskUrls!) {
+				places += place(body, path.split('.'), address);
+				place(expected, path.split('.'), shown);
+			}
+			answer(c, Response.json(body));
+			expect(await call(c.id, c.args)).toEqual(expected);
+		}
+	expect(places).toBeGreaterThan(0);
 });
 it('never retries a throttled write and warns after an uncertain one', async () => {
 	const c = byRisk('destructive');

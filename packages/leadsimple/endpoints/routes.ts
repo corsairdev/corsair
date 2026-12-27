@@ -611,8 +611,9 @@ export const routes = {
 		method: 'POST',
 		path: '/custom_fields',
 		query: [],
-		riskLevel: 'write',
-		description: 'Create a custom field. The API has no way to delete it.',
+		riskLevel: 'destructive',
+		description:
+			'Create a custom field for the whole account. The API has no way to delete it.',
 		form: true,
 		tells: ['label_id', 'category', 'created_at', 'data_type', 'key'],
 	},

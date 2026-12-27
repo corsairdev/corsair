@@ -25,7 +25,7 @@ const route: Route = {
 	query: [],
 	riskLevel: 'write',
 	description:
-		'Add a file of up to 25 25 to a deal or a process. Only people who are signed in to LeadSimple can open it.',
+		'Add a file of up to 25 MB to a deal or a process. Only people who are signed in to LeadSimple can open it.',
 };
 export const fileMeta = {
 	[name]: { description: route.description, riskLevel: 'write' as const },
