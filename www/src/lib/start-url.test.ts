@@ -27,6 +27,7 @@ describe('startUrl', () => {
 		const { login, me } = read('?apps=fal');
 		assert.deepEqual(me, { add: 'fal' });
 		assert.equal(login.plugins, 'fal');
+		assert.equal(startUrl('?plugins=fal'), startUrl('?apps=fal'));
 	});
 
 	it('keeps several apps, without repeats or ids that can’t be apps', () => {

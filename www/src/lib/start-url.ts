@@ -7,14 +7,15 @@ const SKILL_RE = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const MAX_APPS = 8;
 
 /**
- * Hub's sign-in with what a /start link carries: `apps`, `skill`, `handle` and
+ * Hub's sign-in with what a /start link carries: `apps` (or `plugins`), `skill`, `handle` and
  * the utm_* tags. Hub opens setup on them, so nobody picks an app twice.
  */
 export function startUrl(search: string): string {
 	const from = new URLSearchParams(search);
 	const skill = (from.get('skill') ?? '').trim().toLowerCase();
 	const handle = (from.get('handle') ?? '').trim().toLowerCase();
-	const apps = normalizePluginIds((from.get('apps') ?? '').split(','))
+	const named = from.get('apps') ?? from.get('plugins') ?? '';
+	const apps = normalizePluginIds(named.split(','))
 		.split(',')
 		.filter((id) => APP_RE.test(id))
 		.slice(0, MAX_APPS);
