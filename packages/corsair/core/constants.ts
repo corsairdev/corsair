@@ -1457,6 +1457,7 @@ export const BaseProviders = [
 	'rcsbpdb',
 	'rdstation',
 	'readai',
+	'readme',
 	'readwise',
 	'realphonevalidation',
 	'reamaze',
@@ -3429,6 +3430,7 @@ export const ProviderDisplayNames = {
 	rcsbpdb: 'RCSB Protein Data Bank',
 	rdstation: 'RD Station Marketing',
 	readai: 'Read AI',
+	readme: 'ReadMe',
 	readwise: 'Readwise',
 	realphonevalidation: 'RealPhoneValidation',
 	reamaze: 'Re:amaze',
@@ -5408,6 +5410,7 @@ export type AllProviders =
 	| 'rcsbpdb'
 	| 'rdstation'
 	| 'readai'
+	| 'readme'
 	| 'readwise'
 	| 'realphonevalidation'
 	| 'reamaze'
