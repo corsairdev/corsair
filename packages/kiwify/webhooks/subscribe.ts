@@ -31,7 +31,10 @@ async function asked<T>(call: Promise<T>) {
 	try {
 		return await call;
 	} catch (error) {
-		if (error instanceof ApiError && error.status === 403)
+		if (
+			error instanceof ApiError &&
+			(error.status === 403 || error.message.includes('lacks the permission'))
+		)
 			throw new WebhookSubscribeError(
 				'missing_scope',
 				'webhooks',

@@ -226,7 +226,7 @@ describe('setup', () => {
 	const mock = jest.spyOn(globalThis, 'fetch');
 	let hooks: { id: string; url: string; token?: string; triggers?: string[] }[];
 	let sent: string[];
-	let refuse = false;
+	let refuse: [number, object] | undefined;
 	let size = 50;
 	let next = 0;
 	const ctx = () =>
@@ -239,14 +239,14 @@ describe('setup', () => {
 		}) as never;
 	beforeEach(() => {
 		sent = [];
-		refuse = false;
+		refuse = undefined;
 		size = 50;
 		hooks = [{ id: 'other', url: 'https://x.example' }];
 		mock.mockReset().mockImplementation(async (address, init) => {
 			const url = new URL(String(address));
 			if (url.pathname.endsWith('/oauth/token'))
 				return Response.json({ access_token: 'granted', expires_in: '86400' });
-			if (refuse) return Response.json({ error: 'forbidden' }, { status: 403 });
+			if (refuse) return Response.json(refuse[1], { status: refuse[0] });
 			const id = url.pathname.split('/')[3];
 			sent.push([init?.method, id].filter(Boolean).join(' '));
 			const from = (Number(url.searchParams.get('page_number')) - 1) * size;
@@ -306,12 +306,18 @@ describe('setup', () => {
 	);
 
 	test('says when the key lacks the permission', async () => {
-		refuse = true;
-		await expect(subscribe()).rejects.toMatchObject({
-			code: 'missing_scope',
-			scope: 'webhooks',
-			message: expect.stringContaining('lacks the webhooks permission'),
-		});
+		for (const answer of [
+			[403, { error: 'forbidden' }],
+			[401, { error: 'auth_error', message: 'Insufficient scope' }],
+			[400, { error: 'insufficient_scope' }],
+		] as [number, object][]) {
+			refuse = answer;
+			await expect(subscribe()).rejects.toMatchObject({
+				code: 'missing_scope',
+				scope: 'webhooks',
+				message: expect.stringContaining('lacks the webhooks permission'),
+			});
+		}
 	});
 
 	test('removes every webhook at our address and no other', async () => {

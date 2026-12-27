@@ -81,10 +81,18 @@ export async function request(resolved: string, id: Id, args: Loose) {
 	// Anything can be thrown; only a refusal by Kiwify counts.
 	const denied = (error: unknown) =>
 		error instanceof ApiError && !lacking && (error.status === 401 || refused);
-	// Kiwify can say with a 401 that the permission is missing. Read as a bad key, a good one would be thrown away.
+	// A 401 means a bad key to everyone who reads it, and a good one would be thrown away. So a 401 about the
+	// permission becomes a 403. Any other error passes as it is.
 	const named = (error: unknown) =>
-		error instanceof ApiError && lacking && error.status !== 403
-			? failure(id, 403, lacks(id))
+		error instanceof ApiError && lacking && error.status === 401
+			? failure(
+					id,
+					403,
+					lacks(id),
+					error.retryAfter === undefined
+						? null
+						: String(error.retryAfter / 1000),
+				)
 			: error;
 	const token = await tokenFor(id, credentials);
 	try {
@@ -118,8 +126,8 @@ function shown(row: unknown, created = false) {
 
 /** The key in the documentation. Someone has used it, so it would name an earlier payout. */
 const PRINTED = '8606aae0-e036-4e55-998a-e0a8de7bf54f';
-/** What a payout costs, in the unit of its amount. The amount Kiwify shows afterwards is without it. */
-const FEE = 367;
+/** What Kiwify can take off the amount it shows afterwards: nothing, R$ 3.67, or US$ 1.00 for one abroad. */
+const FEES = [0, 367, 100];
 const MINUTES = 5;
 
 /**
@@ -144,23 +152,28 @@ async function paidOut(resolved: string, args: Loose) {
 		() => undefined,
 	);
 	const { amount, created_at } = Object(payout);
-	if (!payout || amount === undefined || amount === null)
+	// An empty text would count as 0, so only digits are an amount.
+	if (!payout || !/^\d+(\.\d+)?$/.test(String(amount)))
 		return {
 			...Object(reply),
 			note: 'Requested. Its amount and status could not be read: look at payouts.get. Do not ask again with a new key.',
 		};
-	const less = Number(args.amount) - Number(amount);
-	const made = Date.parse(String(created_at));
-	if (!(less >= 0 && less <= FEE))
+	const same = FEES.includes(Number(args.amount) - Number(amount));
+	// Only the time proves that a payout is an earlier one. What Kiwify takes off the amount can differ by account,
+	// and a time without its zone can look hours old.
+	const earlier =
+		/(Z|[+-]\d\d:?\d\d)$/i.test(String(created_at)) &&
+		Date.parse(String(created_at)) < asked - MINUTES * 60_000;
+	if (earlier && !same)
 		throw new Error(
 			`Kiwify payouts.create: this idempotency_key belongs to an earlier payout of ${Number(amount)}. Nothing new was paid out. Another payout needs a new key.`,
 		);
-	return {
-		...Object(payout),
-		...(made < asked - MINUTES * 60_000 && {
-			note: 'Kiwify made this payout earlier with the same idempotency_key. Nothing new was paid out.',
-		}),
-	};
+	const note = earlier
+		? 'Kiwify made this payout earlier with the same idempotency_key. Nothing new was paid out.'
+		: same
+			? undefined
+			: `Requested, but the amount shown is ${Number(amount)} and not what was asked for. Look at payouts.get. Do not ask again with a new key.`;
+	return { ...Object(payout), ...(note && { note }) };
 }
 
 /** A boleto cannot be paid back the way it came. Said before the refund, while the reason is known. */

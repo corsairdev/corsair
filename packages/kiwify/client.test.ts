@@ -162,28 +162,75 @@ test('a repeated key shows as the earlier payout, not as a new one', async () =>
 			Response.json({ id: key, amount, status: 'pending_review', created_at });
 	const made = () => Response.json({ id: key });
 	// The examples of Kiwify show 49633 and 99633: what was asked for, less the fee of R$ 3.67.
-	for (const shown of [50000, 49633]) {
+	for (const shown of [50000, 49633, 49900]) {
 		answers(payout(shown), made);
 		const done = await ask(50000);
 		expect(done).toMatchObject({ amount: shown, status: 'pending_review' });
 		expect(done).not.toHaveProperty('note');
 	}
+	const old = '2026-01-02T10:00:00Z';
+	// Old with another amount: proven to be an earlier payout, so another one needs a new key.
 	for (const shown of [4633, 90000]) {
-		answers(payout(shown), made);
+		answers(payout(shown, old), made);
 		const text = await words(ask(50000));
 		expect(text).toContain(`an earlier payout of ${shown}`);
 		expect(text).toContain('Nothing new was paid out');
 	}
-	answers(payout(49633, '2026-01-02T10:00:00Z'), made);
+	// Old with the same amount.
+	answers(payout(49633, old), made);
 	expect(await ask(50000)).toMatchObject({
+		amount: 49633,
 		note: expect.stringContaining('Nothing new was paid out'),
 	});
-	// Reading it back can fail. The payout is requested all the same.
-	answers(() => new Response(null, { status: 500 }), made);
-	expect(await ask(50000)).toEqual({
-		id: key,
-		note: expect.stringContaining('Do not ask again'),
+	// New, or of unknown age, with an odd amount: it may be the real one, so nobody is sent to pay again.
+	for (const created_at of [
+		now,
+		undefined,
+		null,
+		'yesterday',
+		old.replace('Z', ''),
+	]) {
+		answers(
+			() =>
+				Response.json({
+					id: key,
+					amount: 48000,
+					status: 'pending_review',
+					created_at,
+				}),
+			made,
+		);
+		const { note, ...shown } = await ask(50000);
+		expect(shown).toMatchObject({
+			id: key,
+			amount: 48000,
+			status: 'pending_review',
+		});
+		expect(note).toContain(
+			'the amount shown is 48000 and not what was asked for',
+		);
+		expect(note).toContain('Do not ask again with a new key');
+	}
+	// A little less that is no fee shows up as well.
+	answers(payout(49950), made);
+	expect(await ask(50000)).toMatchObject({
+		amount: 49950,
+		note: expect.stringContaining('not what was asked for'),
 	});
+	// Reading it back can fail. The payout is requested all the same.
+	for (const read of [
+		() => new Response(null, { status: 500 }),
+		() => Response.json({ id: key }),
+		...['unavailable', '', null, true, []].map(
+			(amount) => () => Response.json({ id: key, amount, created_at: old }),
+		),
+	]) {
+		answers(read, made);
+		expect(await ask(50000)).toEqual({
+			id: key,
+			note: expect.stringContaining('Do not ask again'),
+		});
+	}
 	answers(payout(50000), () =>
 		Response.json({ id: '9b1e6c0e-7a52-4c8d-9b1e-2d4f6a8c0e12' }),
 	);
@@ -226,21 +273,28 @@ test('a boleto is refunded only with a Pix key', async () => {
 });
 
 test('names the permission a key lacks, also when the answer is a 401', async () => {
-	for (const [status, body] of [
-		[403, { error: 'forbidden' }],
+	// A 401 would read as a bad key, so it becomes a 403. The others keep the status Kiwify gave.
+	for (const [status, body, shown] of [
+		[403, { error: 'forbidden' }, 403],
 		[
 			401,
 			{
 				error: 'auth_error',
 				message: 'Insufficient scope: token lacks financial',
 			},
+			403,
 		],
-		[400, { error: 'insufficient_scope' }],
+		[400, { error: 'insufficient_scope' }, 400],
 	] as const) {
 		mock.mockClear();
-		serve(() => Response.json(body, { status }));
+		serve(() =>
+			Response.json(body, { status, headers: { 'Retry-After': '2' } }),
+		);
 		const failed = connect().balances.list({});
-		await expect(failed).rejects.toMatchObject({ status: 403 });
+		await expect(failed).rejects.toMatchObject({
+			status: shown,
+			retryAfter: 2000,
+		});
 		await expect(failed).rejects.toThrow('lacks the permission financial');
 		// The token is good, so nobody signs in again.
 		expect(urls()).toHaveLength(2);
