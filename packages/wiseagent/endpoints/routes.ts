@@ -488,7 +488,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'write',
 		description:
-			'Change a search profile. Wise Agent does not say what happens to fields you leave out, so read it first and send them all.',
+			'Change a search profile. Wise Agent does not say what happens to fields you leave out, so read it first and send them all, the empty ones too.',
 		tells: ['success'],
 		form: true,
 		fixed: { propInfo: 1 },

@@ -58,7 +58,7 @@ pnpm add @corsair-dev/wiseagent
 | `searchProfiles.create` | `wiseagent.api.searchProfiles.create` | `write` | Save what a contact is looking for in a property. |
 | `searchProfiles.get` | `wiseagent.api.searchProfiles.get` | `read` | Read one search profile. An empty answer means that it is not there. |
 | `searchProfiles.list` | `wiseagent.api.searchProfiles.list` | `read` | List what a contact is looking for in a property. |
-| `searchProfiles.update` | `wiseagent.api.searchProfiles.update` | `write` | Change a search profile. Wise Agent does not say what happens to fields you leave out, so read it first and send them all. |
+| `searchProfiles.update` | `wiseagent.api.searchProfiles.update` | `write` | Change a search profile. Wise Agent does not say what happens to fields you leave out, so read it first and send them all, the empty ones too. |
 | `sources.list` | `wiseagent.api.sources.list` | `read` | List the sources contacts come from. |
 | `tasks.create` | `wiseagent.api.tasks.create` | `write` | Create a task. |
 | `tasks.delete` | `wiseagent.api.tasks.delete` | `destructive` | Delete a task. |

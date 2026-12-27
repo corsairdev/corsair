@@ -965,19 +965,19 @@ export const wiseagentEndpointInputSchemas = {
 		body: z
 			.strictObject({
 				searchID: numberId,
-				propCity: z.string().min(1).optional(),
+				propCity: z.string().optional(),
 				propZip: z
 					.string()
-					.regex(/^\d{5}$/)
+					.regex(/^(\d{5})?$/)
 					.optional(),
-				propType: z.string().min(1).optional(),
-				propArea: z.string().min(1).optional(),
-				propNotes: z.string().min(1).optional(),
+				propType: z.string().optional(),
+				propArea: z.string().optional(),
+				propNotes: z.string().optional(),
 				minPrice: money.optional(),
 				maxPrice: money.optional(),
 				propBath: money.optional(),
 				propBed: money.optional(),
-				propRentOwn: z.string().min(1).optional(),
+				propRentOwn: z.string().optional(),
 				propMoving: money
 					.optional()
 					.describe('In how many months they want to move.'),

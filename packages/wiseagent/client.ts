@@ -86,6 +86,7 @@ const REFUSAL = [
 	'success',
 	'status',
 	'error',
+	'error_description',
 	'Error',
 	'errors',
 	'code',
@@ -122,6 +123,9 @@ function saysDone(value: Unchecked, route: Route) {
 		.map(([name]) => name);
 	if (route.empty || !Object.keys(value).length)
 		return !names.length && Boolean(route.empty || route.mayBeEmpty);
+	// Such as {"status":"success","data":{...}}. Any other word there is no success.
+	if ('status' in value && !/^success$/i.test(String(value.status)))
+		return false;
 	return !route.tells || names.some((name) => route.tells?.includes(name));
 }
 /** The status inside such a reply, such as {"status":422,"success":false}. */
@@ -355,7 +359,7 @@ export async function send(
 		throw new Error(
 			route.riskLevel === 'read'
 				? 'Wise Agent ' + id + ' returned an unreadable reply.'
-				: 'Wise Agent accepted ' +
+				: 'Wise Agent answered ' +
 						id +
 						", but its reply couldn't be read." +
 						warning,

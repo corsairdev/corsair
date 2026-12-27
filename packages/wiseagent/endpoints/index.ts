@@ -78,7 +78,7 @@ function operation<K extends Id>(
 				(routes[id].riskLevel === 'read'
 					? 'Invalid or empty Wise Agent ' + id + ' response at '
 					: // The change is made by now. Only the reply is not what the reference shows.
-						'Wise Agent accepted ' +
+						'Wise Agent answered ' +
 						id +
 						', but its reply was unexpected at ') +
 					place(outputs[id], output.error?.issues[0]) +

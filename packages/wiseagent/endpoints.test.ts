@@ -168,6 +168,11 @@ it('reads every refusal that comes with status 200', async () => {
 		],
 		[byRisk('read'), { error: 'SearchID not found' }, 'with 404. Not found'],
 		[byRisk('read'), [{ error: 'private' }], 'with 400'],
+		[
+			byRisk('read'),
+			[{ error: 'private', error_description: 'private' }],
+			'with 400',
+		],
 	] as [Case, Value, string][]) {
 		mock().mockResolvedValueOnce(Response.json(body));
 		const { message } = await refusal(c);
@@ -180,6 +185,29 @@ it('reads every refusal that comes with status 200', async () => {
 		expect(error).toMatchObject({ status: 403 });
 		expect(error.message).toContain('granted access does not allow this');
 	}
+});
+it('takes no other word than success for a change that is done', async () => {
+	for (const id of [
+		'properties.create',
+		'properties.addPhotos',
+		'files.attach',
+	]) {
+		const c = cases.find((x) => x.id === id)!;
+		mock().mockResolvedValueOnce(
+			Response.json({ status: 'rejected', data: { message: 'private' } }),
+		);
+		const { message } = await refusal(c);
+		expect(message).toContain('Check the outcome before retrying');
+		expect(message).not.toContain('private');
+	}
+});
+it('saves a search profile again the way it was read', async () => {
+	const { response } = cases.find((x) => x.id === 'searchProfiles.get')!;
+	const spy = mock().mockResolvedValueOnce(Response.json({ success: true }));
+	await call('searchProfiles.update', {
+		body: { searchID: 1234, ...(response as Json), maxPrice: 220000 },
+	});
+	expect(String(spy.mock.calls.at(-1)![1]?.body)).toContain('propRentOwn=&');
 });
 it('gives one answer for a change, in a list or not', async () => {
 	const create = cases.find((c) => c.id === 'searchProfiles.create')!;
@@ -303,7 +331,7 @@ it('never reports a finished change as failed', async () => {
 	for (const [body, text] of replies) {
 		mock().mockResolvedValueOnce(new Response(body));
 		const { message } = await refusal(change);
-		expect(message).toContain('Wise Agent accepted ' + change.id);
+		expect(message).toContain('Wise Agent answered ' + change.id);
 		expect(message).toContain(text);
 		expect(message).toContain('Check the outcome before retrying');
 	}
