@@ -7,7 +7,7 @@ import {
 
 const PACKAGES_DIR = path.join(process.cwd(), 'packages');
 
-const plugins = listPluginDirs(PACKAGES_DIR);
+const plugins = listPluginDirs(PACKAGES_DIR, process.argv.slice(2));
 
 let hasErrors = false;
 
@@ -232,5 +232,7 @@ if (hasErrors) {
 	);
 	process.exit(1);
 } else {
-	console.log('\n[SUCCESS] All plugins passed structural validation!');
+	console.log(
+		`\n[SUCCESS] Structural validation passed for ${plugins.length} plugin(s).`,
+	);
 }

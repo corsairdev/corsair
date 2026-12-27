@@ -21,8 +21,11 @@ const NON_PLUGIN_PACKAGES = new Set([
 ]);
 
 /** The plugin folder names under `packagesDir`, the set validate:plugins checks. */
-export function listPluginDirs(packagesDir: string): string[] {
-	return fs
+export function listPluginDirs(
+	packagesDir: string,
+	requested: string[] = [],
+): string[] {
+	const plugins = fs
 		.readdirSync(packagesDir, { withFileTypes: true })
 		.filter(
 			(dirent) =>
@@ -32,6 +35,11 @@ export function listPluginDirs(packagesDir: string): string[] {
 				!dirent.name.startsWith('frpc-'),
 		)
 		.map((dirent) => dirent.name);
+	if (!requested.length) return plugins;
+	for (const name of requested) {
+		if (!plugins.includes(name)) throw new Error(`Unknown plugin: ${name}`);
+	}
+	return [...new Set(requested)];
 }
 
 /** Every problem with one plugin's plugin-docs.yaml, including a missing file and a missing category. */

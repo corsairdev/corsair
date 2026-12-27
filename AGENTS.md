@@ -15,7 +15,7 @@ Corsair is an open-source integration layer for agents (~70 plugin packages).
 - `pnpm lint` / `pnpm lint:fix` (biome), `pnpm typecheck`, `pnpm build`, `pnpm test`
 - `pnpm generate:plugin` — scaffold a new plugin (correct footprint: its own
   package + one registration edit in `packages/corsair/core/constants.ts`)
-- `pnpm run validate:plugins` — structural plugin checks
+- `pnpm run validate:plugins slack` — check one or more plugin folders while editing. Omit the names to check all plugins.
 
 ## PR rules
 
