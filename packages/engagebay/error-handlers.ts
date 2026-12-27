@@ -14,7 +14,10 @@ export const errorHandlers = {
 				!(error instanceof ApiError) ||
 				!Object.hasOwn(risks, error.request.url) ||
 				risks[error.request.url]?.riskLevel !== 'read' ||
-				(error.retryAfter ?? 0) > 60_000
+				// EngageBay counts the calls of a month. Without a time to wait for, the
+				// month can be used up, and trying again would not help.
+				error.retryAfter === undefined ||
+				error.retryAfter > 60_000
 			)
 				return { maxRetries: 0 };
 			return {

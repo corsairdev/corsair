@@ -3,6 +3,7 @@ import { ApiError } from 'corsair/http';
 import { z } from 'zod';
 import type { Route } from './endpoints/routes';
 import { routes } from './endpoints/routes';
+import { engagebayEndpointOutputSchemas as outputs } from './endpoints/types';
 
 // What a caller or the vendor sent, before a schema has checked it.
 export type Unchecked = unknown;
@@ -248,6 +249,9 @@ function misfit(value: Unchecked, route: Route, args: Fields) {
 		if (wanted === undefined || wanted === 'ALL') return false;
 		return rowsOf(value).some((row) => {
 			const got = fieldOf(row, field);
+			// An event lists all of its contacts.
+			if (Array.isArray(got))
+				return got.length > 0 && !got.map(String).includes(String(wanted));
 			return (
 				got !== undefined && got !== null && String(got) !== String(wanted)
 			);
@@ -535,7 +539,10 @@ async function whole(key: string, id: Id, args: Fields, route: Route) {
 	);
 	// Custom fields can only be read as a list. EngageBay would make a new one for an ID
 	// it does not know.
-	const found = rowsOf(reply).find(
+	// It goes out again, so it has to be what the read promises.
+	const checked = outputs[read].safeParse(reply);
+	if (!checked.success) throw nothing('the saved record could not be read');
+	const found = rowsOf(checked.data).find(
 		(row) => String(fieldOf(row, 'id')) === String(change.id),
 	);
 	const saved = savedRecord.safeParse(found);

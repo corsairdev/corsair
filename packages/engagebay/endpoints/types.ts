@@ -149,8 +149,11 @@ const property = z
 		message: 'A custom field needs its field_type',
 	})
 	.refine(
+		// Someone can name a field constructor, so only names of our own list count.
 		(v) =>
-			!v.subtype || !SUBTYPES[v.name] || SUBTYPES[v.name]?.includes(v.subtype),
+			!v.subtype ||
+			!Object.hasOwn(SUBTYPES, v.name) ||
+			SUBTYPES[v.name]?.includes(v.subtype),
 		{ path: ['subtype'], message: 'This field has no such subtype' },
 	)
 	.refine(

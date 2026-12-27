@@ -477,7 +477,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description:
-			'Change a calendar event. EngageBay does not say if fields you leave out are kept, and there is no call to read one event. So take the event from events.list and send back all of it, with start_time and end_time divided by 1000. EngageBay does not say if a linked contact gets an email about it. Bookings through a calendar link do send confirmations and reminders.',
+			'Change a calendar event. EngageBay does not say if fields you leave out are kept, and there is no call to read one event. So take the event from events.list and send back every field of it that this call takes: name, owner_id, source_type, created_time, contact_ids, company_ids, deal_ids, event_ids, subscriber_id, color, user_data and user_time_zone. Divide start_time and end_time by 1000 and round down. EngageBay does not say if a linked contact gets an email about it. Bookings through a calendar link do send confirmations and reminders.',
 		matches: { 'body.id': 'id' },
 		keeps: ['owner_id', 'contact_ids', 'company_ids', 'deal_ids'],
 		tells: ['id'],

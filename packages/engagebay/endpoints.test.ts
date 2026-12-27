@@ -283,6 +283,68 @@ it('sends the ID of a product twice and leaves out an empty booking', async () =
 	);
 	expect((await refusal(event)).message).toContain('another contact_ids');
 });
+it('finds a contact among several of an event', async () => {
+	const c = cases.find((x) => x.id === 'events.listForContact')!;
+	for (const contact_ids of [[5], [5, 6], []]) {
+		mock().mockResolvedValueOnce(Response.json([{ id: 1, contact_ids }]));
+		expect(await call(c.id, { contactId: 5 })).toHaveLength(1);
+	}
+	mock().mockResolvedValueOnce(
+		Response.json([{ id: 1, contact_ids: [6, 55] }]),
+	);
+	expect((await refusal({ ...c, args: { contactId: 5 } })).message).toContain(
+		'do not fit',
+	);
+});
+it('does not try again when the calls of the month can be used up', async () => {
+	mock().mockResolvedValueOnce(
+		Response.json({ error: 'private' }, { status: 429 }),
+	);
+	const error = await refusal(cases.find((x) => x.id === 'tags.list')!);
+	expect(await errorHandlers.RATE_LIMIT.handler(error)).toEqual({
+		maxRetries: 0,
+	});
+});
+it('takes a field that people named like a part of JavaScript', () => {
+	const { input } = endpointSchemas['contacts.update'];
+	for (const name of ['constructor', 'toString', 'hasOwnProperty'])
+		expect(
+			input.safeParse({
+				body: {
+					id: 1,
+					properties: [
+						{
+							name,
+							value: 'x',
+							subtype: 'primary',
+							type: 'CUSTOM',
+							field_type: 'TEXT',
+						},
+					],
+				},
+			}).success,
+		).toBe(true);
+});
+it('sends nothing back that is not the record the read promises', async () => {
+	const saved = cases.filter((c) => byId[c.id]!.saved);
+	expect(saved).toHaveLength(4);
+	for (const [id, wrong] of [
+		['tracks.update', { milestones: { unexpected: 'object' } }],
+		['deals.update', { name: ['x'] }],
+		['tasks.update', { contact_ids: 'x' }],
+	] as [string, Json][]) {
+		const c = saved.find((x) => x.id === id)!;
+		const spy = mock();
+		spy.mockClear();
+		spy.mockResolvedValueOnce(
+			Response.json({ ...(c.before![0]!.response as Json), ...wrong }),
+		);
+		expect((await refusal(c)).message).toContain(
+			'changed nothing: the saved record could not be read',
+		);
+		expect(spy).toHaveBeenCalledTimes(1);
+	}
+});
 it('answers null for an email address that nobody has', async () => {
 	mock().mockResolvedValueOnce(Response.json([]));
 	const args = { email: 'nobody@example.org' };
