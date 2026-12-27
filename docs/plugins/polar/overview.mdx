@@ -6,9 +6,15 @@ description: "Sell digital products and subscriptions with Polar: products, chec
 
 Use **Polar** through Corsair: one client, typed API calls, and incoming webhooks.
 
-Polar authenticates with an **organization access token** (`polar_oat_…`, Settings &gt; Access Tokens in Polar, one organization, the scopes you pick) sent as a Bearer token, or with **OAuth 2.0** (`oauth_2`, your own Polar OAuth app; the sign-in asks the user to pick one organization, `sub_type=organization`, so each token acts for that organization only). Every call pins `Polar-Version: 2026-10`, the Current API version on 2026-12-09.
+Three ways to connect:
 
-Cloud only: the plugin talks to Polar's hosted API (Polar's server is Apache-2.0 and can be self-hosted, but self-hosted servers aren't supported). Production is `api.polar.sh` and the sandbox is `sandbox-api.polar.sh`: each has its own accounts, organizations and tokens, and nothing in the sandbox moves money. Store `environment=sandbox` on a token account to send its calls to the sandbox; without a stored value the `environment` plugin option (`production` by default) applies. That option also picks the OAuth sign-in and token URLs (`polar.sh` or `sandbox.polar.sh`), so an OAuth app made in the sandbox needs `environment: 'sandbox'`.
+- **`managed`**: people sign in with Polar through Corsair Hub. There is no app to register. Production only.
+- **`oauth_2`**: the same sign-in with your own [Polar OAuth app](https://polar.sh/docs/integrate/oauth2/setup). With Hub, set its redirect URL to `https://auth.corsair.dev/oauth/callback`.
+- **`api_key`** (the default): an organization access token (`polar_oat_…`, Settings &gt; Access Tokens in Polar) for one organization, with the scopes you pick.
+
+A sign-in asks the person to pick one organization (`sub_type=organization`), so each token acts for that organization only. Every token is sent as a Bearer token. Every call pins `Polar-Version: 2026-10`, the Current API version on 2026-12-09.
+
+Cloud only: the plugin talks to Polar's hosted API (Polar's server is Apache-2.0 and can be self-hosted, but self-hosted servers aren't supported). Production is `api.polar.sh` and the sandbox is `sandbox-api.polar.sh`: each has its own accounts, organizations and tokens, and nothing in the sandbox moves money. Store `environment=sandbox` on a token account to send its calls to the sandbox; without a stored value the `environment` plugin option (`production` by default) applies. That option also picks the OAuth sign-in and token URLs (`polar.sh` or `sandbox.polar.sh`), so an OAuth app made in the sandbox needs `environment: 'sandbox'`. `managed` refuses the sandbox.
 
 Paginated lists take `page` (from 1) and `limit` (default 10, at most 100), and answer `{ items, pagination: { total_count, max_page } }` (customerSeats.list is not paginated: it takes `subscription_id` or `order_id` and answers `{ seats, available_seats, total_seats }`); `sorting` takes field names (`-created_at` for newest first), `query` searches by text and `metadata` filters by metadata keys (`metadata[key]=value`). Polar allows 500 requests a minute per organization in production (100 in the sandbox) and answers 429 with `Retry-After` above that.
 
@@ -59,7 +65,9 @@ import { polar } from '@corsair-dev/polar';
 
 export const corsair = createCorsair({
 	plugins: [
-		polar(),
+		polar({
+			authType: 'managed',
+		}),
 	],
 	database: new Database('corsair.db'),
 	kek: process.env.CORSAIR_KEK!,
@@ -77,9 +85,22 @@ With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick
 
 <Step title="Choose authentication">
 <Tabs>
-<Tab title="API Key (Recommended)">
+<Tab title="Managed OAuth (Recommended)">
 
-Store the Polar API key before the first call: `pnpm corsair setup --plugin=polar --tenant=acme api_key=<your-key>` (leave out `--tenant` without `multiTenancy`), or pass it as `key` in the plugin options. With Hub, each tenant enters their own key on the connect page. See [API key auth](/concepts/api-key).
+People sign in with Polar through Corsair Hub and pick one organization. There is no app to register, and Hub renews the token. Production only.
+
+```ts
+polar({
+	authType: 'managed',
+})
+```
+
+More: [Managed OAuth](/concepts/auth#managed)
+
+</Tab>
+<Tab title="API Key">
+
+Before the first authenticated call, store the Polar credentials for the selected tenant and account. Supply `api_key`. With Hub, enter the values together on the connect page. Keep secrets out of shell arguments. See [API key auth](/concepts/api-key).
 
 ```ts
 polar()
@@ -90,7 +111,7 @@ More: [API Key](/concepts/api-key)
 </Tab>
 <Tab title="OAuth 2.0">
 
-Open [hub.corsair.dev](https://hub.corsair.dev/dashboard), navigate to your project, and enter the **client ID** and **client secret** from your Polar OAuth app.
+In Polar, open Account Settings, then OAuth Apps, and create an app with the redirect URL shown here. Copy its client ID and client secret.
 
 ```ts
 polar({
