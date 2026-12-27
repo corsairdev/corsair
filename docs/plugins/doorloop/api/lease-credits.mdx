@@ -1,0 +1,299 @@
+---
+title: "DoorLoop API: Lease Credits"
+sidebarTitle: "Lease Credits"
+description: "DoorLoop API reference for Lease Credits: 5 `doorloop.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [DoorLoop API reference](/plugins/doorloop/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`leaseCredits.create`
+
+Give the tenants of a lease a credit. This changes what the tenants owe.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.doorloop.api.leaseCredits.create({
+	body: {
+		lease: '64a1f0c2e4b0a1b2c3d4e5b4',
+		lines: [{ amount: 75, account: '64a1f0c2e4b0a1b2c3d4e5a1', memo: 'Late fee' }],
+		date: '2027-01-05',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  lease: string,
+  lines: {
+    id?: number | string,
+    amount: number,
+    account: number | string,
+    memo?: string
+  }[],
+  memo?: string,
+  reference?: string,
+  date: string,
+  batch?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `lease` | `string \| null` | No | — |
+| `lines` | `object[]` | Yes | — |
+| `memo` | `string \| null` | No | — |
+| `reference` | `string \| null` | No | — |
+| `date` | `string \| null` | No | — |
+| `batch` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="lines full type">
+
+```text
+{
+  id?: number | string | null,
+  amount?: number | string | null,
+  account?: string | null,
+  memo?: string | null,
+  balance?: number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`leaseCredits.delete`
+
+Delete a credit. This changes what the tenants owe. It cannot be undone.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.doorloop.api.leaseCredits.delete({ lease_credit_id: '64a1f0c2e4b0a1b2c3d4e5a6' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `lease_credit_id` | `number \| string` | Yes | — |
+
+
+
+**Output:** `JsonValue`
+
+
+---
+
+## get
+
+`leaseCredits.get`
+
+Read one credit.
+
+**Risk:** `read`
+
+```ts
+await corsair.doorloop.api.leaseCredits.get({ lease_credit_id: '64a1f0c2e4b0a1b2c3d4e5a6' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `lease_credit_id` | `number \| string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `lease` | `string \| null` | No | — |
+| `lines` | `object[]` | Yes | — |
+| `memo` | `string \| null` | No | — |
+| `reference` | `string \| null` | No | — |
+| `date` | `string \| null` | No | — |
+| `batch` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="lines full type">
+
+```text
+{
+  id?: number | string | null,
+  amount?: number | string | null,
+  account?: string | null,
+  memo?: string | null,
+  balance?: number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`leaseCredits.list`
+
+List the credits on leases, and filter them by lease, property or date.
+
+**Risk:** `read`
+
+```ts
+await corsair.doorloop.api.leaseCredits.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `filter_lease` | `string` | No | Filter by Lease Id |
+| `filter_property` | `string` | No | Filter by Property Id |
+| `filter_owner` | `string` | No | Filter by Owner Id |
+| `filter_date_from` | `string \| string` | No | Filter by Date (YYYY-MM-DD) |
+| `filter_date_to` | `string \| string` | No | Filter by Date (YYYY-MM-DD) |
+| `page_number` | `number` | No | Which page, from 1. |
+| `page_size` | `number` | No | How many on a page, up to 1000. DoorLoop takes 50 when you leave it out. |
+| `sort_by` | `string` | No | Name of a field in the reply, such as createdAt. |
+| `sort_descending` | `boolean` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `total` | `number \| string \| null` | No | — |
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  lease?: string | null,
+  lines?: {
+    id?: number | string | null,
+    amount?: number | string | null,
+    account?: string | null,
+    memo?: string | null,
+    balance?: number | string | null
+  }[] | null,
+  memo?: string | null,
+  reference?: string | null,
+  date?: string | null,
+  batch?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`leaseCredits.update`
+
+Change a credit on a lease. This changes what the tenants owe. The plugin reads the record first and sends it back with your changes, so fields that you leave out stay. A list is replaced as a whole.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.doorloop.api.leaseCredits.update({
+	lease_credit_id: '64a1f0c2e4b0a1b2c3d4e5a6',
+	body: { memo: 'February' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `lease_credit_id` | `number \| string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  lease?: string,
+  lines?: {
+    id?: number | string,
+    amount: number,
+    account: number | string,
+    memo?: string
+  }[],
+  memo?: string | null,
+  reference?: string | null,
+  date?: string,
+  batch?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `lease` | `string \| null` | No | — |
+| `lines` | `object[]` | Yes | — |
+| `memo` | `string \| null` | No | — |
+| `reference` | `string \| null` | No | — |
+| `date` | `string \| null` | No | — |
+| `batch` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="lines full type">
+
+```text
+{
+  id?: number | string | null,
+  amount?: number | string | null,
+  account?: string | null,
+  memo?: string | null,
+  balance?: number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

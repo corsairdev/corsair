@@ -1,0 +1,230 @@
+---
+title: "DoorLoop API: Returned Payments"
+sidebarTitle: "Returned Payments"
+description: "DoorLoop API reference for Returned Payments: 4 `doorloop.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [DoorLoop API reference](/plugins/doorloop/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`returnedPayments.create`
+
+Mark a payment of a tenant as returned. The tenant owes the amount again.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.doorloop.api.returnedPayments.create({
+	body: {
+		leasePayment: '64a1f0c2e4b0a1b2c3d4e5a7',
+		lease: '64a1f0c2e4b0a1b2c3d4e5b4',
+		lines: [{ amount: 75, account: '64a1f0c2e4b0a1b2c3d4e5a1', memo: 'Late fee' }],
+		date: '2027-01-05',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  leasePayment: string,
+  lease: string,
+  lines: {
+    id?: number | string,
+    amount: number,
+    account: number | string,
+    memo?: string
+  }[],
+  memo?: string,
+  reference?: string,
+  date: string,
+  batch?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `lease` | `string \| null` | No | — |
+| `lines` | `object[]` | Yes | — |
+| `memo` | `string \| null` | No | — |
+| `reference` | `string \| null` | No | — |
+| `date` | `string \| null` | No | — |
+| `batch` | `string \| null` | No | — |
+| `leasePayment` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="lines full type">
+
+```text
+{
+  id?: number | string | null,
+  amount?: number | string | null,
+  account?: string | null,
+  memo?: string | null,
+  balance?: number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`returnedPayments.delete`
+
+Delete a returned payment. This changes what the tenants owe. It cannot be undone.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.doorloop.api.returnedPayments.delete({ lease_reversed_payment_id: '64a1f0c2e4b0a1b2c3d4e5a8' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `lease_reversed_payment_id` | `number \| string` | Yes | — |
+
+
+
+**Output:** `JsonValue`
+
+
+---
+
+## get
+
+`returnedPayments.get`
+
+Read one returned payment.
+
+**Risk:** `read`
+
+```ts
+await corsair.doorloop.api.returnedPayments.get({ lease_reversed_payment_id: '64a1f0c2e4b0a1b2c3d4e5a8' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `lease_reversed_payment_id` | `number \| string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `lease` | `string \| null` | No | — |
+| `lines` | `object[]` | Yes | — |
+| `memo` | `string \| null` | No | — |
+| `reference` | `string \| null` | No | — |
+| `date` | `string \| null` | No | — |
+| `batch` | `string \| null` | No | — |
+| `leasePayment` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="lines full type">
+
+```text
+{
+  id?: number | string | null,
+  amount?: number | string | null,
+  account?: string | null,
+  memo?: string | null,
+  balance?: number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`returnedPayments.list`
+
+List the payments that came back, such as a bounced check, and filter them by lease, property or date.
+
+**Risk:** `read`
+
+```ts
+await corsair.doorloop.api.returnedPayments.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `filter_lease` | `string` | No | Filter by Lease Id |
+| `filter_property` | `string` | No | Filter by Property Id |
+| `filter_paymentMethod` | `CASH \| CHECK \| CREDIT_CARD \| CASHIERS_CHECK \| MONEY_ORDER \| EFT \| DEBIT_CARD \| OTHER \| EPAY` | No | Filter by Payment Method |
+| `filter_owner` | `string` | No | Filter by Owner Id |
+| `filter_date_from` | `string \| string` | No | Filter by Date (YYYY-MM-DD) |
+| `filter_date_to` | `string \| string` | No | Filter by Date (YYYY-MM-DD) |
+| `page_number` | `number` | No | Which page, from 1. |
+| `page_size` | `number` | No | How many on a page, up to 1000. DoorLoop takes 50 when you leave it out. |
+| `sort_by` | `string` | No | Name of a field in the reply, such as createdAt. |
+| `sort_descending` | `boolean` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `total` | `number \| string \| null` | No | — |
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  lease?: string | null,
+  lines?: {
+    id?: number | string | null,
+    amount?: number | string | null,
+    account?: string | null,
+    memo?: string | null,
+    balance?: number | string | null
+  }[] | null,
+  memo?: string | null,
+  reference?: string | null,
+  date?: string | null,
+  batch?: string | null,
+  leasePayment?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

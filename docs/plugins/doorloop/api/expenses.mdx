@@ -1,0 +1,347 @@
+---
+title: "DoorLoop API: Expenses"
+sidebarTitle: "Expenses"
+description: "DoorLoop API reference for Expenses: 5 `doorloop.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [DoorLoop API reference](/plugins/doorloop/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`expenses.create`
+
+Record an expense that was paid outside of DoorLoop. It moves no money, and changes the books.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.doorloop.api.expenses.create({
+	body: {
+		payFromAccount: '64a1f0c2e4b0a1b2c3d4e5a1',
+		paymentMethod: 'CHECK',
+		lines: [{
+			amount: 120,
+			account: '64a1f0c2e4b0a1b2c3d4e5a1',
+			memo: 'Filters',
+			linkedToResourceType: 'property',
+			linkedToResourceId: '64a1f0c2e4b0a1b2c3d4e5ab',
+		}],
+		date: '2027-01-05',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  payFromAccount: string,
+  paymentMethod: CASH | CHECK | CREDIT_CARD | CASHIERS_CHECK | MONEY_ORDER | EFT | DEBIT_CARD | OTHER,
+  payToResourceType?: string,
+  payToResourceId?: number | string,
+  lines: {
+    id?: number | string,
+    amount: number,
+    account: number | string,
+    memo?: string,
+    linkedToResourceType: property,
+    linkedToResourceId: number | string
+  }[],
+  memo?: string,
+  reference?: string,
+  date: string,
+  batch?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+| `payFromAccount` | `string \| null` | No | — |
+| `paymentMethod` | `string \| null` | No | — |
+| `payToResourceType` | `string \| null` | No | — |
+| `payToResourceId` | `number \| string \| null` | No | — |
+| `lines` | `object[]` | Yes | — |
+| `memo` | `string \| null` | No | — |
+| `reference` | `string \| null` | No | — |
+| `date` | `string \| null` | No | — |
+| `batch` | `string \| null` | No | — |
+| `totalAmount` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="lines full type">
+
+```text
+{
+  id?: number | string | null,
+  amount?: number | string | null,
+  account?: string | null,
+  memo?: string | null,
+  linkedToResourceType?: string | null,
+  linkedToResourceId?: number | string | null,
+  balance?: number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`expenses.delete`
+
+Delete an expense. This changes the books. It cannot be undone.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.doorloop.api.expenses.delete({ expense_id: '64a1f0c2e4b0a1b2c3d4e5a3' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `expense_id` | `number \| string` | Yes | — |
+
+
+
+**Output:** `JsonValue`
+
+
+---
+
+## get
+
+`expenses.get`
+
+Read one expense.
+
+**Risk:** `read`
+
+```ts
+await corsair.doorloop.api.expenses.get({ expense_id: '64a1f0c2e4b0a1b2c3d4e5a3' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `expense_id` | `number \| string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+| `payFromAccount` | `string \| null` | No | — |
+| `paymentMethod` | `string \| null` | No | — |
+| `payToResourceType` | `string \| null` | No | — |
+| `payToResourceId` | `number \| string \| null` | No | — |
+| `lines` | `object[]` | Yes | — |
+| `memo` | `string \| null` | No | — |
+| `reference` | `string \| null` | No | — |
+| `date` | `string \| null` | No | — |
+| `batch` | `string \| null` | No | — |
+| `totalAmount` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="lines full type">
+
+```text
+{
+  id?: number | string | null,
+  amount?: number | string | null,
+  account?: string | null,
+  memo?: string | null,
+  linkedToResourceType?: string | null,
+  linkedToResourceId?: number | string | null,
+  balance?: number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`expenses.list`
+
+List the expenses, and filter them.
+
+**Risk:** `read`
+
+```ts
+await corsair.doorloop.api.expenses.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `filter_group` | `string` | No | Filter by Portfolio Id |
+| `filter_property` | `string` | No | Filter by Property Id |
+| `filter_vendor` | `string` | No | Filter by Vendor Id |
+| `filter_tenant` | `string` | No | Filter by Tenant Id |
+| `filter_owner` | `string` | No | Filter by Owner Id |
+| `filter_payFromAccount` | `string` | No | Filter by Pay From Account Id |
+| `filter_date_from` | `string \| string` | No | Format: YYYY-MM-DD |
+| `filter_date_to` | `string \| string` | No | Format: YYYY-MM-DD |
+| `page_number` | `number` | No | Which page, from 1. |
+| `page_size` | `number` | No | How many on a page, up to 1000. DoorLoop takes 50 when you leave it out. |
+| `sort_by` | `string` | No | Name of a field in the reply, such as createdAt. |
+| `sort_descending` | `boolean` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `total` | `number \| string \| null` | No | — |
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | string | null,
+  payFromAccount?: string | null,
+  paymentMethod?: string | null,
+  payToResourceType?: string | null,
+  payToResourceId?: number | string | null,
+  lines?: {
+    id?: number | string | null,
+    amount?: number | string | null,
+    account?: string | null,
+    memo?: string | null,
+    linkedToResourceType?: string | null,
+    linkedToResourceId?: number | string | null,
+    balance?: number | string | null
+  }[] | null,
+  memo?: string | null,
+  reference?: string | null,
+  date?: string | null,
+  batch?: string | null,
+  totalAmount?: number | string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`expenses.update`
+
+Change a recorded expense. The plugin reads the record first and sends it back with your changes, so fields that you leave out stay. A list is replaced as a whole.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.doorloop.api.expenses.update({
+	expense_id: '64a1f0c2e4b0a1b2c3d4e5a3',
+	body: { memo: 'HVAC filters' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `expense_id` | `number \| string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  payFromAccount?: string,
+  paymentMethod?: CASH | CHECK | CREDIT_CARD | CASHIERS_CHECK | MONEY_ORDER | EFT | DEBIT_CARD | OTHER,
+  payToResourceType?: string | null,
+  payToResourceId?: number | string | null,
+  lines?: {
+    id?: number | string,
+    amount: number,
+    account: number | string,
+    memo?: string,
+    linkedToResourceType: property,
+    linkedToResourceId: number | string
+  }[],
+  memo?: string | null,
+  reference?: string | null,
+  date?: string,
+  batch?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+| `payFromAccount` | `string \| null` | No | — |
+| `paymentMethod` | `string \| null` | No | — |
+| `payToResourceType` | `string \| null` | No | — |
+| `payToResourceId` | `number \| string \| null` | No | — |
+| `lines` | `object[]` | Yes | — |
+| `memo` | `string \| null` | No | — |
+| `reference` | `string \| null` | No | — |
+| `date` | `string \| null` | No | — |
+| `batch` | `string \| null` | No | — |
+| `totalAmount` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="lines full type">
+
+```text
+{
+  id?: number | string | null,
+  amount?: number | string | null,
+  account?: string | null,
+  memo?: string | null,
+  linkedToResourceType?: string | null,
+  linkedToResourceId?: number | string | null,
+  balance?: number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
