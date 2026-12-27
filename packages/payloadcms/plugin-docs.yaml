@@ -1,0 +1,239 @@
+displayName: Payload
+domain: payloadcms.com
+description: 'Run the content of your Payload site: find and read documents, write drafts and publish them, restore
+  older versions, upload files, change globals such as menus and settings, and manage the people who sign in.'
+category: docs
+readmeAuthLine: In the Payload admin panel, open the user Corsair should act as, tick Enable API Key, copy the key
+  and save. A collection of users only has that box when useAPIKey is switched on for it in the Payload config.
+  The server address is the one you open the site at, such as https://cms.example.org. If your users are kept in
+  another collection than users, or the API is not under /api, fill in those two as well. Corsair has to reach the
+  site over HTTPS, and Corsair Cloud reaches it from the internet.
+recommendedAuth: api_key
+connect:
+  fields:
+    base_url:
+      required: true
+      label: Site address
+      placeholder: https://cms.example.org
+    api_key:
+      required: true
+      label: API key
+      placeholder: From the user in the admin panel > Enable API Key
+    users_collection:
+      label: Collection of the user, only if it is not users
+      placeholder: users
+    api_path:
+      label: Path of the API, only if it is not /api
+      placeholder: /api
+  check:
+    op: account.getMe
+overviewNote: 'In the Payload admin panel, open the user Corsair should act as, tick Enable API Key, copy the key
+  and save. A collection of users only has that box when useAPIKey is switched on for it in the Payload config.
+  The server address is the one you open the site at, such as https://cms.example.org. If your users are kept in
+  another collection than users, or the API is not under /api, fill in those two as well. Corsair has to reach the
+  site over HTTPS, and Corsair Cloud reaches it from the internet.
+
+
+  Made for Payload 3.65 and later: older versions put a version on the site when it is restored as a draft. The
+  key may do what its user may do, so a user of its own with only the rights it needs is safest. Payload treats
+  a wrong or withdrawn key like a visitor who is not signed in: it still answers, with public content only. account.getMe
+  tells whether the key works. Call site.getCollection first: in a collection that keeps drafts, changes go to a
+  draft and documents.publish puts it on the site; in one without drafts, documents.create and documents.update
+  show at once. Payload drops fields it does not know without an error, so notInReply lists the names you gave that
+  the saved document does not show. API keys of users are left out of every answer. Code on your own site runs as
+  with any other change, so a new document can send emails there. Payload sends no webhooks of its own.
+
+
+  [Payload API reference](https://payloadcms.com/docs/rest-api/overview)'
+examples:
+  read:
+    path: documents.find
+    title: Find posts about a topic
+    args:
+      collection: posts
+      where:
+        title:
+          like: summer
+      fields:
+      - title
+      - updatedAt
+  write:
+    path: documents.createDraft
+    title: Write a draft
+    args:
+      collection: posts
+      data:
+        title: Summer opening hours
+apiExamples:
+  account.getMe:
+    args: {}
+  site.listCollections:
+    args: {}
+  site.getCollection:
+    args:
+      collection: posts
+  documents.count:
+    args:
+      collection: posts
+      where:
+        title:
+          like: summer
+  documents.find:
+    args:
+      collection: posts
+      where:
+        title:
+          like: summer
+      fields:
+      - title
+      - updatedAt
+  documents.createDraft:
+    args:
+      collection: posts
+      data:
+        title: Summer opening hours
+  documents.create:
+    args:
+      collection: categories
+      data:
+        title: Example category
+  files.upload:
+    args:
+      collection: media
+      file:
+        base64: SGVsbG8=
+        filename: hello.txt
+        contentType: text/plain
+      data:
+        alt: A greeting
+  users.create:
+    args:
+      email: sam@example.org
+      password: example-Passw0rd
+      data:
+        name: Sam Example
+  documents.updateMany:
+    args:
+      collection: posts
+      where:
+        slug:
+          equals: example-page-900001
+      max: 1
+      data:
+        description: Example text
+  documents.deleteMany:
+    args:
+      collection: posts
+      where:
+        slug:
+          equals: example-page-900001
+      max: 1
+  documents.get:
+    args:
+      collection: posts
+      id: 65f0c0ffee0000000000abcd
+  files.download:
+    args:
+      collection: media
+      id: 65f0c0ffee0000000000abcd
+  documents.updateDraft:
+    args:
+      collection: posts
+      id: 65f0c0ffee0000000000abcd
+      data:
+        title: Summer opening hours
+  documents.update:
+    args:
+      collection: categories
+      id: 65f0c0ffee0000000000abcd
+      data:
+        description: Example text
+  documents.publish:
+    args:
+      collection: posts
+      id: 65f0c0ffee0000000000abcd
+  documents.unpublish:
+    args:
+      collection: posts
+      id: 65f0c0ffee0000000000abcd
+  documents.moveToTrash:
+    args:
+      collection: posts
+      id: 65f0c0ffee0000000000abcd
+  documents.restoreFromTrash:
+    args:
+      collection: posts
+      id: 65f0c0ffee0000000000abcd
+  files.replace:
+    args:
+      collection: media
+      id: 65f0c0ffee0000000000abcd
+      file:
+        base64: SGVsbG8=
+        filename: hello.txt
+        contentType: text/plain
+  users.update:
+    args:
+      id: 65f0c0ffee0000000000abcd
+      data:
+        name: Sam Example
+  documents.delete:
+    args:
+      collection: posts
+      id: 65f0c0ffee0000000000abcd
+  users.delete:
+    args:
+      id: 65f0c0ffee0000000000abcd
+  documents.duplicate:
+    args:
+      collection: posts
+      id: 65f0c0ffee0000000000abcd
+  versions.list:
+    args:
+      collection: posts
+      id: 65f0c0ffee0000000000abcd
+  versions.get:
+    args:
+      collection: posts
+      versionId: 65f0c0ffee0000000000ef01
+  versions.restoreAsDraft:
+    args:
+      collection: posts
+      versionId: 65f0c0ffee0000000000ef01
+  versions.restore:
+    args:
+      collection: posts
+      versionId: 65f0c0ffee0000000000ef01
+  globals.get:
+    args:
+      global: site-settings
+  globals.updateDraft:
+    args:
+      global: site-settings
+      data:
+        description: Example text
+  globals.update:
+    args:
+      global: site-settings
+      data:
+        description: Example text
+  globals.publish:
+    args:
+      global: site-settings
+  globals.listVersions:
+    args:
+      global: site-settings
+  globals.getVersion:
+    args:
+      global: site-settings
+      versionId: 65f0c0ffee0000000000ef01
+  globals.restoreVersion:
+    args:
+      global: site-settings
+      versionId: 65f0c0ffee0000000000ef01
+  users.unlock:
+    args:
+      email: sam@example.org
+  users.sendPasswordReset:
+    args:
+      email: sam@example.org

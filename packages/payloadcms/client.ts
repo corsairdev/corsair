@@ -1,0 +1,961 @@
+import { ApiError } from 'corsair/http';
+import { routes } from './endpoints/routes';
+import { chosen, named } from './filter';
+import type { Problem, Raw, Route, Target } from './transport';
+import { run } from './transport';
+
+/** Accepts the address as people copy it, and returns it without a trailing slash or the page they were on. */
+export function server(raw: string) {
+	let url: URL;
+	try {
+		url = new URL(raw.includes('://') ? raw : `https://${raw}`);
+	} catch {
+		throw new Error('Invalid server URL');
+	}
+	const local =
+		url.protocol === 'http:' &&
+		['localhost', '127.0.0.1', '[::1]'].includes(url.hostname);
+	if (
+		url.username ||
+		url.password ||
+		raw.includes('\\') ||
+		(url.protocol !== 'https:' && !local)
+	)
+		throw new Error('Invalid server URL');
+	return (
+		url.origin +
+		url.pathname.replace(/\/(admin|api)(\/.*)?$/, '').replace(/\/+$/, '')
+	);
+}
+
+function apiPath(raw = '/api') {
+	const path = `/${raw.replace(/^\/+|\/+$/g, '')}`;
+	if (!/^(\/[A-Za-z0-9_-][\w.-]*)*$/.test(path))
+		throw new Error('Invalid path of the API');
+	return path;
+}
+
+function usersCollection(raw = 'users') {
+	if (!/^[A-Za-z0-9_][\w-]*$/.test(raw))
+		throw new Error('Invalid collection of the user');
+	return raw;
+}
+
+type Id = keyof typeof routes;
+// Arguments and replies differ per operation; both are checked by its schemas.
+type Loose = Record<string, Raw>;
+type Query = Record<string, string>;
+
+// What the server says in words, and what it means here.
+const SAYS: readonly [says: RegExp, meaning: string][] = [
+	[
+		/^Route not found/,
+		'there is no such collection or global, or the API has another path',
+	],
+	[
+		/No files were uploaded/,
+		'this collection holds files, so use files.upload',
+	],
+	[
+		/cannot be queried/,
+		'there is no such field to filter or sort by, or the key may not see it',
+	],
+	[
+		/currently locked|is locked/i,
+		'someone is editing it in the admin panel right now',
+	],
+	[
+		/in the trash|trashed/i,
+		'it is in the trash, so use documents.restoreFromTrash first',
+	],
+	[
+		/bulk edit/i,
+		'this collection does not allow changes to many documents at once',
+	],
+	[/must be unique/i, 'another document has this value already'],
+	[/file.*(size|large)|limit.*reached/i, 'the file is too large for this site'],
+	[
+		/Invalid file type|mime ?type/i,
+		'this collection does not take files of this type',
+	],
+];
+
+const paths = (list: Raw) =>
+	(Array.isArray(list) ? list : []).map((one) => Object(one).path);
+
+// The body of a failed reply can be anything.
+function problem(status: number, body: Raw): Problem {
+	const { errors, message } = Object(body);
+	const {
+		data,
+		message: first,
+		name,
+	} = Object(Array.isArray(errors) ? errors[0] : undefined);
+	const said = [first, message, ...reasons(data)].filter(
+		(text) => typeof text === 'string',
+	);
+	return {
+		text:
+			SAYS.find(([says]) => said.some((text) => says.test(text)))?.[1] ??
+			(status === 423
+				? 'someone is editing it in the admin panel right now'
+				: name === 'ValidationError'
+					? 'a value is missing or was not accepted'
+					: status === 403
+						? 'the key may not do this, or it is wrong. account.getMe tells which'
+						: undefined),
+		fields: [...paths(data), ...paths(Object(data).errors)],
+	};
+}
+
+// A validation error lists what is wrong with each field.
+const reasons = (data: Raw): Raw[] => {
+	const { errors } = Object(data);
+	return Array.isArray(errors) ? errors.map((one) => Object(one).message) : [];
+};
+
+/** Leaves out API keys. Older versions of Payload send them along, and only people have an enableAPIKey. */
+// Replies have passed no schema yet.
+export function safe(raw: Raw): Raw {
+	if (Array.isArray(raw)) return raw.map(safe);
+	if (!raw || typeof raw !== 'object') return raw;
+	const person = 'enableAPIKey' in raw;
+	return Object.fromEntries(
+		Object.entries(raw)
+			.filter(([name]) => !(person && /^apiKey(Index)?$/.test(name)))
+			.map(([name, value]) => [name, safe(value)]),
+	);
+}
+
+/** Fields of a person that hold a sign-in, or that have an argument of their own. */
+const OWN =
+	/^(password|email|username|apiKey|apiKeyIndex|enableAPIKey|hash|salt|sessions|loginAttempts|lockUntil|resetPassword.*|_verif.*)$/;
+
+class Call {
+	private readonly target: Target;
+	readonly users: string;
+	readonly api: string;
+
+	constructor(
+		resolved: string,
+		private readonly id: Id,
+	) {
+		const {
+			baseUrl,
+			key,
+			usersCollection: users,
+			apiPath: path,
+		} = JSON.parse(resolved);
+		this.users = usersCollection(users ?? undefined);
+		this.api = apiPath(path ?? undefined);
+		this.target = {
+			base: server(baseUrl) + this.api,
+			headers: { Authorization: `${this.users} API-Key ${key}` },
+			secrets: [key],
+		};
+	}
+
+	/** Stops before anything has changed. */
+	refuse(why: string, status = 400): never {
+		throw new ApiError(
+			{ method: 'GET', url: this.id },
+			{
+				url: this.id,
+				ok: false,
+				status,
+				statusText: 'Request failed',
+				body: undefined,
+			},
+			`Payload ${this.id}: ${why}.`,
+		);
+	}
+
+	/** The request that does what the operation is for. */
+	async main(
+		args: Loose,
+		query: Query = {},
+		more: Partial<Route> = {},
+		say = problem,
+	) {
+		const route: Route = { ...routes[this.id], ...more };
+		return safe(
+			await run(this.id, route, { ...this.target, query }, args, say),
+		);
+	}
+
+	/** A look at the site before it. */
+	async look(path: string, args: Loose, query: Query = {}, say = problem) {
+		const route: Route = {
+			method: 'GET',
+			path,
+			riskLevel: 'read',
+			own: true,
+			description: '',
+		};
+		return Object(
+			safe(await run(this.id, route, { ...this.target, query }, args, say)),
+		);
+	}
+
+	/** Whether the server can filter by these fields, which tells how a collection is set up. */
+	async has(path: string, args: Loose, ...fields: string[]) {
+		let unknown = false;
+		const query = Object.fromEntries(
+			fields.map((name) => [`where[${name}][exists]`, 'true']),
+		);
+		try {
+			await this.look(path, args, query, (status, body) => {
+				unknown = Object(Object(body).errors?.[0]).name === 'QueryError';
+				return problem(status, body);
+			});
+			return true;
+		} catch (error) {
+			if (unknown) return false;
+			throw error;
+		}
+	}
+
+	drafts = (collection: Raw) =>
+		this.has('/{collection}/count', { collection }, '_status');
+	trash = (collection: Raw) =>
+		this.has('/{collection}/count', { collection }, 'deletedAt');
+	files = (collection: Raw) =>
+		this.has(
+			'/{collection}/count',
+			{ collection },
+			'filename',
+			'mimeType',
+			'filesize',
+		);
+
+	/** Only a collection of people who sign in has this address. In others it is read as an id. */
+	async people(collection: Raw) {
+		const status = async (path: string) => {
+			try {
+				const { initialized } = await this.look(path, { collection });
+				return typeof initialized === 'boolean';
+			} catch (error) {
+				if (error instanceof ApiError && [404, 500].includes(error.status))
+					return error.status;
+				throw error;
+			}
+		};
+		const found = await status('/{collection}/init');
+		// Older versions have a fault with an id that is no number, so with any other word as well.
+		if (found === 500 && (await status('/{collection}/no-such-id')) !== 500)
+			this.refuse('the server had a fault', 500);
+		return found === true;
+	}
+
+	/** People have a sign-in and rights, so they are changed with users.* only. */
+	async documents(collection: Raw, drafts?: boolean) {
+		const [people, keeps] = await Promise.all([
+			this.people(collection),
+			this.drafts(collection),
+		]);
+		if (people)
+			this.refuse(
+				'this collection holds people who sign in, so use users.create, users.update or users.delete',
+			);
+		if (drafts === true && !keeps)
+			this.refuse(
+				'this collection keeps no drafts, so a change shows on the site at once. Use documents.create, documents.update or versions.restore for that',
+			);
+		if (drafts === false && keeps)
+			this.refuse(
+				'this collection keeps drafts. Change the draft with documents.updateDraft, or make one with documents.createDraft or versions.restoreAsDraft, then use documents.publish',
+			);
+		return keeps;
+	}
+
+	/** One document by its id, found with a filter so that no other address of the site is called. */
+	async one(collection: Raw, id: Raw, query: Query = {}) {
+		const { docs } = await this.look(
+			'/{collection}',
+			{ collection },
+			{
+				'where[id][equals]': String(id),
+				limit: '1',
+				depth: '0',
+				...query,
+			},
+		);
+		const found = Array.isArray(docs) ? docs[0] : undefined;
+		return found
+			? Object(found)
+			: this.refuse(
+					'there is no such document, or the key may not see it',
+					404,
+				);
+	}
+
+	/**
+	 * Payload saves a text for an unknown language as the main one and overwrites it. So
+	 * something the site holds already has to show that it knows this language.
+	 */
+	async language(locale: Raw, read: (query: Query) => Promise<Raw>) {
+		if (locale === undefined) return;
+		const [all, main, one] = await Promise.all(
+			['all', undefined, locale].map((code) =>
+				read(
+					plain({
+						locale: code,
+						'fallback-locale': 'none',
+						draft: true,
+						depth: 0,
+					}),
+				),
+			),
+		);
+		if (!speaks(all, main, one, String(locale)))
+			this.refuse(
+				`nothing there shows that the site has the language ${locale}. Check its code, or save the main language first`,
+			);
+	}
+
+	/** Some documents to tell the languages of a collection by. */
+	some =
+		(collection: Raw, filter: Query = {}) =>
+		async (query: Query) =>
+			(
+				await this.look(
+					'/{collection}',
+					{ collection },
+					{
+						...filter,
+						...query,
+						limit: '5',
+						sort: '-updatedAt',
+					},
+				)
+			).docs;
+
+	saved(reply: Raw, given: Raw = {}) {
+		const { doc } = Object(reply);
+		const missing = Object.keys(Object(given)).filter(
+			(name) => !(name in Object(doc)),
+		);
+		return { doc, ...(missing.length && { notInReply: missing }) };
+	}
+}
+
+const isEmpty = (value: Raw) => value === null || value === undefined;
+const alike = (a: Raw, b: Raw) => JSON.stringify(a) === JSON.stringify(b);
+
+/**
+ * Whether a record shows that the site knows a language. It was read in all of them, in the
+ * main one and in this one. For an unknown language Payload gives the main text, even when
+ * told not to, so what counts is a text of its own, or none where the main language has one.
+ */
+export function speaks(all: Raw, main: Raw, one: Raw, locale: string): boolean {
+	if (Array.isArray(all))
+		return all.some((item, i) =>
+			speaks(item, Object(main)[i], Object(one)[i], locale),
+		);
+	if (!all || typeof all !== 'object') return false;
+	return Object.entries(all).some(([name, value]) => {
+		if (!value || typeof value !== 'object') return false;
+		const [text, here] = [Object(main)[name], Object(one)[name]];
+		if (isEmpty(here)) return !isEmpty(text);
+		const own = Object(value)[locale];
+		return (
+			(!isEmpty(own) && alike(own, here)) || speaks(value, text, here, locale)
+		);
+	});
+}
+
+/** true, false, or some: a right can hold for certain records only. */
+// The list of rights has passed no schema yet.
+const right = (value: Raw) => {
+	const { permission, where } = Object(value);
+	return value === true || (permission === true && !where)
+		? true
+		: permission === true
+			? 'some'
+			: false;
+};
+const rights = (list: Raw, names: readonly string[]) =>
+	Object.entries(Object(list)).map(([slug, may]) => ({
+		slug,
+		...Object.fromEntries(
+			names.map((name) => [name, right(Object(may)[name])]),
+		),
+	}));
+
+/** What a version is, without its text. */
+// A version has passed no schema yet.
+const outline = (version: Raw) => {
+	const {
+		id,
+		parent,
+		createdAt,
+		updatedAt,
+		latest,
+		autosave,
+		version: content,
+	} = Object(version);
+	return {
+		id,
+		parent,
+		createdAt,
+		updatedAt,
+		latest,
+		autosave,
+		status: Object(content)._status,
+	};
+};
+
+const same = (a: Raw, b: Raw) => String(a) === String(b);
+const iso = () => new Date(Date.now()).toISOString();
+const plain = (query: Record<string, Raw>): Query =>
+	Object.fromEntries(
+		Object.entries(query)
+			.filter(([, value]) => value !== undefined)
+			.map(([name, value]) => [name, String(value)]),
+	);
+
+export async function send(
+	resolved: string,
+	id: Id,
+	args: Loose,
+): Promise<Raw> {
+	const call = new Call(resolved, id);
+	if (id.startsWith('users.')) return people(call, id, args);
+	if (id.startsWith('globals.')) return globals(call, id, args);
+	if (id.startsWith('files.')) return files(call, id, args);
+	const { collection, id: document, where, fields, data, depth, locale } = args;
+	const filter = Object.fromEntries(named('where', where));
+	switch (id) {
+		case 'account.getMe': {
+			const { user, collection: from } = Object(
+				await call.main(
+					{ users: call.users },
+					{ depth: '0' },
+					{ path: '/{users}/me' },
+				),
+			);
+			// A wrong key is no fault to Payload: it answers as for a visitor.
+			if (!user)
+				call.refuse(
+					'the credentials were not accepted. Check the key, and the collection of its user',
+					401,
+				);
+			return { user, collection: from ?? call.users };
+		}
+		case 'site.listCollections': {
+			const reply = Object(await call.main({}));
+			// Without the two lists this is no answer of Payload.
+			if (!reply.collections) return reply;
+			return {
+				collections: rights(reply.collections, [
+					'create',
+					'read',
+					'update',
+					'delete',
+					'readVersions',
+				]),
+				globals: rights(reply.globals, ['read', 'update', 'readVersions']),
+			};
+		}
+		case 'site.getCollection': {
+			const { totalDocs } = Object(await call.main({ collection }));
+			const [drafts, trash, holds, users] = await Promise.all([
+				call.drafts(collection),
+				call.trash(collection),
+				call.files(collection),
+				call.people(collection),
+			]);
+			return {
+				collection,
+				documents: totalDocs,
+				drafts,
+				trash,
+				files: holds,
+				users,
+			};
+		}
+		case 'documents.find':
+			return call.main(
+				{ ...args, depth: depth ?? 0 },
+				{ ...filter, ...select(fields) },
+			);
+		case 'documents.get':
+			return call.one(collection, document, {
+				...plain({
+					depth: depth ?? 0,
+					draft: args.draft,
+					trash: args.trash,
+					locale,
+				}),
+				...select(fields),
+			});
+		case 'documents.count':
+			return call.main(args, filter);
+		case 'documents.createDraft':
+		case 'documents.create': {
+			const draft = id === 'documents.createDraft';
+			await call.documents(collection, draft);
+			await call.language(locale, call.some(collection));
+			return call.saved(
+				await call.main(
+					{
+						collection,
+						locale,
+						body: { ...Object(data), ...(draft && { _status: 'draft' }) },
+					},
+					{ depth: '0', ...(draft && { draft: 'true' }) },
+				),
+				data,
+			);
+		}
+		case 'documents.updateDraft':
+		case 'documents.update': {
+			if ('id' in Object(data))
+				call.refuse('the id of a document cannot change');
+			const draft = id === 'documents.updateDraft';
+			await call.documents(collection, draft);
+			await call.language(locale, (query) =>
+				call.one(collection, document, query),
+			);
+			return call.saved(
+				await call.main(
+					{ collection, id: document, locale, body: data },
+					{ depth: '0', ...(draft && { draft: 'true' }) },
+				),
+				data,
+			);
+		}
+		case 'documents.duplicate':
+			await call.documents(collection, true);
+			return call.saved(
+				await call.main(
+					{ collection, id: document },
+					{ depth: '0', draft: 'true' },
+				),
+			);
+		case 'documents.publish':
+		case 'documents.unpublish': {
+			if (!(await call.documents(collection)))
+				call.refuse(
+					'this collection keeps no drafts, so its documents are always on the site',
+				);
+			if (id === 'documents.publish') {
+				const { updatedAt } = await call.one(collection, document, {
+					draft: 'true',
+				});
+				unchanged(call, args.updatedAt, updatedAt);
+			}
+			return call.saved(
+				await call.main(
+					{
+						collection,
+						id: document,
+						body: {
+							_status: id === 'documents.publish' ? 'published' : 'draft',
+						},
+					},
+					{ depth: '0' },
+				),
+			);
+		}
+		case 'documents.moveToTrash':
+			await call.documents(collection);
+			if (!(await call.trash(collection)))
+				call.refuse(
+					'this collection has no trash. documents.delete deletes for good',
+				);
+			return call.saved(
+				await call.main(
+					{ collection, id: document, body: { deletedAt: iso() } },
+					{ depth: '0' },
+				),
+			);
+		case 'documents.restoreFromTrash': {
+			const keeps = await call.documents(collection);
+			const { deletedAt } = await call.one(collection, document, {
+				trash: 'true',
+			});
+			if (!deletedAt) call.refuse('this document is not in the trash');
+			return call.saved(
+				await call.main(
+					{
+						collection,
+						id: document,
+						body: { deletedAt: null, ...(keeps && { _status: 'draft' }) },
+					},
+					{ depth: '0', trash: 'true' },
+				),
+			);
+		}
+		case 'documents.delete':
+			await call.documents(collection);
+			return remove(call, collection, document);
+		case 'documents.updateMany':
+		case 'documents.deleteMany':
+			return many(call, id, args, filter);
+		case 'versions.list':
+			return versions(
+				call,
+				{ ...args, id: undefined },
+				{ 'where[parent][equals]': String(document) },
+			);
+		case 'versions.restoreAsDraft':
+		case 'versions.restore': {
+			const draft = id === 'versions.restoreAsDraft';
+			await call.documents(collection, draft);
+			const { message: _, ...doc } = Object(
+				await call.main(args, { depth: '0', ...(draft && { draft: 'true' }) }),
+			);
+			return { doc };
+		}
+		default:
+			return call.main(args, { depth: '0' });
+	}
+}
+
+// Field names have passed the input schema.
+const select = (fields: Raw): Query =>
+	Array.isArray(fields)
+		? Object.fromEntries(
+				chosen(
+					// Only this field tells that an apiKey is the key of a person.
+					fields.includes('apiKey') ? [...fields, 'enableAPIKey'] : fields,
+				),
+			)
+		: {};
+
+function unchanged(call: Call, read: Raw, now: Raw) {
+	if (
+		read !== undefined &&
+		Date.parse(String(read)) !== Date.parse(String(now))
+	)
+		call.refuse(
+			'the draft changed since you read it, so nothing was published. Read it again first',
+			409,
+		);
+}
+
+async function remove(call: Call, collection: Raw, id: Raw) {
+	const { deletedAt } = await call.one(collection, id, { trash: 'true' });
+	return call.saved(
+		await call.main(
+			{ collection, id },
+			{ depth: '0', ...(deletedAt && { trash: 'true' }) },
+		),
+	);
+}
+
+async function versions(call: Call, args: Loose, query: Query = {}) {
+	const reply = Object(
+		await call.main(
+			args,
+			{ ...query, sort: '-updatedAt', depth: '0' },
+			{},
+			(status, body) => ({
+				...problem(status, body),
+				...(status === 404 && {
+					text: 'there is no such collection or global, or it keeps no versions',
+				}),
+				...(status === 500 && {
+					text: 'the server had a fault. Older versions of Payload say this for a collection that keeps no versions',
+				}),
+			}),
+		),
+	);
+	const { docs } = reply;
+	return { ...reply, docs: Array.isArray(docs) ? docs.map(outline) : docs };
+}
+
+async function many(call: Call, id: Id, args: Loose, filter: Query) {
+	const { collection, data, max, locale } = args;
+	if ('id' in Object(data)) call.refuse('the id of a document cannot change');
+	const keeps = await call.documents(collection);
+	await call.language(
+		locale,
+		call.some(collection, { ...filter, ...plain({ locale }) }),
+	);
+	const { totalDocs } = await call.look(
+		'/{collection}/count',
+		{ collection },
+		{
+			...filter,
+			...plain({ locale }),
+		},
+	);
+	if (typeof totalDocs !== 'number')
+		call.refuse('the server did not say how many documents match');
+	if (!totalDocs)
+		call.refuse('no document matches the filter, so nothing changed', 404);
+	if (totalDocs > Number(max))
+		call.refuse(
+			`the filter matches ${totalDocs} documents, more than max, so nothing changed`,
+		);
+	const changes = id === 'documents.updateMany';
+	// Some can fail while the others are done. Payload then answers 400 with both lists.
+	let partly: Raw;
+	const reply = Object(
+		await call
+			.main(
+				{ collection, locale, ...(changes && { body: data }) },
+				{
+					...filter,
+					depth: '0',
+					'select[updatedAt]': 'true',
+					...(changes && {
+						limit: String(max),
+						...(keeps && { draft: 'true' }),
+					}),
+				},
+				{},
+				(status, body) => {
+					const { docs, errors } = Object(body);
+					if (status === 400 && Array.isArray(docs) && Array.isArray(errors))
+						partly = body;
+					return problem(status, body);
+				},
+			)
+			.catch((error) => {
+				if (partly) return partly;
+				throw error;
+			}),
+	);
+	if (!Array.isArray(reply.docs)) return reply;
+	return {
+		[changes ? 'changed' : 'deleted']: reply.docs.map(
+			(one: Raw) => Object(one).id,
+		),
+		failed: (Array.isArray(reply.errors) ? reply.errors : []).map(
+			(one: Raw) => ({
+				id: Object(one).id,
+				reason: reason(Object(one).message),
+			}),
+		),
+	};
+}
+
+// The text of a failure can repeat what is in the document, so only a list of field names goes on.
+const reason = (message: Raw) =>
+	/^The following fields? (is|are) invalid: [\w .,>()-]{1,300}$/.test(
+		String(message),
+	)
+		? String(message)
+		: 'the site refused it';
+
+async function globals(call: Call, id: Id, args: Loose) {
+	const { global, data, locale, depth, fields } = args;
+	/** Globals without versions have no list of them. */
+	const keeps = async () => {
+		try {
+			return await call.has(
+				'/globals/{global}/versions',
+				{ global },
+				'version._status',
+			);
+		} catch (error) {
+			if (error instanceof ApiError && error.status === 404) return false;
+			throw error;
+		}
+	};
+	const body = (reply: Raw, given: Raw = {}) => {
+		const { result } = Object(reply);
+		const missing = Object.keys(Object(given)).filter(
+			(name) => !(name in Object(result)),
+		);
+		return { global: result, ...(missing.length && { notInReply: missing }) };
+	};
+	const drafts = (wanted: boolean, found: boolean) => {
+		if (wanted && !found)
+			call.refuse(
+				'this global keeps no drafts, so a change shows on the site at once. Use globals.update for that',
+			);
+		if (!wanted && found)
+			call.refuse(
+				'this global keeps drafts. Use globals.updateDraft, then globals.publish',
+			);
+	};
+	switch (id) {
+		case 'globals.get':
+			return call.main({ ...args, depth: depth ?? 0 }, select(fields));
+		case 'globals.listVersions':
+			return versions(call, args);
+		case 'globals.updateDraft':
+		case 'globals.update': {
+			const draft = id === 'globals.updateDraft';
+			drafts(draft, await keeps());
+			await call.language(locale, (query) =>
+				call.look('/globals/{global}', { global }, query),
+			);
+			return body(
+				await call.main(
+					{ global, locale, body: data },
+					{ depth: '0', ...(draft && { draft: 'true' }) },
+				),
+				data,
+			);
+		}
+		case 'globals.publish': {
+			drafts(true, await keeps());
+			const { updatedAt } = await call.look(
+				'/globals/{global}',
+				{ global },
+				{ draft: 'true', depth: '0' },
+			);
+			unchanged(call, args.updatedAt, updatedAt);
+			return body(
+				await call.main(
+					{ global, body: { _status: 'published' } },
+					{ depth: '0' },
+				),
+			);
+		}
+		case 'globals.restoreVersion': {
+			// Asked for a draft, Payload would still write the version into the live record.
+			const { version } = await call.look(routes[id].path, args, {
+				depth: '0',
+			});
+			if (Object(version)._status === 'draft')
+				call.refuse(
+					'this version was a draft, and Payload would put it in place of the published one. Read it with globals.getVersion and save what you need with globals.updateDraft',
+				);
+			const { doc } = Object(await call.main(args, { depth: '0' }));
+			return { version: doc };
+		}
+		default:
+			return call.main(args, { depth: '0' });
+	}
+}
+
+async function files(call: Call, id: Id, args: Loose) {
+	const { collection, id: document, file, data, locale, size } = args;
+	if (id === 'files.download') {
+		const found = await call.one(collection, document);
+		const picture =
+			size === undefined ? found : Object(Object(found.sizes)[String(size)]);
+		if (typeof picture.filename !== 'string')
+			call.refuse(
+				size === undefined
+					? 'this document has no file'
+					: 'there is no picture of this size. See sizes in documents.get',
+				404,
+			);
+		const folder = `${call.api}/${collection}/file/`;
+		let url: URL | undefined;
+		try {
+			url = new URL(String(picture.url), 'https://site.invalid');
+		} catch {}
+		const name = url?.pathname.slice(
+			url.pathname.lastIndexOf(folder) + folder.length,
+		);
+		// The key goes to Payload only, never to where else the file may be.
+		if (
+			!url?.pathname.includes(folder) ||
+			!name ||
+			/^\.{1,2}$|\/|%2f|%5c/i.test(name)
+		)
+			call.refuse(
+				'Payload does not hand out this file itself. Its address is url in documents.get',
+			);
+		const prefix = url!.searchParams.get('prefix');
+		return call.main({ collection }, prefix ? { prefix } : {}, {
+			path: `/{collection}/file/${name}`,
+		});
+	}
+	const [holds, keeps] = await Promise.all([
+		call.files(collection),
+		call.documents(collection),
+	]);
+	if (!holds) call.refuse('this collection holds no files');
+	if (id === 'files.replace') {
+		if (keeps)
+			call.refuse(
+				'this collection keeps drafts, and the old file would be gone from the site at once. Use files.upload for a new document',
+			);
+		// Payload reads the id from the address, so this also makes sure it is there.
+		await call.one(collection, document);
+	}
+	const more = Object(data);
+	const taken = Object.keys(more).find((name) =>
+		/^(id|filename|mimeType|filesize|url|thumbnailURL|sizes)$/.test(name),
+	);
+	if (taken) call.refuse(`${taken} comes from the file itself`);
+	await call.language(
+		locale,
+		id === 'files.replace'
+			? (query) => call.one(collection, document, query)
+			: call.some(collection),
+	);
+	return call.saved(
+		await call.main(
+			{
+				collection,
+				id: document,
+				locale,
+				file,
+				...(data !== undefined && {
+					_payload: JSON.stringify({
+						...more,
+						...(keeps && { _status: 'draft' }),
+					}),
+				}),
+			},
+			{ depth: '0', ...(keeps && { draft: 'true' }) },
+		),
+		data,
+	);
+}
+
+async function people(call: Call, id: Id, args: Loose) {
+	const { id: person, email, username, password, data } = args;
+	const { collection = call.users } = args;
+	if (!(await call.people(collection)))
+		call.refuse('nobody signs in with this collection, so use documents.*');
+	const taken = Object.keys(Object(data)).find(
+		(name) => name === 'id' || OWN.test(name),
+	);
+	if (taken) call.refuse(`${taken} cannot be set in data`);
+	if (id === 'users.create' && email === undefined && username === undefined)
+		call.refuse('give email or username');
+	const body = { ...Object(data), email, username, password };
+	switch (id) {
+		case 'users.create':
+			return call.saved(
+				await call.main({ collection, body }, { depth: '0' }),
+				data,
+			);
+		case 'users.update':
+		case 'users.delete': {
+			const { user } = await call.look(
+				'/{users}/me',
+				{ users: call.users },
+				{ depth: '0' },
+			);
+			if (!user) call.refuse('the credentials were not accepted', 401);
+			if (collection === call.users && same(Object(user).id, person))
+				call.refuse(
+					'this is the user of the connection, so change it in Payload itself',
+				);
+			if (id === 'users.delete') return remove(call, collection, person);
+			return call.saved(
+				await call.main({ collection, id: person, body }, { depth: '0' }),
+				data,
+			);
+		}
+		default: {
+			const by = email === undefined ? 'username' : 'email';
+			const who = String(args[by]).toLowerCase().trim();
+			const { totalDocs } = await call.look(
+				'/{collection}/count',
+				{ collection },
+				{ [`where[${by}][equals]`]: who },
+			);
+			// Payload says "done" for an address it does not know.
+			if (!totalDocs)
+				call.refuse(`there is nobody with this ${by} in the collection`, 404);
+			const { message } = Object(
+				await call.main({ collection, body: { [by]: who } }),
+			);
+			if (typeof message !== 'string') return {};
+			return id === 'users.unlock' ? { unlocked: true } : { requested: true };
+		}
+	}
+}
