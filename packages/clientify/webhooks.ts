@@ -5,6 +5,7 @@ import type {
 	RawWebhookRequest,
 } from 'corsair/core';
 import { WebhookSubscribeError } from 'corsair/core';
+import { ApiError } from 'corsair/http';
 import { z } from 'zod';
 import type { Unchecked } from './client';
 import { send, sendAuthorized } from './client';
@@ -94,6 +95,14 @@ const slot = z.looseObject({
 	]),
 	target: z.string().nullish(),
 });
+// One that is gone already is cleared.
+async function clear(ctx: Account, entity: string) {
+	try {
+		await sendAuthorized(ctx, 'webhooks.clear', { entity });
+	} catch (error) {
+		if (!(error instanceof ApiError) || error.status !== 404) throw error;
+	}
+}
 // The operation hides the addresses. Here they tell our own webhooks from others.
 async function slotsOf(ctx: Account) {
 	const { maskUrls: _, ...route }: Route = routes['webhooks.list'];
@@ -126,31 +135,44 @@ export const webhookContract = {
 				undefined,
 				'All six webhooks of the Clientify account send to another address. Clear one with webhooks.clear first.',
 			);
-		const made: string[] = [];
+		const set = (entity: string) =>
+			sendAuthorized(ctx, 'webhooks.set', {
+				entity,
+				body: { target, headers: { 'X-Clientify-Secret': secret } },
+			});
+		const taken: string[] = [];
+		let emptied: string | undefined;
 		try {
-			for (const { entity } of [...free, ...ours]) {
+			for (const { entity } of free) {
+				// Noted first, because Clientify can save it and the reply can still get lost.
+				taken.push(entity);
+				await set(entity);
+			}
+			for (const { entity } of ours) {
 				// A saved webhook can't be changed, and ours may still have an older secret.
-				if (ours.some((s) => s.entity === entity))
-					await sendAuthorized(ctx, 'webhooks.clear', { entity });
-				await sendAuthorized(ctx, 'webhooks.set', {
-					entity,
-					body: { target, headers: { 'X-Clientify-Secret': secret } },
-				});
-				made.push(entity);
+				await clear(ctx, entity);
+				emptied = entity;
+				await set(entity);
+				emptied = undefined;
 			}
 		} catch (error) {
-			// Nothing would know about these. The first error says what went wrong.
-			await Promise.allSettled(
-				made.map((entity) => sendAuthorized(ctx, 'webhooks.clear', { entity })),
-			);
+			// Nothing would know about the new ones, so they go again, but only while they are
+			// still ours. A webhook that worked before gets another try. The first error says
+			// what went wrong.
+			const now = await slotsOf(ctx).catch(() => []);
+			await Promise.allSettled([
+				...now
+					.filter((s) => s.target === target && taken.includes(s.entity))
+					.map((s) => clear(ctx, s.entity)),
+				...(emptied ? [set(emptied)] : []),
+			]);
 			throw error;
 		}
 		return { vendorId: markOf(target) };
 	},
 	async unsubscribe(ctx: Account, { vendorId }) {
 		for (const { entity, target } of await slotsOf(ctx))
-			if (target && markOf(target) === vendorId)
-				await sendAuthorized(ctx, 'webhooks.clear', { entity });
+			if (target && markOf(target) === vendorId) await clear(ctx, entity);
 	},
 } satisfies PluginWebhookContract;
 

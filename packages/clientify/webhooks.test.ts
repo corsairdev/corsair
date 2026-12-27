@@ -169,13 +169,67 @@ describe('setting itself up', () => {
 		await expect(subscribe()).rejects.toThrow('send to another address');
 		expect(spy).toHaveBeenCalledTimes(1);
 	});
-	it('takes back what it made when one fails', async () => {
-		const spy = account({}, 'deals/');
-		await expect(subscribe()).rejects.toMatchObject({ status: 409 });
-		expect(calls(spy).slice(-2)).toEqual([
+	// Remembers what was set, as Clientify does. The named change is saved, and its reply is lost.
+	const live = (targets: Record<string, string>, lost: string) => {
+		const saved = { ...targets };
+		let failed = false;
+		return mock().mockImplementation(async (url, init) => {
+			const entity = (String(url).split('/v2/webhooks/')[1] ?? '').slice(0, -1);
+			if (!entity) return Response.json(slots(saved));
+			if (init?.method === 'DELETE') {
+				delete saved[entity];
+				return new Response(null, { status: 204 });
+			}
+			if (entity !== lost || failed) saved[entity] = target;
+			if (entity === lost && !failed) {
+				failed = true;
+				if (!targets[entity]) saved[entity] = target;
+				throw new Error('private');
+			}
+			return Response.json(
+				{ entity, target, is_active: true, events: [] },
+				{ status: 201 },
+			);
+		});
+	};
+	it('takes back what it made when one fails, also the one whose reply got lost', async () => {
+		const spy = live({ tasks: 'https://other.example.org' }, 'deals');
+		await expect(subscribe()).rejects.toThrow('connection failed');
+		expect(calls(spy).slice(-3)).toEqual([
 			'DELETE contacts/',
 			'DELETE companies/',
+			'DELETE deals/',
 		]);
+	});
+	it('keeps the webhooks that worked before when a new secret fails', async () => {
+		const others = Object.fromEntries(
+			all.slice(2).map((e) => [e, 'https://other.example.org']),
+		);
+		const spy = live(
+			{ ...others, contacts: target, companies: target },
+			'companies',
+		);
+		await expect(subscribe()).rejects.toThrow('connection failed');
+		expect(calls(spy).filter((x) => x !== 'GET ')).toEqual([
+			'DELETE contacts/',
+			'POST contacts/',
+			'DELETE companies/',
+			'POST companies/',
+			'POST companies/',
+		]);
+	});
+	it('goes on when one of its webhooks is gone already', async () => {
+		account();
+		const { vendorId } = await subscribe();
+		const spy = mock()
+			.mockReset()
+			.mockImplementation(async (_, init) =>
+				init?.method === 'DELETE'
+					? Response.json({ detail: 'Not found.' }, { status: 404 })
+					: Response.json(slots({ contacts: target, deals: target })),
+			);
+		await webhookContract.unsubscribe(ctx, { vendorId, resource: '' });
+		expect(calls(spy)).toEqual(['DELETE contacts/', 'DELETE deals/']);
 	});
 	it('removes only its own', async () => {
 		account();

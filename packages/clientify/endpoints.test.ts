@@ -250,6 +250,7 @@ it('takes the answer to a missing key for a refused sign-in, and no other 404', 
 		[{ detail: 'Api key not provided.' }, 401],
 		[{ message: 'Api key not provided.' }, 401],
 		[{ detail: 'Not found.' }, 404],
+		[{ detail: 'Api key has no access to this.' }, 404],
 	] as const) {
 		mock().mockResolvedValueOnce(Response.json(answer, { status: 404 }));
 		expect(await refusal(c)).toMatchObject({ status });
@@ -266,6 +267,7 @@ it('does not return a refusal inside a 200 as a record', async () => {
 			[{ status: 422, success: false, message: 'private' }, 422],
 			[{ success: false }, 400],
 			[{ error: { code: 'no_stock', message: 'private' } }, 400],
+			[{ status: 'error', message: 'private' }, 400],
 		] as const) {
 			mock().mockResolvedValueOnce(Response.json(body));
 			const error = await refusal(c);
@@ -279,11 +281,7 @@ it('takes only the documented answer to a change for done', async () => {
 	expect(changes.length).toBeGreaterThan(0);
 	for (const c of changes) {
 		const { empty, mayBeEmpty, open } = byId[c.id]!;
-		const words = [
-			'{"status":"rejected"}',
-			'{"message":"Not saved"}',
-			'{"status":"error","message":"private"}',
-		];
+		const words = ['{"status":"rejected"}', '{"message":"Not saved"}'];
 		if (empty) words.push('false', '0', '"Failed"', '["x"]');
 		else if (!mayBeEmpty && !open) words.push('{}');
 		for (const body of words) {
@@ -496,6 +494,8 @@ it('reads a reply the reference does not show', async () => {
 		'false',
 		'0',
 		'"Failed"',
+		'["Failed"]',
+		'[{"success":false,"id":1}]',
 		'{"message":"Could not be updated"}',
 		'{"status":"pending"}',
 	]) {
@@ -504,8 +504,63 @@ it('reads a reply the reference does not show', async () => {
 			'in a way it does not document. Check the outcome before retrying',
 		);
 	}
+	mock().mockResolvedValueOnce(new Response('Successfully created'));
+	expect(await call(change.id, change.args)).toEqual({
+		message: 'Successfully created',
+	});
+	for (const body of ['Could not be created', '<p>Successfully created</p>']) {
+		mock().mockResolvedValueOnce(new Response(body));
+		expect((await refusal(change)).message).toContain(
+			"but its reply couldn't be read",
+		);
+	}
 });
 
+// Puts a value where a path such as data.*.url points, and counts the places.
+function place(node: object, [head, ...rest]: string[], value: string): number {
+	let places = 0;
+	for (const name of head === '*' ? Object.keys(node) : [head!]) {
+		const child = Reflect.get(node, name);
+		if (rest.length && child && typeof child === 'object')
+			places += place(child, rest, value);
+		else if (!rest.length && child !== undefined)
+			places += Number(Reflect.set(node, name, value));
+	}
+	return places;
+}
+it('shows only the host of an address that can hold a key', async () => {
+	const host = 'https://hooks.example.org';
+	const hidden = [
+		'/private',
+		'/private/..',
+		'/private/../',
+		'/.',
+		'?k=private',
+		'/#private',
+		' ',
+	];
+	const saved: [string, string][] = [
+		[host, host],
+		[host + '/', host],
+		['https://user:private@hooks.example.org', host + '/***'],
+		['private', '***'],
+		...hidden.map((end): [string, string] => [host + end, host + '/***']),
+	];
+	let places = 0;
+	for (const c of cases.filter((x) => byId[x.id]!.maskUrls))
+		for (const [address, shown] of saved) {
+			// Every reply here is an object or a list, or it would have no such path.
+			const body = structuredClone(c.response) as object;
+			const expected = structuredClone(c.result) as object;
+			for (const path of byId[c.id]!.maskUrls!) {
+				places += place(body, path.split('.'), address);
+				place(expected, path.split('.'), shown);
+			}
+			answer(c, Response.json(body));
+			expect(await call(c.id, c.args)).toEqual(expected);
+		}
+	expect(places).toBeGreaterThan(0);
+});
 it('never retries a throttled write and warns after an uncertain one', async () => {
 	const c = byRisk('destructive');
 	mock()

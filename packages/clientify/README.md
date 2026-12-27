@@ -46,7 +46,7 @@ pnpm add @corsair-dev/clientify
 | `companies.listAddresses` | `clientify.api.companies.listAddresses` | `read` | List the addresses of a company. |
 | `companies.listCustomValues` | `clientify.api.companies.listCustomValues` | `read` | List the custom field values of a company. |
 | `companies.listDeals` | `clientify.api.companies.listDeals` | `read` | List the deals of a company. |
-| `companies.listEmails` | `clientify.api.companies.listEmails` | `read` | List the email addresss of a company. |
+| `companies.listEmails` | `clientify.api.companies.listEmails` | `read` | List the email addresses of a company. |
 | `companies.listEmployees` | `clientify.api.companies.listEmployees` | `read` | List the people who work at a company. |
 | `companies.listHistory` | `clientify.api.companies.listHistory` | `read` | List the history of a company: notes, calls, emails and changes. |
 | `companies.listMeetings` | `clientify.api.companies.listMeetings` | `read` | List the meetings of a company. |
@@ -88,7 +88,7 @@ pnpm add @corsair-dev/clientify
 | `contacts.listCompanies` | `clientify.api.contacts.listCompanies` | `read` | List the other companies a contact works for. |
 | `contacts.listCustomValues` | `clientify.api.contacts.listCustomValues` | `read` | List the custom field values of a contact. |
 | `contacts.listDeals` | `clientify.api.contacts.listDeals` | `read` | List the deals of a contact. |
-| `contacts.listEmails` | `clientify.api.contacts.listEmails` | `read` | List the email addresss of a contact. |
+| `contacts.listEmails` | `clientify.api.contacts.listEmails` | `read` | List the email addresses of a contact. |
 | `contacts.listHistory` | `clientify.api.contacts.listHistory` | `read` | List the history of a contact: notes, calls, emails and changes. |
 | `contacts.listMeetings` | `clientify.api.contacts.listMeetings` | `read` | List the meetings of a contact. |
 | `contacts.listPhoneNumbers` | `clientify.api.contacts.listPhoneNumbers` | `read` | List phone numbers with the contacts they belong to, and search them with query. |
