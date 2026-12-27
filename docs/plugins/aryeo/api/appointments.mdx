@@ -1,0 +1,1244 @@
+---
+title: "Aryeo API: Appointments"
+sidebarTitle: "Appointments"
+description: "Aryeo API reference for Appointments: 14 `aryeo.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Aryeo API reference](/plugins/aryeo/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## accept
+
+`appointments.accept`
+
+Accept an appointment that was offered to a team member.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.aryeo.api.appointments.accept({ appointment_id: '00000000-0000-4000-8000-000000000000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `appointment_id` | `number \| string` | Yes | The ID of an appointment. UUID Version 4. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string \| null` | No | — |
+| `data` | `object \| null` | No | — |
+| `timestamp` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | string | null,
+  status?: string | null,
+  title?: string | null,
+  description?: string | null,
+  start_at?: string | null,
+  end_at?: string | null,
+  rescheduled_at?: string | null,
+  postponed_at?: string | null,
+  previous_start_at?: string | null,
+  preference_type?: string | null,
+  preferred_start_at?: string | null,
+  preferred_start_at_day?: string | null,
+  preferred_start_at_time_of_day?: string | null,
+  duration?: number | string | null,
+  duration_adjustment?: number | string | null,
+  user_has_appointments_manage_permission?: boolean | null,
+  order?: {
+    id?: number | string | null
+  } | null,
+  users?: {
+    id?: number | string | null
+  }[] | null,
+  items?: {
+    id?: number | string | null
+  }[] | null,
+  can_cancel?: boolean | null,
+  can_reschedule?: boolean | null,
+  is_within_cancellation_lock_period?: boolean | null,
+  is_within_rescheduling_lock_period?: boolean | null,
+  deleted_at?: string | null,
+  requires_confirmation?: boolean | null,
+  customer_choice_enabled?: boolean | null,
+  initial_requested_company_team_member_ids?: (number | string)[] | null,
+  assignment_type?: string | null,
+  initial_assigned_company_team_member_id?: number | string | null,
+  late_cancellation_fee?: Record<string, JsonValue>[] | null,
+  updated_at?: string | null,
+  company_team_members?: {
+    id?: number | string | null
+  }[] | null,
+  appointment_attendances?: {
+    id?: number | string | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## cancel
+
+`appointments.cancel`
+
+Cancel an appointment.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.aryeo.api.appointments.cancel({
+	appointment_id: '00000000-0000-4000-8000-000000000000',
+	body: { notify: true },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `appointment_id` | `number \| string` | Yes | The ID of an appointment. UUID Version 4. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  notify: boolean,
+  start_at?: string,
+  end_at?: string,
+  waive_fee?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string \| null` | No | — |
+| `data` | `object \| null` | No | — |
+| `timestamp` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | string | null,
+  status?: string | null,
+  title?: string | null,
+  description?: string | null,
+  start_at?: string | null,
+  end_at?: string | null,
+  rescheduled_at?: string | null,
+  postponed_at?: string | null,
+  previous_start_at?: string | null,
+  preference_type?: string | null,
+  preferred_start_at?: string | null,
+  preferred_start_at_day?: string | null,
+  preferred_start_at_time_of_day?: string | null,
+  duration?: number | string | null,
+  duration_adjustment?: number | string | null,
+  user_has_appointments_manage_permission?: boolean | null,
+  order?: {
+    id?: number | string | null
+  } | null,
+  users?: {
+    id?: number | string | null
+  }[] | null,
+  items?: {
+    id?: number | string | null
+  }[] | null,
+  can_cancel?: boolean | null,
+  can_reschedule?: boolean | null,
+  is_within_cancellation_lock_period?: boolean | null,
+  is_within_rescheduling_lock_period?: boolean | null,
+  deleted_at?: string | null,
+  requires_confirmation?: boolean | null,
+  customer_choice_enabled?: boolean | null,
+  initial_requested_company_team_member_ids?: (number | string)[] | null,
+  assignment_type?: string | null,
+  initial_assigned_company_team_member_id?: number | string | null,
+  late_cancellation_fee?: Record<string, JsonValue>[] | null,
+  updated_at?: string | null,
+  company_team_members?: {
+    id?: number | string | null
+  }[] | null,
+  appointment_attendances?: {
+    id?: number | string | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## checkAvailability
+
+`appointments.checkAvailability`
+
+Check whether a team member is free at the time of an appointment.
+
+**Risk:** `read`
+
+```ts
+await corsair.aryeo.api.appointments.checkAvailability({ appointment_id: '00000000-0000-4000-8000-000000000000', assignee_id: '00000000-0000-4000-8000-000000000000', duration: 60 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `appointment_id` | `number \| string` | Yes | The ID of an appointment. UUID Version 4. |
+| `assignee_id` | `number \| string` | Yes | The ID of a company team member. UUID Version 4. |
+| `duration` | `number` | Yes | The duration of the event to schedule. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `has_conflicts` | `boolean \| null` | No | — |
+
+
+
+---
+
+## create
+
+`appointments.create`
+
+Book an appointment for an order. Check scheduling.listTimeslots first. The team and the customer get a message when you say so.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.aryeo.api.appointments.create({
+	body: {
+		order_id: '00000000-0000-4000-8000-000000000000',
+		start_at: '2027-06-30T20:30:00Z',
+		end_at: '2027-06-30T21:30:00Z',
+		company_team_member_ids: ['00000000-0000-4000-8000-000000000000'],
+		notifyCompany: true,
+		notifyCustomer: false,
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  order_id: number | string,
+  address_id?: number | string,
+  start_at: string,
+  end_at: string,
+  company_team_member_ids?: string[],
+  item_ids?: string[],
+  notifyCompany: boolean,
+  notifyCustomer: boolean,
+  notify?: boolean,
+  waive_fee?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string \| null` | No | — |
+| `data` | `object \| null` | No | — |
+| `timestamp` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | string | null,
+  status?: string | null,
+  title?: string | null,
+  description?: string | null,
+  start_at?: string | null,
+  end_at?: string | null,
+  rescheduled_at?: string | null,
+  postponed_at?: string | null,
+  previous_start_at?: string | null,
+  preference_type?: string | null,
+  preferred_start_at?: string | null,
+  preferred_start_at_day?: string | null,
+  preferred_start_at_time_of_day?: string | null,
+  duration?: number | string | null,
+  duration_adjustment?: number | string | null,
+  user_has_appointments_manage_permission?: boolean | null,
+  order?: {
+    id?: number | string | null
+  } | null,
+  users?: {
+    id?: number | string | null
+  }[] | null,
+  items?: {
+    id?: number | string | null
+  }[] | null,
+  can_cancel?: boolean | null,
+  can_reschedule?: boolean | null,
+  is_within_cancellation_lock_period?: boolean | null,
+  is_within_rescheduling_lock_period?: boolean | null,
+  deleted_at?: string | null,
+  requires_confirmation?: boolean | null,
+  customer_choice_enabled?: boolean | null,
+  initial_requested_company_team_member_ids?: (number | string)[] | null,
+  assignment_type?: string | null,
+  initial_assigned_company_team_member_id?: number | string | null,
+  late_cancellation_fee?: Record<string, JsonValue>[] | null,
+  updated_at?: string | null,
+  company_team_members?: {
+    id?: number | string | null
+  }[] | null,
+  appointment_attendances?: {
+    id?: number | string | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## decline
+
+`appointments.decline`
+
+Decline an appointment that was offered to a team member. The reason has to be one of those the company set up.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.aryeo.api.appointments.decline({
+	appointment_id: '00000000-0000-4000-8000-000000000000',
+	body: { reason: 'I am unable to attend this appointment.' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `appointment_id` | `number \| string` | Yes | The ID of an appointment. UUID Version 4. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  reason?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string \| null` | No | — |
+| `data` | `object \| null` | No | — |
+| `timestamp` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | string | null,
+  status?: string | null,
+  title?: string | null,
+  description?: string | null,
+  start_at?: string | null,
+  end_at?: string | null,
+  rescheduled_at?: string | null,
+  postponed_at?: string | null,
+  previous_start_at?: string | null,
+  preference_type?: string | null,
+  preferred_start_at?: string | null,
+  preferred_start_at_day?: string | null,
+  preferred_start_at_time_of_day?: string | null,
+  duration?: number | string | null,
+  duration_adjustment?: number | string | null,
+  user_has_appointments_manage_permission?: boolean | null,
+  order?: {
+    id?: number | string | null
+  } | null,
+  users?: {
+    id?: number | string | null
+  }[] | null,
+  items?: {
+    id?: number | string | null
+  }[] | null,
+  can_cancel?: boolean | null,
+  can_reschedule?: boolean | null,
+  is_within_cancellation_lock_period?: boolean | null,
+  is_within_rescheduling_lock_period?: boolean | null,
+  deleted_at?: string | null,
+  requires_confirmation?: boolean | null,
+  customer_choice_enabled?: boolean | null,
+  initial_requested_company_team_member_ids?: (number | string)[] | null,
+  assignment_type?: string | null,
+  initial_assigned_company_team_member_id?: number | string | null,
+  late_cancellation_fee?: Record<string, JsonValue>[] | null,
+  updated_at?: string | null,
+  company_team_members?: {
+    id?: number | string | null
+  }[] | null,
+  appointment_attendances?: {
+    id?: number | string | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## deleteDraft
+
+`appointments.deleteDraft`
+
+Delete a draft appointment.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.aryeo.api.appointments.deleteDraft({ appointment_id: '00000000-0000-4000-8000-000000000000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `appointment_id` | `number \| string` | Yes | The ID of an appointment. |
+
+
+
+**Output:** `null`
+
+
+---
+
+## get
+
+`appointments.get`
+
+Read one appointment.
+
+**Risk:** `read`
+
+```ts
+await corsair.aryeo.api.appointments.get({ appointment_id: '00000000-0000-4000-8000-000000000000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `appointment_id` | `number \| string` | Yes | The ID of an appointment. |
+| `include` | `string[]` | No | Related records to add to the reply. The reference names: owner, items, users, order, order.address, order.customer, order.listing, order.items, order.items.appointment, items.product_variant. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string \| null` | No | — |
+| `data` | `object \| null` | No | — |
+| `timestamp` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | string | null,
+  status?: string | null,
+  title?: string | null,
+  description?: string | null,
+  start_at?: string | null,
+  end_at?: string | null,
+  rescheduled_at?: string | null,
+  postponed_at?: string | null,
+  previous_start_at?: string | null,
+  preference_type?: string | null,
+  preferred_start_at?: string | null,
+  preferred_start_at_day?: string | null,
+  preferred_start_at_time_of_day?: string | null,
+  duration?: number | string | null,
+  duration_adjustment?: number | string | null,
+  user_has_appointments_manage_permission?: boolean | null,
+  order?: {
+    id?: number | string | null
+  } | null,
+  users?: {
+    id?: number | string | null
+  }[] | null,
+  items?: {
+    id?: number | string | null
+  }[] | null,
+  can_cancel?: boolean | null,
+  can_reschedule?: boolean | null,
+  is_within_cancellation_lock_period?: boolean | null,
+  is_within_rescheduling_lock_period?: boolean | null,
+  deleted_at?: string | null,
+  requires_confirmation?: boolean | null,
+  customer_choice_enabled?: boolean | null,
+  initial_requested_company_team_member_ids?: (number | string)[] | null,
+  assignment_type?: string | null,
+  initial_assigned_company_team_member_id?: number | string | null,
+  late_cancellation_fee?: Record<string, JsonValue>[] | null,
+  updated_at?: string | null,
+  company_team_members?: {
+    id?: number | string | null
+  }[] | null,
+  appointment_attendances?: {
+    id?: number | string | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get3dHomeLink
+
+`appointments.get3dHomeLink`
+
+Read the link with which the photographer starts the Zillow 3D Home tour of an appointment.
+
+**Risk:** `read`
+
+```ts
+await corsair.aryeo.api.appointments.get3dHomeLink({ appointment_id: '00000000-0000-4000-8000-000000000000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `appointment_id` | `number \| string` | Yes | The ID of an appointment. UUID Version 4. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `url` | `string \| null` | No | — |
+| `last_tour_started_at` | `string \| null` | No | — |
+| `last_tour_started_by` | `string \| null` | No | — |
+
+
+
+---
+
+## list
+
+`appointments.list`
+
+List the appointments. Without statuses only scheduled ones come back.
+
+**Risk:** `read`
+
+```ts
+await corsair.aryeo.api.appointments.list({ tense: 'UPCOMING', per_page: 25, page: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `include` | `string[]` | No | Related records to add to the reply. The reference names: owner, items, users, order, order.address, order.customer, order.customerGroup, order.listing, order.items, order.items.appointment, items.product_variant. |
+| `tense` | `PAST \| UPCOMING` | No | Return appointments that are upcoming or in the past. |
+| `statuses` | `(SCHEDULED \| UNSCHEDULED \| CANCELED)[]` | No | Filters appointment by status, defaults to SCHEDULED. |
+| `start_at_gte` | `string` | No | Return appointments where the start_at field is greater than or equal to this value. Effectively, appointments that start after this date. |
+| `start_at_lte` | `string` | No | Return appointments where the start_at field is less than or equal to this value. Effectively, appointments that start before this date. |
+| `user_ids` | `(number \| string)[]` | No | The IDs of users whose appointments will be listed. UUID Version 4. |
+| `sort` | `string` | No | Comma separated list of fields used for sorting. Placing a minus symbol in front of a field name sorts in descending order. Defaults to `-start_at`. |
+| `per_page` | `number` | No | How many on a page. Aryeo takes 25 when you leave it out. |
+| `page` | `number` | No | Which page, from 1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string \| null` | No | — |
+| `data` | `object[] \| null` | No | — |
+| `meta` | `object \| null` | No | — |
+| `links` | `object \| null` | No | — |
+| `timestamp` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | string | null,
+  status?: string | null,
+  title?: string | null,
+  description?: string | null,
+  start_at?: string | null,
+  end_at?: string | null,
+  rescheduled_at?: string | null,
+  postponed_at?: string | null,
+  previous_start_at?: string | null,
+  preference_type?: string | null,
+  preferred_start_at?: string | null,
+  preferred_start_at_day?: string | null,
+  preferred_start_at_time_of_day?: string | null,
+  duration?: number | string | null,
+  duration_adjustment?: number | string | null,
+  user_has_appointments_manage_permission?: boolean | null,
+  order?: {
+    id?: number | string | null
+  } | null,
+  users?: {
+    id?: number | string | null
+  }[] | null,
+  items?: {
+    id?: number | string | null
+  }[] | null,
+  can_cancel?: boolean | null,
+  can_reschedule?: boolean | null,
+  is_within_cancellation_lock_period?: boolean | null,
+  is_within_rescheduling_lock_period?: boolean | null,
+  deleted_at?: string | null,
+  requires_confirmation?: boolean | null,
+  customer_choice_enabled?: boolean | null,
+  initial_requested_company_team_member_ids?: (number | string)[] | null,
+  assignment_type?: string | null,
+  initial_assigned_company_team_member_id?: number | string | null,
+  late_cancellation_fee?: Record<string, JsonValue>[] | null,
+  updated_at?: string | null,
+  company_team_members?: {
+    id?: number | string | null
+  }[] | null,
+  appointment_attendances?: {
+    id?: number | string | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  total?: number | string | null,
+  per_page?: number | string | null,
+  current_page?: number | string | null,
+  last_page?: number | string | null,
+  from?: number | string | null,
+  to?: number | string | null,
+  path?: string | null,
+  links?: {
+    url?: string | null,
+    label?: string | null,
+    active?: boolean | null,
+    page?: number | string | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  first?: string | null,
+  last?: string | null,
+  prev?: string | null,
+  next?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## postpone
+
+`appointments.postpone`
+
+Take the time off an appointment until a new one is found.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.aryeo.api.appointments.postpone({
+	appointment_id: '00000000-0000-4000-8000-000000000000',
+	body: { notify: true, waive_fee: false },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `appointment_id` | `number \| string` | Yes | The ID of an appointment. UUID Version 4. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  notify: boolean,
+  waive_fee: boolean,
+  start_at?: string,
+  end_at?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string \| null` | No | — |
+| `data` | `object \| null` | No | — |
+| `timestamp` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | string | null,
+  status?: string | null,
+  title?: string | null,
+  description?: string | null,
+  start_at?: string | null,
+  end_at?: string | null,
+  rescheduled_at?: string | null,
+  postponed_at?: string | null,
+  previous_start_at?: string | null,
+  preference_type?: string | null,
+  preferred_start_at?: string | null,
+  preferred_start_at_day?: string | null,
+  preferred_start_at_time_of_day?: string | null,
+  duration?: number | string | null,
+  duration_adjustment?: number | string | null,
+  user_has_appointments_manage_permission?: boolean | null,
+  order?: {
+    id?: number | string | null
+  } | null,
+  users?: {
+    id?: number | string | null
+  }[] | null,
+  items?: {
+    id?: number | string | null
+  }[] | null,
+  can_cancel?: boolean | null,
+  can_reschedule?: boolean | null,
+  is_within_cancellation_lock_period?: boolean | null,
+  is_within_rescheduling_lock_period?: boolean | null,
+  deleted_at?: string | null,
+  requires_confirmation?: boolean | null,
+  customer_choice_enabled?: boolean | null,
+  initial_requested_company_team_member_ids?: (number | string)[] | null,
+  assignment_type?: string | null,
+  initial_assigned_company_team_member_id?: number | string | null,
+  late_cancellation_fee?: Record<string, JsonValue>[] | null,
+  updated_at?: string | null,
+  company_team_members?: {
+    id?: number | string | null
+  }[] | null,
+  appointment_attendances?: {
+    id?: number | string | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## reschedule
+
+`appointments.reschedule`
+
+Move an appointment to another time.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.aryeo.api.appointments.reschedule({
+	appointment_id: '00000000-0000-4000-8000-000000000000',
+	body: { start_at: '2027-06-30T20:30:00Z', end_at: '2027-06-30T21:30:00Z', notify: true },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `appointment_id` | `number \| string` | Yes | The ID of an appointment. UUID Version 4. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  start_at: string,
+  end_at: string,
+  notify: boolean,
+  waive_fee?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string \| null` | No | — |
+| `data` | `object \| null` | No | — |
+| `timestamp` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | string | null,
+  status?: string | null,
+  title?: string | null,
+  description?: string | null,
+  start_at?: string | null,
+  end_at?: string | null,
+  rescheduled_at?: string | null,
+  postponed_at?: string | null,
+  previous_start_at?: string | null,
+  preference_type?: string | null,
+  preferred_start_at?: string | null,
+  preferred_start_at_day?: string | null,
+  preferred_start_at_time_of_day?: string | null,
+  duration?: number | string | null,
+  duration_adjustment?: number | string | null,
+  user_has_appointments_manage_permission?: boolean | null,
+  order?: {
+    id?: number | string | null
+  } | null,
+  users?: {
+    id?: number | string | null
+  }[] | null,
+  items?: {
+    id?: number | string | null
+  }[] | null,
+  can_cancel?: boolean | null,
+  can_reschedule?: boolean | null,
+  is_within_cancellation_lock_period?: boolean | null,
+  is_within_rescheduling_lock_period?: boolean | null,
+  deleted_at?: string | null,
+  requires_confirmation?: boolean | null,
+  customer_choice_enabled?: boolean | null,
+  initial_requested_company_team_member_ids?: (number | string)[] | null,
+  assignment_type?: string | null,
+  initial_assigned_company_team_member_id?: number | string | null,
+  late_cancellation_fee?: Record<string, JsonValue>[] | null,
+  updated_at?: string | null,
+  company_team_members?: {
+    id?: number | string | null
+  }[] | null,
+  appointment_attendances?: {
+    id?: number | string | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## schedule
+
+`appointments.schedule`
+
+Give an appointment that has no time yet its time and its team.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.aryeo.api.appointments.schedule({
+	appointment_id: '00000000-0000-4000-8000-000000000000',
+	body: {
+		start_at: '2027-06-30T20:30:00Z',
+		end_at: '2027-06-30T21:30:00Z',
+		notify: true,
+		auto_confirm: false,
+		waive_fee: false,
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `appointment_id` | `number \| string` | Yes | The ID of an appointment. UUID Version 4. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  auto_confirm: boolean,
+  waive_fee: boolean,
+  start_at: string,
+  end_at: string,
+  notify: boolean,
+  company_team_member_ids?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string \| null` | No | — |
+| `data` | `object \| null` | No | — |
+| `timestamp` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | string | null,
+  status?: string | null,
+  title?: string | null,
+  description?: string | null,
+  start_at?: string | null,
+  end_at?: string | null,
+  rescheduled_at?: string | null,
+  postponed_at?: string | null,
+  previous_start_at?: string | null,
+  preference_type?: string | null,
+  preferred_start_at?: string | null,
+  preferred_start_at_day?: string | null,
+  preferred_start_at_time_of_day?: string | null,
+  duration?: number | string | null,
+  duration_adjustment?: number | string | null,
+  user_has_appointments_manage_permission?: boolean | null,
+  order?: {
+    id?: number | string | null
+  } | null,
+  users?: {
+    id?: number | string | null
+  }[] | null,
+  items?: {
+    id?: number | string | null
+  }[] | null,
+  can_cancel?: boolean | null,
+  can_reschedule?: boolean | null,
+  is_within_cancellation_lock_period?: boolean | null,
+  is_within_rescheduling_lock_period?: boolean | null,
+  deleted_at?: string | null,
+  requires_confirmation?: boolean | null,
+  customer_choice_enabled?: boolean | null,
+  initial_requested_company_team_member_ids?: (number | string)[] | null,
+  assignment_type?: string | null,
+  initial_assigned_company_team_member_id?: number | string | null,
+  late_cancellation_fee?: Record<string, JsonValue>[] | null,
+  updated_at?: string | null,
+  company_team_members?: {
+    id?: number | string | null
+  }[] | null,
+  appointment_attendances?: {
+    id?: number | string | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## setItems
+
+`appointments.setItems`
+
+Replace the order items that are done at an appointment. Items that are not in the list come off.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.aryeo.api.appointments.setItems({
+	appointment_id: '00000000-0000-4000-8000-000000000000',
+	body: {
+		item_ids: ['00000000-0000-4000-8000-000000000000'],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `appointment_id` | `number \| string` | Yes | The ID of an appointment. UUID Version 4. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  item_ids: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string \| null` | No | — |
+| `data` | `object \| null` | No | — |
+| `timestamp` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | string | null,
+  status?: string | null,
+  title?: string | null,
+  description?: string | null,
+  start_at?: string | null,
+  end_at?: string | null,
+  rescheduled_at?: string | null,
+  postponed_at?: string | null,
+  previous_start_at?: string | null,
+  preference_type?: string | null,
+  preferred_start_at?: string | null,
+  preferred_start_at_day?: string | null,
+  preferred_start_at_time_of_day?: string | null,
+  duration?: number | string | null,
+  duration_adjustment?: number | string | null,
+  user_has_appointments_manage_permission?: boolean | null,
+  order?: {
+    id?: number | string | null
+  } | null,
+  users?: {
+    id?: number | string | null
+  }[] | null,
+  items?: {
+    id?: number | string | null
+  }[] | null,
+  can_cancel?: boolean | null,
+  can_reschedule?: boolean | null,
+  is_within_cancellation_lock_period?: boolean | null,
+  is_within_rescheduling_lock_period?: boolean | null,
+  deleted_at?: string | null,
+  requires_confirmation?: boolean | null,
+  customer_choice_enabled?: boolean | null,
+  initial_requested_company_team_member_ids?: (number | string)[] | null,
+  assignment_type?: string | null,
+  initial_assigned_company_team_member_id?: number | string | null,
+  late_cancellation_fee?: Record<string, JsonValue>[] | null,
+  updated_at?: string | null,
+  company_team_members?: {
+    id?: number | string | null
+  }[] | null,
+  appointment_attendances?: {
+    id?: number | string | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`appointments.update`
+
+Change the team, items, time or length of an appointment. The lists replace the saved ones. appointments.reschedule is the usual way to move one.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.aryeo.api.appointments.update({
+	appointment_id: '00000000-0000-4000-8000-000000000000',
+	body: {
+		company_team_member_ids: ['00000000-0000-4000-8000-000000000000'],
+		notify: false,
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `appointment_id` | `number \| string` | Yes | The ID of an appointment. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  start_at?: string,
+  end_at?: string,
+  item_ids?: string[],
+  company_team_member_ids?: string[],
+  duration_minutes?: number | null,
+  notify: boolean,
+  waive_fee?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string \| null` | No | — |
+| `data` | `object \| null` | No | — |
+| `timestamp` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | string | null,
+  status?: string | null,
+  title?: string | null,
+  description?: string | null,
+  start_at?: string | null,
+  end_at?: string | null,
+  rescheduled_at?: string | null,
+  postponed_at?: string | null,
+  previous_start_at?: string | null,
+  preference_type?: string | null,
+  preferred_start_at?: string | null,
+  preferred_start_at_day?: string | null,
+  preferred_start_at_time_of_day?: string | null,
+  duration?: number | string | null,
+  duration_adjustment?: number | string | null,
+  user_has_appointments_manage_permission?: boolean | null,
+  order?: {
+    id?: number | string | null
+  } | null,
+  users?: {
+    id?: number | string | null
+  }[] | null,
+  items?: {
+    id?: number | string | null
+  }[] | null,
+  can_cancel?: boolean | null,
+  can_reschedule?: boolean | null,
+  is_within_cancellation_lock_period?: boolean | null,
+  is_within_rescheduling_lock_period?: boolean | null,
+  deleted_at?: string | null,
+  requires_confirmation?: boolean | null,
+  customer_choice_enabled?: boolean | null,
+  initial_requested_company_team_member_ids?: (number | string)[] | null,
+  assignment_type?: string | null,
+  initial_assigned_company_team_member_id?: number | string | null,
+  late_cancellation_fee?: Record<string, JsonValue>[] | null,
+  updated_at?: string | null,
+  company_team_members?: {
+    id?: number | string | null
+  }[] | null,
+  appointment_attendances?: {
+    id?: number | string | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

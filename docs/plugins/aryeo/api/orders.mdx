@@ -1,0 +1,4750 @@
+---
+title: "Aryeo API: Orders"
+sidebarTitle: "Orders"
+description: "Aryeo API reference for Orders: 17 `aryeo.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Aryeo API reference](/plugins/aryeo/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## addDiscount
+
+`orders.addDiscount`
+
+Take a discount off an order, from a saved coupon or for this order only. The customer owes less.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.aryeo.api.orders.addDiscount({
+	body: {
+		order_id: '00000000-0000-4000-8000-000000000000',
+		coupon_data: { name: 'VIP Customer Discount', amount_off: 2500 },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  order_id: number | string,
+  coupon_id?: number | string,
+  coupon_data?: {
+    name?: string,
+    percent_off?: number,
+    amount_off?: number
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string \| null` | No | — |
+| `data` | `object \| null` | No | — |
+| `timestamp` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  object?: string | null,
+  id?: number | string | null,
+  total_discount_amount?: number | string | null,
+  coupon?: {
+    id?: number | string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## addTag
+
+`orders.addTag`
+
+Put a tag on an order. Take one from Aryeo by tag_id, or make a new one with tag.
+
+**Risk:** `write`
+
+```ts
+await corsair.aryeo.api.orders.addTag({
+	order_id: '00000000-0000-4000-8000-000000000000',
+	body: { tag_id: '00000000-0000-4000-8000-000000000000' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `order_id` | `number \| string` | Yes | The ID of an order. UUID Version 4. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  tag_id?: number | string,
+  tag?: {
+    name: string,
+    color: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string \| null` | No | — |
+| `data` | `object \| null` | No | — |
+| `timestamp` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  object?: string | null,
+  id?: number | string | null,
+  identifier?: string | null,
+  number?: number | string | null,
+  title?: string | null,
+  status?: string | null,
+  order_status?: string | null,
+  is_ghost?: boolean | null,
+  fulfilled_at?: string | null,
+  fulfillment_status?: string | null,
+  payment_status?: string | null,
+  internal_notes?: string | null,
+  currency?: string | null,
+  total_amount?: number | string | null,
+  payment_url?: string | null,
+  status_url?: string | null,
+  invoice_url?: string | null,
+  downloads_allowed?: boolean | null,
+  payments_allowed?: boolean | null,
+  address?: {
+    id?: number | string | null,
+    latitude?: number | string | null,
+    longitude?: number | string | null,
+    street_number?: string | null,
+    street_name?: string | null,
+    unit_number?: string | null,
+    postal_code?: string | null,
+    city?: string | null,
+    city_region?: string | null,
+    county_or_parish?: string | null,
+    state_or_province?: string | null,
+    state_or_province_region?: string | null,
+    country?: string | null,
+    country_region?: string | null,
+    timezone?: string | null,
+    unparsed_address?: string | null,
+    unparsed_address_part_one?: string | null,
+    unparsed_address_part_two?: string | null,
+    is_map_dirty?: boolean | null
+  } | null,
+  customer?: {
+    object?: string | null,
+    id?: number | string | null,
+    type?: string | null,
+    name?: string | null,
+    email?: string | null,
+    phone?: string | null,
+    website_url?: string | null,
+    logo_url?: string | null,
+    office_name?: string | null,
+    license_number?: string | null,
+    timezone?: string | null,
+    currency?: string | null,
+    slug?: string | null,
+    order_page_url?: string | null,
+    feature_flags?: string[] | null,
+    order_page_background_color?: string | null,
+    social_profiles?: {
+      facebook_profile_url?: string | null,
+      instagram_profile_url?: string | null,
+      twitter_profile_url?: string | null,
+      linkedin_profile_url?: string | null,
+      zillow_profile_url?: string | null
+    } | null | null,
+    default_order_form?: {
+      id?: number | string | null
+    } | null,
+    use_territory_awareness?: boolean | null,
+    availability_style?: string | null,
+    slot_interval_minutes?: number | string | null,
+    use_automated_user_assignment?: boolean | null,
+    automated_user_assignment_strategy?: string | null,
+    show_user_names?: boolean | null,
+    use_instant_appointment_scheduling?: boolean | null,
+    allow_order_cancellation?: boolean | null,
+    order_forms?: {
+      id?: number | string | null
+    }[] | null,
+    owner?: {
+      id?: number | string | null
+    } | null,
+    users?: {
+      id?: number | string | null
+    }[] | null,
+    is_brokerage_or_brokerage_agent?: boolean | null,
+    avatar_url?: string | null,
+    internal_notes?: string | null,
+    team_members?: {
+      id?: number | string | null
+    }[] | null,
+    customer_group?: string | null,
+    custom_field_entries?: Record<string, JsonValue>[] | null,
+    created_at?: string | null,
+    has_restricted_photographers?: boolean | null,
+    is_payroll_enabled?: boolean | null,
+    is_visible?: boolean | null,
+    order_index?: number | string | null
+  } | null,
+  customer_group?: {
+    object?: string | null,
+    id?: number | string | null,
+    company_id?: number | string | null,
+    name?: string | null,
+    description?: string | null,
+    internal_notes?: string | null,
+    logo_url?: string | null,
+    brokerage_name?: string | null,
+    brokerage_website?: string | null,
+    affiliate_id?: number | string | null,
+    should_display_original_price?: boolean | null,
+    should_disable_automated_payment_reminder_email?: boolean | null,
+    should_lock_downloads_before_payment?: boolean | null,
+    order_form_id?: number | string | null,
+    created_at?: string | null,
+    is_showingtimeplus_team?: boolean | null,
+    billing_customer?: {
+      id?: number | string | null
+    } | null,
+    billing_customer_pays_externally?: boolean | null,
+    status?: string | null,
+    is_archived?: boolean | null,
+    website?: string | null,
+    is_default?: boolean | null,
+    company?: {
+      id?: number | string | null
+    } | null,
+    tags?: {
+      id?: number | string | null
+    }[] | null
+  } | null,
+  listing?: {
+    object?: string | null,
+    id?: number | string | null,
+    address?: {
+      id?: number | string | null
+    } | null,
+    mls_number?: string | null,
+    type?: string | null,
+    sub_type?: string | null,
+    status?: string | null,
+    standard_status?: string | null,
+    thumbnail_url?: string | null,
+    large_thumbnail_url?: string | null,
+    description?: string | null,
+    lot?: {
+      size_acres?: number | string | null,
+      open_parking_spaces?: number | string | null
+    } | null,
+    building?: {
+      bedrooms?: number | string | null,
+      bathrooms?: number | string | null,
+      square_feet?: number | string | null,
+      year_built?: number | string | null,
+      bedrooms_number?: number | string | null
+    } | null,
+    price?: {
+      list_price?: number | string | null,
+      list_price_formatted?: string | null
+    } | null,
+    list_agent?: {
+      id?: number | string | null
+    } | null,
+    co_list_agent?: {
+      id?: number | string | null
+    } | null,
+    customer_team_memberships?: {
+      id?: number | string | null
+    }[] | null,
+    images?: {
+      id?: number | string | null
+    }[] | null,
+    files?: {
+      id?: number | string | null
+    }[] | null,
+    videos?: {
+      id?: number | string | null
+    }[] | null,
+    floor_plans?: {
+      id?: number | string | null
+    }[] | null,
+    interactive_content?: {
+      id?: number | string | null
+    }[] | null,
+    property_website?: {
+      id?: number | string | null
+    } | null,
+    marketing_materials?: {
+      id?: number | string | null
+    }[] | null,
+    esoft_order_lines?: {
+      id?: number | string | null
+    }[] | null,
+    orders?: {
+      id?: number | string | null
+    }[] | null,
+    appointments?: {
+      id?: number | string | null
+    }[] | null,
+    unconfirmed_appointments?: {
+      id?: number | string | null
+    }[] | null,
+    downloads_enabled?: boolean | null,
+    downloads_enabled_setting?: boolean | null,
+    allows_access_to_marketing_material?: boolean | null,
+    is_showcase?: boolean | null,
+    is_showcasable?: boolean | null,
+    has_high_resolution_images?: boolean | null,
+    has_zillow_imx_tour?: boolean | null,
+    delivery_status?: string | null
+  } | null,
+  order_form?: {
+    object?: string | null,
+    id?: number | string | null,
+    title?: string | null,
+    type?: string | null,
+    url?: string | null,
+    is_public?: boolean | null,
+    thumbnail_url?: string | null,
+    use_territory_awareness?: boolean | null,
+    availability_style?: string | null,
+    slot_interval_minutes?: number | string | null,
+    use_automated_user_assignment?: boolean | null,
+    automated_user_assignment_strategy?: string | null,
+    show_user_names?: boolean | null,
+    require_upfront_payment?: boolean | null,
+    upfront_payment_percentage?: number | string | null,
+    use_instant_appointment_scheduling?: boolean | null,
+    form_settings?: Record<string, JsonValue> | null,
+    owner?: {
+      id?: number | string | null
+    } | null,
+    company?: {
+      id?: number | string | null
+    } | null
+  } | null,
+  discounts?: {
+    object?: string | null,
+    id?: number | string | null,
+    total_discount_amount?: number | string | null,
+    coupon?: {
+      id?: number | string | null
+    } | null
+  }[] | null,
+  tags?: {
+    object?: string | null,
+    id?: number | string | null,
+    name?: string | null,
+    slug?: string | null,
+    color?: string | null,
+    font_color?: string | null,
+    type?: string | null
+  }[] | null,
+  items?: {
+    object?: string | null,
+    id?: number | string | null,
+    title?: string | null,
+    subtitle?: string | null,
+    sub_title?: string | null,
+    description?: string | null,
+    purchasable_type?: string | null,
+    amount?: number | string | null,
+    unit_price_amount?: number | string | null,
+    quantity?: number | string | null,
+    duration?: number | string | null,
+    gross_total_amount?: number | string | null,
+    appointment?: {
+      id?: number | string | null
+    } | null,
+    discounts?: {
+      id?: number | string | null
+    }[] | null,
+    order?: {
+      id?: number | string | null
+    } | null,
+    product?: {
+      id?: number | string | null
+    } | null,
+    product_variant?: {
+      id?: number | string | null
+    } | null,
+    taxes?: {
+      id?: number | string | null
+    }[] | null,
+    is_serviceable?: boolean | null,
+    tasks?: {
+      id?: number | string | null
+    }[] | null,
+    is_canceled?: boolean | null
+  }[] | null,
+  custom_items?: {
+    object?: string | null,
+    id?: number | string | null,
+    title?: string | null,
+    subtitle?: string | null,
+    sub_title?: string | null,
+    description?: string | null,
+    purchasable_type?: string | null,
+    amount?: number | string | null,
+    unit_price_amount?: number | string | null,
+    quantity?: number | string | null,
+    duration?: number | string | null,
+    gross_total_amount?: number | string | null,
+    appointment?: {
+      id?: number | string | null
+    } | null,
+    discounts?: {
+      id?: number | string | null
+    }[] | null,
+    order?: {
+      id?: number | string | null
+    } | null,
+    product?: {
+      id?: number | string | null
+    } | null,
+    product_variant?: {
+      id?: number | string | null
+    } | null,
+    taxes?: {
+      id?: number | string | null
+    }[] | null,
+    is_serviceable?: boolean | null,
+    tasks?: {
+      id?: number | string | null
+    }[] | null,
+    is_canceled?: boolean | null
+  }[] | null,
+  appointments?: {
+    id?: number | string | null,
+    status?: string | null,
+    title?: string | null,
+    description?: string | null,
+    start_at?: string | null,
+    end_at?: string | null,
+    rescheduled_at?: string | null,
+    postponed_at?: string | null,
+    previous_start_at?: string | null,
+    preference_type?: string | null,
+    preferred_start_at?: string | null,
+    preferred_start_at_day?: string | null,
+    preferred_start_at_time_of_day?: string | null,
+    duration?: number | string | null,
+    duration_adjustment?: number | string | null,
+    user_has_appointments_manage_permission?: boolean | null,
+    order?: {
+      id?: number | string | null
+    } | null,
+    users?: {
+      id?: number | string | null
+    }[] | null,
+    items?: {
+      id?: number | string | null
+    }[] | null,
+    can_cancel?: boolean | null,
+    can_reschedule?: boolean | null,
+    is_within_cancellation_lock_period?: boolean | null,
+    is_within_rescheduling_lock_period?: boolean | null,
+    deleted_at?: string | null,
+    requires_confirmation?: boolean | null,
+    customer_choice_enabled?: boolean | null,
+    initial_requested_company_team_member_ids?: (number | string)[] | null,
+    assignment_type?: string | null,
+    initial_assigned_company_team_member_id?: number | string | null,
+    late_cancellation_fee?: Record<string, JsonValue>[] | null,
+    updated_at?: string | null,
+    company_team_members?: {
+      id?: number | string | null
+    }[] | null,
+    appointment_attendances?: {
+      id?: number | string | null
+    }[] | null
+  }[] | null,
+  unconfirmed_appointments?: {
+    id?: number | string | null,
+    status?: string | null,
+    title?: string | null,
+    description?: string | null,
+    start_at?: string | null,
+    end_at?: string | null,
+    rescheduled_at?: string | null,
+    postponed_at?: string | null,
+    previous_start_at?: string | null,
+    preference_type?: string | null,
+    preferred_start_at?: string | null,
+    preferred_start_at_day?: string | null,
+    preferred_start_at_time_of_day?: string | null,
+    duration?: number | string | null,
+    duration_adjustment?: number | string | null,
+    user_has_appointments_manage_permission?: boolean | null,
+    order?: {
+      id?: number | string | null
+    } | null,
+    users?: {
+      id?: number | string | null
+    }[] | null,
+    items?: {
+      id?: number | string | null
+    }[] | null,
+    can_cancel?: boolean | null,
+    can_reschedule?: boolean | null,
+    is_within_cancellation_lock_period?: boolean | null,
+    is_within_rescheduling_lock_period?: boolean | null,
+    deleted_at?: string | null,
+    requires_confirmation?: boolean | null,
+    customer_choice_enabled?: boolean | null,
+    initial_requested_company_team_member_ids?: (number | string)[] | null,
+    assignment_type?: string | null,
+    initial_assigned_company_team_member_id?: number | string | null,
+    late_cancellation_fee?: Record<string, JsonValue>[] | null,
+    updated_at?: string | null,
+    company_team_members?: {
+      id?: number | string | null
+    }[] | null,
+    appointment_attendances?: {
+      id?: number | string | null
+    }[] | null
+  }[] | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  custom_fields?: Record<string, JsonValue>[] | null,
+  taxes?: {
+    object?: string | null,
+    id?: number | string | null,
+    total_tax_amount?: number | string | null,
+    applied_rate?: number | string | null,
+    tax_rate?: {
+      id?: number | string | null
+    } | null
+  }[] | null,
+  booking_limits?: {
+    object?: string | null,
+    use_territory_awareness?: boolean | null,
+    availability_style?: string | null,
+    slot_interval_minutes?: number | string | null,
+    use_automated_user_assignment?: boolean | null,
+    automated_user_assignment_strategy?: string | null,
+    show_user_names?: boolean | null,
+    use_instant_appointment_scheduling?: boolean | null,
+    is_twilight_visible?: boolean | null
+  } | null,
+  filter_by_square_feet?: boolean | null,
+  filter_by_list_price?: boolean | null,
+  scheduling_assignment_strategy?: string | null,
+  balance_amount?: number | string | null,
+  total_tax_amount?: number | string | null,
+  total_discount_amount?: number | string | null,
+  payments?: {
+    object?: string | null,
+    id?: number | string | null,
+    type?: string | null,
+    collection_source?: string | null,
+    completed_at?: string | null,
+    applicable_amount?: number | string | null,
+    tip_amount?: number | string | null,
+    total_amount?: number | string | null,
+    collected_amount?: number | string | null,
+    order?: {
+      id?: number | string | null
+    } | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## addTax
+
+`orders.addTax`
+
+Add a tax to an order. The customer owes more.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.aryeo.api.orders.addTax({
+	body: {
+		order_id: '00000000-0000-4000-8000-000000000000',
+		tax_rate_data: { name: 'New York State Tax', applied_rate: 0.075 },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  order_id: number | string,
+  tax_rate_data: {
+    name: string,
+    description?: string,
+    applied_rate: number
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string \| null` | No | — |
+| `data` | `object \| null` | No | — |
+| `timestamp` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  object?: string | null,
+  id?: number | string | null,
+  total_tax_amount?: number | string | null,
+  applied_rate?: number | string | null,
+  tax_rate?: {
+    id?: number | string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## create
+
+`orders.create`
+
+Create an order for a customer, who then owes its total. With notify true the customer and the team hear about it, which needs an address and a customer. Amounts of custom items are in cents.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.aryeo.api.orders.create({
+	body: {
+		customer_id: '00000000-0000-4000-8000-000000000000',
+		address_id: '00000000-0000-4000-8000-000000000000',
+		notify: false,
+		product_items: [{ variant_id: '00000000-0000-4000-8000-000000000000', quantity: 1 }],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  fulfillment_status?: FULFILLED | UNFULFILLED | null,
+  internal_notes?: string | null,
+  address_id?: number | string,
+  customer_id: number | string,
+  customer_team_membership_id?: number | string,
+  listing_id?: number | string,
+  notify: boolean,
+  lock_download_for_payment?: boolean | null,
+  allow_payments_before_fulfillment?: boolean | null,
+  product_items?: {
+    variant_id: number | string,
+    quantity?: number
+  }[],
+  custom_items?: {
+    title: string,
+    description?: string | null,
+    amount: number,
+    quantity?: number,
+    duration?: number | null
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string \| null` | No | — |
+| `data` | `object \| null` | No | — |
+| `timestamp` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  object?: string | null,
+  id?: number | string | null,
+  identifier?: string | null,
+  number?: number | string | null,
+  title?: string | null,
+  status?: string | null,
+  order_status?: string | null,
+  is_ghost?: boolean | null,
+  fulfilled_at?: string | null,
+  fulfillment_status?: string | null,
+  payment_status?: string | null,
+  internal_notes?: string | null,
+  currency?: string | null,
+  total_amount?: number | string | null,
+  payment_url?: string | null,
+  status_url?: string | null,
+  invoice_url?: string | null,
+  downloads_allowed?: boolean | null,
+  payments_allowed?: boolean | null,
+  address?: {
+    id?: number | string | null,
+    latitude?: number | string | null,
+    longitude?: number | string | null,
+    street_number?: string | null,
+    street_name?: string | null,
+    unit_number?: string | null,
+    postal_code?: string | null,
+    city?: string | null,
+    city_region?: string | null,
+    county_or_parish?: string | null,
+    state_or_province?: string | null,
+    state_or_province_region?: string | null,
+    country?: string | null,
+    country_region?: string | null,
+    timezone?: string | null,
+    unparsed_address?: string | null,
+    unparsed_address_part_one?: string | null,
+    unparsed_address_part_two?: string | null,
+    is_map_dirty?: boolean | null
+  } | null,
+  customer?: {
+    object?: string | null,
+    id?: number | string | null,
+    type?: string | null,
+    name?: string | null,
+    email?: string | null,
+    phone?: string | null,
+    website_url?: string | null,
+    logo_url?: string | null,
+    office_name?: string | null,
+    license_number?: string | null,
+    timezone?: string | null,
+    currency?: string | null,
+    slug?: string | null,
+    order_page_url?: string | null,
+    feature_flags?: string[] | null,
+    order_page_background_color?: string | null,
+    social_profiles?: {
+      facebook_profile_url?: string | null,
+      instagram_profile_url?: string | null,
+      twitter_profile_url?: string | null,
+      linkedin_profile_url?: string | null,
+      zillow_profile_url?: string | null
+    } | null | null,
+    default_order_form?: {
+      id?: number | string | null
+    } | null,
+    use_territory_awareness?: boolean | null,
+    availability_style?: string | null,
+    slot_interval_minutes?: number | string | null,
+    use_automated_user_assignment?: boolean | null,
+    automated_user_assignment_strategy?: string | null,
+    show_user_names?: boolean | null,
+    use_instant_appointment_scheduling?: boolean | null,
+    allow_order_cancellation?: boolean | null,
+    order_forms?: {
+      id?: number | string | null
+    }[] | null,
+    owner?: {
+      id?: number | string | null
+    } | null,
+    users?: {
+      id?: number | string | null
+    }[] | null,
+    is_brokerage_or_brokerage_agent?: boolean | null,
+    avatar_url?: string | null,
+    internal_notes?: string | null,
+    team_members?: {
+      id?: number | string | null
+    }[] | null,
+    customer_group?: string | null,
+    custom_field_entries?: Record<string, JsonValue>[] | null,
+    created_at?: string | null,
+    has_restricted_photographers?: boolean | null,
+    is_payroll_enabled?: boolean | null,
+    is_visible?: boolean | null,
+    order_index?: number | string | null
+  } | null,
+  customer_group?: {
+    object?: string | null,
+    id?: number | string | null,
+    company_id?: number | string | null,
+    name?: string | null,
+    description?: string | null,
+    internal_notes?: string | null,
+    logo_url?: string | null,
+    brokerage_name?: string | null,
+    brokerage_website?: string | null,
+    affiliate_id?: number | string | null,
+    should_display_original_price?: boolean | null,
+    should_disable_automated_payment_reminder_email?: boolean | null,
+    should_lock_downloads_before_payment?: boolean | null,
+    order_form_id?: number | string | null,
+    created_at?: string | null,
+    is_showingtimeplus_team?: boolean | null,
+    billing_customer?: {
+      id?: number | string | null
+    } | null,
+    billing_customer_pays_externally?: boolean | null,
+    status?: string | null,
+    is_archived?: boolean | null,
+    website?: string | null,
+    is_default?: boolean | null,
+    company?: {
+      id?: number | string | null
+    } | null,
+    tags?: {
+      id?: number | string | null
+    }[] | null
+  } | null,
+  listing?: {
+    object?: string | null,
+    id?: number | string | null,
+    address?: {
+      id?: number | string | null
+    } | null,
+    mls_number?: string | null,
+    type?: string | null,
+    sub_type?: string | null,
+    status?: string | null,
+    standard_status?: string | null,
+    thumbnail_url?: string | null,
+    large_thumbnail_url?: string | null,
+    description?: string | null,
+    lot?: {
+      size_acres?: number | string | null,
+      open_parking_spaces?: number | string | null
+    } | null,
+    building?: {
+      bedrooms?: number | string | null,
+      bathrooms?: number | string | null,
+      square_feet?: number | string | null,
+      year_built?: number | string | null,
+      bedrooms_number?: number | string | null
+    } | null,
+    price?: {
+      list_price?: number | string | null,
+      list_price_formatted?: string | null
+    } | null,
+    list_agent?: {
+      id?: number | string | null
+    } | null,
+    co_list_agent?: {
+      id?: number | string | null
+    } | null,
+    customer_team_memberships?: {
+      id?: number | string | null
+    }[] | null,
+    images?: {
+      id?: number | string | null
+    }[] | null,
+    files?: {
+      id?: number | string | null
+    }[] | null,
+    videos?: {
+      id?: number | string | null
+    }[] | null,
+    floor_plans?: {
+      id?: number | string | null
+    }[] | null,
+    interactive_content?: {
+      id?: number | string | null
+    }[] | null,
+    property_website?: {
+      id?: number | string | null
+    } | null,
+    marketing_materials?: {
+      id?: number | string | null
+    }[] | null,
+    esoft_order_lines?: {
+      id?: number | string | null
+    }[] | null,
+    orders?: {
+      id?: number | string | null
+    }[] | null,
+    appointments?: {
+      id?: number | string | null
+    }[] | null,
+    unconfirmed_appointments?: {
+      id?: number | string | null
+    }[] | null,
+    downloads_enabled?: boolean | null,
+    downloads_enabled_setting?: boolean | null,
+    allows_access_to_marketing_material?: boolean | null,
+    is_showcase?: boolean | null,
+    is_showcasable?: boolean | null,
+    has_high_resolution_images?: boolean | null,
+    has_zillow_imx_tour?: boolean | null,
+    delivery_status?: string | null
+  } | null,
+  order_form?: {
+    object?: string | null,
+    id?: number | string | null,
+    title?: string | null,
+    type?: string | null,
+    url?: string | null,
+    is_public?: boolean | null,
+    thumbnail_url?: string | null,
+    use_territory_awareness?: boolean | null,
+    availability_style?: string | null,
+    slot_interval_minutes?: number | string | null,
+    use_automated_user_assignment?: boolean | null,
+    automated_user_assignment_strategy?: string | null,
+    show_user_names?: boolean | null,
+    require_upfront_payment?: boolean | null,
+    upfront_payment_percentage?: number | string | null,
+    use_instant_appointment_scheduling?: boolean | null,
+    form_settings?: Record<string, JsonValue> | null,
+    owner?: {
+      id?: number | string | null
+    } | null,
+    company?: {
+      id?: number | string | null
+    } | null
+  } | null,
+  discounts?: {
+    object?: string | null,
+    id?: number | string | null,
+    total_discount_amount?: number | string | null,
+    coupon?: {
+      id?: number | string | null
+    } | null
+  }[] | null,
+  tags?: {
+    object?: string | null,
+    id?: number | string | null,
+    name?: string | null,
+    slug?: string | null,
+    color?: string | null,
+    font_color?: string | null,
+    type?: string | null
+  }[] | null,
+  items?: {
+    object?: string | null,
+    id?: number | string | null,
+    title?: string | null,
+    subtitle?: string | null,
+    sub_title?: string | null,
+    description?: string | null,
+    purchasable_type?: string | null,
+    amount?: number | string | null,
+    unit_price_amount?: number | string | null,
+    quantity?: number | string | null,
+    duration?: number | string | null,
+    gross_total_amount?: number | string | null,
+    appointment?: {
+      id?: number | string | null
+    } | null,
+    discounts?: {
+      id?: number | string | null
+    }[] | null,
+    order?: {
+      id?: number | string | null
+    } | null,
+    product?: {
+      id?: number | string | null
+    } | null,
+    product_variant?: {
+      id?: number | string | null
+    } | null,
+    taxes?: {
+      id?: number | string | null
+    }[] | null,
+    is_serviceable?: boolean | null,
+    tasks?: {
+      id?: number | string | null
+    }[] | null,
+    is_canceled?: boolean | null
+  }[] | null,
+  custom_items?: {
+    object?: string | null,
+    id?: number | string | null,
+    title?: string | null,
+    subtitle?: string | null,
+    sub_title?: string | null,
+    description?: string | null,
+    purchasable_type?: string | null,
+    amount?: number | string | null,
+    unit_price_amount?: number | string | null,
+    quantity?: number | string | null,
+    duration?: number | string | null,
+    gross_total_amount?: number | string | null,
+    appointment?: {
+      id?: number | string | null
+    } | null,
+    discounts?: {
+      id?: number | string | null
+    }[] | null,
+    order?: {
+      id?: number | string | null
+    } | null,
+    product?: {
+      id?: number | string | null
+    } | null,
+    product_variant?: {
+      id?: number | string | null
+    } | null,
+    taxes?: {
+      id?: number | string | null
+    }[] | null,
+    is_serviceable?: boolean | null,
+    tasks?: {
+      id?: number | string | null
+    }[] | null,
+    is_canceled?: boolean | null
+  }[] | null,
+  appointments?: {
+    id?: number | string | null,
+    status?: string | null,
+    title?: string | null,
+    description?: string | null,
+    start_at?: string | null,
+    end_at?: string | null,
+    rescheduled_at?: string | null,
+    postponed_at?: string | null,
+    previous_start_at?: string | null,
+    preference_type?: string | null,
+    preferred_start_at?: string | null,
+    preferred_start_at_day?: string | null,
+    preferred_start_at_time_of_day?: string | null,
+    duration?: number | string | null,
+    duration_adjustment?: number | string | null,
+    user_has_appointments_manage_permission?: boolean | null,
+    order?: {
+      id?: number | string | null
+    } | null,
+    users?: {
+      id?: number | string | null
+    }[] | null,
+    items?: {
+      id?: number | string | null
+    }[] | null,
+    can_cancel?: boolean | null,
+    can_reschedule?: boolean | null,
+    is_within_cancellation_lock_period?: boolean | null,
+    is_within_rescheduling_lock_period?: boolean | null,
+    deleted_at?: string | null,
+    requires_confirmation?: boolean | null,
+    customer_choice_enabled?: boolean | null,
+    initial_requested_company_team_member_ids?: (number | string)[] | null,
+    assignment_type?: string | null,
+    initial_assigned_company_team_member_id?: number | string | null,
+    late_cancellation_fee?: Record<string, JsonValue>[] | null,
+    updated_at?: string | null,
+    company_team_members?: {
+      id?: number | string | null
+    }[] | null,
+    appointment_attendances?: {
+      id?: number | string | null
+    }[] | null
+  }[] | null,
+  unconfirmed_appointments?: {
+    id?: number | string | null,
+    status?: string | null,
+    title?: string | null,
+    description?: string | null,
+    start_at?: string | null,
+    end_at?: string | null,
+    rescheduled_at?: string | null,
+    postponed_at?: string | null,
+    previous_start_at?: string | null,
+    preference_type?: string | null,
+    preferred_start_at?: string | null,
+    preferred_start_at_day?: string | null,
+    preferred_start_at_time_of_day?: string | null,
+    duration?: number | string | null,
+    duration_adjustment?: number | string | null,
+    user_has_appointments_manage_permission?: boolean | null,
+    order?: {
+      id?: number | string | null
+    } | null,
+    users?: {
+      id?: number | string | null
+    }[] | null,
+    items?: {
+      id?: number | string | null
+    }[] | null,
+    can_cancel?: boolean | null,
+    can_reschedule?: boolean | null,
+    is_within_cancellation_lock_period?: boolean | null,
+    is_within_rescheduling_lock_period?: boolean | null,
+    deleted_at?: string | null,
+    requires_confirmation?: boolean | null,
+    customer_choice_enabled?: boolean | null,
+    initial_requested_company_team_member_ids?: (number | string)[] | null,
+    assignment_type?: string | null,
+    initial_assigned_company_team_member_id?: number | string | null,
+    late_cancellation_fee?: Record<string, JsonValue>[] | null,
+    updated_at?: string | null,
+    company_team_members?: {
+      id?: number | string | null
+    }[] | null,
+    appointment_attendances?: {
+      id?: number | string | null
+    }[] | null
+  }[] | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  custom_fields?: Record<string, JsonValue>[] | null,
+  taxes?: {
+    object?: string | null,
+    id?: number | string | null,
+    total_tax_amount?: number | string | null,
+    applied_rate?: number | string | null,
+    tax_rate?: {
+      id?: number | string | null
+    } | null
+  }[] | null,
+  booking_limits?: {
+    object?: string | null,
+    use_territory_awareness?: boolean | null,
+    availability_style?: string | null,
+    slot_interval_minutes?: number | string | null,
+    use_automated_user_assignment?: boolean | null,
+    automated_user_assignment_strategy?: string | null,
+    show_user_names?: boolean | null,
+    use_instant_appointment_scheduling?: boolean | null,
+    is_twilight_visible?: boolean | null
+  } | null,
+  filter_by_square_feet?: boolean | null,
+  filter_by_list_price?: boolean | null,
+  scheduling_assignment_strategy?: string | null,
+  balance_amount?: number | string | null,
+  total_tax_amount?: number | string | null,
+  total_discount_amount?: number | string | null,
+  payments?: {
+    object?: string | null,
+    id?: number | string | null,
+    type?: string | null,
+    collection_source?: string | null,
+    completed_at?: string | null,
+    applicable_amount?: number | string | null,
+    tip_amount?: number | string | null,
+    total_amount?: number | string | null,
+    collected_amount?: number | string | null,
+    order?: {
+      id?: number | string | null
+    } | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`orders.get`
+
+Read one order. Use include for its items, customer, listing and appointments. Its payment, status and invoice links are left out, because anybody who has one can open it: orders.revealLinks reads them.
+
+**Risk:** `read`
+
+```ts
+await corsair.aryeo.api.orders.get({ order_id: '00000000-0000-4000-8000-000000000000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `order_id` | `number \| string` | Yes | The ID of an order. UUID Version 4. |
+| `include` | `string[]` | No | Related records to add to the reply. The reference names: items, listing, customer, appointments, appointments.users, unconfirmed_appointments, order_form, discounts, discounts.coupon. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string \| null` | No | — |
+| `data` | `object \| null` | No | — |
+| `timestamp` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  object?: string | null,
+  id?: number | string | null,
+  identifier?: string | null,
+  number?: number | string | null,
+  title?: string | null,
+  status?: string | null,
+  order_status?: string | null,
+  is_ghost?: boolean | null,
+  fulfilled_at?: string | null,
+  fulfillment_status?: string | null,
+  payment_status?: string | null,
+  internal_notes?: string | null,
+  currency?: string | null,
+  total_amount?: number | string | null,
+  payment_url?: string | null,
+  status_url?: string | null,
+  invoice_url?: string | null,
+  downloads_allowed?: boolean | null,
+  payments_allowed?: boolean | null,
+  address?: {
+    id?: number | string | null,
+    latitude?: number | string | null,
+    longitude?: number | string | null,
+    street_number?: string | null,
+    street_name?: string | null,
+    unit_number?: string | null,
+    postal_code?: string | null,
+    city?: string | null,
+    city_region?: string | null,
+    county_or_parish?: string | null,
+    state_or_province?: string | null,
+    state_or_province_region?: string | null,
+    country?: string | null,
+    country_region?: string | null,
+    timezone?: string | null,
+    unparsed_address?: string | null,
+    unparsed_address_part_one?: string | null,
+    unparsed_address_part_two?: string | null,
+    is_map_dirty?: boolean | null
+  } | null,
+  customer?: {
+    object?: string | null,
+    id?: number | string | null,
+    type?: string | null,
+    name?: string | null,
+    email?: string | null,
+    phone?: string | null,
+    website_url?: string | null,
+    logo_url?: string | null,
+    office_name?: string | null,
+    license_number?: string | null,
+    timezone?: string | null,
+    currency?: string | null,
+    slug?: string | null,
+    order_page_url?: string | null,
+    feature_flags?: string[] | null,
+    order_page_background_color?: string | null,
+    social_profiles?: {
+      facebook_profile_url?: string | null,
+      instagram_profile_url?: string | null,
+      twitter_profile_url?: string | null,
+      linkedin_profile_url?: string | null,
+      zillow_profile_url?: string | null
+    } | null | null,
+    default_order_form?: {
+      id?: number | string | null
+    } | null,
+    use_territory_awareness?: boolean | null,
+    availability_style?: string | null,
+    slot_interval_minutes?: number | string | null,
+    use_automated_user_assignment?: boolean | null,
+    automated_user_assignment_strategy?: string | null,
+    show_user_names?: boolean | null,
+    use_instant_appointment_scheduling?: boolean | null,
+    allow_order_cancellation?: boolean | null,
+    order_forms?: {
+      id?: number | string | null
+    }[] | null,
+    owner?: {
+      id?: number | string | null
+    } | null,
+    users?: {
+      id?: number | string | null
+    }[] | null,
+    is_brokerage_or_brokerage_agent?: boolean | null,
+    avatar_url?: string | null,
+    internal_notes?: string | null,
+    team_members?: {
+      id?: number | string | null
+    }[] | null,
+    customer_group?: string | null,
+    custom_field_entries?: Record<string, JsonValue>[] | null,
+    created_at?: string | null,
+    has_restricted_photographers?: boolean | null,
+    is_payroll_enabled?: boolean | null,
+    is_visible?: boolean | null,
+    order_index?: number | string | null
+  } | null,
+  customer_group?: {
+    object?: string | null,
+    id?: number | string | null,
+    company_id?: number | string | null,
+    name?: string | null,
+    description?: string | null,
+    internal_notes?: string | null,
+    logo_url?: string | null,
+    brokerage_name?: string | null,
+    brokerage_website?: string | null,
+    affiliate_id?: number | string | null,
+    should_display_original_price?: boolean | null,
+    should_disable_automated_payment_reminder_email?: boolean | null,
+    should_lock_downloads_before_payment?: boolean | null,
+    order_form_id?: number | string | null,
+    created_at?: string | null,
+    is_showingtimeplus_team?: boolean | null,
+    billing_customer?: {
+      id?: number | string | null
+    } | null,
+    billing_customer_pays_externally?: boolean | null,
+    status?: string | null,
+    is_archived?: boolean | null,
+    website?: string | null,
+    is_default?: boolean | null,
+    company?: {
+      id?: number | string | null
+    } | null,
+    tags?: {
+      id?: number | string | null
+    }[] | null
+  } | null,
+  listing?: {
+    object?: string | null,
+    id?: number | string | null,
+    address?: {
+      id?: number | string | null
+    } | null,
+    mls_number?: string | null,
+    type?: string | null,
+    sub_type?: string | null,
+    status?: string | null,
+    standard_status?: string | null,
+    thumbnail_url?: string | null,
+    large_thumbnail_url?: string | null,
+    description?: string | null,
+    lot?: {
+      size_acres?: number | string | null,
+      open_parking_spaces?: number | string | null
+    } | null,
+    building?: {
+      bedrooms?: number | string | null,
+      bathrooms?: number | string | null,
+      square_feet?: number | string | null,
+      year_built?: number | string | null,
+      bedrooms_number?: number | string | null
+    } | null,
+    price?: {
+      list_price?: number | string | null,
+      list_price_formatted?: string | null
+    } | null,
+    list_agent?: {
+      id?: number | string | null
+    } | null,
+    co_list_agent?: {
+      id?: number | string | null
+    } | null,
+    customer_team_memberships?: {
+      id?: number | string | null
+    }[] | null,
+    images?: {
+      id?: number | string | null
+    }[] | null,
+    files?: {
+      id?: number | string | null
+    }[] | null,
+    videos?: {
+      id?: number | string | null
+    }[] | null,
+    floor_plans?: {
+      id?: number | string | null
+    }[] | null,
+    interactive_content?: {
+      id?: number | string | null
+    }[] | null,
+    property_website?: {
+      id?: number | string | null
+    } | null,
+    marketing_materials?: {
+      id?: number | string | null
+    }[] | null,
+    esoft_order_lines?: {
+      id?: number | string | null
+    }[] | null,
+    orders?: {
+      id?: number | string | null
+    }[] | null,
+    appointments?: {
+      id?: number | string | null
+    }[] | null,
+    unconfirmed_appointments?: {
+      id?: number | string | null
+    }[] | null,
+    downloads_enabled?: boolean | null,
+    downloads_enabled_setting?: boolean | null,
+    allows_access_to_marketing_material?: boolean | null,
+    is_showcase?: boolean | null,
+    is_showcasable?: boolean | null,
+    has_high_resolution_images?: boolean | null,
+    has_zillow_imx_tour?: boolean | null,
+    delivery_status?: string | null
+  } | null,
+  order_form?: {
+    object?: string | null,
+    id?: number | string | null,
+    title?: string | null,
+    type?: string | null,
+    url?: string | null,
+    is_public?: boolean | null,
+    thumbnail_url?: string | null,
+    use_territory_awareness?: boolean | null,
+    availability_style?: string | null,
+    slot_interval_minutes?: number | string | null,
+    use_automated_user_assignment?: boolean | null,
+    automated_user_assignment_strategy?: string | null,
+    show_user_names?: boolean | null,
+    require_upfront_payment?: boolean | null,
+    upfront_payment_percentage?: number | string | null,
+    use_instant_appointment_scheduling?: boolean | null,
+    form_settings?: Record<string, JsonValue> | null,
+    owner?: {
+      id?: number | string | null
+    } | null,
+    company?: {
+      id?: number | string | null
+    } | null
+  } | null,
+  discounts?: {
+    object?: string | null,
+    id?: number | string | null,
+    total_discount_amount?: number | string | null,
+    coupon?: {
+      id?: number | string | null
+    } | null
+  }[] | null,
+  tags?: {
+    object?: string | null,
+    id?: number | string | null,
+    name?: string | null,
+    slug?: string | null,
+    color?: string | null,
+    font_color?: string | null,
+    type?: string | null
+  }[] | null,
+  items?: {
+    object?: string | null,
+    id?: number | string | null,
+    title?: string | null,
+    subtitle?: string | null,
+    sub_title?: string | null,
+    description?: string | null,
+    purchasable_type?: string | null,
+    amount?: number | string | null,
+    unit_price_amount?: number | string | null,
+    quantity?: number | string | null,
+    duration?: number | string | null,
+    gross_total_amount?: number | string | null,
+    appointment?: {
+      id?: number | string | null
+    } | null,
+    discounts?: {
+      id?: number | string | null
+    }[] | null,
+    order?: {
+      id?: number | string | null
+    } | null,
+    product?: {
+      id?: number | string | null
+    } | null,
+    product_variant?: {
+      id?: number | string | null
+    } | null,
+    taxes?: {
+      id?: number | string | null
+    }[] | null,
+    is_serviceable?: boolean | null,
+    tasks?: {
+      id?: number | string | null
+    }[] | null,
+    is_canceled?: boolean | null
+  }[] | null,
+  custom_items?: {
+    object?: string | null,
+    id?: number | string | null,
+    title?: string | null,
+    subtitle?: string | null,
+    sub_title?: string | null,
+    description?: string | null,
+    purchasable_type?: string | null,
+    amount?: number | string | null,
+    unit_price_amount?: number | string | null,
+    quantity?: number | string | null,
+    duration?: number | string | null,
+    gross_total_amount?: number | string | null,
+    appointment?: {
+      id?: number | string | null
+    } | null,
+    discounts?: {
+      id?: number | string | null
+    }[] | null,
+    order?: {
+      id?: number | string | null
+    } | null,
+    product?: {
+      id?: number | string | null
+    } | null,
+    product_variant?: {
+      id?: number | string | null
+    } | null,
+    taxes?: {
+      id?: number | string | null
+    }[] | null,
+    is_serviceable?: boolean | null,
+    tasks?: {
+      id?: number | string | null
+    }[] | null,
+    is_canceled?: boolean | null
+  }[] | null,
+  appointments?: {
+    id?: number | string | null,
+    status?: string | null,
+    title?: string | null,
+    description?: string | null,
+    start_at?: string | null,
+    end_at?: string | null,
+    rescheduled_at?: string | null,
+    postponed_at?: string | null,
+    previous_start_at?: string | null,
+    preference_type?: string | null,
+    preferred_start_at?: string | null,
+    preferred_start_at_day?: string | null,
+    preferred_start_at_time_of_day?: string | null,
+    duration?: number | string | null,
+    duration_adjustment?: number | string | null,
+    user_has_appointments_manage_permission?: boolean | null,
+    order?: {
+      id?: number | string | null
+    } | null,
+    users?: {
+      id?: number | string | null
+    }[] | null,
+    items?: {
+      id?: number | string | null
+    }[] | null,
+    can_cancel?: boolean | null,
+    can_reschedule?: boolean | null,
+    is_within_cancellation_lock_period?: boolean | null,
+    is_within_rescheduling_lock_period?: boolean | null,
+    deleted_at?: string | null,
+    requires_confirmation?: boolean | null,
+    customer_choice_enabled?: boolean | null,
+    initial_requested_company_team_member_ids?: (number | string)[] | null,
+    assignment_type?: string | null,
+    initial_assigned_company_team_member_id?: number | string | null,
+    late_cancellation_fee?: Record<string, JsonValue>[] | null,
+    updated_at?: string | null,
+    company_team_members?: {
+      id?: number | string | null
+    }[] | null,
+    appointment_attendances?: {
+      id?: number | string | null
+    }[] | null
+  }[] | null,
+  unconfirmed_appointments?: {
+    id?: number | string | null,
+    status?: string | null,
+    title?: string | null,
+    description?: string | null,
+    start_at?: string | null,
+    end_at?: string | null,
+    rescheduled_at?: string | null,
+    postponed_at?: string | null,
+    previous_start_at?: string | null,
+    preference_type?: string | null,
+    preferred_start_at?: string | null,
+    preferred_start_at_day?: string | null,
+    preferred_start_at_time_of_day?: string | null,
+    duration?: number | string | null,
+    duration_adjustment?: number | string | null,
+    user_has_appointments_manage_permission?: boolean | null,
+    order?: {
+      id?: number | string | null
+    } | null,
+    users?: {
+      id?: number | string | null
+    }[] | null,
+    items?: {
+      id?: number | string | null
+    }[] | null,
+    can_cancel?: boolean | null,
+    can_reschedule?: boolean | null,
+    is_within_cancellation_lock_period?: boolean | null,
+    is_within_rescheduling_lock_period?: boolean | null,
+    deleted_at?: string | null,
+    requires_confirmation?: boolean | null,
+    customer_choice_enabled?: boolean | null,
+    initial_requested_company_team_member_ids?: (number | string)[] | null,
+    assignment_type?: string | null,
+    initial_assigned_company_team_member_id?: number | string | null,
+    late_cancellation_fee?: Record<string, JsonValue>[] | null,
+    updated_at?: string | null,
+    company_team_members?: {
+      id?: number | string | null
+    }[] | null,
+    appointment_attendances?: {
+      id?: number | string | null
+    }[] | null
+  }[] | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  custom_fields?: Record<string, JsonValue>[] | null,
+  taxes?: {
+    object?: string | null,
+    id?: number | string | null,
+    total_tax_amount?: number | string | null,
+    applied_rate?: number | string | null,
+    tax_rate?: {
+      id?: number | string | null
+    } | null
+  }[] | null,
+  booking_limits?: {
+    object?: string | null,
+    use_territory_awareness?: boolean | null,
+    availability_style?: string | null,
+    slot_interval_minutes?: number | string | null,
+    use_automated_user_assignment?: boolean | null,
+    automated_user_assignment_strategy?: string | null,
+    show_user_names?: boolean | null,
+    use_instant_appointment_scheduling?: boolean | null,
+    is_twilight_visible?: boolean | null
+  } | null,
+  filter_by_square_feet?: boolean | null,
+  filter_by_list_price?: boolean | null,
+  scheduling_assignment_strategy?: string | null,
+  balance_amount?: number | string | null,
+  total_tax_amount?: number | string | null,
+  total_discount_amount?: number | string | null,
+  payments?: {
+    object?: string | null,
+    id?: number | string | null,
+    type?: string | null,
+    collection_source?: string | null,
+    completed_at?: string | null,
+    applicable_amount?: number | string | null,
+    tip_amount?: number | string | null,
+    total_amount?: number | string | null,
+    collected_amount?: number | string | null,
+    order?: {
+      id?: number | string | null
+    } | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getPaymentInfo
+
+`orders.getPaymentInfo`
+
+Read what is due on an order, in which currency, and which ways to pay the customer has.
+
+**Risk:** `read`
+
+```ts
+await corsair.aryeo.api.orders.getPaymentInfo({ order_id: '00000000-0000-4000-8000-000000000000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `order_id` | `number \| string` | Yes | The ID of an order. UUID Version 4. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string \| null` | No | — |
+| `data` | `object \| null` | No | — |
+| `timestamp` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  object?: string | null,
+  id?: number | string | null,
+  is_authenticated?: boolean | null,
+  amount?: number | string | null,
+  upfront_percentage?: number | string | null,
+  currency?: string | null,
+  is_tipping_enabled?: boolean | null,
+  show_tipping_ui_expanded?: boolean | null,
+  payment_gateway_is_available?: boolean | null,
+  payment_methods?: {
+    id?: number | string | null,
+    brand?: string | null,
+    last_4?: string | null,
+    exp_month?: number | string | null,
+    exp_year?: number | string | null,
+    is_expired?: boolean | null,
+    stripe_external_id?: number | string | null,
+    square_external_id?: number | string | null
+  }[] | null,
+  default_payment_method_id?: number | string | null,
+  default_payment_gateway?: {
+    object?: string | null,
+    id?: number | string | null,
+    name?: string | null,
+    type?: string | null,
+    provider?: string | null,
+    metadata?: Record<string, JsonValue>[] | null
+  } | null,
+  can_save_card?: boolean | null,
+  config?: {
+    vgs_vault_id?: number | string | null,
+    vgs_environment?: string | null,
+    square_client_id?: number | string | null
+  } | null,
+  requires_billing_address_during_order_form_submission?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`orders.list`
+
+List the orders, and search them by address, customer, payment or fulfillment.
+
+**Risk:** `read`
+
+```ts
+await corsair.aryeo.api.orders.list({ payment_status: 'UNPAID', per_page: 25, page: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `include` | `string[]` | No | Related records to add to the reply. The reference names: items, listing, customer, appointments, appointments.users, unconfirmed_appointments, order_form, discounts, discounts.coupon. |
+| `search` | `string` | No | Return orders with addresses or customers that match on this string. |
+| `payment_status` | `PAID \| PARTIALLY_PAID \| UNPAID` | No | Return orders with the specified payment status. Available payment statuses are PAID, PARTIALLY_PAID, and UNPAID. |
+| `fulfillment_status` | `FULFILLED \| PARTIALLY_FULFILLED \| UNFULFILLED` | No | Return orders with the specified fulfillment status. Available fulfillment statuses are FULFILLED, PARTIALLY_FULFILLED, and UNFULFILLED. |
+| `appointment_start_at_gte` | `string` | No | Return orders with an appointment starting after this date. |
+| `appointment_start_at_lte` | `string` | No | Return orders with an appointment starting before this date. |
+| `creator_group_id` | `number \| string` | No | Creator group ID used to list orders owned by a specific creator. |
+| `tag_ids` | `(number \| string)[]` | No | Set to include orders with tags that match any of the tags provided. |
+| `user_ids` | `(number \| string)[]` | No | Set to include orders that have appointments with the given users. |
+| `sort` | `string` | No | Comma separated list of fields used for sorting. Placing a minus symbol in front of a field name sorts in descending order. Defaults to `-created_at`. |
+| `per_page` | `number` | No | How many on a page. Aryeo takes 25 when you leave it out. |
+| `page` | `number` | No | Which page, from 1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string \| null` | No | — |
+| `data` | `object[] \| null` | No | — |
+| `meta` | `object \| null` | No | — |
+| `links` | `object \| null` | No | — |
+| `timestamp` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  object?: string | null,
+  id?: number | string | null,
+  identifier?: string | null,
+  number?: number | string | null,
+  title?: string | null,
+  status?: string | null,
+  order_status?: string | null,
+  is_ghost?: boolean | null,
+  fulfilled_at?: string | null,
+  fulfillment_status?: string | null,
+  payment_status?: string | null,
+  internal_notes?: string | null,
+  currency?: string | null,
+  total_amount?: number | string | null,
+  payment_url?: string | null,
+  status_url?: string | null,
+  invoice_url?: string | null,
+  downloads_allowed?: boolean | null,
+  payments_allowed?: boolean | null,
+  address?: {
+    id?: number | string | null,
+    latitude?: number | string | null,
+    longitude?: number | string | null,
+    street_number?: string | null,
+    street_name?: string | null,
+    unit_number?: string | null,
+    postal_code?: string | null,
+    city?: string | null,
+    city_region?: string | null,
+    county_or_parish?: string | null,
+    state_or_province?: string | null,
+    state_or_province_region?: string | null,
+    country?: string | null,
+    country_region?: string | null,
+    timezone?: string | null,
+    unparsed_address?: string | null,
+    unparsed_address_part_one?: string | null,
+    unparsed_address_part_two?: string | null,
+    is_map_dirty?: boolean | null
+  } | null,
+  customer?: {
+    object?: string | null,
+    id?: number | string | null,
+    type?: string | null,
+    name?: string | null,
+    email?: string | null,
+    phone?: string | null,
+    website_url?: string | null,
+    logo_url?: string | null,
+    office_name?: string | null,
+    license_number?: string | null,
+    timezone?: string | null,
+    currency?: string | null,
+    slug?: string | null,
+    order_page_url?: string | null,
+    feature_flags?: string[] | null,
+    order_page_background_color?: string | null,
+    social_profiles?: {
+      facebook_profile_url?: string | null,
+      instagram_profile_url?: string | null,
+      twitter_profile_url?: string | null,
+      linkedin_profile_url?: string | null,
+      zillow_profile_url?: string | null
+    } | null | null,
+    default_order_form?: {
+      id?: number | string | null
+    } | null,
+    use_territory_awareness?: boolean | null,
+    availability_style?: string | null,
+    slot_interval_minutes?: number | string | null,
+    use_automated_user_assignment?: boolean | null,
+    automated_user_assignment_strategy?: string | null,
+    show_user_names?: boolean | null,
+    use_instant_appointment_scheduling?: boolean | null,
+    allow_order_cancellation?: boolean | null,
+    order_forms?: {
+      id?: number | string | null
+    }[] | null,
+    owner?: {
+      id?: number | string | null
+    } | null,
+    users?: {
+      id?: number | string | null
+    }[] | null,
+    is_brokerage_or_brokerage_agent?: boolean | null,
+    avatar_url?: string | null,
+    internal_notes?: string | null,
+    team_members?: {
+      id?: number | string | null
+    }[] | null,
+    customer_group?: string | null,
+    custom_field_entries?: Record<string, JsonValue>[] | null,
+    created_at?: string | null,
+    has_restricted_photographers?: boolean | null,
+    is_payroll_enabled?: boolean | null,
+    is_visible?: boolean | null,
+    order_index?: number | string | null
+  } | null,
+  customer_group?: {
+    object?: string | null,
+    id?: number | string | null,
+    company_id?: number | string | null,
+    name?: string | null,
+    description?: string | null,
+    internal_notes?: string | null,
+    logo_url?: string | null,
+    brokerage_name?: string | null,
+    brokerage_website?: string | null,
+    affiliate_id?: number | string | null,
+    should_display_original_price?: boolean | null,
+    should_disable_automated_payment_reminder_email?: boolean | null,
+    should_lock_downloads_before_payment?: boolean | null,
+    order_form_id?: number | string | null,
+    created_at?: string | null,
+    is_showingtimeplus_team?: boolean | null,
+    billing_customer?: {
+      id?: number | string | null
+    } | null,
+    billing_customer_pays_externally?: boolean | null,
+    status?: string | null,
+    is_archived?: boolean | null,
+    website?: string | null,
+    is_default?: boolean | null,
+    company?: {
+      id?: number | string | null
+    } | null,
+    tags?: {
+      id?: number | string | null
+    }[] | null
+  } | null,
+  listing?: {
+    object?: string | null,
+    id?: number | string | null,
+    address?: {
+      id?: number | string | null
+    } | null,
+    mls_number?: string | null,
+    type?: string | null,
+    sub_type?: string | null,
+    status?: string | null,
+    standard_status?: string | null,
+    thumbnail_url?: string | null,
+    large_thumbnail_url?: string | null,
+    description?: string | null,
+    lot?: {
+      size_acres?: number | string | null,
+      open_parking_spaces?: number | string | null
+    } | null,
+    building?: {
+      bedrooms?: number | string | null,
+      bathrooms?: number | string | null,
+      square_feet?: number | string | null,
+      year_built?: number | string | null,
+      bedrooms_number?: number | string | null
+    } | null,
+    price?: {
+      list_price?: number | string | null,
+      list_price_formatted?: string | null
+    } | null,
+    list_agent?: {
+      id?: number | string | null
+    } | null,
+    co_list_agent?: {
+      id?: number | string | null
+    } | null,
+    customer_team_memberships?: {
+      id?: number | string | null
+    }[] | null,
+    images?: {
+      id?: number | string | null
+    }[] | null,
+    files?: {
+      id?: number | string | null
+    }[] | null,
+    videos?: {
+      id?: number | string | null
+    }[] | null,
+    floor_plans?: {
+      id?: number | string | null
+    }[] | null,
+    interactive_content?: {
+      id?: number | string | null
+    }[] | null,
+    property_website?: {
+      id?: number | string | null
+    } | null,
+    marketing_materials?: {
+      id?: number | string | null
+    }[] | null,
+    esoft_order_lines?: {
+      id?: number | string | null
+    }[] | null,
+    orders?: {
+      id?: number | string | null
+    }[] | null,
+    appointments?: {
+      id?: number | string | null
+    }[] | null,
+    unconfirmed_appointments?: {
+      id?: number | string | null
+    }[] | null,
+    downloads_enabled?: boolean | null,
+    downloads_enabled_setting?: boolean | null,
+    allows_access_to_marketing_material?: boolean | null,
+    is_showcase?: boolean | null,
+    is_showcasable?: boolean | null,
+    has_high_resolution_images?: boolean | null,
+    has_zillow_imx_tour?: boolean | null,
+    delivery_status?: string | null
+  } | null,
+  order_form?: {
+    object?: string | null,
+    id?: number | string | null,
+    title?: string | null,
+    type?: string | null,
+    url?: string | null,
+    is_public?: boolean | null,
+    thumbnail_url?: string | null,
+    use_territory_awareness?: boolean | null,
+    availability_style?: string | null,
+    slot_interval_minutes?: number | string | null,
+    use_automated_user_assignment?: boolean | null,
+    automated_user_assignment_strategy?: string | null,
+    show_user_names?: boolean | null,
+    require_upfront_payment?: boolean | null,
+    upfront_payment_percentage?: number | string | null,
+    use_instant_appointment_scheduling?: boolean | null,
+    form_settings?: Record<string, JsonValue> | null,
+    owner?: {
+      id?: number | string | null
+    } | null,
+    company?: {
+      id?: number | string | null
+    } | null
+  } | null,
+  discounts?: {
+    object?: string | null,
+    id?: number | string | null,
+    total_discount_amount?: number | string | null,
+    coupon?: {
+      id?: number | string | null
+    } | null
+  }[] | null,
+  tags?: {
+    object?: string | null,
+    id?: number | string | null,
+    name?: string | null,
+    slug?: string | null,
+    color?: string | null,
+    font_color?: string | null,
+    type?: string | null
+  }[] | null,
+  items?: {
+    object?: string | null,
+    id?: number | string | null,
+    title?: string | null,
+    subtitle?: string | null,
+    sub_title?: string | null,
+    description?: string | null,
+    purchasable_type?: string | null,
+    amount?: number | string | null,
+    unit_price_amount?: number | string | null,
+    quantity?: number | string | null,
+    duration?: number | string | null,
+    gross_total_amount?: number | string | null,
+    appointment?: {
+      id?: number | string | null
+    } | null,
+    discounts?: {
+      id?: number | string | null
+    }[] | null,
+    order?: {
+      id?: number | string | null
+    } | null,
+    product?: {
+      id?: number | string | null
+    } | null,
+    product_variant?: {
+      id?: number | string | null
+    } | null,
+    taxes?: {
+      id?: number | string | null
+    }[] | null,
+    is_serviceable?: boolean | null,
+    tasks?: {
+      id?: number | string | null
+    }[] | null,
+    is_canceled?: boolean | null
+  }[] | null,
+  custom_items?: {
+    object?: string | null,
+    id?: number | string | null,
+    title?: string | null,
+    subtitle?: string | null,
+    sub_title?: string | null,
+    description?: string | null,
+    purchasable_type?: string | null,
+    amount?: number | string | null,
+    unit_price_amount?: number | string | null,
+    quantity?: number | string | null,
+    duration?: number | string | null,
+    gross_total_amount?: number | string | null,
+    appointment?: {
+      id?: number | string | null
+    } | null,
+    discounts?: {
+      id?: number | string | null
+    }[] | null,
+    order?: {
+      id?: number | string | null
+    } | null,
+    product?: {
+      id?: number | string | null
+    } | null,
+    product_variant?: {
+      id?: number | string | null
+    } | null,
+    taxes?: {
+      id?: number | string | null
+    }[] | null,
+    is_serviceable?: boolean | null,
+    tasks?: {
+      id?: number | string | null
+    }[] | null,
+    is_canceled?: boolean | null
+  }[] | null,
+  appointments?: {
+    id?: number | string | null,
+    status?: string | null,
+    title?: string | null,
+    description?: string | null,
+    start_at?: string | null,
+    end_at?: string | null,
+    rescheduled_at?: string | null,
+    postponed_at?: string | null,
+    previous_start_at?: string | null,
+    preference_type?: string | null,
+    preferred_start_at?: string | null,
+    preferred_start_at_day?: string | null,
+    preferred_start_at_time_of_day?: string | null,
+    duration?: number | string | null,
+    duration_adjustment?: number | string | null,
+    user_has_appointments_manage_permission?: boolean | null,
+    order?: {
+      id?: number | string | null
+    } | null,
+    users?: {
+      id?: number | string | null
+    }[] | null,
+    items?: {
+      id?: number | string | null
+    }[] | null,
+    can_cancel?: boolean | null,
+    can_reschedule?: boolean | null,
+    is_within_cancellation_lock_period?: boolean | null,
+    is_within_rescheduling_lock_period?: boolean | null,
+    deleted_at?: string | null,
+    requires_confirmation?: boolean | null,
+    customer_choice_enabled?: boolean | null,
+    initial_requested_company_team_member_ids?: (number | string)[] | null,
+    assignment_type?: string | null,
+    initial_assigned_company_team_member_id?: number | string | null,
+    late_cancellation_fee?: Record<string, JsonValue>[] | null,
+    updated_at?: string | null,
+    company_team_members?: {
+      id?: number | string | null
+    }[] | null,
+    appointment_attendances?: {
+      id?: number | string | null
+    }[] | null
+  }[] | null,
+  unconfirmed_appointments?: {
+    id?: number | string | null,
+    status?: string | null,
+    title?: string | null,
+    description?: string | null,
+    start_at?: string | null,
+    end_at?: string | null,
+    rescheduled_at?: string | null,
+    postponed_at?: string | null,
+    previous_start_at?: string | null,
+    preference_type?: string | null,
+    preferred_start_at?: string | null,
+    preferred_start_at_day?: string | null,
+    preferred_start_at_time_of_day?: string | null,
+    duration?: number | string | null,
+    duration_adjustment?: number | string | null,
+    user_has_appointments_manage_permission?: boolean | null,
+    order?: {
+      id?: number | string | null
+    } | null,
+    users?: {
+      id?: number | string | null
+    }[] | null,
+    items?: {
+      id?: number | string | null
+    }[] | null,
+    can_cancel?: boolean | null,
+    can_reschedule?: boolean | null,
+    is_within_cancellation_lock_period?: boolean | null,
+    is_within_rescheduling_lock_period?: boolean | null,
+    deleted_at?: string | null,
+    requires_confirmation?: boolean | null,
+    customer_choice_enabled?: boolean | null,
+    initial_requested_company_team_member_ids?: (number | string)[] | null,
+    assignment_type?: string | null,
+    initial_assigned_company_team_member_id?: number | string | null,
+    late_cancellation_fee?: Record<string, JsonValue>[] | null,
+    updated_at?: string | null,
+    company_team_members?: {
+      id?: number | string | null
+    }[] | null,
+    appointment_attendances?: {
+      id?: number | string | null
+    }[] | null
+  }[] | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  custom_fields?: Record<string, JsonValue>[] | null,
+  taxes?: {
+    object?: string | null,
+    id?: number | string | null,
+    total_tax_amount?: number | string | null,
+    applied_rate?: number | string | null,
+    tax_rate?: {
+      id?: number | string | null
+    } | null
+  }[] | null,
+  booking_limits?: {
+    object?: string | null,
+    use_territory_awareness?: boolean | null,
+    availability_style?: string | null,
+    slot_interval_minutes?: number | string | null,
+    use_automated_user_assignment?: boolean | null,
+    automated_user_assignment_strategy?: string | null,
+    show_user_names?: boolean | null,
+    use_instant_appointment_scheduling?: boolean | null,
+    is_twilight_visible?: boolean | null
+  } | null,
+  filter_by_square_feet?: boolean | null,
+  filter_by_list_price?: boolean | null,
+  scheduling_assignment_strategy?: string | null,
+  balance_amount?: number | string | null,
+  total_tax_amount?: number | string | null,
+  total_discount_amount?: number | string | null,
+  payments?: {
+    object?: string | null,
+    id?: number | string | null,
+    type?: string | null,
+    collection_source?: string | null,
+    completed_at?: string | null,
+    applicable_amount?: number | string | null,
+    tip_amount?: number | string | null,
+    total_amount?: number | string | null,
+    collected_amount?: number | string | null,
+    order?: {
+      id?: number | string | null
+    } | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  total?: number | string | null,
+  per_page?: number | string | null,
+  current_page?: number | string | null,
+  last_page?: number | string | null,
+  from?: number | string | null,
+  to?: number | string | null,
+  path?: string | null,
+  links?: {
+    url?: string | null,
+    label?: string | null,
+    active?: boolean | null,
+    page?: number | string | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  first?: string | null,
+  last?: string | null,
+  prev?: string | null,
+  next?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## recordPayment
+
+`orders.recordPayment`
+
+Record that an order was paid outside of Aryeo, such as in cash or by check. It takes no money, but the customer then owes less. Amounts are in cents.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.aryeo.api.orders.recordPayment({
+	order_id: '00000000-0000-4000-8000-000000000000',
+	body: {
+		amount: 500,
+		currency: 'usd',
+		collection_source: 'CASH',
+		date: '2027-01-04',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `order_id` | `number \| string` | Yes | The ID of an order. UUID Version 4. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  amount: number,
+  tip_amount?: number,
+  collection_source: PAYPAL | VENMO | ZELLE | STRIPE | SQUARE | QUICKBOOKS | CONCIERGE | CASH | CHECK | OTHER | EXTERNAL_INVOICE,
+  date: string,
+  notes?: string,
+  currency: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string \| null` | No | — |
+| `data` | `object \| null` | No | — |
+| `timestamp` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  object?: string | null,
+  id?: number | string | null,
+  type?: string | null,
+  collection_source?: string | null,
+  completed_at?: string | null,
+  applicable_amount?: number | string | null,
+  tip_amount?: number | string | null,
+  total_amount?: number | string | null,
+  collected_amount?: number | string | null,
+  order?: {
+    id?: number | string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## redeemPromotionCode
+
+`orders.redeemPromotionCode`
+
+Use a promotion code on an order, a product in it or a fee. It counts as one use of the code.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.aryeo.api.orders.redeemPromotionCode({
+	discounted_type: 'order',
+	discounted_id: '00000000-0000-4000-8000-000000000000',
+	body: { code: 'BEAVER' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `discounted_type` | `product \| fee \| order` | Yes | The type of discountable. |
+| `discounted_id` | `number \| string` | Yes | The ID of a discountable. UUID Version 4. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  code: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `JsonValue[] \| object \| string \| true \| null`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+JsonValue[] | {
+  status?: string | null
+} | string | true | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## refundPayment
+
+`orders.refundPayment`
+
+Refund a payment of an order. Money can go back to the customer, and the API has no way to undo it. Aryeo names no unit for these two amounts, while its other amounts are in cents: read the payment with orders.get first.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.aryeo.api.orders.refundPayment({
+	payment_id: '00000000-0000-4000-8000-000000000000',
+	body: {
+		date: '2027-01-04T17:03:26',
+		reason: 'requested_by_customer',
+		amount: 1000,
+		tip_amount: 0,
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `payment_id` | `number \| string` | Yes | The ID of an order payment. UUID Version 4. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  date: string,
+  reason: duplicate | requested_by_customer | fraudulent | external,
+  description?: string,
+  amount: number,
+  tip_amount: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string \| null` | No | — |
+| `data` | `object \| null` | No | — |
+| `timestamp` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  object?: string | null,
+  id?: number | string | null,
+  amount?: number | string | null,
+  tip_amount?: number | string | null,
+  total_amount?: number | string | null,
+  currency?: string | null,
+  description?: string | null,
+  reason?: string | null,
+  completed_at?: string | null,
+  company_team_member?: {
+    object?: string | null,
+    id?: number | string | null,
+    display_name?: string | null,
+    customer_display_name?: string | null,
+    calendar_color?: string | null,
+    permissions?: {
+      object?: string | null,
+      name?: string | null
+    }[] | null,
+    restrictions?: Record<string, JsonValue>[] | null,
+    is_service_provider?: boolean | null,
+    external_id?: number | string | null,
+    company_user?: {
+      id?: number | string | null
+    } | null,
+    has_owner_role?: boolean | null,
+    is_owner?: boolean | null,
+    invitation_accepted_at?: string | null,
+    role?: string | null,
+    status?: string | null,
+    is_active?: boolean | null,
+    is_invited?: boolean | null,
+    is_revoked?: boolean | null,
+    scheduling_priority?: number | string | null,
+    created_at?: string | null,
+    require_appointment_confirmation?: boolean | null,
+    fees?: {
+      id?: number | string | null
+    }[] | null,
+    travel_fee_amount?: number | string | null,
+    travel_fee_is_estimated?: boolean | null,
+    restricted_customers?: {
+      id?: number | string | null
+    }[] | null
+  } | null | null,
+  order_payment?: {
+    object?: string | null,
+    id?: number | string | null,
+    type?: string | null,
+    collection_source?: string | null,
+    completed_at?: string | null,
+    applicable_amount?: number | string | null,
+    tip_amount?: number | string | null,
+    total_amount?: number | string | null,
+    collected_amount?: number | string | null,
+    order?: {
+      id?: number | string | null
+    } | null
+  } | null,
+  payment_integration?: {
+    object?: string | null,
+    id?: number | string | null,
+    name?: string | null,
+    type?: string | null,
+    provider?: string | null,
+    metadata?: Record<string, JsonValue>[] | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## removeDiscount
+
+`orders.removeDiscount`
+
+Take a discount off an order again. The customer owes more.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.aryeo.api.orders.removeDiscount({ discount_id: '00000000-0000-4000-8000-000000000000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `discount_id` | `number \| string` | Yes | The ID of a discount. UUID Version 4. |
+
+
+
+**Output:** `null`
+
+
+---
+
+## removeTag
+
+`orders.removeTag`
+
+Take a tag off an order. The tag itself stays in Aryeo.
+
+**Risk:** `write`
+
+```ts
+await corsair.aryeo.api.orders.removeTag({ order_id: '00000000-0000-4000-8000-000000000000', tag_id: '00000000-0000-4000-8000-000000000000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `order_id` | `number \| string` | Yes | The ID of an order. UUID Version 4. |
+| `tag_id` | `number \| string` | Yes | The ID of a tag. UUID Version 4. |
+
+
+
+**Output:** `null`
+
+
+---
+
+## removeTax
+
+`orders.removeTax`
+
+Take a tax off an order. The customer owes less.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.aryeo.api.orders.removeTax({ tax_id: '00000000-0000-4000-8000-000000000000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tax_id` | `number \| string` | Yes | The ID of a tax. UUID Version 4. |
+
+
+
+**Output:** `null`
+
+
+---
+
+## revealLinks
+
+`orders.revealLinks`
+
+Read one order with its payment, status and invoice links. Anybody who has a link can open it without a sign-in, so give them only to the customer.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.aryeo.api.orders.revealLinks({ order_id: '00000000-0000-4000-8000-000000000000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `order_id` | `number \| string` | Yes | The ID of an order. UUID Version 4. |
+| `include` | `string[]` | No | Related records to add to the reply. The reference names: items, listing, customer, appointments, appointments.users, unconfirmed_appointments, order_form, discounts, discounts.coupon. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string \| null` | No | — |
+| `data` | `object \| null` | No | — |
+| `timestamp` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  object?: string | null,
+  id?: number | string | null,
+  identifier?: string | null,
+  number?: number | string | null,
+  title?: string | null,
+  status?: string | null,
+  order_status?: string | null,
+  is_ghost?: boolean | null,
+  fulfilled_at?: string | null,
+  fulfillment_status?: string | null,
+  payment_status?: string | null,
+  internal_notes?: string | null,
+  currency?: string | null,
+  total_amount?: number | string | null,
+  payment_url?: string | null,
+  status_url?: string | null,
+  invoice_url?: string | null,
+  downloads_allowed?: boolean | null,
+  payments_allowed?: boolean | null,
+  address?: {
+    id?: number | string | null,
+    latitude?: number | string | null,
+    longitude?: number | string | null,
+    street_number?: string | null,
+    street_name?: string | null,
+    unit_number?: string | null,
+    postal_code?: string | null,
+    city?: string | null,
+    city_region?: string | null,
+    county_or_parish?: string | null,
+    state_or_province?: string | null,
+    state_or_province_region?: string | null,
+    country?: string | null,
+    country_region?: string | null,
+    timezone?: string | null,
+    unparsed_address?: string | null,
+    unparsed_address_part_one?: string | null,
+    unparsed_address_part_two?: string | null,
+    is_map_dirty?: boolean | null
+  } | null,
+  customer?: {
+    object?: string | null,
+    id?: number | string | null,
+    type?: string | null,
+    name?: string | null,
+    email?: string | null,
+    phone?: string | null,
+    website_url?: string | null,
+    logo_url?: string | null,
+    office_name?: string | null,
+    license_number?: string | null,
+    timezone?: string | null,
+    currency?: string | null,
+    slug?: string | null,
+    order_page_url?: string | null,
+    feature_flags?: string[] | null,
+    order_page_background_color?: string | null,
+    social_profiles?: {
+      facebook_profile_url?: string | null,
+      instagram_profile_url?: string | null,
+      twitter_profile_url?: string | null,
+      linkedin_profile_url?: string | null,
+      zillow_profile_url?: string | null
+    } | null | null,
+    default_order_form?: {
+      id?: number | string | null
+    } | null,
+    use_territory_awareness?: boolean | null,
+    availability_style?: string | null,
+    slot_interval_minutes?: number | string | null,
+    use_automated_user_assignment?: boolean | null,
+    automated_user_assignment_strategy?: string | null,
+    show_user_names?: boolean | null,
+    use_instant_appointment_scheduling?: boolean | null,
+    allow_order_cancellation?: boolean | null,
+    order_forms?: {
+      id?: number | string | null
+    }[] | null,
+    owner?: {
+      id?: number | string | null
+    } | null,
+    users?: {
+      id?: number | string | null
+    }[] | null,
+    is_brokerage_or_brokerage_agent?: boolean | null,
+    avatar_url?: string | null,
+    internal_notes?: string | null,
+    team_members?: {
+      id?: number | string | null
+    }[] | null,
+    customer_group?: string | null,
+    custom_field_entries?: Record<string, JsonValue>[] | null,
+    created_at?: string | null,
+    has_restricted_photographers?: boolean | null,
+    is_payroll_enabled?: boolean | null,
+    is_visible?: boolean | null,
+    order_index?: number | string | null
+  } | null,
+  customer_group?: {
+    object?: string | null,
+    id?: number | string | null,
+    company_id?: number | string | null,
+    name?: string | null,
+    description?: string | null,
+    internal_notes?: string | null,
+    logo_url?: string | null,
+    brokerage_name?: string | null,
+    brokerage_website?: string | null,
+    affiliate_id?: number | string | null,
+    should_display_original_price?: boolean | null,
+    should_disable_automated_payment_reminder_email?: boolean | null,
+    should_lock_downloads_before_payment?: boolean | null,
+    order_form_id?: number | string | null,
+    created_at?: string | null,
+    is_showingtimeplus_team?: boolean | null,
+    billing_customer?: {
+      id?: number | string | null
+    } | null,
+    billing_customer_pays_externally?: boolean | null,
+    status?: string | null,
+    is_archived?: boolean | null,
+    website?: string | null,
+    is_default?: boolean | null,
+    company?: {
+      id?: number | string | null
+    } | null,
+    tags?: {
+      id?: number | string | null
+    }[] | null
+  } | null,
+  listing?: {
+    object?: string | null,
+    id?: number | string | null,
+    address?: {
+      id?: number | string | null
+    } | null,
+    mls_number?: string | null,
+    type?: string | null,
+    sub_type?: string | null,
+    status?: string | null,
+    standard_status?: string | null,
+    thumbnail_url?: string | null,
+    large_thumbnail_url?: string | null,
+    description?: string | null,
+    lot?: {
+      size_acres?: number | string | null,
+      open_parking_spaces?: number | string | null
+    } | null,
+    building?: {
+      bedrooms?: number | string | null,
+      bathrooms?: number | string | null,
+      square_feet?: number | string | null,
+      year_built?: number | string | null,
+      bedrooms_number?: number | string | null
+    } | null,
+    price?: {
+      list_price?: number | string | null,
+      list_price_formatted?: string | null
+    } | null,
+    list_agent?: {
+      id?: number | string | null
+    } | null,
+    co_list_agent?: {
+      id?: number | string | null
+    } | null,
+    customer_team_memberships?: {
+      id?: number | string | null
+    }[] | null,
+    images?: {
+      id?: number | string | null
+    }[] | null,
+    files?: {
+      id?: number | string | null
+    }[] | null,
+    videos?: {
+      id?: number | string | null
+    }[] | null,
+    floor_plans?: {
+      id?: number | string | null
+    }[] | null,
+    interactive_content?: {
+      id?: number | string | null
+    }[] | null,
+    property_website?: {
+      id?: number | string | null
+    } | null,
+    marketing_materials?: {
+      id?: number | string | null
+    }[] | null,
+    esoft_order_lines?: {
+      id?: number | string | null
+    }[] | null,
+    orders?: {
+      id?: number | string | null
+    }[] | null,
+    appointments?: {
+      id?: number | string | null
+    }[] | null,
+    unconfirmed_appointments?: {
+      id?: number | string | null
+    }[] | null,
+    downloads_enabled?: boolean | null,
+    downloads_enabled_setting?: boolean | null,
+    allows_access_to_marketing_material?: boolean | null,
+    is_showcase?: boolean | null,
+    is_showcasable?: boolean | null,
+    has_high_resolution_images?: boolean | null,
+    has_zillow_imx_tour?: boolean | null,
+    delivery_status?: string | null
+  } | null,
+  order_form?: {
+    object?: string | null,
+    id?: number | string | null,
+    title?: string | null,
+    type?: string | null,
+    url?: string | null,
+    is_public?: boolean | null,
+    thumbnail_url?: string | null,
+    use_territory_awareness?: boolean | null,
+    availability_style?: string | null,
+    slot_interval_minutes?: number | string | null,
+    use_automated_user_assignment?: boolean | null,
+    automated_user_assignment_strategy?: string | null,
+    show_user_names?: boolean | null,
+    require_upfront_payment?: boolean | null,
+    upfront_payment_percentage?: number | string | null,
+    use_instant_appointment_scheduling?: boolean | null,
+    form_settings?: Record<string, JsonValue> | null,
+    owner?: {
+      id?: number | string | null
+    } | null,
+    company?: {
+      id?: number | string | null
+    } | null
+  } | null,
+  discounts?: {
+    object?: string | null,
+    id?: number | string | null,
+    total_discount_amount?: number | string | null,
+    coupon?: {
+      id?: number | string | null
+    } | null
+  }[] | null,
+  tags?: {
+    object?: string | null,
+    id?: number | string | null,
+    name?: string | null,
+    slug?: string | null,
+    color?: string | null,
+    font_color?: string | null,
+    type?: string | null
+  }[] | null,
+  items?: {
+    object?: string | null,
+    id?: number | string | null,
+    title?: string | null,
+    subtitle?: string | null,
+    sub_title?: string | null,
+    description?: string | null,
+    purchasable_type?: string | null,
+    amount?: number | string | null,
+    unit_price_amount?: number | string | null,
+    quantity?: number | string | null,
+    duration?: number | string | null,
+    gross_total_amount?: number | string | null,
+    appointment?: {
+      id?: number | string | null
+    } | null,
+    discounts?: {
+      id?: number | string | null
+    }[] | null,
+    order?: {
+      id?: number | string | null
+    } | null,
+    product?: {
+      id?: number | string | null
+    } | null,
+    product_variant?: {
+      id?: number | string | null
+    } | null,
+    taxes?: {
+      id?: number | string | null
+    }[] | null,
+    is_serviceable?: boolean | null,
+    tasks?: {
+      id?: number | string | null
+    }[] | null,
+    is_canceled?: boolean | null
+  }[] | null,
+  custom_items?: {
+    object?: string | null,
+    id?: number | string | null,
+    title?: string | null,
+    subtitle?: string | null,
+    sub_title?: string | null,
+    description?: string | null,
+    purchasable_type?: string | null,
+    amount?: number | string | null,
+    unit_price_amount?: number | string | null,
+    quantity?: number | string | null,
+    duration?: number | string | null,
+    gross_total_amount?: number | string | null,
+    appointment?: {
+      id?: number | string | null
+    } | null,
+    discounts?: {
+      id?: number | string | null
+    }[] | null,
+    order?: {
+      id?: number | string | null
+    } | null,
+    product?: {
+      id?: number | string | null
+    } | null,
+    product_variant?: {
+      id?: number | string | null
+    } | null,
+    taxes?: {
+      id?: number | string | null
+    }[] | null,
+    is_serviceable?: boolean | null,
+    tasks?: {
+      id?: number | string | null
+    }[] | null,
+    is_canceled?: boolean | null
+  }[] | null,
+  appointments?: {
+    id?: number | string | null,
+    status?: string | null,
+    title?: string | null,
+    description?: string | null,
+    start_at?: string | null,
+    end_at?: string | null,
+    rescheduled_at?: string | null,
+    postponed_at?: string | null,
+    previous_start_at?: string | null,
+    preference_type?: string | null,
+    preferred_start_at?: string | null,
+    preferred_start_at_day?: string | null,
+    preferred_start_at_time_of_day?: string | null,
+    duration?: number | string | null,
+    duration_adjustment?: number | string | null,
+    user_has_appointments_manage_permission?: boolean | null,
+    order?: {
+      id?: number | string | null
+    } | null,
+    users?: {
+      id?: number | string | null
+    }[] | null,
+    items?: {
+      id?: number | string | null
+    }[] | null,
+    can_cancel?: boolean | null,
+    can_reschedule?: boolean | null,
+    is_within_cancellation_lock_period?: boolean | null,
+    is_within_rescheduling_lock_period?: boolean | null,
+    deleted_at?: string | null,
+    requires_confirmation?: boolean | null,
+    customer_choice_enabled?: boolean | null,
+    initial_requested_company_team_member_ids?: (number | string)[] | null,
+    assignment_type?: string | null,
+    initial_assigned_company_team_member_id?: number | string | null,
+    late_cancellation_fee?: Record<string, JsonValue>[] | null,
+    updated_at?: string | null,
+    company_team_members?: {
+      id?: number | string | null
+    }[] | null,
+    appointment_attendances?: {
+      id?: number | string | null
+    }[] | null
+  }[] | null,
+  unconfirmed_appointments?: {
+    id?: number | string | null,
+    status?: string | null,
+    title?: string | null,
+    description?: string | null,
+    start_at?: string | null,
+    end_at?: string | null,
+    rescheduled_at?: string | null,
+    postponed_at?: string | null,
+    previous_start_at?: string | null,
+    preference_type?: string | null,
+    preferred_start_at?: string | null,
+    preferred_start_at_day?: string | null,
+    preferred_start_at_time_of_day?: string | null,
+    duration?: number | string | null,
+    duration_adjustment?: number | string | null,
+    user_has_appointments_manage_permission?: boolean | null,
+    order?: {
+      id?: number | string | null
+    } | null,
+    users?: {
+      id?: number | string | null
+    }[] | null,
+    items?: {
+      id?: number | string | null
+    }[] | null,
+    can_cancel?: boolean | null,
+    can_reschedule?: boolean | null,
+    is_within_cancellation_lock_period?: boolean | null,
+    is_within_rescheduling_lock_period?: boolean | null,
+    deleted_at?: string | null,
+    requires_confirmation?: boolean | null,
+    customer_choice_enabled?: boolean | null,
+    initial_requested_company_team_member_ids?: (number | string)[] | null,
+    assignment_type?: string | null,
+    initial_assigned_company_team_member_id?: number | string | null,
+    late_cancellation_fee?: Record<string, JsonValue>[] | null,
+    updated_at?: string | null,
+    company_team_members?: {
+      id?: number | string | null
+    }[] | null,
+    appointment_attendances?: {
+      id?: number | string | null
+    }[] | null
+  }[] | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  custom_fields?: Record<string, JsonValue>[] | null,
+  taxes?: {
+    object?: string | null,
+    id?: number | string | null,
+    total_tax_amount?: number | string | null,
+    applied_rate?: number | string | null,
+    tax_rate?: {
+      id?: number | string | null
+    } | null
+  }[] | null,
+  booking_limits?: {
+    object?: string | null,
+    use_territory_awareness?: boolean | null,
+    availability_style?: string | null,
+    slot_interval_minutes?: number | string | null,
+    use_automated_user_assignment?: boolean | null,
+    automated_user_assignment_strategy?: string | null,
+    show_user_names?: boolean | null,
+    use_instant_appointment_scheduling?: boolean | null,
+    is_twilight_visible?: boolean | null
+  } | null,
+  filter_by_square_feet?: boolean | null,
+  filter_by_list_price?: boolean | null,
+  scheduling_assignment_strategy?: string | null,
+  balance_amount?: number | string | null,
+  total_tax_amount?: number | string | null,
+  total_discount_amount?: number | string | null,
+  payments?: {
+    object?: string | null,
+    id?: number | string | null,
+    type?: string | null,
+    collection_source?: string | null,
+    completed_at?: string | null,
+    applicable_amount?: number | string | null,
+    tip_amount?: number | string | null,
+    total_amount?: number | string | null,
+    collected_amount?: number | string | null,
+    order?: {
+      id?: number | string | null
+    } | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## setBillingAddress
+
+`orders.setBillingAddress`
+
+Change the billing address of an order. Send the whole address: Aryeo does not say what happens to the parts you leave out.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.aryeo.api.orders.setBillingAddress({
+	order_id: '00000000-0000-4000-8000-000000000000',
+	body: {
+		city: 'Edison',
+		city_region: '',
+		county_or_parish: '',
+		latitude: 40.52288659999999,
+		longitude: -74.35929720000001,
+		postal_code: '08817',
+		state_or_province: 'NJ',
+		state_or_province_region: '',
+		street_name: 'Main St',
+		street_number: '123',
+		unit_number: '',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `order_id` | `number \| string` | Yes | The ID of an order. UUID Version 4. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  city?: string | null,
+  city_region?: string | null,
+  county_or_parish?: string | null,
+  latitude?: number | null,
+  longitude?: number | null,
+  postal_code?: string | null,
+  state_or_province?: string | null,
+  state_or_province_region?: string | null,
+  street_name?: string | null,
+  street_number?: string | null,
+  unit_number?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string \| null` | No | — |
+| `data` | `object \| null` | No | — |
+| `timestamp` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  object?: string | null,
+  id?: number | string | null,
+  identifier?: string | null,
+  number?: number | string | null,
+  title?: string | null,
+  status?: string | null,
+  order_status?: string | null,
+  is_ghost?: boolean | null,
+  fulfilled_at?: string | null,
+  fulfillment_status?: string | null,
+  payment_status?: string | null,
+  internal_notes?: string | null,
+  currency?: string | null,
+  total_amount?: number | string | null,
+  payment_url?: string | null,
+  status_url?: string | null,
+  invoice_url?: string | null,
+  downloads_allowed?: boolean | null,
+  payments_allowed?: boolean | null,
+  address?: {
+    id?: number | string | null,
+    latitude?: number | string | null,
+    longitude?: number | string | null,
+    street_number?: string | null,
+    street_name?: string | null,
+    unit_number?: string | null,
+    postal_code?: string | null,
+    city?: string | null,
+    city_region?: string | null,
+    county_or_parish?: string | null,
+    state_or_province?: string | null,
+    state_or_province_region?: string | null,
+    country?: string | null,
+    country_region?: string | null,
+    timezone?: string | null,
+    unparsed_address?: string | null,
+    unparsed_address_part_one?: string | null,
+    unparsed_address_part_two?: string | null,
+    is_map_dirty?: boolean | null
+  } | null,
+  customer?: {
+    object?: string | null,
+    id?: number | string | null,
+    type?: string | null,
+    name?: string | null,
+    email?: string | null,
+    phone?: string | null,
+    website_url?: string | null,
+    logo_url?: string | null,
+    office_name?: string | null,
+    license_number?: string | null,
+    timezone?: string | null,
+    currency?: string | null,
+    slug?: string | null,
+    order_page_url?: string | null,
+    feature_flags?: string[] | null,
+    order_page_background_color?: string | null,
+    social_profiles?: {
+      facebook_profile_url?: string | null,
+      instagram_profile_url?: string | null,
+      twitter_profile_url?: string | null,
+      linkedin_profile_url?: string | null,
+      zillow_profile_url?: string | null
+    } | null | null,
+    default_order_form?: {
+      id?: number | string | null
+    } | null,
+    use_territory_awareness?: boolean | null,
+    availability_style?: string | null,
+    slot_interval_minutes?: number | string | null,
+    use_automated_user_assignment?: boolean | null,
+    automated_user_assignment_strategy?: string | null,
+    show_user_names?: boolean | null,
+    use_instant_appointment_scheduling?: boolean | null,
+    allow_order_cancellation?: boolean | null,
+    order_forms?: {
+      id?: number | string | null
+    }[] | null,
+    owner?: {
+      id?: number | string | null
+    } | null,
+    users?: {
+      id?: number | string | null
+    }[] | null,
+    is_brokerage_or_brokerage_agent?: boolean | null,
+    avatar_url?: string | null,
+    internal_notes?: string | null,
+    team_members?: {
+      id?: number | string | null
+    }[] | null,
+    customer_group?: string | null,
+    custom_field_entries?: Record<string, JsonValue>[] | null,
+    created_at?: string | null,
+    has_restricted_photographers?: boolean | null,
+    is_payroll_enabled?: boolean | null,
+    is_visible?: boolean | null,
+    order_index?: number | string | null
+  } | null,
+  customer_group?: {
+    object?: string | null,
+    id?: number | string | null,
+    company_id?: number | string | null,
+    name?: string | null,
+    description?: string | null,
+    internal_notes?: string | null,
+    logo_url?: string | null,
+    brokerage_name?: string | null,
+    brokerage_website?: string | null,
+    affiliate_id?: number | string | null,
+    should_display_original_price?: boolean | null,
+    should_disable_automated_payment_reminder_email?: boolean | null,
+    should_lock_downloads_before_payment?: boolean | null,
+    order_form_id?: number | string | null,
+    created_at?: string | null,
+    is_showingtimeplus_team?: boolean | null,
+    billing_customer?: {
+      id?: number | string | null
+    } | null,
+    billing_customer_pays_externally?: boolean | null,
+    status?: string | null,
+    is_archived?: boolean | null,
+    website?: string | null,
+    is_default?: boolean | null,
+    company?: {
+      id?: number | string | null
+    } | null,
+    tags?: {
+      id?: number | string | null
+    }[] | null
+  } | null,
+  listing?: {
+    object?: string | null,
+    id?: number | string | null,
+    address?: {
+      id?: number | string | null
+    } | null,
+    mls_number?: string | null,
+    type?: string | null,
+    sub_type?: string | null,
+    status?: string | null,
+    standard_status?: string | null,
+    thumbnail_url?: string | null,
+    large_thumbnail_url?: string | null,
+    description?: string | null,
+    lot?: {
+      size_acres?: number | string | null,
+      open_parking_spaces?: number | string | null
+    } | null,
+    building?: {
+      bedrooms?: number | string | null,
+      bathrooms?: number | string | null,
+      square_feet?: number | string | null,
+      year_built?: number | string | null,
+      bedrooms_number?: number | string | null
+    } | null,
+    price?: {
+      list_price?: number | string | null,
+      list_price_formatted?: string | null
+    } | null,
+    list_agent?: {
+      id?: number | string | null
+    } | null,
+    co_list_agent?: {
+      id?: number | string | null
+    } | null,
+    customer_team_memberships?: {
+      id?: number | string | null
+    }[] | null,
+    images?: {
+      id?: number | string | null
+    }[] | null,
+    files?: {
+      id?: number | string | null
+    }[] | null,
+    videos?: {
+      id?: number | string | null
+    }[] | null,
+    floor_plans?: {
+      id?: number | string | null
+    }[] | null,
+    interactive_content?: {
+      id?: number | string | null
+    }[] | null,
+    property_website?: {
+      id?: number | string | null
+    } | null,
+    marketing_materials?: {
+      id?: number | string | null
+    }[] | null,
+    esoft_order_lines?: {
+      id?: number | string | null
+    }[] | null,
+    orders?: {
+      id?: number | string | null
+    }[] | null,
+    appointments?: {
+      id?: number | string | null
+    }[] | null,
+    unconfirmed_appointments?: {
+      id?: number | string | null
+    }[] | null,
+    downloads_enabled?: boolean | null,
+    downloads_enabled_setting?: boolean | null,
+    allows_access_to_marketing_material?: boolean | null,
+    is_showcase?: boolean | null,
+    is_showcasable?: boolean | null,
+    has_high_resolution_images?: boolean | null,
+    has_zillow_imx_tour?: boolean | null,
+    delivery_status?: string | null
+  } | null,
+  order_form?: {
+    object?: string | null,
+    id?: number | string | null,
+    title?: string | null,
+    type?: string | null,
+    url?: string | null,
+    is_public?: boolean | null,
+    thumbnail_url?: string | null,
+    use_territory_awareness?: boolean | null,
+    availability_style?: string | null,
+    slot_interval_minutes?: number | string | null,
+    use_automated_user_assignment?: boolean | null,
+    automated_user_assignment_strategy?: string | null,
+    show_user_names?: boolean | null,
+    require_upfront_payment?: boolean | null,
+    upfront_payment_percentage?: number | string | null,
+    use_instant_appointment_scheduling?: boolean | null,
+    form_settings?: Record<string, JsonValue> | null,
+    owner?: {
+      id?: number | string | null
+    } | null,
+    company?: {
+      id?: number | string | null
+    } | null
+  } | null,
+  discounts?: {
+    object?: string | null,
+    id?: number | string | null,
+    total_discount_amount?: number | string | null,
+    coupon?: {
+      id?: number | string | null
+    } | null
+  }[] | null,
+  tags?: {
+    object?: string | null,
+    id?: number | string | null,
+    name?: string | null,
+    slug?: string | null,
+    color?: string | null,
+    font_color?: string | null,
+    type?: string | null
+  }[] | null,
+  items?: {
+    object?: string | null,
+    id?: number | string | null,
+    title?: string | null,
+    subtitle?: string | null,
+    sub_title?: string | null,
+    description?: string | null,
+    purchasable_type?: string | null,
+    amount?: number | string | null,
+    unit_price_amount?: number | string | null,
+    quantity?: number | string | null,
+    duration?: number | string | null,
+    gross_total_amount?: number | string | null,
+    appointment?: {
+      id?: number | string | null
+    } | null,
+    discounts?: {
+      id?: number | string | null
+    }[] | null,
+    order?: {
+      id?: number | string | null
+    } | null,
+    product?: {
+      id?: number | string | null
+    } | null,
+    product_variant?: {
+      id?: number | string | null
+    } | null,
+    taxes?: {
+      id?: number | string | null
+    }[] | null,
+    is_serviceable?: boolean | null,
+    tasks?: {
+      id?: number | string | null
+    }[] | null,
+    is_canceled?: boolean | null
+  }[] | null,
+  custom_items?: {
+    object?: string | null,
+    id?: number | string | null,
+    title?: string | null,
+    subtitle?: string | null,
+    sub_title?: string | null,
+    description?: string | null,
+    purchasable_type?: string | null,
+    amount?: number | string | null,
+    unit_price_amount?: number | string | null,
+    quantity?: number | string | null,
+    duration?: number | string | null,
+    gross_total_amount?: number | string | null,
+    appointment?: {
+      id?: number | string | null
+    } | null,
+    discounts?: {
+      id?: number | string | null
+    }[] | null,
+    order?: {
+      id?: number | string | null
+    } | null,
+    product?: {
+      id?: number | string | null
+    } | null,
+    product_variant?: {
+      id?: number | string | null
+    } | null,
+    taxes?: {
+      id?: number | string | null
+    }[] | null,
+    is_serviceable?: boolean | null,
+    tasks?: {
+      id?: number | string | null
+    }[] | null,
+    is_canceled?: boolean | null
+  }[] | null,
+  appointments?: {
+    id?: number | string | null,
+    status?: string | null,
+    title?: string | null,
+    description?: string | null,
+    start_at?: string | null,
+    end_at?: string | null,
+    rescheduled_at?: string | null,
+    postponed_at?: string | null,
+    previous_start_at?: string | null,
+    preference_type?: string | null,
+    preferred_start_at?: string | null,
+    preferred_start_at_day?: string | null,
+    preferred_start_at_time_of_day?: string | null,
+    duration?: number | string | null,
+    duration_adjustment?: number | string | null,
+    user_has_appointments_manage_permission?: boolean | null,
+    order?: {
+      id?: number | string | null
+    } | null,
+    users?: {
+      id?: number | string | null
+    }[] | null,
+    items?: {
+      id?: number | string | null
+    }[] | null,
+    can_cancel?: boolean | null,
+    can_reschedule?: boolean | null,
+    is_within_cancellation_lock_period?: boolean | null,
+    is_within_rescheduling_lock_period?: boolean | null,
+    deleted_at?: string | null,
+    requires_confirmation?: boolean | null,
+    customer_choice_enabled?: boolean | null,
+    initial_requested_company_team_member_ids?: (number | string)[] | null,
+    assignment_type?: string | null,
+    initial_assigned_company_team_member_id?: number | string | null,
+    late_cancellation_fee?: Record<string, JsonValue>[] | null,
+    updated_at?: string | null,
+    company_team_members?: {
+      id?: number | string | null
+    }[] | null,
+    appointment_attendances?: {
+      id?: number | string | null
+    }[] | null
+  }[] | null,
+  unconfirmed_appointments?: {
+    id?: number | string | null,
+    status?: string | null,
+    title?: string | null,
+    description?: string | null,
+    start_at?: string | null,
+    end_at?: string | null,
+    rescheduled_at?: string | null,
+    postponed_at?: string | null,
+    previous_start_at?: string | null,
+    preference_type?: string | null,
+    preferred_start_at?: string | null,
+    preferred_start_at_day?: string | null,
+    preferred_start_at_time_of_day?: string | null,
+    duration?: number | string | null,
+    duration_adjustment?: number | string | null,
+    user_has_appointments_manage_permission?: boolean | null,
+    order?: {
+      id?: number | string | null
+    } | null,
+    users?: {
+      id?: number | string | null
+    }[] | null,
+    items?: {
+      id?: number | string | null
+    }[] | null,
+    can_cancel?: boolean | null,
+    can_reschedule?: boolean | null,
+    is_within_cancellation_lock_period?: boolean | null,
+    is_within_rescheduling_lock_period?: boolean | null,
+    deleted_at?: string | null,
+    requires_confirmation?: boolean | null,
+    customer_choice_enabled?: boolean | null,
+    initial_requested_company_team_member_ids?: (number | string)[] | null,
+    assignment_type?: string | null,
+    initial_assigned_company_team_member_id?: number | string | null,
+    late_cancellation_fee?: Record<string, JsonValue>[] | null,
+    updated_at?: string | null,
+    company_team_members?: {
+      id?: number | string | null
+    }[] | null,
+    appointment_attendances?: {
+      id?: number | string | null
+    }[] | null
+  }[] | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  custom_fields?: Record<string, JsonValue>[] | null,
+  taxes?: {
+    object?: string | null,
+    id?: number | string | null,
+    total_tax_amount?: number | string | null,
+    applied_rate?: number | string | null,
+    tax_rate?: {
+      id?: number | string | null
+    } | null
+  }[] | null,
+  booking_limits?: {
+    object?: string | null,
+    use_territory_awareness?: boolean | null,
+    availability_style?: string | null,
+    slot_interval_minutes?: number | string | null,
+    use_automated_user_assignment?: boolean | null,
+    automated_user_assignment_strategy?: string | null,
+    show_user_names?: boolean | null,
+    use_instant_appointment_scheduling?: boolean | null,
+    is_twilight_visible?: boolean | null
+  } | null,
+  filter_by_square_feet?: boolean | null,
+  filter_by_list_price?: boolean | null,
+  scheduling_assignment_strategy?: string | null,
+  balance_amount?: number | string | null,
+  total_tax_amount?: number | string | null,
+  total_discount_amount?: number | string | null,
+  payments?: {
+    object?: string | null,
+    id?: number | string | null,
+    type?: string | null,
+    collection_source?: string | null,
+    completed_at?: string | null,
+    applicable_amount?: number | string | null,
+    tip_amount?: number | string | null,
+    total_amount?: number | string | null,
+    collected_amount?: number | string | null,
+    order?: {
+      id?: number | string | null
+    } | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## setNotes
+
+`orders.setNotes`
+
+Replace the internal notes of an order. Only the team sees them. null removes them.
+
+**Risk:** `write`
+
+```ts
+await corsair.aryeo.api.orders.setNotes({
+	order_id: '00000000-0000-4000-8000-000000000000',
+	body: { internal_notes: 'These are internal notes about the order.' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `order_id` | `number \| string` | Yes | The ID of an order. UUID Version 4. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  internal_notes: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string \| null` | No | — |
+| `data` | `object \| null` | No | — |
+| `timestamp` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  object?: string | null,
+  id?: number | string | null,
+  identifier?: string | null,
+  number?: number | string | null,
+  title?: string | null,
+  status?: string | null,
+  order_status?: string | null,
+  is_ghost?: boolean | null,
+  fulfilled_at?: string | null,
+  fulfillment_status?: string | null,
+  payment_status?: string | null,
+  internal_notes?: string | null,
+  currency?: string | null,
+  total_amount?: number | string | null,
+  payment_url?: string | null,
+  status_url?: string | null,
+  invoice_url?: string | null,
+  downloads_allowed?: boolean | null,
+  payments_allowed?: boolean | null,
+  address?: {
+    id?: number | string | null,
+    latitude?: number | string | null,
+    longitude?: number | string | null,
+    street_number?: string | null,
+    street_name?: string | null,
+    unit_number?: string | null,
+    postal_code?: string | null,
+    city?: string | null,
+    city_region?: string | null,
+    county_or_parish?: string | null,
+    state_or_province?: string | null,
+    state_or_province_region?: string | null,
+    country?: string | null,
+    country_region?: string | null,
+    timezone?: string | null,
+    unparsed_address?: string | null,
+    unparsed_address_part_one?: string | null,
+    unparsed_address_part_two?: string | null,
+    is_map_dirty?: boolean | null
+  } | null,
+  customer?: {
+    object?: string | null,
+    id?: number | string | null,
+    type?: string | null,
+    name?: string | null,
+    email?: string | null,
+    phone?: string | null,
+    website_url?: string | null,
+    logo_url?: string | null,
+    office_name?: string | null,
+    license_number?: string | null,
+    timezone?: string | null,
+    currency?: string | null,
+    slug?: string | null,
+    order_page_url?: string | null,
+    feature_flags?: string[] | null,
+    order_page_background_color?: string | null,
+    social_profiles?: {
+      facebook_profile_url?: string | null,
+      instagram_profile_url?: string | null,
+      twitter_profile_url?: string | null,
+      linkedin_profile_url?: string | null,
+      zillow_profile_url?: string | null
+    } | null | null,
+    default_order_form?: {
+      id?: number | string | null
+    } | null,
+    use_territory_awareness?: boolean | null,
+    availability_style?: string | null,
+    slot_interval_minutes?: number | string | null,
+    use_automated_user_assignment?: boolean | null,
+    automated_user_assignment_strategy?: string | null,
+    show_user_names?: boolean | null,
+    use_instant_appointment_scheduling?: boolean | null,
+    allow_order_cancellation?: boolean | null,
+    order_forms?: {
+      id?: number | string | null
+    }[] | null,
+    owner?: {
+      id?: number | string | null
+    } | null,
+    users?: {
+      id?: number | string | null
+    }[] | null,
+    is_brokerage_or_brokerage_agent?: boolean | null,
+    avatar_url?: string | null,
+    internal_notes?: string | null,
+    team_members?: {
+      id?: number | string | null
+    }[] | null,
+    customer_group?: string | null,
+    custom_field_entries?: Record<string, JsonValue>[] | null,
+    created_at?: string | null,
+    has_restricted_photographers?: boolean | null,
+    is_payroll_enabled?: boolean | null,
+    is_visible?: boolean | null,
+    order_index?: number | string | null
+  } | null,
+  customer_group?: {
+    object?: string | null,
+    id?: number | string | null,
+    company_id?: number | string | null,
+    name?: string | null,
+    description?: string | null,
+    internal_notes?: string | null,
+    logo_url?: string | null,
+    brokerage_name?: string | null,
+    brokerage_website?: string | null,
+    affiliate_id?: number | string | null,
+    should_display_original_price?: boolean | null,
+    should_disable_automated_payment_reminder_email?: boolean | null,
+    should_lock_downloads_before_payment?: boolean | null,
+    order_form_id?: number | string | null,
+    created_at?: string | null,
+    is_showingtimeplus_team?: boolean | null,
+    billing_customer?: {
+      id?: number | string | null
+    } | null,
+    billing_customer_pays_externally?: boolean | null,
+    status?: string | null,
+    is_archived?: boolean | null,
+    website?: string | null,
+    is_default?: boolean | null,
+    company?: {
+      id?: number | string | null
+    } | null,
+    tags?: {
+      id?: number | string | null
+    }[] | null
+  } | null,
+  listing?: {
+    object?: string | null,
+    id?: number | string | null,
+    address?: {
+      id?: number | string | null
+    } | null,
+    mls_number?: string | null,
+    type?: string | null,
+    sub_type?: string | null,
+    status?: string | null,
+    standard_status?: string | null,
+    thumbnail_url?: string | null,
+    large_thumbnail_url?: string | null,
+    description?: string | null,
+    lot?: {
+      size_acres?: number | string | null,
+      open_parking_spaces?: number | string | null
+    } | null,
+    building?: {
+      bedrooms?: number | string | null,
+      bathrooms?: number | string | null,
+      square_feet?: number | string | null,
+      year_built?: number | string | null,
+      bedrooms_number?: number | string | null
+    } | null,
+    price?: {
+      list_price?: number | string | null,
+      list_price_formatted?: string | null
+    } | null,
+    list_agent?: {
+      id?: number | string | null
+    } | null,
+    co_list_agent?: {
+      id?: number | string | null
+    } | null,
+    customer_team_memberships?: {
+      id?: number | string | null
+    }[] | null,
+    images?: {
+      id?: number | string | null
+    }[] | null,
+    files?: {
+      id?: number | string | null
+    }[] | null,
+    videos?: {
+      id?: number | string | null
+    }[] | null,
+    floor_plans?: {
+      id?: number | string | null
+    }[] | null,
+    interactive_content?: {
+      id?: number | string | null
+    }[] | null,
+    property_website?: {
+      id?: number | string | null
+    } | null,
+    marketing_materials?: {
+      id?: number | string | null
+    }[] | null,
+    esoft_order_lines?: {
+      id?: number | string | null
+    }[] | null,
+    orders?: {
+      id?: number | string | null
+    }[] | null,
+    appointments?: {
+      id?: number | string | null
+    }[] | null,
+    unconfirmed_appointments?: {
+      id?: number | string | null
+    }[] | null,
+    downloads_enabled?: boolean | null,
+    downloads_enabled_setting?: boolean | null,
+    allows_access_to_marketing_material?: boolean | null,
+    is_showcase?: boolean | null,
+    is_showcasable?: boolean | null,
+    has_high_resolution_images?: boolean | null,
+    has_zillow_imx_tour?: boolean | null,
+    delivery_status?: string | null
+  } | null,
+  order_form?: {
+    object?: string | null,
+    id?: number | string | null,
+    title?: string | null,
+    type?: string | null,
+    url?: string | null,
+    is_public?: boolean | null,
+    thumbnail_url?: string | null,
+    use_territory_awareness?: boolean | null,
+    availability_style?: string | null,
+    slot_interval_minutes?: number | string | null,
+    use_automated_user_assignment?: boolean | null,
+    automated_user_assignment_strategy?: string | null,
+    show_user_names?: boolean | null,
+    require_upfront_payment?: boolean | null,
+    upfront_payment_percentage?: number | string | null,
+    use_instant_appointment_scheduling?: boolean | null,
+    form_settings?: Record<string, JsonValue> | null,
+    owner?: {
+      id?: number | string | null
+    } | null,
+    company?: {
+      id?: number | string | null
+    } | null
+  } | null,
+  discounts?: {
+    object?: string | null,
+    id?: number | string | null,
+    total_discount_amount?: number | string | null,
+    coupon?: {
+      id?: number | string | null
+    } | null
+  }[] | null,
+  tags?: {
+    object?: string | null,
+    id?: number | string | null,
+    name?: string | null,
+    slug?: string | null,
+    color?: string | null,
+    font_color?: string | null,
+    type?: string | null
+  }[] | null,
+  items?: {
+    object?: string | null,
+    id?: number | string | null,
+    title?: string | null,
+    subtitle?: string | null,
+    sub_title?: string | null,
+    description?: string | null,
+    purchasable_type?: string | null,
+    amount?: number | string | null,
+    unit_price_amount?: number | string | null,
+    quantity?: number | string | null,
+    duration?: number | string | null,
+    gross_total_amount?: number | string | null,
+    appointment?: {
+      id?: number | string | null
+    } | null,
+    discounts?: {
+      id?: number | string | null
+    }[] | null,
+    order?: {
+      id?: number | string | null
+    } | null,
+    product?: {
+      id?: number | string | null
+    } | null,
+    product_variant?: {
+      id?: number | string | null
+    } | null,
+    taxes?: {
+      id?: number | string | null
+    }[] | null,
+    is_serviceable?: boolean | null,
+    tasks?: {
+      id?: number | string | null
+    }[] | null,
+    is_canceled?: boolean | null
+  }[] | null,
+  custom_items?: {
+    object?: string | null,
+    id?: number | string | null,
+    title?: string | null,
+    subtitle?: string | null,
+    sub_title?: string | null,
+    description?: string | null,
+    purchasable_type?: string | null,
+    amount?: number | string | null,
+    unit_price_amount?: number | string | null,
+    quantity?: number | string | null,
+    duration?: number | string | null,
+    gross_total_amount?: number | string | null,
+    appointment?: {
+      id?: number | string | null
+    } | null,
+    discounts?: {
+      id?: number | string | null
+    }[] | null,
+    order?: {
+      id?: number | string | null
+    } | null,
+    product?: {
+      id?: number | string | null
+    } | null,
+    product_variant?: {
+      id?: number | string | null
+    } | null,
+    taxes?: {
+      id?: number | string | null
+    }[] | null,
+    is_serviceable?: boolean | null,
+    tasks?: {
+      id?: number | string | null
+    }[] | null,
+    is_canceled?: boolean | null
+  }[] | null,
+  appointments?: {
+    id?: number | string | null,
+    status?: string | null,
+    title?: string | null,
+    description?: string | null,
+    start_at?: string | null,
+    end_at?: string | null,
+    rescheduled_at?: string | null,
+    postponed_at?: string | null,
+    previous_start_at?: string | null,
+    preference_type?: string | null,
+    preferred_start_at?: string | null,
+    preferred_start_at_day?: string | null,
+    preferred_start_at_time_of_day?: string | null,
+    duration?: number | string | null,
+    duration_adjustment?: number | string | null,
+    user_has_appointments_manage_permission?: boolean | null,
+    order?: {
+      id?: number | string | null
+    } | null,
+    users?: {
+      id?: number | string | null
+    }[] | null,
+    items?: {
+      id?: number | string | null
+    }[] | null,
+    can_cancel?: boolean | null,
+    can_reschedule?: boolean | null,
+    is_within_cancellation_lock_period?: boolean | null,
+    is_within_rescheduling_lock_period?: boolean | null,
+    deleted_at?: string | null,
+    requires_confirmation?: boolean | null,
+    customer_choice_enabled?: boolean | null,
+    initial_requested_company_team_member_ids?: (number | string)[] | null,
+    assignment_type?: string | null,
+    initial_assigned_company_team_member_id?: number | string | null,
+    late_cancellation_fee?: Record<string, JsonValue>[] | null,
+    updated_at?: string | null,
+    company_team_members?: {
+      id?: number | string | null
+    }[] | null,
+    appointment_attendances?: {
+      id?: number | string | null
+    }[] | null
+  }[] | null,
+  unconfirmed_appointments?: {
+    id?: number | string | null,
+    status?: string | null,
+    title?: string | null,
+    description?: string | null,
+    start_at?: string | null,
+    end_at?: string | null,
+    rescheduled_at?: string | null,
+    postponed_at?: string | null,
+    previous_start_at?: string | null,
+    preference_type?: string | null,
+    preferred_start_at?: string | null,
+    preferred_start_at_day?: string | null,
+    preferred_start_at_time_of_day?: string | null,
+    duration?: number | string | null,
+    duration_adjustment?: number | string | null,
+    user_has_appointments_manage_permission?: boolean | null,
+    order?: {
+      id?: number | string | null
+    } | null,
+    users?: {
+      id?: number | string | null
+    }[] | null,
+    items?: {
+      id?: number | string | null
+    }[] | null,
+    can_cancel?: boolean | null,
+    can_reschedule?: boolean | null,
+    is_within_cancellation_lock_period?: boolean | null,
+    is_within_rescheduling_lock_period?: boolean | null,
+    deleted_at?: string | null,
+    requires_confirmation?: boolean | null,
+    customer_choice_enabled?: boolean | null,
+    initial_requested_company_team_member_ids?: (number | string)[] | null,
+    assignment_type?: string | null,
+    initial_assigned_company_team_member_id?: number | string | null,
+    late_cancellation_fee?: Record<string, JsonValue>[] | null,
+    updated_at?: string | null,
+    company_team_members?: {
+      id?: number | string | null
+    }[] | null,
+    appointment_attendances?: {
+      id?: number | string | null
+    }[] | null
+  }[] | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  custom_fields?: Record<string, JsonValue>[] | null,
+  taxes?: {
+    object?: string | null,
+    id?: number | string | null,
+    total_tax_amount?: number | string | null,
+    applied_rate?: number | string | null,
+    tax_rate?: {
+      id?: number | string | null
+    } | null
+  }[] | null,
+  booking_limits?: {
+    object?: string | null,
+    use_territory_awareness?: boolean | null,
+    availability_style?: string | null,
+    slot_interval_minutes?: number | string | null,
+    use_automated_user_assignment?: boolean | null,
+    automated_user_assignment_strategy?: string | null,
+    show_user_names?: boolean | null,
+    use_instant_appointment_scheduling?: boolean | null,
+    is_twilight_visible?: boolean | null
+  } | null,
+  filter_by_square_feet?: boolean | null,
+  filter_by_list_price?: boolean | null,
+  scheduling_assignment_strategy?: string | null,
+  balance_amount?: number | string | null,
+  total_tax_amount?: number | string | null,
+  total_discount_amount?: number | string | null,
+  payments?: {
+    object?: string | null,
+    id?: number | string | null,
+    type?: string | null,
+    collection_source?: string | null,
+    completed_at?: string | null,
+    applicable_amount?: number | string | null,
+    tip_amount?: number | string | null,
+    total_amount?: number | string | null,
+    collected_amount?: number | string | null,
+    order?: {
+      id?: number | string | null
+    } | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## setTags
+
+`orders.setTags`
+
+Replace all tags of an order. Tags that are not in the list come off, and an empty list takes all of them off.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.aryeo.api.orders.setTags({
+	order_id: '00000000-0000-4000-8000-000000000000',
+	body: {
+		tag_ids: ['00000000-0000-4000-8000-000000000000'],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `order_id` | `number \| string` | Yes | The ID of an order. UUID Version 4. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  tag_ids: (number | string)[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string \| null` | No | — |
+| `data` | `object \| null` | No | — |
+| `timestamp` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  object?: string | null,
+  id?: number | string | null,
+  identifier?: string | null,
+  number?: number | string | null,
+  title?: string | null,
+  status?: string | null,
+  order_status?: string | null,
+  is_ghost?: boolean | null,
+  fulfilled_at?: string | null,
+  fulfillment_status?: string | null,
+  payment_status?: string | null,
+  internal_notes?: string | null,
+  currency?: string | null,
+  total_amount?: number | string | null,
+  payment_url?: string | null,
+  status_url?: string | null,
+  invoice_url?: string | null,
+  downloads_allowed?: boolean | null,
+  payments_allowed?: boolean | null,
+  address?: {
+    id?: number | string | null,
+    latitude?: number | string | null,
+    longitude?: number | string | null,
+    street_number?: string | null,
+    street_name?: string | null,
+    unit_number?: string | null,
+    postal_code?: string | null,
+    city?: string | null,
+    city_region?: string | null,
+    county_or_parish?: string | null,
+    state_or_province?: string | null,
+    state_or_province_region?: string | null,
+    country?: string | null,
+    country_region?: string | null,
+    timezone?: string | null,
+    unparsed_address?: string | null,
+    unparsed_address_part_one?: string | null,
+    unparsed_address_part_two?: string | null,
+    is_map_dirty?: boolean | null
+  } | null,
+  customer?: {
+    object?: string | null,
+    id?: number | string | null,
+    type?: string | null,
+    name?: string | null,
+    email?: string | null,
+    phone?: string | null,
+    website_url?: string | null,
+    logo_url?: string | null,
+    office_name?: string | null,
+    license_number?: string | null,
+    timezone?: string | null,
+    currency?: string | null,
+    slug?: string | null,
+    order_page_url?: string | null,
+    feature_flags?: string[] | null,
+    order_page_background_color?: string | null,
+    social_profiles?: {
+      facebook_profile_url?: string | null,
+      instagram_profile_url?: string | null,
+      twitter_profile_url?: string | null,
+      linkedin_profile_url?: string | null,
+      zillow_profile_url?: string | null
+    } | null | null,
+    default_order_form?: {
+      id?: number | string | null
+    } | null,
+    use_territory_awareness?: boolean | null,
+    availability_style?: string | null,
+    slot_interval_minutes?: number | string | null,
+    use_automated_user_assignment?: boolean | null,
+    automated_user_assignment_strategy?: string | null,
+    show_user_names?: boolean | null,
+    use_instant_appointment_scheduling?: boolean | null,
+    allow_order_cancellation?: boolean | null,
+    order_forms?: {
+      id?: number | string | null
+    }[] | null,
+    owner?: {
+      id?: number | string | null
+    } | null,
+    users?: {
+      id?: number | string | null
+    }[] | null,
+    is_brokerage_or_brokerage_agent?: boolean | null,
+    avatar_url?: string | null,
+    internal_notes?: string | null,
+    team_members?: {
+      id?: number | string | null
+    }[] | null,
+    customer_group?: string | null,
+    custom_field_entries?: Record<string, JsonValue>[] | null,
+    created_at?: string | null,
+    has_restricted_photographers?: boolean | null,
+    is_payroll_enabled?: boolean | null,
+    is_visible?: boolean | null,
+    order_index?: number | string | null
+  } | null,
+  customer_group?: {
+    object?: string | null,
+    id?: number | string | null,
+    company_id?: number | string | null,
+    name?: string | null,
+    description?: string | null,
+    internal_notes?: string | null,
+    logo_url?: string | null,
+    brokerage_name?: string | null,
+    brokerage_website?: string | null,
+    affiliate_id?: number | string | null,
+    should_display_original_price?: boolean | null,
+    should_disable_automated_payment_reminder_email?: boolean | null,
+    should_lock_downloads_before_payment?: boolean | null,
+    order_form_id?: number | string | null,
+    created_at?: string | null,
+    is_showingtimeplus_team?: boolean | null,
+    billing_customer?: {
+      id?: number | string | null
+    } | null,
+    billing_customer_pays_externally?: boolean | null,
+    status?: string | null,
+    is_archived?: boolean | null,
+    website?: string | null,
+    is_default?: boolean | null,
+    company?: {
+      id?: number | string | null
+    } | null,
+    tags?: {
+      id?: number | string | null
+    }[] | null
+  } | null,
+  listing?: {
+    object?: string | null,
+    id?: number | string | null,
+    address?: {
+      id?: number | string | null
+    } | null,
+    mls_number?: string | null,
+    type?: string | null,
+    sub_type?: string | null,
+    status?: string | null,
+    standard_status?: string | null,
+    thumbnail_url?: string | null,
+    large_thumbnail_url?: string | null,
+    description?: string | null,
+    lot?: {
+      size_acres?: number | string | null,
+      open_parking_spaces?: number | string | null
+    } | null,
+    building?: {
+      bedrooms?: number | string | null,
+      bathrooms?: number | string | null,
+      square_feet?: number | string | null,
+      year_built?: number | string | null,
+      bedrooms_number?: number | string | null
+    } | null,
+    price?: {
+      list_price?: number | string | null,
+      list_price_formatted?: string | null
+    } | null,
+    list_agent?: {
+      id?: number | string | null
+    } | null,
+    co_list_agent?: {
+      id?: number | string | null
+    } | null,
+    customer_team_memberships?: {
+      id?: number | string | null
+    }[] | null,
+    images?: {
+      id?: number | string | null
+    }[] | null,
+    files?: {
+      id?: number | string | null
+    }[] | null,
+    videos?: {
+      id?: number | string | null
+    }[] | null,
+    floor_plans?: {
+      id?: number | string | null
+    }[] | null,
+    interactive_content?: {
+      id?: number | string | null
+    }[] | null,
+    property_website?: {
+      id?: number | string | null
+    } | null,
+    marketing_materials?: {
+      id?: number | string | null
+    }[] | null,
+    esoft_order_lines?: {
+      id?: number | string | null
+    }[] | null,
+    orders?: {
+      id?: number | string | null
+    }[] | null,
+    appointments?: {
+      id?: number | string | null
+    }[] | null,
+    unconfirmed_appointments?: {
+      id?: number | string | null
+    }[] | null,
+    downloads_enabled?: boolean | null,
+    downloads_enabled_setting?: boolean | null,
+    allows_access_to_marketing_material?: boolean | null,
+    is_showcase?: boolean | null,
+    is_showcasable?: boolean | null,
+    has_high_resolution_images?: boolean | null,
+    has_zillow_imx_tour?: boolean | null,
+    delivery_status?: string | null
+  } | null,
+  order_form?: {
+    object?: string | null,
+    id?: number | string | null,
+    title?: string | null,
+    type?: string | null,
+    url?: string | null,
+    is_public?: boolean | null,
+    thumbnail_url?: string | null,
+    use_territory_awareness?: boolean | null,
+    availability_style?: string | null,
+    slot_interval_minutes?: number | string | null,
+    use_automated_user_assignment?: boolean | null,
+    automated_user_assignment_strategy?: string | null,
+    show_user_names?: boolean | null,
+    require_upfront_payment?: boolean | null,
+    upfront_payment_percentage?: number | string | null,
+    use_instant_appointment_scheduling?: boolean | null,
+    form_settings?: Record<string, JsonValue> | null,
+    owner?: {
+      id?: number | string | null
+    } | null,
+    company?: {
+      id?: number | string | null
+    } | null
+  } | null,
+  discounts?: {
+    object?: string | null,
+    id?: number | string | null,
+    total_discount_amount?: number | string | null,
+    coupon?: {
+      id?: number | string | null
+    } | null
+  }[] | null,
+  tags?: {
+    object?: string | null,
+    id?: number | string | null,
+    name?: string | null,
+    slug?: string | null,
+    color?: string | null,
+    font_color?: string | null,
+    type?: string | null
+  }[] | null,
+  items?: {
+    object?: string | null,
+    id?: number | string | null,
+    title?: string | null,
+    subtitle?: string | null,
+    sub_title?: string | null,
+    description?: string | null,
+    purchasable_type?: string | null,
+    amount?: number | string | null,
+    unit_price_amount?: number | string | null,
+    quantity?: number | string | null,
+    duration?: number | string | null,
+    gross_total_amount?: number | string | null,
+    appointment?: {
+      id?: number | string | null
+    } | null,
+    discounts?: {
+      id?: number | string | null
+    }[] | null,
+    order?: {
+      id?: number | string | null
+    } | null,
+    product?: {
+      id?: number | string | null
+    } | null,
+    product_variant?: {
+      id?: number | string | null
+    } | null,
+    taxes?: {
+      id?: number | string | null
+    }[] | null,
+    is_serviceable?: boolean | null,
+    tasks?: {
+      id?: number | string | null
+    }[] | null,
+    is_canceled?: boolean | null
+  }[] | null,
+  custom_items?: {
+    object?: string | null,
+    id?: number | string | null,
+    title?: string | null,
+    subtitle?: string | null,
+    sub_title?: string | null,
+    description?: string | null,
+    purchasable_type?: string | null,
+    amount?: number | string | null,
+    unit_price_amount?: number | string | null,
+    quantity?: number | string | null,
+    duration?: number | string | null,
+    gross_total_amount?: number | string | null,
+    appointment?: {
+      id?: number | string | null
+    } | null,
+    discounts?: {
+      id?: number | string | null
+    }[] | null,
+    order?: {
+      id?: number | string | null
+    } | null,
+    product?: {
+      id?: number | string | null
+    } | null,
+    product_variant?: {
+      id?: number | string | null
+    } | null,
+    taxes?: {
+      id?: number | string | null
+    }[] | null,
+    is_serviceable?: boolean | null,
+    tasks?: {
+      id?: number | string | null
+    }[] | null,
+    is_canceled?: boolean | null
+  }[] | null,
+  appointments?: {
+    id?: number | string | null,
+    status?: string | null,
+    title?: string | null,
+    description?: string | null,
+    start_at?: string | null,
+    end_at?: string | null,
+    rescheduled_at?: string | null,
+    postponed_at?: string | null,
+    previous_start_at?: string | null,
+    preference_type?: string | null,
+    preferred_start_at?: string | null,
+    preferred_start_at_day?: string | null,
+    preferred_start_at_time_of_day?: string | null,
+    duration?: number | string | null,
+    duration_adjustment?: number | string | null,
+    user_has_appointments_manage_permission?: boolean | null,
+    order?: {
+      id?: number | string | null
+    } | null,
+    users?: {
+      id?: number | string | null
+    }[] | null,
+    items?: {
+      id?: number | string | null
+    }[] | null,
+    can_cancel?: boolean | null,
+    can_reschedule?: boolean | null,
+    is_within_cancellation_lock_period?: boolean | null,
+    is_within_rescheduling_lock_period?: boolean | null,
+    deleted_at?: string | null,
+    requires_confirmation?: boolean | null,
+    customer_choice_enabled?: boolean | null,
+    initial_requested_company_team_member_ids?: (number | string)[] | null,
+    assignment_type?: string | null,
+    initial_assigned_company_team_member_id?: number | string | null,
+    late_cancellation_fee?: Record<string, JsonValue>[] | null,
+    updated_at?: string | null,
+    company_team_members?: {
+      id?: number | string | null
+    }[] | null,
+    appointment_attendances?: {
+      id?: number | string | null
+    }[] | null
+  }[] | null,
+  unconfirmed_appointments?: {
+    id?: number | string | null,
+    status?: string | null,
+    title?: string | null,
+    description?: string | null,
+    start_at?: string | null,
+    end_at?: string | null,
+    rescheduled_at?: string | null,
+    postponed_at?: string | null,
+    previous_start_at?: string | null,
+    preference_type?: string | null,
+    preferred_start_at?: string | null,
+    preferred_start_at_day?: string | null,
+    preferred_start_at_time_of_day?: string | null,
+    duration?: number | string | null,
+    duration_adjustment?: number | string | null,
+    user_has_appointments_manage_permission?: boolean | null,
+    order?: {
+      id?: number | string | null
+    } | null,
+    users?: {
+      id?: number | string | null
+    }[] | null,
+    items?: {
+      id?: number | string | null
+    }[] | null,
+    can_cancel?: boolean | null,
+    can_reschedule?: boolean | null,
+    is_within_cancellation_lock_period?: boolean | null,
+    is_within_rescheduling_lock_period?: boolean | null,
+    deleted_at?: string | null,
+    requires_confirmation?: boolean | null,
+    customer_choice_enabled?: boolean | null,
+    initial_requested_company_team_member_ids?: (number | string)[] | null,
+    assignment_type?: string | null,
+    initial_assigned_company_team_member_id?: number | string | null,
+    late_cancellation_fee?: Record<string, JsonValue>[] | null,
+    updated_at?: string | null,
+    company_team_members?: {
+      id?: number | string | null
+    }[] | null,
+    appointment_attendances?: {
+      id?: number | string | null
+    }[] | null
+  }[] | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  custom_fields?: Record<string, JsonValue>[] | null,
+  taxes?: {
+    object?: string | null,
+    id?: number | string | null,
+    total_tax_amount?: number | string | null,
+    applied_rate?: number | string | null,
+    tax_rate?: {
+      id?: number | string | null
+    } | null
+  }[] | null,
+  booking_limits?: {
+    object?: string | null,
+    use_territory_awareness?: boolean | null,
+    availability_style?: string | null,
+    slot_interval_minutes?: number | string | null,
+    use_automated_user_assignment?: boolean | null,
+    automated_user_assignment_strategy?: string | null,
+    show_user_names?: boolean | null,
+    use_instant_appointment_scheduling?: boolean | null,
+    is_twilight_visible?: boolean | null
+  } | null,
+  filter_by_square_feet?: boolean | null,
+  filter_by_list_price?: boolean | null,
+  scheduling_assignment_strategy?: string | null,
+  balance_amount?: number | string | null,
+  total_tax_amount?: number | string | null,
+  total_discount_amount?: number | string | null,
+  payments?: {
+    object?: string | null,
+    id?: number | string | null,
+    type?: string | null,
+    collection_source?: string | null,
+    completed_at?: string | null,
+    applicable_amount?: number | string | null,
+    tip_amount?: number | string | null,
+    total_amount?: number | string | null,
+    collected_amount?: number | string | null,
+    order?: {
+      id?: number | string | null
+    } | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
