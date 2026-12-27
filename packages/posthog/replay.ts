@@ -286,7 +286,12 @@ class Page {
 		this.nodes.set(node.id, {
 			tag,
 			attributes: node.attributes ?? {},
-			text: node.type === TEXT && !node.isStyle ? node.textContent : undefined,
+			text:
+				node.type === TEXT &&
+				!node.isStyle &&
+				typeof node.textContent === 'string'
+					? node.textContent
+					: undefined,
 			parent,
 			children: [],
 		});
@@ -523,14 +528,17 @@ export class ReplayTimeline {
 			throw new Error('snapshot without a page');
 		if (!data) return;
 
+		const time = (at: number) => ({
+			at: new Date(at).toISOString(),
+			seconds: Math.max(0, Math.round((at - this.startedAt) / 100) / 10),
+		});
 		const push = (
 			type: ReplayStep['type'],
 			rest: Partial<ReplayStep> = {},
 			at = event.timestamp,
 		) => {
 			const step: ReplayStep = {
-				at: new Date(at).toISOString(),
-				seconds: Math.max(0, Math.round((at - this.startedAt) / 100) / 10),
+				...time(at),
 				tab: tab.number,
 				type,
 				// One bad number would fail the output check, and every step with it.
@@ -631,7 +639,7 @@ export class ReplayTimeline {
 			for (const { id, attributes } of data.attributes ?? [])
 				page.setAttributes(id, attributes ?? {});
 			for (const { id, value } of data.texts ?? []) {
-				page.setText(id, value ?? '');
+				page.setText(id, typeof value === 'string' ? value : '');
 				changed.push(id);
 			}
 			const texts = new Map<string | undefined, string[]>();
@@ -661,7 +669,11 @@ export class ReplayTimeline {
 			// One step per field, not one per key.
 			const typed = cut(String(data.text ?? ''), LABEL_TEXT);
 			if (tab.input?.id === data.id) {
-				tab.input!.step.text = typed;
+				// The time of the text shown: what came before it stays before it.
+				Object.assign(tab.input!.step, {
+					text: typed,
+					...time(event.timestamp),
+				});
 				return;
 			}
 			if (!typed && !data.isChecked) return;

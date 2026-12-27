@@ -268,7 +268,8 @@ describe('ReplayTimeline', () => {
 		expect(steps).toEqual([
 			expect.objectContaining({
 				type: 'input',
-				seconds: 1,
+				// When the text shown was complete.
+				seconds: 3,
 				text: '***',
 				element: 'input: you@example.com',
 			}),
@@ -340,6 +341,28 @@ describe('ReplayTimeline', () => {
 		expect(timeline.unreadChanges).toBe(0);
 	});
 
+	it('goes on after a text node that holds no text', () => {
+		const body = el('body');
+		const broken = { ...text(''), textContent: {} };
+		const { steps } = timelineOf([
+			{ type: 2, timestamp: at(0), data: { node: el('html', {}, body) } },
+			{
+				type: 3,
+				timestamp: at(1),
+				data: {
+					source: 0,
+					adds: [{ parentId: body.id, nextId: null, node: broken }],
+				},
+			},
+			{
+				type: 2,
+				timestamp: at(2),
+				data: { node: el('html', {}, el('body', {}, text('Next page'))) },
+			},
+		]);
+		expect(steps.map((step) => step.text)).toEqual(['Next page']);
+	});
+
 	it('drops a number it cannot use, not the step', () => {
 		const { steps } = timelineOf([
 			{
@@ -383,7 +406,7 @@ describe('ReplayTimeline', () => {
 		timeline.add(TAB, type(2, '**'));
 		timeline.add(TAB, type(3, '***'));
 		expect(timeline.steps).toEqual([
-			expect.objectContaining({ type: 'input', seconds: 2, text: '***' }),
+			expect.objectContaining({ type: 'input', seconds: 3, text: '***' }),
 		]);
 	});
 
@@ -607,6 +630,28 @@ describe('sessionRecordings.timeline', () => {
 		expect(
 			urls.slice(1).map((url) => url.searchParams.get('start_blob_key')),
 		).toEqual(['8', '0', '16']);
+	});
+
+	it('looks back over 48 parts at most, however many tabs need a page', async () => {
+		const urls = mockPostHog((url) => {
+			if (url.searchParams.has('blob_v2'))
+				return json({ sources: sources(144) });
+			const first = Number(url.searchParams.get('start_blob_key'));
+			return first < 96
+				? jsonl([])
+				: jsonl([
+						line(
+							{ type: 3, timestamp: at(first), data: { source: 0, texts: [] } },
+							`tab-${first}`,
+						),
+					]);
+		});
+		await sessionRecordingsTimeline(ctx, { id: 'r1', start_blob_key: 96 });
+		const starts = urls
+			.slice(1)
+			.map((url) => Number(url.searchParams.get('start_blob_key')));
+		expect(starts.filter((key) => key < 96)).toHaveLength(6);
+		expect(starts.filter((key) => key >= 96)).toHaveLength(6);
 	});
 
 	it('looks back for a page once, not again for every range', async () => {

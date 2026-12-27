@@ -147,6 +147,8 @@ export const sessionRecordingsTimeline =
 			// snapshot every few minutes, so the page is usually one request back.
 			const searched = new Set<string>();
 			const counted = new Set<number>();
+			// For the whole call, however many tabs need an earlier page.
+			let lookback = PARTS_PER_CALL;
 			const restorePages = async (events: TabEvent[]) => {
 				const waiting = new Map<string, TabEvent[]>();
 				for (const tab of tabsWithoutPage(events))
@@ -156,12 +158,13 @@ export const sessionRecordingsTimeline =
 						searched.add(tab);
 					}
 				let end = first - 1;
-				while (waiting.size && end >= oldest && end >= first - PARTS_PER_CALL) {
+				while (waiting.size && end >= oldest && lookback > 0) {
 					const begin = Math.max(oldest, end - PARTS_PER_REQUEST + 1);
 					const earlier = await readRange(send, id, begin, end);
 					// The page may miss what these events changed.
 					if (!counted.has(begin)) skipped += earlier.skipped;
 					counted.add(begin);
+					lookback -= end - begin + 1;
 					for (const [tab, later] of waiting) {
 						const own = [
 							...earlier.events.filter(({ window_id }) => window_id === tab),
