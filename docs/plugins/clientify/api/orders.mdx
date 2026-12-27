@@ -1,0 +1,468 @@
+---
+title: "Clientify API: Orders"
+sidebarTitle: "Orders"
+description: "Clientify API reference for Orders: 5 `clientify.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Clientify API reference](/plugins/clientify/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`orders.create`
+
+Record an order from a shop. It is a record in Clientify and charges nobody. The account's own automations may then message the customer.
+
+**Risk:** `write`
+
+```ts
+await corsair.clientify.api.orders.create({
+	body: {
+		items: [{}],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+| `time_zone` | `string` | No | Zone of the times in the request and the reply, such as Europe/Madrid. Without it Clientify uses the zone of the user. It ignores a name it does not know. |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  contact?: number | null,
+  status?: other | payment-accepted | order-in-progress | shipped | delivered | refund | cancelled | abandoned | abandoned_closed | ordered,
+  order_date?: string | null,
+  abandoned_date?: string | null,
+  cart_id?: number | string,
+  order_id?: number | string,
+  visitor_key?: string,
+  ecommerce?: string,
+  shop_name?: string,
+  order_url?: string,
+  coupon?: number,
+  currency?: string,
+  items: {
+    name?: string,
+    description?: string | null,
+    category?: string,
+    sku?: string,
+    image_url?: string,
+    item_url?: string,
+    price?: number,
+    quantity?: number,
+    discount?: number,
+    category_data?: JsonValue[],
+    product_id?: number | string
+  }[],
+  order_price?: string | null,
+  coupon_tags?: string[] | null,
+  order_tags?: string[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `url` | `string \| null` | No | — |
+| `id` | `number \| string \| null` | No | — |
+| `company` | `string \| null` | No | — |
+| `contact` | `number \| string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `order_date` | `string \| null` | No | — |
+| `abandoned_date` | `string \| null` | No | — |
+| `cart_id` | `number \| string \| null` | No | — |
+| `order_id` | `number \| string \| null` | No | — |
+| `visitor_key` | `string \| null` | No | — |
+| `ecommerce` | `string \| null` | No | — |
+| `shop_name` | `string \| null` | No | — |
+| `order_url` | `string \| null` | No | — |
+| `coupon` | `number \| string \| null` | No | — |
+| `currency` | `string \| null` | No | — |
+| `items` | `object[]` | Yes | — |
+| `order_price` | `string \| null` | No | — |
+| `store` | `string \| null` | No | — |
+| `coupon_tags` | `string[] \| null` | No | — |
+| `order_tags` | `string[] \| null` | No | — |
+| `contact_data` | `string \| null` | No | — |
+| `deal_data` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id?: number | string | null,
+  name?: string | null,
+  description?: string | null,
+  category?: string | null,
+  sku?: string | null,
+  image_url?: string | null,
+  item_url?: string | null,
+  price?: number | string | null,
+  quantity?: number | string | null,
+  discount?: number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`orders.delete`
+
+Delete a recorded shop order.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.clientify.api.orders.delete({ order_id: 101 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `order_id` | `number \| string` | Yes | — |
+| `time_zone` | `string` | No | Zone of the times in the request and the reply, such as Europe/Madrid. Without it Clientify uses the zone of the user. It ignores a name it does not know. |
+
+
+
+**Output:** `null`
+
+
+---
+
+## get
+
+`orders.get`
+
+Read one shop order.
+
+**Risk:** `read`
+
+```ts
+await corsair.clientify.api.orders.get({ order_id: 101 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `order_id` | `number \| string` | Yes | — |
+| `fields` | `string[]` | No | Only these fields, such as id and name. |
+| `time_zone` | `string` | No | Zone of the times in the request and the reply, such as Europe/Madrid. Without it Clientify uses the zone of the user. It ignores a name it does not know. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `url` | `string \| null` | No | — |
+| `id` | `number \| string \| null` | No | — |
+| `company` | `string \| null` | No | — |
+| `contact` | `number \| string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `order_date` | `string \| null` | No | — |
+| `abandoned_date` | `string \| null` | No | — |
+| `cart_id` | `number \| string \| null` | No | — |
+| `order_id` | `number \| string \| null` | No | — |
+| `visitor_key` | `string \| null` | No | — |
+| `ecommerce` | `string \| null` | No | — |
+| `shop_name` | `string \| null` | No | — |
+| `order_url` | `string \| null` | No | — |
+| `coupon` | `number \| string \| null` | No | — |
+| `currency` | `string \| null` | No | — |
+| `items` | `object[]` | Yes | — |
+| `order_price` | `string \| null` | No | — |
+| `store` | `string \| null` | No | — |
+| `coupon_tags` | `string[] \| null` | No | — |
+| `order_tags` | `string[] \| null` | No | — |
+| `contact_data` | `string \| null` | No | — |
+| `deal_data` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id?: number | string | null,
+  name?: string | null,
+  description?: string | null,
+  category?: string | null,
+  sku?: string | null,
+  image_url?: string | null,
+  item_url?: string | null,
+  price?: number | string | null,
+  quantity?: number | string | null,
+  discount?: number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`orders.list`
+
+List the shop orders.
+
+**Risk:** `read`
+
+```ts
+await corsair.clientify.api.orders.list({ page: 1, page_size: 25 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `abandoned_date_gte` | `string \| string` | No | At or after this day or time. A day alone means the whole day. |
+| `abandoned_date_lte` | `string \| string` | No | At or before this day or time. A day alone means the whole day. |
+| `abandoned_date_range` | `string` | No | — |
+| `abandoned_date_from` | `string` | No | — |
+| `abandoned_date_to` | `string` | No | — |
+| `contact` | `number` | No | — |
+| `created` | `1_year_ago \| 3_months_ago \| 6_months_ago \| last_30_days \| last_7_days \| last_month \| last_week \| this_month \| this_week \| today \| yesterday` | No | — |
+| `currency` | `string` | No | — |
+| `ecommerce` | `string` | No | — |
+| `ecommerce_exclude` | `string` | No | — |
+| `nopage` | `false \| true` | No | — |
+| `order_date_gte` | `string \| string` | No | At or after this day or time. A day alone means the whole day. |
+| `order_date_lte` | `string \| string` | No | At or before this day or time. A day alone means the whole day. |
+| `order_date_range` | `string` | No | — |
+| `order_date_from` | `string` | No | — |
+| `order_date_to` | `string` | No | — |
+| `order_id` | `number \| string` | No | — |
+| `ordering` | `string` | No | Which field to use when ordering the results. |
+| `owner` | `number` | No | — |
+| `page` | `number` | No | A page number within the paginated result set. |
+| `page_size` | `number` | No | Number of results to return per page. |
+| `shop_name` | `string` | No | — |
+| `status` | `string` | No | — |
+| `store` | `number` | No | — |
+| `fields` | `string[]` | No | Only these fields, such as id and name. |
+| `time_zone` | `string` | No | Zone of the times in the request and the reply, such as Europe/Madrid. Without it Clientify uses the zone of the user. It ignores a name it does not know. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `count` | `number \| string \| null` | No | — |
+| `next` | `string \| null` | No | — |
+| `previous` | `string \| null` | No | — |
+| `results` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  url?: string | null,
+  id?: number | string | null,
+  company?: string | null,
+  contact?: string | null,
+  status?: string | null,
+  order_date?: string | null,
+  abandoned_date?: string | null,
+  cart_id?: number | string | null,
+  order_id?: number | string | null,
+  visitor_key?: string | null,
+  ecommerce?: string | null,
+  shop_name?: string | null,
+  order_url?: string | null,
+  coupon?: number | string | null,
+  currency?: string | null,
+  items?: {
+    id?: number | string | null,
+    name?: string | null,
+    description?: string | null,
+    category?: string | null,
+    sku?: string | null,
+    image_url?: string | null,
+    item_url?: string | null,
+    price?: number | string | null,
+    quantity?: number | string | null,
+    discount?: number | string | null
+  }[] | null,
+  order_price?: string | null,
+  store?: string | null,
+  coupon_tags?: string[] | null,
+  order_tags?: string[] | null,
+  contact_data?: string | null,
+  deal_data?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`orders.update`
+
+Change a recorded shop order. The account's own automations may then message the customer.
+
+**Risk:** `write`
+
+```ts
+await corsair.clientify.api.orders.update({
+	order_id: 101,
+	body: {
+		contact: 1,
+		status: 'other',
+		order_date: '2026-01-15T09:00:00Z',
+		abandoned_date: '2026-01-15',
+		cart_id: 'a1b2c3',
+		order_id: 'a1b2c3',
+		visitor_key: 'Visitor key',
+		ecommerce: 'Ecommerce',
+		shop_name: 'Shop name',
+		order_url: 'https://example.org/page',
+		coupon: 1,
+		currency: 'USD',
+		items: [{
+			name: 'Acme',
+			description: 'Made by hand in small runs',
+			category: 'Category',
+			sku: 'CUP-01',
+			image_url: 'https://example.org/page',
+			item_url: 'https://example.org/page',
+			price: 1,
+			quantity: 1,
+			discount: 1,
+			category_data: [],
+			product_id: 'a1b2c3',
+		}],
+		order_price: '10.00',
+		coupon_tags: ['Coupon tags'],
+		order_tags: ['Order tags'],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `order_id` | `number \| string` | Yes | — |
+| `body` | `object` | Yes | — |
+| `time_zone` | `string` | No | Zone of the times in the request and the reply, such as Europe/Madrid. Without it Clientify uses the zone of the user. It ignores a name it does not know. |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  contact?: number | null,
+  status?: other | payment-accepted | order-in-progress | shipped | delivered | refund | cancelled | abandoned | abandoned_closed | ordered,
+  order_date?: string | null,
+  abandoned_date?: string | null,
+  cart_id?: number | string,
+  order_id?: number | string,
+  visitor_key?: string,
+  ecommerce?: string,
+  shop_name?: string,
+  order_url?: string,
+  coupon?: number,
+  currency?: string,
+  items?: {
+    name?: string,
+    description?: string | null,
+    category?: string,
+    sku?: string,
+    image_url?: string,
+    item_url?: string,
+    price?: number,
+    quantity?: number,
+    discount?: number,
+    category_data?: JsonValue[],
+    product_id?: number | string
+  }[],
+  order_price?: string | null,
+  coupon_tags?: string[] | null,
+  order_tags?: string[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `url` | `string \| null` | No | — |
+| `id` | `number \| string \| null` | No | — |
+| `company` | `string \| null` | No | — |
+| `contact` | `number \| string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `order_date` | `string \| null` | No | — |
+| `abandoned_date` | `string \| null` | No | — |
+| `cart_id` | `number \| string \| null` | No | — |
+| `order_id` | `number \| string \| null` | No | — |
+| `visitor_key` | `string \| null` | No | — |
+| `ecommerce` | `string \| null` | No | — |
+| `shop_name` | `string \| null` | No | — |
+| `order_url` | `string \| null` | No | — |
+| `coupon` | `number \| string \| null` | No | — |
+| `currency` | `string \| null` | No | — |
+| `items` | `object[]` | Yes | — |
+| `order_price` | `string \| null` | No | — |
+| `store` | `string \| null` | No | — |
+| `coupon_tags` | `string[] \| null` | No | — |
+| `order_tags` | `string[] \| null` | No | — |
+| `contact_data` | `string \| null` | No | — |
+| `deal_data` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id?: number | string | null,
+  name?: string | null,
+  description?: string | null,
+  category?: string | null,
+  sku?: string | null,
+  image_url?: string | null,
+  item_url?: string | null,
+  price?: number | string | null,
+  quantity?: number | string | null,
+  discount?: number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

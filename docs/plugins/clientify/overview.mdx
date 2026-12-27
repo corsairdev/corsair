@@ -1,0 +1,157 @@
+---
+title: "Clientify plugin"
+sidebarTitle: "Overview"
+description: "Work with contacts, companies, deals, quotes, tasks, products and WhatsApp conversations in Clientify, the CRM for small businesses."
+---
+
+Use **Clientify** through Corsair: one client, typed API calls, and incoming webhooks.
+
+An account admin copies the API key in Clientify under Settings, API. The account needs the API add-on. The key is permanent and reaches everything in the account, so treat it like a password. The operations for channels, conversations and AI agents need the Advanced API add-on as well, and without it Clientify answers 403.
+
+Start with `contacts.list`, `companies.list` or `deals.list` and their `query`. Clientify ignores a filter it doesn't know and then returns everything, so look at `count` when a list is longer than you expect. Use `fields` for shorter replies.
+
+100 requests a minute are allowed for the whole account, and 60 of them for the Advanced API.
+
+**What can reach your customers.** Automations of your account can start on a new contact, tag, deal or order and message people. Everything that sends by itself has its own destructive operation: `quotes.send`, `conversations.start`, `conversations.sendMessage`, the bots, and tasks with guests. Consent and unsubscribing are only in `contacts.setConsent`, and a new stage of a deal is only in `deals.move`.
+
+Clientify calls quotes budgets, and the plugin calls them `quotes`. Amounts are text, such as `1450.00`.
+
+**Events.** Clientify has one webhook for each kind of record: contacts, companies, deals, tasks, quotes and products. When you turn events on, Corsair takes the ones that are free and leaves the ones that another tool uses. Clientify doesn't sign the body. It sends a secret in a header instead, which Corsair sets and checks. It gives no ID to an event, can send one twice and in another order, so read the record again before you act on it. What this plugin changes through the API doesn't come back as an event.
+
+**What you get:**
+
+- 244 typed API operations
+- 12 incoming webhook event types
+
+## Setup
+
+<Steps>
+
+<Step title="Install">
+<CodeGroup>
+```bash npm
+npm install corsair @corsair-dev/clientify better-sqlite3
+npm install --save-dev @types/better-sqlite3
+```
+```bash yarn
+yarn add corsair @corsair-dev/clientify better-sqlite3
+yarn add --dev @types/better-sqlite3
+```
+```bash pnpm
+pnpm install corsair @corsair-dev/clientify better-sqlite3
+pnpm install --save-dev @types/better-sqlite3
+```
+```bash bun
+bun add corsair @corsair-dev/clientify better-sqlite3
+bun add --dev @types/better-sqlite3
+```
+</CodeGroup>
+
+</Step>
+
+<Step title="Add the plugin">
+```ts corsair.ts
+import Database from 'better-sqlite3';
+import { createCorsair } from 'corsair';
+import { clientify } from '@corsair-dev/clientify';
+
+export const corsair = createCorsair({
+	plugins: [
+		clientify(),
+	],
+	database: new Database('corsair.db'),
+	kek: process.env.CORSAIR_KEK!,
+	multiTenancy: true,
+	hub: {
+		projectApiKey: process.env.CORSAIR_API_KEY!,
+		signingSecret: process.env.CORSAIR_SIGNING_SECRET!,
+	},
+});
+```
+
+With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick start](/quick-start) for KEK + Hub keys, and [Multi-tenancy](/concepts/multi-tenancy) for account isolation.
+
+</Step>
+
+<Step title="Choose authentication">
+<Tabs>
+<Tab title="API Key (Recommended)">
+
+Before the first authenticated call, store the Clientify credentials for the selected tenant and account. Supply `api_key`. With Hub, enter the values together on the connect page. Keep secrets out of shell arguments. See [API key auth](/concepts/api-key).
+
+```ts
+clientify()
+```
+
+More: [API Key](/concepts/api-key)
+
+</Tab>
+</Tabs>
+
+</Step>
+
+<Step title="Connect a tenant">
+Mint a connect link and send the tenant to it. Hub hosts the page and delivers the result to your app — see [Connect / OAuth](/management/connect).
+
+```ts
+const { connectUrl } = await corsair.manage.connect.createLink({
+	plugin: 'clientify',
+	tenantId: 'acme',
+});
+// redirect the user's browser to connectUrl
+```
+
+</Step>
+
+</Steps>
+
+## Example API calls
+
+**List the users of the account with their IDs**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.clientify.api.users.list({ page: 1, page_size: 25 });
+```
+
+
+**Create a contact**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.clientify.api.contacts.create({
+	body: {
+		first_name: 'Marta',
+		last_name: 'Ruiz',
+		email: 'marta.ruiz@example.org',
+		phone: '+34600111222',
+		tags: ['webinar'],
+	},
+});
+```
+
+
+See the full list on the [API](/plugins/clientify/api) page.
+
+## Webhooks
+
+This plugin registers **12** webhook event types. Configure the provider to POST to your Corsair HTTP handler, then use `webhookHooks` on the plugin factory.
+
+See [Webhooks](/plugins/clientify/webhooks) for every event path and payload shape, and [Webhooks concept](/concepts/webhooks) for routing.
+
+## What's next
+
+<CardGroup cols={2}>
+  <Card title="API reference" href="/plugins/clientify/api">
+    Every `clientify.api.*` operation with input and output types.
+  </Card>
+  <Card title="Webhooks" href="/plugins/clientify/webhooks">
+    Event paths, payloads, and `webhookHooks` examples.
+  </Card>
+  <Card title="Connect / OAuth" href="/management/connect">
+    createLink, Hub delivery, and tenant connect flows.
+  </Card>
+  <Card title="Use with agents" href="/mcp-adapters/mcp-adapters">
+    Expose this plugin's operations as MCP tools.
+  </Card>
+</CardGroup>
