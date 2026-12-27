@@ -1797,8 +1797,15 @@ describe('input made to exhaust the machine', () => {
 	});
 
 	it('refuses Markdown that takes the reader forever', () => {
-		expect(() => textOnly('*a '.repeat(3000))).toThrow('Markdown marks');
+		for (const marks of ['*a ', '!', '\\'])
+			expect(() => textOnly(marks.repeat(5000))).toThrow('Markdown marks');
 		expect(() => textOnly('>'.repeat(9000))).toThrow('nested too deep');
+		// Many marks are fine in a code block, and over many paragraphs.
+		for (const text of [
+			`\`\`\`\n${'snake_case\n'.repeat(5000)}\`\`\``,
+			'**a** and *b*\n\n'.repeat(1500),
+		])
+			expect(() => textOnly(text)).not.toThrow();
 	});
 
 	it('reads thousands of placeholders in about the time they take one by one', () => {

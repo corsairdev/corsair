@@ -47,12 +47,6 @@ const MAX_LEVEL = 8;
 /** Markdown as text and tables, in order. A line break starts a new paragraph, as it does on a slide. */
 export function readMarkdown(markdown: string): Block[] {
 	const text = cleanText(markdown);
-	// The reader's time grows with the square of these.
-	if ((text.match(/[*_~`[]/g)?.length ?? 0) > MAX_MARKS) {
-		throw new PptxFormatError(
-			`That text has more than ${MAX_MARKS} Markdown marks (* _ ~ \` [). Split it over several slides.`,
-		);
-	}
 	try {
 		return blocks(text);
 	} catch (error) {
@@ -61,11 +55,30 @@ export function readMarkdown(markdown: string): Block[] {
 	}
 }
 
-const MAX_MARKS = 2000;
+/**
+ * Most Markdown marks in one paragraph, list item or cell: the reader's time
+ * grows with the square of them. Marks in inline code count too. Telling them
+ * apart takes the reader itself, and no real paragraph has this many.
+ */
+const MAX_MARKS = 4000;
+/** Every character the reader stops at. */
+const MARK = /[*_~`[!<\\]/g;
+
+/** The Markdown reader, refusing text it would take forever over. Code blocks never get to inlineTokens. */
+class MarkdownLexer extends Lexer {
+	override inlineTokens(src: string, tokens?: Token[]): Token[] {
+		if ((src.match(MARK)?.length ?? 0) > MAX_MARKS) {
+			throw new PptxFormatError(
+				`One paragraph has more than ${MAX_MARKS} Markdown marks (such as * _ \` [ or !). Split it up.`,
+			);
+		}
+		return super.inlineTokens(src, tokens);
+	}
+}
 
 function blocks(text: string): Block[] {
 	const out: Block[] = [];
-	for (const token of new Lexer({ gfm: true }).lex(text)) {
+	for (const token of new MarkdownLexer({ gfm: true }).lex(text)) {
 		if (token.type === 'table') {
 			const t = token as Tokens.Table;
 			checkTableSize([t.header, ...t.rows]);
