@@ -53,6 +53,8 @@ type Sample = {
 	organization_id: string;
 	data: { id?: string; payment_link_id?: string; status?: string };
 };
+// The examples of the reference differ from event to event, so TypeScript sees no common
+// type in this list and takes the one below only by way of unknown.
 const cases = [
 	[
 		'transactions',
@@ -1765,7 +1767,12 @@ describe('setting itself up', () => {
 	};
 	const vendor = (
 		hooks: Hook[],
-		options: { denied?: string[]; broken?: string; stuck?: string } = {},
+		options: {
+			denied?: string[];
+			broken?: string;
+			stuck?: string;
+			lost?: string;
+		} = {},
 	) => {
 		const seen: string[] = [];
 		jest.spyOn(globalThis, 'fetch').mockImplementation(async (input, init) => {
@@ -1806,6 +1813,8 @@ describe('setting itself up', () => {
 				);
 			const hook = { id: 'n' + hooks.length, ...body };
 			hooks.push(hook);
+			if (options.lost === body.types[0])
+				throw new Error('the answer was lost');
 			return Response.json(hook, { status: 201 });
 		});
 		return seen;
@@ -1855,6 +1864,15 @@ describe('setting itself up', () => {
 		await expect(webhookContract.subscribe(ctx, ask)).rejects.toMatchObject({
 			status: 500,
 		});
+		expect(hooks).toEqual([old]);
+	});
+	it('takes back one whose answer was lost', async () => {
+		const old = { id: 'old', callback_url: target, types: ['v1/cards'] };
+		const hooks: Hook[] = [old];
+		vendor(hooks, { lost: kinds[3] });
+		await expect(webhookContract.subscribe(ctx, ask)).rejects.toThrow(
+			'connection failed',
+		);
 		expect(hooks).toEqual([old]);
 	});
 	it('says what stays when it can not take back everything', async () => {

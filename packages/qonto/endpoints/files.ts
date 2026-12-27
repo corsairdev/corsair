@@ -1,6 +1,7 @@
 import type { CorsairEndpoint } from 'corsair/core';
 import type { FileInput } from 'corsair/http';
 import {
+	ApiError,
 	FileInputSchema,
 	FileOutputSchema,
 	resolveFileInput,
@@ -8,7 +9,7 @@ import {
 } from 'corsair/http';
 import { z } from 'zod';
 import { send, withRenewal } from '../client';
-import { at, isExampleKey } from '../guards';
+import { at, isExampleKey, onlyThese, usedKey } from '../guards';
 import type { QontoContext } from '../index';
 import type { Route } from './routes';
 import { headerText, segment } from './types';
@@ -45,14 +46,14 @@ const routes = {
 	'attachments.upload': {
 		...upload(
 			'/v2/attachments',
-			'Upload a PDF, JPEG or PNG. Transfers, requests and supplier invoices take the ID this returns.',
+			'Upload a PDF, JPEG or PNG. Transfers, requests and supplier invoices take the ID this returns. With a used idempotency_key Qonto answers with the ID of the earlier file. The plugin cannot notice that, because the reply is only an ID: look with attachments.get when in doubt.',
 		),
 		headers: KEY,
 	},
 	'transactions.uploadAttachment': {
 		...upload(
 			'/v2/transactions/{id}/attachments',
-			'Attach a receipt or an invoice to a transaction, as a PDF, JPEG or PNG. Qonto works on the file first, so it shows up a little later.',
+			'Attach a receipt or an invoice to a transaction, as a PDF, JPEG or PNG. Qonto works on the file first, so it shows up a little later. The reply is empty, so nobody can see from it if an idempotency_key was used before.',
 		),
 		headers: KEY,
 		empty: true,
@@ -67,7 +68,7 @@ const routes = {
 	),
 	'supplierInvoices.importFiles': upload(
 		'/v2/supplier_invoices/bulk',
-		'Add up to 20 supplier invoices from files or from attachments that are uploaded already. The reply lists the invoices and, separately, the errors.',
+		'Add up to 20 supplier invoices from files or from attachments that are uploaded already. The reply lists the invoices and, separately, the errors. With a used idempotency_key Qonto answers with the earlier invoice. The plugin compares the names of the files, but not what is in them, and not attachment_id, which the reply does not show.',
 	),
 	'bankAccounts.downloadIbanCertificate': {
 		...download(
@@ -333,20 +334,48 @@ export const importSupplierInvoices: Endpoint<
 			file: file && (await read(file, 10 * MB)),
 		})),
 	);
-	return submit(ctx, 'supplierInvoices.importFiles', {}, (form) => {
-		// Qonto starts a new invoice at each file or attachment, so its key comes after it.
-		for (const { file, attachment_id, idempotency_key } of found) {
-			if (file) form.append('supplier_invoices[][file]', ...file);
-			else
-				form.append(
-					'supplier_invoices[][attachment_id]',
-					String(attachment_id),
-				);
-			form.append('supplier_invoices[][idempotency_key]', idempotency_key);
-		}
-		if (skip_attachment_matcher !== undefined)
-			form.append('skip_attachment_matcher', String(skip_attachment_matcher));
-	});
+	const reply = await submit(
+		ctx,
+		'supplierInvoices.importFiles',
+		{},
+		(form) => {
+			// Qonto starts a new invoice at each file or attachment, so its key comes after it.
+			for (const { file, attachment_id, idempotency_key } of found) {
+				if (file) form.append('supplier_invoices[][file]', ...file);
+				else
+					form.append(
+						'supplier_invoices[][attachment_id]',
+						String(attachment_id),
+					);
+				form.append('supplier_invoices[][idempotency_key]', idempotency_key);
+			}
+			if (skip_attachment_matcher !== undefined)
+				form.append('skip_attachment_matcher', String(skip_attachment_matcher));
+		},
+	);
+	// The name of an attachment that was there before is not known here.
+	const names = found.flatMap(({ file }) => (file ? [file[1]] : []));
+	const shown = reply.supplier_invoices.map((invoice) =>
+		at(invoice, 'file_name'),
+	);
+	if (names.length === found.length && !onlyThese(names, shown)) {
+		const message =
+			'Qonto supplierInvoices.importFiles: ' +
+			usedKey('the name of a file', 'supplierInvoices.list') +
+			'.';
+		throw new ApiError(
+			{ method: 'POST', url: 'supplierInvoices.importFiles' },
+			{
+				status: 409,
+				ok: false,
+				statusText: 'Request failed',
+				url: 'supplierInvoices.importFiles',
+				body: { message },
+			},
+			message,
+		);
+	}
+	return reply;
 };
 
 type Pdf =

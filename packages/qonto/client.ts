@@ -6,11 +6,14 @@ import {
 	at,
 	bodyFor,
 	checksPayees,
+	newPayee,
 	newPayeesOf,
 	payeesOf,
 	problemWith,
 	reasonToStop,
+	sameIban,
 	sameName,
+	usedKey,
 } from './guards';
 
 // What a caller or the vendor sent, before a schema has checked it.
@@ -517,8 +520,36 @@ export async function sendAuthorized(ctx: Caller, id: Id, args: Fields) {
 	);
 	// The person still has to confirm it, so there is nothing to compare.
 	if (at(reply, 'sca_required') === true) return reply;
-	const problem = problemWith(id, args, reply);
-	if (!problem) return reply;
+	const payee = newPayee(id, args, reply);
+	let problem = problemWith(id, args, reply);
+	let unread = false;
+	if (payee && !problem) {
+		// The transfer is made, so a read that fails here must not look like a failure of it.
+		const found = await withRenewal(ctx, 'write', (key) =>
+			send(
+				key,
+				'beneficiaries.get',
+				{ id: payee.saved },
+				routes['beneficiaries.get'],
+			),
+		).catch(() => undefined);
+		const iban = at(found, 'beneficiary.iban');
+		// An IBAN that is hidden or missing can't be compared.
+		unread = typeof iban !== 'string' || /[*•]|X{4}/.test(iban);
+		if (!unread && !sameIban(iban, payee.iban))
+			problem = {
+				status: 409,
+				text: usedKey('the IBAN of the payee', 'sepaTransfers.list'),
+			};
+	}
+	if (!problem)
+		return unread
+			? {
+					...Object(reply),
+					warning:
+						'The transfer was made, but the IBAN of its payee could not be read afterwards. Compare it with beneficiaries.get.',
+				}
+			: reply;
 	const message = 'Qonto ' + id + ': ' + problem.text + '.';
 	throw new ApiError(
 		{ method: routes[id].method, url: id },

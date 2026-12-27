@@ -111,65 +111,222 @@ export function bodyFor(id: Id, args: Fields): Fields {
 }
 
 const cents = (value: Unchecked) => Math.round(Number(value) * 100);
+const DAY = 86_400_000;
+// Banks change letters with accents and signs, so only letters, digits and the gaps
+// between them count: "Invoice 1-2" is not "Invoice 12".
+const fold = (value: Unchecked) =>
+	String(value)
+		.normalize('NFKD')
+		.replace(/\p{M}/gu, '')
+		.toLowerCase()
+		.replace(/[^\p{L}\p{N}]+/gu, ' ')
+		.trim();
+const solid = (value: Unchecked) =>
+	String(value).replace(/\s/g, '').toUpperCase();
+const listed = (value: Unchecked) =>
+	(Array.isArray(value) ? value : [value]).map(String).sort().join('\n');
 const same = {
-	text: (sent: Unchecked, got: Unchecked) =>
-		sameName(String(sent), String(got)),
+	text: (sent: Unchecked, got: Unchecked) => fold(sent) === fold(got),
+	/** An ID, a switch, a number or a fixed word. */
+	word: (sent: Unchecked, got: Unchecked) => solid(sent) === solid(got),
 	amount: (sent: Unchecked, got: Unchecked) => cents(sent) === cents(got),
 	cents: (sent: Unchecked, got: Unchecked) => cents(sent) === Number(got),
-	iban: (sent: Unchecked, got: Unchecked) => {
-		const digits = (v: Unchecked) => String(v).replace(/\s/g, '').toUpperCase();
-		return digits(sent) === digits(got);
+	/** The main office of a bank can have XXX at the end or nothing. */
+	bic: (sent: Unchecked, got: Unchecked) =>
+		solid(sent).padEnd(11, 'X') === solid(got).padEnd(11, 'X'),
+	day: (sent: Unchecked, got: Unchecked) => {
+		const [asked, planned] = [sent, got].map((v) =>
+			Date.parse(String(v).slice(0, 10)),
+		);
+		// Qonto takes the next day that banks work when a day is not one.
+		const weekend = [6, 0].indexOf(new Date(asked!).getUTCDay());
+		return (
+			planned === asked ||
+			(weekend >= 0 && planned === asked! + (2 - weekend) * DAY)
+		);
 	},
+	/** The end of a card, which can come back as the last hour of the day. */
+	moment: (sent: Unchecked, got: Unchecked) =>
+		Math.abs(Date.parse(String(sent)) - Date.parse(String(got))) <= 1.5 * DAY,
+	list: (sent: Unchecked, got: Unchecked) => listed(sent) === listed(got),
+	/** Qonto adds fields of its own. */
+	fields: (sent: Unchecked, got: Unchecked) =>
+		Object.entries(Object(sent)).every(
+			([name, value]) =>
+				JSON.stringify(value) === JSON.stringify(Object(got)[name]),
+		),
 };
-type Pair = [sent: string, got: string, how?: keyof typeof same];
-const transfer = (group: string, name = group): Pair[] => [
-	['body.' + group + '.amount', name + '.amount_cents', 'cents'],
-	['body.' + group + '.bank_account_id', name + '.bank_account_id'],
-	['body.' + group + '.beneficiary_id', name + '.beneficiary_id'],
-	['body.' + group + '.reference', name + '.reference'],
+/**
+ * Where a reply repeats the request. With a key that was used before, Qonto answers with
+ * the first reply, whatever is asked now. The last part says what a field means that was
+ * not sent: none, or a day soon.
+ */
+type Pair = readonly [
+	sent: string,
+	got: string,
+	how: keyof typeof same,
+	unsent?: 'none' | 'soon',
 ];
-const card = (field: string): Pair => ['body.card.' + field, 'card.' + field];
-// Where a reply has to repeat the request. With a key that was used before, Qonto
-// answers with the first reply, whatever is asked now.
-const PAIRS: Partial<Record<Id, Pair[]>> = {
-	'sepaTransfers.create': transfer('transfer'),
-	'recurringTransfers.create': transfer('recurring_transfer'),
+const PAIRS: Partial<Record<Id, readonly Pair[]>> = {
+	'bankAccounts.create': [
+		['body.bank_account.name', 'bank_account.name', 'text'],
+	],
+	'sepaTransfers.create': [
+		['body.transfer.amount', 'transfer.amount_cents', 'cents'],
+		['body.transfer.bank_account_id', 'transfer.bank_account_id', 'word'],
+		['body.transfer.beneficiary_id', 'transfer.beneficiary_id', 'word'],
+		['body.transfer.reference', 'transfer.reference', 'text'],
+		['body.transfer.note', 'transfer.note', 'text'],
+		['body.transfer.scheduled_date', 'transfer.scheduled_date', 'day', 'soon'],
+	],
+	'recurringTransfers.create': [
+		[
+			'body.recurring_transfer.amount',
+			'recurring_transfer.amount_cents',
+			'cents',
+		],
+		[
+			'body.recurring_transfer.bank_account_id',
+			'recurring_transfer.bank_account_id',
+			'word',
+		],
+		[
+			'body.recurring_transfer.beneficiary_id',
+			'recurring_transfer.beneficiary_id',
+			'word',
+		],
+		[
+			'body.recurring_transfer.reference',
+			'recurring_transfer.reference',
+			'text',
+		],
+		['body.recurring_transfer.note', 'recurring_transfer.note', 'text'],
+		[
+			'body.recurring_transfer.frequency',
+			'recurring_transfer.frequency',
+			'word',
+		],
+		[
+			'body.recurring_transfer.first_execution_date',
+			'recurring_transfer.first_execution_date',
+			'day',
+		],
+		[
+			'body.recurring_transfer.last_execution_date',
+			'recurring_transfer.last_execution_date',
+			'day',
+			'none',
+		],
+	],
 	'internalTransfers.create': [
 		[
 			'body.internal_transfer.amount',
 			'internal_transfer.amount_cents',
 			'cents',
 		],
-		['body.internal_transfer.reference', 'internal_transfer.reference'],
-	],
-	// Not the target amount: a quote that ran out is replaced by a new one.
-	'international.createTransfer': [
-		['body.source_amount.value', 'transfer.source_amount.value', 'amount'],
-		['body.beneficiary_id', 'transfer.beneficiary_id'],
-	],
-	'terminals.createPayment': [
-		['body.amount.value', 'terminal_payment.amount.value', 'amount'],
-		['id', 'terminal_payment.terminal_id'],
+		['body.internal_transfer.currency', 'internal_transfer.currency', 'word'],
+		['body.internal_transfer.reference', 'internal_transfer.reference', 'text'],
 	],
 	'beneficiaries.create': [
-		['body.beneficiary.iban', 'beneficiary.iban', 'iban'],
-		['body.beneficiary.name', 'beneficiary.name'],
+		['body.beneficiary.iban', 'beneficiary.iban', 'word'],
+		['body.beneficiary.name', 'beneficiary.name', 'text'],
+		['body.beneficiary.bic', 'beneficiary.bic', 'bic'],
+		['body.beneficiary.email', 'beneficiary.email', 'word'],
+		['body.beneficiary.activity_tag', 'beneficiary.activity_tag', 'word'],
+	],
+	'international.createTransfer': [
+		['body.beneficiary_id', 'transfer.beneficiary_id', 'word'],
+		['body.bank_account_id', 'transfer.bank_account_id', 'word'],
+		['body.source_amount.currency', 'transfer.source_amount.currency', 'word'],
+		['body.target_amount.currency', 'transfer.target_amount.currency', 'word'],
 	],
 	'requests.createTransfer': [
 		['body.request_transfer.amount', 'request_transfer.amount', 'amount'],
+		['body.request_transfer.currency', 'request_transfer.currency', 'word'],
 		[
 			'body.request_transfer.credit_account_name',
 			'request_transfer.creditor_name',
+			'text',
 		],
-		['body.request_transfer.reference', 'request_transfer.reference'],
+		['body.request_transfer.reference', 'request_transfer.reference', 'text'],
+		['body.request_transfer.note', 'request_transfer.note', 'text'],
+		[
+			'body.request_transfer.scheduled_date',
+			'request_transfer.scheduled_date',
+			'day',
+			'soon',
+		],
+		[
+			'body.request_transfer.recurrence',
+			'request_transfer.recurrence',
+			'word',
+			'none',
+		],
+		[
+			'body.request_transfer.last_recurrence_date',
+			'request_transfer.last_recurrence_date',
+			'day',
+			'none',
+		],
+		[
+			'body.request_transfer.attachment_ids',
+			'request_transfer.attachment_ids',
+			'list',
+		],
 	],
-	'bankAccounts.create': [['body.bank_account.name', 'bank_account.name']],
+	'requests.createTransfers': [
+		['body.request_multi_transfer.note', 'request_multi_transfer.note', 'text'],
+		[
+			'body.request_multi_transfer.scheduled_date',
+			'request_multi_transfer.scheduled_date',
+			'day',
+			'soon',
+		],
+	],
 	'cards.create': [
-		'holder_id',
-		'bank_account_id',
-		'card_level',
-		'payment_monthly_limit',
-	].map(card),
+		['body.card.ship_to_business', 'card.ship_to_business', 'word'],
+		['body.card.atm_option', 'card.atm_option', 'word'],
+		['body.card.nfc_option', 'card.nfc_option', 'word'],
+		['body.card.foreign_option', 'card.foreign_option', 'word'],
+		['body.card.online_option', 'card.online_option', 'word'],
+		['body.card.atm_monthly_limit', 'card.atm_monthly_limit', 'word'],
+		['body.card.atm_daily_limit_option', 'card.atm_daily_limit_option', 'word'],
+		['body.card.atm_daily_limit', 'card.atm_daily_limit', 'word'],
+		['body.card.payment_monthly_limit', 'card.payment_monthly_limit', 'word'],
+		[
+			'body.card.payment_daily_limit_option',
+			'card.payment_daily_limit_option',
+			'word',
+		],
+		['body.card.payment_daily_limit', 'card.payment_daily_limit', 'word'],
+		[
+			'body.card.payment_transaction_limit_option',
+			'card.payment_transaction_limit_option',
+			'word',
+		],
+		[
+			'body.card.payment_transaction_limit',
+			'card.payment_transaction_limit',
+			'word',
+		],
+		['body.card.payment_lifespan_limit', 'card.payment_lifespan_limit', 'word'],
+		['body.card.holder_id', 'card.holder_id', 'word'],
+		['body.card.initiator_id', 'card.initiator_id', 'word'],
+		['body.card.organization_id', 'card.organization_id', 'word'],
+		['body.card.bank_account_id', 'card.bank_account_id', 'word'],
+		['body.card.card_level', 'card.card_level', 'word'],
+		['body.card.card_design', 'card.card_design', 'word'],
+		['body.card.type_of_print', 'card.type_of_print', 'word'],
+		['body.card.active_days', 'card.active_days', 'list'],
+		['body.card.categories', 'card.categories', 'list'],
+		['body.card.pre_expires_at', 'card.pre_expires_at', 'moment'],
+	],
+	'terminals.createPayment': [
+		['body.amount.value', 'terminal_payment.amount.value', 'amount'],
+		['body.amount.currency', 'terminal_payment.amount.currency', 'word'],
+		['id', 'terminal_payment.terminal_id', 'word'],
+		['body.metadata', 'terminal_payment.metadata', 'fields'],
+	],
 };
 const LOOK: Partial<Record<Id, string>> = {
 	'sepaTransfers.create': 'sepaTransfers.list',
@@ -181,25 +338,61 @@ const LOOK: Partial<Record<Id, string>> = {
 	'beneficiaries.create': 'beneficiaries.list',
 	'bankAccounts.create': 'bankAccounts.list',
 	'cards.create': 'cards.list',
+	'requests.decline': 'requests.list',
 };
+/** One transfer of a request for several, as one text that can be compared. */
+const row = (value: Unchecked) =>
+	[
+		fold(at(value, 'credit_account_name')),
+		cents(at(value, 'amount')),
+		at(value, 'currency'),
+		fold(at(value, 'reference')),
+	].join('|');
 /** What differs between the request and its reply. */
 function difference(
 	id: Id,
 	args: Fields,
 	reply: Unchecked,
 ): string | undefined {
-	for (const [sent, got, how = 'text'] of PAIRS[id] ?? []) {
+	for (const [sent, got, how, unsent] of PAIRS[id] ?? []) {
 		const asked = at(args, sent);
-		if (asked === undefined || asked === null) continue;
 		const answered = at(reply, got);
-		const missing = answered === undefined || answered === null;
-		// Without the amount nobody can tell whose reply it is.
-		if (missing ? how !== 'text' : !same[how](asked, answered)) return got;
+		if (asked === undefined || asked === null) {
+			const none = answered === undefined || answered === null;
+			// Sent now without an end, a repeat or a day, and answered with one.
+			if (unsent === 'none' && !none) return got;
+			if (
+				unsent === 'soon' &&
+				!none &&
+				Date.parse(String(answered)) > Date.now() + 7 * DAY
+			)
+				return got;
+			continue;
+		}
+		// A field that is not there says nothing. Without the amount nobody can tell whose
+		// reply it is.
+		if (answered === undefined && how !== 'amount' && how !== 'cents') continue;
+		if (
+			answered === undefined ||
+			answered === null ||
+			!same[how](asked, answered)
+		)
+			return got;
+	}
+	// A quote that ran out is replaced by a new one, so one of the two amounts can change.
+	if (id === 'international.createTransfer') {
+		const differs = (side: string) =>
+			!same.amount(
+				at(args, 'body.' + side + '.value'),
+				at(reply, 'transfer.' + side + '.value'),
+			);
+		if (differs('source_amount') && differs('target_amount'))
+			return 'transfer.source_amount.value';
 	}
 	const rows = at(args, 'body.bulk_transfers');
 	if (id === 'bulkTransfers.create' && Array.isArray(rows)) {
 		const asked = new Set(
-			rows.map((row) => String(at(row, 'client_transfer_id'))),
+			rows.map((one) => String(at(one, 'client_transfer_id'))),
 		);
 		const results = at(reply, 'bulk_transfer.results');
 		const count = at(reply, 'bulk_transfer.total_count');
@@ -207,26 +400,71 @@ function difference(
 			return 'bulk_transfer.total_count';
 		if (
 			Array.isArray(results) &&
-			results.some((row) => !asked.has(String(at(row, 'client_transfer_id'))))
+			results.some((one) => !asked.has(String(at(one, 'client_transfer_id'))))
 		)
 			return 'bulk_transfer.results';
 	}
 	const list = at(args, 'body.request_multi_transfer.transfers');
 	if (id === 'requests.createTransfers' && Array.isArray(list)) {
+		const group = 'request_multi_transfer.';
 		const total = list.reduce<number>(
-			(sum, row) => sum + cents(at(row, 'amount')),
+			(sum, one) => sum + cents(at(one, 'amount')),
 			0,
 		);
-		const got = 'request_multi_transfer.total_transfers_amount';
-		if (total !== cents(at(reply, got))) return got;
+		if (total !== cents(at(reply, group + 'total_transfers_amount')))
+			return group + 'total_transfers_amount';
+		const count = at(reply, group + 'total_transfers_count');
+		if (count !== undefined && count !== list.length)
+			return group + 'total_transfers_count';
+		const made = at(reply, group + 'transfers');
+		if (Array.isArray(made) && listed(made.map(row)) !== listed(list.map(row)))
+			return group + 'transfers';
 	}
 	// A request comes back under the name of its kind.
-	if (id === 'requests.decline' && reply && typeof reply === 'object')
-		return Object.values(reply).some((row) => at(row, 'id') === args.id)
-			? undefined
-			: 'id';
+	if (id === 'requests.decline' && reply && typeof reply === 'object') {
+		const found = Object.values(reply).find((one) => at(one, 'id') === args.id);
+		if (!found) return 'id';
+		const [note, shown] = [
+			at(args, 'body.declined_note'),
+			at(found, 'declined_note'),
+		];
+		if (
+			note !== undefined &&
+			shown !== undefined &&
+			!same.text(note, shown ?? '')
+		)
+			return 'declined_note';
+	}
 	return;
 }
+/** A new payee of one transfer: the reply has only the ID it was saved under. */
+export function newPayee(id: Id, args: Fields, reply: Unchecked) {
+	const group =
+		id === 'sepaTransfers.create' || id === 'recurringTransfers.create'
+			? GROUPS[id]
+			: undefined;
+	const iban = group && at(args, group + '.beneficiary.iban');
+	const saved =
+		group && at(reply, group.replace('body.', '') + '.beneficiary_id');
+	return typeof iban === 'string' && typeof saved === 'string'
+		? { iban, saved }
+		: undefined;
+}
+export const sameIban = (one: Unchecked, other: Unchecked) =>
+	solid(one) === solid(other);
+/** The names of files that Qonto shows, all of them ones that were sent. */
+export const onlyThese = (sent: string[], got: Unchecked[]) => {
+	const names = new Set(sent.map(fold));
+	return got.every(
+		(name) => name === undefined || name === null || names.has(fold(name)),
+	);
+};
+export const usedKey = (differs: string, look: string) =>
+	'the reply does not belong to this request: ' +
+	differs +
+	' differs. It looks like the answer to an earlier one with the same idempotency_key, which Qonto keeps for 30 minutes. Look at ' +
+	look +
+	' to see what was really made, and do not send this again before that';
 const PAYMENTS: Partial<Record<Id, string>> = {
 	'sepaTransfers.create': 'transfer',
 	'recurringTransfers.create': 'recurring_transfer',
@@ -297,12 +535,7 @@ export function problemWith(
 	if (differs)
 		return {
 			status: 409,
-			text:
-				'the reply does not belong to this request: ' +
-				differs +
-				' differs. It looks like the answer to an earlier one with the same idempotency_key, which Qonto keeps for 30 minutes. Look at ' +
-				(LOOK[id] ?? 'requests.list') +
-				' to see what was really made, and do not send this again before that',
+			text: usedKey(differs, LOOK[id] ?? 'requests.list'),
 		};
 	const text = notDone(id, reply);
 	return text ? { status: 422, text } : undefined;

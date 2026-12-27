@@ -286,7 +286,14 @@ it('leaves the end out when a transfer or a direct debit has none', async () => 
 	for (const [id, group, field] of none) {
 		const c = cases.find((x) => x.id === id)!;
 		const body = c.args.body as Record<string, Json>;
-		answer(c, reply(c.response, { status: c.status ?? 200 }));
+		const saved = (c.response as Record<string, Json>)[group];
+		answer(
+			c,
+			reply(
+				{ [group]: { ...saved, [field]: null } },
+				{ status: c.status ?? 200 },
+			),
+		);
 		await call(id, {
 			...c.args,
 			body: { ...body, [group]: { ...body[group], [field]: null } },
@@ -297,7 +304,18 @@ it('leaves the end out when a transfer or a direct debit has none', async () => 
 	const c = cases.find((x) => x.id === 'requests.createTransfer')!;
 	const asked = (c.args.body as Record<string, Json>).request_transfer!;
 	for (const last_recurrence_date of [null, '2097-06-30']) {
-		answer(c, reply(c.response));
+		const { request_transfer: made } = c.response as Record<string, Json>;
+		answer(
+			c,
+			reply({
+				request_transfer: {
+					...made,
+					scheduled_date: '2097-01-31',
+					recurrence: 'monthly',
+					last_recurrence_date,
+				},
+			}),
+		);
 		await call(c.id, {
 			...c.args,
 			body: {

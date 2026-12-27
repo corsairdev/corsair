@@ -332,8 +332,16 @@ export const webhookContract = {
 			if (!made.length) throw denied;
 		} catch (error) {
 			// Nothing would know about these. The first error says what went wrong.
+			// One can be there although its answer was lost. It is on our address and was not
+			// there before.
+			const now = await hooksAt(ctx, (url) => url === target).catch(() => []);
+			const known = new Set(before.map(({ id }) => id));
+			const ours = new Set([
+				...made,
+				...now.map(({ id }) => id).filter((id) => !known.has(id)),
+			]);
 			const undone = await Promise.allSettled(
-				made.map((id) => remove(ctx, id)),
+				[...ours].map((id) => remove(ctx, id)),
 			);
 			const left = undone.filter(({ status }) => status === 'rejected').length;
 			if (left) {
