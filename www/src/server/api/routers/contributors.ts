@@ -4,7 +4,7 @@ import { z } from 'zod';
 
 import { user } from '@/db/auth-schema';
 import { contributorDisplayName } from '@/lib/page-seo';
-import { buildContributorRankings } from '@/server/contributor-rankings';
+import { getContributorSummary } from '@/server/contributor-rankings';
 import { getGithubUserAvatar } from '@/server/github-users';
 
 import { githubUsernameSchema } from '../schemas/usernames';
@@ -33,10 +33,7 @@ export const contributorsRouter = createTRPCRouter({
 				});
 			}
 
-			const rankings = await buildContributorRankings(ctx.db);
-			const rankingEntry = rankings.find(
-				(entry) => entry.userId === profileUser.id,
-			);
+			const summary = await getContributorSummary(ctx.db, profileUser.id);
 			const avatarUrl = await getGithubUserAvatar(profileUser.githubUsername);
 
 			return {
@@ -47,10 +44,7 @@ export const contributorsRouter = createTRPCRouter({
 				githubUsername: profileUser.githubUsername,
 				discordUsername: profileUser.discordUsername,
 				avatarUrl,
-				completedPoints: rankingEntry?.completedPoints ?? 0,
-				pendingPoints: rankingEntry?.pendingPoints ?? 0,
-				totalPoints: rankingEntry?.totalPoints ?? 0,
-				integrations: rankingEntry?.integrations ?? [],
+				...summary,
 				memberSince: profileUser.createdAt.toISOString(),
 			};
 		}),
