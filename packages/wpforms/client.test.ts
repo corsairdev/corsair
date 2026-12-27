@@ -40,6 +40,7 @@ it.each([
 	['https://bakery.example.org/wp-login.php', ORIGIN],
 	['https://example.org/shop/wp-json/', 'https://example.org/shop'],
 	['http://localhost:8080/', 'http://localhost:8080'],
+	['https://bücher.example/wp-admin/', 'https://xn--bcher-kva.example'],
 ])('reads the site address %s', (given, root) => {
 	expect(siteRoot(given)).toBe(root);
 });
@@ -159,9 +160,9 @@ it('explains what the site refused, without its words', async () => {
 		expect(message).toContain(words);
 		expect(message).not.toContain('private');
 	}
-	expect(mock.mock.calls.every(([url]) => String(url).startsWith(ORIGIN))).toBe(
-		true,
-	);
+	expect(
+		mock.mock.calls.every(([url]) => new URL(String(url)).origin === ORIGIN),
+	).toBe(true);
 });
 
 it('says so when a change left the field as it was', async () => {

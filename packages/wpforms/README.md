@@ -29,11 +29,11 @@ const result = await corsair.wpforms.api.forms.list({"limit": 20});
 
 Needs WordPress 6.9 and WPForms 1.9.9 or later, Lite or Pro. Changes need WPForms 1.10.2. If WPForms says that changes are switched off, turn on "Enable MCP Write Access" under WPForms > Tools > AI MCP. Entries need WPForms Pro: Lite only emails them.
 
-Corsair sees and changes what the WordPress user may, so an editor or administrator fits best.
+Corsair sees and changes what the WordPress user may. Take an administrator: WPForms lets nobody else in, unless WPForms Pro gives another role access under WPForms > Settings > Access.
 
 Forms go by their id. Field ids are numbers inside one form, and forms.get shows them. A field with the id 0, which some templates have, cannot be changed here. WPForms has no call to delete a form or a field, to change their order, or to set notifications and spam protection.
 
-WPForms saves the whole form with each change, so two changes at the same moment can undo each other. Corsair sends its own changes of one form one after another. Leave the form builder closed meanwhile.
+WPForms saves the whole form with each change, so two changes at the same moment can undo each other. Send changes to one form one after another, wait for each answer, and leave the form builder closed meanwhile.
 
 Entries are what visitors wrote, with their IP address. Dates are in the time zone of the site.
 
