@@ -119,10 +119,8 @@ async function found(resolved: string, args: Loose) {
 	const number = /^\d+$/.test(String(transactionId));
 	const missed =
 		'Commas does not find this payment by its number, which does not mean that there is none. Nothing was changed. Give the order ID (ORD-...) or the id in letters: paymentId of the event payment.succeeded.';
-	// Anything can be thrown; only a "not found" for a number is explained here. It stays the error of the API.
-	const reply = await request(resolved, 'transactions.get', {
-		transactionId,
-	}).catch((error: unknown) => {
+	// `unknown`, because anything can be thrown. Only a "not found" for a number is explained here, and it stays the error of the API.
+	const explained = (error: unknown) => {
 		if (!number || !(error instanceof ApiError) || error.status !== 404)
 			throw error;
 		const { request: sent, url, status, statusText, retryAfter } = error;
@@ -132,7 +130,10 @@ async function found(resolved: string, args: Loose) {
 			missed,
 			{ retryAfter },
 		);
-	});
+	};
+	const reply = await request(resolved, 'transactions.get', {
+		transactionId,
+	}).catch(explained);
 	if (number && String(Object(Object(reply).data).id) !== String(transactionId))
 		throw new Error(missed);
 	return reply;
@@ -195,6 +196,9 @@ async function narrowed(
 	return reply;
 }
 
+/** The keys in the documentation. Used by several people or for several payments, one would hide a payment behind another. */
+const PRINTED = ['charge-2026-09-01-001', 'refund-2026-09-01-001'];
+
 /** A charge is paid when its status is "succeeded". A bank payment can be accepted and still be under way. */
 // Replies have passed no schema yet, so anything can come in.
 function charged(reply: unknown) {
@@ -222,6 +226,10 @@ export async function send(resolved: string, id: Id, args: Loose) {
 			Object(args.newInvoiceRecipient).email,
 			args.ccEmail,
 			args.bccEmail,
+		);
+	if (PRINTED.includes(String(args.idempotency_key)))
+		throw new Error(
+			`Commas ${id}: this idempotency_key stands in the documentation. Make one of your own. Nothing was sent.`,
 		);
 	if (id === 'transactions.get') return found(resolved, args);
 	if (id === 'transactions.refund' && /^\d+$/.test(String(args.transactionId)))

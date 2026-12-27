@@ -25,7 +25,7 @@ const sent = (call = -1) => {
 		body: init?.body ? JSON.parse(String(init.body)) : null,
 	};
 };
-const words = (promise: Promise<unknown>) =>
+const words = <T>(promise: Promise<T>) =>
 	promise.then(
 		() => 'no failure',
 		(error: Error) => error.message,
@@ -111,7 +111,7 @@ test('a payment given by number is refunded only when Commas finds the same one'
 				{ status: 404, headers: { 'Retry-After': '3' } },
 			);
 		mock.mockResolvedValueOnce(gone());
-		const text = await words(call());
+		const text = await words<object>(call());
 		mock.mockResolvedValueOnce(gone());
 		// It is still the error of the API, for the handlers that look at its status.
 		await expect(call()).rejects.toMatchObject({
@@ -337,6 +337,22 @@ test('what stands in the examples is never sent, and neither is a hidden address
 			api.invoices.create({ ...invoice, bccEmail: 'boss@example.org' }),
 		),
 	).toContain('only for examples');
+	expect(
+		await words(
+			api.customers.charge({
+				...charge,
+				idempotency_key: 'charge-2026-09-01-001',
+			}),
+		),
+	).toContain('stands in the documentation');
+	expect(
+		await words(
+			api.transactions.refund({
+				...refund,
+				idempotency_key: 'refund-2026-09-01-001',
+			}),
+		),
+	).toContain('stands in the documentation');
 	expect(mock).not.toHaveBeenCalled();
 	// The unit of a discount is not documented, and the invoice is emailed before anybody sees it.
 	expect(

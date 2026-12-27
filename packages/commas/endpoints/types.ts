@@ -346,7 +346,7 @@ export const commasEndpointInputSchemas = {
 			.max(100)
 			.optional()
 			.describe(
-				'Results per page, at most 100. How many come without it differs, so go on while pagination.has_more is true.',
+				'Results per page, at most 100. How many come without it differs, so go on until pagination.has_more is false.',
 			),
 	}),
 	'checkoutSessions.createEmbedded': z.strictObject({
@@ -383,7 +383,7 @@ export const commasEndpointInputSchemas = {
 			.max(100)
 			.optional()
 			.describe(
-				'Results per page, at most 100. How many come without it differs, so go on while pagination.has_more is true.',
+				'Results per page, at most 100. How many come without it differs, so go on until pagination.has_more is false.',
 			),
 	}),
 	'customers.listPaymentMethods': z.strictObject({
@@ -433,7 +433,7 @@ export const commasEndpointInputSchemas = {
 			.max(100)
 			.optional()
 			.describe(
-				'Results per page, at most 100. How many come without it differs, so go on while pagination.has_more is true.',
+				'Results per page, at most 100. How many come without it differs, so go on until pagination.has_more is false.',
 			),
 	}),
 	'subscriptions.listForSession': z.strictObject({
@@ -448,7 +448,7 @@ export const commasEndpointInputSchemas = {
 			.max(100)
 			.optional()
 			.describe(
-				'Results per page, at most 100. How many come without it differs, so go on while pagination.has_more is true.',
+				'Results per page, at most 100. How many come without it differs, so go on until pagination.has_more is false.',
 			),
 	}),
 	'subscriptions.listForProduct': z.strictObject({
@@ -463,7 +463,7 @@ export const commasEndpointInputSchemas = {
 			.max(100)
 			.optional()
 			.describe(
-				'Results per page, at most 100. How many come without it differs, so go on while pagination.has_more is true.',
+				'Results per page, at most 100. How many come without it differs, so go on until pagination.has_more is false.',
 			),
 	}),
 	'subscriptions.cancel': z.strictObject({
@@ -957,7 +957,7 @@ export const commasEndpointInputSchemas = {
 			.max(100)
 			.optional()
 			.describe(
-				'Results per page, at most 100. Raise page while data.next_page_url is not null.',
+				'Results per page, at most 100. Go on with the next page only while data.next_page_url holds an address. Missing or null, this was the last page.',
 			),
 	}),
 	'products.create': z
@@ -1048,7 +1048,7 @@ export const commasEndpointInputSchemas = {
 			.max(100)
 			.optional()
 			.describe(
-				'Results per page, at most 100. How many come without it differs, so go on while pagination.has_more is true.',
+				'Results per page, at most 100. How many come without it differs, so go on until pagination.has_more is false.',
 			),
 	}),
 	'invoices.list': z.strictObject({
@@ -1205,7 +1205,7 @@ export const commasEndpointInputSchemas = {
 			.max(100)
 			.optional()
 			.describe(
-				'Results per page, at most 100. How many come without it differs, so go on while pagination.has_more is true.',
+				'Results per page, at most 100. How many come without it differs, so go on until pagination.has_more is false.',
 			),
 	}),
 	'transactions.refund': z.strictObject({

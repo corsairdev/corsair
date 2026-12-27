@@ -309,7 +309,7 @@ export const routes = {
 		path: '/public-api/webhook-subscriptions',
 		riskLevel: 'read',
 		description:
-			'List webhooks with their events. Of each address only the server is shown, so to make one again the whole address has to come from the person.',
+			'List all webhooks with their events. It takes no paging. Of each address only the server is shown, so to make one again the whole address has to come from the person.',
 	},
 	'webhooks.create': {
 		method: 'POST',

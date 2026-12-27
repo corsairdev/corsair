@@ -51,7 +51,7 @@ pnpm add @corsair-dev/commas
 | `transactions.refund` | `commas.api.transactions.refund` | `destructive` | Give back all or part of a payment, now, to the way it was paid. You also pay the processing fee, shown as proportional_fee. A bank transfer (ACH) can be refunded only once it has settled. |
 | `webhooks.create` | `commas.api.webhooks.create` | `destructive` | Send events, with details of buyers and payments, to an address. The signing secret in secret_key is shown only here. |
 | `webhooks.delete` | `commas.api.webhooks.delete` | `destructive` | Delete a webhook. Its address gets no more events. |
-| `webhooks.list` | `commas.api.webhooks.list` | `read` | List webhooks with their events. Of each address only the server is shown, so to make one again the whole address has to come from the person. |
+| `webhooks.list` | `commas.api.webhooks.list` | `read` | List all webhooks with their events. It takes no paging. Of each address only the server is shown, so to make one again the whole address has to come from the person. |
 | `webhooks.test` | `commas.api.webhooks.test` | `destructive` | Send a made-up event to the address of a webhook, which may act on it as if someone had paid. For payments and most subscription events the test has another shape than a real event. |
 
 ## Auth
