@@ -228,6 +228,7 @@ describe('setup', () => {
 	let hooks: { id: string; url: string; token?: string; triggers?: string[] }[];
 	let sent: string[];
 	let refuse: [number, object] | undefined;
+	let stays = false;
 	let size = 50;
 	let next = 0;
 	const ctx = () =>
@@ -241,6 +242,7 @@ describe('setup', () => {
 	beforeEach(() => {
 		sent = [];
 		refuse = undefined;
+		stays = false;
 		size = 50;
 		hooks = [{ id: 'other', url: 'https://x.example' }];
 		mock.mockReset().mockImplementation(async (address, init) => {
@@ -257,6 +259,7 @@ describe('setup', () => {
 					data: hooks.slice(from, from + size),
 				});
 			if (init?.method === 'DELETE') {
+				if (stays) return Response.json({ message: 'Webhook in use' });
 				hooks = hooks.filter((row) => row.id !== id);
 				return new Response(null, { status: 204 });
 			}
@@ -346,8 +349,20 @@ describe('setup', () => {
 		await drop('old https://elsewhere.example');
 		expect(sent).toEqual(['GET', 'GET']);
 		await drop(`old ${target}`);
-		expect(sent.slice(-2).sort()).toEqual(['DELETE copy', 'DELETE old']);
+		expect(sent.filter((one) => one.startsWith('DELETE')).sort()).toEqual([
+			'DELETE copy',
+			'DELETE old',
+		]);
 		expect(hooks.map(({ id }) => id)).toEqual(['other']);
+	});
+
+	test('does not call a webhook gone while Kiwify still lists it', async () => {
+		hooks.push({ id: 'old', url: target });
+		stays = true;
+		await expect(
+			contract.unsubscribe!(ctx(), { vendorId: `old ${target}` } as never),
+		).rejects.toThrow('can go on sending');
+		expect(hooks.map(({ id }) => id)).toEqual(['other', 'old']);
 	});
 
 	test('does not call a webhook gone when it could not read the whole list', async () => {

@@ -112,5 +112,10 @@ export const subscriber = {
 		);
 		const failed = done.find((one) => one.status === 'rejected');
 		if (failed) throw failed.reason;
+		// An answer can be a message that does not say what happened, so the list decides.
+		if (done.length && (await at(ctx, target)).length)
+			throw new Error(
+				'Kiwify still lists the webhook at our address after the deletion, so it can go on sending.',
+			);
 	},
 };

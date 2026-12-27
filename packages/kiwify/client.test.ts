@@ -162,7 +162,7 @@ test('a repeated key shows as the earlier payout, not as a new one', async () =>
 			Response.json({ id: key, amount, status: 'pending_review', created_at });
 	const made = () => Response.json({ id: key });
 	// The examples of Kiwify show 49633 and 99633: what was asked for, less the fee of R$ 3.67.
-	for (const shown of [50000, 49633, 49900]) {
+	for (const shown of [50000, 49633]) {
 		answers(payout(shown), made);
 		const done = await ask(50000);
 		expect(done).toMatchObject({ amount: shown, status: 'pending_review' });
@@ -211,17 +211,33 @@ test('a repeated key shows as the earlier payout, not as a new one', async () =>
 		);
 		expect(note).toContain('Do not ask again with a new key');
 	}
-	// A little less that is no fee shows up as well.
-	answers(payout(49950), made);
+	// A little less that is no fee shows up as well. US$ 1.00 is the fee abroad, and the reply names no currency.
+	for (const shown of [49950, 49900]) {
+		answers(payout(shown), made);
+		expect(await ask(50000)).toMatchObject({
+			amount: shown,
+			note: expect.stringContaining('not what was asked for'),
+		});
+	}
+	// Old and less by the fee abroad: the same payout asked for again.
+	answers(payout(49900, old), made);
 	expect(await ask(50000)).toMatchObject({
-		amount: 49950,
-		note: expect.stringContaining('not what was asked for'),
+		amount: 49900,
+		note: expect.stringContaining('Nothing new was paid out'),
 	});
 	// Reading it back can fail. The payout is requested all the same.
 	for (const read of [
 		() => new Response(null, { status: 500 }),
 		() => Response.json({ id: key }),
-		...['unavailable', '', null, true, [], '9'.repeat(400)].map(
+		...[
+			'unavailable',
+			'',
+			null,
+			true,
+			[],
+			'9'.repeat(400),
+			'50000.00000000000001',
+		].map(
 			(amount) => () => Response.json({ id: key, amount, created_at: old }),
 		),
 	]) {

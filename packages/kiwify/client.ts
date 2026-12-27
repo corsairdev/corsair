@@ -132,8 +132,10 @@ function shown(row: unknown, created = false) {
 
 /** The key in the documentation. Someone has used it, so it would name an earlier payout. */
 const PRINTED = '8606aae0-e036-4e55-998a-e0a8de7bf54f';
-/** What Kiwify can take off the amount it shows afterwards: nothing, R$ 3.67, or US$ 1.00 for one abroad. */
-const FEES = [0, 367, 100];
+/** What Kiwify can take off the amount it shows afterwards: nothing, or its fee of R$ 3.67. */
+const FEES = [0, 367];
+/** A payout abroad costs US$ 1.00. The reply names no currency, so this difference is not proof of one. */
+const FEE_ABROAD = 100;
 const MINUTES = 5;
 
 /**
@@ -158,19 +160,20 @@ async function paidOut(resolved: string, args: Loose) {
 		() => undefined,
 	);
 	const { amount, created_at } = Object(payout);
-	// An empty text would count as 0 and a very long one as Infinity, so only a short row of digits is an amount.
-	if (!payout || !/^\d{1,15}(\.\d+)?$/.test(String(amount)))
+	// Amounts are whole centavos. An empty text would count as 0, a very long one as Infinity, and a fraction can be rounded away.
+	if (!payout || !/^\d{1,15}$/.test(String(amount)))
 		return {
 			...Object(reply),
 			note: 'Requested. Its amount and status could not be read: look at payouts.get. Do not ask again with a new key.',
 		};
-	const same = FEES.includes(Number(args.amount) - Number(amount));
+	const less = Number(args.amount) - Number(amount);
+	const same = FEES.includes(less);
 	// Only the time proves that a payout is an earlier one. What Kiwify takes off the amount can differ by account,
 	// and a time without its zone can look hours old.
 	const earlier =
 		/(Z|[+-]\d\d:?\d\d)$/i.test(String(created_at)) &&
 		Date.parse(String(created_at)) < asked - MINUTES * 60_000;
-	if (earlier && !same)
+	if (earlier && !same && less !== FEE_ABROAD)
 		throw new Error(
 			`Kiwify payouts.create: this idempotency_key belongs to an earlier payout of ${Number(amount)}. Nothing new was paid out. Another payout needs a new key.`,
 		);
