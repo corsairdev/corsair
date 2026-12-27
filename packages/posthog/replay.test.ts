@@ -1,0 +1,418 @@
+import { gzipSync } from 'node:zlib';
+import { packPostHogCredentials, resetPostHogClientCache } from './client';
+
+jest.mock('corsair/core', () => ({
+	logEventFromContext: jest.fn(async () => null),
+}));
+
+import {
+	sessionRecordingsList,
+	sessionRecordingsSnapshots,
+	sessionRecordingsSummaries,
+	sessionRecordingsTimeline,
+} from './endpoints/recordings';
+import { ReplayTimeline, readReplayPart } from './replay';
+
+// The endpoints only read `ctx.key`; the rest of the context is stubbed.
+const ctx = {
+	key: packPostHogCredentials({
+		key: 'phx_test',
+		projectId: '5',
+		host: 'https://us.posthog.com',
+	}),
+} as never;
+
+const START = Date.parse('2026-12-26T23:32:00.000Z');
+const TAB = 'tab-a';
+
+let nextId = 1;
+beforeEach(() => {
+	nextId = 1;
+	resetPostHogClientCache();
+});
+afterEach(() => jest.restoreAllMocks());
+
+type TestNode = {
+	id: number;
+	type: number;
+	tagName?: string;
+	attributes?: Record<string, string>;
+	textContent?: string;
+	childNodes?: TestNode[];
+};
+const el = (
+	tagName: string,
+	attributes: Record<string, string> = {},
+	...childNodes: TestNode[]
+): TestNode => ({ id: nextId++, type: 2, tagName, attributes, childNodes });
+const text = (textContent: string): TestNode => ({
+	id: nextId++,
+	type: 3,
+	textContent,
+});
+
+/** PostHog's packing: gzipped bytes, one character per byte. */
+const pack = (value: unknown) =>
+	gzipSync(JSON.stringify(value)).toString('latin1');
+const line = (event: object, tab = TAB) => JSON.stringify([tab, event]);
+const at = (seconds: number) => START + seconds * 1000;
+
+function timelineOf(events: object[]) {
+	const timeline = new ReplayTimeline(START);
+	for (const event of events) timeline.add(TAB, event as never);
+	return timeline;
+}
+
+function mockPostHog(answer: (url: URL) => Response) {
+	const urls: URL[] = [];
+	jest.spyOn(globalThis, 'fetch').mockImplementation(async (input) => {
+		const url = new URL(String(input));
+		urls.push(url);
+		return answer(url);
+	});
+	return urls;
+}
+const json = (body: unknown) =>
+	new Response(JSON.stringify(body), {
+		headers: { 'Content-Type': 'application/json' },
+	});
+// The content type PostHog sends; it starts with "application/json", and must
+// still be read line by line.
+const jsonl = (lines: string[]) =>
+	new Response(Buffer.from(lines.join('\n')), {
+		headers: { 'Content-Type': 'application/jsonl' },
+	});
+
+describe('readReplayPart', () => {
+	it('unpacks a packed snapshot and packed fields of a change', () => {
+		const snapshot = { node: el('html', {}, el('body', {}, text('héllo'))) };
+		const part = readReplayPart(
+			Buffer.from(
+				[
+					line({ type: 2, timestamp: 1, cv: '2024-10', data: pack(snapshot) }),
+					line({
+						type: 3,
+						timestamp: 2,
+						cv: '2024-10',
+						data: { source: 0, adds: pack([{ parentId: 1 }]), removes: [] },
+					}),
+					'',
+				].join('\n'),
+			),
+		);
+		expect(part.skipped).toBe(0);
+		expect(part.events[0]).toEqual({
+			window_id: TAB,
+			event: { type: 2, timestamp: 1, data: snapshot },
+		});
+		expect(part.events[1]?.event.data).toEqual({
+			source: 0,
+			adds: [{ parentId: 1 }],
+			removes: [],
+		});
+	});
+
+	it('counts what it cannot read instead of dropping it in silence', () => {
+		const part = readReplayPart(
+			Buffer.from(
+				[
+					'not json',
+					line({
+						type: 2,
+						timestamp: 1,
+						cv: '2024-10',
+						data: '\u001f\u008bbroken',
+					}),
+					line({ type: 4, timestamp: 2, data: { href: 'https://a.test/' } }),
+				].join('\n'),
+			),
+		);
+		expect(part.skipped).toBe(2);
+		expect(part.events).toHaveLength(1);
+	});
+});
+
+describe('ReplayTimeline', () => {
+	it('names a click by the button around it', () => {
+		const icon = el('svg');
+		const page = el(
+			'html',
+			{},
+			el('head', {}, el('style', {}, text('.a{}'))),
+			el('body', {}, el('button', {}, icon, text('Sign in  to WHOOP'))),
+		);
+		const { steps } = timelineOf([
+			{ type: 4, timestamp: at(1), data: { href: 'https://a.test/me' } },
+			{ type: 2, timestamp: at(1), data: { node: page } },
+			{
+				type: 3,
+				timestamp: at(15.13),
+				data: { source: 2, type: 2, id: icon.id, x: 1351.4, y: 353 },
+			},
+		]);
+		expect(steps).toEqual([
+			expect.objectContaining({ type: 'page', text: 'https://a.test/me' }),
+			expect.objectContaining({ type: 'screen', text: 'Sign in to WHOOP' }),
+			{
+				at: '2026-12-26T23:32:15.130Z',
+				seconds: 15.1,
+				tab: 1,
+				type: 'click',
+				text: 'Sign in to WHOOP',
+				element: 'button',
+				x: 1351,
+				y: 353,
+			},
+		]);
+	});
+
+	it('reads added text once, in page order', () => {
+		const body = el('body');
+		const card = el('div');
+		const last = text('WHOOP');
+		const first = text('Connect');
+		const { steps } = timelineOf([
+			{ type: 2, timestamp: at(0), data: { node: el('html', {}, body) } },
+			{
+				type: 3,
+				timestamp: at(1),
+				data: {
+					source: 0,
+					// rrweb sends the last child first and points the others at it.
+					adds: [
+						{ parentId: body.id, nextId: null, node: card },
+						{ parentId: card.id, nextId: null, node: last },
+						{ parentId: card.id, nextId: last.id, node: first },
+					],
+				},
+			},
+		]);
+		expect(steps.map((step) => step.text)).toEqual(['Connect WHOOP']);
+	});
+
+	it('leaves out an extension panel and reports it', () => {
+		const html = el('html', {}, el('head'), el('body', {}, text('Our page')));
+		const { steps, foreignElements } = timelineOf([
+			{ type: 2, timestamp: at(0), data: { node: html } },
+			{
+				type: 3,
+				timestamp: at(1),
+				data: {
+					source: 0,
+					adds: [
+						{
+							parentId: html.id,
+							nextId: null,
+							node: el('div', { id: 'panel' }, text('Upgrade Now')),
+						},
+					],
+				},
+			},
+		]);
+		expect(steps.map((step) => step.text)).toEqual(['Our page']);
+		expect([...foreignElements]).toEqual(['div#panel']);
+	});
+
+	it('keeps typing in one field as one step', () => {
+		const field = el('input', { placeholder: 'you@example.com' });
+		const type = (seconds: number, value: string) => ({
+			type: 3,
+			timestamp: at(seconds),
+			data: { source: 5, id: field.id, text: value },
+		});
+		const { steps } = timelineOf([
+			{
+				type: 2,
+				timestamp: at(0),
+				data: { node: el('html', {}, el('body', {}, field)) },
+			},
+			type(1, '*'),
+			type(2, '**'),
+			type(3, '***'),
+		]);
+		expect(steps).toEqual([
+			expect.objectContaining({
+				type: 'input',
+				seconds: 1,
+				text: '***',
+				element: 'input: you@example.com',
+			}),
+		]);
+	});
+
+	it('reports failed and slow requests, console errors and tab switches', () => {
+		const request = (name: string, status: number, duration: number) => ({
+			name,
+			responseStatus: status,
+			duration,
+			timestamp: at(2),
+		});
+		const { steps } = timelineOf([
+			{
+				type: 6,
+				timestamp: at(9),
+				data: {
+					plugin: 'rrweb/network@1',
+					payload: {
+						requests: [
+							request('/ok', 200, 80),
+							request('/broken', 500, 80),
+							request('/slow', 200, 4595),
+						],
+					},
+				},
+			},
+			{
+				type: 6,
+				timestamp: at(3),
+				data: {
+					plugin: 'rrweb/console@1',
+					payload: { level: 'error', payload: ['Boom'] },
+				},
+			},
+			{ type: 5, timestamp: at(4), data: { tag: 'window hidden' } },
+		]);
+		expect(steps.map(({ type, text, status }) => [type, text, status])).toEqual(
+			[
+				['request_failed', '/broken', 500],
+				['request_slow', '/slow', 200],
+				['console', 'error: Boom', undefined],
+				['tab_hidden', undefined, undefined],
+			],
+		);
+	});
+});
+
+describe('sessionRecordings.timeline', () => {
+	const sources = (count: number, source = 'blob_v2') =>
+		Array.from({ length: count }, (_, key) => ({
+			source,
+			blob_key: String(key),
+			start_timestamp: new Date(at(key)).toISOString(),
+		}));
+	const pagePerPart = (url: URL) => {
+		const first = Number(url.searchParams.get('start_blob_key'));
+		const last = Number(url.searchParams.get('end_blob_key'));
+		return jsonl(
+			Array.from({ length: last - first + 1 }, (_, i) =>
+				line({
+					type: 4,
+					timestamp: at(first + i),
+					data: { href: `https://a.test/${first + i}` },
+				}),
+			),
+		);
+	};
+
+	it('reads every part, in ranges PostHog accepts', async () => {
+		const urls = mockPostHog((url) =>
+			url.searchParams.has('blob_v2')
+				? json({ sources: sources(10) })
+				: pagePerPart(url),
+		);
+		const result = await sessionRecordingsTimeline(ctx, { id: 'r1' });
+		expect(
+			urls
+				.slice(1)
+				.map((url) => [
+					url.searchParams.get('start_blob_key'),
+					url.searchParams.get('end_blob_key'),
+				]),
+		).toEqual([
+			['0', '7'],
+			['8', '9'],
+		]);
+		expect(result.steps).toHaveLength(10);
+		expect(result.next_blob_key).toBeNull();
+	});
+
+	it('stops at max_steps and says where to go on', async () => {
+		mockPostHog((url) =>
+			url.searchParams.has('blob_v2')
+				? json({ sources: sources(10) })
+				: pagePerPart(url),
+		);
+		const first = await sessionRecordingsTimeline(ctx, {
+			id: 'r1',
+			max_steps: 5,
+		});
+		expect(first.next_blob_key).toBe(8);
+		const rest = await sessionRecordingsTimeline(ctx, {
+			id: 'r1',
+			start_blob_key: 8,
+		});
+		expect(rest.steps.map((step) => step.text)).toEqual([
+			'https://a.test/8',
+			'https://a.test/9',
+		]);
+		expect(rest.next_blob_key).toBeNull();
+	});
+
+	it('says so when the recording is stored in a form it cannot read', async () => {
+		mockPostHog(() => json({ sources: sources(1, 'blob_v2_lts') }));
+		await expect(sessionRecordingsTimeline(ctx, { id: 'r1' })).rejects.toThrow(
+			'blob_v2_lts',
+		);
+	});
+});
+
+describe('sessionRecordings.snapshots', () => {
+	it('returns unpacked events for a range', async () => {
+		mockPostHog(() =>
+			jsonl([
+				line({ type: 4, timestamp: 1, data: { href: 'https://a.test/' } }),
+			]),
+		);
+		expect(
+			await sessionRecordingsSnapshots(ctx, { id: 'r1', start_blob_key: 3 }),
+		).toEqual({
+			events: [
+				{
+					window_id: TAB,
+					event: { type: 4, timestamp: 1, data: { href: 'https://a.test/' } },
+				},
+			],
+			skipped_events: 0,
+		});
+	});
+
+	it('refuses a range PostHog would refuse', async () => {
+		const urls = mockPostHog(() => json({}));
+		await expect(
+			sessionRecordingsSnapshots(ctx, {
+				id: 'r1',
+				start_blob_key: 0,
+				end_blob_key: 20,
+			}),
+		).rejects.toThrow('at most 20 parts');
+		expect(urls).toHaveLength(0);
+	});
+});
+
+describe('sessionRecordings.list', () => {
+	it('sends lists as JSON text', async () => {
+		const urls = mockPostHog(() => json({ results: [] }));
+		await sessionRecordingsList(ctx, { session_ids: ['a', 'b'], limit: 2 });
+		expect(urls[0]?.searchParams.get('session_ids')).toBe('["a","b"]');
+		expect(urls[0]?.searchParams.get('limit')).toBe('2');
+	});
+
+	it('refuses a filter it does not know instead of listing everything', async () => {
+		const urls = mockPostHog(() => json({ results: [] }));
+		await expect(
+			sessionRecordingsList(ctx, { session_id: 'a' } as never),
+		).rejects.toThrow('session_id');
+		expect(urls).toHaveLength(0);
+	});
+});
+
+describe('sessionRecordings.summaries', () => {
+	it('reads one scan when its id is given', async () => {
+		const urls = mockPostHog(() => json({ results: [] }));
+		await sessionRecordingsSummaries(ctx, { id: 'r1', scan_id: 's1' });
+		expect(urls[0]?.pathname).toBe(
+			'/api/projects/5/vision/scanners/s1/observations/',
+		);
+		expect(urls[0]?.searchParams.get('session_id')).toBe('r1');
+	});
+});

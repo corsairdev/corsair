@@ -84,8 +84,13 @@ import {
 } from './query';
 import {
 	sessionRecordingPlaylistsList,
+	sessionRecordingsConsoleLogs,
 	sessionRecordingsGet,
 	sessionRecordingsList,
+	sessionRecordingsSnapshots,
+	sessionRecordingsSummaries,
+	sessionRecordingsSummarize,
+	sessionRecordingsTimeline,
 } from './recordings';
 
 export const Events = {
@@ -221,6 +226,11 @@ export const EarlyAccessFeatures = {
 export const SessionRecordings = {
 	list: sessionRecordingsList,
 	get: sessionRecordingsGet,
+	snapshots: sessionRecordingsSnapshots,
+	timeline: sessionRecordingsTimeline,
+	consoleLogs: sessionRecordingsConsoleLogs,
+	summarize: sessionRecordingsSummarize,
+	summaries: sessionRecordingsSummaries,
 };
 
 export const SessionRecordingPlaylists = {

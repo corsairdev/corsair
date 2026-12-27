@@ -73,8 +73,13 @@ pnpm add @corsair-dev/posthog
 | `propertyDefinitions.list` | `posthog.api.propertyDefinitions.list` | `read` | List event, person, group or session property names |
 | `query.run` | `posthog.api.query.run` | `read` | Run a HogQL (SQL) query or any PostHog query kind (trends, funnels and others) |
 | `sessionRecordingPlaylists.list` | `posthog.api.sessionRecordingPlaylists.list` | `read` | List saved recording playlists and collections |
+| `sessionRecordings.consoleLogs` | `posthog.api.sessionRecordings.consoleLogs` | `read` | List the browser console messages in a session recording |
 | `sessionRecordings.get` | `posthog.api.sessionRecordings.get` | `read` | Get session recording metadata |
 | `sessionRecordings.list` | `posthog.api.sessionRecordings.list` | `read` | List session recordings |
+| `sessionRecordings.snapshots` | `posthog.api.sessionRecordings.snapshots` | `read` | Read a session recording's raw rrweb events, or list the parts it is stored in |
+| `sessionRecordings.summaries` | `posthog.api.sessionRecordings.summaries` | `read` | Read PostHog's AI summaries and scan results for a session recording |
+| `sessionRecordings.summarize` | `posthog.api.sessionRecordings.summarize` | `destructive` | Start PostHog's AI summary of a session recording (uses PostHog credits) |
+| `sessionRecordings.timeline` | `posthog.api.sessionRecordings.timeline` | `read` | Watch a session recording: the pages, clicks, typing, on-screen text and failed or slow requests in it, in order |
 | `surveys.create` | `posthog.api.surveys.create` | `write` | Create a draft survey |
 | `surveys.delete` | `posthog.api.surveys.delete` | `destructive` | Delete a survey and its settings |
 | `surveys.get` | `posthog.api.surveys.get` | `read` | Get a survey with its questions |

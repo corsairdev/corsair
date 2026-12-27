@@ -181,6 +181,11 @@ export type PostHogEndpoints = {
 	earlyAccessFeaturesList: PostHogEndpoint<'earlyAccessFeaturesList'>;
 	sessionRecordingsList: PostHogEndpoint<'sessionRecordingsList'>;
 	sessionRecordingsGet: PostHogEndpoint<'sessionRecordingsGet'>;
+	sessionRecordingsSnapshots: PostHogEndpoint<'sessionRecordingsSnapshots'>;
+	sessionRecordingsTimeline: PostHogEndpoint<'sessionRecordingsTimeline'>;
+	sessionRecordingsConsoleLogs: PostHogEndpoint<'sessionRecordingsConsoleLogs'>;
+	sessionRecordingsSummarize: PostHogEndpoint<'sessionRecordingsSummarize'>;
+	sessionRecordingsSummaries: PostHogEndpoint<'sessionRecordingsSummaries'>;
 	sessionRecordingPlaylistsList: PostHogEndpoint<'sessionRecordingPlaylistsList'>;
 	batchExportsList: PostHogEndpoint<'batchExportsList'>;
 	hogFunctionsList: PostHogEndpoint<'hogFunctionsList'>;
@@ -311,6 +316,11 @@ const posthogEndpointsNested = {
 	sessionRecordings: {
 		list: SessionRecordings.list,
 		get: SessionRecordings.get,
+		snapshots: SessionRecordings.snapshots,
+		timeline: SessionRecordings.timeline,
+		consoleLogs: SessionRecordings.consoleLogs,
+		summarize: SessionRecordings.summarize,
+		summaries: SessionRecordings.summaries,
 	},
 	sessionRecordingPlaylists: {
 		list: SessionRecordingPlaylists.list,
@@ -591,6 +601,26 @@ export const posthogEndpointSchemas = {
 	'sessionRecordings.get': {
 		input: PostHogEndpointInputSchemas.sessionRecordingsGet,
 		output: PostHogEndpointOutputSchemas.sessionRecordingsGet,
+	},
+	'sessionRecordings.snapshots': {
+		input: PostHogEndpointInputSchemas.sessionRecordingsSnapshots,
+		output: PostHogEndpointOutputSchemas.sessionRecordingsSnapshots,
+	},
+	'sessionRecordings.timeline': {
+		input: PostHogEndpointInputSchemas.sessionRecordingsTimeline,
+		output: PostHogEndpointOutputSchemas.sessionRecordingsTimeline,
+	},
+	'sessionRecordings.consoleLogs': {
+		input: PostHogEndpointInputSchemas.sessionRecordingsConsoleLogs,
+		output: PostHogEndpointOutputSchemas.sessionRecordingsConsoleLogs,
+	},
+	'sessionRecordings.summarize': {
+		input: PostHogEndpointInputSchemas.sessionRecordingsSummarize,
+		output: PostHogEndpointOutputSchemas.sessionRecordingsSummarize,
+	},
+	'sessionRecordings.summaries': {
+		input: PostHogEndpointInputSchemas.sessionRecordingsSummaries,
+		output: PostHogEndpointOutputSchemas.sessionRecordingsSummaries,
 	},
 	'sessionRecordingPlaylists.list': {
 		input: PostHogEndpointInputSchemas.sessionRecordingPlaylistsList,
@@ -954,6 +984,30 @@ const posthogEndpointMeta = {
 	'sessionRecordings.get': {
 		riskLevel: 'read',
 		description: 'Get session recording metadata',
+	},
+	'sessionRecordings.timeline': {
+		riskLevel: 'read',
+		description:
+			'Watch a session recording: the pages, clicks, typing, on-screen text and failed or slow requests in it, in order',
+	},
+	'sessionRecordings.snapshots': {
+		riskLevel: 'read',
+		description:
+			"Read a session recording's raw rrweb events, or list the parts it is stored in",
+	},
+	'sessionRecordings.consoleLogs': {
+		riskLevel: 'read',
+		description: 'List the browser console messages in a session recording',
+	},
+	'sessionRecordings.summarize': {
+		riskLevel: 'destructive',
+		description:
+			"Start PostHog's AI summary of a session recording (uses PostHog credits)",
+	},
+	'sessionRecordings.summaries': {
+		riskLevel: 'read',
+		description:
+			"Read PostHog's AI summaries and scan results for a session recording",
 	},
 	'sessionRecordingPlaylists.list': {
 		riskLevel: 'read',

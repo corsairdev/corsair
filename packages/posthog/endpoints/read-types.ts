@@ -258,21 +258,186 @@ export const SessionRecordingSchema = z
 	})
 	.loose();
 
+/** A PostHog filter: `{ type, key, operator, value }`, or an event with its own. */
+const RecordingFilters = z.array(z.record(z.string(), PostHogJson)).min(1);
+
+// Strict: PostHog would answer a filter it never received with every recording
+// in the date range, and nothing would say the filter was missing.
 export const SessionRecordingsListInputSchema = PaginationInputSchema.extend({
 	date_from: z.string().optional(),
 	date_to: z.string().optional(),
 	person_uuid: z.string().optional(),
-});
+	session_ids: z.array(z.string().min(1)).min(1).optional(),
+	distinct_ids: z.array(z.string().min(1)).min(1).optional(),
+	events: RecordingFilters.optional(),
+	actions: RecordingFilters.optional(),
+	properties: RecordingFilters.optional(),
+	console_log_filters: RecordingFilters.optional(),
+	having_predicates: RecordingFilters.optional(),
+	operand: z.enum(['AND', 'OR']).optional(),
+	filter_test_accounts: z.boolean().optional(),
+	hide_viewed_recordings: z.enum(['current-user', 'any-user']).optional(),
+	order: z.string().optional(),
+	order_direction: z.enum(['ASC', 'DESC']).optional(),
+	after: z.string().optional(),
+}).strict();
 export const SessionRecordingsListResponseSchema = z
 	.object({
 		results: z.array(SessionRecordingSchema),
 		has_next: z.boolean().optional(),
 		next: z.string().nullable().optional(),
+		next_cursor: z.string().nullable().optional(),
 	})
 	.loose();
 export const SessionRecordingsGetInputSchema = ProjectScopeSchema.extend({
 	id: z.string().min(1),
 });
+
+/** The parts a recording is stored in. */
+export const SnapshotSourcesSchema = z
+	.object({
+		sources: z.array(
+			z
+				.object({
+					source: z.string(),
+					blob_key: z.string(),
+					start_timestamp: Timestamp,
+					end_timestamp: Timestamp,
+				})
+				.loose(),
+		),
+	})
+	.loose();
+
+const BlobKey = z.number().int().min(0);
+
+export const SessionRecordingsSnapshotsInputSchema = ProjectScopeSchema.extend({
+	id: z.string().min(1),
+	/** Leave out to list the parts instead of reading them. */
+	start_blob_key: BlobKey.optional(),
+	end_blob_key: BlobKey.optional(),
+}).refine(
+	({ start_blob_key: first, end_blob_key: last }) =>
+		last === undefined ||
+		(first !== undefined && last >= first && last - first < 20),
+	{ message: 'Give start_blob_key too, and at most 20 parts at a time' },
+);
+export const SessionRecordingsSnapshotsResponseSchema = z.union([
+	SnapshotSourcesSchema,
+	z.object({
+		/** rrweb events, unpacked, each with the browser tab it came from. */
+		events: z.array(z.object({ window_id: z.string(), event: PostHogJson })),
+		skipped_events: z.number(),
+	}),
+]);
+
+export const SessionRecordingsTimelineInputSchema = ProjectScopeSchema.extend({
+	id: z.string().min(1),
+	/** Where to go on from: the `next_blob_key` of the call before. */
+	start_blob_key: BlobKey.optional(),
+	/** Stop reading more parts once there are this many steps. */
+	max_steps: z.number().int().min(1).max(2000).optional(),
+});
+export const SessionRecordingsTimelineResponseSchema = z.object({
+	id: z.string(),
+	steps: z.array(
+		z.object({
+			at: z.string(),
+			/** Seconds since the recording started. */
+			seconds: z.number(),
+			/** Browser tab, numbered in the order they appear. */
+			tab: z.number(),
+			type: z.enum([
+				'page',
+				'screen',
+				'click',
+				'input',
+				'tab_hidden',
+				'tab_visible',
+				'console',
+				'request_failed',
+				'request_slow',
+			]),
+			text: z.string().optional(),
+			element: z.string().optional(),
+			x: z.number().optional(),
+			y: z.number().optional(),
+			status: z.number().optional(),
+			ms: z.number().optional(),
+		}),
+	),
+	/** Set when parts are left to read. */
+	next_blob_key: z.number().nullable(),
+	skipped_events: z.number(),
+	/** Elements a browser extension added. They can make a replay look broken when the page was fine. */
+	foreign_elements: z.array(z.string()),
+});
+
+export const SessionRecordingsConsoleLogsInputSchema =
+	ProjectScopeSchema.extend({
+		id: z.string().min(1),
+		level: z.enum(['info', 'warn', 'error']).optional(),
+		after: z.string().optional(),
+		before: z.string().optional(),
+		limit: z.number().int().min(1).max(500).optional(),
+		offset: z.number().int().min(0).optional(),
+	});
+export const SessionRecordingsConsoleLogsResponseSchema = z
+	.object({
+		results: z.array(
+			z
+				.object({
+					timestamp: Timestamp,
+					level: z.string().optional(),
+					message: z.string().optional(),
+					truncated: z.boolean().optional(),
+				})
+				.loose(),
+		),
+		has_more: z.boolean().optional(),
+		console_log_capture_enabled: z.boolean().optional(),
+		logs_expired: z.boolean().optional(),
+	})
+	.loose();
+
+export const SessionRecordingsSummarizeInputSchema = ProjectScopeSchema.extend({
+	id: z.string().min(1),
+});
+export const SessionRecordingsSummarizeResponseSchema = z
+	.object({
+		started: z.number().optional(),
+		/** Null when nothing started and no summary exists, as when the credits are used up. */
+		scan_id: z.string().nullable().optional(),
+		results: z.array(
+			z
+				.object({
+					session_id: z.string().optional(),
+					scan_outcome: z.string().optional(),
+				})
+				.loose(),
+		),
+	})
+	.loose();
+
+export const SessionRecordingsSummariesInputSchema =
+	PaginationInputSchema.extend({
+		id: z.string().min(1),
+		scan_id: z.string().min(1).optional(),
+	});
+export const SessionRecordingsSummariesResponseSchema = paginated(
+	z
+		.object({
+			id: z.string().optional(),
+			session_id: z.string().optional(),
+			/** pending, running, succeeded, failed or ineligible. */
+			status: z.string().optional(),
+			summary_line: z.string().nullable().optional(),
+			scanner_result: PostHogJson.optional(),
+			error_reason: z.string().nullable().optional(),
+			completed_at: Timestamp,
+		})
+		.loose(),
+);
 
 // ── Error tracking ───────────────────────────────────────────────────────────
 

@@ -200,6 +200,8 @@ export type PostHogApiOptions = {
 	query?: PostHogQuery;
 	/** Overrides the connection's project for this call. */
 	projectId?: string | number;
+	/** Resolves with the file's bytes instead of parsed JSON. */
+	binary?: boolean;
 };
 
 async function sendPostHogRequest<T>(
@@ -211,9 +213,10 @@ async function sendPostHogRequest<T>(
 		// JSON request body; each endpoint's input schema has already checked its fields.
 		body?: Record<string, unknown>;
 		query?: PostHogQuery;
+		binary?: boolean;
 	},
 ): Promise<T> {
-	const { method = 'GET', body, query } = options;
+	const { method = 'GET', body, query, binary } = options;
 
 	const config: OpenAPIConfig = {
 		BASE: base,
@@ -235,6 +238,7 @@ async function sendPostHogRequest<T>(
 				: undefined,
 		mediaType: 'application/json; charset=utf-8',
 		query,
+		...(binary ? { responseType: 'binary' as const } : {}),
 	};
 
 	try {
