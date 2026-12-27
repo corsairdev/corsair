@@ -271,7 +271,8 @@ it('takes only the documented answer to a change for done', async () => {
 	);
 	expect(changes.length).toBeGreaterThan(0);
 	for (const c of changes) {
-		const { empty, mayBeEmpty, open, tells } = byId[c.id]!;
+		const { empty, mayBeEmpty, open, tells, anyAnswer } = byId[c.id]!;
+		if (anyAnswer) continue;
 		const words = [
 			'{"status":"rejected"}',
 			'{"message":"Not saved"}',
@@ -638,6 +639,7 @@ it('reads a reply the reference does not show', async () => {
 		],
 		...[
 			'{"status":"pending"}',
+			'{"result":"error"}',
 			'{"code":400,"message":"Saved"}',
 			'{"id":7,"error":"private"}',
 			'{"data":null}',

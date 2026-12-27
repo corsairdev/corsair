@@ -101,20 +101,27 @@ it('says so when another payment was recorded', async () => {
 		});
 	// The amount with the tip and without it are both right.
 	for (const [applicable_amount, total_amount] of [
-		[500, 600],
-		[600, 600],
-		[500, 500],
+		...[
+			[500, 600],
+			[600, 600],
+			[500, 500],
+		],
+		...[
+			['500', '600'],
+			['500.00', '600.00'],
+		],
 	]) {
 		reply({ id: 'p1', tip_amount: 100, applicable_amount, total_amount });
 		await expect(send()).resolves.toBeTruthy();
 	}
-	reply({
-		id: 'p1',
-		tip_amount: 100,
-		applicable_amount: 50000,
-		total_amount: 50000,
-	});
-	await expect(send()).rejects.toThrow('of 50000 and not of 500');
+	for (const [applicable_amount, total_amount] of [
+		[50000, 50000],
+		[500, 50000],
+		['500.00', '50000.00'],
+	]) {
+		reply({ id: 'p1', tip_amount: 100, applicable_amount, total_amount });
+		await expect(send()).rejects.toThrow('a total of 50000 for 500');
+	}
 	reply({ id: 'p1', tip_amount: 100 });
 	await expect(send()).rejects.toThrow('does not show the amount');
 });

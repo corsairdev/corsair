@@ -47,6 +47,7 @@ function errorCode(value: Unchecked): Unchecked {
 			return 'code' in value.error ? value.error.code : undefined;
 		return value.error;
 	}
+	if ('error_code' in value) return value.error_code;
 	return 'code' in value ? value.code : undefined;
 }
 
@@ -84,9 +85,11 @@ function saysNo(value: Unchecked, empty = false) {
 	if ('success' in value && typeof value.success === 'boolean')
 		return !value.success;
 	const bare = Object.keys(value).every((k) => REFUSAL.includes(k));
-	// {"status":"error","message":"..."} refuses. A record can have a status of its own.
+	// {"status":"error","message":"..."} refuses. A status alone can be the one field that
+	// somebody asked for.
 	if (
 		bare &&
+		Object.keys(value).length > 1 &&
 		'status' in value &&
 		/^(error|fail\w*|denied|refused)$/i.test(String(value.status))
 	)
@@ -119,8 +122,17 @@ function saysItWorked(value: Unchecked): boolean {
 	if (Array.isArray(value))
 		return value.every((item) => !blank(item) && saysItWorked(item));
 	// Untrusted JSON: any of these can be missing or of any type.
-	const { status, code, success, message, error, errors, data, ...record } =
-		value as Partial<Record<string, Unchecked>>;
+	const {
+		status,
+		code,
+		success,
+		message,
+		detail,
+		error,
+		errors,
+		data,
+		...record
+	} = value as Partial<Record<string, Unchecked>>;
 	if (
 		!blank(error) ||
 		!blank(errors) ||
@@ -129,6 +141,8 @@ function saysItWorked(value: Unchecked): boolean {
 	)
 		return false;
 	if (typeof message === 'string' && FAILED.test(message)) return false;
+	// Django puts its errors there.
+	if (typeof detail === 'string' && !saysItWorked(detail)) return false;
 	// A frame promises a record. An empty one is only fine beside a clear yes.
 	if (!blank(data)) return saysItWorked(data);
 	if (
@@ -138,7 +152,16 @@ function saysItWorked(value: Unchecked): boolean {
 	)
 		return true;
 	if (data !== undefined) return false;
-	if (Object.keys(record).length) return !blank(record);
+	// {"result":"error"} holds a word and no record.
+	if (Object.keys(record).length)
+		return (
+			!blank(record) &&
+			!Object.values(record).some(
+				(item) =>
+					typeof item === 'string' &&
+					/^(error|fail\w*|denied|rejected|refused)$/i.test(item),
+			)
+		);
 	const words = [status, message]
 		.filter((item) => typeof item === 'string' && item)
 		.join(' ');
@@ -434,30 +457,39 @@ function hideLinks(value: Unchecked): Unchecked {
 	}
 	return value;
 }
+// Aryeo writes an amount as a number or as decimal text.
+const sum = z
+	.union([z.number(), z.string().regex(/^\d+(\.\d+)?$/)])
+	.transform(Number);
 const paid = z.object({
-	data: z.object({ applicable_amount: z.number(), total_amount: z.number() }),
+	data: z.object({ applicable_amount: sum, total_amount: sum }),
 });
 const payment = z.object({
 	amount: z.number(),
 	tip_amount: z.number().nullish(),
 });
 // Aryeo shows what counts towards the order and the total. It doesn't say which of them
-// has the tip in it, so either can be the amount with or without it.
+// has the tip in it, so each of them can be the amount with or without it.
 function checkPaid(reply: Unchecked, args: Fields) {
 	const { amount, tip_amount: tip } = payment.parse(args.body);
 	const found = paid.safeParse(reply).data?.data;
 	const right = [amount, amount + (tip ?? 0)];
 	if (
 		found &&
-		[found.applicable_amount, found.total_amount].some((sum) =>
-			right.includes(sum),
+		[found.applicable_amount, found.total_amount].every((shown) =>
+			right.includes(shown),
 		)
 	)
 		return;
 	throw new Error(
 		'Aryeo recorded a payment for orders.recordPayment, but ' +
 			(found
-				? 'of ' + found.total_amount + ' and not of ' + amount
+				? 'its reply shows ' +
+					found.applicable_amount +
+					' and a total of ' +
+					found.total_amount +
+					' for ' +
+					amount
 				: 'its reply does not show the amount') +
 			'. Read the order with orders.get, and do not send it again.',
 	);
