@@ -1,0 +1,202 @@
+displayName: Service Fusion
+domain: servicefusion.com
+description: 'Field service management with Service Fusion: customers, equipment, jobs, estimates, invoices, technicians, crews and free time slots.'
+category: crm
+docsUrl: https://docs.servicefusion.com
+recommendedAuth: oauth_2
+authInstructions:
+  oauth_2: In Service Fusion, open My Office, Developer Settings, Connected Apps and add an OAuth app with your Corsair redirect URL. Copy its client ID and client secret.
+    The API needs the Pro plan.
+  managed: Managed sign-in requires a Corsair app registration and a Hub provider for servicefusion. Until both are enabled, use your own OAuth app.
+overviewNote: 'The Service Fusion API needs the Pro plan. The connection acts as the user who signs in, so it sees what that user may see.
+
+
+  Lists and records come back short. Name related data in `expand`, such as `visits` or `contacts.phones`, to get it too. Lists return 10 records unless you set `per_page`,
+  50 at most, and `_meta.pageCount` says how many pages there are.
+
+
+  When you create a job or an estimate, most fields take the ID or the name of a saved record: customer, status, category, product, service. Service Fusion can create and read
+  records through its API, but not change or delete them.
+
+
+  A job can take a few seconds to show new visits, since Service Fusion keeps related data for a short time. The API allows 60 calls a minute.'
+examples:
+  read:
+    path: account.get
+    title: Read who this connection acts for
+    args: {}
+  write:
+    path: customers.create
+    title: Create a customer with contacts and locations
+    args:
+      body:
+        customer_name: Bob Marley
+        parent_customer: Jerry Wheeler
+        account_number: '30000'
+        private_notes: None
+        public_notes: None
+        credit_rating: A+
+        labor_charge_type: flat
+        labor_charge_default_rate: 50.45
+        last_serviced_date: '2018-08-07'
+        is_bill_for_drive_time: true
+        is_vip: true
+        referral_source: Google AdWords
+        agent: John Theowner
+        discount: 10.23
+        discount_type: '%'
+        payment_type: Check
+        payment_terms: DUR
+        assigned_contract: Retail Service Contract
+        industry: Advertising Agencies
+        is_taxable: false
+        tax_item_name: Sanity Tax
+        qbo_sync_token: 385
+        qbo_currency: USD
+        contacts:
+        - prefix: Mr.
+          fname: Jerry
+          lname: Wheeler
+          suffix: suf
+          contact_type: Billing
+          dob: April 19
+          anniversary: October 4
+          job_title: Manager
+          department: executive
+          is_primary: true
+          phones:
+          - phone: 066-361-8172
+            ext: 38
+            type: Mobile
+          emails:
+          - email: anton.lyubch1@gmail.com
+            class: Personal
+            types_accepted: CONF,PMT
+        locations:
+        - street_1: 1904 Industrial Blvd
+          street_2: '103'
+          city: Colleyville
+          state_prov: Texas
+          postal_code: '76034'
+          country: USA
+          nickname: Office
+          gate_instructions: Gate instructions
+          latitude: '123.45'
+          longitude: '67.89'
+          location_type: home
+          is_primary: false
+          is_gated: false
+          is_bill_to: false
+          customer_contact: Sam Smith
+        custom_fields:
+        - name: Text
+          value: Example text value
+        - name: Textarea
+          value: Example text area value
+        - name: Date
+          value: '2018-10-05'
+        - name: Numeric
+          value: '157.25'
+        - name: Select
+          value: 1 one
+        - name: Checkbox
+          value: true
+apiExamples:
+  customers.list:
+    args:
+      page: 2
+      per_page: 20
+  customers.get:
+    args:
+      customer_id: a1b2c3
+  equipment.list:
+    args:
+      customer_id: a1b2c3
+      page: 2
+      per_page: 20
+  equipment.get:
+    args:
+      customer_id: a1b2c3
+      equipment_id: a1b2c3
+  jobs.list:
+    args:
+      page: 2
+      per_page: 20
+  jobs.get:
+    args:
+      job_id: a1b2c3
+  jobs.revealWorkOrderUrls:
+    args:
+      job_id: a1b2c3
+  jobCategories.list:
+    args:
+      page: 2
+      per_page: 20
+  jobCategories.get:
+    args:
+      job_category_id: a1b2c3
+  jobStatuses.list:
+    args:
+      page: 2
+      per_page: 20
+  jobStatuses.get:
+    args:
+      job_status_id: a1b2c3
+  estimates.list:
+    args:
+      page: 2
+      per_page: 20
+  estimates.get:
+    args:
+      estimate_id: a1b2c3
+  invoices.list:
+    args:
+      page: 2
+      per_page: 20
+  invoices.get:
+    args:
+      invoice_id: a1b2c3
+  invoices.revealPayUrl:
+    args:
+      invoice_id: a1b2c3
+  paymentTypes.list:
+    args:
+      page: 2
+      per_page: 20
+  paymentTypes.get:
+    args:
+      payment_type_id: a1b2c3
+  sources.list:
+    args:
+      page: 2
+      per_page: 20
+  sources.get:
+    args:
+      source_id: a1b2c3
+  techs.list:
+    args:
+      page: 2
+      per_page: 20
+  techs.get:
+    args:
+      tech_id: a1b2c3
+  crews.list:
+    args:
+      page: 2
+      per_page: 20
+  crews.get:
+    args:
+      crew_id: a1b2c3
+  calendarTasks.list:
+    args:
+      page: 2
+      per_page: 20
+  calendarTasks.get:
+    args:
+      calendar_task_id: a1b2c3
+  availability.list:
+    args:
+      period_start_date: '2026-03-18'
+      period_end_date: '2026-03-22'
+      page: 2
+      per_page: 25

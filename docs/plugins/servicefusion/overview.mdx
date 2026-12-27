@@ -1,0 +1,206 @@
+---
+title: "Service Fusion plugin"
+sidebarTitle: "Overview"
+description: "Field service management with Service Fusion: customers, equipment, jobs, estimates, invoices, technicians, crews and free time slots."
+---
+
+Use **Service Fusion** through Corsair: one client, typed API calls.
+
+The Service Fusion API needs the Pro plan. The connection acts as the user who signs in, so it sees what that user may see.
+
+Lists and records come back short. Name related data in `expand`, such as `visits` or `contacts.phones`, to get it too. Lists return 10 records unless you set `per_page`, 50 at most, and `_meta.pageCount` says how many pages there are.
+
+When you create a job or an estimate, most fields take the ID or the name of a saved record: customer, status, category, product, service. Service Fusion can create and read records through its API, but not change or delete them.
+
+A job can take a few seconds to show new visits, since Service Fusion keeps related data for a short time. The API allows 60 calls a minute.
+
+**What you get:**
+
+- 32 typed API operations
+
+## Setup
+
+<Steps>
+
+<Step title="Install">
+<CodeGroup>
+```bash npm
+npm install corsair @corsair-dev/servicefusion better-sqlite3
+npm install --save-dev @types/better-sqlite3
+```
+```bash yarn
+yarn add corsair @corsair-dev/servicefusion better-sqlite3
+yarn add --dev @types/better-sqlite3
+```
+```bash pnpm
+pnpm install corsair @corsair-dev/servicefusion better-sqlite3
+pnpm install --save-dev @types/better-sqlite3
+```
+```bash bun
+bun add corsair @corsair-dev/servicefusion better-sqlite3
+bun add --dev @types/better-sqlite3
+```
+</CodeGroup>
+
+</Step>
+
+<Step title="Add the plugin">
+```ts corsair.ts
+import Database from 'better-sqlite3';
+import { createCorsair } from 'corsair';
+import { servicefusion } from '@corsair-dev/servicefusion';
+
+export const corsair = createCorsair({
+	plugins: [
+		servicefusion(),
+	],
+	database: new Database('corsair.db'),
+	kek: process.env.CORSAIR_KEK!,
+	multiTenancy: true,
+	hub: {
+		projectApiKey: process.env.CORSAIR_API_KEY!,
+		signingSecret: process.env.CORSAIR_SIGNING_SECRET!,
+	},
+});
+```
+
+With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick start](/quick-start) for KEK + Hub keys, and [Multi-tenancy](/concepts/multi-tenancy) for account isolation.
+
+</Step>
+
+<Step title="Choose authentication">
+<Tabs>
+<Tab title="OAuth 2.0 (Recommended)">
+
+In Service Fusion, open My Office, Developer Settings, Connected Apps and add an OAuth app with your Corsair redirect URL. Copy its client ID and client secret. The API needs the Pro plan.
+
+```ts
+servicefusion()
+```
+
+More: [OAuth 2.0](/concepts/oauth)
+
+</Tab>
+<Tab title="Managed OAuth">
+
+Managed sign-in requires a Corsair app registration and a Hub provider for servicefusion. Until both are enabled, use your own OAuth app.
+
+```ts
+servicefusion({
+	authType: 'managed',
+})
+```
+
+More: [Managed OAuth](/concepts/auth#managed)
+
+</Tab>
+</Tabs>
+
+</Step>
+
+<Step title="Connect a tenant">
+Mint a connect link and send the tenant to it. Hub hosts the page and delivers the result to your app — see [Connect / OAuth](/management/connect).
+
+```ts
+const { connectUrl } = await corsair.manage.connect.createLink({
+	plugin: 'servicefusion',
+	tenantId: 'acme',
+});
+// redirect the user's browser to connectUrl
+```
+
+</Step>
+
+</Steps>
+
+## Example API calls
+
+**Read who this connection acts for**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.servicefusion.api.account.get({});
+```
+
+
+**Create a customer with contacts and locations**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.servicefusion.api.customers.create({
+	body: {
+		customer_name: 'Bob Marley',
+		parent_customer: 'Jerry Wheeler',
+		account_number: '30000',
+		private_notes: 'None',
+		public_notes: 'None',
+		credit_rating: 'A+',
+		labor_charge_type: 'flat',
+		labor_charge_default_rate: 50.45,
+		last_serviced_date: '2018-08-07',
+		is_bill_for_drive_time: true,
+		is_vip: true,
+		referral_source: 'Google AdWords',
+		agent: 'John Theowner',
+		discount: 10.23,
+		discount_type: '%',
+		payment_type: 'Check',
+		payment_terms: 'DUR',
+		assigned_contract: 'Retail Service Contract',
+		industry: 'Advertising Agencies',
+		is_taxable: false,
+		tax_item_name: 'Sanity Tax',
+		qbo_sync_token: 385,
+		qbo_currency: 'USD',
+		contacts: [{
+			prefix: 'Mr.',
+			fname: 'Jerry',
+			lname: 'Wheeler',
+			suffix: 'suf',
+			contact_type: 'Billing',
+			dob: 'April 19',
+			anniversary: 'October 4',
+			job_title: 'Manager',
+			department: 'executive',
+			is_primary: true,
+			phones: [{ phone: '066-361-8172', ext: 38, type: 'Mobile' }],
+			emails: [{ email: 'anton.lyubch1@gmail.com', class: 'Personal', types_accepted: 'CONF,PMT' }],
+		}],
+		locations: [{
+			street_1: '1904 Industrial Blvd',
+			street_2: '103',
+			city: 'Colleyville',
+			state_prov: 'Texas',
+			postal_code: '76034',
+			country: 'USA',
+			nickname: 'Office',
+			gate_instructions: 'Gate instructions',
+			latitude: '123.45',
+			longitude: '67.89',
+			location_type: 'home',
+			is_primary: false,
+			is_gated: false,
+			is_bill_to: false,
+			customer_contact: 'Sam Smith',
+		}],
+		custom_fields: [{ name: 'Text', value: 'Example text value' }, { name: 'Textarea', value: 'Example text area value' }, { name: 'Date', value: '2018-10-05' }, { name: 'Numeric', value: '157.25' }, { name: 'Select', value: '1 one' }, { name: 'Checkbox', value: true }],
+	},
+});
+```
+
+
+See the full list on the [API](/plugins/servicefusion/api) page.
+
+## What's next
+
+<CardGroup cols={2}>
+  <Card title="API reference" href="/plugins/servicefusion/api">
+    Every `servicefusion.api.*` operation with input and output types.
+  </Card>
+  <Card title="Connect / OAuth" href="/management/connect">
+    createLink, Hub delivery, and tenant connect flows.
+  </Card>
+  <Card title="Use with agents" href="/mcp-adapters/mcp-adapters">
+    Expose this plugin's operations as MCP tools.
+  </Card>
+</CardGroup>

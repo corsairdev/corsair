@@ -1,0 +1,528 @@
+---
+title: "Service Fusion API: Customers"
+sidebarTitle: "Customers"
+description: "Service Fusion API reference for Customers: 3 `servicefusion.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Service Fusion API reference](/plugins/servicefusion/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`customers.create`
+
+Create a customer with contacts and locations. Fields you leave out follow the company preferences or the parent customer. Service Fusion does not say that it looks for doubles, so search first. The account's automations may message the customer.
+
+**Risk:** `write`
+
+```ts
+await corsair.servicefusion.api.customers.create({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `fields` | `(id \| customer_name \| fully_qualified_name \| account_number \| account_balance \| private_notes \| public_notes \| payment_terms \| discount \| discount_type \| credit_rating \| labor_charge_type \| labor_charge_default_rate \| qbo_sync_token \| qbo_currency \| qbo_id \| qbd_id \| created_at \| updated_at \| last_serviced_date \| is_bill_for_drive_time \| is_vip \| is_taxable \| parent_customer \| referral_source \| agent \| assigned_contract \| payment_type \| tax_item_name \| industry)[]` | No | Only these fields. All of them when left out. |
+| `expand` | `(contacts \| contacts.phones \| contacts.emails \| locations \| custom_fields)[]` | No | Related data to include. None of it when left out. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  customer_name: string,
+  parent_customer?: number | string,
+  account_number?: string,
+  private_notes?: string,
+  public_notes?: string,
+  credit_rating?: A+ | A | B+ | B | C+ | C | U,
+  labor_charge_type?: flat | hourly,
+  labor_charge_default_rate?: number | string,
+  last_serviced_date?: string | string,
+  is_bill_for_drive_time?: boolean,
+  is_vip?: boolean,
+  referral_source?: number | string,
+  agent?: number | string,
+  discount?: number | string,
+  discount_type?: $ | %,
+  payment_type?: number | string,
+  payment_terms?: string,
+  assigned_contract?: number | string,
+  industry?: number | string,
+  is_taxable?: boolean,
+  tax_item_name?: number | string,
+  qbo_sync_token?: number,
+  qbo_currency?: USD | CAD | JMD | THB,
+  contacts?: {
+    prefix?: Mr. | Mrs. | Ms. | Dr. | Atty. | Prof. | Hon. | Gov. | Ofc. | Rep. | Sen. | Amb. | Sec. | Pvt. | Cpl. | Sgt. | Adm. | Gen. | Maj. | Capt. | Cmdr. | Lt. | Lt Col. | Col.,
+    fname: string,
+    lname: string,
+    suffix?: string,
+    contact_type?: string,
+    dob?: string,
+    anniversary?: string,
+    job_title?: string,
+    department?: string,
+    is_primary?: boolean,
+    phones?: {
+      phone: string,
+      ext?: number,
+      type?: Mobile | Home | Work | Other
+    }[],
+    emails?: {
+      email: string,
+      class?: Personal | Business | Other,
+      types_accepted?: string
+    }[]
+  }[],
+  locations?: {
+    street_1: string,
+    street_2?: string,
+    city?: string,
+    state_prov?: string,
+    postal_code?: string,
+    country?: string,
+    nickname?: string,
+    gate_instructions?: string,
+    latitude?: number | string,
+    longitude?: number | string,
+    location_type?: string,
+    is_primary?: boolean,
+    is_gated?: boolean,
+    is_bill_to?: boolean,
+    customer_contact?: number | string
+  }[],
+  custom_fields?: {
+    name: string,
+    value: JsonValue
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+| `customer_name` | `string \| null` | No | — |
+| `fully_qualified_name` | `string \| null` | No | — |
+| `parent_customer` | `string \| null` | No | — |
+| `account_number` | `string \| null` | No | — |
+| `account_balance` | `number \| string \| null` | No | — |
+| `private_notes` | `string \| null` | No | — |
+| `public_notes` | `string \| null` | No | — |
+| `credit_rating` | `string \| null` | No | — |
+| `labor_charge_type` | `string \| null` | No | — |
+| `labor_charge_default_rate` | `number \| string \| null` | No | — |
+| `last_serviced_date` | `string \| null` | No | — |
+| `is_bill_for_drive_time` | `boolean \| null` | No | — |
+| `is_vip` | `boolean \| null` | No | — |
+| `referral_source` | `string \| null` | No | — |
+| `agent` | `string \| null` | No | — |
+| `discount` | `number \| string \| null` | No | — |
+| `discount_type` | `string \| null` | No | — |
+| `payment_type` | `string \| null` | No | — |
+| `payment_terms` | `string \| null` | No | — |
+| `assigned_contract` | `string \| null` | No | — |
+| `industry` | `string \| null` | No | — |
+| `is_taxable` | `boolean \| null` | No | — |
+| `tax_item_name` | `string \| null` | No | — |
+| `qbo_sync_token` | `number \| string \| null` | No | — |
+| `qbo_currency` | `string \| null` | No | — |
+| `qbo_id` | `number \| string \| null` | No | — |
+| `qbd_id` | `number \| string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `contacts` | `object[] \| null` | No | — |
+| `locations` | `object[] \| null` | No | — |
+| `custom_fields` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="contacts full type">
+
+```text
+{
+  prefix?: string | null,
+  fname?: string | null,
+  lname?: string | null,
+  suffix?: string | null,
+  contact_type?: string | null,
+  dob?: string | null,
+  anniversary?: string | null,
+  job_title?: string | null,
+  department?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  is_primary?: boolean | null,
+  phones?: {
+    phone?: string | null,
+    ext?: number | string | null,
+    type?: string | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    is_mobile?: boolean | null
+  }[] | null,
+  emails?: {
+    email?: string | null,
+    class?: string | null,
+    types_accepted?: string | null,
+    created_at?: string | null,
+    updated_at?: string | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="locations full type">
+
+```text
+{
+  street_1?: string | null,
+  street_2?: string | null,
+  city?: string | null,
+  state_prov?: string | null,
+  postal_code?: string | null,
+  country?: string | null,
+  nickname?: string | null,
+  gate_instructions?: string | null,
+  latitude?: number | string | null,
+  longitude?: number | string | null,
+  location_type?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  is_primary?: boolean | null,
+  is_gated?: boolean | null,
+  is_bill_to?: boolean | null,
+  customer_contact?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="custom_fields full type">
+
+```text
+{
+  name?: string | null,
+  value?: JsonValue | null,
+  type?: string | null,
+  group?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  is_required?: boolean | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`customers.get`
+
+Read one customer. More comes with it when you name it in expand.
+
+**Risk:** `read`
+
+```ts
+await corsair.servicefusion.api.customers.get({ customer_id: 'a1b2c3' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `customer_id` | `number \| string` | Yes | — |
+| `fields` | `(id \| customer_name \| fully_qualified_name \| account_number \| account_balance \| private_notes \| public_notes \| payment_terms \| discount \| discount_type \| credit_rating \| labor_charge_type \| labor_charge_default_rate \| qbo_sync_token \| qbo_currency \| qbo_id \| qbd_id \| created_at \| updated_at \| last_serviced_date \| is_bill_for_drive_time \| is_vip \| is_taxable \| parent_customer \| referral_source \| agent \| assigned_contract \| payment_type \| tax_item_name \| industry)[]` | No | Only these fields. All of them when left out. |
+| `expand` | `(contacts \| contacts.phones \| contacts.emails \| locations \| custom_fields)[]` | No | Related data to include. None of it when left out. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+| `customer_name` | `string \| null` | No | — |
+| `fully_qualified_name` | `string \| null` | No | — |
+| `parent_customer` | `string \| null` | No | — |
+| `account_number` | `string \| null` | No | — |
+| `account_balance` | `number \| string \| null` | No | — |
+| `private_notes` | `string \| null` | No | — |
+| `public_notes` | `string \| null` | No | — |
+| `credit_rating` | `string \| null` | No | — |
+| `labor_charge_type` | `string \| null` | No | — |
+| `labor_charge_default_rate` | `number \| string \| null` | No | — |
+| `last_serviced_date` | `string \| null` | No | — |
+| `is_bill_for_drive_time` | `boolean \| null` | No | — |
+| `is_vip` | `boolean \| null` | No | — |
+| `referral_source` | `string \| null` | No | — |
+| `agent` | `string \| null` | No | — |
+| `discount` | `number \| string \| null` | No | — |
+| `discount_type` | `string \| null` | No | — |
+| `payment_type` | `string \| null` | No | — |
+| `payment_terms` | `string \| null` | No | — |
+| `assigned_contract` | `string \| null` | No | — |
+| `industry` | `string \| null` | No | — |
+| `is_taxable` | `boolean \| null` | No | — |
+| `tax_item_name` | `string \| null` | No | — |
+| `qbo_sync_token` | `number \| string \| null` | No | — |
+| `qbo_currency` | `string \| null` | No | — |
+| `qbo_id` | `number \| string \| null` | No | — |
+| `qbd_id` | `number \| string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `contacts` | `object[] \| null` | No | — |
+| `locations` | `object[] \| null` | No | — |
+| `custom_fields` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="contacts full type">
+
+```text
+{
+  prefix?: string | null,
+  fname?: string | null,
+  lname?: string | null,
+  suffix?: string | null,
+  contact_type?: string | null,
+  dob?: string | null,
+  anniversary?: string | null,
+  job_title?: string | null,
+  department?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  is_primary?: boolean | null,
+  phones?: {
+    phone?: string | null,
+    ext?: number | string | null,
+    type?: string | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    is_mobile?: boolean | null
+  }[] | null,
+  emails?: {
+    email?: string | null,
+    class?: string | null,
+    types_accepted?: string | null,
+    created_at?: string | null,
+    updated_at?: string | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="locations full type">
+
+```text
+{
+  street_1?: string | null,
+  street_2?: string | null,
+  city?: string | null,
+  state_prov?: string | null,
+  postal_code?: string | null,
+  country?: string | null,
+  nickname?: string | null,
+  gate_instructions?: string | null,
+  latitude?: number | string | null,
+  longitude?: number | string | null,
+  location_type?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  is_primary?: boolean | null,
+  is_gated?: boolean | null,
+  is_bill_to?: boolean | null,
+  customer_contact?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="custom_fields full type">
+
+```text
+{
+  name?: string | null,
+  value?: JsonValue | null,
+  type?: string | null,
+  group?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  is_required?: boolean | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`customers.list`
+
+List the customers, or find them by name, address, phone, email, tag or date. More comes with it when you name it in expand.
+
+**Risk:** `read`
+
+```ts
+await corsair.servicefusion.api.customers.list({ page: 2, per_page: 20 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | The page, from 1. |
+| `per_page` | `number` | No | Records on a page, from 1 to 50. The default is 10. |
+| `fields` | `(id \| customer_name \| fully_qualified_name \| account_number \| account_balance \| private_notes \| public_notes \| payment_terms \| discount \| discount_type \| credit_rating \| labor_charge_type \| labor_charge_default_rate \| qbo_sync_token \| qbo_currency \| qbo_id \| qbd_id \| created_at \| updated_at \| last_serviced_date \| is_bill_for_drive_time \| is_vip \| is_taxable \| parent_customer \| referral_source \| agent \| assigned_contract \| payment_type \| tax_item_name \| industry)[]` | No | Only these fields. All of them when left out. |
+| `expand` | `(contacts \| contacts.phones \| contacts.emails \| locations \| custom_fields)[]` | No | Related data to include. None of it when left out. |
+| `sort` | `(id \| customer_name \| fully_qualified_name \| account_number \| private_notes \| public_notes \| payment_terms \| discount \| discount_type \| credit_rating \| labor_charge_type \| labor_charge_default_rate \| qbo_sync_token \| qbo_currency \| qbo_id \| qbd_id \| created_at \| updated_at \| last_serviced_date \| is_bill_for_drive_time \| is_vip \| is_taxable \| parent_customer \| referral_source \| agent \| assigned_contract \| payment_type \| tax_item_name \| industry \| -id \| -customer_name \| -fully_qualified_name \| -account_number \| -private_notes \| -public_notes \| -payment_terms \| -discount \| -discount_type \| -credit_rating \| -labor_charge_type \| -labor_charge_default_rate \| -qbo_sync_token \| -qbo_currency \| -qbo_id \| -qbd_id \| -created_at \| -updated_at \| -last_serviced_date \| -is_bill_for_drive_time \| -is_vip \| -is_taxable \| -parent_customer \| -referral_source \| -agent \| -assigned_contract \| -payment_type \| -tax_item_name \| -industry)[]` | No | Fields to sort by. A minus in front sorts downwards. The default is id. |
+| `name` | `string` | No | Name (partial match). |
+| `contact_first_name` | `string` | No | First name (partial match). |
+| `contact_last_name` | `string` | No | Last name (partial match). |
+| `address` | `string` | No | Address (partial match). |
+| `city` | `string` | No | City (full match). |
+| `postal_code` | `string` | No | Postal code (full match). |
+| `phone` | `string` | No | Phone (partial match). |
+| `email` | `string` | No | Email (full match). |
+| `tags` | `string` | No | Tags (full match). Accepted value is comma-separated string. |
+| `last_serviced_date_lte` | `string` | No | On or before. |
+| `last_serviced_date_gte` | `string` | No | On or after. |
+| `agreement_date_effective_lte` | `string` | No | On or before. |
+| `agreement_date_effective_gte` | `string` | No | On or after. |
+| `agreement_date_expires_lte` | `string` | No | On or before. |
+| `agreement_date_expires_gte` | `string` | No | On or after. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | — |
+| `_meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id?: number | string | null,
+  customer_name?: string | null,
+  fully_qualified_name?: string | null,
+  parent_customer?: string | null,
+  account_number?: string | null,
+  account_balance?: number | string | null,
+  private_notes?: string | null,
+  public_notes?: string | null,
+  credit_rating?: string | null,
+  labor_charge_type?: string | null,
+  labor_charge_default_rate?: number | string | null,
+  last_serviced_date?: string | null,
+  is_bill_for_drive_time?: boolean | null,
+  is_vip?: boolean | null,
+  referral_source?: string | null,
+  agent?: string | null,
+  discount?: number | string | null,
+  discount_type?: string | null,
+  payment_type?: string | null,
+  payment_terms?: string | null,
+  assigned_contract?: string | null,
+  industry?: string | null,
+  is_taxable?: boolean | null,
+  tax_item_name?: string | null,
+  qbo_sync_token?: number | string | null,
+  qbo_currency?: string | null,
+  qbo_id?: number | string | null,
+  qbd_id?: number | string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  contacts?: {
+    prefix?: string | null,
+    fname?: string | null,
+    lname?: string | null,
+    suffix?: string | null,
+    contact_type?: string | null,
+    dob?: string | null,
+    anniversary?: string | null,
+    job_title?: string | null,
+    department?: string | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    is_primary?: boolean | null,
+    phones?: {
+      phone?: string | null,
+      ext?: number | string | null,
+      type?: string | null,
+      created_at?: string | null,
+      updated_at?: string | null,
+      is_mobile?: boolean | null
+    }[] | null,
+    emails?: {
+      email?: string | null,
+      class?: string | null,
+      types_accepted?: string | null,
+      created_at?: string | null,
+      updated_at?: string | null
+    }[] | null
+  }[] | null,
+  locations?: {
+    street_1?: string | null,
+    street_2?: string | null,
+    city?: string | null,
+    state_prov?: string | null,
+    postal_code?: string | null,
+    country?: string | null,
+    nickname?: string | null,
+    gate_instructions?: string | null,
+    latitude?: number | string | null,
+    longitude?: number | string | null,
+    location_type?: string | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    is_primary?: boolean | null,
+    is_gated?: boolean | null,
+    is_bill_to?: boolean | null,
+    customer_contact?: string | null
+  }[] | null,
+  custom_fields?: {
+    name?: string | null,
+    value?: JsonValue | null,
+    type?: string | null,
+    group?: string | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    is_required?: boolean | null
+  }[] | null
+}[]
+```
+</Accordion>
+
+<Accordion title="_meta full type">
+
+```text
+{
+  totalCount?: number | string | null,
+  pageCount?: number | string | null,
+  currentPage?: number | string | null,
+  perPage?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
