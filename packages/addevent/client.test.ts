@@ -76,6 +76,19 @@ test('turning RSVP off is an operation of its own', async () => {
 	);
 	await api.events.disableRsvp({ event_id: 'evt-1' });
 	expect(sent().body).toEqual({ rsvp_enabled: false });
+	// Only an event that shows RSVP as off proves it.
+	for (const still of [{ rsvp_enabled: true }, {}, { rsvp_enabled: null }]) {
+		mock.mockResolvedValueOnce(Response.json({ id: 'evt-1', ...still }));
+		expect(
+			await words(api.events.disableRsvp({ event_id: 'evt-1' })),
+		).toContain('at rsvp_enabled. Check the outcome before retrying.');
+	}
+	mock.mockResolvedValueOnce(
+		Response.json({ id: 'evt-1', rsvp_enabled: true }),
+	);
+	await expect(
+		api.events.update({ event_id: 'evt-1', rsvp_enabled: true }),
+	).resolves.toMatchObject({ rsvp_enabled: true });
 	expect(
 		inputs['events.disableRsvp'].safeParse({ event_id: 'evt-1', title: 'New' })
 			.success,
