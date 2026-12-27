@@ -480,13 +480,14 @@ describe('input made to exhaust the machine, or to leak', () => {
 	};
 
 	it('refuses Markdown that takes the reader forever', async () => {
-		await expect(
-			api().create({ markdown: '*a '.repeat(5000) }),
-		).rejects.toThrow('Markdown marks');
+		for (const marks of ['*a ', '!', '\\'])
+			await expect(
+				api().create({ markdown: marks.repeat(5000) }),
+			).rejects.toThrow('Markdown marks');
 		await expect(api().create({ markdown: '>'.repeat(9000) })).rejects.toThrow(
 			'nested too deep',
 		);
-		// Many marks are fine in code, and over many paragraphs, items or cells.
+		// Many marks are fine in a code block, and over many paragraphs, items or cells.
 		for (const markdown of [
 			`\`\`\`\n${'snake_case\n'.repeat(5000)}\`\`\``,
 			'**a** and *b*\n\n'.repeat(1500),

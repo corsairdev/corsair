@@ -71,20 +71,32 @@ function graphError(body: unknown): { message?: unknown } {
 	return typeof error === 'object' && error !== null ? error : {};
 }
 
-/** Graph's error with a message that says what to do. Its status, code and request id stay, for whoever has to trace it. */
+/**
+ * Graph's error with a message that says what to do. Its status, code and
+ * request id stay, for whoever has to trace it. The message goes in the body
+ * too, because core reads the reason people see from there. `cause` has
+ * Graph's own words. Neither has the document that was being saved.
+ */
 export function reworded(error: ApiError, message: string): ApiError {
-	const plain = new ApiError(
-		error.request,
-		{
-			url: error.url,
-			ok: false,
-			status: error.status,
-			statusText: error.statusText,
-			body: { ...error.body, error: { ...graphError(error.body), message } },
-		},
+	const { body: _document, ...sent } = error.request;
+	// unknown: whatever Graph, or a proxy in front of it, answered with.
+	const again = (body: unknown, says: string) =>
+		new ApiError(
+			sent,
+			{
+				url: error.url,
+				ok: false,
+				status: error.status,
+				statusText: error.statusText,
+				body,
+			},
+			says,
+		);
+	const plain = again(
+		{ ...error.body, error: { ...graphError(error.body), message } },
 		message,
 	);
-	plain.cause = error;
+	plain.cause = again(error.body, error.message);
 	return plain;
 }
 

@@ -1,4 +1,5 @@
 import { createCorsair } from 'corsair/core';
+import type { ApiError } from 'corsair/http';
 import { strFromU8, unzipSync } from 'fflate';
 import { createDocument, WordDocument } from './docx';
 import { shareId } from './drive';
@@ -1028,17 +1029,20 @@ describe('fixes shared with the PowerPoint plugin', () => {
 			if (args[1]?.method === 'PUT') item.version += 1;
 			return inner(...args);
 		});
-		await expect(
-			client().documents.replaceText({
-				itemId: item.id,
-				find: 'one',
-				replace: 'two',
-			}),
-		).rejects.toMatchObject({
+		const refused = await client()
+			.documents.replaceText({ itemId: item.id, find: 'one', replace: 'two' })
+			.catch((e: unknown) => e);
+		expect(refused).toMatchObject({
 			status: 412,
 			message: expect.stringContaining('changed by someone else'),
 			body: { error: { code: 'resourceModified' } },
+			cause: { status: 412, body: { error: { code: 'resourceModified' } } },
 		});
+		// The document that was being saved is not handed on with the error.
+		const { request, cause } = refused as ApiError & { cause: ApiError };
+		expect(request.method).toBe('PUT');
+		expect(request).not.toHaveProperty('body');
+		expect(cause.request).not.toHaveProperty('body');
 	});
 
 	it('refuses a path that names a folder', async () => {

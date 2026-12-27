@@ -25,15 +25,21 @@ type Format = {
 	link?: string;
 };
 
-/** Most Markdown marks in one paragraph, list item or cell: the reader's time grows with the square of them. */
+/**
+ * Most Markdown marks in one paragraph, list item or cell: the reader's time
+ * grows with the square of them. Marks in inline code count too. Telling them
+ * apart takes the reader itself, and no real paragraph has this many.
+ */
 const MAX_MARKS = 4000;
+/** Every character the reader stops at. */
+const MARK = /[*_~`[!<\\]/g;
 
 /** The Markdown reader, refusing text it would take forever over. Code blocks never get to inlineTokens. */
 class MarkdownLexer extends Lexer {
 	override inlineTokens(src: string, tokens?: Token[]): Token[] {
-		if ((src.match(/[*_~`[]/g)?.length ?? 0) > MAX_MARKS) {
+		if ((src.match(MARK)?.length ?? 0) > MAX_MARKS) {
 			throw new DocxFormatError(
-				`One paragraph has more than ${MAX_MARKS} Markdown marks (* _ ~ \` [). Split it up.`,
+				`One paragraph has more than ${MAX_MARKS} Markdown marks (such as * _ \` [ or !). Split it up.`,
 			);
 		}
 		return super.inlineTokens(src, tokens);
