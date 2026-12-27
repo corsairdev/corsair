@@ -46,7 +46,7 @@ pnpm add @corsair-dev/leadsquared
 | `landingPages.list` | `leadsquared.api.landingPages.list` | `read` | Search the landing pages by name, status or maker. |
 | `leads.capture` | `leadsquared.api.leads.capture` | `destructive` | Create a lead, or overwrite the fields of the one that has the same email or phone. SearchBy names another field to match on. The reply says in IsCreated which of the two happened. The automations and webhooks of the account can start on it and message people. |
 | `leads.create` | `leadsquared.api.leads.create` | `write` | Create a lead. Email and phone are unique, so LeadSquared refuses a second lead with the same one. LeadType can be set only once. The automations and webhooks of the account can start on it and message people. |
-| `leads.createField` | `leadsquared.api.leads.createField` | `write` | Create a custom field for leads. Its schema name is mx_ and the name with underscores. The API has no way to delete it. |
+| `leads.createField` | `leadsquared.api.leads.createField` | `destructive` | Create a custom field for leads. Its schema name is mx_ and the name with underscores. The API has no way to delete it. |
 | `leads.createMany` | `leadsquared.api.leads.createMany` | `write` | Create up to 50 leads. The reply says for each row whether it worked. The automations and webhooks of the account can start on it and message people. |
 | `leads.delete` | `leadsquared.api.leads.delete` | `destructive` | Delete a lead for good, with all its opportunities, activities, tasks and files. LeadSquared cannot bring it back. |
 | `leads.get` | `leadsquared.api.leads.get` | `read` | Read one lead with all its fields. An empty list means that there is none with this ID. |

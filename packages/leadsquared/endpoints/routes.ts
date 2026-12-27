@@ -246,7 +246,7 @@ export const routes = {
 		method: 'POST',
 		path: '/LeadManagement.svc/CreateLeadField',
 		query: [],
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
 			'Create a custom field for leads. Its schema name is mx_ and the name with underscores. The API has no way to delete it.',
 		tells: ['Status'],
@@ -589,13 +589,7 @@ export const routes = {
 		riskLevel: 'destructive',
 		description:
 			'Create an opportunity on a lead. A lead that does not exist is created, and one that does is updated with LeadDetails. An opportunity that LeadSquared takes for the same one is changed instead, see OverwriteFields and UpdateEmptyFields. The automations and webhooks of the account can start on it and message people.',
-		tells: [
-			'ConflictedOpportunityId',
-			'CreatedOpportunityId',
-			'RelatedProspectId',
-			'RequestId',
-			'AdditionalDetails',
-		],
+		tells: ['CreatedOpportunityId', 'ConflictedOpportunityId'],
 	},
 	'opportunities.update': {
 		method: 'POST',

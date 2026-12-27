@@ -603,7 +603,11 @@ const tasksCreateInput = z.strictObject({
 				.union([recordId, z.literal('')])
 				.optional()
 				.describe('ID of the lead or opportunity.'),
-			DueDate: stamp,
+			DueDate: stamp
+				.optional()
+				.describe(
+					'Without it the task is due today, for the usual time of its type.',
+				),
 			EndDate: stamp.optional(),
 			OwnerId: recordId
 				.optional()
@@ -638,7 +642,11 @@ const tasksCreateWithReminderInput = z.strictObject({
 				.union([recordId, z.literal('')])
 				.optional()
 				.describe('ID of the lead or opportunity.'),
-			DueDate: stamp,
+			DueDate: stamp
+				.optional()
+				.describe(
+					'Without it the task is due today, for the usual time of its type.',
+				),
 			EndDate: stamp.optional(),
 			OwnerId: recordId
 				.optional()
