@@ -25,6 +25,7 @@ pnpm add @corsair-dev/posthog
 | `cohorts.create` | `posthog.api.cohorts.create` | `write` | Create a cohort |
 | `cohorts.get` | `posthog.api.cohorts.get` | `read` | Get a cohort with its matching rules |
 | `cohorts.list` | `posthog.api.cohorts.list` | `read` | List cohorts |
+| `cohorts.persons` | `posthog.api.cohorts.persons` | `read` | List the people in a cohort |
 | `cohorts.update` | `posthog.api.cohorts.update` | `write` | Update a cohort (name, description, rules) |
 | `dashboards.create` | `posthog.api.dashboards.create` | `write` | Create a dashboard |
 | `dashboards.delete` | `posthog.api.dashboards.delete` | `destructive` | Delete a dashboard (PostHog keeps it restorable) |
@@ -32,7 +33,10 @@ pnpm add @corsair-dev/posthog
 | `dashboards.list` | `posthog.api.dashboards.list` | `read` | List dashboards |
 | `dashboards.update` | `posthog.api.dashboards.update` | `write` | Update a dashboard (name, description, pinned, tags) |
 | `earlyAccessFeatures.list` | `posthog.api.earlyAccessFeatures.list` | `read` | List early access features |
+| `errorTracking.issuesEvents` | `posthog.api.errorTracking.issuesEvents` | `read` | Read an error's occurrences, each with its stack trace, page, browser and recorded session |
+| `errorTracking.issuesGet` | `posthog.api.errorTracking.issuesGet` | `read` | Get one error: how often it happens, to how many people, its trend, and the code it came from |
 | `errorTracking.issuesList` | `posthog.api.errorTracking.issuesList` | `read` | List error tracking issues with occurrence, user and session counts |
+| `errorTracking.issuesUpdate` | `posthog.api.errorTracking.issuesUpdate` | `write` | Resolve, suppress or reopen an error, or change its severity, name or description |
 | `eventDefinitions.list` | `posthog.api.eventDefinitions.list` | `read` | List event names seen in the project |
 | `events.aliasCreate` | `posthog.api.events.aliasCreate` | `write` | Create an alias linking two distinct user IDs |
 | `events.eventCreate` | `posthog.api.events.eventCreate` | `write` | Ingest an analytics event |

@@ -778,6 +778,27 @@ describe('PostHog sends each action to the right place', () => {
 		['query.run', { query: 'select 1' }, 'POST', `${P}/query/`, 'query'],
 		['events.list', {}, 'POST', `${P}/query/`, 'query'],
 		['errorTracking.issuesList', {}, 'POST', `${P}/query/`, 'query'],
+		[
+			'errorTracking.issuesGet',
+			{ id: '01a047c8-0000-7000-8000-000000000001' },
+			'POST',
+			`${P}/error_tracking/query/issue/`,
+			'issueId',
+		],
+		[
+			'errorTracking.issuesEvents',
+			{ id: '01a047c8-0000-7000-8000-000000000001' },
+			'POST',
+			`${P}/error_tracking/query/issue_events/`,
+			'include',
+		],
+		[
+			'errorTracking.issuesUpdate',
+			{ id: '01a047c8-0000-7000-8000-000000000001', status: 'resolved' },
+			'PATCH',
+			`${P}/error_tracking/issues/01a047c8-0000-7000-8000-000000000001/`,
+			'status',
+		],
 		['webAnalytics.overview', {}, 'POST', `${P}/query/`, 'query'],
 		[
 			'webAnalytics.stats',
@@ -835,6 +856,7 @@ describe('PostHog sends each action to the right place', () => {
 		],
 		['cohorts.list', {}, 'GET', `${P}/cohorts/`],
 		['cohorts.get', { id: 1 }, 'GET', `${P}/cohorts/1/`],
+		['cohorts.persons', { id: 1 }, 'GET', `${P}/cohorts/1/persons/`],
 		['cohorts.create', { name: 'n' }, 'POST', `${P}/cohorts/`, 'name'],
 		[
 			'cohorts.update',
