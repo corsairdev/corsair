@@ -2,6 +2,7 @@ import { AuthMissingError } from 'corsair/core';
 import { ApiError, resolveFileInput, toFileOutput } from 'corsair/http';
 import type { Route } from './endpoints/routes';
 import { routes } from './endpoints/routes';
+import { version } from './package.json';
 import type { Changes, Element } from './xml';
 import { changesetXml, changesXml, elementXml, readResult } from './xml';
 
@@ -29,6 +30,10 @@ function shortCode(value: Unchecked, key: string) {
 		? ' (' + value + ')'
 		: '';
 }
+const lacksScope = (text: string, headers: Headers) =>
+	/insufficient[ _]?scope/i.test(
+		text.slice(0, 2000) + ' ' + headers.get('www-authenticate'),
+	);
 const reasons: Record<number, string> = {
 	400: 'Check the request fields',
 	401: 'Reconnect the account',
@@ -37,7 +42,9 @@ const reasons: Record<number, string> = {
 	404: 'Not found',
 	409: 'Conflicts with the current record',
 	422: 'Check the supplied values',
-	429: 'Rate limit reached',
+	410: 'It was deleted. elements.getHistory shows its earlier versions',
+	413: 'The edits of this changeset are too far apart. Close it and open one for each area',
+	429: 'Too many edits or too much read in a short time. Wait some minutes, then do less at once. New accounts have lower limits',
 };
 
 // The error body is untrusted JSON, so every step is checked.
@@ -91,11 +98,7 @@ const hints: [RegExp, string][] = [
 		'The area is too large or holds too much. Take a smaller one',
 	],
 	[
-		/downloaded too much|bandwidth/i,
-		'Too much was read in a short time. Wait some minutes',
-	],
-	[
-		/block/i,
+		/access to the API has been blocked/i,
 		'The account is blocked for now. Its owner has to read the message on openstreetmap.org',
 	],
 	[
@@ -122,6 +125,23 @@ function saysNo(value: Unchecked, empty = false) {
 		failed && (empty || Object.keys(value).every((k) => REFUSAL.includes(k)))
 	);
 }
+// Whether there is anything in it beside the words for how it went. 0 as an ID, an
+// empty record and {"message":"Not saved"} show nothing.
+const shows = (value: Unchecked, isId = false): boolean =>
+	value && typeof value === 'object'
+		? Object.entries(value).some(
+				([name, item]) => !REFUSAL.includes(name) && shows(item),
+			)
+		: Boolean(value === 0 ? !isId : value) && !(isId && value === '0');
+// Finds a value by a path such as data.id.
+const at = (value: Unchecked, path: string): Unchecked =>
+	path
+		.split('.')
+		.reduce<Unchecked>(
+			(node, name) =>
+				node && typeof node === 'object' ? Reflect.get(node, name) : undefined,
+			value,
+		);
 // A 200 can also refuse in words, such as {"status":"rejected"} or {"message":"Not
 // saved"}. A change is done when the documented reply comes back, or nothing where
 // nothing is documented.
@@ -134,18 +154,17 @@ function saysDone(value: Unchecked, route: Route): boolean {
 		);
 	if (value === null || typeof value !== 'object')
 		return !route.empty || value === null || value === true;
-	const names = Object.entries(value)
-		.filter(
-			([, item]) =>
-				item !== null &&
-				item !== false &&
-				item !== '' &&
-				!(Array.isArray(item) && !item.length),
-		)
-		.map(([name]) => name);
 	if (route.empty || !Object.keys(value).length)
-		return !names.length && Boolean(route.empty || route.mayBeEmpty);
-	return !route.tells || names.some((name) => route.tells?.includes(name));
+		return (
+			Object.values(value).every((item) => item === null) &&
+			Boolean(route.empty || route.mayBeEmpty)
+		);
+	return (
+		!route.tells ||
+		route.tells.some((path) =>
+			shows(at(value, path), /(^|[._])(id|uuid)$|[a-z]I[dD]$/i.test(path)),
+		)
+	);
 }
 /** The status inside such a reply, such as {"status":422,"success":false}. */
 function innerStatus(value: Unchecked) {
@@ -245,8 +264,8 @@ export async function send(
 	route: Route,
 	// The reply's shape depends on the operation, which checks it.
 ): Promise<Unchecked> {
-	if (key ? /[^!-~]/.test(key) : route.signIn)
-		throw new AuthMissingError('openstreetmap', 'api_key');
+	if (!key || /[^!-~]/.test(key))
+		throw new AuthMissingError('openstreetmap', 'access_token');
 	const element = args.element as Element | undefined;
 	const url = new URL(
 		(route.host ?? 'https://api.openstreetmap.org') +
@@ -287,11 +306,11 @@ export async function send(
 		url.searchParams.set('bbox', [west, south, east, north].join(','));
 	}
 	const headers = new Headers({
+		Authorization: 'Bearer ' + key,
 		Accept: route.binary ? '*/*' : (route.accept ?? 'application/json'),
 		// Their usage policy asks for the app and its version.
-		'User-Agent': 'Corsair-Openstreetmap/0.1 (+https://corsair.dev)',
+		'User-Agent': `Corsair-Openstreetmap/${version} (+https://corsair.dev)`,
 	});
-	if (key) headers.set('Authorization', 'Bearer ' + key);
 	for (const [name, field] of Object.entries(route.headers ?? {}))
 		if (args[field] !== undefined) headers.set(name, String(args[field]));
 	let body: string | FormData | undefined;
@@ -311,7 +330,8 @@ export async function send(
 					...(args.body as object | undefined),
 				}
 			: args.body;
-		if (content !== undefined) body = JSON.stringify(content);
+		if (content !== undefined && route.method !== 'GET')
+			body = JSON.stringify(content);
 		if (route.method !== 'GET') headers.set('Content-Type', 'application/json');
 	}
 	const warning =
@@ -367,26 +387,32 @@ export async function send(
 		if (!response.ok) value = text.slice(0, 2000);
 	}
 	const refused = response.ok && saysNo(value, route.empty);
-	// The server decides what is public, and can ask for a sign-in later on.
-	if (response.status === 401 && !key)
-		throw new AuthMissingError('openstreetmap', 'api_key');
 	if (!response.ok || refused) {
-		const status = refused ? innerStatus(value) : response.status;
+		const status = refused
+			? innerStatus(value)
+			: // A missing scope is a permission. A new token would not help.
+				response.status === 401 && lacksScope(text, response.headers)
+				? 403
+				: response.status;
+		const message =
+			((status === 429 ? undefined : hint(value)) ??
+				reasons[status] ??
+				(status >= 500 ? 'Service unavailable' : 'Request refused')) +
+			shortCode(errorCode(value), key) +
+			refusedFields(value) +
+			'.' +
+			(status >= 500 || status === 408 ? warning : '');
 		throw new ApiError(
 			{ method: route.method, url: id },
-			{ status, ok: false, statusText: 'Request failed', url: id, body: {} },
-			'OpenStreetMap ' +
-				id +
-				' failed with ' +
-				status +
-				'. ' +
-				(hint(value) ??
-					reasons[status] ??
-					(status >= 500 ? 'Service unavailable' : 'Request refused')) +
-				shortCode(errorCode(value), key) +
-				refusedFields(value) +
-				'.' +
-				(status >= 500 || status === 408 ? warning : ''),
+			// Callers that read the body get this sentence too, never the vendor's text.
+			{
+				status,
+				ok: false,
+				statusText: 'Request failed',
+				url: id,
+				body: { message },
+			},
+			'OpenStreetMap ' + id + ' failed with ' + status + '. ' + message,
 			{ retryAfter: retryAfter(response.headers) },
 		);
 	}

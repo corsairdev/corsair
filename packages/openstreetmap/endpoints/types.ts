@@ -264,8 +264,15 @@ const when = z
 		'Use a date such as 2027-01-31 or 2027-01-31T09:00:00Z',
 	)
 	.refine(exists, 'Use a date that exists');
-const said = short.min(1);
-const longText = z.string().trim().min(1).max(2000);
+// The examples in the docs stand in for words of the person, and are never sent.
+const own = (v: string) => !/^\s*<[^<>]*>\s*$/.test(v);
+const said = short.min(1).refine(own, 'Put your own words here');
+const longText = z
+	.string()
+	.trim()
+	.min(1)
+	.max(2000)
+	.refine(own, 'Put your own words here');
 
 const mapGetAreaInput = z.strictObject({ bbox: smallBox });
 const elementsGetInput = z.strictObject({ type: kind, id: osmId });
@@ -504,8 +511,8 @@ const tracesListPointsInput = z.strictObject({
 		.number()
 		.int()
 		.min(0)
-		.optional()
-		.describe('From 0. Go on until no points come.'),
+		.default(0)
+		.describe('From 0, which is the default. Go on until no points come.'),
 });
 const tracesGetInput = z.strictObject({ trace_id: osmId });
 const tracesDownloadInput = z.strictObject({ trace_id: osmId });
@@ -641,7 +648,9 @@ const changesetsListCommentsOutput = z.looseObject({
 	...attributed,
 	comments: z.array(comment),
 });
-const changesetsOpenOutput = z.strictObject({ changeset_id: z.number() });
+const changesetsOpenOutput = z.strictObject({
+	changeset_id: z.number().int().positive(),
+});
 const changesetsCloseOutput = z.null();
 const changesetsUploadOutput = z.strictObject({
 	results: z
@@ -659,9 +668,15 @@ const changesetsUploadOutput = z.strictObject({
 const changesetsCommentOutput = z.looseObject({ changeset: changesetRecord });
 const changesetsSubscribeOutput = z.looseObject({}).nullable();
 const changesetsUnsubscribeOutput = z.looseObject({}).nullable();
-const elementsCreateOutput = z.strictObject({ id: z.number() });
-const elementsUpdateOutput = z.strictObject({ version: z.number() });
-const elementsDeleteOutput = z.strictObject({ version: z.number() });
+const elementsCreateOutput = z.strictObject({
+	id: z.number().int().positive(),
+});
+const elementsUpdateOutput = z.strictObject({
+	version: z.number().int().positive(),
+});
+const elementsDeleteOutput = z.strictObject({
+	version: z.number().int().positive(),
+});
 const notesListOutput = z.looseObject({
 	type: z.literal('FeatureCollection'),
 	features: z.array(noteRecord),
@@ -681,7 +696,9 @@ const tracesListPointsOutput = z.string().describe('GPX, an XML document');
 const tracesGetOutput = z.looseObject({ trace: traceRecord });
 const tracesDownloadOutput = FileOutputSchema;
 const tracesListMineOutput = z.looseObject({ traces: z.array(traceRecord) });
-const tracesUploadOutput = z.strictObject({ trace_id: z.number() });
+const tracesUploadOutput = z.strictObject({
+	trace_id: z.number().int().positive(),
+});
 const tracesDeleteOutput = z.null();
 const usersGetOutput = z.looseObject({ user: userRecord });
 const usersListOutput = z.looseObject({

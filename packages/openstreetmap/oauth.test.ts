@@ -127,7 +127,7 @@ it.each(['managed', 'oauth_2'] as const)(
 				}
 				if (
 					String(url) ===
-					'https://api.openstreetmap.org/api/0.6/capabilities.json'
+					'https://api.openstreetmap.org/api/0.6/user/details.json'
 				) {
 					seen.push(new Headers(init?.headers).get('authorization') ?? '');
 					return seen.length === 1
@@ -138,18 +138,31 @@ it.each(['managed', 'oauth_2'] as const)(
 								copyright: 'OpenStreetMap and contributors',
 								attribution: 'http://www.openstreetmap.org/copyright',
 								license: 'http://opendatacommons.org/licenses/odbl/1-0/',
-								api: {
-									version: { minimum: '0.6', maximum: '0.6' },
-									area: { maximum: 0.25 },
-									note_area: { maximum: 25 },
-									status: { database: 'online', api: 'online', gpx: 'online' },
+								user: {
+									id: 1234,
+									display_name: 'Max Muster',
+									account_created: '2006-07-21T19:28:26Z',
+									description: 'The description of your profile',
+									contributor_terms: { agreed: true, pd: true },
+									img: {
+										href: 'https://www.openstreetmap.org/attachments/users/images/1234.JPG',
+									},
+									roles: [],
+									changesets: { count: 4182 },
+									traces: { count: 513 },
+									blocks: { received: { count: 0, active: 0 } },
+									home: { lat: 49.47, lon: 8.89, zoom: 3 },
+									languages: ['de', 'en'],
+									messages: {
+										received: { count: 1, unread: 0 },
+										sent: { count: 0 },
+									},
 								},
-								policy: { imagery: { blacklist: [] } },
 							});
 				}
 				return Response.json({});
 			});
-			await account.api.server.getCapabilities({});
+			await account.api.users.getMe({});
 			expect(seen).toEqual(['Bearer previous', 'refresh', 'Bearer next']);
 			expect(await account.keys.get_refresh_token()).toBe('rotated');
 		} finally {
@@ -163,9 +176,9 @@ it.each(['managed', 'oauth_2'] as const)(
 		const app = createCorsair({
 			plugins: [openstreetmap({ authType, ...{ key: 'ignored' } })],
 		});
-		await expect(
-			app.openstreetmap.api.server.getCapabilities({}),
-		).rejects.toThrow('auth-missing');
+		await expect(app.openstreetmap.api.users.getMe({})).rejects.toThrow(
+			'auth-missing',
+		);
 	},
 );
 

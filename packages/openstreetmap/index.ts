@@ -16,17 +16,13 @@ import { endpointMeta, endpointSchemas, endpoints } from './endpoints';
 import { errorHandlers } from './error-handlers';
 import { OpenstreetmapSchema } from './schema';
 export const openstreetmapAuthConfig = {
-	api_key: {},
 	oauth_2: {},
 	managed: {},
 } as const satisfies PluginAuthConfig;
 const tokenUrl = 'https://www.openstreetmap.org/oauth2/token';
-// Reading the map needs no sign-in, so nothing has to be set.
-const defaultAuthType = 'api_key' as const;
+const defaultAuthType = 'oauth_2' as const;
 export type OpenstreetmapPluginOptions = {
-	/** An access token, only for edits and for what is yours. */
-	key?: string;
-	authType?: PickAuth<'api_key' | 'oauth_2' | 'managed'>;
+	authType?: PickAuth<'oauth_2' | 'managed'>;
 
 	hooks?: OpenstreetmapPlugin<OpenstreetmapPluginOptions>['hooks'];
 	errorHandlers?: CorsairErrorHandler;
@@ -123,26 +119,7 @@ export function openstreetmap<const T extends OpenstreetmapPluginOptions>(
 					tokenAuthMethod: 'body',
 				});
 			}
-			// Without a database there is no stored auth type, only the options.
-			if (options.authType !== 'api_key')
-				throw new AuthMissingError('openstreetmap', 'api_key');
-			let saved: string | null | undefined;
-			try {
-				saved = await ctx.keys?.get_api_key?.();
-			} catch (error) {
-				if (!(error instanceof Error && /no dek found/i.test(error.message)))
-					throw error;
-			}
-			const value =
-				saved ??
-				(ctx.tenantId === 'default' && ctx.hasExplicitAccount === false
-					? options.key
-					: undefined);
-			// The client asks for one where a call needs it.
-			if (value == null) return '';
-			if (!value || /[^!-~]/.test(value))
-				throw new AuthMissingError('openstreetmap', 'api_key');
-			return value;
+			throw new AuthMissingError('openstreetmap', 'oauth_2');
 		},
 	};
 }

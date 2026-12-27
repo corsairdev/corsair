@@ -26,7 +26,7 @@ if (!key)
 		await account.keys.issue_new_dek();
 		await account.keys.set_access_token(key!);
 		await account.keys.set_expires_at(String(Date.now() + 3600000));
-		expect(await account.api.server.getCapabilities({})).toBeDefined();
+		expect(await account.api.users.getMe({})).toBeDefined();
 	} finally {
 		db.cleanup();
 	}

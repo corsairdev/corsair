@@ -115,8 +115,10 @@ it.each(cases)('$id sends $method and reads the reply', async (c) => {
 	expect(headers.get('Accept')).toBe(
 		byId[c.id]!.binary ? '*/*' : (byId[c.id]!.accept ?? 'application/json'),
 	);
-	expect(headers.get('User-Agent')).toMatch(
-		/^Corsair-Openstreetmap\/[\d.]+ \(\+https/,
+	expect(headers.get('User-Agent')).toBe(
+		'Corsair-Openstreetmap/' +
+			load('package.json').version +
+			' (+https://corsair.dev)',
 	);
 	expect(headers.get('Content-Type')).toBe(
 		c.method === 'GET' || byId[c.id]!.form || byId[c.id]!.files
@@ -158,7 +160,7 @@ it('takes the reply examples in the reference', () => {
 it('refuses a malformed token before a request and never repeats it', async () => {
 	const spy = mock();
 	const c = byRisk('read');
-	for (const bad of ['bad key', 'bad\nkey', 'clé']) {
+	for (const bad of ['bad key', 'bad\nkey', 'clé', '']) {
 		const error = await call(c.id, c.args, { key: bad }).catch((e) => e);
 		expect(error).toBeInstanceOf(Error);
 		if (bad) expect(String(error)).not.toContain(bad);
@@ -210,10 +212,30 @@ it('reports the status, code and wait of a throttled read', async () => {
 	expect(error).toMatchObject({ status: 429, retryAfter: 4000 });
 	expect(error.message).toContain('');
 	expect(error.message).not.toContain('private');
+	// Our own sentence, for callers that show the body.
+	const { message } = error.body as { message: string };
+	expect(message).toContain('in a short time. Wait');
+	expect(error.message).toBe(
+		'OpenStreetMap ' + c.id + ' failed with 429. ' + message,
+	);
 	expect(await errorHandlers.RATE_LIMIT.handler(error)).toMatchObject({
 		maxRetries: 3,
 		headersRetryAfterMs: 4000,
 	});
+});
+it('takes a missing scope for a permission and does not send the change again', async () => {
+	const c = byRisk('destructive');
+	const spy = mock().mockResolvedValueOnce(
+		Response.json({ error: 'insufficient_scope' }, { status: 401 }),
+	);
+	const refresh = jest.fn(async () => 'fresh');
+	const error = await call(c.id, c.args, { key, _refreshAuth: refresh }).catch(
+		(e) => e,
+	);
+	expect(error).toMatchObject({ status: 403 });
+	expect(error.message).not.toContain('Reconnect');
+	expect(refresh).not.toHaveBeenCalled();
+	expect(spy).toHaveBeenCalledTimes(1);
 });
 it('keeps the status and the wait of an error whose text breaks off', async () => {
 	const broken = new ReadableStream({
@@ -238,7 +260,7 @@ it('names the refused fields and keeps their messages out', async () => {
 	expect(message).not.toContain('private');
 });
 it('does not take an empty answer or a refused token for a working sign-in', async () => {
-	const check = cases.find((c) => c.id === 'server.getCapabilities')!;
+	const check = cases.find((c) => c.id === 'users.getMe')!;
 	mock()
 		.mockResolvedValueOnce(new Response(''))
 		.mockResolvedValueOnce(Response.json({}))
@@ -310,8 +332,17 @@ it('takes only the documented answer to a change for done', async () => {
 			'"Failed"',
 			'{"status":"error","message":"private"}',
 		];
+		words.push('"FAILED"', '{"approved":false}', '{"error_message":"private"}');
 		if (empty) words.push('false', '0', '["x"]');
-		else if (!mayBeEmpty) words.push('{}', '[]');
+		else if (!mayBeEmpty) words.push('{}', '[]', '{"id":0}');
+		// The same inside the frame that the documented reply comes in.
+		for (const [frame, inside] of Object.entries(c.response ?? {}))
+			if (inside && typeof inside === 'object')
+				for (const word of [
+					...(mayBeEmpty ? [] : [{}]),
+					...['Failed', { message: 'Not saved' }, { status: 'rejected' }],
+				])
+					words.push(JSON.stringify({ [frame]: word }));
 		for (const body of words) {
 			answer(c, new Response(body));
 			const { message } = await refusal(c);
@@ -445,6 +476,17 @@ it.each<[string, Json, string]>([
 	['changesets.list', { open: true, closed: true }, 'closed'],
 	['notes.create', { body: { lat: 1, lon: 2, text: ' ' } }, 'body.text'],
 	[
+		'notes.create',
+		{ body: { lat: 1, lon: 2, text: '<what is wrong>' } },
+		'body.text',
+	],
+	['notes.comment', { note_id: 1, text: '<your comment>' }, 'text'],
+	[
+		'changesets.comment',
+		{ changeset_id: 1, body: { text: '<your comment>' } },
+		'body.text',
+	],
+	[
 		'traces.upload',
 		{
 			body: {
@@ -454,6 +496,36 @@ it.each<[string, Json, string]>([
 			},
 		},
 		'body.visibility',
+	],
+	[
+		'notes.create',
+		{
+			body: {
+				lat: '<latitude>',
+				lon: '<longitude>',
+				text: '<what is wrong, in the words of the person>',
+			},
+		},
+		'body.lat',
+	],
+	[
+		'traces.upload',
+		{
+			body: {
+				file: { url: 'https://example.org/ride.gpx' },
+				description: '<what the trace shows>',
+				visibility: '<identifiable or trackable>',
+			},
+		},
+		'body.description',
+	],
+	[
+		'changesets.open',
+		{
+			comment: '<what you change and why>',
+			source: '<how you know, such as survey>',
+		},
+		'comment',
 	],
 ])('%s refuses %j', async (id, args, place) => {
 	const spy = mock();
@@ -517,10 +589,6 @@ it.each([
 	[
 		'You requested too many nodes (limit is 50000). Either request a smaller area, or use planet.osm',
 		'The area is too large or holds too much. Take a smaller one',
-	],
-	[
-		'You have downloaded too much data. Please try again later.',
-		'Too much was read in a short time. Wait some minutes',
 	],
 	[
 		'Your access to the API has been blocked. Please log-in to the web interface to find out more.',
@@ -721,43 +789,24 @@ it('does not take a part of an answer for all of it', async () => {
 		await call('changesets.upload', { changeset_id: 10, create }),
 	).toMatchObject({ results: [{ new_id: 101 }, { new_id: 102 }] });
 });
-it('reads without a sign-in and asks for one before an edit', async () => {
+// The editing API is not for apps that only read, so nothing goes out without an account.
+it('asks for a sign-in before every request, reads included', async () => {
 	const spy = mock();
-	for (const c of cases) {
-		spy.mockClear();
-		answer(
-			c,
-			byId[c.id]!.binary
-				? file(c.response)
-				: byId[c.id]!.accept
-					? new Response(String(c.response))
-					: reply(c.response),
+	for (const c of cases)
+		await expect(call(c.id, c.args, { key: '' })).rejects.toThrow(
+			'auth-missing',
 		);
-		const result = await call(c.id, c.args, { key: '' }).catch((e) => e);
-		if (byId[c.id]!.signIn) {
-			expect(String(result)).toContain('auth-missing');
-			expect(spy).not.toHaveBeenCalled();
-		} else {
-			expect(result).not.toBeInstanceOf(Error);
-			expect(
-				new Headers(spy.mock.calls[0]![1]?.headers).get('Authorization'),
-			).toBeNull();
-		}
-		spy.mockReset();
-	}
-	expect(
-		cases.filter(
-			(c) => byId[c.id]!.riskLevel !== 'read' && !byId[c.id]!.signIn,
-		),
-	).toEqual([]);
+	expect(spy).not.toHaveBeenCalled();
 });
-it('asks for a sign-in when a public read is no longer public', async () => {
-	mock().mockResolvedValueOnce(
-		new Response("Couldn't authenticate you", { status: 401 }),
+it('reads GPS points by page from the first call on', async () => {
+	const spy = mock().mockResolvedValueOnce(new Response('<gpx/>'));
+	await call('traces.listPoints', {
+		bbox: { west: 0.05, south: 51.6, east: 0.06, north: 51.61 },
+	});
+	// Without page the server goes by cursor and holds the last points back.
+	expect(new URL(String(spy.mock.calls[0]![0])).searchParams.get('page')).toBe(
+		'0',
 	);
-	await expect(
-		call('elements.get', { type: 'node', id: 1 }, { key: '' }),
-	).rejects.toThrow('auth-missing');
 });
 it('reads two things at a time at most', async () => {
 	let now = 0;
@@ -796,6 +845,19 @@ it('explains the refusals of the server in its own words', async () => {
 			403,
 			'has to read the message',
 		],
+		// A limit on edits speaks of a block too.
+		[
+			'Upload has been blocked due to rate limiting. private',
+			429,
+			'Wait some minutes',
+		],
+		['You have downloaded too much data. private', 429, 'Wait some minutes'],
+		[
+			'Changeset bounding box size limit exceeded. private',
+			413,
+			'open one for each area',
+		],
+		['', 410, 'It was deleted'],
 	] as const) {
 		mock().mockResolvedValueOnce(new Response(text, { status }));
 		const error = await call('elements.delete', {
@@ -805,5 +867,6 @@ it('explains the refusals of the server in its own words', async () => {
 		expect(error).toMatchObject({ status });
 		expect(error.message).toContain(wanted);
 		expect(error.message).not.toContain('private');
+		expect(error.message.includes('read the message')).toBe(status === 403);
 	}
 });

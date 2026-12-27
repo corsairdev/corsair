@@ -35,7 +35,7 @@ export type Route = {
 	maskUrls?: readonly string[];
 	/** An empty object is a real answer here, such as nothing found. */
 	mayBeEmpty?: true;
-	/** A finished change answers with at least one of these fields. */
+	/** A finished change answers with at least one of these fields, by path. */
 	tells?: readonly string[];
 	/** What a finished change answers: a field by its path, and its value, or several with | between them. One is enough. */
 	says?: Readonly<Record<string, string>>;
@@ -52,8 +52,6 @@ export type Route = {
 	files?: readonly string[];
 	/** The body goes out as application/x-www-form-urlencoded. Lists are joined by commas. */
 	urlencoded?: true;
-	/** Needs a sign-in. All others are public. */
-	signIn?: true;
 	/** Takes bbox, an area with four sides, which goes out as west,south,east,north. */
 	box?: true;
 	/** The body is XML: a new changeset, one element, or a list of changes. */
@@ -73,7 +71,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'read',
 		description:
-			'Read everything in a small area: points, lines, areas and what they are. At most 50,000 points. Take a smaller area when it is refused.',
+			'Read everything in a small area: points, lines, areas and what they are. At most 50,000 points. Take a smaller area when it is refused. Wherever you show the data, credit © OpenStreetMap contributors. Data you change or build on it may only be passed on under the same license (ODbL).',
 		box: true,
 	},
 	'elements.get': {
@@ -202,7 +200,6 @@ export const routes = {
 			'Open a changeset, which every edit needs. Its comment is public and stays, so take the words of the person: what they change and why. source says how they know, such as survey. Close it when you are done.',
 		xml: 'changeset',
 		gives: 'changeset_id',
-		signIn: true,
 	},
 	'changesets.close': {
 		method: 'PUT',
@@ -212,7 +209,6 @@ export const routes = {
 		description:
 			'Close your changeset. Nothing can be added to it after that. An open one closes by itself after an hour without edits.',
 		empty: true,
-		signIn: true,
 	},
 	'changesets.upload': {
 		method: 'POST',
@@ -220,11 +216,10 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description:
-			'Create, change and delete up to 50 elements of the public map in one go: all of it works or nothing does. Best for a new way with its new nodes. Edit by hand only: changes to many places need the agreement of the community first.',
+			'Create, change and delete up to 50 elements of the public map in one go: all of it works or nothing does, apart from deletes that skip_used leaves out. Best for a new way with its new nodes. Edit by hand only: changes to many places need the agreement of the community first.',
 		xml: 'changes',
 		gives: 'results',
 		accept: 'application/xml',
-		signIn: true,
 	},
 	'changesets.comment': {
 		method: 'POST',
@@ -234,8 +229,7 @@ export const routes = {
 		description:
 			"Write a public comment on a closed changeset. The mapper gets it by email, and it can't be deleted.",
 		urlencoded: true,
-		tells: ['changeset'],
-		signIn: true,
+		tells: ['changeset.id'],
 	},
 	'changesets.subscribe': {
 		method: 'POST',
@@ -243,9 +237,8 @@ export const routes = {
 		query: [],
 		riskLevel: 'write',
 		description: 'Get an email for new comments on a changeset.',
-		tells: ['changeset'],
+		tells: ['changeset.id'],
 		mayBeEmpty: true,
-		signIn: true,
 	},
 	'changesets.unsubscribe': {
 		method: 'DELETE',
@@ -253,9 +246,8 @@ export const routes = {
 		query: [],
 		riskLevel: 'write',
 		description: 'Get no more emails for comments on a changeset.',
-		tells: ['changeset'],
+		tells: ['changeset.id'],
 		mayBeEmpty: true,
-		signIn: true,
 	},
 	'elements.create': {
 		method: 'POST',
@@ -266,7 +258,6 @@ export const routes = {
 			'Put a new point, line, area or group on the public map. Look with map.getArea first whether it is there already. Everybody sees it at once.',
 		xml: 'element',
 		gives: 'id',
-		signIn: true,
 	},
 	'elements.update': {
 		method: 'PUT',
@@ -277,7 +268,6 @@ export const routes = {
 			'Change an element of the public map. It replaces the whole element: read it with elements.get, change what is wrong, and send all of it with its version. Everybody sees it at once.',
 		xml: 'element',
 		gives: 'version',
-		signIn: true,
 	},
 	'elements.delete': {
 		method: 'DELETE',
@@ -288,7 +278,6 @@ export const routes = {
 			'Delete an element from the public map, only when the thing is really gone. It is refused while others use it: elements.listWays and elements.listRelations show them. The history keeps it, and a new version can bring it back. Everybody sees it at once.',
 		xml: 'element',
 		gives: 'version',
-		signIn: true,
 	},
 	'notes.list': {
 		method: 'GET',
@@ -331,8 +320,7 @@ export const routes = {
 		riskLevel: 'destructive',
 		description:
 			"Leave a public note on the map for mappers, when you know that something is wrong but can't fix it. Say what you saw and when, without personal data. It can't be deleted. One at a time and only when a person asks: OpenStreetMap bars notes written in masses by scripts or AI agents.",
-		tells: ['properties'],
-		signIn: true,
+		tells: ['properties.id'],
 	},
 	'notes.comment': {
 		method: 'POST',
@@ -340,27 +328,26 @@ export const routes = {
 		query: ['text'],
 		riskLevel: 'destructive',
 		description:
-			'Write a public comment on an open note. People who follow it get an email. One at a time and only when a person asks: OpenStreetMap bars notes written in masses by scripts or AI agents.',
-		tells: ['properties'],
-		signIn: true,
+			'Write a public comment on an open note. Everybody who follows it gets an email, its author included, and you follow it from then on. One at a time and only when a person asks: OpenStreetMap bars notes written in masses by scripts or AI agents.',
+		tells: ['properties.id'],
 	},
 	'notes.close': {
 		method: 'POST',
 		path: '/api/0.6/notes/{note_id}/close.json',
 		query: ['text'],
 		riskLevel: 'destructive',
-		description: 'Close a note, when the map is right now.',
-		tells: ['properties'],
-		signIn: true,
+		description:
+			'Close a note, once the map has been corrected or the note turned out to be wrong. Everybody who follows it gets an email, its author included, and you follow it from then on. One at a time and only when a person asks: OpenStreetMap bars notes written in masses by scripts or AI agents.',
+		tells: ['properties.id'],
 	},
 	'notes.reopen': {
 		method: 'POST',
 		path: '/api/0.6/notes/{note_id}/reopen.json',
 		query: ['text'],
 		riskLevel: 'destructive',
-		description: 'Open a closed note again, when the map is still wrong.',
-		tells: ['properties'],
-		signIn: true,
+		description:
+			'Open a closed note again, when the map is still wrong. Everybody who follows it gets an email, its author included, and you follow it from then on. One at a time and only when a person asks: OpenStreetMap bars notes written in masses by scripts or AI agents.',
+		tells: ['properties.id'],
 	},
 	'notes.subscribe': {
 		method: 'POST',
@@ -369,7 +356,6 @@ export const routes = {
 		riskLevel: 'write',
 		description: 'Get an email for new comments on a note.',
 		empty: true,
-		signIn: true,
 	},
 	'notes.unsubscribe': {
 		method: 'DELETE',
@@ -378,7 +364,6 @@ export const routes = {
 		riskLevel: 'write',
 		description: 'Get no more emails for comments on a note.',
 		empty: true,
-		signIn: true,
 	},
 	'traces.listPoints': {
 		method: 'GET',
@@ -397,7 +382,6 @@ export const routes = {
 		riskLevel: 'read',
 		description:
 			'Read the name, description and visibility of a GPS trace: a public one, or one of yours.',
-		signIn: true,
 	},
 	'traces.download': {
 		method: 'GET',
@@ -408,7 +392,6 @@ export const routes = {
 			'Download a GPS trace as a GPX file: a public one, or one of yours.',
 		binary: true,
 		filename: 'trace.gpx',
-		signIn: true,
 	},
 	'traces.listMine': {
 		method: 'GET',
@@ -416,7 +399,6 @@ export const routes = {
 		query: [],
 		riskLevel: 'read',
 		description: 'List the GPS traces you uploaded.',
-		signIn: true,
 	},
 	'traces.upload': {
 		method: 'POST',
@@ -424,10 +406,9 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description:
-			'Upload a GPS trace as a GPX file. Others can see where and when somebody was: ask the person first. identifiable shows your name with it, trackable only the points with their times.',
+			'Upload a GPS trace as a GPX file. Others can see where and when somebody was: ask the person first. identifiable shows your name with it, trackable only the points with their times. What you choose also becomes the default of the account for later uploads. The server reads the file afterwards: traces.get says pending until then, and a file without times has no points.',
 		files: ['file'],
 		gives: 'trace_id',
-		signIn: true,
 	},
 	'traces.delete': {
 		method: 'DELETE',
@@ -436,7 +417,6 @@ export const routes = {
 		riskLevel: 'destructive',
 		description: 'Delete a GPS trace of yours. It cannot be undone.',
 		empty: true,
-		signIn: true,
 	},
 	'users.get': {
 		method: 'GET',
@@ -462,7 +442,6 @@ export const routes = {
 		riskLevel: 'read',
 		description:
 			'Read your own profile, with your home area, languages and unread messages.',
-		signIn: true,
 	},
 	'users.listMyBlocks': {
 		method: 'GET',
@@ -471,7 +450,6 @@ export const routes = {
 		riskLevel: 'read',
 		description:
 			"List blocks on your account. A blocked account can't edit until its owner reads the message on openstreetmap.org.",
-		signIn: true,
 	},
 	'server.getPermissions': {
 		method: 'GET',
@@ -479,7 +457,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'read',
 		description:
-			'List what this connection may do. Without a sign-in the list is empty.',
+			'List what this connection may do: allow_write_api for edits, allow_write_notes for notes.',
 	},
 	'server.getCapabilities': {
 		method: 'GET',

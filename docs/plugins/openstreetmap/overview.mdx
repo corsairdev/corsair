@@ -1,14 +1,21 @@
 ---
 title: "OpenStreetMap plugin"
 sidebarTitle: "Overview"
-description: "Read the map data of OpenStreetMap, its history, notes and GPS traces, and edit the map with your own account."
+description: "Edit OpenStreetMap with your own account: places, paths, notes and GPS traces, with the reads an edit needs."
 ---
 
 Use **OpenStreetMap** through Corsair: one client, typed API calls.
 
-**Reading needs nothing.** `openstreetmap()` reads the map, its history, notes and mappers without an account. A sign-in is only for edits, notes, GPS traces and your own profile.
+**Everything here needs a sign-in with OpenStreetMap, reads included.** OpenStreetMap provides this API ["in order to edit the map data, not for read-only purposes or projects"](https://operations.osmfoundation.org/policies/api/). The reads are here to prepare and check an edit. For places, addresses or whole cities, use an [Overpass server or an extract](https://wiki.openstreetmap.org/wiki/Downloading_data) instead.
 
-**What you change is public, at once, for everybody.** Millions of maps and apps copy it. Change only what you know from being there, from local knowledge or from sources OpenStreetMap allows, never from another map. Changing many places at once needs the [agreement of the community](https://wiki.openstreetmap.org/wiki/Automated_Edits_code_of_conduct) first, and notes may not be written in masses by scripts or AI agents.
+**Your own OAuth application.** Any OpenStreetMap account can register one, without a review:
+
+1. Sign in on openstreetmap.org and open [Register new application](https://www.openstreetmap.org/oauth2/applications/new).
+2. Give it a name and your Corsair redirect URL, and tick "Confidential application".
+3. Tick the scopes listed below and register it.
+4. Copy the client ID and the client secret. The secret is shown once.
+
+**What you change is public, at once, for everybody.** Many maps and apps copy it. Change only what you know from being there, from local knowledge or from sources OpenStreetMap allows, never from another map. Changing many places at once needs the [agreement of the community](https://wiki.openstreetmap.org/wiki/Automated_Edits_code_of_conduct) first, and notes may not be written in masses by scripts or AI agents.
 
 **How an edit works:**
 
@@ -19,15 +26,15 @@ Use **OpenStreetMap** through Corsair: one client, typed API calls.
 
 `changesets.upload` does several edits in one go, such as a new path with its new points.
 
-**This is the editing API, not a search or a data service.** There is no search by name: start from an ID or from a small area with `map.getArea`. For many places or whole cities, use an Overpass server or an extract instead. OpenStreetMap can block apps that read too much, so two reads run at a time at most.
+There is no search by name: start from an ID or from a small area with `map.getArea`. Two reads run at a time at most. OpenStreetMap limits how much an account changes and reads in a short time, and new accounts get less.
 
-**Show where the data comes from.** Map data is © OpenStreetMap contributors, under the [Open Database License](https://www.openstreetmap.org/copyright). Say so wherever you show it.
+**Show where the data comes from.** Map data is © OpenStreetMap contributors, under the [Open Database License](https://www.openstreetmap.org/copyright). Say so wherever you show it. If you alter or build upon the data, you may distribute the result only under the same license.
 
 Scopes for an OAuth application: `read_prefs`, `write_api`, `write_notes`, `read_gpx`, `write_gpx`.
 
 **What you get:**
 
-- 44 typed API operations, 22 of them without a key
+- 44 typed API operations
 
 ## Setup
 
@@ -63,9 +70,7 @@ import { openstreetmap } from '@corsair-dev/openstreetmap';
 
 export const corsair = createCorsair({
 	plugins: [
-		openstreetmap({
-			authType: 'oauth_2',
-		}),
+		openstreetmap(),
 	],
 	database: new Database('corsair.db'),
 	kek: process.env.CORSAIR_KEK!,
@@ -85,12 +90,10 @@ With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick
 <Tabs>
 <Tab title="OAuth 2.0 (Recommended)">
 
-On openstreetmap.org, open My Settings, then OAuth 2 applications, and register a new application. Give it your Corsair redirect URL and the scopes listed in the overview, and copy the client ID and client secret.
+Sign in on openstreetmap.org and open https://www.openstreetmap.org/oauth2/applications/new. Give the application a name, your Corsair redirect URL, tick Confidential application and the scopes listed in the overview, and register it. Copy the client ID and the client secret: the secret is shown once.
 
 ```ts
-openstreetmap({
-	authType: 'oauth_2',
-})
+openstreetmap()
 ```
 
 More: [OAuth 2.0](/concepts/oauth)
@@ -107,17 +110,6 @@ openstreetmap({
 ```
 
 More: [Managed OAuth](/concepts/auth#managed)
-
-</Tab>
-<Tab title="API Key">
-
-Public reads run without a key. For editing the map, writing notes and reading what is yours, store `api_key` for the selected tenant and account. With Hub, enter the values on the connect page. Keep secrets out of shell arguments. See [API key auth](/concepts/api-key).
-
-```ts
-openstreetmap()
-```
-
-More: [API Key](/concepts/api-key)
 
 </Tab>
 </Tabs>
@@ -149,11 +141,21 @@ await tenant.openstreetmap.api.elements.get({ type: 'node', id: 4326396331 });
 ```
 
 
-**Open a changeset, which every edit needs**
+**Change an element of the public map**
 
 ```ts
 const tenant = corsair.withTenant('acme');
-await tenant.openstreetmap.api.changesets.open({ comment: 'Adding a cafe I visited', source: 'survey' });
+await tenant.openstreetmap.api.elements.update({
+	changeset_id: 999999999,
+	element: {
+		type: 'node',
+		id: 999999999,
+		version: 2,
+		lat: 31.9016302,
+		lon: -81.5990471,
+		tags: { amenity: 'cafe', name: 'Blue Door', opening_hours: 'Mo-Fr 08:00-17:00' },
+	},
+});
 ```
 
 
