@@ -310,7 +310,7 @@ export const commasEndpointInputSchemas = {
 				.min(1)
 				.optional()
 				.describe('A discount code to apply at checkout.'),
-			metadata: map
+			metadata: metadata
 				.optional()
 				.describe(
 					'Your own names and values. Commas stores them on the session and sends them with its webhooks. Values are text, apart from allowed_payment_methods.',
@@ -353,7 +353,7 @@ export const commasEndpointInputSchemas = {
 			.describe('Results per page, at most 100. Without it Commas gives 10.'),
 	}),
 	'checkoutSessions.createEmbedded': z.strictObject({
-		metadata: map
+		metadata: metadata
 			.optional()
 			.describe(
 				'Your own names and values. Commas stores them on the session and sends them with its webhooks. Values are text, apart from allowed_payment_methods.',
@@ -364,7 +364,7 @@ export const commasEndpointInputSchemas = {
 			checkoutSessionId: segment.describe(
 				'The checkout_session_secret that checkoutSessions.createEmbedded gave.',
 			),
-			metadata: map.describe(
+			metadata: metadata.describe(
 				'Your own names and values. Commas stores them on the session and sends them with its webhooks. Values are text, apart from allowed_payment_methods.',
 			),
 		})
@@ -411,7 +411,6 @@ export const commasEndpointInputSchemas = {
 				/^[\x21-\x7e]{1,255}$/,
 				'Use letters, digits and signs without spaces',
 			)
-			.optional()
 			.describe(
 				'Any text that is new for each charge. A repeat with the same text within 10 minutes is refused instead of done twice.',
 			),
@@ -623,20 +622,24 @@ export const commasEndpointInputSchemas = {
 		})
 		.refine(
 			(value) =>
-				Boolean(value.is_free_trial) === (value.free_trial_days !== undefined),
+				[value.free_trial_days].every(
+					(part) => (part !== undefined) === Boolean(value.is_free_trial),
+				),
 			'is_free_trial true and free_trial_days go together',
 		)
 		.refine(
 			(value) =>
-				Boolean(value.is_joining_fees) ===
-				(value.joining_fees !== undefined &&
-					value.joining_fee_days !== undefined),
+				[value.joining_fees, value.joining_fee_days].every(
+					(part) => (part !== undefined) === Boolean(value.is_joining_fees),
+				),
 			'is_joining_fees true and joining_fees and joining_fee_days go together',
 		)
 		.refine(
 			(value) =>
-				Boolean(value.is_subscription_period) ===
-				(value.subscription_period !== undefined),
+				[value.subscription_period].every(
+					(part) =>
+						(part !== undefined) === Boolean(value.is_subscription_period),
+				),
 			'is_subscription_period true and subscription_period go together',
 		),
 	'subscriptionLinks.preview': z
@@ -737,20 +740,24 @@ export const commasEndpointInputSchemas = {
 		})
 		.refine(
 			(value) =>
-				Boolean(value.is_free_trial) === (value.free_trial_days !== undefined),
+				[value.free_trial_days].every(
+					(part) => (part !== undefined) === Boolean(value.is_free_trial),
+				),
 			'is_free_trial true and free_trial_days go together',
 		)
 		.refine(
 			(value) =>
-				Boolean(value.is_joining_fees) ===
-				(value.joining_fees !== undefined &&
-					value.joining_fee_days !== undefined),
+				[value.joining_fees, value.joining_fee_days].every(
+					(part) => (part !== undefined) === Boolean(value.is_joining_fees),
+				),
 			'is_joining_fees true and joining_fees and joining_fee_days go together',
 		)
 		.refine(
 			(value) =>
-				Boolean(value.is_subscription_period) ===
-				(value.subscription_period !== undefined),
+				[value.subscription_period].every(
+					(part) =>
+						(part !== undefined) === Boolean(value.is_subscription_period),
+				),
 			'is_subscription_period true and subscription_period go together',
 		),
 	'discountCodes.list': z.strictObject({
@@ -1181,7 +1188,7 @@ export const commasEndpointInputSchemas = {
 		customer_id: numberId
 			.optional()
 			.describe(
-				'Only this customer: the number customers.list gives as id. Commas ignores a number it does not know and then lists everyone, so check fan.email in the rows.',
+				'Only this customer: the number customers.list gives as id. Commas lists everyone when it does not know the number, so the customer is looked up first, which needs the customers permission.',
 			),
 		page: z.number().int().min(1).optional().describe('Page number, from 1.'),
 		per_page: z
@@ -1214,7 +1221,6 @@ export const commasEndpointInputSchemas = {
 				/^[\x21-\x7e]{1,255}$/,
 				'Use letters, digits and signs without spaces',
 			)
-			.optional()
 			.describe(
 				'Any text that is new for each refund. A repeat with the same text within 10 minutes is refused instead of done twice.',
 			),

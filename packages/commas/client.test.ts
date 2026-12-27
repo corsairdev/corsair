@@ -34,12 +34,14 @@ const refund = {
 	transactionId: 'pX9vQ',
 	amount_cents: 2500,
 	reason: 'Unused portion',
+	idempotency_key: 'refund-req-001',
 };
 const charge = {
 	customerId: 102482,
 	payment_method_id: 'pm1',
 	amount_cents: 1999,
 	description: 'Call',
+	idempotency_key: 'charge-req-001',
 };
 const refunded = {
 	refund_id: 'd8Kw2',
@@ -50,26 +52,20 @@ const refunded = {
 
 test('charges and refunds carry the idempotency key as a header only', async () => {
 	mock.mockResolvedValueOnce(yes(refunded));
-	await api.transactions.refund({
-		...refund,
-		idempotency_key: 'refund-req-001',
-	});
+	await api.transactions.refund(refund);
 	expect(sent().headers.get('Idempotency-Key')).toBe('refund-req-001');
 	expect(sent().body).toEqual({ amount_cents: 2500, reason: 'Unused portion' });
 	mock.mockResolvedValueOnce(
 		yes({ charge_id: 'c1', amount: 19.99, status: 'succeeded' }),
 	);
-	await api.customers.charge({ ...charge, idempotency_key: 'charge-req-001' });
+	await api.customers.charge(charge);
 	expect(sent().headers.get('Idempotency-Key')).toBe('charge-req-001');
 	expect(sent().body).toEqual({
 		payment_method_id: 'pm1',
 		amount_cents: 1999,
 		description: 'Call',
 	});
-	mock.mockResolvedValueOnce(yes({ charge_id: 'c2' }));
-	await api.customers.charge(charge);
-	expect(sent().headers.has('Idempotency-Key')).toBe(false);
-	for (const idempotency_key of ['', 'a b', 'a\nb', 'é'])
+	for (const idempotency_key of [undefined, '', 'a b', 'a\nb', 'é'])
 		expect(
 			inputs['customers.charge'].safeParse({ ...charge, idempotency_key })
 				.success,
@@ -119,25 +115,53 @@ test('a payment given by number is refunded only when Commas finds the same one'
 	).resolves.toBeDefined();
 });
 
-test('a customer Commas does not know never becomes everyone', async () => {
-	const list = (...fans: string[]) =>
+test('payments of one customer are checked against that customer', async () => {
+	const row = (email: string | null) => ({
+		id: 1,
+		fan: { id: '5yWjR', email },
+	});
+	const list = (...emails: (string | null)[]) =>
 		yes({
-			transactions: fans.map((id, n) => ({ id: n + 1, fan: { id } })),
+			transactions: emails.map(row),
 			pagination: { current_page: 1, has_more: false },
 		});
-	mock.mockImplementation(async () => list('5yWjR', '8kLmN'));
-	expect(await words(api.transactions.list({ customer_id: 999 }))).toContain(
-		'listed the payments of everyone',
-	);
+	const jane = () =>
+		yes({
+			customer: { id: 102482, name: 'Jane Doe', email: 'jane@example.com' },
+			payment_methods: [],
+		});
+	const paths = () =>
+		mock.mock.calls.map(([address]) => new URL(String(address)).pathname);
+	mock
+		.mockResolvedValueOnce(jane())
+		.mockResolvedValueOnce(list('Jane@example.com', 'jane@example.com'));
+	await expect(
+		api.transactions.list({ customer_id: 102482 }),
+	).resolves.toBeDefined();
+	expect(paths()).toEqual([
+		'/public-api/customers/102482/payment-methods',
+		'/public-api/checkout-sessions/transactions',
+	]);
+	expect(sent().url.searchParams.get('customer_id')).toBe('102482');
+	mock.mockResolvedValueOnce(jane()).mockResolvedValueOnce(list());
+	await expect(
+		api.transactions.list({ customer_id: 102482 }),
+	).resolves.toBeDefined();
+	// One row of somebody else is enough, also when it is the only one on the page.
+	for (const other of ['bob@example.com', null]) {
+		mock.mockResolvedValueOnce(jane()).mockResolvedValueOnce(list(other));
+		expect(
+			await words(api.transactions.list({ customer_id: 102482, per_page: 1 })),
+		).toContain('payments of other customers');
+	}
+	mock.mockClear();
+	mock.mockResolvedValueOnce(no('Customer not found', 404));
+	await expect(
+		api.transactions.list({ customer_id: 999 }),
+	).rejects.toMatchObject({ status: 404 });
+	expect(mock).toHaveBeenCalledTimes(1);
+	mock.mockResolvedValueOnce(list('jane@example.com', 'bob@example.com'));
 	await expect(api.transactions.list({})).resolves.toBeDefined();
-	mock.mockResolvedValueOnce(list('5yWjR', '5yWjR'));
-	await expect(
-		api.transactions.list({ customer_id: 102482 }),
-	).resolves.toBeDefined();
-	mock.mockResolvedValueOnce(list());
-	await expect(
-		api.transactions.list({ customer_id: 102482 }),
-	).resolves.toBeDefined();
 });
 
 test('routes that read letters as a number take digits only', () => {
@@ -230,6 +254,67 @@ test('a link that sends its events elsewhere is not made by the way', () => {
 			webhook_url,
 		}).success,
 	).toBe(false);
+});
+
+test('metadata is text, and ways to pay are the ones Commas has', () => {
+	const make = (metadata: object) => [
+		inputs['checkoutSessions.create'].safeParse({
+			product: { title: 'Call' },
+			amount_cents: 19900,
+			type: 'onetime_reusable',
+			metadata,
+		}).success,
+		inputs['checkoutSessions.createEmbedded'].safeParse({ metadata }).success,
+		inputs['checkoutSessions.updateEmbedded'].safeParse({
+			checkoutSessionId: 's1',
+			metadata,
+		}).success,
+	];
+	for (const good of [
+		{ plan: 'pro' },
+		{ plan: 'pro', allowed_payment_methods: ['card', 'klarna'] },
+	])
+		expect(make(good)).toEqual([true, true, true]);
+	for (const bad of [
+		{ seats: 3 },
+		{ a: { b: 'c' } },
+		{ allowed_payment_methods: 'card' },
+		{ allowed_payment_methods: ['cash'] },
+		{ allowed_payment_methods: [] },
+	])
+		expect(make(bad)).toEqual([false, false, false]);
+});
+
+test('a trial, a sign-up fee and an end come whole or not at all', () => {
+	for (const id of [
+		'subscriptionLinks.create',
+		'subscriptionLinks.preview',
+	] as const) {
+		const link = (more: object) =>
+			inputs[id].safeParse({
+				title: 'Plan',
+				price: 25,
+				payment_frequency: 30,
+				...more,
+			}).success;
+		for (const good of [
+			{},
+			{ is_joining_fees: false },
+			{ is_joining_fees: true, joining_fees: 25, joining_fee_days: 7 },
+			{ is_free_trial: true, free_trial_days: 7 },
+		])
+			expect([good, link(good)]).toEqual([good, true]);
+		for (const bad of [
+			{ joining_fees: 25 },
+			{ joining_fee_days: 7 },
+			{ joining_fees: 25, joining_fee_days: 7 },
+			{ is_joining_fees: true, joining_fees: 25 },
+			{ is_joining_fees: false, joining_fees: 25 },
+			{ free_trial_days: 7 },
+			{ is_subscription_period: true },
+		])
+			expect([bad, link(bad)]).toEqual([bad, false]);
+	}
 });
 
 test('a discount code is whole, and replacing one says so', () => {

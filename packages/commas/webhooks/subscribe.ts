@@ -24,6 +24,7 @@ async function asked<T>(call: Promise<T>) {
 		if (error instanceof ApiError && error.status === 403)
 			throw new WebhookSubscribeError(
 				'missing_scope',
+				'webhooks',
 				'The Commas API key lacks the webhooks permission.',
 			);
 		throw error;

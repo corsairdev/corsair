@@ -36,7 +36,7 @@ await corsair.commas.api.checkoutSessions.create({
 | `type` | `subscription \| onetime_reusable \| onetime_non_reusable` | Yes | subscription bills again and again. onetime_reusable is one link for any number of buyers. onetime_non_reusable is a link that stops working after the first payment. |
 | `subscription` | `object` | No | Needed for the type subscription. |
 | `discount_code` | `string` | No | A discount code to apply at checkout. |
-| `metadata` | `Record<string, JsonValue>` | No | Your own names and values. Commas stores them on the session and sends them with its webhooks. Values are text, apart from allowed_payment_methods. |
+| `metadata` | `object` | No | Your own names and values. Commas stores them on the session and sends them with its webhooks. Values are text, apart from allowed_payment_methods. |
 | `expiration_date` | `string` | No | Last day the link takes payments, such as 2027-06-30. Left out, it works until you delete it. |
 | `success_url` | `string` | No | Where buyers go after paying. |
 
@@ -58,6 +58,15 @@ await corsair.commas.api.checkoutSessions.create({
   frequency_days: number,
   auto_expire_after_x_periods?: number | null,
   free_trial_days?: number
+}
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+  allowed_payment_methods?: (card | cashapp | affirm | klarna | afterpay_clearpay | apple_pay | google_pay | link | zip | sezzle | crypto | us_bank_account | payva | climb | paypal | paypal_later | creditkey | amazon_pay | claritypay)[]
 }
 ```
 </Accordion>
@@ -107,7 +116,18 @@ await corsair.commas.api.checkoutSessions.createEmbedded({});
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `metadata` | `Record<string, JsonValue>` | No | Your own names and values. Commas stores them on the session and sends them with its webhooks. Values are text, apart from allowed_payment_methods. |
+| `metadata` | `object` | No | Your own names and values. Commas stores them on the session and sends them with its webhooks. Values are text, apart from allowed_payment_methods. |
+
+<AccordionGroup>
+<Accordion title="metadata full type">
+
+```text
+{
+  allowed_payment_methods?: (card | cashapp | affirm | klarna | afterpay_clearpay | apple_pay | google_pay | link | zip | sezzle | crypto | us_bank_account | payva | climb | paypal | paypal_later | creditkey | amazon_pay | claritypay)[]
+}
+```
+</Accordion>
+</AccordionGroup>
 
 
 
@@ -345,7 +365,18 @@ await corsair.commas.api.checkoutSessions.updateEmbedded({
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `checkoutSessionId` | `string \| number` | Yes | The checkout_session_secret that checkoutSessions.createEmbedded gave. |
-| `metadata` | `Record<string, JsonValue>` | Yes | Your own names and values. Commas stores them on the session and sends them with its webhooks. Values are text, apart from allowed_payment_methods. |
+| `metadata` | `object` | Yes | Your own names and values. Commas stores them on the session and sends them with its webhooks. Values are text, apart from allowed_payment_methods. |
+
+<AccordionGroup>
+<Accordion title="metadata full type">
+
+```text
+{
+  allowed_payment_methods?: (card | cashapp | affirm | klarna | afterpay_clearpay | apple_pay | google_pay | link | zip | sezzle | crypto | us_bank_account | payva | climb | paypal | paypal_later | creditkey | amazon_pay | claritypay)[]
+}
+```
+</Accordion>
+</AccordionGroup>
 
 
 
@@ -393,6 +424,7 @@ await corsair.commas.api.customers.charge({
 	payment_method_id: '01KNHTPEASJ6WCGWZ66C5RGYB5',
 	amount_cents: 1999,
 	description: 'Monthly premium subscription charge',
+	idempotency_key: 'charge-2026-09-01-001',
 });
 ```
 
@@ -404,7 +436,7 @@ await corsair.commas.api.customers.charge({
 | `payment_method_id` | `string \| number` | Yes | The id of a saved payment method, from customers.listPaymentMethods. |
 | `amount_cents` | `number` | Yes | Amount to charge in cents: 1999 is $19.99. |
 | `description` | `string` | Yes | What the charge is for. |
-| `idempotency_key` | `string` | No | Any text that is new for each charge. A repeat with the same text within 10 minutes is refused instead of done twice. |
+| `idempotency_key` | `string` | Yes | Any text that is new for each charge. A repeat with the same text within 10 minutes is refused instead of done twice. |
 
 
 
@@ -2395,7 +2427,7 @@ await corsair.commas.api.transactions.list({});
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `product_id` | `string \| number` | No | Only this product: its id in letters from products.list. |
-| `customer_id` | `number \| string` | No | Only this customer: the number customers.list gives as id. Commas ignores a number it does not know and then lists everyone, so check fan.email in the rows. |
+| `customer_id` | `number \| string` | No | Only this customer: the number customers.list gives as id. Commas lists everyone when it does not know the number, so the customer is looked up first, which needs the customers permission. |
 | `page` | `number` | No | Page number, from 1. |
 | `per_page` | `number` | No | Results per page, at most 100. Without it Commas gives 10. |
 
@@ -2478,7 +2510,12 @@ Give back all or part of a payment, now, to the way it was paid. You also pay th
 **Risk:** `destructive` · **Irreversible**
 
 ```ts
-await corsair.commas.api.transactions.refund({ transactionId: 'pX9vQ', amount_cents: 2500, reason: 'Customer requested partial refund for unused portion' });
+await corsair.commas.api.transactions.refund({
+	transactionId: 'pX9vQ',
+	amount_cents: 2500,
+	reason: 'Customer requested partial refund for unused portion',
+	idempotency_key: 'refund-2026-09-01-001',
+});
 ```
 
 **Input**
@@ -2488,7 +2525,7 @@ await corsair.commas.api.transactions.refund({ transactionId: 'pX9vQ', amount_ce
 | `transactionId` | `string \| number` | Yes | The id in letters and digits, such as pX9vQ, or the order ID from an event, such as ORD-8F3K-2MQ9-X7LP. The number that lists give as id also works when Commas finds the same transaction by it, which is checked first. |
 | `amount_cents` | `number` | Yes | Amount to give back in cents: 2500 is $25.00. For a full refund give all that is left. |
 | `reason` | `string` | Yes | Why, in 3 to 255 characters. The customer may see it. |
-| `idempotency_key` | `string` | No | Any text that is new for each refund. A repeat with the same text within 10 minutes is refused instead of done twice. |
+| `idempotency_key` | `string` | Yes | Any text that is new for each refund. A repeat with the same text within 10 minutes is refused instead of done twice. |
 
 
 

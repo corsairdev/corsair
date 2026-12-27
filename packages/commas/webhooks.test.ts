@@ -287,7 +287,11 @@ describe('setup', () => {
 				{ status: 403 },
 			),
 		);
-		await expect(subscribe()).rejects.toMatchObject({ code: 'missing_scope' });
+		await expect(subscribe()).rejects.toMatchObject({
+			code: 'missing_scope',
+			scope: 'webhooks',
+			message: expect.stringContaining('lacks the webhooks permission'),
+		});
 	});
 
 	test('removes a webhook only while it is at our address', async () => {

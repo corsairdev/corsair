@@ -58,6 +58,7 @@ const SCOPES = [
 	'invoices',
 ];
 
+// A failed reply has passed no schema, so its body can be anything.
 const problem =
 	(sandbox: boolean) =>
 	(status: number, body: unknown, id: string): Problem => {
@@ -123,23 +124,40 @@ async function found(resolved: string, args: Loose) {
 	return reply;
 }
 
+// Replies have passed no schema yet, so an email can be missing or anything else.
+const same = (value: unknown) =>
+	String(value ?? '')
+		.trim()
+		.toLowerCase();
+
+/**
+ * Commas drops a customer it does not know from the search and lists everyone, with a good status. So the
+ * customer is looked up first, and each payment has to be theirs. The lists show another id for a buyer,
+ * which leaves the email to compare.
+ */
+async function ofCustomer(resolved: string, args: Loose) {
+	const known = await request(resolved, 'customers.listPaymentMethods', {
+		customerId: args.customer_id,
+	});
+	const email = same(Object(Object(Object(known).data).customer).email);
+	const reply = await request(resolved, 'transactions.list', args);
+	const { transactions } = Object(Object(reply).data);
+	for (const row of [transactions ?? []].flat())
+		if (!email || same(Object(Object(row).fan).email) !== email)
+			throw new Error(
+				'Commas listed payments of other customers too, so this search was not used. Take customer_id from customers.list, or read the payments without it.',
+			);
+	return reply;
+}
+
 /** Sends one operation with an API key. */
 export async function send(resolved: string, id: Id, args: Loose) {
 	if (id === 'transactions.get') return found(resolved, args);
 	if (id === 'transactions.refund' && /^\d+$/.test(String(args.transactionId)))
 		await found(resolved, args);
+	if (id === 'transactions.list' && args.customer_id !== undefined)
+		return ofCustomer(resolved, args);
 	const reply = await request(resolved, id, args);
-	if (id === 'transactions.list' && args.customer_id !== undefined) {
-		const { transactions } = Object(Object(reply).data);
-		const buyers = new Set(
-			[transactions].flat().map((row) => String(Object(Object(row).fan).id)),
-		);
-		// Commas drops a customer it does not know from the search and lists everyone.
-		if (buyers.size > 1)
-			throw new Error(
-				'Commas does not know this customer_id and listed the payments of everyone. Take the number from customers.list.',
-			);
-	}
 	return id.startsWith('webhooks.') || id === 'checkoutSessions.get'
 		? masked(reply)
 		: reply;
