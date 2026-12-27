@@ -37,6 +37,9 @@ export type Route = {
 	 * blank body or a sentence that says it worked is a finished change. With tells, the
 	 * sentence has to be there. */
 	open?: true;
+	/** Only the status of the answer is documented. Any answer is a finished change, unless
+	 * it names an error. */
+	anyAnswer?: true;
 	/** An empty object is a real answer here, such as nothing found. */
 	mayBeEmpty?: true;
 	/** A finished change answers with at least one of these fields, such as data.id. */
@@ -151,8 +154,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'write',
 		description:
-			'Change the details, assigned user, tags or linked records of a deal. The deal stays in its pipeline and stage: deals.move changes those. The plugin reads the deal first, because LeadSimple wants its pipeline with every change. LeadSimple does not say whether the lists of contacts, properties and units replace the saved ones, so send all of them.',
-		repeats: { pipeline_id: 'pipeline_id' },
+			'Change the details, assigned user, tags or linked records of a deal. The deal stays in its pipeline and stage: deals.move changes those. The plugin reads the deal right before the change, because LeadSimple wants its pipeline every time. LeadSimple cannot refuse a change when somebody else saved in between, so do not move the same deal at the same moment. LeadSimple does not say whether the lists of contacts, properties and units replace the saved ones, so send all of them.',
 		form: true,
 		tells: ['id'],
 	},

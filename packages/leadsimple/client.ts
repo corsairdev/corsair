@@ -48,6 +48,7 @@ function errorCode(value: Unchecked): Unchecked {
 			return 'code' in value.error ? value.error.code : undefined;
 		return value.error;
 	}
+	if ('error_code' in value) return value.error_code;
 	return 'code' in value ? value.code : undefined;
 }
 
@@ -92,9 +93,11 @@ function saysNo(value: Unchecked, empty = false) {
 	if ('success' in value && typeof value.success === 'boolean')
 		return !value.success;
 	const bare = Object.keys(value).every((k) => REFUSAL.includes(k));
-	// {"status":"error","message":"..."} refuses. A record can have a status of its own.
+	// {"status":"error","message":"..."} refuses. A status alone can be the one field that
+	// somebody asked for.
 	if (
 		bare &&
+		Object.keys(value).length > 1 &&
 		'status' in value &&
 		/^(error|fail\w*|denied|refused)$/i.test(String(value.status))
 	)
@@ -409,10 +412,16 @@ export async function send(
 }
 
 type Caller = { key: string };
+// An ID can be text or a number, in either place.
+const recordId = z.union([z.string().min(1), z.number().int().positive()]);
 const placed = z.object({
-	pipeline_id: z.string().min(1).nullish(),
-	pipeline: z.object({ id: z.string().min(1) }).nullish(),
+	pipeline_id: recordId.nullish(),
+	pipeline: z.object({ id: recordId }).nullish(),
 });
+const pipelineOf = (deal: Unchecked) => {
+	const found = placed.safeParse(deal).data;
+	return found?.pipeline_id ?? found?.pipeline?.id;
+};
 export async function sendAuthorized(
 	ctx: Caller,
 	id: Id,
@@ -421,15 +430,24 @@ export async function sendAuthorized(
 ): Promise<Unchecked> {
 	if (id !== 'deals.update') return send(ctx.key, id, args, routes[id]);
 	// LeadSimple wants the pipeline with every change, and another one could move the deal.
-	const deal = placed.safeParse(
+	const pipeline_id = pipelineOf(
 		await send(ctx.key, 'deals.get', args, routes['deals.get']),
-	).data;
-	const pipeline_id = deal?.pipeline_id ?? deal?.pipeline?.id;
+	);
 	if (!pipeline_id)
 		throw new Error(
 			'LeadSimple deals.update stopped: the pipeline of the deal could not be read. Nothing was changed.',
 		);
 	// The body is an object, checked by its schema.
 	const body = { ...(args.body as object), pipeline_id };
-	return send(ctx.key, id, { ...args, body }, routes[id]);
+	const reply = await send(ctx.key, id, { ...args, body }, routes[id]);
+	const now = pipelineOf(reply);
+	if (now !== undefined && String(now) !== String(pipeline_id))
+		throw new Error(
+			'LeadSimple saved deals.update, but the deal is now in the pipeline ' +
+				now +
+				' and was in ' +
+				pipeline_id +
+				' before. Somebody may have moved it at the same moment. Read the deal before you change it again.',
+		);
+	return reply;
 }
