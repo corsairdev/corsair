@@ -91,13 +91,19 @@ function saysNo(value: Unchecked, empty = false) {
 	if (!value || typeof value !== 'object' || Array.isArray(value)) return false;
 	if ('success' in value && typeof value.success === 'boolean')
 		return !value.success;
+	const bare = Object.keys(value).every((k) => REFUSAL.includes(k));
+	// {"status":"error","message":"..."} refuses. A record can have a status of its own.
+	if (
+		bare &&
+		'status' in value &&
+		/^(error|fail\w*|denied|refused)$/i.test(String(value.status))
+	)
+		return true;
 	const errors = 'errors' in value ? value.errors : undefined;
 	const failed =
 		('error' in value && Boolean(value.error)) ||
 		(Array.isArray(errors) ? errors.length > 0 : Boolean(errors));
-	return (
-		failed && (empty || Object.keys(value).every((k) => REFUSAL.includes(k)))
-	);
+	return failed && (empty || bare);
 }
 // A 200 can also refuse in words, such as {"status":"rejected"} or {"message":"Not
 // saved"}. A change is done when the documented reply comes back, or nothing where
@@ -110,8 +116,10 @@ const FAILED =
 function saysItWorked(value: Unchecked): boolean {
 	if (value === null) return true;
 	if (Array.isArray(value))
-		return value.every(
-			(item) => !item || typeof item !== 'object' || saysItWorked(item),
+		return value.every((item) =>
+			item && typeof item === 'object'
+				? !saysNo(item) && saysItWorked(item)
+				: typeof item !== 'string' || !FAILED.test(item),
 		);
 	if (typeof value !== 'object')
 		return (
@@ -146,7 +154,13 @@ function saysDone(value: Unchecked, route: Route): boolean {
 		.map(([name]) => name);
 	if (route.empty || !Object.keys(value).length)
 		return !names.length && Boolean(route.empty || route.mayBeEmpty);
-	return !route.tells || names.some((name) => route.tells?.includes(name));
+	// A switch that is off now, or an amount of 0, is an answer too.
+	return (
+		!route.tells ||
+		route.tells.some(
+			(name) => name in value && !['', null].includes(Reflect.get(value, name)),
+		)
+	);
 }
 /** The status inside such a reply, such as {"error":{"status_code":412}}. */
 function innerStatus(value: Unchecked) {
@@ -326,7 +340,10 @@ export async function send(
 		} else if (route.accept && response.ok) value = text;
 		else if (text.trim()) value = JSON.parse(text);
 	} catch {
-		malformed = true;
+		// A bare sentence, where the reference shows no reply.
+		if (route.open && response.ok && !/[<{[]/.test(text) && saysItWorked(text))
+			value = { message: text.trim() };
+		else malformed = true;
 	}
 	const refused = response.ok && saysNo(value, route.empty);
 	if (!response.ok || refused) {
@@ -369,5 +386,25 @@ export async function send(
 	return value;
 }
 
-export const sendAuthorized = (ctx: { key: string }, id: Id, args: Fields) =>
-	send(ctx.key, id, args, routes[id]);
+// The ID of a Google Sheet is in its link and in its picture, and may be all it takes to
+// open the sheet.
+function withoutSheets(value: Unchecked): Unchecked {
+	if (value && typeof value === 'object')
+		for (const [name, item] of Object.entries(value))
+			if (typeof item !== 'string') withoutSheets(item);
+			else if (
+				/(url|thumb|path)$/.test(name) &&
+				/^https?:\/\/(docs|drive)\.google\.com\//.test(item)
+			)
+				Reflect.deleteProperty(value, name);
+	return value;
+}
+export async function sendAuthorized(
+	ctx: { key: string },
+	id: Id,
+	args: Fields,
+	// The reply depends on the operation, which checks it.
+): Promise<Unchecked> {
+	const reply = await send(ctx.key, id, args, routes[id]);
+	return id === 'proposals.revealSheetLinks' ? reply : withoutSheets(reply);
+}

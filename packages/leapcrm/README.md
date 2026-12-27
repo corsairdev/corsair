@@ -73,7 +73,7 @@ pnpm add @corsair-dev/leapcrm
 | `schedules.update` | `leapcrm.api.schedules.update` | `destructive` | Replace an entry of the production calendar. Everything that you leave out is reset, and the crew, reps, trades and work types that you leave out are taken off. Read it first and send all of it. New people in the crew are always told. Changing one entry of a series gives it a new ID, which is in the reply. |
 | `subcontractors.list` | `leapcrm.api.subcontractors.list` | `read` | List the subcontractors of the company with their trades. |
 | `suppliers.list` | `leapcrm.api.suppliers.list` | `read` | List the suppliers of the company. |
-| `tasks.complete` | `leapcrm.api.tasks.complete` | `write` | Mark a task as done. Leap tells the users who are set to hear of it. The API cannot open it again. |
+| `tasks.complete` | `leapcrm.api.tasks.complete` | `destructive` | Mark a task as done. Leap tells the users who are set to hear of it. The API cannot open it again. |
 | `tasks.create` | `leapcrm.api.tasks.create` | `write` | Create a task for users of the account, without an email or message about it. |
 | `tasks.createAndNotify` | `leapcrm.api.tasks.createAndNotify` | `destructive` | Create a task and choose who hears of it: an email or message now, and users who are told when it is done. It can also go to roles on the job, and subs are people from outside. |
 | `tasks.delete` | `leapcrm.api.tasks.delete` | `destructive` | Delete a task for good. |

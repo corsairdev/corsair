@@ -923,7 +923,7 @@ export const routes = {
 		method: 'PUT',
 		path: '/tasks/{task_id}/completed',
 		query: [],
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
 			'Mark a task as done. Leap tells the users who are set to hear of it. The API cannot open it again.',
 		tells: ['data'],

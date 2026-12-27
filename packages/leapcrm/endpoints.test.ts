@@ -334,6 +334,7 @@ it('does not return a refusal inside a 200 as a record', async () => {
 			[{ error: { status_code: 412, message: 'private' } }, 412],
 			[{ success: false }, 400],
 			[{ error: { code: 'no_stock', message: 'private' } }, 400],
+			[{ status: 'error', message: 'private' }, 400],
 		] as const) {
 			mock().mockResolvedValueOnce(Response.json(body));
 			const error = await refusal(c);
@@ -347,11 +348,7 @@ it('takes only the documented answer to a change for done', async () => {
 	expect(changes.length).toBeGreaterThan(0);
 	for (const c of changes) {
 		const { empty, mayBeEmpty, open } = byId[c.id]!;
-		const words = [
-			'{"status":"rejected"}',
-			'{"message":"Not saved"}',
-			'{"status":"error","message":"private"}',
-		];
+		const words = ['{"status":"rejected"}', '{"message":"Not saved"}'];
 		if (empty) words.push('false', '0', '"Failed"', '["x"]');
 		else if (!mayBeEmpty && !open) words.push('{}');
 		for (const body of words) {
@@ -390,6 +387,7 @@ it.each([
 	'schedules.delete',
 	'tasks.createAndNotify',
 	'tasks.setNotifiedUsers',
+	'tasks.complete',
 	'tasks.delete',
 	'proposals.revealSheetLinks',
 	'items.update',
@@ -672,12 +670,24 @@ it('reads a reply the reference does not show', async () => {
 		'false',
 		'0',
 		'"Failed"',
+		'["Failed"]',
+		'[{"success":false,"id":1}]',
 		'{"message":"Could not be updated"}',
 		'{"status":"pending"}',
 	]) {
 		mock().mockResolvedValueOnce(new Response(body));
 		expect((await refusal(change)).message).toContain(
 			'in a way it does not document. Check the outcome before retrying',
+		);
+	}
+	mock().mockResolvedValueOnce(new Response('Successfully created'));
+	expect(await call(change.id, change.args)).toEqual({
+		message: 'Successfully created',
+	});
+	for (const body of ['Could not be created', '<p>Successfully created</p>']) {
+		mock().mockResolvedValueOnce(new Response(body));
+		expect((await refusal(change)).message).toContain(
+			"but its reply couldn't be read",
 		);
 	}
 });

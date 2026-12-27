@@ -131,14 +131,16 @@ it('shows the link to a Google Sheet only where it is asked for', async () => {
 			{
 				id: 1,
 				google_sheet_url: 'https://docs.google.com/spreadsheets/d/private',
+				thumb: 'https://drive.google.com/thumbnail?id=private',
 			},
+			{ id: 2, thumb: 'https://files.example.org/2.jpg' },
 		],
 	};
 	mock()
 		.mockResolvedValueOnce(Response.json(reply))
 		.mockResolvedValueOnce(Response.json(reply));
-	expect(JSON.stringify(await endpoints.proposals.list(ctx, {}))).not.toContain(
-		'private',
-	);
+	expect(await endpoints.proposals.list(ctx, {})).toEqual({
+		data: [{ id: 1 }, reply.data[1]],
+	});
 	expect(await endpoints.proposals.revealSheetLinks(ctx, {})).toEqual(reply);
 });
