@@ -1,0 +1,31 @@
+# Directus for Corsair
+
+Work with the data and content in your Directus: find, count and change items, prepare versions, bring back saved states, manage files, collections, fields and users, and start automations.
+
+## Connect
+
+In Directus, open User Directory, open the user Corsair should act as, press the button in the field Token, copy the token and save the user. The server address is the one you open Directus at, such as https://cms.example.org. The token can do what its user can: give it a role of its own with only the rights it needs. App access lets Corsair see how collections are built; only an administrator can change them or see users of others. Corsair has to reach the server over HTTPS, and Corsair Cloud reaches it from the internet. Directus Cloud works too.
+
+Install `@corsair-dev/directus` next to `corsair`. Keep credentials on your server.
+
+```ts
+import { createCorsair } from 'corsair';
+import { directus } from '@corsair-dev/directus';
+
+const corsair = createCorsair({
+  plugins: [
+    directus({
+      baseUrl: process.env.DIRECTUS_BASE_URL,
+      key: process.env.DIRECTUS_API_KEY,
+    }),
+  ],
+});
+
+const result = await corsair.directus.api.items.list({"collection": "articles", "where": {"status": {"_eq": "published"}}, "fields": ["id", "title"]});
+```
+
+## Good to know
+
+Made for Directus 11.2 and later. Call collections.get first: it shows the fields, the links and whether visitors may read the collection. Where they may, items.create and items.update only save drafts, by the status field of the collection; items.createLive and items.updateLive change what is on the site. A site that reads Directus with a token of its own shows changes as well, which Directus cannot tell. Directus gives the same answer for a record that does not exist and for one the token may not see. Hidden values such as passwords come back as stars, and stars are not saved. Automations you set up in Directus run on changes made here too, and can send emails. Directus sends no signed webhooks, so there are no triggers. Its plan or licence can limit users, collections and rules.
+
+[Directus API reference](https://directus.io/docs/api)

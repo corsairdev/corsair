@@ -1,0 +1,332 @@
+displayName: Directus
+domain: directus.com
+description: 'Work with the data and content in your Directus: find, count and change items, prepare versions, bring
+  back saved states, manage files, collections, fields and users, and start automations.'
+category: databases
+readmeAuthLine: 'In Directus, open User Directory, open the user Corsair should act as, press the button in the
+  field Token, copy the token and save the user. The server address is the one you open Directus at, such as https://cms.example.org.
+  The token can do what its user can: give it a role of its own with only the rights it needs. App access lets Corsair
+  see how collections are built; only an administrator can change them or see users of others. Corsair has to reach
+  the server over HTTPS, and Corsair Cloud reaches it from the internet. Directus Cloud works too.'
+recommendedAuth: api_key
+connect:
+  fields:
+    base_url:
+      required: true
+      label: Server address
+      placeholder: https://cms.example.org
+    api_key:
+      required: true
+      label: Token of a user
+      placeholder: From User Directory > the user > Token
+  check:
+    op: account.getMe
+overviewNote: 'In Directus, open User Directory, open the user Corsair should act as, press the button in the field
+  Token, copy the token and save the user. The server address is the one you open Directus at, such as https://cms.example.org.
+  The token can do what its user can: give it a role of its own with only the rights it needs. App access lets Corsair
+  see how collections are built; only an administrator can change them or see users of others. Corsair has to reach
+  the server over HTTPS, and Corsair Cloud reaches it from the internet. Directus Cloud works too.
+
+
+  Made for Directus 11.2 and later. Call collections.get first: it shows the fields, the links and whether visitors
+  may read the collection. Where they may, items.create and items.update only save drafts, by the status field of
+  the collection; items.createLive and items.updateLive change what is on the site. A site that reads Directus with
+  a token of its own shows changes as well, which Directus cannot tell. Directus gives the same answer for a record
+  that does not exist and for one the token may not see. Hidden values such as passwords come back as stars, and
+  stars are not saved. Automations you set up in Directus run on changes made here too, and can send emails. Directus
+  sends no signed webhooks, so there are no triggers. Its plan or licence can limit users, collections and rules.
+
+
+  [Directus API reference](https://directus.io/docs/api)'
+examples:
+  read:
+    path: items.list
+    title: Find published articles
+    args:
+      collection: articles
+      where:
+        status:
+          _eq: published
+      fields:
+      - id
+      - title
+  write:
+    path: items.create
+    title: Save a draft
+    args:
+      collection: articles
+      data:
+        title: Summer opening hours
+        status: draft
+apiExamples:
+  account.getMe:
+    args: {}
+  items.list:
+    args:
+      collection: articles
+      where:
+        status:
+          _eq: published
+      fields:
+      - id
+      - title
+      - author.last_name
+  items.aggregate:
+    args:
+      collection: articles
+      aggregate:
+        count:
+        - '*'
+        sum:
+        - price
+      groupBy:
+      - status
+  singletons.get:
+    args:
+      collection: site_settings
+      fields:
+      - title
+      - description
+  items.create:
+    args:
+      collection: articles
+      data:
+        title: Summer opening hours
+        status: draft
+  items.createMany:
+    args:
+      collection: articles
+      items:
+      - title: Summer opening hours
+        status: draft
+      - title: Winter opening hours
+        status: draft
+  items.createLive:
+    args:
+      collection: articles
+      items:
+      - title: Summer opening hours
+        status: published
+  items.updateMany:
+    args:
+      collection: articles
+      ids:
+      - 900001
+      - 900002
+      data:
+        status: archived
+  singletons.update:
+    args:
+      collection: site_settings
+      data:
+        title: Example site
+  items.deleteMany:
+    args:
+      collection: articles
+      ids:
+      - 900001
+      - 900002
+  items.get:
+    args:
+      collection: articles
+      id: '12'
+      fields:
+      - id
+      - title
+      - author.last_name
+  items.update:
+    args:
+      collection: articles
+      id: '900012'
+      data:
+        title: Summer opening hours
+  items.updateLive:
+    args:
+      collection: articles
+      id: '900012'
+      data:
+        status: published
+  items.delete:
+    args:
+      collection: articles
+      id: '900012'
+  versions.list:
+    args:
+      collection: articles
+      id: 12
+  versions.create:
+    args:
+      collection: articles
+      id: 900012
+      key: spring-sale
+      name: Spring sale
+  versions.compare:
+    args:
+      id: 8b7c0f7e-5a0b-4c3d-9e61-0f6f0c1d2e3a
+  versions.save:
+    args:
+      id: 8b7c0f7e-5a0b-4c3d-9e61-0f6f0c1d2e3a
+      data:
+        title: Spring opening hours
+  versions.promote:
+    args:
+      id: 8b7c0f7e-5a0b-4c3d-9e61-0f6f0c1d2e3a
+      mainHash: 2ee9c4e7b19c2e3f6f3f0a4b7a4d6c1e5b8f9a01
+  versions.delete:
+    args:
+      id: 8b7c0f7e-5a0b-4c3d-9e61-0f6f0c1d2e3a
+  revisions.list:
+    args:
+      collection: articles
+      id: 12
+  revisions.get:
+    args:
+      id: '12'
+  revisions.restore:
+    args:
+      id: '900012'
+  files.list:
+    args:
+      where:
+        type:
+          _starts_with: image/
+  files.upload:
+    args:
+      title: Greeting
+      tags:
+      - example
+      file:
+        base64: SGVsbG8=
+        filename: hello.txt
+        contentType: text/plain
+  files.get:
+    args:
+      id: 4d2f8a3c-1b6e-4f7a-8c9d-0e1f2a3b4c5d
+  files.update:
+    args:
+      id: 4d2f8a3c-1b6e-4f7a-8c9d-0e1f2a3b4c5d
+      description: A greeting on a beach
+  files.replace:
+    args:
+      id: 4d2f8a3c-1b6e-4f7a-8c9d-0e1f2a3b4c5d
+      file:
+        base64: SGVsbG8=
+        filename: hello.txt
+        contentType: text/plain
+  files.delete:
+    args:
+      id: 4d2f8a3c-1b6e-4f7a-8c9d-0e1f2a3b4c5d
+  files.download:
+    args:
+      id: 4d2f8a3c-1b6e-4f7a-8c9d-0e1f2a3b4c5d
+  files.importFromUrl:
+    args:
+      url: https://example.org/picture.png
+      title: Example picture
+  folders.list:
+    args: {}
+  folders.create:
+    args:
+      name: Holiday pictures
+  folders.update:
+    args:
+      id: 8b7c0f7e-5a0b-4c3d-9e61-0f6f0c1d2e3a
+      parent: 4d2f8a3c-1b6e-4f7a-8c9d-0e1f2a3b4c5d
+  folders.delete:
+    args:
+      id: 8b7c0f7e-5a0b-4c3d-9e61-0f6f0c1d2e3a
+  collections.list:
+    args: {}
+  collections.create:
+    args:
+      collection: opening_hours
+      note: When the shop is open
+      status: true
+      fields:
+      - field: day
+        type: string
+        required: true
+      - field: opens
+        type: time
+  collections.get:
+    args:
+      collection: articles
+  collections.delete:
+    args:
+      collection: example_collection
+  fields.create:
+    args:
+      collection: articles
+      field: subtitle
+      type: string
+      note: Shown below the title
+  fields.createLink:
+    args:
+      collection: articles
+      field: author
+      to: directus_users
+  fields.update:
+    args:
+      collection: articles
+      field: subtitle
+      note: Shown below the title
+  fields.delete:
+    args:
+      collection: articles
+      field: example_field
+  users.list:
+    args:
+      where:
+        status:
+          _eq: active
+  users.create:
+    args:
+      email: sam@example.org
+      password: example-Passw0rd
+      first_name: Sam
+  users.get:
+    args:
+      id: 8b7c0f7e-5a0b-4c3d-9e61-0f6f0c1d2e3a
+  users.update:
+    args:
+      id: 8b7c0f7e-5a0b-4c3d-9e61-0f6f0c1d2e3a
+      location: Berlin
+  users.delete:
+    args:
+      id: 8b7c0f7e-5a0b-4c3d-9e61-0f6f0c1d2e3a
+  users.invite:
+    args:
+      email: sam@example.org
+      role: 8b7c0f7e-5a0b-4c3d-9e61-0f6f0c1d2e3a
+  roles.list:
+    args: {}
+  comments.list:
+    args:
+      collection: articles
+      id: 12
+  comments.create:
+    args:
+      collection: articles
+      id: 900012
+      comment: Please check the opening hours
+  notifications.send:
+    args:
+      recipient: 8b7c0f7e-5a0b-4c3d-9e61-0f6f0c1d2e3a
+      subject: Please check the opening hours
+      collection: articles
+      item: 12
+  activity.list:
+    args:
+      where:
+        collection:
+          _eq: articles
+        action:
+          _eq: delete
+  flows.list:
+    args: {}
+  flows.run:
+    args:
+      id: 8b7c0f7e-5a0b-4c3d-9e61-0f6f0c1d2e3a
+      collection: articles
+      ids:
+      - 12

@@ -1,0 +1,146 @@
+---
+title: "Directus plugin"
+sidebarTitle: "Overview"
+description: "Work with the data and content in your Directus: find, count and change items, prepare versions, bring back saved states, manage files, collections, fields and users, and start automations."
+---
+
+Use **Directus** through Corsair: one client, typed API calls.
+
+In Directus, open User Directory, open the user Corsair should act as, press the button in the field Token, copy the token and save the user. The server address is the one you open Directus at, such as https://cms.example.org. The token can do what its user can: give it a role of its own with only the rights it needs. App access lets Corsair see how collections are built; only an administrator can change them or see users of others. Corsair has to reach the server over HTTPS, and Corsair Cloud reaches it from the internet. Directus Cloud works too.
+
+Made for Directus 11.2 and later. Call collections.get first: it shows the fields, the links and whether visitors may read the collection. Where they may, items.create and items.update only save drafts, by the status field of the collection; items.createLive and items.updateLive change what is on the site. A site that reads Directus with a token of its own shows changes as well, which Directus cannot tell. Directus gives the same answer for a record that does not exist and for one the token may not see. Hidden values such as passwords come back as stars, and stars are not saved. Automations you set up in Directus run on changes made here too, and can send emails. Directus sends no signed webhooks, so there are no triggers. Its plan or licence can limit users, collections and rules.
+
+[Directus API reference](https://directus.io/docs/api)
+
+**What you get:**
+
+- 56 typed API operations
+
+## Setup
+
+<Steps>
+
+<Step title="Install">
+<CodeGroup>
+```bash npm
+npm install corsair @corsair-dev/directus better-sqlite3
+npm install --save-dev @types/better-sqlite3
+```
+```bash yarn
+yarn add corsair @corsair-dev/directus better-sqlite3
+yarn add --dev @types/better-sqlite3
+```
+```bash pnpm
+pnpm install corsair @corsair-dev/directus better-sqlite3
+pnpm install --save-dev @types/better-sqlite3
+```
+```bash bun
+bun add corsair @corsair-dev/directus better-sqlite3
+bun add --dev @types/better-sqlite3
+```
+</CodeGroup>
+
+</Step>
+
+<Step title="Add the plugin">
+```ts corsair.ts
+import Database from 'better-sqlite3';
+import { createCorsair } from 'corsair';
+import { directus } from '@corsair-dev/directus';
+
+export const corsair = createCorsair({
+	plugins: [
+		directus({
+			authType: 'api_key',
+		}),
+	],
+	database: new Database('corsair.db'),
+	kek: process.env.CORSAIR_KEK!,
+	multiTenancy: true,
+	hub: {
+		projectApiKey: process.env.CORSAIR_API_KEY!,
+		signingSecret: process.env.CORSAIR_SIGNING_SECRET!,
+	},
+});
+```
+
+With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick start](/quick-start) for KEK + Hub keys, and [Multi-tenancy](/concepts/multi-tenancy) for account isolation.
+
+</Step>
+
+<Step title="Choose authentication">
+<Tabs>
+<Tab title="API Key (Recommended)">
+
+Before the first authenticated call, store the Directus credentials for the selected tenant and account. Supply `api_key`, `base_url`. With Hub, enter the values together on the connect page. Keep secrets out of shell arguments. See [API key auth](/concepts/api-key).
+
+```ts
+directus({
+	authType: 'api_key',
+})
+```
+
+More: [API Key](/concepts/api-key)
+
+</Tab>
+</Tabs>
+
+</Step>
+
+<Step title="Connect a tenant">
+Mint a connect link and send the tenant to it. Hub hosts the page and delivers the result to your app — see [Connect / OAuth](/management/connect).
+
+```ts
+const { connectUrl } = await corsair.manage.connect.createLink({
+	plugin: 'directus',
+	tenantId: 'acme',
+});
+// redirect the user's browser to connectUrl
+```
+
+</Step>
+
+</Steps>
+
+## Example API calls
+
+**Find published articles**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.directus.api.items.list({
+	collection: 'articles',
+	where: {
+		status: { _eq: 'published' },
+	},
+	fields: ['id', 'title'],
+});
+```
+
+
+**Save a draft**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.directus.api.items.create({
+	collection: 'articles',
+	data: { title: 'Summer opening hours', status: 'draft' },
+});
+```
+
+
+See the full list on the [API](/plugins/directus/api) page.
+
+## What's next
+
+<CardGroup cols={2}>
+  <Card title="API reference" href="/plugins/directus/api">
+    Every `directus.api.*` operation with input and output types.
+  </Card>
+  <Card title="Connect / OAuth" href="/management/connect">
+    createLink, Hub delivery, and tenant connect flows.
+  </Card>
+  <Card title="Use with agents" href="/mcp-adapters/mcp-adapters">
+    Expose this plugin's operations as MCP tools.
+  </Card>
+</CardGroup>
