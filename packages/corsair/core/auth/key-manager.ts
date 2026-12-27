@@ -626,12 +626,17 @@ export function createAccountKeyManager<T extends AuthTypes>(
 	// manager above (this is what silently dropped Outlook's refreshed token
 	// when its keyBuilder persisted via Promise.all).
 	let configWriteChain: Promise<void> = Promise.resolve();
+	/** Fields to write, or a function of what the locked row holds now. */
+	type ConfigChange =
+		| Record<string, string | null>
+		| ((current: Record<string, string>) => Record<string, string | null>);
+
 	const updateConfig = (
-		updates: Record<string, string | null>,
+		change: ConfigChange,
 		expectedGrant?: ManagedGrant,
 	): Promise<void> => {
 		const run = configWriteChain.then(() =>
-			doUpdateConfig(updates, expectedGrant),
+			doUpdateConfig(change, expectedGrant),
 		);
 		configWriteChain = run.catch(() => {});
 		return run;
@@ -694,7 +699,7 @@ export function createAccountKeyManager<T extends AuthTypes>(
 	};
 
 	const doUpdateConfig = async (
-		updates: Record<string, string | null>,
+		change: ConfigChange,
 		expectedGrant?: ManagedGrant,
 	): Promise<void> => {
 		// Read the row ONCE and derive both the DEK and the current config from that
@@ -738,6 +743,9 @@ export function createAccountKeyManager<T extends AuthTypes>(
 				);
 				currentConfig = {};
 			}
+
+			let updates =
+				typeof change === 'function' ? change(currentConfig) : change;
 
 			// A profile lookup can finish after a reconnect. Compare under the
 			// same row lock as the write, never against the earlier lookup.
@@ -911,12 +919,18 @@ export function createAccountKeyManager<T extends AuthTypes>(
 			const saveExpiry =
 				!this || this.set_expires_at === manager.set_expires_at;
 			return updateConfig(
-				{
+				(current) => ({
 					access_token: tokens.access_token,
-					...(saveExpiry && expiresAt ? { expires_at: expiresAt } : {}),
-					// A sign-in with no expiry replaces one that had it: the old time
-					// would send a token that never expires to renewal.
-					...(saveExpiry && !expiresAt && !expectedGrant
+					...(expiresAt && saveExpiry ? { expires_at: expiresAt } : {}),
+					// The last sign-in's expiry says nothing about a new token that
+					// has none and can't be renewed: once it passed, the person would
+					// be asked to sign in again. With a refresh token it stays, as a
+					// time to renew does no harm.
+					...(!expiresAt &&
+					saveExpiry &&
+					!expectedGrant &&
+					!tokens.refresh_token &&
+					!current.refresh_token
 						? { expires_at: null }
 						: {}),
 					...(tokens.refresh_token
@@ -925,7 +939,7 @@ export function createAccountKeyManager<T extends AuthTypes>(
 					...(tokens.scope ? { scope: tokens.scope } : {}),
 					// Only a refresh compares the grant it replaces. The rest are sign-ins.
 					...(expectedGrant ? {} : { _oauth_login: options.login ?? null }),
-				},
+				}),
 				expectedGrant,
 			);
 		};

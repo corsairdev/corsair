@@ -58,11 +58,16 @@ describe('processManagedOAuthDelivery — BYO (oauth_2) mode', () => {
 		env = createTestDatabase();
 		const corsair = makeCorsair(env);
 		await setupCorsair(corsair);
-		const signIn = (accessToken: string, expiresIn?: number) =>
+		const signIn = (
+			accessToken: string,
+			expiresIn?: number,
+			refreshToken?: string,
+		) =>
 			processManagedOAuthDelivery(corsair, {
 				plugin: 'linear',
 				tenantId: 'default',
 				accessToken,
+				refreshToken,
 				expiresIn,
 				authType: 'oauth_2',
 			});
@@ -81,6 +86,13 @@ describe('processManagedOAuthDelivery — BYO (oauth_2) mode', () => {
 		await signIn('never-expires');
 		expect(await keys.get_access_token()).toBe('never-expires');
 		expect(await keys.get_expires_at()).toBeNull();
+
+		// A token that can be renewed keeps the time to do it.
+		await signIn('renewable', 3600, 'rt');
+		const renewAt = await keys.get_expires_at();
+		await signIn('renewable-again');
+		expect(await keys.get_refresh_token()).toBe('rt');
+		expect(await keys.get_expires_at()).toBe(renewAt);
 	});
 
 	it('stores the delivered tokens in the account the plugin reads from', async () => {
