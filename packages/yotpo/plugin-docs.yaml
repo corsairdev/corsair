@@ -1,0 +1,869 @@
+displayName: Yotpo
+domain: yotpo.com
+description: Read and manage product reviews, questions, photos, loyalty points, rewards, referrals, orders and catalog data in Yotpo.
+category: commerce
+docsUrl: https://docs.yotpo.com
+recommendedAuth: api_key
+connect:
+  key_help:
+    url: https://reviews.yotpo.com/#/
+    label: Open Yotpo
+    steps: As an account admin, open the store settings and copy the store ID (app key) and the API secret. Staff users do not see the secret.
+    guide:
+      url: https://support.yotpo.com/v1/docs/finding-your-yotpo-app-key-and-secret-key
+      label: Where Yotpo shows them
+  fields:
+    store_id:
+      required: true
+      label: Store ID (app key)
+    api_key:
+      required: true
+      label: API secret
+    loyalty_guid:
+      label: Loyalty GUID
+      needed_for: points, rewards, tiers and referrals
+    loyalty_api_key:
+      label: Loyalty API key
+      needed_for: points, rewards, tiers and referrals
+  check:
+    op: products.list
+    args:
+      limit: 1
+overviewNote: '**Where the keys are.** An account admin finds the store ID (also called app key) and the API secret in the Yotpo admin, in the store settings. Staff users don''t
+  see the secret. The points, rewards, tiers and referrals of Yotpo Loyalty use a GUID and an API key of their own, from the [Loyalty settings](https://loyalty-app.yotpo.com/settings).
+  Everything else works without them.
+
+
+  **Two kinds of product ID.** The catalog calls (`products.*`, `variants.*`, `orders.*`) use the ID that Yotpo gave a product. The review calls (`storefront.*`, `questions.*`,
+  `media.*`) use your own product ID, the one from your shop. `products.list` with `external_ids` finds one from the other.
+
+
+  **Reviews in three places.** `reviews.list` shows every published review with the email address of the reviewer, about an hour old. The `storefront.*` calls show what shoppers
+  see, up to 3 hours old. A product ID that Yotpo doesn''t know gives an empty list there, not an error.
+
+
+  **Orders are sent twice.** `orders.create` or `orders.record` lets Yotpo ask the customer for a review. `loyaltyOrders.create` gives them points. An order for both needs
+  both calls.
+
+
+  **This is a live store.** Yotpo has no test mode. A fulfilled order can send an email to the customer, points are worth money, and orders, products and reviews can''t be
+  deleted through the API. Loyalty amounts are in cents (`total_amount_cents`), and prices in the catalog and in orders are whole amounts such as `29.99`.
+
+
+  Yotpo doesn''t sign its webhooks, so this plugin doesn''t receive them. It can set up webhooks for a receiver of your own, and `webhookTargets.list` shows only the host of
+  each address.
+
+
+  Yotpo allows 5 calls a second for each store, shared by everything that uses it.'
+examples:
+  write:
+    path: collections.update
+    title: Rename a collection
+    args:
+      yotpo_collection_id: example-yotpo-collection-id
+      body:
+        collection:
+          name: winter surfboards
+  read:
+    path: reviews.list
+    title: List the reviews of the store with the email address of each reviewer
+    args:
+      count: 20
+      page: 1
+apiExamples:
+  reviews.list:
+    args:
+      count: 20
+      page: 1
+  collections.update:
+    args:
+      yotpo_collection_id: example-yotpo-collection-id
+      body:
+        collection:
+          name: winter surfboards
+  products.list:
+    args:
+      limit: 50
+  products.get:
+    args:
+      yotpo_product_id: '1153559455'
+  products.create:
+    args:
+      body:
+        product:
+          external_id: example-external-id
+          name: Minimal Surfboard
+  products.update:
+    args:
+      yotpo_product_id: example-yotpo-product-id
+      body:
+        product:
+          name: Minimal Surfboard
+          description: A great surfboard!
+          price: 120
+          currency: USD
+          inventory_quantity: 10
+          status: active
+  variants.list:
+    args:
+      yotpo_product_id: '1153559455'
+      limit: 50
+  variants.get:
+    args:
+      yotpo_product_id: '1153559455'
+      yotpo_variant_id: '1153559456'
+  variants.create:
+    args:
+      yotpo_product_id: example-yotpo-product-id
+      body:
+        variant:
+          external_id: example-external-id
+          name: blue minimal surfboard
+          description: A great surfboard!
+          url: http://www.waverider.com/products/minimalsurfboard?variant=vr125f633d6h
+          image_url: http://www.waverider.com/products/minimalsurfboard/images/blue2.jpg
+          price: 750
+          compare_at_price: 800
+          currency: USD
+          inventory_quantity: 4
+          is_discontinued: false
+          sku: xxxxx
+          gtins:
+          - declared_type: UPC
+            value: '742833102466'
+          - declared_type: EAN
+            value: '5057913274083'
+          options:
+          - name: color
+            value: blue
+          - name: material
+            value: epoxy
+  variants.update:
+    args:
+      yotpo_product_id: example-yotpo-product-id
+      yotpo_variant_id: example-yotpo-variant-id
+      body:
+        variant:
+          price: 120
+  collections.list:
+    args:
+      limit: 50
+  collections.listForProduct:
+    args:
+      yotpo_product_id: '1153559455'
+      limit: 100
+  collections.listProducts:
+    args:
+      yotpo_collection_id: '2'
+      limit: 100
+  collections.create:
+    args:
+      body:
+        collection:
+          external_id: example-external-id
+          name: surfboards
+  collections.addProduct:
+    args:
+      yotpo_collection_id: example-yotpo-collection-id
+      body:
+        product:
+          external_id: example-external-id
+  collections.removeProduct:
+    args:
+      yotpo_collection_id: example-yotpo-collection-id
+      body:
+        product:
+          external_id: example-external-id
+  orders.list:
+    args:
+      limit: 50
+  orders.get:
+    args:
+      yotpo_order_id: '10199744794'
+  orders.create:
+    args:
+      body:
+        order:
+          external_id: example-external-id
+          order_date: '2021-03-25T13:57:05Z'
+          customer:
+            external_id: example-external-id
+            email: name@example.com
+            first_name: Tom
+            last_name: Smith
+          line_items:
+          - quantity: 1
+            external_product_id: example-external-product-id
+          fulfillments:
+          - fulfillment_date: '2021-03-31T11:58:51Z'
+            external_id: example-external-id
+            status: success
+            fulfilled_items:
+            - external_product_id: example-external-product-id
+              quantity: 1
+  orders.update:
+    args:
+      yotpo_order_id: example-yotpo-order-id
+      body:
+        order:
+          customer:
+            external_id: example-external-id
+  orders.record:
+    args:
+      body:
+        purchase:
+          external_order_id: example-external-order-id
+          order_date: '2021-03-25T13:57:05Z'
+          customer:
+            external_id: example-external-id
+          line_items:
+          - product:
+              external_id: example-external-id
+              name: '0000007'
+            quantity: 1
+  fulfillments.list:
+    args:
+      yotpo_order_id: '10199744794'
+      limit: 50
+  fulfillments.get:
+    args:
+      yotpo_order_id: '10199744794'
+      yotpo_fulfillment_id: '1'
+  fulfillments.create:
+    args:
+      yotpo_order_id: example-yotpo-order-id
+      body:
+        fulfillment:
+          external_id: example-external-id
+          fulfillment_date: '2021-03-31T11:58:51Z'
+          status: success
+          shipment_info:
+            shipment_status: in_transit
+            tracking_company: UPS
+            tracking_url: https://www.ups.com/track?tracknum=1Z999AA10123456784
+            tracking_number: 1Z999AA10123456784
+          fulfilled_items:
+          - external_product_id: example-external-product-id
+            quantity: 1
+  fulfillments.update:
+    args:
+      yotpo_order_id: example-yotpo-order-id
+      yotpo_fulfillment_id: example-yotpo-fulfillment-id
+      body:
+        fulfillment:
+          fulfillment_date: '2022-12-06T15:48:22Z'
+          status: success
+          shipment_info:
+            shipment_status: delivered
+            tracking_company: DHL
+            tracking_url: https://www.dhl.com/us-en/home/tracking.html
+            tracking_number: '6827231234'
+          fulfilled_items:
+          - external_product_id: example-external-product-id
+            quantity: 1
+  customers.list:
+    args:
+      limit: 50
+  customers.save:
+    args:
+      body:
+        customer:
+          external_id: example-external-id
+          email: name@example.com
+          phone_number: '+14155552671'
+          first_name: Tom
+          last_name: Smith
+          gender: M
+          account_created_at: '2020-09-08T08:43:27Z'
+  segments.get:
+    args:
+      profile_group_id: '501'
+  reviews.get:
+    args:
+      review_id: '85989153'
+  reviews.listForUser:
+    args:
+      user_reference: crm-1234
+      count: 20
+      page: 1
+  reviews.create:
+    args:
+      body:
+        domain: http://www.shop.com
+        sku: '10'
+        product_title: Phone
+        product_description: Smart Phone
+        product_url: http://www.shop.com/phone.html
+        product_image_url: http://www.shop.com/phone.jpg
+        display_name: John Smith
+        email: john@example.com
+        is_incentivized: true
+        review_content: It’s really good
+        review_title: Great Phone
+        review_score: 5
+  reviews.addImages:
+    args:
+      body:
+        image_upload_token: IMAGE_UPLOAD_TOKEN
+        image_urls:
+        - http://sample1.jpg
+        - http://sample2.jpg
+        - http://sample3.jpg
+        - http://sample4.jpg
+  reviews.getMetadata:
+    args:
+      review_id: '85989153'
+  reviews.addMetadata:
+    args:
+      review_id: example-review-id
+      body:
+        customer:
+          state: California
+          country: US
+          custom_properties:
+          - name: membership_type
+            value: premium
+        order:
+          coupon_used: true
+          delivery_type: standard
+          custom_properties:
+          - name: order_history
+            value: '5'
+        product:
+          color: black
+          size: large
+          material: cotton
+          vendor: uniqlo
+          model: hoodie
+          coupon_used: true
+          custom_properties:
+          - name: event_type
+            value: Black Friday
+  reviews.updateMetadata:
+    args:
+      review_id: example-review-id
+      body:
+        customer:
+          state: California
+          country: US
+          custom_properties:
+          - name: membership_type
+            value: premium
+        order:
+          coupon_used: true
+          delivery_type: standard
+          custom_properties:
+          - name: order_history
+            value: '5'
+        product:
+          color: black
+          size: large
+          material: cotton
+          vendor: uniqlo
+          model: hoodie
+          coupon_used: true
+          custom_properties:
+          - name: event_type
+            value: Black Friday
+  reviews.setIncentivized:
+    args:
+      body:
+        reviews:
+        - review_id: 999999997
+          is_incentivized: true
+          incentive_type: employee_review
+        - review_id: 999999997
+          is_incentivized: false
+        - review_id: 999999997
+          is_incentivized: true
+  reviews.getFilterValues:
+    args:
+      product_id: '2063374417974'
+      order_metadata_fields:
+        order_product_properties:
+        - color
+        - size
+        customer_properties:
+        - country
+  reviews.getSummary:
+    args:
+      productId: '2063374417974'
+  reviews.markOpportunity:
+    args:
+      body:
+        type: ENABLE_COUPONS
+        action_type: mark_done
+  storefront.listProductReviews:
+    args:
+      productId: '2063374417974'
+      page: 1
+  storefront.searchProductReviews:
+    args:
+      productId: '2063374417974'
+      page: 1
+      body:
+        scores:
+        - 5
+        topicNames:
+        - quality
+  storefront.listStoreReviews:
+    args:
+      page: 1
+  storefront.searchStoreReviews:
+    args:
+      page: 1
+      body:
+        scores:
+        - 5
+        topicNames:
+        - quality
+  storefront.listTopProductReviews:
+    args:
+      productId: '2063374417974'
+      reviewType: site
+  storefront.listTopStoreReviews:
+    args:
+      reviewType: site
+  storefront.listRatings:
+    args:
+      perPage: 1
+      page: 1
+  storefront.getProductRating:
+    args:
+      productId: '2063374417974'
+  storefront.getStarDistribution:
+    args:
+      productId: '2063374417974'
+  storefront.getProductData:
+    args:
+      productId: '2063374417974'
+      include:
+      - topics
+      - reviewsSummary
+  storefront.getProductFilters:
+    args:
+      productId: '2063374417974'
+  storefront.listTopics:
+    args:
+      body:
+        domain_key: '95035719697'
+  storefront.listReviewMedia:
+    args:
+      productId: '2063374417974'
+      page: 1
+  storefront.makeRichSnippet:
+    args:
+      productId: '2063374417974'
+      body:
+        name: Classic T-Shirt
+        image: https://example.com/images/classic-t-shirt.jpg
+        price: 29.99
+        currency: USD
+  storefront.getReviewMarkup:
+    args:
+      product_id: '2063374417974'
+  storefront.listPromotedForProduct:
+    args:
+      productId: '2063374417974'
+  storefront.listGalleryMedia:
+    args:
+      widgetInstanceId: '915'
+      source_album_id: a1b2c3
+      size: 20
+      offset: 0
+  storefront.getGalleryItem:
+    args:
+      albumMediaId: a1b2c3
+  questions.listForProduct:
+    args:
+      sku: CUP-01
+      page: 1
+      count: 20
+  questions.count:
+    args:
+      sku: CUP-01
+  questions.listAnswered:
+    args:
+      product_id: '2063374417974'
+      page: 1
+      per_page: 5
+  questions.create:
+    args:
+      body:
+        review_content: Do you have this in white?
+        display_name: John
+        email: john@example.com
+        sku: '761060802'
+        product_title: T-Shirt
+        product_description: The most comfortable shirt you will ever own.
+        product_url: http://john-doe.mystore.com/products/long-sleeve-t-shirt
+        product_image_url: //cdn.mystore.com/s/files/1/0864/8972/products/t-shirt-template-ljrmrs7o_large.png%3Fv=1423289315
+        product_tags: t-shirts
+  questions.createAndEmail:
+    args:
+      body:
+        review_content: Do you have this in white?
+        display_name: John
+        email: questionemail@example.com
+        sku: '7610601'
+        product_title: Long Sleeves Shirt
+        product_description: The best shirt ever (long sleeves version). It's a little pricey but totally worths it.
+        product_url: http://john-4.mystore.com/products/long-sleeve-t-shirt
+        product_image_url: //cdn.mystore.com/s/files/1/0864/8972/products/long-sleeve-t-shirt-template-ljrmrs7o_large.png%3Fv=1431523289
+        product_tags: t-shirts
+  questions.answer:
+    args:
+      question_id: example-question-id
+      body:
+        answer:
+          content: It comes in white and blue.
+          public: false
+  questions.archive:
+    args:
+      body:
+        question_ids:
+        - 999999999
+        archive: true
+        sync: true
+  media.list:
+    args:
+      source: review
+      page: 1
+      per_page: 10
+  media.listForAlbum:
+    args:
+      album_name: Album name
+      page: 1
+      per_page: 50
+  media.listForProduct:
+    args:
+      product_id: '2063374417974'
+      page: 1
+      per_page: 10
+  media.importImages:
+    args:
+      body:
+        images:
+        - user_name: Joe User
+          user_email: joe@example.com
+          tagged_products:
+          - '298686079'
+          - '1'
+          image_url: https://upload.storage.org/image_server/user_generated/d/dd/image.jpg
+          caption: Big
+          creation_date: '2018-01-31'
+        - user_name: Jane User
+          user_email: jane@example.com
+          image_url: https://upload.storage.org/image_server/user_generated/d/dd/image.jpg
+  media.importVideos:
+    args:
+      body:
+        videos:
+        - source: import
+          url: https://sample-videos.com/video123/mp4/720/sunglasses_video.mp4
+          user_name: user_name
+          user_email: user@example.com
+          caption: video_caption
+          creation_date: '2019-01-22'
+          album_names:
+          - cats
+          - kittens
+          - cats_of_instagram
+          domain_keys:
+          - '354582790180'
+          - '354581544996'
+          - '354583674916'
+          - '354581544996'
+  media.listVideoErrors:
+    args:
+      page: 1
+      per_page: 50
+  coupons.upload:
+    args:
+      body:
+        coupon_action: map_review
+        codes:
+        - sdfj789klvd
+        - sdfsfd1313jkl
+        - mkklwlwer43qkjl
+  coupons.deleteAll:
+    args:
+      body:
+        coupon_action: map_review
+  emails.unsubscribe:
+    args:
+      body:
+        email_list:
+          '1':
+          - test@example.com
+          - test2@example.com
+          - test4@example.com
+          '3':
+          - test@example.com
+          - test2@example.com
+          - test4@example.com
+  emails.resubscribe:
+    args:
+      body:
+        email_list:
+          '1':
+          - test@example.com
+  reviewPages.getUrl:
+    args:
+      product_id: '2063374417974'
+  reviewPages.checkSubdomain:
+    args:
+      subdomain: acme
+  privacy.check:
+    args:
+      email: sam@example.org
+  privacy.emailShopperData:
+    args:
+      email: sam@example.org
+  privacy.eraseShopper:
+    args:
+      body:
+        email:
+        - sam@example.org
+        all_stores: false
+        unpublish: false
+  webhookTargets.get:
+    args:
+      yotpo_target_id: '1234'
+  webhookTargets.create:
+    args:
+      body:
+        webhook_target:
+          url: https://example.com/webhooks/yotpo
+  webhookTargets.update:
+    args:
+      yotpo_target_id: example-yotpo-target-id
+      body:
+        webhook_target:
+          url: https://example.com/webhooks/yotpo-v2
+  webhookTargets.delete:
+    args:
+      yotpo_target_id: example-yotpo-target-id
+  webhookFilters.get:
+    args:
+      yotpo_filter_id: '6792'
+  webhookFilters.create:
+    args:
+      body:
+        webhook_filter:
+          events:
+          - review_create
+          - review_updated
+  webhookFilters.update:
+    args:
+      yotpo_filter_id: example-yotpo-filter-id
+      body:
+        webhook_filter:
+          events:
+          - review_create
+          - review_updated
+          - swell/points/earned
+  webhookFilters.delete:
+    args:
+      yotpo_filter_id: example-yotpo-filter-id
+  webhookSubscriptions.get:
+    args:
+      yotpo_subscription_id: '1234'
+  webhookSubscriptions.create:
+    args:
+      body:
+        webhook_subscription:
+          target_id: 999999999
+          filter_id: 999999999
+          active: true
+  webhookSubscriptions.update:
+    args:
+      yotpo_subscription_id: example-yotpo-subscription-id
+      body:
+        webhook_subscription:
+          active: false
+  webhookSubscriptions.delete:
+    args:
+      yotpo_subscription_id: example-yotpo-subscription-id
+  loyaltyCustomers.get:
+    args:
+      customer_email: sam@example.org
+  loyaltyCustomers.listRecent:
+    args:
+      per_page: 100
+  loyaltyCustomers.save:
+    args:
+      body:
+        id: example-id
+        email: john@example.com
+        first_name: John
+        last_name: Smith
+        phone_number: '+14155552671'
+  loyaltyCustomers.setBirthday:
+    args:
+      body:
+        customer_email: john@example.com
+        day: 20
+        month: 6
+        year: 1987
+  loyaltyCustomers.getAnniversary:
+    args:
+      customer_email: john@example.com
+  loyaltyCustomers.setAnniversary:
+    args:
+      body:
+        customer_email: john@example.com
+        day: 20
+        month: 6
+        year: 1987
+  loyaltyCustomers.deleteAnniversary:
+    args:
+      body:
+        customer_email: john@example.com
+  loyaltyCustomers.listTags:
+    args:
+      customer_email: sam@example.org
+  loyaltyCustomers.addTags:
+    args:
+      body:
+        customer_email: john@example.com
+        tags:
+        - vip
+        - wholesale
+  loyaltyCustomers.removeTags:
+    args:
+      body:
+        customer_email: john@example.com
+        tags:
+        - wholesale
+  loyaltyPoints.adjust:
+    args:
+      body:
+        customer_email: sam@example.org
+        point_adjustment_amount: 50
+        apply_adjustment_to_points_earned: true
+        visible_to_customer: true
+  loyaltyPoints.recordAction:
+    args:
+      body:
+        type: CustomAction
+        customer_email: john@example.com
+        action_name: completed_survey
+        ip_address: '127.0.0.1'
+        user_agent: Mozilla/5.0 (Macintosh; Intel Mac OS X 10_11_4) AppleWebKit/537.36 (KHTML,like Gecko) Chrome/52.0.2743.116 Safari/537.36
+        created_at: '2016-06-28T18:41:13.000Z'
+        reward_points: 100
+        history_title: Completed Survey
+  loyaltyPoints.endActionTier:
+    args:
+      body:
+        customer_email: john@example.com
+        type: EnterHighestTier
+  loyaltyOrders.create:
+    args:
+      body:
+        customer_email: john1@example.com
+        total_amount_cents: 15000
+        currency_code: USD
+        order_id: example-order-id
+        status: paid
+        created_at: '2019-05-25 20:59:53'
+        coupon_code: SAVE5
+        ip_address: '127.0.0.1'
+        user_agent: Mozilla/5.0 (Macintosh; Intel Mac OS X 10_11_4) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/52.0.2743.116 Safari/537.36
+        discount_amount_cents: 500
+        items:
+        - name: Green Shirt
+          price_cents: 1499
+          vendor: coolshirts,inc
+          id: example-id
+          type: shirt
+          quantity: 2
+          collections: new_arrivals,new
+  loyaltyOrders.refund:
+    args:
+      body:
+        order_id: example-order-id
+        total_amount_cents: 250
+  loyaltyCampaigns.listLimited:
+    args:
+      page: 0
+  loyaltyCampaigns.getLimited:
+    args:
+      campaign_id: '77'
+  loyaltyRewards.listIssued:
+    args:
+      discount_type:
+      - fixed_amount
+      per_page: 50
+  loyaltyRewards.uploadCodes:
+    args:
+      body:
+        redemption_option_id: 999999999
+        codes: code1,code2,code3
+  loyaltyRewards.findCode:
+    args:
+      code: 5QUY0X4MK
+  loyaltyRewards.redeem:
+    args:
+      body:
+        customer_email: john@example.com
+        redemption_option_id: 999999999
+        delay_points_deduction: true
+  loyaltyRewards.approveCancellation:
+    args:
+      point_redemption_id: example-point-redemption-id
+      body:
+        reward_text: UA87c36Ah
+  loyaltyRewards.markUsed:
+    args:
+      body:
+        id: 999999999
+        code: 5QUY0X4MK
+        customer_id: 999999999
+        delete_code: false
+  loyaltyRewards.getProductPoints:
+    args:
+      product_id: '2063374417974'
+      price_in_cents: 5000
+  loyaltyRewards.getVariantPoints:
+    args:
+      body:
+        product_potential_points:
+          variants:
+          - id: 40732537290806
+            price: 30000
+          product_id: 6939070070838
+          collection_ids: []
+          product_tags: []
+          product_type: ''
+          ignore_tags_restrictions: false
+  loyaltyTiers.assign:
+    args:
+      customer_id: example-customer-id
+      body:
+        tier_id: example-tier-id
+        planned_end_at: '2027-06-30T00:00:00Z'
+        rewards_policy: IGNORE_ENTRY_REWARDS
+  referrals.getLink:
+    args:
+      body:
+        email: referrer@example.com
+        first_name: referring
+        last_name: customer
+  referrals.sendInvites:
+    args:
+      body:
+        email: referrer@example.com
+        emails: friend1@example.com,friend2@example.com
+  loyaltyPrivacy.check:
+    args:
+      email: john@example.com
+  loyaltyPrivacy.emailShopperData:
+    args:
+      email: john@example.com
+  loyaltyPrivacy.anonymizeShopper:
+    args:
+      body:
+        email: sam@example.org
+        all_stores: false

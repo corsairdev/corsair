@@ -1,0 +1,318 @@
+---
+title: "Yotpo API: Products"
+sidebarTitle: "Products"
+description: "Yotpo API reference for Products: 4 `yotpo.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Yotpo API reference](/plugins/yotpo/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`products.create`
+
+Add a product to the catalog that Yotpo keeps. Yotpo has no way to delete it again, only to mark it as discontinued. An external_id that is in use is refused. It does not add anything to the shop itself.
+
+**Risk:** `write`
+
+```ts
+await corsair.yotpo.api.products.create({
+	body: {
+		product: { external_id: 'example-external-id', name: 'Minimal Surfboard' },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  product: {
+    external_id: number | string,
+    name: string,
+    description?: string,
+    status?: active | draft | archived | inactive,
+    url?: string,
+    image_url?: string,
+    price?: number,
+    compare_at_price?: number,
+    currency?: string,
+    inventory_quantity?: number,
+    is_discontinued?: boolean,
+    group_name?: string,
+    brand?: string,
+    sku?: string,
+    mpn?: string,
+    gtins?: {
+      declared_type: EAN | UPC | ISBN,
+      value: string
+    }[],
+    handle?: string,
+    custom_properties?: {
+      is_blocklisted?: boolean,
+      review_form_tag?: string
+    }
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `product` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="product full type">
+
+```text
+{
+  yotpo_id?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`products.get`
+
+Read one product by its Yotpo ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.yotpo.api.products.get({ yotpo_product_id: '1153559455' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `yotpo_product_id` | `number \| string` | Yes | The Yotpo ID for the product. This ID is created automatically upon creation of the product. You can find it by using the Retrieve endpoint. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `product` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="product full type">
+
+```text
+{
+  yotpo_id?: number | string | null,
+  external_id?: number | string | null,
+  name?: string | null,
+  description?: string | null,
+  status?: string | null,
+  url?: string | null,
+  is_valid_url_format?: boolean | null,
+  image_url?: string | null,
+  price?: number | string | null,
+  compare_at_price?: number | string | null,
+  currency?: string | null,
+  inventory_quantity?: number | string | null,
+  is_discontinued?: boolean | null,
+  group_name?: string | null,
+  brand?: string | null,
+  sku?: string | null,
+  mpn?: string | null,
+  gtins?: {
+    declared_type?: string | null,
+    value?: string | null
+  }[] | null,
+  custom_properties?: {
+    is_blocklisted?: boolean | null,
+    review_form_tag?: string | null
+  } | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  store_id?: number | string | null,
+  group_id?: number | string | null,
+  handle?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`products.list`
+
+List the products Yotpo has for the store. Filter by your own product IDs to find the Yotpo ID that an update needs.
+
+**Risk:** `read`
+
+```ts
+await corsair.yotpo.api.products.list({ limit: 50 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page_info` | `string` | No | Encoded page info. |
+| `limit` | `number` | No | The number of results per page, from 1 to 100. Defaults to 100. |
+| `external_ids` | `(number \| string)[]` | No | Your own IDs, up to 100. Not together with page_info or limit. |
+| `handles` | `string[]` | No | Only products with these handles. Not together with page_info or limit. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `products` | `object[]` | Yes | — |
+| `pagination` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="products full type">
+
+```text
+{
+  yotpo_id?: number | string | null,
+  external_id?: number | string | null,
+  name?: string | null,
+  description?: string | null,
+  status?: string | null,
+  url?: string | null,
+  is_valid_url_format?: boolean | null,
+  image_url?: string | null,
+  price?: number | string | null,
+  compare_at_price?: number | string | null,
+  currency?: string | null,
+  inventory_quantity?: number | string | null,
+  is_discontinued?: boolean | null,
+  group_name?: string | null,
+  brand?: string | null,
+  sku?: string | null,
+  mpn?: string | null,
+  gtins?: {
+    declared_type?: string | null,
+    value?: string | null
+  }[] | null,
+  custom_properties?: {
+    is_blocklisted?: boolean | null,
+    review_form_tag?: string | null
+  } | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  store_id?: number | string | null,
+  group_id?: number | string | null,
+  handle?: string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  next_page_info?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`products.update`
+
+Change a product in the catalog that Yotpo keeps. Fields you leave out stay. A new group_name makes the product share its reviews with that group, and an empty one takes it out. A product that is discontinued or on the blocklist gets no review requests and leaves the widgets. The shop itself is not changed.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.yotpo.api.products.update({
+	yotpo_product_id: 'example-yotpo-product-id',
+	body: {
+		product: {
+			name: 'Minimal Surfboard',
+			description: 'A great surfboard!',
+			price: 120,
+			currency: 'USD',
+			inventory_quantity: 10,
+			status: 'active',
+		},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `yotpo_product_id` | `number \| string` | Yes | The Yotpo ID for the product. This ID is created automatically upon creation of the product. You can find it by using the Retrieve endpoint. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  product: {
+    name?: string,
+    description?: string,
+    status?: active | draft | archived | inactive,
+    url?: string,
+    image_url?: string,
+    price?: number,
+    compare_at_price?: number,
+    currency?: string,
+    inventory_quantity?: number,
+    is_discontinued?: boolean,
+    group_name?: string,
+    brand?: string,
+    sku?: string,
+    mpn?: string,
+    gtins?: {
+      declared_type?: EAN | UPC | ISBN,
+      value: string
+    }[],
+    handle?: string,
+    custom_properties?: {
+      is_blocklisted?: boolean,
+      review_form_tag?: string
+    }
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `null`
+
+
+---
+

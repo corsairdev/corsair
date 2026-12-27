@@ -1,0 +1,311 @@
+---
+title: "Yotpo API: Variants"
+sidebarTitle: "Variants"
+description: "Yotpo API reference for Variants: 4 `yotpo.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Yotpo API reference](/plugins/yotpo/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`variants.create`
+
+Add a variant, such as a colour or size, to a product in the Yotpo catalog. Yotpo has no way to delete it again.
+
+**Risk:** `write`
+
+```ts
+await corsair.yotpo.api.variants.create({
+	yotpo_product_id: 'example-yotpo-product-id',
+	body: {
+		variant: {
+			external_id: 'example-external-id',
+			name: 'blue minimal surfboard',
+			description: 'A great surfboard!',
+			url: 'http://www.waverider.com/products/minimalsurfboard?variant=vr125f633d6h',
+			image_url: 'http://www.waverider.com/products/minimalsurfboard/images/blue2.jpg',
+			price: 750,
+			compare_at_price: 800,
+			currency: 'USD',
+			inventory_quantity: 4,
+			is_discontinued: false,
+			sku: 'xxxxx',
+			gtins: [{ declared_type: 'UPC', value: '742833102466' }, { declared_type: 'EAN', value: '5057913274083' }],
+			options: [{ name: 'color', value: 'blue' }, { name: 'material', value: 'epoxy' }],
+		},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `yotpo_product_id` | `number \| string` | Yes | The Yotpo ID for the product. This ID is created automatically upon creation of the product. You can find it by using the Retrieve endpoint. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  variant: {
+    external_id: number | string,
+    name?: string,
+    description?: string,
+    url?: string,
+    image_url?: string,
+    price?: number,
+    compare_at_price?: number,
+    currency?: string,
+    inventory_quantity?: number,
+    is_discontinued?: boolean,
+    sku?: string,
+    gtins?: {
+      declared_type: EAN | UPC | ISBN,
+      value: string
+    }[],
+    options?: {
+      name: string,
+      value: string
+    }[],
+    custom_properties?: Record<string, JsonValue>
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `variant` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="variant full type">
+
+```text
+{
+  yotpo_id?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`variants.get`
+
+Read one variant of a product.
+
+**Risk:** `read`
+
+```ts
+await corsair.yotpo.api.variants.get({ yotpo_product_id: '1153559455', yotpo_variant_id: '1153559456' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `yotpo_product_id` | `number \| string` | Yes | The Yotpo ID for the product. This ID is created automatically upon creation of the product. You can find it by using the Retrieve endpoint. |
+| `yotpo_variant_id` | `number \| string` | Yes | The Yotpo ID for the product variant. This ID is created automatically upon creation of the variant. You can find it by using the Retrieve endpoint. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `variant` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="variant full type">
+
+```text
+{
+  yotpo_id?: number | string | null,
+  external_id?: number | string | null,
+  name?: string | null,
+  description?: string | null,
+  url?: string | null,
+  is_valid_url_format?: boolean | null,
+  image_url?: string | null,
+  price?: number | string | null,
+  compare_at_price?: number | string | null,
+  currency?: string | null,
+  inventory_quantity?: number | string | null,
+  is_discontinued?: boolean | null,
+  sku?: string | null,
+  gtins?: {
+    declared_type?: string | null,
+    value?: string | null
+  }[] | null,
+  options?: {
+    name?: string | null,
+    value?: string | null
+  }[] | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  yotpo_product_id?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`variants.list`
+
+List the variants of a product.
+
+**Risk:** `read`
+
+```ts
+await corsair.yotpo.api.variants.list({ yotpo_product_id: '1153559455', limit: 50 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `yotpo_product_id` | `number \| string` | Yes | The Yotpo ID for the product. This ID is created automatically upon creation of the product. You can find it by using the Retrieve endpoint. |
+| `page_info` | `string` | No | Encoded page info. |
+| `limit` | `number` | No | The number of results per page, from 1 to 100. Defaults to 100. |
+| `external_ids` | `(number \| string)[]` | No | Your own IDs, up to 100. Not together with page_info or limit. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `variants` | `object[]` | Yes | — |
+| `pagination` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="variants full type">
+
+```text
+{
+  yotpo_id?: number | string | null,
+  external_id?: number | string | null,
+  name?: string | null,
+  description?: string | null,
+  url?: string | null,
+  is_valid_url_format?: boolean | null,
+  image_url?: string | null,
+  price?: number | string | null,
+  compare_at_price?: number | string | null,
+  currency?: string | null,
+  inventory_quantity?: number | string | null,
+  is_discontinued?: boolean | null,
+  sku?: string | null,
+  gtins?: {
+    declared_type?: string | null,
+    value?: string | null
+  }[] | null,
+  options?: {
+    name?: string | null,
+    value?: string | null
+  }[] | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  yotpo_product_id?: number | string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  next_page_info?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`variants.update`
+
+Change a variant in the Yotpo catalog. Fields you leave out stay. A discontinued variant gets no review requests and leaves the widgets.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.yotpo.api.variants.update({
+	yotpo_product_id: 'example-yotpo-product-id',
+	yotpo_variant_id: 'example-yotpo-variant-id',
+	body: {
+		variant: { price: 120 },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `yotpo_product_id` | `number \| string` | Yes | The Yotpo ID for the product. This ID is created automatically upon creation of the product. You can find it by using the Retrieve endpoint. |
+| `yotpo_variant_id` | `number \| string` | Yes | The Yotpo ID for the product variant. This ID is created automatically upon creation of the variant. You can find it by using the Retrieve endpoint. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  variant: {
+    external_id?: number | string,
+    name?: string,
+    description?: string,
+    url?: string,
+    image_url?: string,
+    price?: number,
+    compare_at_price?: number,
+    currency?: string,
+    inventory_quantity?: number,
+    is_discontinued?: boolean,
+    sku?: string,
+    gtins?: {
+      declared_type?: EAN | UPC | ISBN,
+      value: string
+    }[],
+    options?: {
+      name: string,
+      value: string
+    }[],
+    custom_properties?: Record<string, JsonValue>
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `null`
+
+
+---
+

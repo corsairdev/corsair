@@ -1924,6 +1924,7 @@ export const BaseProviders = [
 	'yandex',
 	'yelp',
 	'ynab',
+	'yotpo',
 	'youcanbookme',
 	'youcom',
 	'youtrack',
@@ -3888,6 +3889,7 @@ export const ProviderDisplayNames = {
 	yandex: 'Yandex',
 	yelp: 'Yelp',
 	ynab: 'YNAB',
+	yotpo: 'Yotpo',
 	youcanbookme: 'YouCanBookMe',
 	youcom: 'You.com',
 	youtrack: 'YouTrack',
@@ -5859,6 +5861,7 @@ export type AllProviders =
 	| 'yandex'
 	| 'yelp'
 	| 'ynab'
+	| 'yotpo'
 	| 'youcanbookme'
 	| 'youcom'
 	| 'youtrack'

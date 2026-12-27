@@ -1,0 +1,301 @@
+---
+title: "Yotpo API: Loyalty Campaigns"
+sidebarTitle: "Loyalty Campaigns"
+description: "Yotpo API reference for Loyalty Campaigns: 3 `yotpo.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Yotpo API reference](/plugins/yotpo/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## getLimited
+
+`loyaltyCampaigns.getLimited`
+
+Read one points campaign with an end, with the state of its customer list.
+
+**Risk:** `read`
+
+```ts
+await corsair.yotpo.api.loyaltyCampaigns.getLimited({ campaign_id: '77' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `campaign_id` | `number \| string` | Yes | The campaign ID from List points campaigns, for example `1583`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `displayed_text` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `config` | `object \| null` | No | — |
+| `start_at` | `string \| null` | No | — |
+| `end_at` | `string \| null` | No | — |
+| `audience` | `object \| null` | No | — |
+| `audience_details` | `object \| null` | No | — |
+| `failure_info` | `object \| null` | No | — |
+| `campaign_owner_email` | `string \| null` | No | — |
+| `campaign_timezone` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="config full type">
+
+```text
+{
+  type?: string | null,
+  points?: number | string | null,
+  earning_rule_id?: number | string | null,
+  multiplier?: number | string | null,
+  include_audience_ids?: (number | string)[] | null,
+  exclude_audience_ids?: (number | string)[] | null,
+  require_product_by_ids?: (number | string)[] | null,
+  require_product_by_tags?: string[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="audience full type">
+
+```text
+{
+  type?: string | null,
+  status?: string | null,
+  config?: Record<string, JsonValue> | null
+} | null
+```
+</Accordion>
+
+<Accordion title="audience_details full type">
+
+```text
+{
+  uploaded_at?: string | null,
+  scheduled_at?: string | null,
+  import_finished_at?: string | null,
+  validated_at?: string | null,
+  stats?: {
+    initial_count?: number | string | null,
+    accepted_count?: number | string | null,
+    rejected_count?: number | string | null,
+    processed_count?: number | string | null,
+    failed_count?: number | string | null
+  } | null,
+  available_reports?: string[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="failure_info full type">
+
+```text
+{
+  code?: string | null,
+  message?: string | null,
+  failed_at?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`loyaltyCampaigns.list`
+
+List the ways customers can earn points now. with_status shows how far one customer is, and needs customer_email or customer_id.
+
+**Risk:** `read`
+
+```ts
+await corsair.yotpo.api.loyaltyCampaigns.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `with_status` | `boolean` | No | Defaults to false. Enable to get a particular customer's status for each campaign. Either `customer_id` or `customer_email` are required for this to work. Requires `customer_email` or `customer_id`. |
+| `customer_email` | `string` | No | The email address used to identify the customer. Required if no `customer_id` is passed. |
+| `customer_id` | `number \| string` | No | The unique id used to identify the customer. Required if no `customer_email` is passed. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | string | null,
+  type?: string | null,
+  title?: string | null,
+  details?: string | null,
+  title_with_multi_currency_template?: string | null,
+  details_with_multi_currency_template?: string | null,
+  unrendered_title?: string | null,
+  unrendered_details?: string | null,
+  admin_display_name?: string | null,
+  reward_text?: string | null,
+  cta_text?: string | null,
+  icon?: string | null,
+  display_order?: number | string | null,
+  action_name?: string | null,
+  min_actions_required?: number | string | null,
+  max_completions_per_user?: number | string | null,
+  share_text?: string | null,
+  url?: string | null,
+  username?: string | null,
+  entity_id?: number | string | null,
+  hashtags?: string | null,
+  question?: string | null,
+  default_email_body?: string | null,
+  ask_year?: boolean | null,
+  extra_copy1?: string | null,
+  extra_copy2?: string | null,
+  include_audience_ids?: number | string | null,
+  exclude_audience_ids?: number | string | null,
+  include_audience_names?: string | null,
+  exclude_audience_names?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  expires_at?: string | null,
+  ends_at?: string | null,
+  product_restrictions?: {
+    points_calculated_on?: string | null,
+    required_product_ids?: (number | string)[] | null,
+    required_product_tags?: string[] | null,
+    required_product_types?: string[] | null,
+    excluded_product_types?: string[] | null
+  } | null,
+  status?: {
+    global_completions_left?: number | string | null,
+    customer_actions_completed?: number | string | null,
+    customer_times_completed?: number | string | null,
+    customer_minutes_until_next_action?: number | string | null,
+    customer_minutes_until_next_completion?: number | string | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listLimited
+
+`loyaltyCampaigns.listLimited`
+
+List the points campaigns with an end, such as double points for a weekend. The first page is 0.
+
+**Risk:** `read`
+
+```ts
+await corsair.yotpo.api.loyaltyCampaigns.listLimited({ page: 0 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | Zero-based page number, for example `0` for the first page. The default is 0. |
+| `page_size` | `number` | No | Campaigns per page, from 1 to 100. Values over 100 return 400. The default is 20. |
+| `status` | `(DRAFT \| SCHEDULED \| PROCESSING \| ACTIVE \| EXPIRED \| FAILED \| CANCELLED \| DELETED)[]` | No | Return only campaigns with these statuses. Repeat the parameter for several, for example `status=ACTIVE&status=SCHEDULED`. If omitted, every status except `DELETED` is returned. |
+| `name` | `string` | No | Case-insensitive part of the campaign name, for example `double`. Applied before paging, so `total_elements` counts only matches. |
+| `sort` | `NAME \| STATUS \| START_AT \| END_AT` | No | Field to sort by. Campaigns without a value for it come last. Ties are broken by newest `id` first. The default is START_AT. |
+| `order` | `ASC \| DESC` | No | Sort direction for `sort`: `ASC` or `DESC`. The default is DESC. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `campaigns` | `object[]` | Yes | — |
+| `pagination` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="campaigns full type">
+
+```text
+{
+  id?: number | string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  name?: string | null,
+  displayed_text?: string | null,
+  status?: string | null,
+  config?: {
+    type?: string | null,
+    points?: number | string | null,
+    earning_rule_id?: number | string | null,
+    multiplier?: number | string | null,
+    include_audience_ids?: (number | string)[] | null,
+    exclude_audience_ids?: (number | string)[] | null,
+    require_product_by_ids?: (number | string)[] | null,
+    require_product_by_tags?: string[] | null
+  } | null,
+  start_at?: string | null,
+  end_at?: string | null,
+  audience?: {
+    type?: string | null,
+    status?: string | null,
+    config?: Record<string, JsonValue> | null
+  } | null,
+  audience_details?: {
+    uploaded_at?: string | null,
+    scheduled_at?: string | null,
+    import_finished_at?: string | null,
+    validated_at?: string | null,
+    stats?: {
+      initial_count?: number | string | null,
+      accepted_count?: number | string | null,
+      rejected_count?: number | string | null,
+      processed_count?: number | string | null,
+      failed_count?: number | string | null
+    } | null,
+    available_reports?: string[] | null
+  } | null,
+  failure_info?: {
+    code?: string | null,
+    message?: string | null,
+    failed_at?: string | null
+  } | null,
+  campaign_owner_email?: string | null,
+  campaign_timezone?: string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  page?: number | string | null,
+  page_size?: number | string | null,
+  total_elements?: number | string | null,
+  total_pages?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
