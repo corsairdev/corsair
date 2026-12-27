@@ -2,7 +2,10 @@ import { ApiError } from 'corsair/http';
 import { z } from 'zod';
 import { hidden, refuseHidden } from './address';
 import { routes } from './endpoints/routes';
-import { practicebetterEndpointInputSchemas as inputs } from './endpoints/types';
+import {
+	practicebetterEndpointInputSchemas as inputs,
+	practicebetterEndpointOutputSchemas as outputs,
+} from './endpoints/types';
 import type { Credentials } from './signin';
 import { forget, tokenFor } from './signin';
 import type { Problem } from './transport';
@@ -84,21 +87,25 @@ const consultant = z.looseObject({
 		lastName: z.string().min(1),
 	}),
 });
-const saved = z.looseObject({ id: z.string().min(1) });
+const saved = z.looseObject({ id: z.union([z.string().min(1), z.number()]) });
 
 /** Practice Better clears what a save leaves out, so a change starts from the record as it is now. */
 async function whole(resolved: string, id: Id, args: Loose): Promise<Loose> {
 	const { recordId } = args;
+	const unread = () =>
+		new Error(
+			`Practice Better ${id}: what is saved now could not be read whole. Nothing was changed.`,
+		);
 	const read = async <T extends z.ZodType>(
 		from: Id,
 		input: Loose,
 		shape: T,
 	) => {
-		const found = shape.safeParse(await request(resolved, from, input));
-		if (!found.success)
-			throw new Error(
-				`Practice Better ${id}: what is saved now could not be read whole. Nothing was changed.`,
-			);
+		const answer = await request(resolved, from, input);
+		const found = shape.safeParse(answer);
+		// Checked like a reply to a caller, so nothing odd in it is saved again.
+		if (!found.success || !outputs[from].safeParse(answer).success)
+			throw unread();
 		return found.data;
 	};
 	switch (id) {
@@ -134,6 +141,7 @@ async function whole(resolved: string, id: Id, args: Loose): Promise<Loose> {
 				throw new Error(
 					`Practice Better ${id}: this client has none yet. Nothing was changed. Use ${group}.create.`,
 				);
+			if (!outputs[`${group}.get`].safeParse(found).success) throw unread();
 			return {
 				...pick(Object(found), [
 					'id',
@@ -152,7 +160,7 @@ async function whole(resolved: string, id: Id, args: Loose): Promise<Loose> {
 				{ recordId, measurementsId: args.id },
 				saved.extend({ entryDate: z.string().min(1) }),
 			);
-			if (found.id !== args.id)
+			if (String(found.id) !== String(args.id))
 				throw new Error(
 					`Practice Better ${id}: another entry came back. Nothing was changed.`,
 				);

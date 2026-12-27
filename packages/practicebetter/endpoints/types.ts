@@ -129,7 +129,7 @@ const emergencyContactInput = z.strictObject({
 		.string()
 		.optional()
 		.describe(
-			"The emergency contact's gender identity. Possible values are Man/Boy Woman/Girl Non-binary Agender Genderfluid Genderqueer Prefer not to say, or a custom value. Null if not set.",
+			"The emergency contact's gender identity. Possible values are Man/Boy Woman/Girl Non-binary Agender Genderfluid Genderqueer Prefer not to say, or a custom value.",
 		),
 	homePhone: z
 		.string()
@@ -280,13 +280,13 @@ const externalInsuranceCoverageDetailInput = z.strictObject({
 		.array(externalInsuranceCoverageOptionInput)
 		.optional()
 		.describe(
-			'The benefit details for this coverage level (e.g. deductible remaining, out-of-pocket maximum). Null or empty if none are set.',
+			'The benefit details for this coverage level (e.g. deductible remaining, out-of-pocket maximum).',
 		),
 	level: z
 		.string()
 		.optional()
 		.describe(
-			'The coverage level, optionally suffixed with a network/status qualifier (e.g. Individual, Family, Family In-Plan-Network). Null if not set.',
+			'The coverage level, optionally suffixed with a network/status qualifier (e.g. Individual, Family, Family In-Plan-Network).',
 		),
 });
 const externalInsuranceCoverageInput = z.strictObject({
@@ -312,81 +312,73 @@ const externalInsuranceCoverageInfoInput = z.strictObject({
 	coverageName: z
 		.string()
 		.optional()
-		.describe('The name of the coverage plan. Null if not set.'),
+		.describe('The name of the coverage plan.'),
 	entity: externalInsuranceCoverageInput.optional(),
 	type: z
 		.string()
 		.optional()
 		.describe(
-			'The insurance type combined with the coverage status (e.g. (Commercial) Active Coverage). Null if not set.',
+			'The insurance type combined with the coverage status (e.g. (Commercial) Active Coverage).',
 		),
 });
 const externalInsuranceCoverageInput2 = z.strictObject({
 	benefitCode: z
 		.string()
 		.optional()
-		.describe('The benefit code for the coverage (e.g. 30). Null if not set.'),
+		.describe('The benefit code for the coverage (e.g. 30).'),
 	coverageDetails: z
 		.array(externalInsuranceCoverageDetailInput)
 		.optional()
 		.describe(
-			'List of coverage details containing the coverage level and the benefit details. Null or empty if none are set.',
+			'List of coverage details containing the coverage level and the benefit details.',
 		),
 	coverageInfo: externalInsuranceCoverageInfoInput.optional(),
 	serviceType: z
 		.string()
 		.optional()
 		.describe(
-			'The type of coverage or provided service (e.g. Chiropractic, Hospital, Physical Therapy). Null if not set.',
+			'The type of coverage or provided service (e.g. Chiropractic, Hospital, Physical Therapy).',
 		),
 });
 const externalInsurancePlanInput = z.strictObject({
 	groupNumber: z
 		.string()
 		.optional()
-		.describe(
-			'The group number associated with the insurance plan. Null if not set.',
-		),
+		.describe('The group number associated with the insurance plan.'),
 	insuranceCoverages: z
 		.array(externalInsuranceCoverageInput2)
 		.optional()
-		.describe(
-			'List of all insurance plan coverages. Null or empty if none are set.',
-		),
+		.describe('List of all insurance plan coverages.'),
 	insuranceNumber: z
 		.string()
 		.optional()
-		.describe(
-			"The insured individual's insurance/member number. Null if not set.",
-		),
+		.describe("The insured individual's insurance/member number."),
 	insuredAddress: addressInput.optional(),
 	insuredDateOfBirth: day.optional(),
 	insuredFirstName: z
 		.string()
 		.optional()
 		.describe(
-			'First name of the insured individual on the external insurance plan. Null if not set.',
+			'First name of the insured individual on the external insurance plan.',
 		),
 	insuredGender: z
 		.string()
 		.optional()
 		.describe(
-			'Gender of the insured individual, as reported by the external insurance provider. Null if not set.',
+			'Gender of the insured individual, as reported by the external insurance provider.',
 		),
 	insuredLastName: z
 		.string()
 		.optional()
 		.describe(
-			'Last name of the insured individual on the external insurance plan. Null if not set.',
+			'Last name of the insured individual on the external insurance plan.',
 		),
 	planBeginDate: day.optional(),
 	planEndDate: day.optional(),
 	planNumber: z
 		.string()
 		.optional()
-		.describe(
-			'The plan number for the external insurance plan. Null if not set.',
-		),
+		.describe('The plan number for the external insurance plan.'),
 	resultDate: day.optional(),
 });
 const healthInsurancePayerInput = z.strictObject({
@@ -395,34 +387,24 @@ const healthInsurancePayerInput = z.strictObject({
 		.string()
 		.max(1000)
 		.optional()
-		.describe(
-			'The URL used to submit insurance claims to this Payer. Null if not set.',
-		),
+		.describe('The URL used to submit insurance claims to this Payer.'),
 	externalId: id
 		.optional()
 		.describe(
-			'An external identifier for this Payer, used to cross-reference the payer in third-party insurance systems. Null if not set.',
+			'An external identifier for this Payer, used to cross-reference the payer in third-party insurance systems.',
 		),
-	faxNumber: z
-		.string()
-		.max(20)
-		.optional()
-		.describe("The Payer's fax number. Null if not set."),
+	faxNumber: z.string().max(20).optional().describe("The Payer's fax number."),
 	id: id
 		.optional()
 		.describe(
 			'The unique identifier of the Payer (only relevant when updating - omit for create).',
 		),
-	name: z
-		.string()
-		.max(100)
-		.optional()
-		.describe("The Payer's name. Null if not set."),
+	name: z.string().max(100).optional().describe("The Payer's name."),
 	phoneNumber: z
 		.string()
 		.max(20)
 		.optional()
-		.describe("The Payer's phone number. Null if not set."),
+		.describe("The Payer's phone number."),
 });
 const healthInsurancePolicyInput = z.strictObject({
 	address: addressInput.optional(),
@@ -459,7 +441,7 @@ const healthInsurancePolicyInput = z.strictObject({
 		.string()
 		.optional()
 		.describe(
-			"The policyholder's gender identity. Possible values are Man/Boy Woman/Girl Non-binary Agender Genderfluid Genderqueer Prefer not to say, or a custom value. Null if not set.",
+			"The policyholder's gender identity. Possible values are Man/Boy Woman/Girl Non-binary Agender Genderfluid Genderqueer Prefer not to say, or a custom value.",
 		),
 	groupId: id.optional().describe('The insurance group ID.'),
 	holderType: z
@@ -504,9 +486,7 @@ const clientRecordHealthInsuranceProfileInput = z.strictObject({
 	policies: z
 		.array(healthInsurancePolicyInput)
 		.optional()
-		.describe(
-			'The list of insurance policies on file for this client record. Null or empty if none are set.',
-		),
+		.describe('The list of insurance policies on file for this client record.'),
 });
 const contactPersonInput = z.strictObject({
 	address: addressInput.optional(),
@@ -538,21 +518,19 @@ const newClientProfileInput = z.strictObject({
 	emergencyContacts: z
 		.array(emergencyContactInput)
 		.optional()
-		.describe(
-			'The list of emergency contacts for this client. Null or empty if none are set.',
-		),
+		.describe('The list of emergency contacts for this client.'),
 	firstName: z.string().max(50).describe('The first name of this client.'),
 	genderIdentity: z
 		.string()
 		.optional()
 		.describe(
-			"The client's gender identity. Possible values are Man/Boy Woman/Girl Non-binary Agender Genderfluid Genderqueer Prefer not to say, or a custom value. Null if not set.",
+			"The client's gender identity. Possible values are Man/Boy Woman/Girl Non-binary Agender Genderfluid Genderqueer Prefer not to say, or a custom value.",
 		),
 	healthcareProviders: z
 		.array(healthcareProviderInput)
 		.optional()
 		.describe(
-			'The list of referring or treating healthcare providers for this client. Null or empty if none are set.',
+			'The list of referring or treating healthcare providers for this client.',
 		),
 	healthInsuranceProfile: clientRecordHealthInsuranceProfileInput.optional(),
 	homePhone: z
@@ -560,7 +538,7 @@ const newClientProfileInput = z.strictObject({
 		.max(20)
 		.optional()
 		.describe(
-			"The home phone number of this client. Used as this client's primary phone number if mobilePhone is not set. Null if not set.",
+			"The home phone number of this client. Used as this client's primary phone number if mobilePhone is not set.",
 		),
 	lastName: z.string().max(50).describe('The last name of this client.'),
 	maritalStatus: z
@@ -575,13 +553,13 @@ const newClientProfileInput = z.strictObject({
 		])
 		.optional()
 		.describe(
-			"The client's marital status. Possible values are single commonlaw married partnered separated divorced widowed. Null if not set.",
+			"The client's marital status. Possible values are single commonlaw married partnered separated divorced widowed.",
 		),
 	middleName: z
 		.string()
 		.max(50)
 		.optional()
-		.describe('The middle name of this client. Null if not set.'),
+		.describe('The middle name of this client.'),
 	mobilePhone: z
 		.string()
 		.max(20)
@@ -594,69 +572,65 @@ const newClientProfileInput = z.strictObject({
 		.max(10000)
 		.optional()
 		.describe(
-			'Free-text internal notes about this client, not visible to the client. Null if not set.',
+			'Free-text internal notes about this client, not visible to the client.',
 		),
 	occupation: z
 		.string()
 		.max(100)
 		.optional()
-		.describe('The occupation of this client. Null if not set.'),
+		.describe('The occupation of this client.'),
 	patientAccountNumber: z
 		.string()
 		.max(20)
 		.optional()
 		.describe(
-			'A patient/client identifier used to populate line 26 of the CMS 1500 form. Null if not set.',
+			'A patient/client identifier used to populate line 26 of the CMS 1500 form.',
 		),
 	preferredName: z
 		.string()
 		.max(50)
 		.optional()
-		.describe(
-			'The preferred name or nickname of this client. Null if not set.',
-		),
+		.describe('The preferred name or nickname of this client.'),
 	pronouns: z
 		.string()
 		.optional()
 		.describe(
-			"The client's pronouns. Possible values are He/Him She/Her They/Them No Pronouns, or a custom value. Null if not set.",
+			"The client's pronouns. Possible values are He/Him She/Her They/Them No Pronouns, or a custom value.",
 		),
 	referredBy: z
 		.string()
 		.max(100)
 		.optional()
-		.describe('The source this client was referred from. Null if not set.'),
+		.describe('The source this client was referred from.'),
 	secondaryContacts: z
 		.array(contactPersonInput)
 		.optional()
 		.describe(
-			'The list of secondary (non-emergency) contacts for this client. Null or empty if none are set.',
+			'The list of secondary (non-emergency) contacts for this client.',
 		),
 	timeZone: z
 		.string()
 		.optional()
 		.describe(
-			'The time zone of this client, using Windows Standard time zone names (e.g. Eastern Standard Time). Null if not set.',
+			'The time zone of this client, using Windows Standard time zone names (e.g. Eastern Standard Time).',
 		),
 	title: z
 		.string()
 		.max(10)
 		.optional()
 		.describe(
-			"The client's title. Possible values are Mr Mr. Ms Ms. Mrs Mrs. Miss Dr Dr. Prof Prof., or a custom value. Null if not set.",
+			"The client's title. Possible values are Mr Mr. Ms Ms. Mrs Mrs. Miss Dr Dr. Prof Prof., or a custom value.",
 		),
 	workHoursPerWeek: z
 		.number()
 		.optional()
-		.describe(
-			'The number of hours this client works per week. Null if not set.',
-		),
+		.describe('The number of hours this client works per week.'),
 	workPhone: z
 		.string()
 		.max(20)
 		.optional()
 		.describe(
-			"The work phone number of this client. Used as this client's primary phone number if neither mobilePhone nor homePhone is set. Null if not set.",
+			"The work phone number of this client. Used as this client's primary phone number if neither mobilePhone nor homePhone is set.",
 		),
 });
 const foodMoodJournalCreateRequestInput = z.strictObject({
@@ -664,19 +638,19 @@ const foodMoodJournalCreateRequestInput = z.strictObject({
 		.boolean()
 		.optional()
 		.describe(
-			'True when the Food logging tab is hidden from the client in this journal. When null, defaults to false (food logging is shown).',
+			'True when the Food logging tab is hidden from the client in this journal. Left out, it defaults to false (food logging is shown).',
 		),
 	hideNutrientBreakdown: z
 		.boolean()
 		.optional()
 		.describe(
-			'True when the nutrient breakdown panel (showing macros and micronutrients) is hidden from the client in this journal. When null, defaults to false (nutrient breakdown is shown).',
+			'True when the nutrient breakdown panel (showing macros and micronutrients) is hidden from the client in this journal. Left out, it defaults to false (nutrient breakdown is shown).',
 		),
 	hideWater: z
 		.boolean()
 		.optional()
 		.describe(
-			'True when the Water tracking tab is hidden from the client in this journal. When null, defaults to false (water tracking is shown).',
+			'True when the Water tracking tab is hidden from the client in this journal. Left out, it defaults to false (water tracking is shown).',
 		),
 	notes: z
 		.string()
@@ -691,7 +665,7 @@ const journalEntryImportSettingsInput = z.strictObject({
 		.boolean()
 		.optional()
 		.describe(
-			'True when measurement journal entries are automatically imported into the client file. False when they are not imported. Null when the setting has not been set, which defaults to false.',
+			'True when measurement journal entries are automatically imported into the client file. False when they are not imported.',
 		),
 });
 const lifestyleJournalCreateRequestInput = z.strictObject({
@@ -699,37 +673,37 @@ const lifestyleJournalCreateRequestInput = z.strictObject({
 		.boolean()
 		.optional()
 		.describe(
-			'True when the Activity tab is hidden from the client in this journal. When null, defaults to false (activity tracking is shown).',
+			'True when the Activity tab is hidden from the client in this journal. Left out, it defaults to false (activity tracking is shown).',
 		),
 	hideActivityCalories: z
 		.boolean()
 		.optional()
 		.describe(
-			'True when the calorie burn display within the Activity tab is hidden from the client. When null, defaults to false (activity calories are shown).',
+			'True when the calorie burn display within the Activity tab is hidden from the client. Left out, it defaults to false (activity calories are shown).',
 		),
 	hideBowelMovements: z
 		.boolean()
 		.optional()
 		.describe(
-			'True when the Bowel Movements tab is hidden from the client in this journal. When null, defaults to false (bowel movements are shown).',
+			'True when the Bowel Movements tab is hidden from the client in this journal. Left out, it defaults to false (bowel movements are shown).',
 		),
 	hideMeasurements: z
 		.boolean()
 		.optional()
 		.describe(
-			'True when the Measurements tab is hidden from the client in this journal. When null, defaults to false (measurements are shown).',
+			'True when the Measurements tab is hidden from the client in this journal. Left out, it defaults to false (measurements are shown).',
 		),
 	hideMood: z
 		.boolean()
 		.optional()
 		.describe(
-			'True when the Mood tracking tab is hidden from the client in this journal. When null, defaults to false (mood tracking is shown).',
+			'True when the Mood tracking tab is hidden from the client in this journal. Left out, it defaults to false (mood tracking is shown).',
 		),
 	hideSleep: z
 		.boolean()
 		.optional()
 		.describe(
-			'True when the Sleep tab is hidden from the client in this journal. When null, defaults to false (sleep tracking is shown).',
+			'True when the Sleep tab is hidden from the client in this journal. Left out, it defaults to false (sleep tracking is shown).',
 		),
 	importSettings: journalEntryImportSettingsInput.optional(),
 	notes: z
@@ -2610,14 +2584,14 @@ const calendarEventBufferInput = z.strictObject({
 		.int()
 		.optional()
 		.describe(
-			'The buffer time in seconds to block after an event. Prevents bookings from starting immediately after the event ends. Null for no buffer.',
+			'The buffer time in seconds to block after an event. Prevents bookings from starting immediately after the event ends. Leave it out for no buffer.',
 		),
 	before: z
 		.number()
 		.int()
 		.optional()
 		.describe(
-			'The buffer time in seconds to block before an event. Prevents bookings from starting immediately before the event begins. Null for no buffer.',
+			'The buffer time in seconds to block before an event. Prevents bookings from starting immediately before the event begins. Leave it out for no buffer.',
 		),
 });
 const sessionTelehealthSettingsInput = z.strictObject({
@@ -5558,13 +5532,13 @@ export const practicebetterEndpointInputSchemas = {
 				.boolean()
 				.optional()
 				.describe(
-					'True when the client drinks alcohol. False when the client does not drink alcohol. Null when no answer has been recorded.',
+					'True when the client drinks alcohol. False when the client does not drink alcohol.',
 				),
 			drinksCoffee: z
 				.boolean()
 				.optional()
 				.describe(
-					'True when the client drinks coffee. False when the client does not drink coffee. Null when no answer has been recorded.',
+					'True when the client drinks coffee. False when the client does not drink coffee.',
 				),
 			exerciseInformation: z
 				.string()
@@ -5577,7 +5551,7 @@ export const practicebetterEndpointInputSchemas = {
 				.boolean()
 				.optional()
 				.describe(
-					'True when the client has pets. False when the client does not have pets. Null when no answer has been recorded.',
+					'True when the client has pets. False when the client does not have pets.',
 				),
 			mainStressors: z
 				.string()
@@ -5605,7 +5579,7 @@ export const practicebetterEndpointInputSchemas = {
 				.boolean()
 				.optional()
 				.describe(
-					'True when the client smokes. False when the client does not smoke. Null when no answer has been recorded.',
+					'True when the client smokes. False when the client does not smoke.',
 				),
 		})
 		.refine(
@@ -5776,19 +5750,19 @@ export const practicebetterEndpointInputSchemas = {
 				.boolean()
 				.optional()
 				.describe(
-					'True to send the NTA NAQ form to the client (via [Nutritional Therapy Association Integration])). False or null to skip.',
+					'True to send the NTA NAQ form to the client (via [Nutritional Therapy Association Integration])). Without it, or with false, it is not sent.',
 				),
 			sendNutriQv2: z
 				.boolean()
 				.optional()
 				.describe(
-					'True to send the NTA NAQ V2 form to the client (via [Nutritional Therapy Association Integration])). False or null to skip.',
+					'True to send the NTA NAQ V2 form to the client (via [Nutritional Therapy Association Integration])). Without it, or with false, it is not sent.',
 				),
 			sendWellnessQuestionnaire: z
 				.boolean()
 				.optional()
 				.describe(
-					'True to send the Wellness Questionnaire form to the client (via Whole Practice Integration). False or null to skip.',
+					'True to send the Wellness Questionnaire form to the client (via Whole Practice Integration). Without it, or with false, it is not sent.',
 				),
 			sessionId: id
 				.optional()
@@ -7651,7 +7625,7 @@ export const practicebetterEndpointInputSchemas = {
 			endDate: moment
 				.optional()
 				.describe(
-					'The date the client stopped taking this medication or supplement. When null, the item is ongoing.',
+					'The date the client stopped taking it. Leave it out while they still take it.',
 				),
 			frequency: z
 				.string()
@@ -7685,7 +7659,7 @@ export const practicebetterEndpointInputSchemas = {
 			endDate: moment
 				.optional()
 				.describe(
-					'Day the client stopped taking it. Left out, it is taken as ongoing.',
+					'The date the client stopped taking it. Leave it out while they still take it.',
 				),
 			frequency: z
 				.string()

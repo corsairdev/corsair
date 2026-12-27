@@ -230,16 +230,24 @@ async function kept(id: string, location: string | null) {
 		throw new Error(
 			`Practice Better ${id}: the file came without an address to read it from.`,
 		);
-	const response = await fetch(url, {
-		redirect: 'error',
-		signal: AbortSignal.timeout(60_000),
-	}).catch(() => undefined);
+	// Refuses private addresses, also after another redirect, and sends none of our headers.
+	const file = await resolveFileInput(
+		{ url: url.href },
+		{ httpsOnly: true, maxBytes: 100 * MB },
+	).catch(() => undefined);
 	// The address works like a key, so it is not repeated.
-	if (!response?.ok)
+	if (!file)
 		throw new Error(
 			`Practice Better ${id}: the file could not be read from where it is kept.`,
 		);
-	return response;
+	return new Response(new Uint8Array(file.bytes), {
+		headers: {
+			'Content-Type': file.contentType,
+			...(/^[\w .()-]+$/.test(file.filename) && {
+				'Content-Disposition': `attachment; filename="${file.filename}"`,
+			}),
+		},
+	});
 }
 
 /** Sends one operation. The arguments have passed that operation's input schema. */

@@ -12,12 +12,12 @@ pnpm add @corsair-dev/practicebetter
 
 | Operation | Operation ID | Risk | Description |
 |-----------|--------------|------|-------------|
-| `bloodMeasurements.create` | `practicebetter.api.bloodMeasurements.create` | `write` | Add blood measurements for one day. Practice Better would overwrite an entry of the same day, so the plugin looks first and refuses when there is one. |
+| `bloodMeasurements.create` | `practicebetter.api.bloodMeasurements.create` | `write` | Add blood measurements for one day. Practice Better would overwrite an entry of the same day, so the plugin looks first and refuses when there is one. An entry that is saved in the same moment can still be overwritten. |
 | `bloodMeasurements.delete` | `practicebetter.api.bloodMeasurements.delete` | `destructive` | Delete an entry of blood measurements. Your regulator may require you to keep this record. |
 | `bloodMeasurements.get` | `practicebetter.api.bloodMeasurements.get` | `read` | Get one entry of blood measurements. Give current as measurementsId for the latest. |
 | `bloodMeasurements.list` | `practicebetter.api.bloodMeasurements.list` | `read` | List the blood measurements of a client, the newest first. Values that were not measured are left out. |
 | `bloodMeasurements.update` | `practicebetter.api.bloodMeasurements.update` | `write` | Change values in an entry of blood measurements. What you leave out stays, and null removes a value. An entry without any value left is deleted by Practice Better, so that is refused. |
-| `bodyMeasurements.create` | `practicebetter.api.bodyMeasurements.create` | `write` | Add body measurements and vitals for one day. Practice Better would overwrite an entry of the same day, so the plugin looks first and refuses when there is one. |
+| `bodyMeasurements.create` | `practicebetter.api.bodyMeasurements.create` | `write` | Add body measurements and vitals for one day. Practice Better would overwrite an entry of the same day, so the plugin looks first and refuses when there is one. An entry that is saved in the same moment can still be overwritten. |
 | `bodyMeasurements.delete` | `practicebetter.api.bodyMeasurements.delete` | `destructive` | Delete an entry of body measurements and vitals. Your regulator may require you to keep this record. |
 | `bodyMeasurements.get` | `practicebetter.api.bodyMeasurements.get` | `read` | Get one entry of body measurements and vitals. Give current as measurementsId for the latest. |
 | `bodyMeasurements.list` | `practicebetter.api.bodyMeasurements.list` | `read` | List the body measurements and vitals of a client, the newest first. Values that were not measured are left out. |

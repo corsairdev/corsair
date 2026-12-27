@@ -435,7 +435,7 @@ export const routes = {
 		empty: true,
 		riskLevel: 'write',
 		description:
-			'Add blood measurements for one day. Practice Better would overwrite an entry of the same day, so the plugin looks first and refuses when there is one.',
+			'Add blood measurements for one day. Practice Better would overwrite an entry of the same day, so the plugin looks first and refuses when there is one. An entry that is saved in the same moment can still be overwritten.',
 	},
 	'bloodMeasurements.update': {
 		method: 'PUT',
@@ -485,7 +485,7 @@ export const routes = {
 		empty: true,
 		riskLevel: 'write',
 		description:
-			'Add body measurements and vitals for one day. Practice Better would overwrite an entry of the same day, so the plugin looks first and refuses when there is one.',
+			'Add body measurements and vitals for one day. Practice Better would overwrite an entry of the same day, so the plugin looks first and refuses when there is one. An entry that is saved in the same moment can still be overwritten.',
 	},
 	'bodyMeasurements.update': {
 		method: 'PUT',

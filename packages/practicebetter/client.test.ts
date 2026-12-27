@@ -1,4 +1,5 @@
 import { createCorsair } from 'corsair/core';
+import { resolveFileInput } from 'corsair/http';
 import { endpointMeta } from './endpoints';
 import { routes } from './endpoints/routes';
 import {
@@ -6,6 +7,12 @@ import {
 	practicebetter,
 } from './index';
 
+jest.mock('corsair/http', () => {
+	const http =
+		jest.requireActual<typeof import('corsair/http')>('corsair/http');
+	return { ...http, resolveFileInput: jest.fn(http.resolveFileInput) };
+});
+const fetched = jest.mocked(resolveFileInput);
 const mock = jest.spyOn(globalThis, 'fetch');
 beforeEach(() => {
 	mock.mockReset().mockRejectedValue(new Error('offline'));
@@ -399,43 +406,53 @@ test('reads a file from where it is kept, without the token', async () => {
 			labRequestId: 'l1',
 			itemId: 'i1',
 		});
-	const answer = (location: string | undefined, file: () => Response) =>
-		mock.mockImplementation(async (address) => {
-			if (String(address).endsWith('/oauth2/token'))
-				return Response.json({ access_token: 'granted', expires_in: 3600 });
-			return String(address).startsWith(HOST)
-				? new Response(null, {
+	const answer = (location: string | undefined) =>
+		mock.mockImplementation(async (address) =>
+			String(address).endsWith('/oauth2/token')
+				? Response.json({ access_token: 'granted', expires_in: 3600 })
+				: new Response(null, {
 						status: 302,
 						headers: location ? { Location: location } : {},
-					})
-				: file();
-		});
-	answer(
-		place,
-		() =>
-			new Response('Hello', { headers: { 'Content-Type': 'application/pdf' } }),
-	);
+					}),
+		);
+	answer(place);
+	const bytes = Buffer.from('Hello');
+	fetched.mockResolvedValueOnce({
+		bytes,
+		filename: 'a.pdf',
+		contentType: 'application/pdf',
+		file: new File([bytes], 'a.pdf'),
+	});
 	await expect(get()).resolves.toMatchObject({
 		byteLength: 5,
 		contentType: 'application/pdf',
+		filename: 'a.pdf',
 	});
-	expect(calls()[0]?.url).toBe(
+	expect(calls().at(-1)?.url).toBe(
 		`${HOST}/consultant/labrequests/l1/attachments/i1?alt=media`,
 	);
-	const [address, init] = mock.mock.calls.at(-1)!;
-	expect(String(address)).toBe(place);
-	expect(init?.headers).toBeUndefined();
-	expect(init?.redirect).toBe('error');
-	answer(place, () => new Response('private', { status: 403 }));
+	// Corsair's own download: it takes the address alone, and only a public one.
+	expect(fetched).toHaveBeenLastCalledWith(
+		{ url: place },
+		{ httpsOnly: true, maxBytes: expect.any(Number) },
+	);
+	fetched.mockRejectedValueOnce(new Error('private'));
 	const failed = get();
 	await expect(failed).rejects.toThrow(
 		'could not be read from where it is kept',
 	);
 	await expect(failed).rejects.not.toThrow('private');
+	const before = fetched.mock.calls.length;
 	for (const location of [undefined, 'http://files.example/a.pdf', '/local']) {
-		answer(location, () => new Response('Hello'));
+		answer(location);
 		await expect(get()).rejects.toThrow('without an address');
 	}
+	expect(fetched).toHaveBeenCalledTimes(before);
+	// Nothing on the machine or its network is read.
+	answer('https://127.0.0.1/a.pdf');
+	await expect(get()).rejects.toThrow(
+		'could not be read from where it is kept',
+	);
 });
 
 test('never follows another redirect', async () => {
@@ -482,4 +499,37 @@ test('shows the signing secret once and never the path of an address', async () 
 test('leaves out the offset Practice Better is about to remove', () => {
 	for (const route of Object.values(routes))
 		expect('query' in route ? route.query : []).not.toContain('skip');
+});
+
+test('an update reads what is there like any other reply, and takes ids as numbers', async () => {
+	serve({ id: 7, entryDate: '2026-12-01', heartRate: 64 });
+	await connect().bodyMeasurements.update({
+		recordId: 'c1',
+		id: 7,
+		heartRate: 66,
+	});
+	expect(body()).toMatchObject({
+		id: 7,
+		entryDate: '2026-12-01',
+		heartRate: 66,
+	});
+	mock.mockClear();
+	serve({ id: [], notes: 'old' });
+	await expect(
+		connect().medicalHistory.update({ recordId: 'c1', notes: 'new' }),
+	).rejects.toThrow('Nothing was changed.');
+	serve({
+		profile: {
+			firstName: 'Mia',
+			lastName: 'Green',
+			availabilitySettings: {},
+			bookingSettings: [],
+		},
+	});
+	await expect(
+		connect().consultants.updateBookingSettings({
+			bookingSettings: { calendarSlotDuration: 15 },
+		}),
+	).rejects.toThrow('Nothing was changed.');
+	expect(changes()).toHaveLength(0);
 });

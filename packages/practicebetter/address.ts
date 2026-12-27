@@ -2,10 +2,13 @@ const MARK = '[set]';
 
 /** Undoes the encoding of an address, also when it was encoded more than once. */
 function decoded(text: string): string {
-	const plain = text.replace(/%(?:25)*([0-9a-f]{2})/gi, (_, code: string) =>
-		String.fromCharCode(Number.parseInt(code, 16)),
-	);
-	return plain === text ? text : decoded(plain);
+	let plain = text;
+	// Nobody encodes an address more often than this, and a long text could ask for thousands of rounds.
+	for (let round = 0; round < 10; round++)
+		plain = plain.replace(/%(?:25)*([0-9a-f]{2})/gi, (_, code: string) =>
+			String.fromCharCode(Number.parseInt(code, 16)),
+		);
+	return plain;
 }
 
 /**
