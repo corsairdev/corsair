@@ -3,8 +3,9 @@ domain: kiwify.com.br
 description: Read products, sales, affiliates, balances, payouts, installment plans and event participants in Kiwify,
   refund sales, request payouts, and manage affiliates and webhooks.
 category: commerce
-readmeAuthLine: In Kiwify, open Apps, then API, and choose Criar API Key. Copy the client ID, the client secret
-  and the account ID shown there.
+readmeAuthLine: 'In Kiwify, open Apps, then API, and choose Criar API Key. On the right, select what the key may
+  do: stats is needed to connect, webhooks to receive events, sales_refund to refund and financial for balances
+  and payouts. Then copy the client ID, the client secret and the account ID.'
 recommendedAuth: api_key
 connect:
   fields:
@@ -24,18 +25,24 @@ connect:
   - client_secret
   check:
     op: account.get
-overviewNote: 'In Kiwify, open Apps, then API, and choose Criar API Key. Copy the client ID, the client secret and
-  the account ID shown there.
+overviewNote: 'In Kiwify, open Apps, then API, and choose Criar API Key. On the right, select what the key may do:
+  stats is needed to connect, webhooks to receive events, sales_refund to refund and financial for balances and
+  payouts. Then copy the client ID, the client secret and the account ID.
 
 
-  Kiwify works with real money only: there is no test mode.
+  Kiwify works with real money only: there is no test mode. A payout is a request that Kiwify may look at first,
+  and it costs R$ 3.67 even when it fails. The payout in the examples would move money too, so the plugin refuses
+  its idempotency_key: make a UUID of your own.
 
 
   Amounts have no decimal point, as in 8853. Kiwify says for plan prices and installments that this is centavos,
-  so 8853 is R$ 88.53, and does not say it for the others.
+  so 8853 is R$ 88.53, and does not say it for the others. The payouts in its examples (49633) look like round amounts
+  in centavos less the fee.
 
 
-  sales.list needs a start and an end, at most 90 days apart. An API key allows 100 calls a minute.
+  sales.list needs a start and an end, at most 90 days apart. An API key allows 100 calls a minute. For sales the
+  reference names no time zone and does not say whether the last day counts whole, so end a day later and look at
+  created_at.
 
 
   A subscription has no call of its own. Its id and the end of the paid period come only with the webhook events.
@@ -52,7 +59,7 @@ examples:
     title: List the paid sales of a month
     args:
       start_date: '2026-11-01'
-      end_date: '2026-11-30'
+      end_date: '2026-12-01'
       status: paid
   write:
     path: webhooks.create

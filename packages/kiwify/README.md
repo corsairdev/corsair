@@ -21,7 +21,7 @@ pnpm add @corsair-dev/kiwify
 | `installmentPlans.get` | `kiwify.api.installmentPlans.get` | `read` | Get one installment plan with the payments made and still to come. |
 | `installmentPlans.list` | `kiwify.api.installmentPlans.list` | `read` | List installment plans (Parcelado Kiwify), by status, product, buyer or date. |
 | `participants.list` | `kiwify.api.participants.list` | `read` | List the people with a ticket for an event, with check-ins and tickets left. |
-| `payouts.create` | `kiwify.api.payouts.create` | `destructive` | Pay out money from the balance to your bank account. If a call fails, repeat it with the same idempotency_key: Kiwify then gives back the first payout. A new key makes a second one. |
+| `payouts.create` | `kiwify.api.payouts.create` | `destructive` | Ask Kiwify to pay out money from the balance to your bank account. This is a request, not a payment: it can wait as pending_review while Kiwify looks at it by hand, and money leaves Monday to Saturday, 8:00 to 20:00. Each payout costs R$ 3.67, also one that fails. One from international sales costs US$ 1.00 and takes up to 4 working days. Balances under a CPF and a CNPJ are paid out separately, and this call does not say which one it takes, so read balances.list first. If a call fails, repeat it with the same idempotency_key: Kiwify then gives back the first payout. A new key makes a second one. |
 | `payouts.get` | `kiwify.api.payouts.get` | `read` | Get one payout with its status. |
 | `payouts.list` | `kiwify.api.payouts.list` | `read` | List payouts to your bank account. |
 | `products.get` | `kiwify.api.products.get` | `read` | Get one product with its checkout links, offers, order bumps, plans, event dates and co-producers. |
@@ -29,7 +29,7 @@ pnpm add @corsair-dev/kiwify
 | `sales.get` | `kiwify.api.sales.get` | `read` | Get one sale with buyer, payment, tracking and commissions. |
 | `sales.getStats` | `kiwify.api.sales.getStats` | `read` | Get totals for a period: sales, net amount, approval, refund and chargeback rates. |
 | `sales.list` | `kiwify.api.sales.list` | `read` | List sales between two dates, at most 90 days apart, by status, payment method, product or affiliate. view_full_sale_details adds payment, tracking and commissions. |
-| `sales.refund` | `kiwify.api.sales.refund` | `destructive` | Refund a whole sale. No part of it, and no way back. The buyer loses access and gets an email, commissions of affiliates and co-producers are taken back, and a subscription it paid for ends with it, before its paid period is over. It can take up to a day: sales.get shows the status. |
+| `sales.refund` | `kiwify.api.sales.refund` | `destructive` | Refund a whole sale. No part of it, and no way back. The buyer loses access and gets an email, commissions of affiliates and co-producers are taken back, and a subscription it paid for ends with it, before its paid period is over. A sale paid by boleto needs pixKey: that refund costs R$ 3.67, takes up to 2 working days, and goes only to an account under the CPF of the purchase. Card and Pix cost nothing and can take up to a day to go through. The latest is 300 days after the sale for a card, 90 for boleto and Pix, and without enough balance it fails. sales.get shows the status. |
 | `webhooks.create` | `kiwify.api.webhooks.create` | `destructive` | Send events, with details of buyers and orders, to an address. |
 | `webhooks.delete` | `kiwify.api.webhooks.delete` | `destructive` | Delete a webhook. Its address gets no more events. |
 | `webhooks.get` | `kiwify.api.webhooks.get` | `read` | Get one webhook. Of its address only the server is shown, and the signing token is left out. |
@@ -38,7 +38,7 @@ pnpm add @corsair-dev/kiwify
 
 ## Auth
 
-In Kiwify, open Apps, then API, and choose Criar API Key. Copy the client ID, the client secret and the account ID shown there.
+In Kiwify, open Apps, then API, and choose Criar API Key. On the right, select what the key may do: stats is needed to connect, webhooks to receive events, sales_refund to refund and financial for balances and payouts. Then copy the client ID, the client secret and the account ID.
 
 ## Webhooks
 

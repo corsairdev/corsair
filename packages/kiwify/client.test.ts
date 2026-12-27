@@ -44,7 +44,16 @@ const words = (promise: Promise<unknown>) =>
 		(error: Error) => error.message,
 	);
 const id = '5cbb3832-7b5f-4cf2-b04e-ca6a4289d896';
-const key = '8606aae0-e036-4e55-998a-e0a8de7bf54f';
+const key = '3f1b6c0e-7a52-4c8d-9b1e-2d4f6a8c0e12';
+/** Answers the sign-in, and everything else by its method. */
+const answers = (read: () => Response, change: () => Response) =>
+	mock.mockImplementation(async (address, init) =>
+		String(address) === SIGN_IN
+			? Response.json({ access_token: 'granted', expires_in: '86400' })
+			: init?.method === 'GET'
+				? read()
+				: change(),
+	);
 
 test('shares one token, and replaces a refused one once, for a change too', async () => {
 	const api = connect();
@@ -63,7 +72,9 @@ test('shares one token, and replaces a refused one once, for a change too', asyn
 				);
 	});
 	await Promise.all(
-		[1, 2, 3].map((n) => api.sales.refund({ id: `${id}-${n}` })),
+		[1, 2, 3].map((n) =>
+			api.sales.refund({ id: `${id}-${n}`, pixKey: 'ana@acme.test' }),
+		),
 	);
 	expect(urls().filter((url) => url === SIGN_IN)).toHaveLength(2);
 	expect(urls()).toHaveLength(8);
@@ -116,11 +127,16 @@ test('a wrong API key is a failed sign-in, whatever status says so', async () =>
 });
 
 test('a payout carries its key as a header, and never goes without one', async () => {
-	serve(() => Response.json({ id: key }));
+	answers(
+		() => Response.json({ id: key, amount: 4633, status: 'pending_review' }),
+		() => Response.json({ id: key }),
+	);
 	await connect().payouts.create({ amount: 5000, idempotency_key: key });
-	expect(sent().headers.get('Idempotency-Key')).toBe(key);
-	expect(sent().body).toEqual({ amount: 5000 });
-	expect(urls().at(-1)).toBe('https://public-api.kiwify.com/v1/payouts/');
+	const [address, init] = mock.mock.calls[1]!;
+	expect(String(address)).toBe('https://public-api.kiwify.com/v1/payouts/');
+	expect(new Headers(init?.headers).get('Idempotency-Key')).toBe(key);
+	expect(JSON.parse(String(init?.body))).toEqual({ amount: 5000 });
+	expect(urls().at(-1)).toBe(`https://public-api.kiwify.com/v1/payouts/${key}`);
 	for (const args of [
 		{ amount: 5000 },
 		{ amount: 5000, idempotency_key: 'again' },
@@ -130,18 +146,165 @@ test('a payout carries its key as a header, and never goes without one', async (
 		expect(inputs['payouts.create'].safeParse(args).success).toBe(false);
 	expect(endpointMeta['payouts.create']).toMatchObject({
 		riskLevel: 'destructive',
+		description: expect.stringMatching(
+			/R\$ 3\.67.*pending_review|pending_review.*R\$ 3\.67/,
+		),
 	});
 });
 
-test('a refund is done only when Kiwify says so', async () => {
-	serve(() => Response.json({ refunded: false }));
-	expect(await words(connect().sales.refund({ id }))).toContain(
-		'Check the outcome before retrying.',
-	);
-	serve(() => Response.json({ refunded: true }));
-	await expect(connect().sales.refund({ id })).resolves.toEqual({
-		refunded: true,
+test('a repeated key shows as the earlier payout, not as a new one', async () => {
+	const ask = (amount: number) =>
+		connect().payouts.create({ amount, idempotency_key: key });
+	const now = new Date().toISOString();
+	const payout =
+		(amount: number, created_at = now) =>
+		() =>
+			Response.json({ id: key, amount, status: 'pending_review', created_at });
+	const made = () => Response.json({ id: key });
+	// The examples of Kiwify show 49633 and 99633: what was asked for, less the fee of R$ 3.67.
+	for (const shown of [50000, 49633]) {
+		answers(payout(shown), made);
+		const done = await ask(50000);
+		expect(done).toMatchObject({ amount: shown, status: 'pending_review' });
+		expect(done).not.toHaveProperty('note');
+	}
+	for (const shown of [4633, 90000]) {
+		answers(payout(shown), made);
+		const text = await words(ask(50000));
+		expect(text).toContain(`an earlier payout of ${shown}`);
+		expect(text).toContain('Nothing new was paid out');
+	}
+	answers(payout(49633, '2026-01-02T10:00:00Z'), made);
+	expect(await ask(50000)).toMatchObject({
+		note: expect.stringContaining('Nothing new was paid out'),
 	});
+	// Reading it back can fail. The payout is requested all the same.
+	answers(() => new Response(null, { status: 500 }), made);
+	expect(await ask(50000)).toEqual({
+		id: key,
+		note: expect.stringContaining('Do not ask again'),
+	});
+	answers(payout(50000), () =>
+		Response.json({ id: '9b1e6c0e-7a52-4c8d-9b1e-2d4f6a8c0e12' }),
+	);
+	expect(await words(ask(50000))).toContain(
+		'another payout than the one asked for',
+	);
+	mock.mockClear();
+	expect(
+		await words(
+			connect().payouts.create({
+				amount: 5000,
+				idempotency_key: '8606AAE0-e036-4e55-998a-e0a8de7bf54f',
+			}),
+		),
+	).toContain('stands in the documentation');
+	expect(mock).not.toHaveBeenCalled();
+});
+
+test('a boleto is refunded only with a Pix key', async () => {
+	const done = () => Response.json({ refunded: true });
+	answers(() => Response.json({ id, payment_method: 'boleto' }), done);
+	expect(await words(connect().sales.refund({ id }))).toContain('give pixKey');
+	expect(
+		mock.mock.calls.some(([address]) => String(address).endsWith('/refund')),
+	).toBe(false);
+	await expect(
+		connect().sales.refund({ id, pixKey: 'ana@acme.test' }),
+	).resolves.toEqual({ refunded: true });
+	expect(sent().body).toEqual({ pixKey: 'ana@acme.test' });
+	// A card needs none, and a sale that cannot be read is left to Kiwify.
+	for (const read of [
+		() => Response.json({ id, payment_method: 'credit_card' }),
+		() => Response.json({ error: 'forbidden' }, { status: 403 }),
+	]) {
+		answers(read, done);
+		await expect(connect().sales.refund({ id })).resolves.toEqual({
+			refunded: true,
+		});
+	}
+});
+
+test('names the permission a key lacks, also when the answer is a 401', async () => {
+	for (const [status, body] of [
+		[403, { error: 'forbidden' }],
+		[
+			401,
+			{
+				error: 'auth_error',
+				message: 'Insufficient scope: token lacks financial',
+			},
+		],
+		[400, { error: 'insufficient_scope' }],
+	] as const) {
+		mock.mockClear();
+		serve(() => Response.json(body, { status }));
+		const failed = connect().balances.list({});
+		await expect(failed).rejects.toMatchObject({ status: 403 });
+		await expect(failed).rejects.toThrow('lacks the permission financial');
+		// The token is good, so nobody signs in again.
+		expect(urls()).toHaveLength(2);
+	}
+	serve(() => Response.json({}, { status: 403 }));
+	await expect(connect().sales.refund({ id, pixKey: 'k' })).rejects.toThrow(
+		'sales_refund',
+	);
+	await expect(connect().sales.getStats({})).rejects.toThrow(
+		'permission stats',
+	);
+	await expect(
+		connect().participants.list({ product_id: 'p1' }),
+	).rejects.toThrow('permission events');
+});
+
+test('a sign-in that is turned away does not blame the secret, and keeps its waiting time', async () => {
+	mock.mockResolvedValueOnce(new Response('blocked', { status: 403 }));
+	const blocked = connect().account.get({});
+	await expect(blocked).rejects.toMatchObject({ status: 403 });
+	await expect(blocked).rejects.toThrow(
+		'not because of the client ID or secret',
+	);
+	// The same holds for the sign-in after a refused token.
+	let signed = 0;
+	mock.mockImplementation(async (address) => {
+		if (String(address) !== SIGN_IN)
+			return Response.json(
+				{ error: 'auth_error', message: 'Invalid token' },
+				{ status: 401 },
+			);
+		return signed++
+			? new Response(null, { status: 429, headers: { 'Retry-After': '2' } })
+			: Response.json({ access_token: 'granted', expires_in: '86400' });
+	});
+	await expect(
+		connect().sales.refund({ id, pixKey: 'k' }),
+	).rejects.toMatchObject({ status: 429, retryAfter: 2000 });
+});
+
+test('a token without a lifetime is not kept', async () => {
+	mock.mockImplementation(async (address) =>
+		String(address) === SIGN_IN
+			? Response.json({ access_token: 'granted' })
+			: Response.json({ id: 'a1' }),
+	);
+	const api = connect();
+	await api.account.get({});
+	await api.account.get({});
+	expect(urls().filter((url) => url === SIGN_IN)).toHaveLength(2);
+});
+
+test('a refund is done only when Kiwify says so', async () => {
+	for (const refunded of [false, 'false', 'no']) {
+		serve(() => Response.json({ refunded }));
+		expect(await words(connect().sales.refund({ id }))).toContain(
+			'Check the outcome before retrying.',
+		);
+	}
+	// The specification prints it as text, and its page as a plain true.
+	for (const refunded of [true, 'true']) {
+		serve(() => Response.json({ refunded }));
+		await expect(connect().sales.refund({ id })).resolves.toEqual({ refunded });
+	}
 	expect(sent().body).toEqual({});
 });
 
@@ -166,7 +329,9 @@ test('an affiliate keeps nothing by accident', () => {
 	expect(update({ commission: 4600, status: 'active' })).toBe(true);
 	expect(update({ commission: 4600 })).toBe(false);
 	expect(update({ status: 'blocked' })).toBe(false);
-	expect(update({ commission: -1, status: 'active' })).toBe(false);
+	for (const commission of [-1, 0, 8501, 99999])
+		expect(update({ commission, status: 'active' })).toBe(false);
+	expect(update({ commission: 8500, status: 'active' })).toBe(true);
 });
 
 test('shows the signing token once and never the path of an address', async () => {
@@ -197,6 +362,19 @@ test('shows the signing token once and never the path of an address', async () =
 	await expect(
 		connect().webhooks.update({ id: 'w1', ...values, url: plain.url } as never),
 	).rejects.toThrow('Give the whole value');
+	await expect(
+		connect().webhooks.create({
+			...values,
+			url: 'https://example.com/hooks/kiwify',
+		} as never),
+	).rejects.toThrow('only for examples');
+	await expect(
+		connect().webhooks.update({
+			id: 'w1',
+			...values,
+			token: 'use-a-long-random-text',
+		} as never),
+	).rejects.toThrow('Take one of your own');
 	expect(mock).not.toHaveBeenCalled();
 });
 
@@ -217,6 +395,15 @@ test('a webhook is signed, and trial events are for own products', () => {
 	).toBe(true);
 	expect(make({ token: undefined })).toBe(false);
 	expect(make({ token: 'short' })).toBe(false);
+	// Kiwify makes tokens of 11 characters itself, and an update has to be able to keep one.
+	expect(
+		inputs['webhooks.update'].safeParse({
+			id: 'w1',
+			...hook,
+			products: 'all',
+			token: 'w9i3pvutvxe',
+		}).success,
+	).toBe(true);
 	expect(make({ triggers: [] })).toBe(false);
 	expect(make({ url: 'http://example.com/hook' })).toBe(false);
 	expect(

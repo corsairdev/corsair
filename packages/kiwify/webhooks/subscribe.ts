@@ -55,10 +55,14 @@ async function at(ctx: Context, target: string) {
 			),
 		);
 		const fresh = data.filter(({ id }) => !seen.has(id));
-		if (!fresh.length) break;
+		if (!fresh.length)
+			return [...seen].filter(([, url]) => url === target).map(([id]) => id);
 		for (const { id, url } of fresh) seen.set(id, url);
 	}
-	return [...seen].filter(([, url]) => url === target).map(([id]) => id);
+	// "Not found" would be a guess here, and a webhook of ours could go on sending.
+	throw new Error(
+		'Kiwify webhooks.list: there are too many webhooks to find the one at our address.',
+	);
 }
 
 async function remove(ctx: Context, id: string) {
@@ -96,8 +100,13 @@ export const subscriber = {
 		return { vendorId: `${id} ${target}` };
 	},
 	async unsubscribe(ctx: Context, { vendorId }: { vendorId: string }) {
-		const [saved, target] = vendorId.split(' ');
-		if (!saved || !target) return;
-		if ((await at(ctx, target)).includes(saved)) await remove(ctx, saved);
+		const target = vendorId.split(' ')[1];
+		if (!target) return;
+		// Every webhook at our address goes, also one that an earlier setup could not remove.
+		const done = await Promise.allSettled(
+			(await at(ctx, target)).map((id) => remove(ctx, id)),
+		);
+		const failed = done.find((one) => one.status === 'rejected');
+		if (failed) throw failed.reason;
 	},
 };

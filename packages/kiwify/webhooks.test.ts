@@ -314,14 +314,30 @@ describe('setup', () => {
 		});
 	});
 
-	test('removes a webhook only while it is at our address', async () => {
-		hooks.push({ id: 'old', url: target });
+	test('removes every webhook at our address and no other', async () => {
+		// An earlier setup could not remove the copy.
+		hooks.push({ id: 'old', url: target }, { id: 'copy', url: target });
 		const drop = (vendorId: string) =>
 			contract.unsubscribe!(ctx(), { vendorId } as never);
-		await drop(`other ${target}`);
 		await drop('old https://elsewhere.example');
-		expect(sent).toEqual(['GET', 'GET', 'GET', 'GET']);
+		expect(sent).toEqual(['GET', 'GET']);
 		await drop(`old ${target}`);
-		expect(sent.at(-1)).toBe('DELETE old');
+		expect(sent.slice(-2).sort()).toEqual(['DELETE copy', 'DELETE old']);
+		expect(hooks.map(({ id }) => id)).toEqual(['other']);
+	});
+
+	test('does not call a webhook gone when it could not read the whole list', async () => {
+		size = 1;
+		hooks = [
+			...Array.from({ length: 45 }, (_, n) => ({
+				id: `o${n}`,
+				url: 'https://x.example',
+			})),
+			{ id: 'old', url: target },
+		];
+		await expect(
+			contract.unsubscribe!(ctx(), { vendorId: `old ${target}` } as never),
+		).rejects.toThrow('too many webhooks');
+		expect(hooks).toHaveLength(46);
 	});
 });

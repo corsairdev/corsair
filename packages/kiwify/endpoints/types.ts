@@ -184,9 +184,10 @@ export const kiwifyEndpointInputSchemas = {
 		id: segment.describe('Its id, from the list.'),
 		commission: z
 			.number()
-			.min(0)
+			.min(1)
+			.max(8500)
 			.describe(
-				'Commission, written as affiliates.get shows it. The reference shows 4600 and does not name the unit, so read the present value first.',
+				'Commission, written as affiliates.get shows it. The reference shows 4600 without a unit, and the connector of Kiwify takes a percentage from 0.01 to 85. So 4600 is most likely 46%, and 50 would be half a percent. Read the present value first.',
 			),
 		status: z
 			.enum(['active', 'blocked', 'refused'])
@@ -258,7 +259,7 @@ export const kiwifyEndpointInputSchemas = {
 			.int()
 			.min(1)
 			.describe(
-				'Amount to pay out, written as in balances.list. The reference shows 5000 and does not name the unit.',
+				'Amount to pay out, written as in balances.list. The reference does not name the unit. It is most likely centavos, so 5000 is R$ 50.00: a payout in its examples shows 49633, which is R$ 500.00 less the fee.',
 			),
 		idempotency_key: z
 			.uuid()
@@ -339,9 +340,11 @@ export const kiwifyEndpointInputSchemas = {
 				.min(1)
 				.optional()
 				.describe('Page number, from 1.'),
-			start_date: moment.describe('First day or moment.'),
+			start_date: moment.describe(
+				'First day or moment. Kiwify does not name the time zone.',
+			),
 			end_date: moment.describe(
-				'Last day or moment, at most 90 days after the first.',
+				'Last day or moment, at most 90 days after the first. Kiwify does not name the time zone or say whether the last day counts whole, so give the day after it and look at created_at.',
 			),
 			updated_at_start_date: moment
 				.optional()
@@ -361,7 +364,7 @@ export const kiwifyEndpointInputSchemas = {
 			.min(1)
 			.optional()
 			.describe(
-				'Pix key of the buyer, for money that cannot go back the way it was paid, such as a boleto. The reference does not say more about it.',
+				'Pix key of the buyer. A sale paid by boleto needs it, because the money cannot go back the way it came. The account has to be under the CPF the buyer used. With a wrong key the refund fails and can be tried again.',
 			),
 	}),
 	'sales.get': z.strictObject({
@@ -372,9 +375,7 @@ export const kiwifyEndpointInputSchemas = {
 			.optional()
 			.describe('Only this product: its id from products.list.'),
 		start_date: moment.optional().describe('First day or moment.'),
-		end_date: moment
-			.optional()
-			.describe('Last day or moment, at most 90 days after the first.'),
+		end_date: moment.optional().describe('Last day or moment.'),
 	}),
 	'installmentPlans.list': z
 		.strictObject({
@@ -531,9 +532,9 @@ export const kiwifyEndpointInputSchemas = {
 				),
 			token: z
 				.string()
-				.min(12)
+				.min(1)
 				.describe(
-					'Secret that signs the events. Take a long random text and keep it: no other call shows it.',
+					'Secret that signs the events. Give the present one to keep it. No call shows it, so it has to come from the person.',
 				),
 		})
 		.refine(
@@ -598,7 +599,15 @@ export const kiwifyEndpointOutputSchemas = {
 	),
 	'balances.list': z.union([balance, z.array(balance)]),
 	'balances.get': balance,
-	'payouts.create': z.looseObject({ id: z.string().min(1) }),
+	'payouts.create': payout.extend({
+		id: z.string().min(1),
+		note: z
+			.string()
+			.optional()
+			.describe(
+				'Set by the plugin when something about the payout needs attention.',
+			),
+	}),
 	'payouts.list': page(z.array(payout)),
 	'payouts.get': payout,
 	'products.list': page(z.array(product)),
@@ -612,7 +621,9 @@ export const kiwifyEndpointOutputSchemas = {
 		revenue_partners: z.array(open).nullish(),
 	}),
 	'sales.list': page(z.array(sale)),
-	'sales.refund': z.looseObject({ refunded: z.literal(true) }),
+	'sales.refund': z.looseObject({
+		refunded: z.union([z.literal(true), z.literal('true')]),
+	}),
 	'sales.get': sale,
 	'sales.getStats': z.looseObject({
 		total_sales: count,

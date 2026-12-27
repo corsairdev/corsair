@@ -72,7 +72,7 @@ export const routes = {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
-			'Pay out money from the balance to your bank account. If a call fails, repeat it with the same idempotency_key: Kiwify then gives back the first payout. A new key makes a second one.',
+			'Ask Kiwify to pay out money from the balance to your bank account. This is a request, not a payment: it can wait as pending_review while Kiwify looks at it by hand, and money leaves Monday to Saturday, 8:00 to 20:00. Each payout costs R$ 3.67, also one that fails. One from international sales costs US$ 1.00 and takes up to 4 working days. Balances under a CPF and a CNPJ are paid out separately, and this call does not say which one it takes, so read balances.list first. If a call fails, repeat it with the same idempotency_key: Kiwify then gives back the first payout. A new key makes a second one.',
 	},
 	'payouts.list': {
 		method: 'GET',
@@ -128,7 +128,7 @@ export const routes = {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
-			'Refund a whole sale. No part of it, and no way back. The buyer loses access and gets an email, commissions of affiliates and co-producers are taken back, and a subscription it paid for ends with it, before its paid period is over. It can take up to a day: sales.get shows the status.',
+			'Refund a whole sale. No part of it, and no way back. The buyer loses access and gets an email, commissions of affiliates and co-producers are taken back, and a subscription it paid for ends with it, before its paid period is over. A sale paid by boleto needs pixKey: that refund costs R$ 3.67, takes up to 2 working days, and goes only to an account under the CPF of the purchase. Card and Pix cost nothing and can take up to a day to go through. The latest is 300 days after the sale for a card, 90 for boleto and Pix, and without enough balance it fails. sales.get shows the status.',
 	},
 	'sales.get': {
 		method: 'GET',

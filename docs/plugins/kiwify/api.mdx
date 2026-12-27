@@ -196,7 +196,7 @@ await corsair.kiwify.api.affiliates.update({ id: '5cbb3832-7b5f-4cf2-b04e-ca6a42
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `id` | `string \| number` | Yes | Its id, from the list. |
-| `commission` | `number` | Yes | Commission, written as affiliates.get shows it. The reference shows 4600 and does not name the unit, so read the present value first. |
+| `commission` | `number` | Yes | Commission, written as affiliates.get shows it. The reference shows 4600 without a unit, and the connector of Kiwify takes a percentage from 0.01 to 85. So 4600 is most likely 46%, and 50 would be half a percent. Read the present value first. |
 | `status` | `active \| blocked \| refused` | Yes | active lets them sell, blocked and refused stop them. |
 
 
@@ -558,7 +558,7 @@ await corsair.kiwify.api.participants.list({ product_id: 'aaa86f40-d7ae-11ed-acc
 
 `payouts.create`
 
-Pay out money from the balance to your bank account. If a call fails, repeat it with the same idempotency_key: Kiwify then gives back the first payout. A new key makes a second one.
+Ask Kiwify to pay out money from the balance to your bank account. This is a request, not a payment: it can wait as pending_review while Kiwify looks at it by hand, and money leaves Monday to Saturday, 8:00 to 20:00. Each payout costs R$ 3.67, also one that fails. One from international sales costs US$ 1.00 and takes up to 4 working days. Balances under a CPF and a CNPJ are paid out separately, and this call does not say which one it takes, so read balances.list first. If a call fails, repeat it with the same idempotency_key: Kiwify then gives back the first payout. A new key makes a second one.
 
 **Risk:** `destructive` · **Irreversible**
 
@@ -570,7 +570,7 @@ await corsair.kiwify.api.payouts.create({ amount: 5000, idempotency_key: '8606aa
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `amount` | `number` | Yes | Amount to pay out, written as in balances.list. The reference shows 5000 and does not name the unit. |
+| `amount` | `number` | Yes | Amount to pay out, written as in balances.list. The reference does not name the unit. It is most likely centavos, so 5000 is R$ 50.00: a payout in its examples shows 49633, which is R$ 500.00 less the fee. |
 | `idempotency_key` | `string` | Yes | A UUID that is new for each payout, and the same when you repeat a call. It becomes the id of the payout. |
 
 
@@ -580,6 +580,12 @@ await corsair.kiwify.api.payouts.create({ amount: 5000, idempotency_key: '8606aa
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `id` | `string` | Yes | — |
+| `amount` | `number \| string \| null` | No | — |
+| `status` | `string \| number \| null` | No | — |
+| `legal_entity_id` | `string \| number \| null` | No | — |
+| `created_at` | `string \| number \| null` | No | — |
+| `updated_at` | `string \| number \| null` | No | — |
+| `note` | `string` | No | Set by the plugin when something about the payout needs attention. |
 
 
 
@@ -976,7 +982,7 @@ await corsair.kiwify.api.sales.getStats({});
 |------|------|----------|-------------|
 | `product_id` | `string \| number` | No | Only this product: its id from products.list. |
 | `start_date` | `string \| string` | No | First day or moment. |
-| `end_date` | `string \| string` | No | Last day or moment, at most 90 days after the first. |
+| `end_date` | `string \| string` | No | Last day or moment. |
 
 
 
@@ -1020,8 +1026,8 @@ await corsair.kiwify.api.sales.list({ start_date: '2026-11-01', end_date: '2026-
 | `affiliate_id` | `string \| number` | No | Only sales of this affiliate: affiliate_id from affiliates.list. |
 | `page_size` | `number` | No | Results per page. |
 | `page_number` | `number` | No | Page number, from 1. |
-| `start_date` | `string \| string` | Yes | First day or moment. |
-| `end_date` | `string \| string` | Yes | Last day or moment, at most 90 days after the first. |
+| `start_date` | `string \| string` | Yes | First day or moment. Kiwify does not name the time zone. |
+| `end_date` | `string \| string` | Yes | Last day or moment, at most 90 days after the first. Kiwify does not name the time zone or say whether the last day counts whole, so give the day after it and look at created_at. |
 | `updated_at_start_date` | `string \| string` | No | Only what changed from this day or moment on. |
 | `updated_at_end_date` | `string \| string` | No | Only what changed up to this day or moment. |
 
@@ -1126,7 +1132,7 @@ await corsair.kiwify.api.sales.list({ start_date: '2026-11-01', end_date: '2026-
 
 `sales.refund`
 
-Refund a whole sale. No part of it, and no way back. The buyer loses access and gets an email, commissions of affiliates and co-producers are taken back, and a subscription it paid for ends with it, before its paid period is over. It can take up to a day: sales.get shows the status.
+Refund a whole sale. No part of it, and no way back. The buyer loses access and gets an email, commissions of affiliates and co-producers are taken back, and a subscription it paid for ends with it, before its paid period is over. A sale paid by boleto needs pixKey: that refund costs R$ 3.67, takes up to 2 working days, and goes only to an account under the CPF of the purchase. Card and Pix cost nothing and can take up to a day to go through. The latest is 300 days after the sale for a card, 90 for boleto and Pix, and without enough balance it fails. sales.get shows the status.
 
 **Risk:** `destructive` · **Irreversible**
 
@@ -1139,7 +1145,7 @@ await corsair.kiwify.api.sales.refund({ id: '5cbb3832-7b5f-4cf2-b04e-ca6a4289d89
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `id` | `string \| number` | Yes | Its id, from the list. |
-| `pixKey` | `string` | No | Pix key of the buyer, for money that cannot go back the way it was paid, such as a boleto. The reference does not say more about it. |
+| `pixKey` | `string` | No | Pix key of the buyer. A sale paid by boleto needs it, because the money cannot go back the way it came. The account has to be under the CPF the buyer used. With a wrong key the refund fails and can be tried again. |
 
 
 
@@ -1147,7 +1153,7 @@ await corsair.kiwify.api.sales.refund({ id: '5cbb3832-7b5f-4cf2-b04e-ca6a4289d89
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `refunded` | `true` | Yes | — |
+| `refunded` | `true \| true` | Yes | — |
 
 
 
@@ -1355,7 +1361,7 @@ await corsair.kiwify.api.webhooks.update({
 | `url` | `string` | Yes | Public https address that takes the events. Kiwify adds ?signature= to it. |
 | `products` | `string` | Yes | all for every product, the id of one product, all_affiliations for products you promote, or all_coproductions for products you co-produce. |
 | `triggers` | `(boleto_gerado \| pix_gerado \| carrinho_abandonado \| compra_recusada \| compra_aprovada \| compra_reembolsada \| chargeback \| subscription_canceled \| subscription_late \| subscription_renewed \| subscription_trial_started \| subscription_trial_canceled \| subscription_plan_changed)[]` | Yes | What to send. compra_aprovada is an approved order, compra_reembolsada a refund, carrinho_abandonado an abandoned cart. |
-| `token` | `string` | Yes | Secret that signs the events. Take a long random text and keep it: no other call shows it. |
+| `token` | `string` | Yes | Secret that signs the events. Give the present one to keep it. No call shows it, so it has to come from the person. |
 
 
 

@@ -55,7 +55,8 @@ export function failure(
 const granted = z.looseObject({
 	access_token: z.string().regex(/^[!-~]+$/),
 	// The reference sends it as text. Its pages say 24 hours in one place and 96 in another, so the answer decides.
-	expires_in: z.coerce.number().positive().catch(3600),
+	// Without a lifetime in it, the token serves the calls that wait for it and is not kept.
+	expires_in: z.coerce.number().positive().catch(0),
 });
 
 async function signIn(
@@ -83,6 +84,13 @@ async function signIn(
 			response.status,
 			'the sign-in refused for now. Nothing was changed, so try again later',
 			response.headers.get('Retry-After'),
+		);
+	// Another status, such as a 403 from a firewall, says nothing about the pair.
+	if (!response.ok && response.status !== 400 && response.status !== 401)
+		throw failure(
+			id,
+			response.status,
+			'the sign-in was turned away, not because of the client ID or secret. Nothing was changed',
 		);
 	// Kiwify answers 400 auth_error to a wrong pair. The status says what that is: a failed sign-in.
 	if (!response.ok)
