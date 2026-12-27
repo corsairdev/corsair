@@ -1,0 +1,246 @@
+---
+title: "Skilljar API: Question Banks"
+sidebarTitle: "Question Banks"
+description: "Skilljar API reference for Question Banks: 6 `skilljar.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Skilljar API reference](/plugins/skilljar/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`questionBanks.create`
+
+Make an empty question bank. Add questions with questions.create.
+
+**Risk:** `write`
+
+```ts
+await corsair.skilljar.api.questionBanks.create({ name: 'Example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Name of the question bank |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `name` | `string \| number \| null` | No | — |
+| `question_count` | `number \| string \| null` | No | — |
+| `quiz_association_count` | `number \| string \| null` | No | — |
+
+
+
+---
+
+## delete
+
+`questionBanks.delete`
+
+Delete a question bank with all its questions for good. Quizzes that use it lose them.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.skilljar.api.questionBanks.delete({ question_bank_id: 'k7j4h2g9fd6' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `question_bank_id` | `string` | Yes | Question bank ID, from questionBanks.list |
+
+
+
+**Output:** `null`
+
+
+---
+
+## get
+
+`questionBanks.get`
+
+Get one question bank with how many questions it has and how many quizzes use it.
+
+**Risk:** `read`
+
+```ts
+await corsair.skilljar.api.questionBanks.get({ question_bank_id: 'k7j4h2g9fd6' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `question_bank_id` | `string` | Yes | Question bank ID, from questionBanks.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `name` | `string \| number \| null` | No | — |
+| `question_count` | `number \| string \| null` | No | — |
+| `quiz_association_count` | `number \| string \| null` | No | — |
+
+
+
+---
+
+## list
+
+`questionBanks.list`
+
+List the question banks, which are sets of questions that several quizzes can use.
+
+**Risk:** `read`
+
+```ts
+await corsair.skilljar.api.questionBanks.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | Which page of the results. The first one if left out |
+| `page_size` | `number` | No | How many on one page. 100 or 250 if left out |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `count` | `number \| string \| null` | No | — |
+| `next` | `string \| number \| null` | No | — |
+| `previous` | `string \| number \| null` | No | — |
+| `results` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null,
+  question_count?: number | string | null,
+  quiz_association_count?: number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listQuestions
+
+`questionBanks.listQuestions`
+
+List the questions of a question bank with answers and which are right.
+
+**Risk:** `read`
+
+```ts
+await corsair.skilljar.api.questionBanks.listQuestions({ question_bank_id: 'k7j4h2g9fd6' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `question_bank_id` | `string` | Yes | Question bank ID, from questionBanks.list |
+| `page` | `number` | No | Which page of the results. The first one if left out |
+| `page_size` | `number` | No | How many on one page. 100 or 250 if left out |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `count` | `number \| string \| null` | No | — |
+| `next` | `string \| number \| null` | No | — |
+| `previous` | `string \| number \| null` | No | — |
+| `results` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  id?: string | number | null,
+  html?: string | number | null,
+  case_sensitive?: boolean | number | string | null,
+  requires_manual_grading?: boolean | number | string | null,
+  correct_answer_feedback_html?: string | number | null,
+  incorrect_answer_feedback_html?: string | number | null,
+  answer_feedback_html?: string | number | null,
+  is_graded?: boolean | number | string | null,
+  is_optional?: boolean | number | string | null,
+  type?: string | number | null,
+  order?: number | string | null,
+  answers?: {
+    id?: string | number | null,
+    answer_text?: string | number | null,
+    correct?: boolean | number | string | null,
+    order?: number | string | null
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`questionBanks.update`
+
+Rename a question bank.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.skilljar.api.questionBanks.update({ question_bank_id: 'k7j4h2g9fd6', name: 'Example Bank' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `question_bank_id` | `string` | Yes | Question bank ID, from questionBanks.list |
+| `name` | `string` | Yes | The new name |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `name` | `string \| number \| null` | No | — |
+| `question_count` | `number \| string \| null` | No | — |
+| `quiz_association_count` | `number \| string \| null` | No | — |
+
+
+
+---
+

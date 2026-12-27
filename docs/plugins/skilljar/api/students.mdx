@@ -1,0 +1,832 @@
+---
+title: "Skilljar API: Students"
+sidebarTitle: "Students"
+description: "Skilljar API reference for Students: 13 `skilljar.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Skilljar API reference](/plugins/skilljar/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## anonymize
+
+`students.anonymize`
+
+Erase who a student is. Name and email are gone for good, and they can never sign in again.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.skilljar.api.students.anonymize({ user_id: 'u7k2m9x4qz1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id` | `string` | Yes | Student ID, from students.list or members.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user` | `object` | Yes | — |
+| `registration_count` | `number \| string \| null` | No | — |
+| `completion_count` | `number \| string \| null` | No | — |
+| `signed_up_at` | `string \| number \| null` | No | — |
+| `latest_activity` | `string \| number \| null` | No | — |
+| `inactive_at` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="user full type">
+
+```text
+{
+  id?: string | number | null,
+  email?: string | number | null,
+  first_name?: string | number | null,
+  last_name?: string | number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`students.get`
+
+Get one student with name, email and how many courses they registered for and completed.
+
+**Risk:** `read`
+
+```ts
+await corsair.skilljar.api.students.get({ user_id: 'u7k2m9x4qz1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id` | `string` | Yes | Student ID, from students.list or members.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user` | `object` | Yes | — |
+| `registration_count` | `number \| string \| null` | No | — |
+| `completion_count` | `number \| string \| null` | No | — |
+| `signed_up_at` | `string \| number \| null` | No | — |
+| `latest_activity` | `string \| number \| null` | No | — |
+| `inactive_at` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="user full type">
+
+```text
+{
+  id?: string | number | null,
+  email?: string | number | null,
+  first_name?: string | number | null,
+  last_name?: string | number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getCourse
+
+`students.getCourse`
+
+Get the progress of a student in one course, with score, certificate and enrollments.
+
+**Risk:** `read`
+
+```ts
+await corsair.skilljar.api.students.getCourse({ user_id: 'u7k2m9x4qz1', published_course_id: 'p3f8w2n6hc5' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id` | `string` | Yes | Student ID, from students.list or members.list |
+| `published_course_id` | `string` | Yes | Published course ID, from publishedCourses.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `published_course_id` | `string \| number \| null` | No | — |
+| `domain_name` | `string \| number \| null` | No | — |
+| `enrolled_at` | `string \| number \| null` | No | — |
+| `enrollment_id` | `string \| number \| null` | No | — |
+| `course` | `object \| null` | No | — |
+| `course_progress` | `object` | Yes | — |
+| `certificate` | `object \| null` | No | — |
+| `all_enrollments` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="course full type">
+
+```text
+{
+  id?: string | number | null,
+  title?: string | number | null,
+  lesson_count?: number | string | null,
+  required_lesson_count?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="course_progress full type">
+
+```text
+{
+  course_progress_id?: string | number | null,
+  completed_lesson_count?: number | string | null,
+  completed_required_lesson_count?: number | string | null,
+  completed_at?: string | number | null,
+  latest_activity?: string | number | null,
+  score?: number | string | null,
+  max_score?: number | string | null,
+  credits_earned?: string | number | null,
+  credit_unit_plural?: string | number | null,
+  success_status?: string | number | null
+}
+```
+</Accordion>
+
+<Accordion title="certificate full type">
+
+```text
+{
+  code?: string | number | null,
+  validate_url?: string | number | null,
+  issued_at?: string | number | null,
+  expires_at?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="all_enrollments full type">
+
+```text
+{
+  course_progress_id?: string | number | null,
+  active?: boolean | number | string | null,
+  expires_at?: string | number | null,
+  enrollment_id?: string | number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getLesson
+
+`students.getLesson`
+
+Get the progress of a student in one lesson.
+
+**Risk:** `read`
+
+```ts
+await corsair.skilljar.api.students.getLesson({ user_id: 'u7k2m9x4qz1', published_course_id: 'p3f8w2n6hc5', lesson_id: 'l4b9y6s2dk8' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id` | `string` | Yes | Student ID, from students.list or members.list |
+| `published_course_id` | `string` | Yes | Published course ID, from publishedCourses.list |
+| `lesson_id` | `string` | Yes | Lesson ID, from lessons.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `lesson` | `object \| null` | No | — |
+| `lesson_progress` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="lesson full type">
+
+```text
+{
+  id?: string | number | null,
+  title?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="lesson_progress full type">
+
+```text
+{
+  view_count?: number | string | null,
+  last_viewed_on?: string | number | null,
+  completed_at?: string | number | null,
+  success_status?: string | number | null,
+  score?: number | string | null,
+  max_score?: number | string | null,
+  custom_data?: string | number | null,
+  lesson_progress_id?: string | number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`students.list`
+
+List the students of all domains, with how many courses they registered for and completed. Look one up by email. Narrow it with the filters: an organization can have very many.
+
+**Risk:** `read`
+
+```ts
+await corsair.skilljar.api.students.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `email` | `string` | No | Only the student with this email address |
+| `first_name` | `string` | No | Only this first name. Capitals count |
+| `last_name` | `string` | No | Only this last name. Capitals count |
+| `is_inactive` | `boolean` | No | true gives only inactive students, false only active ones |
+| `page` | `number` | No | Which page of the results. The first one if left out |
+| `page_size` | `number` | No | How many on one page. 100 or 250 if left out |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `count` | `number \| string \| null` | No | — |
+| `next` | `string \| number \| null` | No | — |
+| `previous` | `string \| number \| null` | No | — |
+| `results` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  user?: {
+    id?: string | number | null,
+    email?: string | number | null,
+    first_name?: string | number | null,
+    last_name?: string | number | null
+  } | null,
+  registration_count?: number | string | null,
+  completion_count?: number | string | null,
+  signed_up_at?: string | number | null,
+  latest_activity?: string | number | null,
+  inactive_at?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listCourses
+
+`students.listCourses`
+
+List the courses a student is enrolled in, on all domains, with progress, score and certificate.
+
+**Risk:** `read`
+
+```ts
+await corsair.skilljar.api.students.listCourses({ user_id: 'u7k2m9x4qz1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id` | `string` | Yes | Student ID, from students.list or members.list |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  published_course_id?: string | number | null,
+  domain_name?: string | number | null,
+  enrolled_at?: string | number | null,
+  enrollment_id?: string | number | null,
+  course?: {
+    id?: string | number | null,
+    title?: string | number | null,
+    lesson_count?: number | string | null,
+    required_lesson_count?: number | string | null
+  } | null,
+  course_progress?: {
+    course_progress_id?: string | number | null,
+    completed_lesson_count?: number | string | null,
+    completed_required_lesson_count?: number | string | null,
+    completed_at?: string | number | null,
+    latest_activity?: string | number | null,
+    score?: number | string | null,
+    max_score?: number | string | null,
+    credits_earned?: string | number | null,
+    credit_unit_plural?: string | number | null,
+    success_status?: string | number | null
+  } | null,
+  certificate?: {
+    code?: string | number | null,
+    validate_url?: string | number | null,
+    issued_at?: string | number | null,
+    expires_at?: string | number | null
+  } | null,
+  all_enrollments?: {
+    course_progress_id?: string | number | null,
+    active?: boolean | number | string | null,
+    expires_at?: string | number | null,
+    enrollment_id?: string | number | null
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listGroups
+
+`students.listGroups`
+
+List the groups a student is in, and since when.
+
+**Risk:** `read`
+
+```ts
+await corsair.skilljar.api.students.listGroups({ user_id: 'u7k2m9x4qz1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id` | `string` | Yes | Student ID, from students.list or members.list |
+| `page` | `number` | No | Which page of the results. The first one if left out |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `count` | `number \| string \| null` | No | — |
+| `next` | `string \| number \| null` | No | — |
+| `previous` | `string \| number \| null` | No | — |
+| `results` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  id?: string | number | null,
+  group?: {
+    id?: string | number | null,
+    name?: string | number | null
+  } | null,
+  joined_at?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listLessons
+
+`students.listLessons`
+
+List the progress of a student in each lesson of a course.
+
+**Risk:** `read`
+
+```ts
+await corsair.skilljar.api.students.listLessons({ user_id: 'u7k2m9x4qz1', published_course_id: 'p3f8w2n6hc5' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id` | `string` | Yes | Student ID, from students.list or members.list |
+| `published_course_id` | `string` | Yes | Published course ID, from publishedCourses.list |
+| `page` | `number` | No | Which page of the results. The first one if left out |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `count` | `number \| string \| null` | No | — |
+| `next` | `string \| number \| null` | No | — |
+| `previous` | `string \| number \| null` | No | — |
+| `results` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  lesson?: {
+    id?: string | number | null,
+    title?: string | number | null
+  } | null,
+  lesson_progress?: {
+    view_count?: number | string | null,
+    last_viewed_on?: string | number | null,
+    completed_at?: string | number | null,
+    success_status?: string | number | null,
+    score?: number | string | null,
+    max_score?: number | string | null,
+    custom_data?: string | number | null,
+    lesson_progress_id?: string | number | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listPathEnrollments
+
+`students.listPathEnrollments`
+
+List the learning paths a student is enrolled in, with progress.
+
+**Risk:** `read`
+
+```ts
+await corsair.skilljar.api.students.listPathEnrollments({ user_id: 'u7k2m9x4qz1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id` | `string` | Yes | Student ID, from students.list or members.list |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  published_path_id?: string | number | null,
+  domain_name?: string | number | null,
+  enrolled_at?: string | number | null,
+  expires_at?: string | number | null,
+  active?: boolean | number | string | null,
+  enrollment_id?: string | number | null,
+  published_path?: {
+    id?: string | number | null,
+    title?: string | number | null,
+    course_count?: number | string | null
+  } | null,
+  published_path_progress?: {
+    path_progress_id?: string | number | null,
+    completed_course_count?: number | string | null,
+    completed_required_course_count?: number | string | null,
+    completed_at?: string | number | null,
+    latest_activity?: string | number | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listPlanEnrollments
+
+`students.listPlanEnrollments`
+
+List the plans a student is enrolled in.
+
+**Risk:** `read`
+
+```ts
+await corsair.skilljar.api.students.listPlanEnrollments({ user_id: 'u7k2m9x4qz1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id` | `string` | Yes | Student ID, from students.list or members.list |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  plan_id?: string | number | null,
+  domain_name?: string | number | null,
+  enrolled_at?: string | number | null,
+  expires_at?: string | number | null,
+  active?: boolean | number | string | null,
+  enrollment_id?: string | number | null,
+  plan?: {
+    id?: string | number | null,
+    title?: string | number | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`students.update`
+
+Change the name or the email address of a student. They sign in with the email address. What you leave out stays.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.skilljar.api.students.update({ user_id: 'u7k2m9x4qz1', email: 'sam@example.org', first_name: 'Sam' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id` | `string` | Yes | Student ID, from students.list or members.list |
+| `email` | `string` | No | The new email address |
+| `first_name` | `string` | No | First name |
+| `last_name` | `string` | No | Last name |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `email` | `string \| number \| null` | No | — |
+| `first_name` | `string \| number \| null` | No | — |
+| `last_name` | `string \| number \| null` | No | — |
+| `inactive_at` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## updateCourseProgress
+
+`students.updateCourseProgress`
+
+Change the progress of a student in a course, such as marking it complete. Completing it can email the student, issue a certificate and start what the course does after completion, such as another enrollment. What you leave out stays.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.skilljar.api.students.updateCourseProgress({
+	user_id: 'u7k2m9x4qz1',
+	published_course_id: 'p3f8w2n6hc5',
+	course_progress: { completed_at: '2026-12-01T10:00:00Z', success_status: 'PASSED' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id` | `string` | Yes | Student ID, from students.list or members.list |
+| `published_course_id` | `string` | Yes | Published course ID, from publishedCourses.list |
+| `course_progress` | `object` | Yes | The values to set. completed_at alone marks the course complete, and null takes the completion back. Also success_status (PASSED or FAILED), score, max_score, credits_earned and credit_unit_plural, such as hours |
+
+<AccordionGroup>
+<Accordion title="course_progress full type">
+
+```text
+{
+  completed_at?: string | null,
+  success_status?: PASSED | FAILED | null,
+  score?: number | null,
+  max_score?: number | null,
+  credits_earned?: string,
+  credit_unit_plural?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `published_course_id` | `string \| number \| null` | No | — |
+| `domain_name` | `string \| number \| null` | No | — |
+| `enrolled_at` | `string \| number \| null` | No | — |
+| `enrollment_id` | `string \| number \| null` | No | — |
+| `course` | `object \| null` | No | — |
+| `course_progress` | `object` | Yes | — |
+| `certificate` | `object \| null` | No | — |
+| `all_enrollments` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="course full type">
+
+```text
+{
+  id?: string | number | null,
+  title?: string | number | null,
+  lesson_count?: number | string | null,
+  required_lesson_count?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="course_progress full type">
+
+```text
+{
+  course_progress_id?: string | number | null,
+  completed_lesson_count?: number | string | null,
+  completed_required_lesson_count?: number | string | null,
+  completed_at?: string | number | null,
+  latest_activity?: string | number | null,
+  score?: number | string | null,
+  max_score?: number | string | null,
+  credits_earned?: string | number | null,
+  credit_unit_plural?: string | number | null,
+  success_status?: string | number | null
+}
+```
+</Accordion>
+
+<Accordion title="certificate full type">
+
+```text
+{
+  code?: string | number | null,
+  validate_url?: string | number | null,
+  issued_at?: string | number | null,
+  expires_at?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="all_enrollments full type">
+
+```text
+{
+  course_progress_id?: string | number | null,
+  active?: boolean | number | string | null,
+  expires_at?: string | number | null,
+  enrollment_id?: string | number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateLessonProgress
+
+`students.updateLessonProgress`
+
+Change the progress of a student in a lesson, such as marking it complete. The last required lesson completes the course, which can email the student. What you leave out stays.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.skilljar.api.students.updateLessonProgress({
+	user_id: 'u7k2m9x4qz1',
+	published_course_id: 'p3f8w2n6hc5',
+	lesson_id: 'l4b9y6s2dk8',
+	lesson_progress: { completed_at: '2026-12-01T10:00:00Z' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id` | `string` | Yes | Student ID, from students.list or members.list |
+| `published_course_id` | `string` | Yes | Published course ID, from publishedCourses.list |
+| `lesson_id` | `string` | Yes | Lesson ID, from lessons.list |
+| `lesson_progress` | `object` | Yes | The values to set. completed_at alone marks the lesson complete, and null takes the completion back. Also success_status (PASSED or FAILED), score and max_score |
+
+<AccordionGroup>
+<Accordion title="lesson_progress full type">
+
+```text
+{
+  completed_at?: string | null,
+  success_status?: PASSED | FAILED | null,
+  score?: number | null,
+  max_score?: number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `lesson` | `object \| null` | No | — |
+| `lesson_progress` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="lesson full type">
+
+```text
+{
+  id?: string | number | null,
+  title?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="lesson_progress full type">
+
+```text
+{
+  view_count?: number | string | null,
+  last_viewed_on?: string | number | null,
+  completed_at?: string | number | null,
+  success_status?: string | number | null,
+  score?: number | string | null,
+  max_score?: number | string | null,
+  custom_data?: string | number | null,
+  lesson_progress_id?: string | number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

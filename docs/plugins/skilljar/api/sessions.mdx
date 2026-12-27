@@ -1,0 +1,321 @@
+---
+title: "Skilljar API: Sessions"
+sidebarTitle: "Sessions"
+description: "Skilljar API reference for Sessions: 5 `skilljar.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Skilljar API reference](/plugins/skilljar/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`sessions.create`
+
+Schedule live training for a lesson of the type VILT. Students of a published course can register at once. With a video service it also makes the meeting there.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.skilljar.api.sessions.create({
+	display_name: 'Live Questions',
+	instructor_email: 'sam@example.org',
+	starts_at: '2027-01-15T15:00:00Z',
+	ends_at: '2027-01-15T16:00:00Z',
+	timezone: 'America/New_York',
+	lesson: 'l4b9y6s2dk8',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `lesson` | `string` | No | The lesson: an ID from lessons.list. Give this or multi_session_event |
+| `multi_session_event` | `string` | No | The event with several sessions it belongs to. Give this or lesson |
+| `display_name` | `string` | Yes | Title of the session |
+| `instructor_email` | `string` | Yes | Email address of the instructor, or Name without a video service |
+| `starts_at` | `string` | Yes | Start |
+| `ends_at` | `string` | Yes | End |
+| `timezone` | `string` | Yes | Time zone it is shown in, such as America/New_York |
+| `provider` | `calendar \| goto.meeting \| goto.training \| goto.webinar \| goto.webcast \| webex.meeting \| webex.webinar \| zoom.meeting \| zoom.webinar` | No | Video service. calendar if left out, which is without one |
+| `description` | `string` | No | Description as HTML |
+| `seats_total` | `number` | No | How many can register. No limit if left out. Only with lesson |
+| `location` | `string` | No | Where it is held. Only for calendar |
+| `event_link` | `string` | No | Link to join. Only for calendar |
+| `post_registration_instructions` | `string` | No | What people see after they register, as HTML |
+| `tags` | `string[]` | No | Names of tags. Only with lesson |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `instructor_email` | `string \| number \| null` | No | — |
+| `provider` | `string \| number \| null` | No | — |
+| `lesson` | `string \| number \| null` | No | — |
+| `multi_session_event` | `string \| number \| null` | No | — |
+| `display_name` | `string \| number \| null` | No | — |
+| `starts_at` | `string \| number \| null` | No | — |
+| `ends_at` | `string \| number \| null` | No | — |
+| `timezone` | `string \| number \| null` | No | — |
+| `description` | `string \| number \| null` | No | — |
+| `seats_total` | `number \| string \| null` | No | — |
+| `location` | `string \| number \| null` | No | — |
+| `post_registration_instructions` | `string \| number \| null` | No | — |
+| `event_link` | `string \| number \| null` | No | — |
+| `tags` | `(string \| number)[] \| null` | No | — |
+
+
+
+---
+
+## get
+
+`sessions.get`
+
+Get one live training session with instructor, dates and seats.
+
+**Risk:** `read`
+
+```ts
+await corsair.skilljar.api.sessions.get({ ilt_session_id: 'm2n8b5v1cx7' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ilt_session_id` | `string` | Yes | Session ID, from sessions.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `instructor_email` | `string \| number \| null` | No | — |
+| `provider` | `string \| number \| null` | No | — |
+| `lesson` | `string \| number \| null` | No | — |
+| `multi_session_event` | `string \| number \| null` | No | — |
+| `display_name` | `string \| number \| null` | No | — |
+| `starts_at` | `string \| number \| null` | No | — |
+| `ends_at` | `string \| number \| null` | No | — |
+| `timezone` | `string \| number \| null` | No | — |
+| `description` | `string \| number \| null` | No | — |
+| `seats_total` | `number \| string \| null` | No | — |
+| `location` | `string \| number \| null` | No | — |
+| `post_registration_instructions` | `string \| number \| null` | No | — |
+| `event_link` | `string \| number \| null` | No | — |
+| `tags` | `(string \| number)[] \| null` | No | — |
+
+
+
+---
+
+## getEvent
+
+`sessions.getEvent`
+
+Get one date of live training with course, lesson and how many registered.
+
+**Risk:** `read`
+
+```ts
+await corsair.skilljar.api.sessions.getEvent({ vilt_session_event_id: 'z4x9c3v6bn2' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `vilt_session_event_id` | `string` | Yes | Event ID, from sessions.listEvents |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `vilt_session` | `object \| null` | No | — |
+| `starts_at` | `string \| number \| null` | No | — |
+| `ends_at` | `string \| number \| null` | No | — |
+| `location` | `string \| number \| null` | No | — |
+| `event_location` | `object \| null` | No | — |
+| `timezone` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="vilt_session full type">
+
+```text
+{
+  id?: string | number | null,
+  lesson?: {
+    id?: string | number | null,
+    title?: string | number | null,
+    course?: {
+      id?: string | number | null,
+      title?: string | number | null
+    } | null
+  } | null,
+  display_name?: string | number | null,
+  instructor_name?: string | number | null,
+  seats_total?: number | string | null,
+  registration_count?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="event_location full type">
+
+```text
+{
+  name?: string | number | null,
+  info_url?: string | number | null,
+  is_active?: boolean | number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`sessions.list`
+
+List the live training sessions with instructor, dates and seats.
+
+**Risk:** `read`
+
+```ts
+await corsair.skilljar.api.sessions.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | Which page of the results. The first one if left out |
+| `page_size` | `number` | No | How many on one page. 100 or 250 if left out |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `count` | `number \| string \| null` | No | — |
+| `next` | `string \| number \| null` | No | — |
+| `previous` | `string \| number \| null` | No | — |
+| `results` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  id?: string | number | null,
+  instructor_email?: string | number | null,
+  provider?: string | number | null,
+  lesson?: string | number | null,
+  multi_session_event?: string | number | null,
+  display_name?: string | number | null,
+  starts_at?: string | number | null,
+  ends_at?: string | number | null,
+  timezone?: string | number | null,
+  description?: string | number | null,
+  seats_total?: number | string | null,
+  location?: string | number | null,
+  post_registration_instructions?: string | number | null,
+  event_link?: string | number | null,
+  tags?: (string | number)[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listEvents
+
+`sessions.listEvents`
+
+List the dates of live training with course, lesson and how many registered.
+
+**Risk:** `read`
+
+```ts
+await corsair.skilljar.api.sessions.listEvents({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `starts_at__gte` | `string` | No | Only what starts at or after this moment |
+| `ends_at__lte` | `string` | No | Only what ends at or before this moment |
+| `session__lesson__course__id` | `string` | No | Only for this course: an ID from courses.list |
+| `session__lesson__id` | `string` | No | Only for this lesson: an ID from lessons.list |
+| `page` | `number` | No | Which page of the results. The first one if left out |
+| `page_size` | `number` | No | How many on one page. 100 or 250 if left out |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `count` | `number \| string \| null` | No | — |
+| `next` | `string \| number \| null` | No | — |
+| `previous` | `string \| number \| null` | No | — |
+| `results` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  id?: string | number | null,
+  vilt_session?: {
+    id?: string | number | null,
+    lesson?: {
+      id?: string | number | null,
+      title?: string | number | null,
+      course?: {
+        id?: string | number | null,
+        title?: string | number | null
+      } | null
+    } | null,
+    display_name?: string | number | null,
+    instructor_name?: string | number | null,
+    seats_total?: number | string | null,
+    registration_count?: number | string | null
+  } | null,
+  starts_at?: string | number | null,
+  ends_at?: string | number | null,
+  location?: string | number | null,
+  event_location?: {
+    name?: string | number | null,
+    info_url?: string | number | null,
+    is_active?: boolean | number | string | null
+  } | null,
+  timezone?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

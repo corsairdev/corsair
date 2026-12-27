@@ -1,0 +1,473 @@
+---
+title: "Skilljar API: Groups"
+sidebarTitle: "Groups"
+description: "Skilljar API reference for Groups: 10 `skilljar.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Skilljar API reference](/plugins/skilljar/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## addUser
+
+`groups.addUser`
+
+Put a student in a group. That can open courses to them, enroll them, which can email them, and give a discount, as the group is set up.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.skilljar.api.groups.addUser({
+	group_id: 'g6h1j5k8lz3',
+	user: { id: 'u7k2m9x4qz1' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `group_id` | `string` | Yes | Group ID, from groups.list |
+| `user` | `object` | Yes | The student, as id from students.list |
+
+<AccordionGroup>
+<Accordion title="user full type">
+
+```text
+{
+  id: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user` | `object` | Yes | — |
+| `created_at` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="user full type">
+
+```text
+{
+  id?: string | number | null,
+  email?: string | number | null,
+  first_name?: string | number | null,
+  last_name?: string | number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## create
+
+`groups.create`
+
+Make an empty group. Add students with groups.addUser. Groups can see hidden courses and get discounts.
+
+**Risk:** `write`
+
+```ts
+await corsair.skilljar.api.groups.create({ name: 'Partners' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Name, which no other group has |
+| `discount_percent` | `number \| null` | No | Discount in percent that the students of the group get on everything with a price. null for none |
+| `group_category_id` | `string \| null` | No | Category: an ID from groupCategories.list. null for none |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `name` | `string \| number \| null` | No | — |
+| `user_count` | `number \| string \| null` | No | — |
+| `discount_percent` | `number \| string \| null` | No | — |
+| `group_category_id` | `string \| number \| null` | No | — |
+| `sign_up_field_rule` | `object \| null` | No | — |
+| `rule_email_domains` | `(string \| number)[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="sign_up_field_rule full type">
+
+```text
+{
+  enforce?: boolean | number | string | null,
+  require_match_all?: boolean | number | string | null,
+  options?: {
+    id?: string | number | null,
+    value?: string | number | null,
+    domain_name?: string | number | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`groups.delete`
+
+Delete a group for good. The students stay, but lose what the group let them see.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.skilljar.api.groups.delete({ group_id: 'g6h1j5k8lz3' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `group_id` | `string` | Yes | Group ID, from groups.list |
+
+
+
+**Output:** `null`
+
+
+---
+
+## get
+
+`groups.get`
+
+Get one group with size, discount and the rules that add people by themselves.
+
+**Risk:** `read`
+
+```ts
+await corsair.skilljar.api.groups.get({ group_id: 'g6h1j5k8lz3' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `group_id` | `string` | Yes | Group ID, from groups.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `name` | `string \| number \| null` | No | — |
+| `user_count` | `number \| string \| null` | No | — |
+| `discount_percent` | `number \| string \| null` | No | — |
+| `group_category_id` | `string \| number \| null` | No | — |
+| `sign_up_field_rule` | `object \| null` | No | — |
+| `rule_email_domains` | `(string \| number)[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="sign_up_field_rule full type">
+
+```text
+{
+  enforce?: boolean | number | string | null,
+  require_match_all?: boolean | number | string | null,
+  options?: {
+    id?: string | number | null,
+    value?: string | number | null,
+    domain_name?: string | number | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`groups.list`
+
+List the groups of students, with size, discount and the rules that add people by themselves.
+
+**Risk:** `read`
+
+```ts
+await corsair.skilljar.api.groups.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | No | Only the group with exactly this name |
+| `page` | `number` | No | Which page of the results. The first one if left out |
+| `page_size` | `number` | No | How many on one page. 100 or 250 if left out |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `count` | `number \| string \| null` | No | — |
+| `next` | `string \| number \| null` | No | — |
+| `previous` | `string \| number \| null` | No | — |
+| `results` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null,
+  user_count?: number | string | null,
+  discount_percent?: number | string | null,
+  group_category_id?: string | number | null,
+  sign_up_field_rule?: {
+    enforce?: boolean | number | string | null,
+    require_match_all?: boolean | number | string | null,
+    options?: {
+      id?: string | number | null,
+      value?: string | number | null,
+      domain_name?: string | number | null
+    }[] | null
+  } | null,
+  rule_email_domains?: (string | number)[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listEmailDomains
+
+`groups.listEmailDomains`
+
+List the email domains whose people join a group by themselves.
+
+**Risk:** `read`
+
+```ts
+await corsair.skilljar.api.groups.listEmailDomains({ group_id: 'g6h1j5k8lz3' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `group_id` | `string` | Yes | Group ID, from groups.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `email_domains` | `(string \| number)[]` | Yes | — |
+
+
+
+---
+
+## listUsers
+
+`groups.listUsers`
+
+List the students in a group.
+
+**Risk:** `read`
+
+```ts
+await corsair.skilljar.api.groups.listUsers({ group_id: 'g6h1j5k8lz3' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `group_id` | `string` | Yes | Group ID, from groups.list |
+| `page` | `number` | No | Which page of the results. The first one if left out |
+| `page_size` | `number` | No | How many on one page. 100 or 250 if left out |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `count` | `number \| string \| null` | No | — |
+| `next` | `string \| number \| null` | No | — |
+| `previous` | `string \| number \| null` | No | — |
+| `results` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  user?: {
+    id?: string | number | null,
+    email?: string | number | null,
+    first_name?: string | number | null,
+    last_name?: string | number | null
+  } | null,
+  created_at?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## removeUser
+
+`groups.removeUser`
+
+Take a student out of a group. They can lose access to courses.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.skilljar.api.groups.removeUser({ group_id: 'g6h1j5k8lz3', user_id: 'u7k2m9x4qz1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `group_id` | `string` | Yes | Group ID, from groups.list |
+| `user_id` | `string` | Yes | Student ID, from students.list or members.list |
+
+
+
+**Output:** `null`
+
+
+---
+
+## update
+
+`groups.update`
+
+Change name, discount or category of a group. A discount counts at once for everyone in it. What you leave out stays.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.skilljar.api.groups.update({ group_id: 'g6h1j5k8lz3', discount_percent: 0, group_category_id: 'y6t1r4e9wq2' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `group_id` | `string` | Yes | Group ID, from groups.list |
+| `name` | `string` | No | Name, which no other group has |
+| `discount_percent` | `number \| null` | No | Discount in percent that the students of the group get on everything with a price. null for none |
+| `group_category_id` | `string \| null` | No | Category: an ID from groupCategories.list. null for none |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `name` | `string \| number \| null` | No | — |
+| `user_count` | `number \| string \| null` | No | — |
+| `discount_percent` | `number \| string \| null` | No | — |
+| `group_category_id` | `string \| number \| null` | No | — |
+| `sign_up_field_rule` | `object \| null` | No | — |
+| `rule_email_domains` | `(string \| number)[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="sign_up_field_rule full type">
+
+```text
+{
+  enforce?: boolean | number | string | null,
+  require_match_all?: boolean | number | string | null,
+  options?: {
+    id?: string | number | null,
+    value?: string | number | null,
+    domain_name?: string | number | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateEmailDomains
+
+`groups.updateEmailDomains`
+
+Choose which email domains join a group by themselves. From then on, everyone who registers with such an address gets what the group gives.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.skilljar.api.groups.updateEmailDomains({
+	group_id: 'g6h1j5k8lz3',
+	add: ['example.org'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `group_id` | `string` | Yes | Group ID, from groups.list |
+| `add` | `string[]` | No | Email domains to add |
+| `remove` | `string[]` | No | Email domains to remove |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  add: (string | number)[]
+} | {
+  remove: (string | number)[]
+} | {
+  email_domains: (string | number)[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

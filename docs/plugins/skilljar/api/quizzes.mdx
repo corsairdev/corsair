@@ -1,0 +1,357 @@
+---
+title: "Skilljar API: Quizzes"
+sidebarTitle: "Quizzes"
+description: "Skilljar API reference for Quizzes: 7 `skilljar.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Skilljar API reference](/plugins/skilljar/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`quizzes.create`
+
+Make a quiz without questions. Add them with questions.create, and use it in a lesson of the type QUIZ.
+
+**Risk:** `write`
+
+```ts
+await corsair.skilljar.api.quizzes.create({ name: 'Final Quiz', html: '<p>Check what you learned</p>', passing_percentage_correct: 80 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Name of the quiz |
+| `html` | `string` | No | Description as HTML |
+| `passing_percentage_correct` | `number` | No | How much has to be right to pass, in percent |
+| `show_results_on_failure` | `boolean` | No | true shows people who failed their answers and which were right |
+| `max_attempts` | `number` | No | How often a student may try. 0 for no limit |
+| `require_correct_response` | `boolean` | No | true goes on only after a right answer |
+| `randomize_questions` | `boolean` | No | true mixes the questions |
+| `limit_question_count` | `number` | No | How many questions each student gets, picked at random. 0 for all |
+| `randomize_answers` | `boolean` | No | true mixes the answers |
+| `time_limit_seconds` | `number \| null` | No | Time limit in seconds. null for none |
+| `show_question_feedback` | `boolean` | No | true shows feedback after each answer |
+| `alignment` | `left \| center \| right` | No | Where the text stands |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `name` | `string \| number \| null` | No | — |
+| `html` | `string \| number \| null` | No | — |
+| `passing_percentage_correct` | `number \| string \| null` | No | — |
+| `show_results_on_failure` | `boolean \| number \| string \| null` | No | — |
+| `max_attempts` | `number \| string \| null` | No | — |
+| `require_correct_response` | `boolean \| number \| string \| null` | No | — |
+| `randomize_questions` | `boolean \| number \| string \| null` | No | — |
+| `limit_question_count` | `number \| string \| null` | No | — |
+| `randomize_answers` | `boolean \| number \| string \| null` | No | — |
+| `time_limit_seconds` | `number \| string \| null` | No | — |
+| `show_question_feedback` | `boolean \| number \| string \| null` | No | — |
+| `alignment` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## delete
+
+`quizzes.delete`
+
+Delete a quiz and everything that belongs to it for good.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.skilljar.api.quizzes.delete({ quiz_id: 'q1z4x8c6vb2' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `quiz_id` | `string` | Yes | Quiz ID, from quizzes.list |
+
+
+
+**Output:** `null`
+
+
+---
+
+## get
+
+`quizzes.get`
+
+Get the settings of one quiz.
+
+**Risk:** `read`
+
+```ts
+await corsair.skilljar.api.quizzes.get({ quiz_id: 'q1z4x8c6vb2' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `quiz_id` | `string` | Yes | Quiz ID, from quizzes.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `name` | `string \| number \| null` | No | — |
+| `html` | `string \| number \| null` | No | — |
+| `passing_percentage_correct` | `number \| string \| null` | No | — |
+| `show_results_on_failure` | `boolean \| number \| string \| null` | No | — |
+| `max_attempts` | `number \| string \| null` | No | — |
+| `require_correct_response` | `boolean \| number \| string \| null` | No | — |
+| `randomize_questions` | `boolean \| number \| string \| null` | No | — |
+| `limit_question_count` | `number \| string \| null` | No | — |
+| `randomize_answers` | `boolean \| number \| string \| null` | No | — |
+| `time_limit_seconds` | `number \| string \| null` | No | — |
+| `show_question_feedback` | `boolean \| number \| string \| null` | No | — |
+| `alignment` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## list
+
+`quizzes.list`
+
+List the quizzes with their settings.
+
+**Risk:** `read`
+
+```ts
+await corsair.skilljar.api.quizzes.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | No | Only the quiz with exactly this name. Capitals count |
+| `page` | `number` | No | Which page of the results. The first one if left out |
+| `page_size` | `number` | No | How many on one page. 100 or 250 if left out |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `count` | `number \| string \| null` | No | — |
+| `next` | `string \| number \| null` | No | — |
+| `previous` | `string \| number \| null` | No | — |
+| `results` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null,
+  html?: string | number | null,
+  passing_percentage_correct?: number | string | null,
+  show_results_on_failure?: boolean | number | string | null,
+  max_attempts?: number | string | null,
+  require_correct_response?: boolean | number | string | null,
+  randomize_questions?: boolean | number | string | null,
+  limit_question_count?: number | string | null,
+  randomize_answers?: boolean | number | string | null,
+  time_limit_seconds?: number | string | null,
+  show_question_feedback?: boolean | number | string | null,
+  alignment?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listQuestionBanks
+
+`quizzes.listQuestionBanks`
+
+List the question banks a quiz takes questions from.
+
+**Risk:** `read`
+
+```ts
+await corsair.skilljar.api.quizzes.listQuestionBanks({ quiz_id: 'q1z4x8c6vb2' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `quiz_id` | `string` | Yes | Quiz ID, from quizzes.list |
+| `page` | `number` | No | Which page of the results. The first one if left out |
+| `page_size` | `number` | No | How many on one page. 100 or 250 if left out |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `count` | `number \| string \| null` | No | — |
+| `next` | `string \| number \| null` | No | — |
+| `previous` | `string \| number \| null` | No | — |
+| `results` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null,
+  order?: number | string | null,
+  randomize_questions?: boolean | number | string | null,
+  limit_question_count?: number | string | null,
+  question_count?: number | string | null,
+  quiz_association_count?: number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listQuestions
+
+`quizzes.listQuestions`
+
+List the questions of a quiz with answers and which are right.
+
+**Risk:** `read`
+
+```ts
+await corsair.skilljar.api.quizzes.listQuestions({ quiz_id: 'q1z4x8c6vb2' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `quiz_id` | `string` | Yes | Quiz ID, from quizzes.list |
+| `page` | `number` | No | Which page of the results. The first one if left out |
+| `page_size` | `number` | No | How many on one page. 100 or 250 if left out |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `count` | `number \| string \| null` | No | — |
+| `next` | `string \| number \| null` | No | — |
+| `previous` | `string \| number \| null` | No | — |
+| `results` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  id?: string | number | null,
+  html?: string | number | null,
+  case_sensitive?: boolean | number | string | null,
+  requires_manual_grading?: boolean | number | string | null,
+  correct_answer_feedback_html?: string | number | null,
+  incorrect_answer_feedback_html?: string | number | null,
+  answer_feedback_html?: string | number | null,
+  is_graded?: boolean | number | string | null,
+  is_optional?: boolean | number | string | null,
+  type?: string | number | null,
+  order?: number | string | null,
+  answers?: {
+    id?: string | number | null,
+    answer_text?: string | number | null,
+    correct?: boolean | number | string | null,
+    order?: number | string | null
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`quizzes.update`
+
+Change the settings of a quiz. They count for students at once. What you leave out stays.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.skilljar.api.quizzes.update({ quiz_id: 'q1z4x8c6vb2', html: '<p>Check what you learned</p>' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `quiz_id` | `string` | Yes | Quiz ID, from quizzes.list |
+| `name` | `string` | No | Name of the quiz |
+| `html` | `string` | No | Description as HTML |
+| `passing_percentage_correct` | `number` | No | How much has to be right to pass, in percent |
+| `show_results_on_failure` | `boolean` | No | true shows people who failed their answers and which were right |
+| `max_attempts` | `number` | No | How often a student may try. 0 for no limit |
+| `require_correct_response` | `boolean` | No | true goes on only after a right answer |
+| `randomize_questions` | `boolean` | No | true mixes the questions |
+| `limit_question_count` | `number` | No | How many questions each student gets, picked at random. 0 for all |
+| `randomize_answers` | `boolean` | No | true mixes the answers |
+| `time_limit_seconds` | `number \| null` | No | Time limit in seconds. null for none |
+| `show_question_feedback` | `boolean` | No | true shows feedback after each answer |
+| `alignment` | `left \| center \| right` | No | Where the text stands |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `name` | `string \| number \| null` | No | — |
+| `html` | `string \| number \| null` | No | — |
+| `passing_percentage_correct` | `number \| string \| null` | No | — |
+| `show_results_on_failure` | `boolean \| number \| string \| null` | No | — |
+| `max_attempts` | `number \| string \| null` | No | — |
+| `require_correct_response` | `boolean \| number \| string \| null` | No | — |
+| `randomize_questions` | `boolean \| number \| string \| null` | No | — |
+| `limit_question_count` | `number \| string \| null` | No | — |
+| `randomize_answers` | `boolean \| number \| string \| null` | No | — |
+| `time_limit_seconds` | `number \| string \| null` | No | — |
+| `show_question_feedback` | `boolean \| number \| string \| null` | No | — |
+| `alignment` | `string \| number \| null` | No | — |
+
+
+
+---
+

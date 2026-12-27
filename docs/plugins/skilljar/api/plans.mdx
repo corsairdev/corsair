@@ -1,0 +1,483 @@
+---
+title: "Skilljar API: Plans"
+sidebarTitle: "Plans"
+description: "Skilljar API reference for Plans: 6 `skilljar.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Skilljar API reference](/plugins/skilljar/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## enroll
+
+`plans.enroll`
+
+Enroll a student in a plan, without a payment. They have to be a member of the domain, see members.add. Skilljar can email them, as the plan is set up. Give enrolled_at: a repeat with the same time makes no second enrollment.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.skilljar.api.plans.enroll({
+	domain_name: 'learn.example.com',
+	plan_id: 'j3h8g1f6ds5',
+	user: { id: 'u7k2m9x4qz1' },
+	enrolled_at: '2027-01-15T09:00:00Z',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `domain_name` | `string` | Yes | Name of the domain, such as learn.example.com, from domains.list |
+| `plan_id` | `string` | Yes | Plan ID, from plans.list |
+| `user` | `object` | Yes | The student, as id from members.list |
+| `enrolled_at` | `string` | No | When the enrollment begins. Now if left out |
+| `expires_at` | `string` | No | When it ends. Never if left out |
+| `active` | `boolean` | No | false saves it without giving access |
+
+<AccordionGroup>
+<Accordion title="user full type">
+
+```text
+{
+  id: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `user` | `object \| null` | No | — |
+| `enrolled_at` | `string \| number \| null` | No | — |
+| `expires_at` | `string \| number \| null` | No | — |
+| `active` | `boolean \| number \| string \| null` | No | — |
+| `purchase` | `object \| null` | No | — |
+| `rating` | `number \| string \| null` | No | — |
+| `feedback` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="user full type">
+
+```text
+{
+  id?: string | number | null,
+  email?: string | number | null,
+  first_name?: string | number | null,
+  last_name?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="purchase full type">
+
+```text
+{
+  order_id?: string | number | null,
+  offer_price?: {
+    amount?: string | number | null,
+    currency_code?: string | number | null
+  } | null,
+  purchase_price?: {
+    amount?: string | number | null,
+    currency_code?: string | number | null
+  } | null,
+  quantity?: number | string | null,
+  purchase_state?: string | number | null,
+  payment_processor?: string | number | null,
+  purchase_id?: string | number | null,
+  purchased_at?: string | number | null,
+  tax_price_cents?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`plans.get`
+
+Get one plan with address and price.
+
+**Risk:** `read`
+
+```ts
+await corsair.skilljar.api.plans.get({ domain_name: 'learn.example.com', plan_id: 'j3h8g1f6ds5' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `domain_name` | `string` | Yes | Name of the domain, such as learn.example.com, from domains.list |
+| `plan_id` | `string` | Yes | Plan ID, from plans.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `name` | `string \| number \| null` | No | — |
+| `slug` | `string \| number \| null` | No | — |
+| `plan_url` | `string \| number \| null` | No | — |
+| `offer` | `object \| null` | No | — |
+| `hidden` | `boolean \| number \| string \| null` | No | — |
+| `short_description` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="offer full type">
+
+```text
+{
+  id?: string | number | null,
+  course_series_id?: string | number | null,
+  published_path_id?: string | number | null,
+  published_course_id?: string | number | null,
+  plan_id?: string | number | null,
+  domain_name?: string | number | null,
+  offer_type?: string | number | null,
+  price_cents?: number | string | null,
+  currency_code?: string | number | null,
+  price_credits?: number | string | null,
+  sku?: string | number | null,
+  max_quantity?: number | string | null,
+  active?: boolean | number | string | null,
+  starts_at?: string | number | null,
+  ends_at?: string | number | null,
+  linked_to_plan?: boolean | number | string | null,
+  registration_open?: boolean | number | string | null,
+  registration_url?: string | number | null,
+  price?: {
+    amount?: string | number | null,
+    currency_code?: string | number | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getEnrollment
+
+`plans.getEnrollment`
+
+Get one enrollment in a plan.
+
+**Risk:** `read`
+
+```ts
+await corsair.skilljar.api.plans.getEnrollment({ domain_name: 'learn.example.com', plan_id: 'j3h8g1f6ds5', plan_enrollment_id: 'e5r2t8y3ui7' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `domain_name` | `string` | Yes | Name of the domain, such as learn.example.com, from domains.list |
+| `plan_id` | `string` | Yes | Plan ID, from plans.list |
+| `plan_enrollment_id` | `string` | Yes | Enrollment ID, from plans.listEnrollments |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `user` | `object \| null` | No | — |
+| `enrolled_at` | `string \| number \| null` | No | — |
+| `expires_at` | `string \| number \| null` | No | — |
+| `active` | `boolean \| number \| string \| null` | No | — |
+| `purchase` | `object \| null` | No | — |
+| `rating` | `number \| string \| null` | No | — |
+| `feedback` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="user full type">
+
+```text
+{
+  id?: string | number | null,
+  email?: string | number | null,
+  first_name?: string | number | null,
+  last_name?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="purchase full type">
+
+```text
+{
+  order_id?: string | number | null,
+  offer_price?: {
+    amount?: string | number | null,
+    currency_code?: string | number | null
+  } | null,
+  purchase_price?: {
+    amount?: string | number | null,
+    currency_code?: string | number | null
+  } | null,
+  quantity?: number | string | null,
+  purchase_state?: string | number | null,
+  payment_processor?: string | number | null,
+  purchase_id?: string | number | null,
+  purchased_at?: string | number | null,
+  tax_price_cents?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`plans.list`
+
+List the plans of a domain. A plan gives access to a set of courses, often for a price.
+
+**Risk:** `read`
+
+```ts
+await corsair.skilljar.api.plans.list({ domain_name: 'learn.example.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `domain_name` | `string` | Yes | Name of the domain, such as learn.example.com, from domains.list |
+| `page` | `number` | No | Which page of the results. The first one if left out |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `count` | `number \| string \| null` | No | — |
+| `next` | `string \| number \| null` | No | — |
+| `previous` | `string \| number \| null` | No | — |
+| `results` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null,
+  slug?: string | number | null,
+  plan_url?: string | number | null,
+  offer?: {
+    id?: string | number | null,
+    course_series_id?: string | number | null,
+    published_path_id?: string | number | null,
+    published_course_id?: string | number | null,
+    plan_id?: string | number | null,
+    domain_name?: string | number | null,
+    offer_type?: string | number | null,
+    price_cents?: number | string | null,
+    currency_code?: string | number | null,
+    price_credits?: number | string | null,
+    sku?: string | number | null,
+    max_quantity?: number | string | null,
+    active?: boolean | number | string | null,
+    starts_at?: string | number | null,
+    ends_at?: string | number | null,
+    linked_to_plan?: boolean | number | string | null,
+    registration_open?: boolean | number | string | null,
+    registration_url?: string | number | null,
+    price?: {
+      amount?: string | number | null,
+      currency_code?: string | number | null
+    } | null
+  } | null,
+  hidden?: boolean | number | string | null,
+  short_description?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listEnrollments
+
+`plans.listEnrollments`
+
+List the students enrolled in a plan, with dates, whether the enrollment is active and what they paid.
+
+**Risk:** `read`
+
+```ts
+await corsair.skilljar.api.plans.listEnrollments({ domain_name: 'learn.example.com', plan_id: 'j3h8g1f6ds5' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `domain_name` | `string` | Yes | Name of the domain, such as learn.example.com, from domains.list |
+| `plan_id` | `string` | Yes | Plan ID, from plans.list |
+| `page` | `number` | No | Which page of the results. The first one if left out |
+| `page_size` | `number` | No | How many on one page. 100 or 250 if left out |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `count` | `number \| string \| null` | No | — |
+| `next` | `string \| number \| null` | No | — |
+| `previous` | `string \| number \| null` | No | — |
+| `results` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  id?: string | number | null,
+  user?: {
+    id?: string | number | null,
+    email?: string | number | null,
+    first_name?: string | number | null,
+    last_name?: string | number | null
+  } | null,
+  enrolled_at?: string | number | null,
+  expires_at?: string | number | null,
+  active?: boolean | number | string | null,
+  purchase?: {
+    order_id?: string | number | null,
+    offer_price?: {
+      amount?: string | number | null,
+      currency_code?: string | number | null
+    } | null,
+    purchase_price?: {
+      amount?: string | number | null,
+      currency_code?: string | number | null
+    } | null,
+    quantity?: number | string | null,
+    purchase_state?: string | number | null,
+    payment_processor?: string | number | null,
+    purchase_id?: string | number | null,
+    purchased_at?: string | number | null,
+    tax_price_cents?: number | string | null
+  } | null,
+  rating?: number | string | null,
+  feedback?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateEnrollment
+
+`plans.updateEnrollment`
+
+Switch an enrollment in a plan on or off, or change when it ends. active false takes the student out of it. What you leave out stays.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.skilljar.api.plans.updateEnrollment({
+	domain_name: 'learn.example.com',
+	plan_id: 'j3h8g1f6ds5',
+	plan_enrollment_id: 'e5r2t8y3ui7',
+	expires_at: '2027-06-30T23:59:00Z',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `domain_name` | `string` | Yes | Name of the domain, such as learn.example.com, from domains.list |
+| `plan_id` | `string` | Yes | Plan ID, from plans.list |
+| `plan_enrollment_id` | `string` | Yes | Enrollment ID, from plans.listEnrollments |
+| `active` | `boolean` | No | false takes away access |
+| `expires_at` | `string \| null` | No | When it ends. null for never |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `user` | `object \| null` | No | — |
+| `enrolled_at` | `string \| number \| null` | No | — |
+| `expires_at` | `string \| number \| null` | No | — |
+| `active` | `boolean \| number \| string \| null` | No | — |
+| `purchase` | `object \| null` | No | — |
+| `rating` | `number \| string \| null` | No | — |
+| `feedback` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="user full type">
+
+```text
+{
+  id?: string | number | null,
+  email?: string | number | null,
+  first_name?: string | number | null,
+  last_name?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="purchase full type">
+
+```text
+{
+  order_id?: string | number | null,
+  offer_price?: {
+    amount?: string | number | null,
+    currency_code?: string | number | null
+  } | null,
+  purchase_price?: {
+    amount?: string | number | null,
+    currency_code?: string | number | null
+  } | null,
+  quantity?: number | string | null,
+  purchase_state?: string | number | null,
+  payment_processor?: string | number | null,
+  purchase_id?: string | number | null,
+  purchased_at?: string | number | null,
+  tax_price_cents?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
