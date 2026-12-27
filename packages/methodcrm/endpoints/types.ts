@@ -20,13 +20,17 @@ const table = z
 	.regex(/^[A-Za-z_]\w{0,127}$/)
 	.describe('Name of the table, from tables.list.');
 // A record write that takes any table must not hand out access to the account.
+const RIGHTS =
+	/^(users?|user_?(role|permission|right)s?|roles?|permissions?|api_?keys?)$/i;
 export const dataTable = table.refine(
-	(v) =>
-		!/^(users?|user_?(role|permission|right)s?|roles?|permissions?|api_?keys?)$/i.test(
-			v,
-		),
+	(v) => !RIGHTS.test(v),
 	'Users and their rights are managed in Method itself',
 );
+// Lines of a table that belongs to the record, such as __InvoiceLine.
+const linesOf = (v: Record<string, unknown>) =>
+	Object.entries(v).filter(([name]) => name.startsWith('__'));
+const isRow = (row: unknown) =>
+	typeof row === 'object' && row !== null && !Array.isArray(row);
 export const recordId = z
 	.number()
 	.int()
@@ -53,23 +57,42 @@ const fields = z
 	)
 	.refine(
 		(v) =>
-			Object.entries(v)
-				.filter(([name]) => name.startsWith('__'))
-				.reduce(
-					(sum, [, rows]) => sum + (Array.isArray(rows) ? rows.length : 51),
-					0,
-				) <= 50,
-		'Send lines as a list, 50 at most in one request',
+			linesOf(v).reduce(
+				(sum, [, rows]) =>
+					sum + (Array.isArray(rows) && rows.every(isRow) ? rows.length : 51),
+				0,
+			) <= 50,
+		'Send lines as a list of records, 50 at most in one request',
+	)
+	.refine(
+		(v) => !linesOf(v).some(([name]) => RIGHTS.test(name.slice(2))),
+		'Users and their rights are managed in Method itself',
+	)
+	.refine(
+		// It would stay readable in the record of the approval.
+		(v) =>
+			![
+				v,
+				...linesOf(v).flatMap(([, rows]) => (Array.isArray(rows) ? rows : [])),
+			].some((row) =>
+				Object.keys(Object(row)).some((name) => /password/i.test(name)),
+			),
+		'Set a portal password in Method itself',
 	)
 	.describe(
 		'Field names from tables.getFields, and their values. Give links to other records as IDs, in the field that ends in _RecordID.',
 	);
-// These two give a person access to the customer portal.
-const plainFields = fields.refine(
-	(v) =>
-		!Object.keys(v).some((name) => /^portal(password|username)$/i.test(name)),
-	'Portal access is set with records.update',
-);
+// The operations for one kind of record change only that record. Its user name for the
+// customer portal and records of other tables need the ones that ask for approval.
+const plainFields = fields
+	.refine(
+		(v) => !Object.keys(v).some((name) => /^portalusername$/i.test(name)),
+		'Portal access is set with records.update',
+	)
+	.refine(
+		(v) => !linesOf(v).length,
+		'Lines of other tables go with records.create or records.update',
+	);
 // Name is required, and what makes it a lead is set by the plugin.
 const leadFields = plainFields
 	.refine(
@@ -162,10 +185,10 @@ const contactsUpdateInput = z.strictObject({
 	recordId: recordId.describe('RecordId of the record'),
 	body: plainFields,
 });
-const activitiesCreateInput = z.strictObject({ body: fields });
+const activitiesCreateInput = z.strictObject({ body: plainFields });
 const activitiesUpdateInput = z.strictObject({
 	recordId: recordId.describe('RecordId of the record'),
-	body: fields,
+	body: plainFields,
 });
 const recordsCreateInput = z.strictObject({
 	table: dataTable.describe('Table name'),

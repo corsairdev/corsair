@@ -303,6 +303,33 @@ it('reads a used up day as a limit that is not worth waiting for', async () => {
 	expect(await errorHandlers.RATE_LIMIT.handler(error)).toEqual({
 		maxRetries: 0,
 	});
+	for (const headers of [{}, { 'Retry-After': '4' }]) {
+		mock().mockResolvedValueOnce(
+			new Response('API calls quota exceeded! maximum admitted 6000 per 1d.', {
+				status: 429,
+				headers,
+			}),
+		);
+		expect(
+			await errorHandlers.RATE_LIMIT.handler(await refusal(byRisk('read'))),
+		).toEqual({ maxRetries: 0 });
+	}
+	mock().mockResolvedValueOnce(
+		new Response('API calls quota exceeded! maximum admitted 100 per 1m.', {
+			status: 429,
+			headers: { 'Retry-After': '4' },
+		}),
+	);
+	expect(
+		await errorHandlers.RATE_LIMIT.handler(await refusal(byRisk('read'))),
+	).toMatchObject({ maxRetries: 3 });
+});
+it('returns a record that has a field named success', async () => {
+	const record = { RecordID: 1, success: false };
+	mock().mockResolvedValueOnce(Response.json(record));
+	expect(await call('records.get', { table: 'Tests', recordId: 1 })).toEqual(
+		record,
+	);
 });
 it('names an unknown field without sending it', async () => {
 	const spy = mock();
@@ -436,6 +463,57 @@ it.each([
 	expect(endpointMeta[id].riskLevel).toBe('destructive');
 });
 it.each<[string, Json, string]>([
+	[
+		'records.create',
+		{
+			table: 'Invoice',
+			body: { TxnDate: '2026-05-26', __InvoiceLine: [null] },
+		},
+		'body',
+	],
+	[
+		'records.create',
+		{ table: 'Invoice', body: { TxnDate: '2026-05-26', __InvoiceLine: [[1]] } },
+		'body',
+	],
+	[
+		'records.create',
+		{ table: 'Customer', body: { Name: 'a', __Users: [{ Name: 'b' }] } },
+		'body',
+	],
+	[
+		'records.update',
+		{ table: 'Contacts', recordId: 5, body: { PortalPassword: 'x' } },
+		'body',
+	],
+	[
+		'records.create',
+		{
+			table: 'Customer',
+			body: { Name: 'a', __Contacts: [{ portalPassword: 'x' }] },
+		},
+		'body',
+	],
+	[
+		'leads.create',
+		{ body: { Name: 'a', __Contacts: [{ PortalUserName: 'x' }] } },
+		'body',
+	],
+	[
+		'contacts.create',
+		{ body: { Name: 'a', __Contacts: [{ PortalUserName: 'x' }] } },
+		'body',
+	],
+	[
+		'activities.create',
+		{ body: { Name: 'a', __Contacts: [{ PortalUserName: 'x' }] } },
+		'body',
+	],
+	[
+		'activities.update',
+		{ recordId: 1, body: { Name: 'a', __Contacts: [{ PortalUserName: 'x' }] } },
+		'body',
+	],
 	['leads.create', { body: { FirstName: 'Jane' } }, 'body'],
 	['leads.create', { body: { Name: 'Jane', IsLeadStatusOnly: false } }, 'body'],
 	['contacts.create', { body: { PortalPassword: 'x' } }, 'body'],

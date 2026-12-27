@@ -78,7 +78,10 @@ const REFUSAL = ['success', 'status', 'error', 'errors', 'code', 'message'];
 function saysNo(value: Unchecked, empty = false) {
 	if (!value || typeof value !== 'object' || Array.isArray(value)) return false;
 	if ('success' in value && typeof value.success === 'boolean')
-		return !value.success;
+		// Someone can have a field of that name, so a record is no refusal.
+		return (
+			!value.success && Object.keys(value).every((k) => REFUSAL.includes(k))
+		);
 	const errors = 'errors' in value ? value.errors : undefined;
 	const failed =
 		('error' in value && Boolean(value.error)) ||
@@ -251,6 +254,9 @@ export async function send(
 	}
 	const refused = response.ok && saysNo(value, route.empty);
 	if (!response.ok || refused) {
+		const wait = retryAfter(response.headers);
+		// "API calls quota exceeded! maximum admitted 6000 per 1d." No short wait helps.
+		const dayIsOver = response.status === 429 && /\bper \d*d\b/i.test(text);
 		const status = refused ? innerStatus(value) : response.status;
 		throw new ApiError(
 			{ method: route.method, url: id },
@@ -266,7 +272,7 @@ export async function send(
 				refusedFields(value) +
 				'.' +
 				(status >= 500 || status === 408 ? warning : ''),
-			{ retryAfter: retryAfter(response.headers) },
+			{ retryAfter: dayIsOver ? Math.max(wait ?? 0, 3_600_000) : wait },
 		);
 	}
 	if (malformed)
