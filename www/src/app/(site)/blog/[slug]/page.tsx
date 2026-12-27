@@ -1,8 +1,9 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
+import { cache } from 'react';
 
 import { BlogArticle } from '@/components/blog/blog-article';
-import { getAllSlugs, getPostBySlug } from '@/lib/blog';
+import { getAllSlugs, getPostBySlug as loadPostBySlug } from '@/lib/blog';
 import { blogMarkdownPath } from '@/lib/blog-markdown';
 import { postLastModified } from '@/lib/blog-seo';
 import { clampMetaDescription } from '@/lib/page-seo';
@@ -12,6 +13,7 @@ type PageProps = {
 };
 
 const DEFAULT_SHARE_IMAGE = '/og-image.png';
+const getPostBySlug = cache(loadPostBySlug);
 
 export async function generateStaticParams() {
 	const slugs = await getAllSlugs();
