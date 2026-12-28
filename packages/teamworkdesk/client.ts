@@ -107,7 +107,8 @@ async function kindInTicket(
 /** The letters and digits of a text, because Desk may write its HTML in another way. */
 const letters = (text: unknown) =>
 	String(text ?? '')
-		.replace(/<[^>]*>|&\w+;/g, '')
+		.split(/<\/?[a-z][^<>]*>|&\w+;/i)
+		.join('')
 		.replace(/[^\p{L}\p{N}]/gu, '');
 const has = (id: unknown) => (message: Loose) =>
 	String(message.id) === String(id);

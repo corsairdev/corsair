@@ -632,6 +632,28 @@ test('a note that Desk did not save as a note is never reported as done', async 
 		await expect(note({ ticket: { id: 7 } }, listed)).rejects.toThrow(
 			'it can have gone to the customer',
 		);
+	// Desk can write the same text in another way, and what looks like a tag can be text.
+	mock.mockReset().mockImplementation(async (_, init) =>
+		Response.json(
+			init?.method === 'GET'
+				? {
+						messages: [
+							{
+								id: 5,
+								htmlBody: '<p>2 &lt; 3 and 5 &gt; 4</p>',
+								threadType: 'note',
+							},
+						],
+					}
+				: { ticket: { id: 7 } },
+		),
+	);
+	await expect(
+		api.messages.addNote({
+			ticketId: 7,
+			message: `2 < 3 and 5 > 4${'<'.repeat(64_000)}`,
+		}),
+	).resolves.toMatchObject({ ticket: { id: 7 } });
 	// When each of them is a note, ours is one too.
 	await expect(
 		note(
@@ -715,7 +737,8 @@ test('an empty text never goes out', () => {
 		'<!-- draft -->',
 		'<p><!-- a\nb --></p>',
 		'<!-- <img src="https://acme.test/a.png"> -->',
-		'<!--'.repeat(20_000),
+		'<!-- <img src="https://acme.test/a.png">',
+		'<!---->'.repeat(64_000),
 	]) {
 		for (const id of [
 			'messages.reply',
@@ -747,6 +770,19 @@ test('an empty text never goes out', () => {
 			message: '<!-- a --><p>Hi</p><!-- b -->',
 		}),
 	).toBe(true);
+	// One pass over the text: a pattern took seconds for comments that never end.
+	const start = performance.now();
+	for (const many of ['<!--', '<img ', '<!-- <img ']) {
+		const long = many.repeat(64_000);
+		expect(
+			takes('messages.reply', { ticketId: 7, message: `<p>Hi</p>${long}` }),
+		).toBe(true);
+		expect([
+			many,
+			takes('messages.reply', { ticketId: 7, message: long }),
+		]).toEqual([many, many === '<img ']);
+	}
+	expect(performance.now() - start).toBeLessThan(1000);
 	for (const link of [
 		'<https://acme.test>',
 		'<joe@acme.test>',
