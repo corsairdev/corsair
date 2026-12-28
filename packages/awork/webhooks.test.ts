@@ -449,6 +449,13 @@ describe('setting up a webhook', () => {
 		expect(there).toEqual([hook('c')]);
 	});
 
+	it('takes a changed one back without its ID', async () => {
+		there = [hook('b', { isActive: false }), hook('c')];
+		answers['PUT /b'] = () => Response.json(hook('b', { id: undefined }));
+		await expect(subscribe()).resolves.toEqual(saved('b'));
+		expect(calls).toEqual(['PUT /b', 'DELETE /c']);
+	});
+
 	it('does not count one that stays switched off', async () => {
 		there = [];
 		answers['POST'] = () => Response.json(hook('new', { isActive: false }));

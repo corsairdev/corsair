@@ -79,7 +79,11 @@ function client(resolved: string) {
 		create: async (form: Record<string, Raw>) =>
 			hook.parse(await ask('POST', '/webhooks', form)),
 		update: async (id: string, form: Record<string, Raw>) =>
-			hook.parse(await ask('PUT', '/webhooks/{id}', { id, ...form })),
+			// awork's description doesn't promise the ID in this reply.
+			hook.parse({
+				id,
+				...Object(await ask('PUT', '/webhooks/{id}', { id, ...form })),
+			}),
 		async remove(id: string) {
 			try {
 				await ask('DELETE', '/webhooks/{id}', { id });

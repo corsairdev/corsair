@@ -326,7 +326,7 @@ describe('the time of an entry', () => {
 	])('%s', async (_, before, change, expected) => {
 		holds(before);
 		await api.timeEntries.update({ timeEntryId: one, ...change });
-		const body = sent(1);
+		const body = sent(mock.mock.calls.length - 1);
 		expect(
 			Object.fromEntries(
 				Object.entries(body).filter(([name]) => TIMES.includes(name)),
@@ -384,7 +384,9 @@ describe('the time of an entry', () => {
 		);
 		expect(error.message).toContain(words);
 		expect(error.message).toContain('Nothing was changed.');
-		expect(mock).toHaveBeenCalledTimes(1);
+		expect(mock.mock.calls.every(([, init]) => init?.method === 'GET')).toBe(
+			true,
+		);
 	});
 	it('can be given as a length for a new entry', async () => {
 		holds({ id: one });
@@ -537,7 +539,7 @@ it.each([
 ] as const)(
 	'%s waits for a change of one of its entries',
 	async (name, field) => {
-		const entry: Record<string, unknown> = {
+		const entry: Record<string, boolean | string> = {
 			id: one,
 			isBilled: false,
 			isBillable: false,
@@ -566,6 +568,49 @@ it.each([
 					}),
 		]);
 		expect(entry).toMatchObject({ note: 'new', [field]: true });
+	},
+);
+
+it.each(['stop', 'pause'] as const)(
+	'a timer.%s and a change of the entry that runs do not undo each other',
+	async (name) => {
+		// The timer is changed before the update starts, or while its first, second or third request is on the way.
+		for (const when of [0, 1, 2, 3]) {
+			let entry: Record<string, string | number | boolean | null> = {
+				id: one,
+				userId: three,
+				isBilled: false,
+				note: 'old',
+				startDateUtc: '2026-12-01T00:00:00Z',
+				startTimeUtc: '09:00:00',
+				endDateUtc: null,
+				endTimeUtc: null,
+				duration: 0,
+			};
+			let requests = 0;
+			let timer: Promise<object | null> | undefined;
+			const change = () =>
+				(timer ??= api.timer[name]({ userId: three.toUpperCase() }));
+			mock.mockReset().mockImplementation(async (url, init) => {
+				if (++requests === when) change();
+				const seen = { ...entry };
+				await new Promise((done) => setTimeout(done, 5));
+				if (init?.method === 'GET') return Response.json(seen);
+				entry = String(url).includes('/timetracking/')
+					? {
+							...entry,
+							endDateUtc: '2026-12-01T00:00:00Z',
+							endTimeUtc: '10:00:00',
+							duration: 3600,
+						}
+					: { ...entry, ...JSON.parse(String(init?.body)) };
+				return Response.json(entry);
+			});
+			if (when === 0) change();
+			await api.timeEntries.update({ timeEntryId: one, note: 'new' });
+			await timer;
+			expect(entry).toMatchObject({ note: 'new', endTimeUtc: '10:00:00' });
+		}
 	},
 );
 
@@ -822,3 +867,30 @@ it('takes an own contact detail with a name', () => {
 		}).success,
 	).toBe(true);
 });
+
+it.each([
+	[
+		'https://127.0.0.7/private/offer.png',
+		'The file could not be read. Give a public https address',
+	],
+	[
+		'http://private.example.org/offer.png',
+		'The file could not be read. Give a public https address',
+	],
+	[
+		{ base64: 'A'.repeat(4) + 'private!' },
+		'The file could not be read. Give a public https address',
+	],
+])(
+	'sends nothing for a file it cannot read, whose address is not repeated',
+	async (file, words) => {
+		const error = await failure(
+			api.projects.uploadFile({ projectId: one, file }),
+		);
+		expect(error.message).toContain(words);
+		expect(error.message).toContain('Nothing was changed.');
+		expect(error.message).not.toMatch(/private|127/);
+		expect(error).toHaveProperty('status', 400);
+		expect(mock).not.toHaveBeenCalled();
+	},
+);

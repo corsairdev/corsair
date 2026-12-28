@@ -16,7 +16,7 @@ type Input<K extends Id> = z.input<(typeof inputs)[K]>;
 type Output<K extends Id> = z.output<(typeof outputs)[K]>;
 
 /** Where in a value something is wrong. A name that is not in the schema can be personal, so it is not repeated. */
-const place = (path: readonly PropertyKey[] | undefined, schema: unknown) => {
+const place = (path: readonly PropertyKey[] | undefined, schema: z.ZodType) => {
 	const known = fieldsOf(schema);
 	return path
 		?.map((key) =>

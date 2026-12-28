@@ -339,6 +339,7 @@ const hits = z
 	})
 	.nullish();
 /** Whether something is given besides the IDs that say which record it is. */
+// Arguments differ per operation, and only whether they are there counts.
 const changes = (args: Record<string, unknown>, ids: readonly string[]) =>
 	Object.entries(args).some(
 		([name, value]) => value !== undefined && !ids.includes(name),
@@ -702,7 +703,7 @@ export const aworkEndpointInputSchemas = {
 				.boolean()
 				.optional()
 				.describe(
-					'true shows the project only to its members and its creator. awork can delete the time tracked on a public project when it becomes private, so this is refused while the project shows tracked time. Time the connection may not see is not noticed',
+					'true shows the project only to its members and its creator. awork can delete the time tracked on a public project when it becomes private, so this is refused while the project shows tracked time. Time the connection may not see is not noticed, nor time that someone records at the same moment: nobody should track time on it until this is done',
 				),
 		})
 		.refine(

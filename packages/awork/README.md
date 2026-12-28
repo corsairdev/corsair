@@ -45,6 +45,6 @@ Deleting a project, task or company also touches its tracked time, so these oper
 
 awork allows 50 requests a second and 1,000 a minute.
 
-To receive events on your own server, give the webhook in awork a header `x-awork-secret` with a long random secret, and save the same secret as webhook_signature. Without a database, pass it to the plugin as webhookSecret instead, which works for the default tenant only. Deliveries without it are refused.
+To receive events on your own server, give the webhook in awork a header `x-awork-secret` with a long random secret, and save the same secret as webhook_signature. Without a database, pass it to the plugin as webhookSecret instead, which works for the default tenant only, and not for calls that name an account. Deliveries without it are refused.
 
 [awork API reference](https://developers.awork.com)

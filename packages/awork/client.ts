@@ -331,72 +331,87 @@ export async function send(resolved: string, id: Id, args: Loose) {
 	const keeps = KEEPS[id];
 	if (keeps)
 		return inTurn('awork', id, route, args, async () => {
-			const now: Loose = Object(
-				await before(() =>
-					call(
-						{ ...route, method: 'GET', body: undefined, riskLevel: 'read' },
-						args,
+			const read = async (): Promise<Loose> =>
+				Object(
+					await before(() =>
+						call(
+							{ ...route, method: 'GET', body: undefined, riskLevel: 'read' },
+							args,
+						),
 					),
-				),
-			);
-			const own = args[/\{(\w+)\}$/.exec(route.path)![1]!];
-			if (String(now.id).toLowerCase() !== String(own).toLowerCase())
-				return stop('the record as it is now could not be read');
-			const inPath = new Set(
-				[...route.path.matchAll(/\{(\w+)\}/g)].map(([, name]) => name),
-			);
-			const changes = Object.fromEntries(
-				Object.entries(args).filter(
-					([name, value]) => !inPath.has(name) && value !== undefined,
-				),
-			);
-			const body: Loose = {
-				...Object.fromEntries(keeps.map((name) => [name, now[name]])),
-				...changes,
-			};
-			// awork hides the details of a company that another workspace shares, so they would be lost.
-			if (id === 'companies.update' && now.isExternal === true)
-				return stop('the company belongs to another workspace');
-			if (id === 'projects.update' && now.isRetainer === true) {
-				if (args.timeBudget !== undefined)
-					return stop(
-						'the time budget of a retainer project comes from its retainers',
-					);
-				body.timeBudget = undefined;
-			}
-			if (
-				id === 'projects.update' &&
-				args.isPrivate === true &&
-				now.isPrivate !== true &&
-				Number(now.trackedDuration) > 0
-			)
-				return stop(
-					'awork can delete the tracked time of a public project that becomes private. Move its time entries to another project first',
 				);
-			if (id === 'timeEntries.update') {
+			const change = (now: Loose) => {
+				const own = args[/\{(\w+)\}$/.exec(route.path)![1]!];
+				if (String(now.id).toLowerCase() !== String(own).toLowerCase())
+					return stop('the record as it is now could not be read');
+				const inPath = new Set(
+					[...route.path.matchAll(/\{(\w+)\}/g)].map(([, name]) => name),
+				);
+				const changes = Object.fromEntries(
+					Object.entries(args).filter(
+						([name, value]) => !inPath.has(name) && value !== undefined,
+					),
+				);
+				const body: Loose = {
+					...Object.fromEntries(keeps.map((name) => [name, now[name]])),
+					...changes,
+				};
+				// awork hides the details of a company that another workspace shares, so they would be lost.
+				if (id === 'companies.update' && now.isExternal === true)
+					return stop('the company belongs to another workspace');
+				if (id === 'projects.update' && now.isRetainer === true) {
+					if (args.timeBudget !== undefined)
+						return stop(
+							'the time budget of a retainer project comes from its retainers',
+						);
+					body.timeBudget = undefined;
+				}
 				if (
-					now.isBilled === true &&
-					args.isBilled === undefined &&
-					PAID.some((name) => args[name] !== undefined)
+					id === 'projects.update' &&
+					args.isPrivate === true &&
+					now.isPrivate !== true &&
+					Number(now.trackedDuration) > 0
 				)
 					return stop(
-						'it was invoiced already. Give isBilled too: true if it stays invoiced, false if it has to be invoiced again',
+						'awork can delete the tracked time of a public project that becomes private. Move its time entries to another project first',
 					);
-				if (
-					now.taskId &&
-					args.taskId === undefined &&
-					args.projectId !== undefined &&
-					String(args.projectId).toLowerCase() !==
-						String(now.projectId).toLowerCase()
-				)
-					return stop(
-						'it belongs to a task of the project it is in. Give taskId too: a task of the new project, or null',
-					);
-				for (const name of ['start', 'end', 'duration']) delete body[name];
-				Object.assign(body, timing(now, args as Given, stop));
-			}
-			return whole(body);
+				if (id === 'timeEntries.update') {
+					if (
+						now.isBilled === true &&
+						args.isBilled === undefined &&
+						PAID.some((name) => args[name] !== undefined)
+					)
+						return stop(
+							'it was invoiced already. Give isBilled too: true if it stays invoiced, false if it has to be invoiced again',
+						);
+					if (
+						now.taskId &&
+						args.taskId === undefined &&
+						args.projectId !== undefined &&
+						String(args.projectId).toLowerCase() !==
+							String(now.projectId).toLowerCase()
+					)
+						return stop(
+							'it belongs to a task of the project it is in. Give taskId too: a task of the new project, or null',
+						);
+					for (const name of ['start', 'end', 'duration']) delete body[name];
+					Object.assign(body, timing(now, args as Given, stop));
+				}
+				return whole(body);
+			};
+			const now = await read();
+			// A timer stops through its person. Until this entry has an end, that must not happen
+			// between the look at it and the change, or the change would undo the stop.
+			if (id === 'timeEntries.update' && !now.endDateUtc && now.userId)
+				return inTurnAll('awork', 'timer', [String(now.userId)], async () =>
+					change(await read()),
+				);
+			return change(now);
 		});
+	if (id.startsWith('timer.') && route.riskLevel !== 'read')
+		return inTurnAll('awork', id, [String(args.userId)], () =>
+			call(route, args),
+		);
 	const body = form(id, args);
 	// timeEntries.update sends an entry back whole, so it must not run beside one of these.
 	if (id === 'timeEntries.setBilled' || id === 'timeEntries.setBillable')
