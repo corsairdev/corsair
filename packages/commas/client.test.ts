@@ -729,3 +729,27 @@ test('a word of success needs the record it is about', async () => {
 		await words(api.webhooks.delete({ webhookSubscriptionId: '184' })),
 	).toContain('Check the outcome before retrying');
 });
+
+test('a test event that was not sent is not done', async () => {
+	const run = (data: object) => {
+		mock.mockResolvedValueOnce(yes(data));
+		return api.webhooks.test({
+			webhookSubscriptionId: '184',
+			event_type: 'payment.succeeded',
+		});
+	};
+	expect(
+		await words(
+			run({ event_sent: false, response_status: 500, response_body: 'secret' }),
+		),
+	).toBe(
+		'Commas webhooks.test: the reply says that the test event was not sent, and that the address answered 500. Check the outcome before retrying.',
+	);
+	expect(
+		await words(run({ event_sent: false, response_status: null })),
+	).toContain('was not sent. Check');
+	// It was sent. What the address answered is for the caller to judge.
+	await expect(
+		run({ event_sent: true, response_status: 500 }),
+	).resolves.toMatchObject({ data: { response_status: 500 } });
+});

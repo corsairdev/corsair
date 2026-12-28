@@ -786,6 +786,24 @@ it('does not take words for a finished action', async () => {
 	])
 		await expect(approve(body)).rejects.toThrow('projects.approve');
 });
+it('takes an empty list for done when followers are removed, and only then', async () => {
+	const change = (id: string, body: object) => {
+		mock().mockResolvedValueOnce(Response.json(body));
+		return call(id, { userIDs: ['a1'], objID: 'b1', objCode: 'PROJ' });
+	};
+	expect(await change('followers.remove', { data: [] })).toEqual({ data: [] });
+	await expect(change('followers.add', { data: [] })).rejects.toThrow(
+		'followers.add',
+	);
+	for (const data of ['', 'Failed', [''], { success: false }])
+		await expect(change('followers.remove', { data })).rejects.toThrow(
+			'followers.remove',
+		);
+	for (const more of [{ error: 'private' }, { message: 'Not removed' }])
+		await expect(
+			change('followers.remove', { data: [], ...more }),
+		).rejects.toThrow('followers.remove');
+});
 it('leaves share tokens and logins out when all fields come back', async () => {
 	const saved = {
 		ID: 'a1',

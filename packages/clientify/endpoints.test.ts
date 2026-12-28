@@ -251,6 +251,8 @@ it('takes any answer to a new quote status for done, unless it names an error', 
 			'"rejected"',
 			'{"message":"rejected"}',
 			'{"id":1}',
+			'{"result":"ok"}',
+			'{"state":"rejected"}',
 		]) {
 			mock().mockResolvedValueOnce(new Response(body));
 			await expect(call(c.id, c.args)).resolves.toBeDefined();
@@ -268,6 +270,11 @@ it('takes any answer to a new quote status for done, unless it names an error', 
 			'"Not saved"',
 			'"Request refused"',
 			'{"message":"Request refused"}',
+			'{"result":"error"}',
+			'{"state":"failed"}',
+			'{"outcome":"denied"}',
+			'{"data":{"result":"error"}}',
+			JSON.stringify({ id: c.args.budget_id, result: 'error' }),
 			'<html>',
 		]) {
 			mock().mockResolvedValueOnce(new Response(body));

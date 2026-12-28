@@ -141,6 +141,9 @@ function saysDone(value: Unchecked, route: Route): boolean {
 			value.every((row) => saysDone(row, route))
 		);
 	if (route.says && says(value, route.says)) return true;
+	const left = route.emptied && at(value, route.emptied);
+	if (Array.isArray(left) && !left.length)
+		return !['error', 'errors', 'message'].some((name) => at(value, name));
 	if (route.says && !route.tells) return false;
 	if (value === null || typeof value !== 'object')
 		return !route.empty || value === null || value === true;

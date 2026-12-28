@@ -183,7 +183,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description:
-			'Close a business account for good. Its balance has to be zero and nothing may be pending. The main account cannot be closed. Qonto may ask the person to confirm it first: the reply then says sca_required and what to do next.',
+			'Close a business account for good. Its balance has to be zero and nothing may be pending. The main account cannot be closed. Qonto may ask the person to confirm it first: the reply then says sca_required and what to do next. The reply can still show the old state: read it again.',
 		headers: {
 			'X-Qonto-Sca-Session-Token': 'sca_session_token',
 			'X-Qonto-2fa-Preference': 'sca_method',
@@ -1017,7 +1017,8 @@ export const routes = {
 		path: '/v2/payment_links/{id}/deactivate',
 		query: [],
 		riskLevel: 'destructive',
-		description: 'Switch a payment link off. Nobody can pay with it any more.',
+		description:
+			'Switch a payment link off. Nobody can pay with it any more. The reply can still show the old state: read it again.',
 		tells: ['id'],
 	},
 	'terminals.list': {
@@ -1088,7 +1089,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description:
-			'Cancel a mandate. The client cannot be debited with it any more.',
+			'Cancel a mandate. The client cannot be debited with it any more. The reply can still show the old state: read it again.',
 		hide: ['sign_url', 'direct_debit_mandate.sign_url'],
 		tells: ['direct_debit_mandate', 'id'],
 		mayBeEmpty: true,
@@ -1129,7 +1130,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description:
-			'Stop a planned direct debit. Collections that are at the bank of the client already still go through.',
+			'Stop a planned direct debit. Collections that are at the bank of the client already still go through. The reply can still show the old state: read it again.',
 		hide: ['direct_debit_subscription.sign_url'],
 		scope: 'sepa_direct_debit.write',
 		tells: ['direct_debit_subscription.id'],
@@ -1339,7 +1340,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description:
-			'Cancel an unpaid invoice that was made in Qonto. A direct debit goes on: stop it with directDebitSubscriptions.cancel.',
+			'Cancel an unpaid invoice that was made in Qonto. A direct debit goes on: stop it with directDebitSubscriptions.cancel. The reply can still show the old state: read it again.',
 		hide: ['client_invoice.invoice_url'],
 		tells: ['client_invoice.id'],
 	},
@@ -1349,7 +1350,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'write',
 		description:
-			'Mark an invoice as paid, today unless you give paid_at. clientInvoices.unmarkAsPaid undoes it. A direct debit goes on: stop it with directDebitSubscriptions.cancel.',
+			'Mark an invoice as paid, today unless you give paid_at. clientInvoices.unmarkAsPaid undoes it. A direct debit goes on: stop it with directDebitSubscriptions.cancel. The reply can still show the old state: read it again.',
 		hide: ['client_invoice.invoice_url'],
 		tells: ['client_invoice.id'],
 	},
@@ -1602,7 +1603,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description:
-			'Pause a recurring invoice. The invoices of that time are not made later.',
+			'Pause a recurring invoice. The invoices of that time are not made later. The reply can still show the old state: read it again.',
 		tells: ['recurring_invoice.id'],
 	},
 	'recurringInvoices.reactivate': {
@@ -1620,7 +1621,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description:
-			'End a recurring invoice for good. Invoices that were made stay.',
+			'End a recurring invoice for good. Invoices that were made stay. The reply can still show the old state: read it again.',
 		tells: ['recurring_invoice.id'],
 	},
 	'reminders.list': {
@@ -1738,7 +1739,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description:
-			'Mark a supplier invoice as paid, today unless you give payment_date. No money moves. Undoing it sets it back to to_review, so approvals start again.',
+			'Mark a supplier invoice as paid, today unless you give payment_date. No money moves. Undoing it sets it back to to_review, so approvals start again. The reply can still show the old state: read it again.',
 		tells: ['id'],
 	},
 	'supplierInvoices.unmarkAsPaid': {

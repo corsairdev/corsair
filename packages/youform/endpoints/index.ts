@@ -53,11 +53,44 @@ const onlyWords = (raw: unknown) => {
 	);
 };
 
-/** Why a change that was accepted cannot be called done. */
+const ON = /\b(enabled|activated|active|(turned|switched|is|now) on)\b/i;
+const OFF =
+	/\b(disabled|deactivated|inactive|removed|(turned|switched|is|now) off)\b/i;
+const NO =
+	/\b(not|no|never|nothing|cannot|unable|fail\w*|error\w*|invalid|denied|refus\w*|can be|only|must|need\w*|requir\w*|upgrade|plan|pro)\b|n['’]t\b/i;
+/**
+ * Whether a reply fits a switch that was asked to be on or off. Youform documents a message
+ * without its words, so one that names neither side has to say that something was changed.
+ */
 // The reply has passed no schema yet.
-function doubt(route: Route, raw: unknown) {
+function fits(raw: unknown, on: boolean) {
+	const { message, data, success, status } = Object(raw);
+	const shown = Object(data).refill_link_enabled;
+	if (shown !== undefined && [true, 1, '1', 'true'].includes(shown) !== on)
+		return false;
+	const words = String(message ?? '');
+	const [yes, no] = [ON.test(words), OFF.test(words)];
+	if (yes !== no && yes !== on) return false;
+	// A plain yes or the saved record proves it. Anything else rests on the words.
+	return (
+		!words ||
+		success === true ||
+		/^(ok|success)$/i.test(String(status)) ||
+		Boolean(Object(data).id) ||
+		(!NO.test(words) &&
+			(yes !== no || /\b(success\w*|updated|saved|changed)\b/i.test(words)))
+	);
+}
+
+/** Why a change that was accepted cannot be called done. */
+// Arguments and replies differ per operation; here they are looked up by name.
+function doubt(route: Route, args: Record<string, unknown>, raw: unknown) {
 	if (route.riskLevel === 'read') return undefined;
-	if (!route.said && onlyWords(raw))
+	if (route.said)
+		return fits(raw, args.enable === true)
+			? undefined
+			: `its reply does not say that the link is ${args.enable ? 'on' : 'off'}. refill_link_enabled in submissions.list shows it`;
+	if (onlyWords(raw))
 		return 'its reply is only a message, which does not say that it worked';
 	return undefined;
 }
@@ -76,7 +109,7 @@ function operation<K extends Id>(
 		// Every input schema is an object. The transport reads only the keys the route names.
 		const values = input.data as Record<string, unknown>;
 		const raw = await send(ctx.key, id, values);
-		const unclear = doubt(routes[id], raw);
+		const unclear = doubt(routes[id], values, raw);
 		if (unclear)
 			throw new Error(
 				`Youform accepted ${id}, but ${unclear}. Check the outcome before retrying.`,

@@ -61,6 +61,24 @@ const onlyWords = (raw: unknown) => {
 const at = (reply: unknown, place: string) =>
 	place.split('.').reduce<unknown>((part, name) => Object(part)[name], reply);
 
+/** Items that all failed. The reply is not handed on then, so the codes of the API say why. */
+// The reply has passed no schema yet.
+function noneDone(
+	{ list, done }: NonNullable<Route['rows']>,
+	raw: unknown,
+): string | undefined {
+	const rows: unknown[] = [Object(raw)[list] ?? []].flat();
+	if (rows.some((row) => at(row, 'status') === done)) return undefined;
+	const codes = rows.map((row) => at(row, 'error.code') ?? '');
+	const why = [...new Set(codes.map(String))].filter((code) =>
+		/^[a-z_]{1,40}$/.test(code),
+	);
+	return (
+		`its reply shows nothing that was ${done}` +
+		(why.length ? ` (${why.slice(0, 4).join(', ')})` : '')
+	);
+}
+
 /** Why a change that was accepted cannot be called done. */
 // Arguments and replies differ per operation; here they are looked up by name.
 function doubt(route: Route, args: Record<string, unknown>, raw: unknown) {
@@ -73,7 +91,7 @@ function doubt(route: Route, args: Record<string, unknown>, raw: unknown) {
 			String(at(raw, where)).toLowerCase() !== String(args[name]).toLowerCase()
 		)
 			return `its reply does not show ${name} as it was sent`;
-	return undefined;
+	return route.rows && noneDone(route.rows, raw);
 }
 
 const LOOK = ' Check the outcome before retrying.';

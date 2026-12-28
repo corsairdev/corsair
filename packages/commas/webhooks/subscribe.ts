@@ -76,5 +76,10 @@ export const subscriber = (events: string[]) => ({
 		);
 		const failed = done.find((one) => one.status === 'rejected');
 		if (failed) throw failed.reason;
+		// An answer without an error does not say that the webhook is gone, so the list decides.
+		if (done.length && (await at(ctx, target)).length)
+			throw new Error(
+				'Commas still lists the webhook at our address after the deletion, so it can go on sending.',
+			);
 	},
 });

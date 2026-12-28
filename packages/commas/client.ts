@@ -215,6 +215,19 @@ function charged(reply: unknown) {
 	};
 }
 
+/** The call can work while the test event does not go out. */
+// Replies have passed no schema yet, so anything can come in.
+function refuseUnsent(reply: unknown) {
+	const { event_sent, response_status } = Object(Object(reply).data);
+	if (event_sent !== false) return;
+	const answer = /^\d{3}$/.test(String(response_status))
+		? `, and that the address answered ${response_status}`
+		: '';
+	throw new Error(
+		`Commas webhooks.test: the reply says that the test event was not sent${answer}. Check the outcome before retrying.`,
+	);
+}
+
 /** Sends one operation with an API key. */
 export async function send(resolved: string, id: Id, args: Loose) {
 	if (id === 'webhooks.create') {
@@ -238,6 +251,7 @@ export async function send(resolved: string, id: Id, args: Loose) {
 		return narrowed(resolved, id, args);
 	const reply = await request(resolved, id, args);
 	if (id === 'customers.charge') return charged(reply);
+	if (id === 'webhooks.test') refuseUnsent(reply);
 	return id.startsWith('webhooks.') || id === 'checkoutSessions.get'
 		? masked(reply, id === 'webhooks.create')
 		: reply;

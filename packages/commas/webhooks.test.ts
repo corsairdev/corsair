@@ -302,8 +302,26 @@ describe('setup', () => {
 		// An earlier setup could not remove 184, and 185 is the one that was saved.
 		hooks.push({ id: '185', webhook_url: target });
 		await drop(`185 ${target}`);
-		expect(sent.slice(-2).sort()).toEqual(['DELETE 184', 'DELETE 185']);
+		expect(sent.slice(1, 2)).toEqual(['GET']);
+		expect(sent.slice(2, 4).sort()).toEqual(['DELETE 184', 'DELETE 185']);
 		expect(hooks.map(({ id }) => id)).toEqual(['183']);
+	});
+
+	test('looks again after a deletion, and fails when a webhook is still there', async () => {
+		const drop = () =>
+			contract.unsubscribe!(ctx, { vendorId: `184 ${target}` } as never);
+		const usual = mock.getMockImplementation()!;
+		// A good status, and the webhook stays.
+		mock.mockImplementation(async (address, init) =>
+			init?.method === 'DELETE' ? yes([]) : usual(address, init),
+		);
+		await expect(drop()).rejects.toThrow(
+			'still lists the webhook at our address',
+		);
+		mock.mockImplementation(usual);
+		sent = [];
+		await drop();
+		expect(sent).toEqual(['GET', 'DELETE 184', 'GET']);
 	});
 
 	test('says so when one of them could not be removed, after trying all', async () => {

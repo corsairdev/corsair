@@ -21,6 +21,8 @@ export type Route = {
 	mixed?: boolean;
 	/** Where the reply shows a value of the request, which has to be the one that was sent. */
 	shows?: Readonly<Record<string, string>>;
+	/** Items succeed or fail one by one: the list with a row for each, and the status of one that was done. */
+	rows?: Readonly<{ list: string; done: string }>;
 	riskLevel: 'read' | 'write' | 'destructive';
 	irreversible?: boolean;
 	description: string;
