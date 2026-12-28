@@ -346,8 +346,32 @@ it('says so when an opportunity was not saved', async () => {
 		await expect(call(c.id, c.args)).resolves.toMatchObject({ Status });
 	}
 	mock().mockResolvedValueOnce(Response.json({ ...twin, Status: 1 }));
+	const stopped = call(c.id, c.args);
+	await expect(stopped).rejects.toThrow(
+		'Status is 1 and not 0. Look at the opportunity o1 with opportunities.get,',
+	);
+	// With a status the approval would be given back, although the lead can be changed.
+	await expect(stopped).rejects.not.toHaveProperty('status');
+	mock().mockResolvedValueOnce(
+		Response.json({
+			...twin,
+			Status: 1,
+			CreatedOpportunityId: 'o2',
+			ConflictedOpportunityId: false,
+		}),
+	);
 	await expect(call(c.id, c.args)).rejects.toThrow(
-		'Status is 1 and not 0. Look at the opportunity',
+		'Look at the opportunity o2 with',
+	);
+	mock().mockResolvedValueOnce(
+		Response.json({
+			...twin,
+			Status: 1,
+			ConflictedOpportunityId: 'a private text',
+		}),
+	);
+	await expect(call(c.id, c.args)).rejects.toThrow(
+		'Look at the opportunity of this lead with',
 	);
 	mock().mockResolvedValueOnce(
 		Response.json({ ...twin, ConflictedOpportunityId: false }),
@@ -393,9 +417,7 @@ it('never reports a finished change as failed', async () => {
 	const change = cases.find(
 		(c) => byId[c.id]!.riskLevel !== 'read' && !byId[c.id]!.empty && !c.before,
 	)!;
-	// One reply is not what the reference shows, the others can't be read at all.
 	const replies: [string, string][] = [
-		['"text"', 'but its reply was unexpected'],
 		['{"id":', "but its reply couldn't be read"],
 		['<html>', "but its reply couldn't be read"],
 	];
@@ -445,12 +467,15 @@ it('takes only the documented answer to a change for done', async () => {
 		];
 		if (empty) words.push('false', '0', '"Failed"', '["x"]');
 		else if (!mayBeEmpty && (!open || tells)) words.push('{}');
+		// Without the fields that prove it, nobody says that the change was accepted.
+		if (tells && !empty) words.push('', 'null', 'true', '7', '"text"');
 		for (const body of words) {
 			answer(c, new Response(body));
 			const { message } = await refusal(c);
 			expect(message).toContain(c.id);
 			expect(message).toContain('Check the outcome before retrying');
 			expect(message).not.toContain('private');
+			expect(message).not.toContain('accepted');
 		}
 	}
 });

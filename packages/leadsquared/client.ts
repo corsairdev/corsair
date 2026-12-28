@@ -141,7 +141,11 @@ function saysDone(value: Unchecked, route: Route): boolean {
 	if (Array.isArray(value) && route.tells)
 		return value.length > 0 && value.every((item) => saysDone(item, route));
 	if (value === null || typeof value !== 'object' || Array.isArray(value))
-		return !route.empty || value === null || value === true;
+		// Nothing at all is only an answer where the reference shows no body. A change that is
+		// proven by a field of its reply isn't done without it.
+		return route.empty
+			? value === null || value === true
+			: !route.tells && !route.shows;
 	const names = Object.entries(value)
 		.filter(([, item]) => item !== null && item !== false && item !== '')
 		.map(([name]) => name);
@@ -281,6 +285,15 @@ async function readBody(response: Response) {
 	}
 	return Buffer.concat(chunks);
 }
+
+// Puts the ID to look at into the advice, such as {Id|OtherId}. The caller doesn't get the
+// reply, and would have to search for it. Whatever isn't shaped like an ID stays out.
+const withId = (advice: string, value: Unchecked) =>
+	advice.replace(/\{([\w|]+)\}/g, (_, names: string) => {
+		const name = names.split('|').find((path) => proves(value, path));
+		const id = name ? String(at(value, name)) : '';
+		return /^[\w-]{1,64}$/.test(id) ? id : 'of this lead';
+	});
 
 export async function send(
 	credential: string,
@@ -461,7 +474,10 @@ export async function send(
 				', but in its reply ' +
 				other +
 				'. ' +
-				(route.advice ?? 'Read the record first, and do not send this again.'),
+				withId(
+					route.advice ?? 'Read the record first, and do not send this again.',
+					value,
+				),
 		);
 	if (route.empty) return null;
 	if (route.maskUrls && value && typeof value === 'object')

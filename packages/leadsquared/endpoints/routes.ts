@@ -614,7 +614,7 @@ export const routes = {
 		tells: ['CreatedOpportunityId', 'ConflictedOpportunityId'],
 		becomes: { Status: [0, 2] },
 		advice:
-			'Look at the opportunity that ConflictedOpportunityId names, and at the lead and its activities, before you try again: LeadSquared does not say whether the lead was changed.',
+			'Look at the opportunity {ConflictedOpportunityId|CreatedOpportunityId} with opportunities.get, and at the lead and its activities, before you try again: LeadSquared does not say whether the lead was changed.',
 	},
 	'opportunities.update': {
 		method: 'POST',
