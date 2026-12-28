@@ -29,7 +29,7 @@ function operation<I extends z.ZodType, O extends z.ZodType>(
 	const output = r.page(schema);
 	const endpoint: Route<I, O>['endpoint'] = async (ctx, args) => {
 		const parsed = input.safeParse(args);
-		if (!parsed.success) throw inputError('ListenBrainz', parsed.error);
+		if (!parsed.success) throw inputError('ListenBrainz', input, parsed.error);
 		const options = route(parsed.data);
 		const response = await request(ctx.key, options);
 		const result = output.safeParse(response);

@@ -101,7 +101,7 @@ function operation<I extends z.ZodType, O extends z.ZodType>(
 	> = async (ctx, args) => {
 		const parsed = input.safeParse(args);
 		if (!parsed.success)
-			throw inputError('Jira Service Management', parsed.error);
+			throw inputError('Jira Service Management', input, parsed.error);
 		const result = output.safeParse(await run(ctx, parsed.data));
 		if (!result.success)
 			throw new Error(

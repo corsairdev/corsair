@@ -701,7 +701,7 @@ function operation<I extends z.ZodType, O extends z.ZodType>(
 		z.output<O>
 	> = async (ctx, args) => {
 		const parsed = input.safeParse(args);
-		if (!parsed.success) throw inputError('ServiceTitan', parsed.error);
+		if (!parsed.success) throw inputError('ServiceTitan', input, parsed.error);
 		if (riskLevel !== 'read') {
 			// Deferred approval can resolve a different Corsair login for the same ServiceTitan tenant.
 			const accountId = ctx.keys ? await ctx.$getAccountId() : 'default';

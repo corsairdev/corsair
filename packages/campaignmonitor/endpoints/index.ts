@@ -136,7 +136,8 @@ function operation<I extends z.ZodType, O extends z.ZodType>(
 		z.output<O>
 	> = async (ctx, args) => {
 		const parsed = input.safeParse(args);
-		if (!parsed.success) throw inputError('Campaign Monitor', parsed.error);
+		if (!parsed.success)
+			throw inputError('Campaign Monitor', input, parsed.error);
 		const result = output.safeParse(await run(ctx.key, parsed.data));
 		if (!result.success)
 			throw new Error(

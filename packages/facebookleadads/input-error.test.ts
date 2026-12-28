@@ -1,5 +1,7 @@
 import { facebookleadadsEndpoints } from './endpoints';
 
+// unknown: every operation has its own input, output and context type, and these
+// calls break the input type on purpose.
 type Call = (ctx: unknown, args: unknown) => Promise<unknown>;
 const calls = (tree: object): Call[] =>
 	Object.values(tree).flatMap((v) => (typeof v === 'function' ? v : calls(v)));
