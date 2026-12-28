@@ -1,6 +1,6 @@
 import { logEventFromContext } from 'corsair/core';
 import { makeAuthenticatedSheetsRequest } from '../client';
-import type { GoogleSheetsEndpoints } from '../index';
+import type { GoogleSheetsContext, GoogleSheetsEndpoints } from '../index';
 import type {
 	AppendValuesResponse,
 	SheetProperties,
@@ -250,6 +250,54 @@ async function tabNames(
 	}
 }
 
+const LOOKUP_BATCH = 500;
+const SAVES_AT_ONCE = 5;
+
+// Each save is two database round trips, so a 1,000-row tab saved one row after
+// another took up to 24 seconds. Look the rows up together, skip the ones that
+// have not changed, and save the rest a few at a time.
+async function saveRows(
+	rows: GoogleSheetsContext['db']['rows'],
+	spreadsheetId: string,
+	sheetName: string,
+	values: NonNullable<ValueRange['values']>,
+): Promise<void> {
+	const records = values.flatMap((rowValues, i) => {
+		if (!rowValues) return [];
+		const range = `${sheetName}!${i + 1}:${i + 1}`;
+		return {
+			rowId: `${spreadsheetId}_${sheetName}_${range}`,
+			spreadsheetId,
+			sheetName,
+			range,
+			values: rowValues,
+		};
+	});
+
+	for (let i = 0; i < records.length; i += LOOKUP_BATCH) {
+		const batch = records.slice(i, i + LOOKUP_BATCH);
+		const saved = new Map(
+			(await rows.findManyByEntityIds(batch.map((r) => r.rowId))).map((r) => [
+				r.entity_id,
+				r.data.values,
+			]),
+		);
+		const changed = batch.filter(
+			(r) => JSON.stringify(saved.get(r.rowId)) !== JSON.stringify(r.values),
+		);
+		for (let j = 0; j < changed.length; j += SAVES_AT_ONCE) {
+			await Promise.all(
+				changed.slice(j, j + SAVES_AT_ONCE).map((r) =>
+					rows.upsertByEntityId(r.rowId, {
+						...r,
+						createdAt: new Date(),
+					}),
+				),
+			);
+		}
+	}
+}
+
 export const getRows: GoogleSheetsEndpoints['sheetsGetRows'] = async (
 	ctx,
 	input,
@@ -268,23 +316,12 @@ export const getRows: GoogleSheetsEndpoints['sheetsGetRows'] = async (
 
 	if (result.values && ctx.db.rows) {
 		try {
-			const sheetName = input.sheetName || 'Sheet1';
-			for (let i = 0; i < result.values.length; i++) {
-				const rowValues = result.values[i];
-				if (rowValues) {
-					const rowIndex = i + 1;
-					const rowRange = `${sheetName}!${rowIndex}:${rowIndex}`;
-					const rowId = `${input.spreadsheetId}_${sheetName}_${rowRange}`;
-					await ctx.db.rows.upsertByEntityId(rowId, {
-						rowId,
-						spreadsheetId: input.spreadsheetId,
-						sheetName,
-						range: rowRange,
-						values: rowValues,
-						createdAt: new Date(),
-					});
-				}
-			}
+			await saveRows(
+				ctx.db.rows,
+				input.spreadsheetId,
+				input.sheetName || 'Sheet1',
+				result.values,
+			);
 		} catch (error) {
 			console.warn('Failed to save rows to database:', error);
 		}

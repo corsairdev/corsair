@@ -269,3 +269,84 @@ describe('googlesheets sheets.getRows tab names', () => {
 		expect(result.sheetNames).toBeUndefined();
 	});
 });
+
+describe('googlesheets sheets.getRows saving', () => {
+	// The one part of the entity store getRows uses, with the calls counted.
+	const makeRowStore = () => {
+		const saved = new Map<string, Record<string, unknown>>();
+		let writing = 0;
+		const store = {
+			mostAtOnce: 0,
+			saved,
+			findManyByEntityIds: jest.fn(async (ids: string[]) =>
+				ids.flatMap((id) =>
+					saved.has(id) ? [{ entity_id: id, data: saved.get(id) }] : [],
+				),
+			),
+			upsertByEntityId: jest.fn(
+				async (id: string, data: Record<string, unknown>) => {
+					store.mostAtOnce = Math.max(store.mostAtOnce, ++writing);
+					await new Promise((resolve) => setImmediate(resolve));
+					saved.set(id, data);
+					writing--;
+				},
+			),
+			deleteByEntityId: jest.fn(async () => true),
+		};
+		return store;
+	};
+	const tab = (n: number) =>
+		Array.from({ length: n }, (_, i) => [`row ${i + 1}`, String(i)]);
+	const read = (rows: ReturnType<typeof makeRowStore>, values: unknown) => {
+		mockRequest.mockResolvedValueOnce({ values });
+		return getRows(makeCtx({ rows }), {
+			spreadsheetId: 's1',
+			sheetName: 'Tab',
+			range: "'Tab'!A1:ZZ1000",
+		});
+	};
+
+	beforeEach(() => mockRequest.mockReset());
+
+	it('saves every row of a 1,000-row tab, five at a time', async () => {
+		const rows = makeRowStore();
+		await read(rows, tab(1000));
+
+		expect(rows.saved.size).toBe(1000);
+		expect(rows.saved.get('s1_Tab_Tab!1000:1000')).toMatchObject({
+			spreadsheetId: 's1',
+			sheetName: 'Tab',
+			range: 'Tab!1000:1000',
+			values: ['row 1000', '999'],
+		});
+		expect(rows.findManyByEntityIds).toHaveBeenCalledTimes(2);
+		expect(rows.mostAtOnce).toBe(5);
+	});
+
+	it('writes only the row that changed when the tab is read again', async () => {
+		const rows = makeRowStore();
+		await read(rows, tab(1000));
+		rows.upsertByEntityId.mockClear();
+
+		await read(
+			rows,
+			tab(1000).map((r, i) => (i === 2 ? ['edited', '2'] : r)),
+		);
+
+		expect(rows.upsertByEntityId.mock.calls).toEqual([
+			['s1_Tab_Tab!3:3', expect.objectContaining({ values: ['edited', '2'] })],
+		]);
+	});
+
+	it('still returns the rows when they cannot be saved', async () => {
+		const warn = jest
+			.spyOn(console, 'warn')
+			.mockImplementation(() => undefined);
+		const rows = makeRowStore();
+		rows.findManyByEntityIds.mockRejectedValueOnce(new Error('db down'));
+
+		await expect(read(rows, tab(2))).resolves.toEqual({ values: tab(2) });
+		expect(warn).toHaveBeenCalled();
+		warn.mockRestore();
+	});
+});
