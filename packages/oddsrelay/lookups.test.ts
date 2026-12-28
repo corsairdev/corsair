@@ -163,12 +163,30 @@ describe('coverage', () => {
 		});
 		expect(sent[0]!.headers.get('Authorization')).toBe(`Bearer ${KEY}`);
 	});
+	it('does not take a broken table for an empty one', async () => {
+		const wrong = [
+			{},
+			{ products: { raw: {} }, markets: { raw: [] } },
+			{ products: { raw: { bookmakers: {}, exchanges: [] } } },
+			{ products: { raw: { bookmakers: [{ key: 'bet365' }], exchanges: [] } } },
+		];
+		for (const run of [api.coverage.get, api.coverage.getForKey])
+			for (const body of wrong) {
+				answer(Response.json(body));
+				const error = await caught(run({ product: 'raw' }));
+				expect(error).toMatchObject({ status: 502 });
+				expect(error.message).toContain('could not be read');
+			}
+	});
 	it('says when a region has no such board', async () => {
-		for (const run of [api.coverage.get, api.coverage.getForKey]) {
+		for (const [run, raw] of [
+			[api.coverage.get, []],
+			[api.coverage.getForKey, { bookmakers: [], exchanges: [] }],
+		] as const) {
 			answer(
 				Response.json({
 					region: 'us',
-					products: { raw: [] },
+					products: { raw },
 					markets: { raw: [] },
 				}),
 			);

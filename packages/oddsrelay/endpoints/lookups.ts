@@ -1,13 +1,15 @@
 import type { z } from 'zod';
 import type { Raw } from '../client';
 import { json, refusal } from '../client';
-import { oddsrelayEndpointOutputSchemas as outputs } from './types';
+import {
+	coverageTables,
+	oddsrelayEndpointOutputSchemas as outputs,
+} from './types';
 
 /* OddsRelay answers these with whole tables of up to 240 KB. Here they come down to the part that was asked for. */
 
 type Fields = Record<string, Raw>;
 const fields = (value: Raw): Fields => Object(value);
-const rows = (value: Raw): Fields[] => (Array.isArray(value) ? value : []);
 
 const plain = (text: string) =>
 	text
@@ -117,63 +119,68 @@ type Coverage = {
 	bookmaker?: string;
 	region?: string;
 };
-const none = (id: 'coverage.get' | 'coverage.getForKey', args: Coverage) =>
-	refusal(
-		id,
-		404,
-		`${args.product} is not served in region ${args.region ?? 'uk'}. regions.list shows what each region has.`,
+/** Reads the whole table and gives the board that was asked for. */
+async function board<K extends keyof typeof coverageTables>(
+	id: K,
+	key: string | undefined,
+	{ product, region }: Coverage,
+) {
+	const answer = coverageTables[id].safeParse(
+		await json({ id, key, path: '/v2/coverage', query: { region } }),
 	);
+	if (!answer.success)
+		throw refusal(id, 502, 'the coverage table could not be read.');
+	// The schema for this id checked the value; indexing by id widened its type.
+	const table = answer.data as z.output<(typeof coverageTables)[K]>;
+	if (!Object.hasOwn(table.products, product))
+		throw refusal(
+			id,
+			404,
+			`${product} is not served in region ${region ?? 'uk'}. regions.list shows what each region has.`,
+		);
+	return table;
+}
 
 /** The view without a key, because only that one lists the market keys. */
-export async function coverage(args: Coverage): Promise<Raw> {
-	const id = 'coverage.get';
-	const { region } = args;
-	const all = fields(
-		await json({ id, path: '/v2/coverage', query: { region } }),
-	);
-	const products = fields(all.products);
-	if (!Object.hasOwn(products, args.product)) throw none(id, args);
+export async function coverage(args: Coverage) {
+	const { product, sport, bookmaker } = args;
+	const table = await board('coverage.get', undefined, args);
 	return {
-		region: all.region,
-		generated_at: all.generated_at,
-		product: args.product,
-		markets: fields(all.markets)[args.product],
-		bookmakers: rows(products[args.product]).filter(
+		region: table.region,
+		generated_at: table.generated_at,
+		product,
+		markets: table.markets[product],
+		bookmakers: table.products[product]!.filter(
 			(row) =>
-				(!args.sport || row.sport === args.sport) &&
-				(!args.bookmaker || row.bookmaker === args.bookmaker),
+				(!sport || row.sport === sport) &&
+				(!bookmaker || row.bookmaker === bookmaker),
 		),
 	};
 }
 
 /** The view of the account, with the number of events and the time of the last read. */
-export async function account(key: string, args: Coverage): Promise<Raw> {
-	const id = 'coverage.getForKey';
-	const { region } = args;
-	const all = fields(
-		await json({ id, key, path: '/v2/coverage', query: { region } }),
-	);
-	const products = fields(all.products);
-	if (!Object.hasOwn(products, args.product)) throw none(id, args);
-	const board = fields(products[args.product]);
-	const pick = (venues: Raw) =>
-		rows(venues)
-			.filter((one) => !args.bookmaker || one.key === args.bookmaker)
+export async function account(key: string, args: Coverage) {
+	const { product, sport, bookmaker } = args;
+	const table = await board('coverage.getForKey', key, args);
+	const { bookmakers, exchanges } = table.products[product]!;
+	const pick = (venues: typeof bookmakers) =>
+		venues
+			.filter((one) => !bookmaker || one.key === bookmaker)
 			.map((one) => ({
 				...one,
 				sports: Object.fromEntries(
-					Object.entries(fields(one.sports)).filter(
-						([sport]) => !args.sport || sport === args.sport,
+					Object.entries(one.sports).filter(
+						([name]) => !sport || name === sport,
 					),
 				),
 			}))
 			.filter((one) => Object.keys(one.sports).length > 0);
 	return {
-		region: all.region,
-		generated_at: all.generated_at,
-		product: args.product,
-		bookmakers: pick(board.bookmakers),
-		exchanges: pick(board.exchanges),
+		region: table.region,
+		generated_at: table.generated_at,
+		product,
+		bookmakers: pick(bookmakers),
+		exchanges: pick(exchanges),
 	};
 }
 

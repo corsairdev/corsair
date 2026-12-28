@@ -594,6 +594,29 @@ const seen = z.record(
 );
 const venue = z.looseObject({ key: z.string(), name: text, sports: seen });
 
+const carried = z.looseObject({
+	bookmaker: z.string(),
+	sport: z.string(),
+	status: text.describe('live or interrupted_24h.'),
+});
+/** What OddsRelay sends before it is cut down to one board. It is checked first, so that a broken list is not taken for an empty one. */
+export const coverageTables = {
+	'coverage.get': z.looseObject({
+		region: text,
+		generated_at: text,
+		products: z.record(z.string(), z.array(carried)),
+		markets: z.record(z.string(), z.array(z.string())),
+	}),
+	'coverage.getForKey': z.looseObject({
+		region: text,
+		generated_at: text,
+		products: z.record(
+			z.string(),
+			z.looseObject({ bookmakers: z.array(venue), exchanges: z.array(venue) }),
+		),
+	}),
+};
+
 export const oddsrelayEndpointOutputSchemas = {
 	'sports.search': z.strictObject({
 		data: z
@@ -687,13 +710,7 @@ export const oddsrelayEndpointOutputSchemas = {
 		generated_at: text,
 		product: z.string(),
 		markets: z.array(z.string()).describe('The market keys of this board.'),
-		bookmakers: z.array(
-			z.looseObject({
-				bookmaker: z.string(),
-				sport: z.string(),
-				status: text.describe('live or interrupted_24h.'),
-			}),
-		),
+		bookmakers: z.array(carried),
 	}),
 	'coverage.getForKey': z.strictObject({
 		region: text,
@@ -825,6 +842,8 @@ export const oddsrelayEndpointOutputSchemas = {
 				dims: words.describe('The filters that lower it.'),
 			}),
 		),
+		// OddsRelay documents these tables only as an object. In the live answers a filter holds numbers, letters, lists and
+		// tables of its own, not the same for each board, so a stricter type would refuse the next row they add.
 		points: z
 			.record(z.string(), z.unknown())
 			.optional()
