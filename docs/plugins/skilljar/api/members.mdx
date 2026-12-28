@@ -1,0 +1,652 @@
+---
+title: "Skilljar API: Members"
+sidebarTitle: "Members"
+description: "Skilljar API reference for Members: 11 `skilljar.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Skilljar API reference](/plugins/skilljar/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## add
+
+`members.add`
+
+Add a person to a domain, which gives them access to it. Someone Skilljar already knows by the email address is added with the name they have. members.invite sends them an invitation.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.skilljar.api.members.add({
+	domain_name: 'learn.example.com',
+	user: { email: 'sam@example.org', first_name: 'Sam', last_name: 'Example' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `domain_name` | `string` | Yes | Name of the domain, such as learn.example.com, from domains.list |
+| `user` | `object` | Yes | The person: email, and if you like first_name and last_name |
+| `active` | `boolean` | No | false adds them without access to a private domain |
+| `marketing_optin` | `boolean \| null` | No | Whether the person agreed to marketing messages. Only what they really chose. null if they were not asked |
+| `expires_at` | `string \| null` | No | When their access to a private domain ends. null for never |
+
+<AccordionGroup>
+<Accordion title="user full type">
+
+```text
+{
+  email: string,
+  first_name?: string,
+  last_name?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user` | `object` | Yes | — |
+| `active` | `boolean \| number \| string \| null` | No | — |
+| `marketing_optin` | `boolean \| number \| string \| null` | No | — |
+| `enrolled_at` | `string \| number \| null` | No | — |
+| `expires_at` | `string \| number \| null` | No | — |
+| `access_code` | `object \| null` | No | — |
+| `signup_fields` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="user full type">
+
+```text
+{
+  id?: string | number | null,
+  email?: string | number | null,
+  first_name?: string | number | null,
+  last_name?: string | number | null,
+  full_name?: string | number | null
+}
+```
+</Accordion>
+
+<Accordion title="access_code full type">
+
+```text
+{
+  id?: string | number | null,
+  code?: string | number | null,
+  pool?: {
+    id?: string | number | null,
+    name?: string | number | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="signup_fields full type">
+
+```text
+{
+  signup_field?: {
+    id?: string | number | null,
+    label?: string | number | null
+  } | null,
+  value?: string | number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## addMany
+
+`members.addMany`
+
+Add up to 1,000 people to a domain at once, which gives them access. Skilljar checks the whole list first and refuses it if one entry is wrong. It then adds them in the background, so look with members.list whether they are there.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.skilljar.api.members.addMany({
+	domain_name: 'learn.example.com',
+	users: [{ email: 'sam@example.org', first_name: 'Sam', last_name: 'Example' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `domain_name` | `string` | Yes | Name of the domain, such as learn.example.com, from domains.list |
+| `users` | `object[]` | Yes | The people, each with email and if you like first_name, last_name, active, marketing_optin and expires_at. active is true if left out |
+
+<AccordionGroup>
+<Accordion title="users full type">
+
+```text
+{
+  email: string,
+  first_name?: string,
+  last_name?: string,
+  active?: boolean,
+  marketing_optin?: boolean | null,
+  expires_at?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `null`
+
+
+---
+
+## get
+
+`members.get`
+
+Get one member of a domain with access and the answers from signing up.
+
+**Risk:** `read`
+
+```ts
+await corsair.skilljar.api.members.get({ domain_name: 'learn.example.com', user_id: 'u7k2m9x4qz1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `domain_name` | `string` | Yes | Name of the domain, such as learn.example.com, from domains.list |
+| `user_id` | `string` | Yes | Student ID, from students.list or members.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user` | `object` | Yes | — |
+| `active` | `boolean \| number \| string \| null` | No | — |
+| `marketing_optin` | `boolean \| number \| string \| null` | No | — |
+| `enrolled_at` | `string \| number \| null` | No | — |
+| `expires_at` | `string \| number \| null` | No | — |
+| `access_code` | `object \| null` | No | — |
+| `signup_fields` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="user full type">
+
+```text
+{
+  id?: string | number | null,
+  email?: string | number | null,
+  first_name?: string | number | null,
+  last_name?: string | number | null,
+  full_name?: string | number | null
+}
+```
+</Accordion>
+
+<Accordion title="access_code full type">
+
+```text
+{
+  id?: string | number | null,
+  code?: string | number | null,
+  pool?: {
+    id?: string | number | null,
+    name?: string | number | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="signup_fields full type">
+
+```text
+{
+  signup_field?: {
+    id?: string | number | null,
+    label?: string | number | null
+  } | null,
+  value?: string | number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getInvite
+
+`members.getInvite`
+
+Get one invitation: when it was sent and used. The link is left out, because it signs the person in.
+
+**Risk:** `read`
+
+```ts
+await corsair.skilljar.api.members.getInvite({ domain_name: 'learn.example.com', user_id: 'u7k2m9x4qz1', domain_user_invite_id: 'v5c2x7z8lk4' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `domain_name` | `string` | Yes | Name of the domain, such as learn.example.com, from domains.list |
+| `user_id` | `string` | Yes | Student ID, from students.list or members.list |
+| `domain_user_invite_id` | `string` | Yes | Invitation ID, from members.listInvites |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `sent_at` | `string \| number \| null` | No | — |
+| `used_at` | `string \| number \| null` | No | — |
+| `invite_url` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## invite
+
+`members.invite`
+
+Invite a member to a domain. Skilljar emails them unless send_email is false. The reply has the link to join. It is meant for that person only.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.skilljar.api.members.invite({ domain_name: 'learn.example.com', user_id: 'u7k2m9x4qz1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `domain_name` | `string` | Yes | Name of the domain, such as learn.example.com, from domains.list |
+| `user_id` | `string` | Yes | Student ID, from students.list or members.list |
+| `send_email` | `boolean` | No | false makes the link without sending an email |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `sent_at` | `string \| number \| null` | No | — |
+| `used_at` | `string \| number \| null` | No | — |
+| `invite_url` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## list
+
+`members.list`
+
+List the students of one domain, with whether they are active and when their access ends.
+
+**Risk:** `read`
+
+```ts
+await corsair.skilljar.api.members.list({ domain_name: 'learn.example.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `domain_name` | `string` | Yes | Name of the domain, such as learn.example.com, from domains.list |
+| `user__email` | `string` | No | Only the student with this email address |
+| `user__first_name` | `string` | No | Only this first name. Capitals count |
+| `user__last_name` | `string` | No | Only this last name. Capitals count |
+| `active` | `boolean` | No | true gives only active members, false only inactive ones |
+| `signup_field_id` | `string` | No | Only people who answered this question: an ID from domains.listSignupFields |
+| `signup_field_label` | `string` | No | Only people who answered the question with this label. Capitals count |
+| `signup_field_value` | `string` | No | Only people with this answer. Capitals count |
+| `include_signup_field_data` | `boolean` | No | true adds the answers people gave when they signed up |
+| `page` | `number` | No | Which page of the results. The first one if left out |
+| `page_size` | `number` | No | How many on one page. 100 or 250 if left out |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `count` | `number \| string \| null` | No | — |
+| `next` | `string \| number \| null` | No | — |
+| `previous` | `string \| number \| null` | No | — |
+| `results` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  user?: {
+    id?: string | number | null,
+    email?: string | number | null,
+    first_name?: string | number | null,
+    last_name?: string | number | null,
+    full_name?: string | number | null
+  } | null,
+  active?: boolean | number | string | null,
+  marketing_optin?: boolean | number | string | null,
+  enrolled_at?: string | number | null,
+  expires_at?: string | number | null,
+  access_code?: {
+    id?: string | number | null,
+    code?: string | number | null,
+    pool?: {
+      id?: string | number | null,
+      name?: string | number | null
+    } | null
+  } | null,
+  signup_fields?: {
+    signup_field?: {
+      id?: string | number | null,
+      label?: string | number | null
+    } | null,
+    value?: string | number | null
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listInvites
+
+`members.listInvites`
+
+List the invitations a member got, and whether they were used. The links are left out, because they sign the person in.
+
+**Risk:** `read`
+
+```ts
+await corsair.skilljar.api.members.listInvites({ domain_name: 'learn.example.com', user_id: 'u7k2m9x4qz1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `domain_name` | `string` | Yes | Name of the domain, such as learn.example.com, from domains.list |
+| `user_id` | `string` | Yes | Student ID, from students.list or members.list |
+| `page` | `number` | No | Which page of the results. The first one if left out |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `count` | `number \| string \| null` | No | — |
+| `next` | `string \| number \| null` | No | — |
+| `previous` | `string \| number \| null` | No | — |
+| `results` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  id?: string | number | null,
+  sent_at?: string | number | null,
+  used_at?: string | number | null,
+  invite_url?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listSignupFields
+
+`members.listSignupFields`
+
+List the answers a member gave when they signed up.
+
+**Risk:** `read`
+
+```ts
+await corsair.skilljar.api.members.listSignupFields({ domain_name: 'learn.example.com', user_id: 'u7k2m9x4qz1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `domain_name` | `string` | Yes | Name of the domain, such as learn.example.com, from domains.list |
+| `user_id` | `string` | Yes | Student ID, from students.list or members.list |
+| `page` | `number` | No | Which page of the results. The first one if left out |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `count` | `number \| string \| null` | No | — |
+| `next` | `string \| number \| null` | No | — |
+| `previous` | `string \| number \| null` | No | — |
+| `results` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  signup_field?: {
+    id?: string | number | null,
+    label?: string | number | null
+  } | null,
+  value?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## revokeManagerAccess
+
+`members.revokeManagerAccess`
+
+Take away the right of a person to manage students on a domain. They stay a student.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.skilljar.api.members.revokeManagerAccess({ domain_name: 'learn.example.com', user_id: 'u7k2m9x4qz1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `domain_name` | `string` | Yes | Name of the domain, such as learn.example.com, from domains.list |
+| `user_id` | `string` | Yes | Student ID, from students.list or members.list |
+
+
+
+**Output:** `null`
+
+
+---
+
+## setSignupFields
+
+`members.setSignupFields`
+
+Set answers to the signup questions for a member. An earlier answer is replaced, other answers stay. Groups can take in or drop people by these answers. The reply has only what changed.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.skilljar.api.members.setSignupFields({
+	domain_name: 'learn.example.com',
+	user_id: 'u7k2m9x4qz1',
+	signup_fields: [{ id: 'b2n7m4k9ls1', value: 'Example Ltd' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `domain_name` | `string` | Yes | Name of the domain, such as learn.example.com, from domains.list |
+| `user_id` | `string` | Yes | Student ID, from students.list or members.list |
+| `signup_fields` | `object[]` | Yes | One entry for each question: id from domains.listSignupFields, and value |
+
+<AccordionGroup>
+<Accordion title="signup_fields full type">
+
+```text
+{
+  id: string,
+  value: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `results` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  signup_field?: {
+    id?: string | number | null,
+    label?: string | number | null
+  } | null,
+  value?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`members.update`
+
+Switch the access of a member on or off, or change when it ends. What you leave out stays.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.skilljar.api.members.update({ domain_name: 'learn.example.com', user_id: 'u7k2m9x4qz1', expires_at: '2027-06-30T23:59:00Z' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `domain_name` | `string` | Yes | Name of the domain, such as learn.example.com, from domains.list |
+| `user_id` | `string` | Yes | Student ID, from students.list or members.list |
+| `active` | `boolean` | No | false takes away access to a private domain |
+| `expires_at` | `string \| null` | No | When their access ends. null for never |
+| `access_code` | `null` | No | null takes the access code they used off the record. Skilljar takes no other value here |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user` | `object` | Yes | — |
+| `active` | `boolean \| number \| string \| null` | No | — |
+| `marketing_optin` | `boolean \| number \| string \| null` | No | — |
+| `enrolled_at` | `string \| number \| null` | No | — |
+| `expires_at` | `string \| number \| null` | No | — |
+| `access_code` | `object \| null` | No | — |
+| `signup_fields` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="user full type">
+
+```text
+{
+  id?: string | number | null,
+  email?: string | number | null,
+  first_name?: string | number | null,
+  last_name?: string | number | null,
+  full_name?: string | number | null
+}
+```
+</Accordion>
+
+<Accordion title="access_code full type">
+
+```text
+{
+  id?: string | number | null,
+  code?: string | number | null,
+  pool?: {
+    id?: string | number | null,
+    name?: string | number | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="signup_fields full type">
+
+```text
+{
+  signup_field?: {
+    id?: string | number | null,
+    label?: string | number | null
+  } | null,
+  value?: string | number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
