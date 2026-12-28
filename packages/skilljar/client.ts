@@ -39,20 +39,29 @@ export function target(resolved: string) {
 	};
 }
 
-/** What signs a student in, and what a payment service said, stays out of every reply. */
+/**
+ * What signs a student in, what a payment service said, and the code that opens a private domain
+ * stay out of every reply.
+ */
 function without(reply: Raw, names: readonly string[]): Raw {
 	if (!reply || typeof reply !== 'object' || Array.isArray(reply)) return reply;
-	const { results } = Object(reply);
+	const { results, access_code } = Object(reply);
+	const { code: _, ...access } = Object(access_code);
 	return Object.fromEntries(
 		Object.entries({
 			...reply,
 			...(Array.isArray(results) && {
 				results: results.map((one: Raw) => without(one, names)),
 			}),
+			...(access_code && {
+				access_code: typeof access_code === 'object' ? access : undefined,
+			}),
 		}).filter(([name]) => !names.includes(name)),
 	);
 }
 const PRIVATE: { [K in Id]?: readonly string[] } = {
+	'members.list': [],
+	'members.get': [],
 	'members.add': ['login_token'],
 	'members.update': ['login_token'],
 	'members.listInvites': ['token', 'invite_url'],
@@ -76,7 +85,19 @@ export async function send(
 		id === 'students.list' ? { ...args, page: args.page ?? 1 } : args,
 		problem,
 	);
-	// Skilljar answers this before it has added anyone, and does not say with what. It proves nothing.
-	if (id === 'members.addMany') return null;
+	// Skilljar answers this before it has added anyone, with nothing or with a record. It proves nothing.
+	if (id === 'members.addMany') {
+		const plain = reply && typeof reply === 'object' && !Array.isArray(reply);
+		const { user } = Object(reply);
+		if (
+			reply === null ||
+			(plain &&
+				(!Object.keys(reply).length || (user && typeof user === 'object')))
+		)
+			return null;
+		throw new Error(
+			'Skilljar accepted members.addMany, but its reply has a shape this operation does not know. Look with members.list before you add them again.',
+		);
+	}
 	return PRIVATE[id] ? without(reply, PRIVATE[id]) : reply;
 }

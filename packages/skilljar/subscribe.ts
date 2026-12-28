@@ -115,18 +115,18 @@ export async function subscribe(
 		event_type: null,
 		additional_headers: { [HEADER]: secret },
 	};
-	if (!kept) {
-		const { id } = await skilljar.create({ target_url: target, ...form });
-		return { vendorId: save(id, target) };
-	}
-	if (!kept.active || kept.event_type || !sends(kept, secret)) {
-		const now = await skilljar.update(kept.id, form);
-		// The others stay until this one works.
-		if (now.active === false)
+	// One that stays switched off sends nothing. The next setup finds it and tries again.
+	const on = ({ id, active }: Hook) => {
+		if (active === false)
 			throw new Error(
 				'Skilljar webhook setup: the webhook could not be switched on.',
 			);
-	}
+		return { vendorId: save(id, target) };
+	};
+	if (!kept) return on(await skilljar.create({ target_url: target, ...form }));
+	if (!kept.active || kept.event_type || !sends(kept, secret))
+		// The others stay until this one works.
+		on(await skilljar.update(kept.id, form));
 	for (const { id } of there)
 		if (id !== kept.id)
 			// A second one only sends events twice, and the next setup tries again.

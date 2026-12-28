@@ -61,7 +61,7 @@ export const routes = {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
-			'Erase who a student is. Name and email are gone for good, and they can never sign in again.',
+			'Erase who a student is. Name, email address, photo, the answers from signing up and the name on certificates are gone for good. Enrollments and results stay without a name. They can never sign in to this account again, only sign up as a new person.',
 	},
 	'students.listGroups': {
 		method: 'GET',
@@ -90,7 +90,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'destructive',
 		description:
-			'Change the progress of a student in a course, such as marking it complete. Completing it can email the student, issue a certificate and start what the course does after completion, such as another enrollment. What you leave out stays.',
+			'Change the progress of a student in a course, such as marking it complete. Completing it can email the student, issue a certificate, end their access and start what the course does after completion, such as another enrollment. What you leave out stays. Emails that go out some days later count from the date you give, so a date in the past can send them at once.',
 	},
 	'students.listLessons': {
 		method: 'GET',
@@ -111,7 +111,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'destructive',
 		description:
-			'Change the progress of a student in a lesson, such as marking it complete. The last required lesson completes the course, which can email the student. What you leave out stays.',
+			'Change the progress of a student in a lesson, such as marking it complete. The last required lesson completes the course, which can email the student and end their access. What you leave out stays. Emails that go out some days later count from the date you give, so a date in the past can send them at once.',
 	},
 	'students.listPathEnrollments': {
 		method: 'GET',
@@ -260,7 +260,7 @@ export const routes = {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
-			'Delete a course and its drafts for good. publishedCourses.unpublish takes it off a domain and keeps it.',
+			'Delete a course and its drafts for good, with the record of who took it and how they did. publishedCourses.unpublish takes it off a domain and keeps both.',
 	},
 	'courses.listLabels': {
 		method: 'GET',
@@ -319,7 +319,8 @@ export const routes = {
 		empty: true,
 		riskLevel: 'destructive',
 		irreversible: true,
-		description: 'Delete a lesson with its content for good.',
+		description:
+			'Delete a lesson with its content for good. Skilljar does not say what happens to what students did in it.',
 	},
 	'lessons.listContentItems': {
 		method: 'GET',
@@ -438,7 +439,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'destructive',
 		description:
-			'Change the settings of a quiz. They count for students at once. What you leave out stays.',
+			'Change the settings of a quiz. They count for students at once. What you leave out stays. Students who are taking the quiz may have to start again.',
 	},
 	'quizzes.delete': {
 		method: 'DELETE',
@@ -446,7 +447,8 @@ export const routes = {
 		empty: true,
 		riskLevel: 'destructive',
 		irreversible: true,
-		description: 'Delete a quiz and everything that belongs to it for good.',
+		description:
+			'Delete a quiz and everything that belongs to it for good, such as its questions and what students answered.',
 	},
 	'quizzes.listQuestions': {
 		method: 'GET',
@@ -500,7 +502,7 @@ export const routes = {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
-			'Delete a question bank with all its questions for good. Quizzes that use it lose them.',
+			'Delete a question bank for good, with all its questions and with what students answered. Quizzes that use it lose them.',
 	},
 	'questionBanks.listQuestions': {
 		method: 'GET',
@@ -522,7 +524,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'destructive',
 		description:
-			'Change the text or the feedback of a question. Students see it at once. The answers cannot be changed here. What you leave out stays.',
+			'Change the text or the feedback of a question. Students see it at once. The answers cannot be changed here. What you leave out stays. Students who are taking the quiz may have to start again.',
 	},
 	'questions.delete': {
 		method: 'DELETE',
@@ -530,7 +532,8 @@ export const routes = {
 		empty: true,
 		riskLevel: 'destructive',
 		irreversible: true,
-		description: 'Delete a question with its answers for good.',
+		description:
+			'Delete a question for good, with its answers and with what students answered. Students who are taking the quiz may have to start again.',
 	},
 	'questions.create': {
 		method: 'POST',
@@ -538,7 +541,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'destructive',
 		description:
-			'Add a question to a quiz or to a question bank. If a published course uses it, students can get the question at once.',
+			'Add a question to a quiz or to a question bank. If a published course uses it, students can get the question at once. Students who are taking the quiz may have to start again.',
 	},
 	'publishedCourses.list': {
 		method: 'GET',
@@ -690,7 +693,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'destructive',
 		description:
-			'Enroll a student in a course, without a payment. They have to be a member of the domain, see members.add. Skilljar can email them, as the course is set up. Give enrolled_at: a repeat with the same time makes no second enrollment.',
+			'Enroll a student in a course, without a payment. They have to be a member of the domain, see members.add. Skilljar can email them, as the course is set up. Emails that go out some days later count from the date you give, so a date in the past can send them at once. A repeat with the same enrolled_at makes no second enrollment, and with another one it can.',
 	},
 	'enrollments.get': {
 		method: 'GET',
@@ -743,7 +746,8 @@ export const routes = {
 		empty: true,
 		riskLevel: 'destructive',
 		irreversible: true,
-		description: 'Delete a learning path from a domain. Its courses stay.',
+		description:
+			'Delete a learning path from a domain. Its courses stay. Skilljar does not say what happens to who is enrolled in the path.',
 	},
 	'paths.updateContent': {
 		method: 'PATCH',
@@ -864,7 +868,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'destructive',
 		description:
-			'Enroll a student in a learning path, without a payment. They have to be a member of the domain, see members.add. Skilljar can email them, as the learning path is set up. Give enrolled_at: a repeat with the same time makes no second enrollment.',
+			'Enroll a student in a learning path, without a payment. They have to be a member of the domain, see members.add. Skilljar can email them, as the learning path is set up. Emails that go out some days later count from the date you give, so a date in the past can send them at once. A repeat with the same enrolled_at makes no second enrollment, and with another one it can.',
 	},
 	'paths.getEnrollment': {
 		method: 'GET',
@@ -908,7 +912,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'destructive',
 		description:
-			'Enroll a student in a plan, without a payment. They have to be a member of the domain, see members.add. Skilljar can email them, as the plan is set up. Give enrolled_at: a repeat with the same time makes no second enrollment.',
+			'Enroll a student in a plan, without a payment. They have to be a member of the domain, see members.add. Skilljar can email them, as the plan is set up. Emails that go out some days later count from the date you give, so a date in the past can send them at once. A repeat with the same enrolled_at makes no second enrollment, and with another one it can.',
 	},
 	'plans.getEnrollment': {
 		method: 'GET',
@@ -1021,7 +1025,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'destructive',
 		description:
-			'Choose which email domains join a group by themselves. From then on, everyone who registers with such an address gets what the group gives.',
+			'Choose which email domains join a group by themselves. From then on, everyone who registers with such an address gets what the group gives. Public mail services such as gmail.com cannot be added.',
 	},
 	'groupCategories.list': {
 		method: 'GET',
@@ -1111,7 +1115,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'destructive',
 		description:
-			'Schedule live training for a lesson of the type VILT. Students of a published course can register at once. With a video service it also makes the meeting there.',
+			'Schedule live training for a lesson of the type VILT. Students of a published course can register at once. With a video service it also makes the meeting there. Skilljar emails the instructor, unless that is switched off in the dashboard.',
 	},
 	'sessions.get': {
 		method: 'GET',
@@ -1180,7 +1184,7 @@ export const routes = {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
-			'Take back a registration for live training. The student also counts as not attended, and Skilljar cannot undo this.',
+			'Take back a registration for live training. The student also counts as not attended, and Skilljar cannot undo this. The instructor can get an email about it.',
 	},
 	'licensePackages.list': {
 		method: 'GET',
@@ -1210,7 +1214,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'destructive',
 		description:
-			'Give a student a seat in a license package. It uses up a seat and enrolls them in what the package holds, which can email them.',
+			'Give a student a seat in a license package. It uses up a seat and enrolls them in what the package holds without a payment, which can email them. An email address Skilljar does not know can invite that person to the domain.',
 	},
 	'licensePackages.updateStudent': {
 		method: 'PATCH',

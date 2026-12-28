@@ -30,7 +30,8 @@ overviewNote: 'In the Skilljar dashboard, go to Organization settings > API Cred
 
 
   Enrolling someone or completing a course for them is not silent. Skilljar sends the emails and starts the follow-ups
-  that are set up for the course or path. The reply does not say which.
+  that are set up for the course or path. The reply does not say which. Emails with a delay count from the date
+  of the enrollment or the completion, so bringing in old dates can send many at once.
 
 
   Lists come in pages. Go on with page until next is null.
@@ -39,8 +40,8 @@ overviewNote: 'In the Skilljar dashboard, go to Organization settings > API Cred
   Skilljar allows 600 requests a minute and 5,000 an hour for the whole organization.
 
 
-  Links that sign a student in are left out of the replies. Only members.invite gives one, for the person it is
-  meant for.
+  Links that sign a student in and codes that open a private domain are left out of the replies. Only members.invite
+  gives a link, for the person it is meant for.
 
 
   The API is not part of the Skilljar Starter package.
@@ -48,7 +49,9 @@ overviewNote: 'In the Skilljar dashboard, go to Organization settings > API Cred
 
   To receive events on your own server, give the webhook in Skilljar an extra header `x-skilljar-secret` with a
   long random secret, and save the same secret as webhook_signature. Without a database, pass it to the plugin as
-  webhookSecret instead. Deliveries without it are refused.
+  webhookSecret instead, which works for the default tenant only, and not for calls that name an account. Deliveries
+  without it are refused. Skilljar switches a webhook off as soon as a server answers one event with a 4xx, such
+  as after a wrong secret, and tells nobody. Switch it on again in Skilljar then.
 
 
   [Skilljar API reference](https://api.skilljar.com/docs/)'
@@ -770,7 +773,7 @@ apiExamples:
   promoCodes.create:
     args:
       promo_code_pool_id: d1s6a9q4we8
-      code: SPRING10
+      code: spring10
       max_uses: 100
   promoCodes.get:
     args:

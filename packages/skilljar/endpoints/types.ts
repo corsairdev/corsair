@@ -26,6 +26,18 @@ const mailDomain = z
 		/^[0-9A-Za-z-]+(\.[0-9A-Za-z-]+)+$/,
 		'Give the part after the @ only, such as example.org',
 	);
+const PUBLIC_MAIL = new Set(
+	'gmail.com googlemail.com live.com msn.com ymail.com rocketmail.com icloud.com me.com mac.com aol.com proton.me protonmail.com pm.me gmx.com gmx.de gmx.net gmx.at gmx.ch web.de mail.com email.com mail.ru bk.ru list.ru inbox.ru yandex.com yandex.ru qq.com foxmail.com 163.com 126.com sina.com zohomail.com fastmail.com hey.com tutanota.com tuta.io t-online.de freenet.de orange.fr free.fr laposte.net wanadoo.fr sfr.fr libero.it virgilio.it comcast.net verizon.net att.net sbcglobal.net bellsouth.net cox.net charter.net naver.com hanmail.net daum.net rediffmail.com btinternet.com sky.com virginmedia.com bigpond.com uol.com.br bol.com.br terra.com.br seznam.cz wp.pl o2.pl interia.pl onet.pl ukr.net mailinator.com'.split(
+		' ',
+	),
+);
+/** Anyone can get an address there, so a rule for it would let strangers in. */
+const ownDomain = mailDomain.refine(
+	(name) =>
+		!PUBLIC_MAIL.has(name.toLowerCase()) &&
+		!/^(?:yahoo|hotmail|outlook)\.[a-z]{2,3}(?:\.[a-z]{2})?$/i.test(name),
+	'This is a public mail service. Anyone can get an address there and would join the group. Add single people with groups.addUser',
+);
 const moment = z.iso.datetime({ offset: true });
 
 /** What Skilljar says it answers to a change is the change. A read gives email_domains. */
@@ -2127,9 +2139,9 @@ export const skilljarEndpointInputSchemas = {
 				'Published course ID, from publishedCourses.list',
 			),
 			user: ref.describe('The student, as id from members.list'),
-			enrolled_at: moment
-				.optional()
-				.describe('When the enrollment begins. Now if left out'),
+			enrolled_at: moment.describe(
+				'When the enrollment begins. Give the present time to begin now',
+			),
 			expires_at: moment.optional().describe('When it ends. Never if left out'),
 			active: z
 				.boolean()
@@ -2483,9 +2495,9 @@ export const skilljarEndpointInputSchemas = {
 			),
 			published_path_id: key.describe('Published path ID, from paths.list'),
 			user: ref.describe('The student, as id from members.list'),
-			enrolled_at: moment
-				.optional()
-				.describe('When the enrollment begins. Now if left out'),
+			enrolled_at: moment.describe(
+				'When the enrollment begins. Give the present time to begin now',
+			),
 			expires_at: moment.optional().describe('When it ends. Never if left out'),
 			active: z
 				.boolean()
@@ -2572,9 +2584,9 @@ export const skilljarEndpointInputSchemas = {
 			),
 			plan_id: key.describe('Plan ID, from plans.list'),
 			user: ref.describe('The student, as id from members.list'),
-			enrolled_at: moment
-				.optional()
-				.describe('When the enrollment begins. Now if left out'),
+			enrolled_at: moment.describe(
+				'When the enrollment begins. Give the present time to begin now',
+			),
 			expires_at: moment.optional().describe('When it ends. Never if left out'),
 			active: z
 				.boolean()
@@ -2748,10 +2760,12 @@ export const skilljarEndpointInputSchemas = {
 		.strictObject({
 			group_id: key.describe('Group ID, from groups.list'),
 			add: z
-				.array(mailDomain)
+				.array(ownDomain)
 				.min(1)
 				.optional()
-				.describe('Email domains to add'),
+				.describe(
+					'Email domains to add. Not one of a public mail service, where anyone can get an address',
+				),
 			remove: z
 				.array(mailDomain)
 				.min(1)
@@ -3326,7 +3340,13 @@ export const skilljarEndpointInputSchemas = {
 		promo_code_pool_id: key.describe(
 			'The pool: an ID from promoCodePools.list',
 		),
-		code: z.string().min(1).max(40).describe('What people type in'),
+		code: z
+			.string()
+			.min(1)
+			.max(40)
+			.describe(
+				'What people type in. The dashboard of Skilljar takes small letters, numbers, - and _ only',
+			),
 		max_uses: z
 			.number()
 			.int()
@@ -3346,7 +3366,9 @@ export const skilljarEndpointInputSchemas = {
 				.min(1)
 				.max(40)
 				.optional()
-				.describe('What people type in'),
+				.describe(
+					'What people type in. The dashboard of Skilljar takes small letters, numbers, - and _ only',
+				),
 			max_uses: z
 				.number()
 				.int()

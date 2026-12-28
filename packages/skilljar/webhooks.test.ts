@@ -388,6 +388,13 @@ describe('setting up a webhook', () => {
 		expect(calls).toEqual(['PATCH b']);
 	});
 
+	it('does not count a new one that is switched off', async () => {
+		there = [];
+		answers.POST = () =>
+			Response.json(hook('new', { active: false }), { status: 201 });
+		await expect(subscribe()).rejects.toThrow('could not be switched on');
+	});
+
 	it('says that a read-only key is not enough', async () => {
 		there = [];
 		answers.POST = () => Response.json({ detail: 'private' }, { status: 403 });

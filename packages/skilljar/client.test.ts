@@ -68,6 +68,36 @@ describe('what signs a student in', () => {
 		expect(replies).toEqual(replies.map(() => ({ user, active: true })));
 	});
 
+	it.each([
+		['list', () => api.members.list(at)],
+		['get', () => api.members.get(who)],
+		[
+			'add',
+			() => api.members.add({ ...at, user: { email: 'sam@example.org' } }),
+		],
+		['update', () => api.members.update({ ...who, active: true })],
+	])(
+		'is not in the reply of members.%s as an access code',
+		async (name, read) => {
+			const pool = { id: 'z1', name: 'Partners' };
+			const member = {
+				user,
+				active: true,
+				access_code: { id: 'c1', code: 'private', pool },
+			};
+			const shown = { user, active: true, access_code: { id: 'c1', pool } };
+			const none = { user, active: true, access_code: null };
+			mock.mockImplementation(async () =>
+				Response.json(
+					name === 'list' ? { count: 2, results: [member, none] } : member,
+				),
+			);
+			await expect(read()).resolves.toEqual(
+				name === 'list' ? { count: 2, results: [shown, none] } : shown,
+			);
+		},
+	);
+
 	it('is not in the reply about invitations', async () => {
 		mock.mockResolvedValueOnce(
 			Response.json({ count: 1, next: null, results: [invite] }),
@@ -112,10 +142,26 @@ it('adds many people without a promise that they are there', async () => {
 	const people = { ...at, users: [{ email: 'sam@example.org' }] };
 	for (const answer of [
 		new Response(null, { status: 202 }),
+		Response.json({}, { status: 202 }),
 		Response.json({ user, login_token: 'private' }, { status: 202 }),
 	]) {
 		mock.mockResolvedValueOnce(answer);
 		await expect(api.members.addMany(people)).resolves.toBeNull();
+	}
+	for (const answer of [
+		'Failed',
+		false,
+		0,
+		[],
+		['x'],
+		{ detail: 'Not saved' },
+		{ user: 'x' },
+	]) {
+		mock.mockResolvedValueOnce(Response.json(answer));
+		const error = await failure(api.members.addMany(people));
+		expect(error).not.toHaveProperty('status');
+		expect(error.message).toMatch(/Look with members.list|Check the outcome/);
+		expect(error.message).not.toContain('Not saved');
 	}
 	expect(sent()).toMatchObject({
 		url: {
@@ -219,6 +265,16 @@ it.each<[string, keyof typeof schemas, object]>([
 		'access without an end',
 		'members.update',
 		{ ...at, user_id: 'u1', expires_at: null },
+	],
+	[
+		'a public mail service taken off a group',
+		'groups.updateEmailDomains',
+		{ group_id: 'g1', remove: ['gmail.com'] },
+	],
+	[
+		'a company whose name begins like one',
+		'groups.updateEmailDomains',
+		{ group_id: 'g1', add: ['outlook-partners.com', 'live.example.org'] },
 	],
 	[
 		'a seat by email',
@@ -351,6 +407,26 @@ it.each<[string, keyof typeof schemas, object]>([
 		'groups.updateEmailDomains',
 		{ group_id: 'g1', add: ['sam@example.org'] },
 	],
+	...['gmail.com', 'GMail.com', 'yahoo.co.uk', 'hotmail.fr', 'web.de'].map(
+		(name): [string, keyof typeof schemas, object] => [
+			`${name} for a group`,
+			'groups.updateEmailDomains',
+			{ group_id: 'g1', add: ['example.org', name] },
+		],
+	),
+	...(['enrollments.create', 'paths.enroll', 'plans.enroll'] as const).map(
+		(id): [string, keyof typeof schemas, object] => [
+			`${id} without a date`,
+			id,
+			{
+				...at,
+				published_course_id: 'p1',
+				published_path_id: 'h1',
+				plan_id: 'j1',
+				user: { id: 'u1' },
+			},
+		],
+	),
 	['no email domain', 'groups.updateEmailDomains', { group_id: 'g1' }],
 	[
 		'a new access code for a member',
