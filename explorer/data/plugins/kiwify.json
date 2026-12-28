@@ -1,0 +1,2362 @@
+{
+  "id": "kiwify",
+  "displayName": "Kiwify",
+  "description": "Read products, sales, affiliates, balances, payouts, installment plans and event participants in Kiwify, refund sales, request payouts, and manage affiliates and webhooks.",
+  "npmPackageName": "@corsair-dev/kiwify",
+  "authTypes": ["api_key"],
+  "recommendedAuth": "api_key",
+  "counts": {
+    "api": 23,
+    "webhooks": 12,
+    "db": 0
+  },
+  "category": "commerce",
+  "auth": [
+    {
+      "authType": "api_key",
+      "integrationFields": [],
+      "accountFields": [
+        "api_key",
+        "webhook_signature",
+        "client_id",
+        "client_secret",
+        "account_id"
+      ]
+    }
+  ],
+  "connect": {
+    "fields": {
+      "client_id": {
+        "required": true,
+        "label": "Client ID",
+        "placeholder": "be161f42-1d05-4949-8736-1a526c28672d"
+      },
+      "client_secret": {
+        "required": true,
+        "label": "Client secret"
+      },
+      "account_id": {
+        "required": true,
+        "label": "Account ID",
+        "placeholder": "XvS0qfkdzCZTg8z"
+      }
+    },
+    "instead_of_key": ["client_id", "client_secret"],
+    "check": {
+      "op": "account.get"
+    }
+  },
+  "api": [
+    {
+      "path": "kiwify.api.account.get",
+      "shortPath": "account.get",
+      "description": "Get the account with its companies. The id of a company is the legal_entity_id that balances and payouts use.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "company_name",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "director_cpf",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "company_cnpj",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "legal_entities",
+            "optional": true,
+            "type": "{ id: string | number, active?: boolean | number | string | null, company_name?: string | number | null, director_cpf?: string | number | null, company_cnpj?: string | number | null, pix_key?: string | number | null, created_at?: string | number | null, updated_at?: string | number | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "kiwify.api.affiliates.get",
+      "shortPath": "affiliates.get",
+      "description": "Get one affiliate with commission and status.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Its id, from the list."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "affiliate_id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "email",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "company_name",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "director_cpf",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "company_cnpj",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "product",
+            "optional": true,
+            "type": "{ id: string | number, name?: string | number | null } | null"
+          },
+          {
+            "key": "commission",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "kiwify.api.affiliates.list",
+      "shortPath": "affiliates.list",
+      "description": "List affiliates, or find them by status, product or name.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "page_size",
+            "optional": true,
+            "type": "number",
+            "description": "Results per page."
+          },
+          {
+            "key": "page_number",
+            "optional": true,
+            "type": "number",
+            "description": "Page number, from 1."
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string",
+            "description": "Only affiliates with this status, such as active, pending, blocked or refused."
+          },
+          {
+            "key": "product_id",
+            "optional": true,
+            "type": "string | number",
+            "description": "Only this product: its id from products.list."
+          },
+          {
+            "key": "search",
+            "optional": true,
+            "type": "string",
+            "description": "Part of the name."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "pagination",
+            "optional": true,
+            "type": "{ count?: number | string | null, page_number?: number | string | null, page_size?: number | string | null } | null"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ affiliate_id: string | number, name?: string | number | null, email?: string | number | null, company_name?: string | number | null, director_cpf?: string | number | null, company_cnpj?: string | number | null, product?: { id: string | number, name?: string | number | null } | null, commission?: number | string | null, status?: string | number | null, created_at?: string | number | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "kiwify.api.affiliates.update",
+      "shortPath": "affiliates.update",
+      "description": "Set the commission and status of an affiliate. blocked and refused stop them from selling the product. Kiwify can email the affiliate about it. Sales already made keep their commission.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Its id, from the list."
+          },
+          {
+            "key": "commission",
+            "optional": false,
+            "type": "number",
+            "description": "Commission, written as affiliates.get shows it. The reference shows 4600 without a unit, and the connector of Kiwify takes a percentage from 0.01 to 85. So 4600 is most likely 46%, and 50 would be half a percent. Read the present value first."
+          },
+          {
+            "key": "status",
+            "optional": false,
+            "type": "active | blocked | refused",
+            "description": "active lets them sell, blocked and refused stop them."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "affiliate_id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "email",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "company_name",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "director_cpf",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "company_cnpj",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "product",
+            "optional": true,
+            "type": "{ id: string | number, name?: string | number | null } | null"
+          },
+          {
+            "key": "commission",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "kiwify.api.balances.get",
+      "shortPath": "balances.get",
+      "description": "Get the balance of one company of the account.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "legal_entity_id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Id of a company of the account, from account.get."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "available",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "pending",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "legal_entity_id",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "kiwify.api.balances.list",
+      "shortPath": "balances.list",
+      "description": "Get the balance of the account: what can be paid out and what is still pending.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ available: number | string, pending?: number | string | null, legal_entity_id?: string | number | null } | { available: number | string, pending?: number | string | null, legal_entity_id?: string | number | null }[]"
+      }
+    },
+    {
+      "path": "kiwify.api.installmentPlans.get",
+      "shortPath": "installmentPlans.get",
+      "description": "Get one installment plan with the payments made and still to come.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Its id, from the list."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "installment_number",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "installment_quantity",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "due_date",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "next_charge_date",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "installment_amount",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "total_amount",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "customer_access",
+            "optional": true,
+            "type": "JsonValue | null"
+          },
+          {
+            "key": "charges",
+            "optional": true,
+            "type": "JsonValue | null"
+          },
+          {
+            "key": "payment_method",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "interest_total",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "product",
+            "optional": true,
+            "type": "{ id: string | number, name?: string | number | null } | null"
+          },
+          {
+            "key": "customer",
+            "optional": true,
+            "type": "{ id?: string | number | null, name?: string | number | null, email?: string | number | null, cpf?: string | number | null, cnpj?: string | number | null, mobile?: string | number | null, instagram?: string | number | null, country?: string | number | null, address?: JsonValue | null } | null"
+          },
+          {
+            "key": "purchase_order",
+            "optional": true,
+            "type": "JsonValue | null"
+          },
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "kiwify.api.installmentPlans.list",
+      "shortPath": "installmentPlans.list",
+      "description": "List installment plans (Parcelado Kiwify), by status, product, buyer or date.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "page_size",
+            "optional": true,
+            "type": "number",
+            "description": "Results per page."
+          },
+          {
+            "key": "page_number",
+            "optional": true,
+            "type": "number",
+            "description": "Page number, from 1."
+          },
+          {
+            "key": "created_start",
+            "optional": true,
+            "type": "string",
+            "description": "First day, in the time of São Paulo. Give created_end too."
+          },
+          {
+            "key": "created_end",
+            "optional": true,
+            "type": "string",
+            "description": "Last day, in the time of São Paulo, at most 90 days after the first."
+          },
+          {
+            "key": "product_id",
+            "optional": true,
+            "type": "string | number",
+            "description": "Only this product: its id from products.list."
+          },
+          {
+            "key": "offer_id",
+            "optional": true,
+            "type": "string | number",
+            "description": "Only this offer: its id from products.get."
+          },
+          {
+            "key": "payment_method",
+            "optional": true,
+            "type": "pix | boleto | credit_card",
+            "description": "Only this way to pay."
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "active | overdue | settled | paused | cancelled",
+            "description": "Only plans with this status."
+          },
+          {
+            "key": "customer",
+            "optional": true,
+            "type": "string",
+            "description": "Part of the name or email of the buyer."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "pagination",
+            "optional": true,
+            "type": "{ count?: number | string | null, page_number?: number | string | null, page_size?: number | string | null } | null"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id: string | number, status?: string | number | null, installment_number?: number | string | null, installment_quantity?: number | string | null, due_date?: string | number | null, next_charge_date?: string | number | null, installment_amount?: number | string | null, total_amount?: number | string | null, customer_access?: JsonValue | null, charges?: JsonValue | null, payment_method?: string | number | null, installments?: JsonValue | null, product?: { id: string | number, name?: string | number | null } | null, customer?: { id?: string | number | null, name?: string | number | null, email?: string | number | null, cpf?: string | number | null, cnpj?: string | number | null, mobile?: string | number | null, instagram?: string | number | null, country?: string | number | null, address?: JsonValue | null } | null, created_at?: string | number | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "kiwify.api.participants.list",
+      "shortPath": "participants.list",
+      "description": "List the people with a ticket for an event, with check-ins and tickets left.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "product_id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Id of the event product, from products.list."
+          },
+          {
+            "key": "checked_in",
+            "optional": true,
+            "type": "boolean",
+            "description": "true for people who checked in, false for the others."
+          },
+          {
+            "key": "page_size",
+            "optional": true,
+            "type": "number",
+            "description": "Results per page."
+          },
+          {
+            "key": "page_number",
+            "optional": true,
+            "type": "number",
+            "description": "Page number, from 1."
+          },
+          {
+            "key": "created_at_start_date",
+            "optional": true,
+            "type": "string | string",
+            "description": "Only what was made from this day or moment on."
+          },
+          {
+            "key": "created_at_end_date",
+            "optional": true,
+            "type": "string | string",
+            "description": "Only what was made up to this day or moment."
+          },
+          {
+            "key": "updated_at_start_date",
+            "optional": true,
+            "type": "string | string",
+            "description": "Only what changed from this day or moment on."
+          },
+          {
+            "key": "updated_at_end_date",
+            "optional": true,
+            "type": "string | string",
+            "description": "Only what changed up to this day or moment."
+          },
+          {
+            "key": "external_id",
+            "optional": true,
+            "type": "string | number",
+            "description": "Only the ticket with this code."
+          },
+          {
+            "key": "batch_id",
+            "optional": true,
+            "type": "string | number",
+            "description": "Only this batch of tickets: its id from products.get."
+          },
+          {
+            "key": "phone",
+            "optional": true,
+            "type": "string",
+            "description": "Only this phone number."
+          },
+          {
+            "key": "cpf",
+            "optional": true,
+            "type": "string",
+            "description": "Only this CPF, in digits."
+          },
+          {
+            "key": "order_id",
+            "optional": true,
+            "type": "string | number",
+            "description": "Only this sale."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "pagination",
+            "optional": true,
+            "type": "{ count?: number | string | null, page_number?: number | string | null, page_size?: number | string | null } | null"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ max_tickets?: number | string | null, available?: number | string | null, issued_tickets?: number | string | null, sold_tickets?: number | string | null, total_checkin?: number | string | null, participants: { id: string | number, external_id?: string | number | null, batch_id?: string | number | null, batch_name?: string | number | null, name?: string | number | null, email?: string | number | null, cpf?: string | number | null, phone?: string | number | null, order_id?: string | number | null, checkin_at?: string | number | null, created_at?: string | number | null, updated_at?: string | number | null }[] }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "kiwify.api.payouts.create",
+      "shortPath": "payouts.create",
+      "description": "Ask Kiwify to pay out money from the balance to your bank account. This is a request, not a payment: it can wait as pending_review while Kiwify looks at it by hand, and money leaves Monday to Saturday, 8:00 to 20:00. Each payout costs R$ 3.67, also one that fails. One from international sales costs US$ 1.00 and takes up to 4 working days. Balances under a CPF and a CNPJ are paid out separately, and this call does not say which one it takes, so read balances.list first. If a call fails, repeat it with the same idempotency_key: Kiwify then gives back the first payout. A new key makes a second one.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "amount",
+            "optional": false,
+            "type": "number",
+            "description": "Amount to pay out, written as in balances.list. The reference does not name the unit. It is most likely centavos, so 5000 is R$ 50.00: a payout in its examples shows 49633, which is R$ 500.00 less the fee."
+          },
+          {
+            "key": "idempotency_key",
+            "optional": false,
+            "type": "string",
+            "description": "A UUID that is new for each payout, and the same when you repeat a call. It becomes the id of the payout."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "amount",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "legal_entity_id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "updated_at",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "note",
+            "optional": true,
+            "type": "string",
+            "description": "Set by the plugin when something about the payout needs attention."
+          }
+        ]
+      }
+    },
+    {
+      "path": "kiwify.api.payouts.get",
+      "shortPath": "payouts.get",
+      "description": "Get one payout with its status.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Its id, from the list."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "amount",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "legal_entity_id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "updated_at",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "kiwify.api.payouts.list",
+      "shortPath": "payouts.list",
+      "description": "List payouts to your bank account.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "legal_entity_id",
+            "optional": true,
+            "type": "string | number",
+            "description": "A company of the account: its id from account.get."
+          },
+          {
+            "key": "page_size",
+            "optional": true,
+            "type": "number",
+            "description": "Results per page."
+          },
+          {
+            "key": "page_number",
+            "optional": true,
+            "type": "number",
+            "description": "Page number, from 1."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "pagination",
+            "optional": true,
+            "type": "{ count?: number | string | null, page_number?: number | string | null, page_size?: number | string | null } | null"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id: string | number, amount?: number | string | null, status?: string | number | null, legal_entity_id?: string | number | null, created_at?: string | number | null, updated_at?: string | number | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "kiwify.api.products.get",
+      "shortPath": "products.get",
+      "description": "Get one product with its checkout links, offers, order bumps, plans, event dates and co-producers.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Its id, from the list."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "type",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "currency",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "price",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "payment_type",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "affiliate_enabled",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "links",
+            "optional": true,
+            "type": "JsonValue[] | null"
+          },
+          {
+            "key": "offers",
+            "optional": true,
+            "type": "{ id: string | number, name?: string | number | null, currency?: string | number | null, price?: number | string | null }[] | null"
+          },
+          {
+            "key": "subscriptions",
+            "optional": true,
+            "type": "{ id: string | number, name?: string | number | null, currency?: string | number | null, price?: number | string | null }[] | null"
+          },
+          {
+            "key": "bumps",
+            "optional": true,
+            "type": "JsonValue[] | null"
+          },
+          {
+            "key": "event_settings",
+            "optional": true,
+            "type": "JsonValue | null"
+          },
+          {
+            "key": "event_batches",
+            "optional": true,
+            "type": "{ id: string | number, name?: string | number | null, currency?: string | number | null, price?: number | string | null }[] | null"
+          },
+          {
+            "key": "revenue_partners",
+            "optional": true,
+            "type": "JsonValue[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "kiwify.api.products.list",
+      "shortPath": "products.list",
+      "description": "List your products.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "page_size",
+            "optional": true,
+            "type": "number",
+            "description": "Results per page."
+          },
+          {
+            "key": "page_number",
+            "optional": true,
+            "type": "number",
+            "description": "Page number, from 1."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "pagination",
+            "optional": true,
+            "type": "{ count?: number | string | null, page_number?: number | string | null, page_size?: number | string | null } | null"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id: string | number, name?: string | number | null, type?: string | number | null, status?: string | number | null, currency?: string | number | null, price?: number | string | null, payment_type?: string | number | null, affiliate_enabled?: boolean | number | string | null, created_at?: string | number | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "kiwify.api.sales.get",
+      "shortPath": "sales.get",
+      "description": "Get one sale with buyer, payment, tracking and commissions.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Its id, from the list."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "reference",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "type",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "product",
+            "optional": true,
+            "type": "{ id: string | number, name?: string | number | null } | null"
+          },
+          {
+            "key": "shipping",
+            "optional": true,
+            "type": "JsonValue | null"
+          },
+          {
+            "key": "payment_method",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "net_amount",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "currency",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "customer",
+            "optional": true,
+            "type": "{ id?: string | number | null, name?: string | number | null, email?: string | number | null, cpf?: string | number | null, cnpj?: string | number | null, mobile?: string | number | null, instagram?: string | number | null, country?: string | number | null, address?: JsonValue | null } | null"
+          },
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "updated_at",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "approved_date",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "refunded_at",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "boleto_url",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "card_last_digits",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "card_rejection_reason",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "card_type",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "installments",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "is_one_click",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "parent_order_id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "sale_type",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "two_cards",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "payment",
+            "optional": true,
+            "type": "{ charge_amount?: number | string | null, charge_currency?: string | number | null, net_amount?: number | string | null, product_base_price?: number | string | null, fee?: number | string | null } | null"
+          },
+          {
+            "key": "tracking",
+            "optional": true,
+            "type": "JsonValue | null"
+          },
+          {
+            "key": "revenue_partners",
+            "optional": true,
+            "type": "JsonValue[] | null"
+          },
+          {
+            "key": "affiliate_commission",
+            "optional": true,
+            "type": "{ name?: string | number | null, document?: string | number | null, email?: string | number | null, amount?: number | string | null } | null"
+          },
+          {
+            "key": "scheduled_installment",
+            "optional": true,
+            "type": "{ id: string | number, status?: string | number | null, installment_number?: number | string | null, installment_quantity?: number | string | null, due_date?: string | number | null, next_charge_date?: string | number | null, installment_amount?: number | string | null, total_amount?: number | string | null, customer_access?: JsonValue | null, charges?: JsonValue | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "kiwify.api.sales.getStats",
+      "shortPath": "sales.getStats",
+      "description": "Get totals for a period: sales, net amount, approval, refund and chargeback rates.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "product_id",
+            "optional": true,
+            "type": "string | number",
+            "description": "Only this product: its id from products.list."
+          },
+          {
+            "key": "start_date",
+            "optional": true,
+            "type": "string | string",
+            "description": "First day or moment."
+          },
+          {
+            "key": "end_date",
+            "optional": true,
+            "type": "string | string",
+            "description": "Last day or moment."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "total_sales",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "total_net_amount",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "credit_card_approval_rate",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "refund_rate",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "chargeback_rate",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "total_boleto_generated",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "total_boleto_paid",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "boleto_rate",
+            "optional": true,
+            "type": "number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "kiwify.api.sales.list",
+      "shortPath": "sales.list",
+      "description": "List sales between two dates, at most 90 days apart, by status, payment method, product or affiliate. view_full_sale_details adds payment, tracking and commissions.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": true,
+            "type": "approved | authorized | chargedback | paid | pending | pending_refund | processing | refunded | refund_requested | refused | waiting_payment",
+            "description": "Only sales with this status."
+          },
+          {
+            "key": "view_full_sale_details",
+            "optional": true,
+            "type": "boolean",
+            "description": "Add payment, tracking and commissions to each sale."
+          },
+          {
+            "key": "payment_method",
+            "optional": true,
+            "type": "boleto | credit_card | pix",
+            "description": "Only this way to pay."
+          },
+          {
+            "key": "product_id",
+            "optional": true,
+            "type": "string | number",
+            "description": "Only this product: its id from products.list."
+          },
+          {
+            "key": "affiliate_id",
+            "optional": true,
+            "type": "string | number",
+            "description": "Only sales of this affiliate: affiliate_id from affiliates.list."
+          },
+          {
+            "key": "page_size",
+            "optional": true,
+            "type": "number",
+            "description": "Results per page."
+          },
+          {
+            "key": "page_number",
+            "optional": true,
+            "type": "number",
+            "description": "Page number, from 1."
+          },
+          {
+            "key": "start_date",
+            "optional": false,
+            "type": "string | string",
+            "description": "First day or moment. Kiwify does not name the time zone."
+          },
+          {
+            "key": "end_date",
+            "optional": false,
+            "type": "string | string",
+            "description": "Last day or moment, at most 90 days after the first. Kiwify does not name the time zone or say whether the last day counts whole, so give the day after it and look at created_at."
+          },
+          {
+            "key": "updated_at_start_date",
+            "optional": true,
+            "type": "string | string",
+            "description": "Only what changed from this day or moment on."
+          },
+          {
+            "key": "updated_at_end_date",
+            "optional": true,
+            "type": "string | string",
+            "description": "Only what changed up to this day or moment."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "pagination",
+            "optional": true,
+            "type": "{ count?: number | string | null, page_number?: number | string | null, page_size?: number | string | null } | null"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id: string | number, reference?: string | number | null, type?: string | number | null, status?: string | number | null, product?: { id: string | number, name?: string | number | null } | null, shipping?: JsonValue | null, payment_method?: string | number | null, net_amount?: number | string | null, currency?: string | number | null, customer?: { id?: string | number | null, name?: string | number | null, email?: string | number | null, cpf?: string | number | null, cnpj?: string | number | null, mobile?: string | number | null, instagram?: string | number | null, country?: string | number | null, address?: JsonValue | null } | null, created_at?: string | number | null, updated_at?: string | number | null, approved_date?: string | number | null, refunded_at?: string | number | null, boleto_url?: string | number | null, card_last_digits?: string | number | null, card_rejection_reason?: string | number | null, card_type?: string | number | null, installments?: number | string | null, is_one_click?: boolean | number | string | null, parent_order_id?: string | number | null, sale_type?: string | number | null, two_cards?: boolean | number | string | null, payment?: { charge_amount?: number | string | null, charge_currency?: string | number | null, net_amount?: number | string | null, product_base_price?: number | string | null, fee?: number | string | null } | null, tracking?: JsonValue | null, revenue_partners?: JsonValue[] | null, affiliate_commission?: { name?: string | number | null, document?: string | number | null, email?: string | number | null, amount?: number | string | null } | null, scheduled_installment?: { id: string | number, status?: string | number | null, installment_number?: number | string | null, installment_quantity?: number | string | null, due_date?: string | number | null, next_charge_date?: string | number | null, installment_amount?: number | string | null, total_amount?: number | string | null, customer_access?: JsonValue | null, charges?: JsonValue | null } | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "kiwify.api.sales.refund",
+      "shortPath": "sales.refund",
+      "description": "Refund a whole sale. No part of it, and no way back. The buyer loses access and gets an email, commissions of affiliates and co-producers are taken back, and a subscription it paid for ends with it, before its paid period is over. A sale paid by boleto needs pixKey: that refund costs R$ 3.67, takes up to 2 working days, and goes only to an account under the CPF of the purchase. Card and Pix cost nothing and can take up to a day to go through. The latest is 300 days after the sale for a card, 90 for boleto and Pix, and without enough balance it fails. sales.get shows the status.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Its id, from the list."
+          },
+          {
+            "key": "pixKey",
+            "optional": true,
+            "type": "string",
+            "description": "Pix key of the buyer. A sale paid by boleto needs it, because the money cannot go back the way it came. The account has to be under the CPF the buyer used. With a wrong key the refund fails and can be tried again."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "refunded",
+            "optional": false,
+            "type": "true | true"
+          }
+        ]
+      }
+    },
+    {
+      "path": "kiwify.api.webhooks.create",
+      "shortPath": "webhooks.create",
+      "description": "Send events, with details of buyers and orders, to an address.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string",
+            "description": "Name of the webhook."
+          },
+          {
+            "key": "url",
+            "optional": false,
+            "type": "string",
+            "description": "Public https address that takes the events. Kiwify adds ?signature= to it."
+          },
+          {
+            "key": "products",
+            "optional": false,
+            "type": "string",
+            "description": "all for every product, the id of one product, all_affiliations for products you promote, or all_coproductions for products you co-produce."
+          },
+          {
+            "key": "triggers",
+            "optional": false,
+            "type": "(boleto_gerado | pix_gerado | carrinho_abandonado | compra_recusada | compra_aprovada | compra_reembolsada | chargeback | subscription_canceled | subscription_late | subscription_renewed | subscription_trial_started | subscription_trial_canceled | subscription_plan_changed)[]",
+            "description": "What to send. compra_aprovada is an approved order, compra_reembolsada a refund, carrinho_abandonado an abandoned cart."
+          },
+          {
+            "key": "token",
+            "optional": false,
+            "type": "string",
+            "description": "Secret that signs the events. Take a long random text and keep it: no other call shows it."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "url",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "products",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "triggers",
+            "optional": true,
+            "type": "(string | number)[] | null"
+          },
+          {
+            "key": "token",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "updated_at",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "kiwify.api.webhooks.delete",
+      "shortPath": "webhooks.delete",
+      "description": "Delete a webhook. Its address gets no more events.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Its id, from the list."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "kiwify.api.webhooks.get",
+      "shortPath": "webhooks.get",
+      "description": "Get one webhook. Of its address only the server is shown, and the signing token is left out.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Its id, from the list."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "url",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "products",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "triggers",
+            "optional": true,
+            "type": "(string | number)[] | null"
+          },
+          {
+            "key": "token",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "updated_at",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "kiwify.api.webhooks.list",
+      "shortPath": "webhooks.list",
+      "description": "List webhooks. Of each address only the server is shown, and the signing token is left out.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "page_size",
+            "optional": true,
+            "type": "number",
+            "description": "Results per page."
+          },
+          {
+            "key": "page_number",
+            "optional": true,
+            "type": "number",
+            "description": "Page number, from 1."
+          },
+          {
+            "key": "product_id",
+            "optional": true,
+            "type": "string | number",
+            "description": "Only this product: its id from products.list."
+          },
+          {
+            "key": "search",
+            "optional": true,
+            "type": "string",
+            "description": "Part of the name."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "pagination",
+            "optional": true,
+            "type": "{ count?: number | string | null, page_number?: number | string | null, page_size?: number | string | null } | null"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id: string | number, name?: string | number | null, url?: string | number | null, products?: string | number | null, triggers?: (string | number)[] | null, token?: string | number | null, created_at?: string | number | null, updated_at?: string | number | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "kiwify.api.webhooks.update",
+      "shortPath": "webhooks.update",
+      "description": "Change a webhook. Give every value: Kiwify does not say what happens to those you leave out. A new token counts at once, and there is no time in which both work.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Its id, from the list."
+          },
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string",
+            "description": "Name of the webhook."
+          },
+          {
+            "key": "url",
+            "optional": false,
+            "type": "string",
+            "description": "Public https address that takes the events. Kiwify adds ?signature= to it."
+          },
+          {
+            "key": "products",
+            "optional": false,
+            "type": "string",
+            "description": "all for every product, the id of one product, all_affiliations for products you promote, or all_coproductions for products you co-produce."
+          },
+          {
+            "key": "triggers",
+            "optional": false,
+            "type": "(boleto_gerado | pix_gerado | carrinho_abandonado | compra_recusada | compra_aprovada | compra_reembolsada | chargeback | subscription_canceled | subscription_late | subscription_renewed | subscription_trial_started | subscription_trial_canceled | subscription_plan_changed)[]",
+            "description": "What to send. compra_aprovada is an approved order, compra_reembolsada a refund, carrinho_abandonado an abandoned cart."
+          },
+          {
+            "key": "token",
+            "optional": false,
+            "type": "string",
+            "description": "Secret that signs the events. Give the present one to keep it. No call shows it, so it has to come from the person."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "url",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "products",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "triggers",
+            "optional": true,
+            "type": "(string | number)[] | null"
+          },
+          {
+            "key": "token",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "updated_at",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    }
+  ],
+  "webhooks": [
+    {
+      "path": "kiwify.webhooks.order.approved",
+      "shortPath": "order.approved",
+      "description": "An order was paid. Each payment of a subscription is an order of its own.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "event",
+            "optional": false,
+            "type": "order_approved"
+          },
+          {
+            "key": "orderId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "orderStatus",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "subscriptionId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "subscriptionStatus",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "productId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "hasAccess",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "accessUntil",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "planChangeId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "planChangeStatus",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "responseType": "{ event: order_approved | order_rejected | order_refunded | chargeback | billet_created | pix_created | subscription_renewed | subscription_late | subscription_canceled | subscription_trial_started | subscription_trial_canceled | subscription_plan_changed, orderId?: string, orderStatus?: string, subscriptionId?: string, subscriptionStatus?: string, productId?: string, hasAccess?: boolean, accessUntil?: string, planChangeId?: string, planChangeStatus?: string }",
+      "usageExample": "kiwify({\n    webhookHooks: {\n        order: {\n            approved: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "kiwify.webhooks.order.boletoCreated",
+      "shortPath": "order.boletoCreated",
+      "description": "A boleto was made and waits for payment.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "event",
+            "optional": false,
+            "type": "billet_created"
+          },
+          {
+            "key": "orderId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "orderStatus",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "subscriptionId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "subscriptionStatus",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "productId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "hasAccess",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "accessUntil",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "planChangeId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "planChangeStatus",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "responseType": "{ event: order_approved | order_rejected | order_refunded | chargeback | billet_created | pix_created | subscription_renewed | subscription_late | subscription_canceled | subscription_trial_started | subscription_trial_canceled | subscription_plan_changed, orderId?: string, orderStatus?: string, subscriptionId?: string, subscriptionStatus?: string, productId?: string, hasAccess?: boolean, accessUntil?: string, planChangeId?: string, planChangeStatus?: string }",
+      "usageExample": "kiwify({\n    webhookHooks: {\n        order: {\n            boletoCreated: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "kiwify.webhooks.order.chargeback",
+      "shortPath": "order.chargeback",
+      "description": "The buyer took the payment back through the bank. Take away access on this event.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "event",
+            "optional": false,
+            "type": "chargeback"
+          },
+          {
+            "key": "orderId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "orderStatus",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "subscriptionId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "subscriptionStatus",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "productId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "hasAccess",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "accessUntil",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "planChangeId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "planChangeStatus",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "responseType": "{ event: order_approved | order_rejected | order_refunded | chargeback | billet_created | pix_created | subscription_renewed | subscription_late | subscription_canceled | subscription_trial_started | subscription_trial_canceled | subscription_plan_changed, orderId?: string, orderStatus?: string, subscriptionId?: string, subscriptionStatus?: string, productId?: string, hasAccess?: boolean, accessUntil?: string, planChangeId?: string, planChangeStatus?: string }",
+      "usageExample": "kiwify({\n    webhookHooks: {\n        order: {\n            chargeback: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "kiwify.webhooks.order.pixCreated",
+      "shortPath": "order.pixCreated",
+      "description": "A Pix code was made and waits for payment.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "event",
+            "optional": false,
+            "type": "pix_created"
+          },
+          {
+            "key": "orderId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "orderStatus",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "subscriptionId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "subscriptionStatus",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "productId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "hasAccess",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "accessUntil",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "planChangeId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "planChangeStatus",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "responseType": "{ event: order_approved | order_rejected | order_refunded | chargeback | billet_created | pix_created | subscription_renewed | subscription_late | subscription_canceled | subscription_trial_started | subscription_trial_canceled | subscription_plan_changed, orderId?: string, orderStatus?: string, subscriptionId?: string, subscriptionStatus?: string, productId?: string, hasAccess?: boolean, accessUntil?: string, planChangeId?: string, planChangeStatus?: string }",
+      "usageExample": "kiwify({\n    webhookHooks: {\n        order: {\n            pixCreated: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "kiwify.webhooks.order.refunded",
+      "shortPath": "order.refunded",
+      "description": "An order was refunded. If it paid for a subscription, that subscription ends.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "event",
+            "optional": false,
+            "type": "order_refunded"
+          },
+          {
+            "key": "orderId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "orderStatus",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "subscriptionId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "subscriptionStatus",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "productId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "hasAccess",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "accessUntil",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "planChangeId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "planChangeStatus",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "responseType": "{ event: order_approved | order_rejected | order_refunded | chargeback | billet_created | pix_created | subscription_renewed | subscription_late | subscription_canceled | subscription_trial_started | subscription_trial_canceled | subscription_plan_changed, orderId?: string, orderStatus?: string, subscriptionId?: string, subscriptionStatus?: string, productId?: string, hasAccess?: boolean, accessUntil?: string, planChangeId?: string, planChangeStatus?: string }",
+      "usageExample": "kiwify({\n    webhookHooks: {\n        order: {\n            refunded: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "kiwify.webhooks.order.rejected",
+      "shortPath": "order.rejected",
+      "description": "A payment was refused.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "event",
+            "optional": false,
+            "type": "order_rejected"
+          },
+          {
+            "key": "orderId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "orderStatus",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "subscriptionId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "subscriptionStatus",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "productId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "hasAccess",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "accessUntil",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "planChangeId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "planChangeStatus",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "responseType": "{ event: order_approved | order_rejected | order_refunded | chargeback | billet_created | pix_created | subscription_renewed | subscription_late | subscription_canceled | subscription_trial_started | subscription_trial_canceled | subscription_plan_changed, orderId?: string, orderStatus?: string, subscriptionId?: string, subscriptionStatus?: string, productId?: string, hasAccess?: boolean, accessUntil?: string, planChangeId?: string, planChangeStatus?: string }",
+      "usageExample": "kiwify({\n    webhookHooks: {\n        order: {\n            rejected: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "kiwify.webhooks.subscription.canceled",
+      "shortPath": "subscription.canceled",
+      "description": "A subscription was cancelled. The paid period still counts: see accessUntil.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "event",
+            "optional": false,
+            "type": "subscription_canceled"
+          },
+          {
+            "key": "orderId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "orderStatus",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "subscriptionId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "subscriptionStatus",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "productId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "hasAccess",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "accessUntil",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "planChangeId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "planChangeStatus",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "responseType": "{ event: order_approved | order_rejected | order_refunded | chargeback | billet_created | pix_created | subscription_renewed | subscription_late | subscription_canceled | subscription_trial_started | subscription_trial_canceled | subscription_plan_changed, orderId?: string, orderStatus?: string, subscriptionId?: string, subscriptionStatus?: string, productId?: string, hasAccess?: boolean, accessUntil?: string, planChangeId?: string, planChangeStatus?: string }",
+      "usageExample": "kiwify({\n    webhookHooks: {\n        subscription: {\n            canceled: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "kiwify.webhooks.subscription.late",
+      "shortPath": "subscription.late",
+      "description": "A renewal was refused. Each new attempt that fails sends it again.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "event",
+            "optional": false,
+            "type": "subscription_late"
+          },
+          {
+            "key": "orderId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "orderStatus",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "subscriptionId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "subscriptionStatus",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "productId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "hasAccess",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "accessUntil",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "planChangeId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "planChangeStatus",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "responseType": "{ event: order_approved | order_rejected | order_refunded | chargeback | billet_created | pix_created | subscription_renewed | subscription_late | subscription_canceled | subscription_trial_started | subscription_trial_canceled | subscription_plan_changed, orderId?: string, orderStatus?: string, subscriptionId?: string, subscriptionStatus?: string, productId?: string, hasAccess?: boolean, accessUntil?: string, planChangeId?: string, planChangeStatus?: string }",
+      "usageExample": "kiwify({\n    webhookHooks: {\n        subscription: {\n            late: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "kiwify.webhooks.subscription.planChanged",
+      "shortPath": "subscription.planChanged",
+      "description": "A change of plan was scheduled or applied.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "event",
+            "optional": false,
+            "type": "subscription_plan_changed"
+          },
+          {
+            "key": "orderId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "orderStatus",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "subscriptionId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "subscriptionStatus",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "productId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "hasAccess",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "accessUntil",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "planChangeId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "planChangeStatus",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "responseType": "{ event: order_approved | order_rejected | order_refunded | chargeback | billet_created | pix_created | subscription_renewed | subscription_late | subscription_canceled | subscription_trial_started | subscription_trial_canceled | subscription_plan_changed, orderId?: string, orderStatus?: string, subscriptionId?: string, subscriptionStatus?: string, productId?: string, hasAccess?: boolean, accessUntil?: string, planChangeId?: string, planChangeStatus?: string }",
+      "usageExample": "kiwify({\n    webhookHooks: {\n        subscription: {\n            planChanged: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "kiwify.webhooks.subscription.renewed",
+      "shortPath": "subscription.renewed",
+      "description": "A renewal was paid.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "event",
+            "optional": false,
+            "type": "subscription_renewed"
+          },
+          {
+            "key": "orderId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "orderStatus",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "subscriptionId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "subscriptionStatus",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "productId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "hasAccess",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "accessUntil",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "planChangeId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "planChangeStatus",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "responseType": "{ event: order_approved | order_rejected | order_refunded | chargeback | billet_created | pix_created | subscription_renewed | subscription_late | subscription_canceled | subscription_trial_started | subscription_trial_canceled | subscription_plan_changed, orderId?: string, orderStatus?: string, subscriptionId?: string, subscriptionStatus?: string, productId?: string, hasAccess?: boolean, accessUntil?: string, planChangeId?: string, planChangeStatus?: string }",
+      "usageExample": "kiwify({\n    webhookHooks: {\n        subscription: {\n            renewed: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "kiwify.webhooks.subscription.trialCanceled",
+      "shortPath": "subscription.trialCanceled",
+      "description": "A free trial was cancelled before the first payment.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "event",
+            "optional": false,
+            "type": "subscription_trial_canceled"
+          },
+          {
+            "key": "orderId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "orderStatus",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "subscriptionId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "subscriptionStatus",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "productId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "hasAccess",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "accessUntil",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "planChangeId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "planChangeStatus",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "responseType": "{ event: order_approved | order_rejected | order_refunded | chargeback | billet_created | pix_created | subscription_renewed | subscription_late | subscription_canceled | subscription_trial_started | subscription_trial_canceled | subscription_plan_changed, orderId?: string, orderStatus?: string, subscriptionId?: string, subscriptionStatus?: string, productId?: string, hasAccess?: boolean, accessUntil?: string, planChangeId?: string, planChangeStatus?: string }",
+      "usageExample": "kiwify({\n    webhookHooks: {\n        subscription: {\n            trialCanceled: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "kiwify.webhooks.subscription.trialStarted",
+      "shortPath": "subscription.trialStarted",
+      "description": "A free trial started.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "event",
+            "optional": false,
+            "type": "subscription_trial_started"
+          },
+          {
+            "key": "orderId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "orderStatus",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "subscriptionId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "subscriptionStatus",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "productId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "hasAccess",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "accessUntil",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "planChangeId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "planChangeStatus",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "responseType": "{ event: order_approved | order_rejected | order_refunded | chargeback | billet_created | pix_created | subscription_renewed | subscription_late | subscription_canceled | subscription_trial_started | subscription_trial_canceled | subscription_plan_changed, orderId?: string, orderStatus?: string, subscriptionId?: string, subscriptionStatus?: string, productId?: string, hasAccess?: boolean, accessUntil?: string, planChangeId?: string, planChangeStatus?: string }",
+      "usageExample": "kiwify({\n    webhookHooks: {\n        subscription: {\n            trialStarted: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    }
+  ],
+  "db": []
+}
