@@ -498,8 +498,20 @@ it('says which scope is missing, and when a confirmation ran out', async () => {
 		args: { ...transfer.args, sca_session_token: 'sca_1' },
 	};
 	const { message } = await refusal(again);
-	expect(message).toContain('run out or is not valid, so nothing was done');
-	expect(message).toContain('without sca_session_token');
+	expect(message).toBe(
+		'Qonto sepaTransfers.create failed with 412. This call did nothing, but an earlier one with this token may have. Look at the list first, then start again without the token, with the same key.',
+	);
+	// Not every request that a person confirms has a key.
+	const limits = cases.find((c) => c.id === 'cards.updateLimits')!;
+	answer(limits, Response.json({}, { status: 412 }));
+	expect(
+		(
+			await refusal({
+				...limits,
+				args: { ...limits.args, sca_session_token: 'sca_1' },
+			})
+		).message,
+	).toMatch(/then start again without the token\.$/);
 	answer(transfer, Response.json({ message: 'private' }, { status: 412 }));
 	expect((await refusal(transfer)).message).toContain(
 		'not in a state that allows this',
@@ -1511,7 +1523,7 @@ it('never retries a throttled write and warns after an uncertain one', async () 
 	});
 	for (let i = 0; i < 2; i++)
 		await expect(call(c.id, c.args)).rejects.toThrow(
-			'Check the outcome before retrying',
+			/Check the outcome before retrying|It may be done, so look at the list first/,
 		);
 });
 it('renews a refused write once and gives up on the second refusal', async () => {

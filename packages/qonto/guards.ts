@@ -19,11 +19,28 @@ type Fields = Record<string, Unchecked>;
 export const isExampleKey = (key: Unchecked) =>
 	/^example-/i.test(String(key ?? ''));
 
-/** The advice after an answer that was lost or can't be read. */
+/**
+ * The advice after an answer that was lost or can't be read. What shows an error can cut
+ * it after 200 characters, and can take the word behind "key:" for a secret.
+ */
 export const keepKey = (headers: object = {}) =>
 	'X-Qonto-Idempotency-Key' in headers
-		? ' To repeat it within 30 minutes keep the same idempotency_key: with a new one it can happen twice. After that look at the list first.'
+		? ' It may be done, so look at the list first. Repeat it only with the same idempotency_key and within 30 minutes, or it can happen twice.'
 		: '';
+/** What to do next, where that matters more than the reason of the failure. */
+export const nextStep = (
+	status: number,
+	headers: object | undefined,
+	args: Fields,
+) => {
+	if (status >= 500 || status === 408) return keepKey(headers);
+	// Qonto does not say if it looks at the token or at the key first. So this can also be
+	// the repeat of a payment that went through.
+	return status === 412 && args.sca_session_token !== undefined
+		? ' This call did nothing, but an earlier one with this token may have. Look at the list first, then start again without the token' +
+				(args.idempotency_key === undefined ? '.' : ', with the same key.')
+		: '';
+};
 
 const DAYS = [
 	'body.transfer.scheduled_date',
@@ -332,7 +349,7 @@ const PAIRS: Partial<Record<Id, readonly Pair[]>> = {
 		['body.metadata', 'terminal_payment.metadata', 'fields'],
 	],
 };
-const LOOK: Partial<Record<Id, string>> = {
+export const LOOK: Partial<Record<Id, string>> = {
 	'sepaTransfers.create': 'sepaTransfers.list',
 	'recurringTransfers.create': 'recurringTransfers.list',
 	'bulkTransfers.create': 'bulkTransfers.list',

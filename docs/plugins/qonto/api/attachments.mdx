@@ -66,7 +66,7 @@ await corsair.qonto.api.attachments.get({ id: 'e72f6e43-0f27-4415-8781-ad648a89b
 
 `attachments.upload`
 
-Upload a PDF, JPEG or PNG. Transfers, requests and supplier invoices take the ID this returns. With a used idempotency_key Qonto answers with the ID of the earlier file. The plugin cannot notice that, because the reply is only an ID: look with attachments.get when in doubt.
+Upload a PDF, JPEG or PNG. Transfers, requests and supplier invoices take the ID this returns. With an idempotency_key of the last 30 minutes Qonto answers with the ID of the earlier file. The plugin cannot notice that, because the reply is only an ID: look with attachments.get when in doubt.
 
 **Risk:** `write`
 
@@ -79,7 +79,7 @@ await corsair.qonto.api.attachments.upload({ file: 'https://example.org/invoice.
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `file` | `string \| object` | Yes | A file: a public URL to it, or &#123;url, filename?, contentType?&#125;, or &#123;base64, filename?, contentType?&#125; for a small one. |
-| `idempotency_key` | `string` | Yes | A new unique text for each upload, such as a UUID, and the same one to repeat an upload whose answer was lost. The same text within 30 minutes returns the first answer and uploads nothing. |
+| `idempotency_key` | `string` | Yes | A new unique text for each upload, such as a UUID, and the same one to repeat an upload whose answer was lost. The same text within 30 minutes returns the first answer and uploads nothing. After that it uploads the file again. |
 
 <AccordionGroup>
 <Accordion title="file full type">

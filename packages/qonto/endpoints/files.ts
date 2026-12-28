@@ -15,7 +15,7 @@ import { headerText, segment } from './types';
 
 const KEY = { 'X-Qonto-Idempotency-Key': 'idempotency_key' };
 const repeatKey = headerText.describe(
-	'A new unique text for each upload, such as a UUID, and the same one to repeat an upload whose answer was lost. The same text within 30 minutes returns the first answer and uploads nothing.',
+	'A new unique text for each upload, such as a UUID, and the same one to repeat an upload whose answer was lost. The same text within 30 minutes returns the first answer and uploads nothing. After that it uploads the file again.',
 );
 const locale = z
 	.enum(['en', 'fr', 'it', 'de', 'es', 'pt', 'nl'])
@@ -45,7 +45,7 @@ const routes = {
 	'attachments.upload': {
 		...upload(
 			'/v2/attachments',
-			'Upload a PDF, JPEG or PNG. Transfers, requests and supplier invoices take the ID this returns. With a used idempotency_key Qonto answers with the ID of the earlier file. The plugin cannot notice that, because the reply is only an ID: look with attachments.get when in doubt.',
+			'Upload a PDF, JPEG or PNG. Transfers, requests and supplier invoices take the ID this returns. With an idempotency_key of the last 30 minutes Qonto answers with the ID of the earlier file. The plugin cannot notice that, because the reply is only an ID: look with attachments.get when in doubt.',
 		),
 		headers: KEY,
 	},
