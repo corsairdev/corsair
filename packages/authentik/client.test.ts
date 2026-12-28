@@ -1248,7 +1248,8 @@ describe('names of secrets', () => {
 		expect(clean(text, known)).toBe(wanted),
 	);
 	it('is quick with odd texts', () => {
-		const from = Date.now();
+		// CPU time, because the clock also counts the time other suites take.
+		const before = process.cpuUsage();
 		for (const piece of [
 			'a',
 			'"',
@@ -1281,7 +1282,8 @@ describe('names of secrets', () => {
 				},
 				[1234, 'a-1', 'abcdef'],
 			);
-		expect(Date.now() - from).toBeLessThan(5000);
+		const { user, system } = process.cpuUsage(before);
+		expect(user + system).toBeLessThan(5_000_000);
 	});
 	it.each<[string, Raw, Raw, string | undefined]>([
 		['vpn', { ip: '1', password: 'a' }, { ip: '2' }, 'vpn.password'],

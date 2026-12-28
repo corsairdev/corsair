@@ -112,7 +112,8 @@ test('a rule with a space does nothing, unless it is a line of a hosts file, a c
 	).toEqual([]);
 });
 test('reads any expression in a moment, and never runs it', () => {
-	const begun = Date.now();
+	// CPU time, because the clock also counts the time other suites take.
+	const before = process.cpuUsage();
 	for (const one of [
 		'(a*){1000000}Z',
 		'(((a+)+)+)+$',
@@ -122,7 +123,8 @@ test('reads any expression in a moment, and never runs it', () => {
 		'[a-'.repeat(300),
 	])
 		fitsAll(one);
-	expect(Date.now() - begun).toBeLessThan(1000);
+	const { user, system } = process.cpuUsage(before);
+	expect(user + system).toBeLessThan(1_000_000);
 });
 
 describe('addresses', () => {

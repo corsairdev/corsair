@@ -771,7 +771,8 @@ test('an empty text never goes out', () => {
 		}),
 	).toBe(true);
 	// One pass over the text: a pattern took seconds for comments that never end.
-	const start = performance.now();
+	// CPU time, because the clock also counts the time other suites take.
+	const before = process.cpuUsage();
 	for (const many of ['<!--', '<img ', '<!-- <img ']) {
 		const long = many.repeat(64_000);
 		expect(
@@ -782,7 +783,8 @@ test('an empty text never goes out', () => {
 			takes('messages.reply', { ticketId: 7, message: long }),
 		]).toEqual([many, many === '<img ']);
 	}
-	expect(performance.now() - start).toBeLessThan(1000);
+	const { user, system } = process.cpuUsage(before);
+	expect(user + system).toBeLessThan(1_000_000);
 	for (const link of [
 		'<https://acme.test>',
 		'<joe@acme.test>',
