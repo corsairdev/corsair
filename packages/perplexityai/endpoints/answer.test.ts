@@ -105,6 +105,16 @@ describe('an answer in short', () => {
 		]);
 	});
 
+	it('reads the plain numbers of effort fast', () => {
+		const short = agentAnswer(
+			run([
+				{ type: 'search_results', results: [page(1), page(2), page(3)] },
+				message('Canberra is the capital.[2]'),
+			]),
+		);
+		expect(short.sources?.map(({ id }) => id)).toEqual(['web:2']);
+	});
+
 	it('takes the citations Perplexity attaches to the text', () => {
 		const noted = message('Zig has no borrow checker.');
 		const [part] = noted.content;

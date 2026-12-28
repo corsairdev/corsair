@@ -30,12 +30,16 @@ type Found = { id?: string; title?: string; url: string; date?: string };
 /** What a run stops for: the caller has to answer these before it goes on. */
 const CALLS = new Set(['function_call', 'mcp_approval_request']);
 
-/** What an effort's answer calls the results of a search: `[web:3]`, `[people:3]`. A named model links them instead. */
+/**
+ * What an answer calls the results of a search: `[web:3]` and `[people:3]`, or
+ * `[3]` with effort fast. A named model links them instead.
+ */
 const KINDS = new Map([
 	['search_results', 'web'],
 	['people_search_results', 'people'],
 ]);
 const CITED = /\b(?:web|people):\d+/g;
+const CITED_FAST = /\[(\d+)\]/g;
 
 /** The most pages listed for an answer that cites none. */
 const MAX_UNCITED = 50;
@@ -58,7 +62,10 @@ export function agentAnswer(run: AgentRun): AgentAnswer {
 	);
 	const found = items.flatMap(foundBy);
 	const pages = oncePerAddress(found);
-	const ids = new Set(text.match(CITED));
+	const ids = new Set([
+		...(text.match(CITED) ?? []),
+		...[...text.matchAll(CITED_FAST)].map(([, id]) => `web:${id}`),
+	]);
 	const cited = found.filter(({ id }) => id && ids.has(id));
 	const linked = pages.filter(
 		({ url }) => noted.has(url) || text.includes(`](${url})`),

@@ -15,7 +15,7 @@ export const definitionData0: Record<string, () => unknown> = {
 			answer: {
 				nullable: true,
 				description:
-					'The text, or JSON text when response_format asked for it. [web:3] cites the source with id web:3. null while it is still running, or when it wrote nothing. Cut short when status is incomplete.',
+					'The text, or JSON text when response_format asked for it. [web:3] cites the source with id web:3, and so does [3] with effort fast. null while it is still running, or when it wrote nothing. Cut short when status is incomplete.',
 				type: 'string',
 			},
 			sources: {
