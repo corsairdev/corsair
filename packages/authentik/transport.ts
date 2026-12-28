@@ -96,9 +96,11 @@ const WORDS: Record<number, string> = {
 	404: 'there is no such record, or this account cannot see it',
 	409: 'it conflicts with the current state',
 	413: 'the request is too large',
+	414: 'the filter or list of fields is too long for the address of a request',
 	415: 'this file type is not accepted',
 	422: 'a value was not accepted',
 	429: 'too many requests, wait before the next one',
+	431: 'the filter or list of fields is too long for the address of a request',
 };
 
 function retryAfter(response: Response) {

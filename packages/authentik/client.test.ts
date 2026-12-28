@@ -322,6 +322,26 @@ describe('what never comes back', () => {
 			page({ pk: RULE, context: { note: { secret: 'key-of-app' } } }),
 		],
 		[
+			'users.get',
+			{ userId: 12 },
+			'GET /core/users/12/',
+			{
+				...person,
+				attributes: {
+					credentials: { value: 'key-of-mail', all: [{ a: ['key-of-vpn'] }] },
+				},
+			},
+		],
+		[
+			'groups.get',
+			{ groupId: TEAM },
+			`GET /core/groups/${TEAM}/`,
+			{
+				...team,
+				attributes: { secrets: { app: 'key-a', name: 'key-b', pk: 'key-c' } },
+			},
+		],
+		[
 			'policies.get',
 			{ policyId: RULE },
 			`GET /policies/all/${RULE}/`,
@@ -422,6 +442,39 @@ describe('users', () => {
 				},
 			],
 		]);
+	});
+	it('still names the token or secret an event is about', async () => {
+		const secret = {
+			app: 'authentik_core',
+			model_name: 'token',
+			name: 'backup',
+			pk: RULE,
+		};
+		authentik[`GET /events/events/${RULE}/`] = {
+			pk: RULE,
+			context: { secret, token: { ...secret, key: 'x' } },
+		};
+		expect(await run('events.get', { eventId: RULE })).toMatchObject({
+			event: {
+				context: { secret, token: { name: '[hidden]', key: '[hidden]' } },
+			},
+		});
+	});
+	it('does not turn a number that is too large into nothing', async () => {
+		jest
+			.mocked(globalThis.fetch)
+			.mockImplementationOnce(
+				async () =>
+					new Response('{"pk":12,"attributes":{"badge":1e400,"note":"keep"}}'),
+			);
+		expect(
+			(
+				await failure(
+					run('users.update', { userId: 12, attributes: { city: 'Bonn' } }),
+				)
+			).message,
+		).toContain('more than 15 digits');
+		expect(changes()).toEqual([]);
 	});
 	it('does not write a number back that it could not read', async () => {
 		authentik['GET /core/users/12/'] = {
@@ -532,6 +585,25 @@ describe('groups and roles', () => {
 		);
 		expect(changes()).toEqual([]);
 	});
+	it('says when an application is open after all', async () => {
+		authentik[`GET /core/groups/${TEAM}/used_by/`] = [
+			{
+				model_name: 'policybinding',
+				pk: RULE,
+				name: 'Binding from Wiki #3 to Group Team',
+			},
+		];
+		authentik['GET /policies/bindings/'] = new Turns([
+			page(access, { ...access, pk: DESK }),
+			page(),
+		]);
+		authentik[`DELETE /core/groups/${TEAM}/`] = NOTHING;
+		const error = await failure(run('groups.delete', { groupId: TEAM }));
+		expect(error.message).toContain(
+			'it is deleted, but another rule of Wiki went away',
+		);
+		expect(error).not.toHaveProperty('status');
+	});
 	it.each([
 		['another rule stays', page(access, { ...access, pk: DESK })],
 		['the rule was off', page({ ...access, enabled: false })],
@@ -579,6 +651,80 @@ describe('applications', () => {
 		expect(changes()).toEqual([]);
 		await run(id, { ...args, allowEverybody: true });
 		expect(changes()).toHaveLength(1);
+	});
+	const other = { ...access, pk: DESK, group: ABOVE };
+	it.each<[Id, object, string, unknown[]]>([
+		[
+			'applications.removeAccess',
+			{},
+			`POST /policies/bindings/`,
+			[`DELETE /policies/bindings/${RULE}/`],
+		],
+		[
+			'applications.updateAccess',
+			{ enabled: false },
+			`PATCH /policies/bindings/${RULE}/`,
+			[
+				`PATCH /policies/bindings/${RULE}/`,
+				{ target: APP, group: TEAM, enabled: false },
+			],
+		],
+	])(
+		'%s puts the rule back when the other one went away in the same moment',
+		async (id, more, back, first) => {
+			authentik[`DELETE /policies/bindings/${RULE}/`] = NOTHING;
+			authentik[`PATCH /policies/bindings/${RULE}/`] = authentik[
+				'POST /policies/bindings/'
+			] = access;
+			const args = { application: 'wiki', accessId: RULE, ...more };
+			authentik['GET /policies/bindings/'] = page(access, other);
+			await run(id, args);
+			expect(changes()).toEqual([first]);
+			authentik['GET /policies/bindings/'] = new Turns([
+				page(access, other),
+				page({ ...access, enabled: false }),
+			]);
+			const error = await failure(run(id, args));
+			expect(error.message).toContain(`put back, as ${RULE}`);
+			expect(error).not.toHaveProperty('status');
+			expect(changes().slice(1)).toEqual([
+				first,
+				[
+					back,
+					{ target: APP, group: TEAM, enabled: true, negate: false, order: 3 },
+				],
+			]);
+			authentik['GET /policies/bindings/'] = new Turns([
+				page(access, other),
+				page(),
+			]);
+			authentik[back] = new Turns([
+				...(back.startsWith('PATCH') ? [access] : []),
+				new Status(403),
+			]);
+			expect((await failure(run(id, args))).message).toContain(
+				'Everybody can open the application now',
+			);
+		},
+	);
+	it('reads every page of the rules', async () => {
+		const { pagination, results } = page(access);
+		authentik['GET /policies/bindings/'] = new Turns([
+			{ pagination: { ...pagination, next: 2 }, results },
+			page(other),
+		]);
+		expect(
+			await run('applications.listAccess', { application: 'wiki' }),
+		).toMatchObject({
+			match: 'any',
+			total: 2,
+			rules: [{ id: RULE }, { id: DESK }],
+		});
+		authentik['GET /policies/bindings/'] = {};
+		expect(
+			(await failure(run('applications.listAccess', { application: 'wiki' })))
+				.message,
+		).toMatch(/could not be read\.$/);
 	});
 	it('names the group again when a rule changes', async () => {
 		authentik[`PATCH /policies/bindings/${RULE}/`] = access;
@@ -786,9 +932,41 @@ describe('notification rules', () => {
 		authentik[`DELETE /policies/all/${MAPPING}/`] = new Status(405, '');
 		const error = await failure(run('notificationRules.create', make));
 		expect(error).not.toHaveProperty('status');
-		expect(error.message).toContain(
-			'An earlier step of this call went through. Check the outcome before retrying.',
-		);
+		expect(error.message).toContain('a part can be left');
+	});
+	it.each([
+		['POST /policies/event_matcher/', {}, []],
+		['POST /policies/event_matcher/', new Status(502), []],
+		['POST /events/rules/', {}, [`DELETE /policies/all/${MAPPING}/`]],
+		[
+			'POST /events/rules/',
+			new Status(502),
+			[`DELETE /policies/all/${MAPPING}/`],
+		],
+	])('names what can be left when %s answers %j', async (path, reply, back) => {
+		authentik[path] = reply;
+		expect(
+			(await failure(run('notificationRules.create', make))).message,
+		).toContain('both with the name Failed');
+		expect(
+			changes()
+				.map(([what]) => what)
+				.filter((what) => String(what).startsWith('DELETE')),
+		).toEqual(back);
+	});
+	it('takes everything back when the binding has no id', async () => {
+		authentik['POST /policies/bindings/'] = {};
+		expect(
+			(await failure(run('notificationRules.create', make))).message,
+		).toContain('a shape that is not known');
+		expect(
+			changes()
+				.map(([what]) => what)
+				.slice(-2),
+		).toEqual([
+			`DELETE /events/rules/${RULE}/`,
+			`DELETE /policies/all/${MAPPING}/`,
+		]);
 	});
 	it.each([
 		['its own matcher', matcher, 2],
@@ -1014,15 +1192,55 @@ describe('input', () => {
 	])('%s does not take %j', (id, args) =>
 		expect(inputs[id].safeParse(args).success).toBe(false),
 	);
+	const takes = (url: string) =>
+		inputs['providers.createOAuth2'].safeParse({
+			name: 'a',
+			redirectUris: [{ url, matching: 'regex' }],
+		}).success;
 	it.each([
-		'https://[^/.]+\\.example\\.org/cb',
+		'https://[a-z0-9-]+\\.example\\.org/cb',
 		'https://wiki\\.example\\.org/.*',
-	])('takes the pattern %s', (url) =>
-		expect(
-			inputs['providers.createOAuth2'].safeParse({
-				name: 'a',
-				redirectUris: [{ url, matching: 'regex' }],
-			}).success,
-		).toBe(true),
-	);
+		'^https?:\\/\\/wiki\\.example\\.org\\/cb$',
+		'http://localhost(:\\d+)?/cb',
+		'https://(app|www)\\.example\\.org/(a|b)',
+		'https://(?:www\\.)?example\\.org(/.*)?',
+		'https://[\\w.-]+\\.example\\.org',
+		'com\\.example\\.app:/cb',
+		'http://127\\.0\\.0\\.1:8080/',
+	])('takes the pattern %s', (url) => expect(takes(url)).toBe(true));
+	it.each([
+		// Anything can be the host, also with a class.
+		'https://[^/]+/callback$',
+		'^https://[a-z0-9.-]+/callback$',
+		'https://\\S+\\.example\\.org/',
+		'.*://a\\.example\\.org/',
+		'https?:.*',
+		'HTTPS://.*',
+		'http+s://.*',
+		'https://[a-z]+\\.org/',
+		// evil.example?.example.org
+		'https://[^/.]+\\.example\\.org/cb',
+		'https://[.-a-z]+\\.example\\.org/',
+		'https://[A-z]+\\.example\\.org/',
+		'https://[]/]+\\.example\\.org/',
+		'https://x\\\\.example\\.org/',
+		// wikixexample.org and evil-example.org
+		'https://wiki.example.org/cb',
+		'https://[a-z-]+example\\.org/cb',
+		// a.example.org.evil.example and a.example.org:1@evil.example
+		'https://a\\.example\\.org.*',
+		'https://a\\.example\\.org/?.*',
+		'https://a\\.example\\.org(/a)?.*',
+		'https://a\\.example\\.org(:\\d+)?.*',
+		'https://a\\.example\\.org:.*',
+		'https://a\\.example\\.org*/',
+		// One of several ways is enough.
+		'https://a\\.example\\.org/cb|.*',
+		'app://cb|https://.*',
+		'https://(a\\.example\\.org/cb|evil\\.example)',
+		'https://a\\.example\\.org(/a|.*)',
+		'[',
+		'(',
+		'\\',
+	])('does not take the pattern %s', (url) => expect(takes(url)).toBe(false));
 });

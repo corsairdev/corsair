@@ -615,7 +615,7 @@ export const routes = {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
-			'Deletes a notification rule for good, so nobody is told by it any more. The event matcher made with it goes too, unless something else uses it.',
+			'Deletes a notification rule for good, so nobody is told by it any more. The event matcher made with it goes too, unless something else uses it. note tells when it could not be deleted.',
 	},
 	'notificationTransports.list': {
 		method: 'GET',

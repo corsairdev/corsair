@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { exact } from '../numbers';
+import { fixed } from '../pattern';
 
 // Replies: a number or text is accepted where the API documents either, so a loose field never hides a result.
 const text = z.union([z.string(), z.number()]);
@@ -7,8 +8,6 @@ const count = z.union([z.number(), z.string()]);
 const flag = z.union([z.boolean(), z.number(), z.string()]);
 // Values the API reference leaves open: custom fields and settings that differ per account.
 const open = z.json();
-// Named values that differ per account.
-const map = z.record(z.string(), z.json());
 
 const id = z.number().int().min(1).max(2147483647);
 const guid = z.guid();
@@ -78,16 +77,6 @@ const record = z.strictObject({
 			'Its id. For an application this is not the slug, but the id roles.listPermissions and the address in authentik show',
 		),
 });
-/** Whether the host of a pattern can be anything, such as .* or https://example.org.*, which fits addresses of others too. */
-const loose = (pattern: string) => {
-	const text = pattern
-		.split(']')
-		.map((part) => part.split('[')[0])
-		.join('x')
-		.replaceAll('\\/', '/');
-	const [start = '', rest] = text.split('//');
-	return /\.[*+{]/.test((rest ?? start).split('/')[0] ?? '');
-};
 const redirects = z
 	.array(
 		z
@@ -112,8 +101,8 @@ const redirects = z
 					),
 			})
 			.refine(
-				({ url, matching }) => matching !== 'regex' || !loose(url),
-				'The host in this pattern fits addresses of others too, and a sign-in could be stolen with one. Write it out, or use [^/.]+ for a part of it, and end it with a slash',
+				({ url, matching }) => matching !== 'regex' || fixed(url),
+				'This pattern could fit the address of somebody else, and a sign-in could be stolen with one. Write out the end of the host with \\. for each dot, and a slash after it. In front of it [a-z0-9-]+ can stand for a changing part: https://[a-z0-9-]+\\.example\\.org/callback. Give other hosts as entries of their own',
 			)
 			.refine(
 				({ url, matching }) =>
@@ -1159,9 +1148,7 @@ export const authentikEndpointInputSchemas = {
 				.string()
 				.max(255)
 				.optional()
-				.describe(
-					'Name authentik gives itself. Left out, its own address for the application',
-				),
+				.describe('Name authentik gives itself'),
 			signAssertion: z.boolean().optional().describe('Sign the assertion'),
 			signResponse: z.boolean().optional().describe('Sign the whole answer'),
 			mappingIds: ids
@@ -1173,7 +1160,7 @@ export const authentikEndpointInputSchemas = {
 				.nullable()
 				.optional()
 				.describe(
-					'Mapping for the NameID. Left out or null, what the application asks for',
+					'Mapping for the NameID. null for what the application asks for',
 				),
 			signingKeyId: guid
 				.optional()
@@ -3061,7 +3048,10 @@ export const authentikEndpointOutputSchemas = {
 				.nullish(),
 		}),
 	}),
-	'notificationRules.delete': z.looseObject({ deleted: z.literal(true) }),
+	'notificationRules.delete': z.looseObject({
+		deleted: z.literal(true),
+		note: z.string().optional(),
+	}),
 	'notificationTransports.list': z.looseObject({
 		transports: z.array(
 			z.looseObject({

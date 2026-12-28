@@ -241,18 +241,25 @@ const HIDDEN = '[hidden]';
 const LONG = '[number with more than 15 digits]';
 const SECRET =
 	/pass(word|wd|phrase|code)|secret|token|credential|private|cookie|authorization|api.?key|signature|otp|\bkey\b/i;
-/** Values people keep in a record of their own, without the secrets among them. */
+/** How events name a record: what it is and what it is called, also for a token or a secret. */
+const reference = (value: Raw) =>
+	Object.keys(Object(value)).sort().join() === 'app,model_name,name,pk';
+/** Values people keep in a record of their own, without the secrets among them. What is below a secret is one too. */
 // Any JSON.
-function clean(value: Raw, name = ''): Raw {
-	if (Array.isArray(value)) return value.map((one) => clean(one, name));
-	if (Object(value) === value)
+function clean(value: Raw, secret = false): Raw {
+	if (Array.isArray(value)) return value.map((one) => clean(one, secret));
+	if (Object(value) === value) {
+		const below = secret && !reference(value);
+		// A policy names the field with the password in it, such as password_field.
 		return Object.fromEntries(
-			Object.entries(Object(value)).map(([key, one]) => [key, clean(one, key)]),
+			Object.entries(Object(value)).map(([key, one]) => [
+				key,
+				clean(one, below || (SECRET.test(key) && !key.endsWith('_field'))),
+			]),
 		);
+	}
 	if (!exact(value)) return LONG;
-	// A policy names the field with the password in it, such as password_field.
-	return SECRET.test(name) &&
-		!name.endsWith('_field') &&
+	return secret &&
 		(typeof value === 'string' || typeof value === 'number') &&
 		value !== ''
 		? HIDDEN
@@ -269,7 +276,7 @@ class Call {
 
 	constructor(
 		resolved: string,
-		private readonly id: Id,
+		readonly id: Id,
 	) {
 		const { baseUrl, key } = JSON.parse(resolved);
 		this.target = {
@@ -391,7 +398,7 @@ class Call {
 			throw error;
 		});
 		if (Object(raw).pk === undefined)
-			this.refuse(`the ${what} could not be read, so nothing was changed`, 502);
+			this.refuse(`the ${what} could not be read, so nothing was changed`);
 		return Object(raw);
 	}
 
@@ -410,7 +417,9 @@ class Call {
 				!Array.isArray(raw.results) ||
 				Object(raw.pagination) !== raw.pagination
 			)
-				this.refuse('a list could not be read, so nothing was changed', 502);
+				this.refuse(
+					`a list could not be read${this.changed || routes[this.id].riskLevel === 'read' ? '' : ', so nothing was changed'}`,
+				);
 			found.push(...list(raw.results));
 			if (!raw.pagination.next) return found;
 		}
@@ -438,7 +447,6 @@ class Call {
 		)
 			this.refuse(
 				'the user of the token could not be read, so nothing was changed',
-				502,
 			);
 		return user;
 	}
@@ -603,10 +611,7 @@ async function general(call: Call, id: Id): Promise<Raw> {
 function merged(call: Call, saved: Raw, change: Raw): Raw {
 	if (change === undefined) return undefined;
 	if (Object(saved) !== saved || Array.isArray(saved))
-		call.refuse(
-			'the attributes could not be read, so nothing was changed',
-			502,
-		);
+		call.refuse('the attributes could not be read, so nothing was changed');
 	const all: Loose = { ...Object(saved), ...Object(change) };
 	const kept = Object.fromEntries(
 		Object.entries(all).filter(([, value]) => value !== null),
@@ -622,10 +627,14 @@ function merged(call: Call, saved: Raw, change: Raw): Raw {
  * Rules for a group or a user go away with it. The last one of an application would leave it open
  * to everybody, without a word from authentik.
  */
-async function lastRule(call: Call, path: string, args: Loose) {
+async function lastRule(
+	call: Call,
+	path: string,
+	args: Loose,
+): Promise<() => Promise<void>> {
 	const uses = await call.look(`${path}used_by/`, args);
 	if (!Array.isArray(uses))
-		call.refuse('what uses it could not be read, so nothing was changed', 502);
+		call.refuse('what uses it could not be read, so nothing was changed');
 	const ours = list(uses).filter((use) => use.model_name === 'policybinding');
 	const targets = new Map<Raw, string>();
 	for (const { pk, name } of ours) {
@@ -650,7 +659,17 @@ async function lastRule(call: Call, path: string, args: Loose) {
 			call.refuse(
 				`it is all that keeps ${plain(name)} from being open to everybody. Give that another rule first, such as with applications.addAccess`,
 			);
+		if (!rest.length) targets.delete(target);
 	}
+	// authentik has no way to delete only while another rule is there, so a change in the same moment shows afterwards.
+	return async () => {
+		for (const [target, name] of targets) {
+			if (!(await call.all('/policies/bindings/', {}, { target })).some(active))
+				throw new Error(
+					`authentik ${call.id}: it is deleted, but another rule of ${plain(name)} went away in the same moment, so everybody can open that now. applications.addAccess closes it again.`,
+				);
+		}
+	};
 }
 
 const user =
@@ -765,11 +784,13 @@ async function users(call: Call, id: Id, args: Loose): Promise<Raw> {
 			);
 			return { done: true };
 		}
-		case 'users.delete':
+		case 'users.delete': {
 			await call.other(userId);
-			await lastRule(call, '/core/users/{userId}/', path);
+			const check = await lastRule(call, '/core/users/{userId}/', path);
 			await call.change(path);
+			await check();
 			return { deleted: true };
+		}
 		case 'users.listPaths':
 			return part(await call.main(), ['paths']);
 		case 'users.createServiceAccount': {
@@ -1008,8 +1029,9 @@ async function groups(call: Call, id: Id, args: Loose): Promise<Raw> {
 				call.refuse(
 					'this group gives full rights, and others could be locked out. Delete it in authentik',
 				);
-			await lastRule(call, '/core/groups/{groupId}/', path);
+			const check = await lastRule(call, '/core/groups/{groupId}/', path);
 			await call.change(path);
+			await check();
 			return { deleted: true };
 		}
 		case 'groups.addMember':
@@ -1019,10 +1041,7 @@ async function groups(call: Call, id: Id, args: Loose): Promise<Raw> {
 			await call.other(userId);
 			const { users: members } = await known(groupId);
 			if (!Array.isArray(members))
-				call.refuse(
-					'the members could not be read, so nothing was changed',
-					502,
-				);
+				call.refuse('the members could not be read, so nothing was changed');
 			if (!members.includes(userId))
 				call.refuse('this user is not a direct member of the group', 404);
 			await call.change(path, { pk: userId });
@@ -1279,25 +1298,55 @@ async function applications(call: Call, id: Id, args: Loose): Promise<Raw> {
 			),
 		};
 	};
-	/** A rule of this application, and whether another one stays active without it. */
-	const ours = async (off: boolean) => {
-		const all = (await rules()).rules;
+	/** Changes or removes a rule of this application. Unless allowEverybody is given, an active one stays. */
+	const without = async <T>(
+		off: boolean,
+		change: (found: Loose, same: Loose) => Promise<T>,
+		back: (same: Loose) => Promise<Raw>,
+	): Promise<T> => {
+		const { app, rules: all } = await rules();
 		const found =
 			all.find((one) => one.pk === accessId) ??
 			call.refuse(
 				'this application has no such rule. See applications.listAccess',
 				404,
 			);
-		if (
-			off &&
-			active(found) &&
-			!args.allowEverybody &&
-			!all.some((one) => one !== found && active(one))
-		)
+		const counts = off && active(found) && !args.allowEverybody;
+		if (counts && !all.some((one) => one !== found && active(one)))
 			call.refuse(
 				'without this rule everybody could open the application. Add another one first, or say allowEverybody',
 			);
-		return found;
+		// authentik fails with a fault when a change does not name them again.
+		const same = Object.fromEntries(
+			Object.entries(part(found, ['target', 'group', 'user', 'policy'])).filter(
+				([, value]) => value,
+			),
+		);
+		const done = await change(found, same);
+		// authentik cannot do this only while another rule is there. When that one went away in the same moment, this one comes back.
+		if (
+			counts &&
+			!(await call.all('/policies/bindings/', {}, { target: app.pk })).some(
+				active,
+			)
+		) {
+			const { pk } = Object(
+				await back({
+					...same,
+					...part(found, [
+						'enabled',
+						'negate',
+						'order',
+						'timeout',
+						'failure_result',
+					]),
+				}).catch(() => undefined),
+			);
+			throw new Error(
+				`authentik ${id}: the other active rule went away in the same moment, ${pk === undefined ? 'and this one could not be put back. Everybody can open the application now. applications.addAccess closes it again' : `so this one was put back, as ${pk}. applications.listAccess shows the rules`}.`,
+			);
+		}
+		return done;
 	};
 	switch (id) {
 		case 'applications.list':
@@ -1357,18 +1406,18 @@ async function applications(call: Call, id: Id, args: Loose): Promise<Raw> {
 		}
 		case 'applications.listAccess': {
 			const app = await call.application(slug);
-			const query = {
-				target: app.pk,
-				ordering: 'order',
-				page: 1,
-				page_size: 100,
+			const found = (
+				await call.all(
+					'/policies/bindings/',
+					{},
+					{ target: app.pk, ordering: 'order' },
+				)
+			).map(rule);
+			return {
+				match: app.policy_engine_mode,
+				rules: found,
+				total: found.length,
 			};
-			const { rules: found, total } = paged(
-				await call.main({}, { query }),
-				'rules',
-				rule,
-			);
-			return { match: app.policy_engine_mode, rules: found, total };
 		}
 		case 'applications.addAccess': {
 			const { app, rules: all } = await rules();
@@ -1402,29 +1451,28 @@ async function applications(call: Call, id: Id, args: Loose): Promise<Raw> {
 				),
 			};
 		}
-		case 'applications.updateAccess': {
-			const { group, user, policy, target } = await ours(
+		case 'applications.updateAccess':
+			return without(
 				args.enabled === false,
-			);
-			// authentik fails with a fault when a change does not name them again.
-			const same = Object.fromEntries(
-				Object.entries({ target, group, user, policy }).filter(
-					([, value]) => value,
-				),
-			);
-			return {
-				rule: rule(
-					await call.saved(
-						{ accessId },
-						{ ...same, ...part(args, ['enabled', 'negate', 'order']) },
+				async (_, same) => ({
+					rule: rule(
+						await call.saved(
+							{ accessId },
+							{ ...same, ...part(args, ['enabled', 'negate', 'order']) },
+						),
 					),
-				),
-			};
-		}
+				}),
+				(same) => call.saved({ accessId }, same),
+			);
 		default:
-			await ours(true);
-			await call.change({ accessId });
-			return { deleted: true };
+			return without(
+				true,
+				async () => {
+					await call.change({ accessId });
+					return { deleted: true };
+				},
+				(same) => call.then('POST', '/policies/bindings/', {}, same),
+			);
 	}
 }
 
@@ -1862,17 +1910,18 @@ async function rules(call: Call, id: Id, args: Loose): Promise<Raw> {
 		}
 		case 'notificationRules.create': {
 			// By itself neither the rule nor the matcher does anything.
-			const matcher = Object(
-				await call.then(
-					'POST',
-					'/policies/event_matcher/',
-					{},
-					given({ name, action, client_ip: clientIp }),
-				),
-			);
-			if (matcher.pk === undefined) call.odd();
+			let matcher: Loose | undefined;
 			let made: Loose | undefined;
 			try {
+				matcher = Object(
+					await call.then(
+						'POST',
+						'/policies/event_matcher/',
+						{},
+						given({ name, action, client_ip: clientIp }),
+					),
+				) as Loose;
+				if (matcher.pk === undefined) call.odd();
 				made = await call.saved(
 					{},
 					{
@@ -1882,15 +1931,19 @@ async function rules(call: Call, id: Id, args: Loose): Promise<Raw> {
 						...body,
 					},
 				);
-				await call.then(
-					'POST',
-					'/policies/bindings/',
-					{},
-					{ target: made.pk, policy: matcher.pk, order: 0, enabled: true },
+				const bound = Object(
+					await call.then(
+						'POST',
+						'/policies/bindings/',
+						{},
+						{ target: made.pk, policy: matcher.pk, order: 0, enabled: true },
+					),
 				);
+				if (bound.pk === undefined) call.odd();
 			} catch (error) {
-				// Half a rule would only be in the way of the next try.
-				let left = false;
+				// Half a rule would only be in the way of the next try. What was refused is not there.
+				const refused = error instanceof ApiError && error.status < 500;
+				let left = !refused && !made;
 				const keep = () => {
 					left = true;
 				};
@@ -1898,11 +1951,15 @@ async function rules(call: Call, id: Id, args: Loose): Promise<Raw> {
 					await call
 						.then('DELETE', '/events/rules/{id}/', { id: made.pk })
 						.catch(keep);
-				await call
-					.then('DELETE', '/policies/all/{id}/', { id: matcher.pk })
-					.catch(keep);
+				if (matcher?.pk !== undefined)
+					await call
+						.then('DELETE', '/policies/all/{id}/', { id: matcher.pk })
+						.catch(keep);
 				call.changed = left;
-				throw error;
+				if (!left) throw error;
+				throw new Error(
+					`authentik ${id}: it did not work, and a part can be left: a notification rule or an event matcher policy, both with the name ${name}. Alone neither does anything. notificationRules.list and policies.list show them, and authentik can delete them. Check the outcome before retrying.`,
+				);
 			}
 			return shown(made);
 		}
@@ -2089,14 +2146,11 @@ async function flows(call: Call, id: Id, args: Loose): Promise<Raw> {
 				{ flow: args.flow },
 				'flow',
 			);
-			const raw = Object(
-				await call.main(
-					{},
-					{ query: { target: pk, ordering: 'order', page: 1, page_size: 100 } },
-				),
+			const steps = await call.all(
+				'/flows/bindings/',
+				{},
+				{ target: pk, ordering: 'order' },
 			);
-			if (!Array.isArray(raw.results)) return { stages: raw.results };
-			const steps = list(raw.results);
 			const bound = steps.length
 				? await call.all(
 						'/policies/bindings/',
@@ -2115,8 +2169,12 @@ async function flows(call: Call, id: Id, args: Loose): Promise<Raw> {
 					order: step.order,
 					match: step.policy_engine_mode,
 					on_invalid: step.invalid_response_action,
+					// They are asked for by the one id of the step, and name it by the other.
 					policies: bound
-						.filter(({ target }) => target === step.policybindingmodel_ptr_id)
+						.filter(
+							({ target }) =>
+								target === step.pk || target === step.policybindingmodel_ptr_id,
+						)
 						.map(rule),
 				})),
 			};
@@ -2423,7 +2481,6 @@ async function system(call: Call, id: Id, args: Loose): Promise<Raw> {
 			if (!Array.isArray(served))
 				call.refuse(
 					'the providers of the outpost could not be read, so nothing was changed',
-					502,
 				);
 			if (id === 'outposts.removeProvider') {
 				if (!served.includes(providerId))
