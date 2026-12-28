@@ -84,7 +84,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'destructive',
 		description:
-			'Make a project from a template, with its tasks. A template can put people on tasks, and they can get a notification.',
+			'Make a project from a template, with its tasks. A template can put people on tasks, and they can get a notification. It can also bring automations, which can email people.',
 	},
 	'projects.get': {
 		method: 'GET',
@@ -99,7 +99,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'destructive',
 		description:
-			'Change details of a project. What you leave out stays. null clears a value. The time budget of a retainer project comes from its retainers and cannot be set here.',
+			'Change details of a project. What you leave out stays. null clears a value. The time budget of a retainer project comes from its retainers and cannot be set here. A new description can clear the document that people write together. A change made in awork at the same moment can be lost, such as who may see the project. Automations of the project can start, and they can email people or assign tasks.',
 	},
 	'projects.setStatus': {
 		method: 'POST',
@@ -108,7 +108,7 @@ export const routes = {
 		empty: true,
 		riskLevel: 'destructive',
 		description:
-			'Give a project another status. That can add tasks to it and notify its members, as the workspace is set up. The people working on it see it at once.',
+			'Give a project another status. When it goes from not started to in progress, awork tells everybody who has a task in it, all at once. A new status can also add tasks and notify the members, as the workspace is set up. Automations of the project can start, and they can email people or assign tasks.',
 	},
 	'projects.delete': {
 		method: 'POST',
@@ -148,7 +148,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'destructive',
 		description:
-			'Add a person to a project with a role, which gives them access to it.',
+			'Add a person to a project with a role, which gives them access to it. Automations of the project can start, and they can email people or assign tasks.',
 	},
 	'projects.updateMember': {
 		method: 'POST',
@@ -180,7 +180,7 @@ export const routes = {
 		whole: true,
 		riskLevel: 'write',
 		description:
-			'Add tags to a project. A tag that does not exist yet is made. The other tags stay.',
+			'Add tags to a project. A tag that does not exist yet is made. The other tags stay. Automations of the project can start, and they can email people or assign tasks.',
 	},
 	'projects.removeTags': {
 		method: 'POST',
@@ -189,7 +189,8 @@ export const routes = {
 		empty: true,
 		whole: true,
 		riskLevel: 'destructive',
-		description: 'Take tags off a project.',
+		description:
+			'Take tags off a project. Automations of the project can start, and they can email people or assign tasks.',
 	},
 	'projects.setCustomFields': {
 		method: 'POST',
@@ -214,7 +215,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'destructive',
 		description:
-			'Write a comment on a project. The people who follow it can get a notification, and so do those it mentions. ~[project] and ~[workspace] in the text notify everyone there.',
+			'Write a comment on a project. The people who follow it can get a notification, and so do those it mentions. ~[project] and ~[workspace] in the text notify everyone there. Automations of the project can start, and they can email people or assign tasks.',
 	},
 	'projects.updateComment': {
 		method: 'PUT',
@@ -357,8 +358,9 @@ export const routes = {
 		body: 'json',
 		whole: true,
 		riskLevel: 'destructive',
+		irreversible: true,
 		description:
-			'Archive a task list, which can no longer be edited then. openTasks says what happens to its tasks that are not done. delete removes them for good. taskLists.restore brings the list back, but not deleted tasks.',
+			'Archive a task list, which can no longer be edited then. openTasks says what happens to its tasks that are not done. delete removes them for good and needs deleteTimeTrackings. taskLists.restore brings the list back, but not deleted tasks. Automations of the project can start, and they can email people or assign tasks.',
 	},
 	'taskLists.restore': {
 		method: 'POST',
@@ -376,7 +378,7 @@ export const routes = {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
-			'Delete a task list. Its tasks stay in the project unless deleteTasks is true.',
+			'Delete a task list. Its tasks stay in the project unless deleteTasks is true, which needs deleteTimes too.',
 	},
 	'taskLists.addTasks': {
 		method: 'POST',
@@ -385,7 +387,7 @@ export const routes = {
 		whole: true,
 		riskLevel: 'write',
 		description:
-			'Put tasks on a task list of their project. They stay on other lists too.',
+			'Put tasks on a task list of their project. They stay on other lists too. Automations of the project can start, and they can email people or assign the task.',
 	},
 	'taskLists.removeTasks': {
 		method: 'POST',
@@ -446,7 +448,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'destructive',
 		description:
-			'Change a task. What you leave out stays. null clears a value. The status, the people, the tags and the custom fields have operations of their own.',
+			'Change a task. What you leave out stays. null clears a value. The status, the people, the tags and the custom fields have operations of their own. Automations of the project can start, and they can email people or assign the task.',
 	},
 	'tasks.getByKey': {
 		method: 'GET',
@@ -460,14 +462,14 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'write',
 		description:
-			'Make a task in a project, or a private task when projectId is left out. Give people the task with tasks.setAssignees.',
+			'Make a task in a project, or a private task when projectId is left out. Give people the task with tasks.setAssignees. Automations of the project can start, and they can email people or assign the task.',
 	},
 	'tasks.copy': {
 		method: 'POST',
 		path: '/tasks/{taskId}/copy',
 		riskLevel: 'destructive',
 		description:
-			'Copy a task with its subtasks. Comments, files and history are not copied. awork does not say whether people on the task are told about the copy.',
+			'Copy a task with its subtasks. Comments, files and history are not copied. awork does not say whether people on the task are told about the copy. Automations of the project can start, and they can email people or assign the task.',
 	},
 	'tasks.delete': {
 		method: 'POST',
@@ -487,7 +489,7 @@ export const routes = {
 		whole: true,
 		riskLevel: 'destructive',
 		description:
-			'Give tasks another status, such as done. People who follow them can get a notification, and rules of the project can start. The tasks have to be in the project the status belongs to.',
+			'Give tasks another status, such as done. People who follow them can get a notification. The tasks have to be in the project the status belongs to. Automations of the project can start, and they can email people or assign the task.',
 	},
 	'tasks.setAssignees': {
 		method: 'POST',
@@ -497,7 +499,7 @@ export const routes = {
 		whole: true,
 		riskLevel: 'destructive',
 		description:
-			'Set who works on a task. The list replaces the people on it now, and people who are added can get a notification. An empty list leaves nobody on it.',
+			'Set who works on a task. The list replaces the people on it now, and people who are added can get a notification. In a project that has not started, they are told when it starts. An empty list leaves nobody on it. Automations of the project can start, and they can email people or assign the task.',
 	},
 	'tasks.listTags': {
 		method: 'GET',
@@ -513,7 +515,7 @@ export const routes = {
 		whole: true,
 		riskLevel: 'write',
 		description:
-			'Add tags to a task. A tag that does not exist yet is made. The other tags stay.',
+			'Add tags to a task. A tag that does not exist yet is made. The other tags stay. Automations of the project can start, and they can email people or assign the task.',
 	},
 	'tasks.removeTags': {
 		method: 'POST',
@@ -522,7 +524,8 @@ export const routes = {
 		empty: true,
 		whole: true,
 		riskLevel: 'destructive',
-		description: 'Take tags off a task.',
+		description:
+			'Take tags off a task. Automations of the project can start, and they can email people or assign the task.',
 	},
 	'tasks.setCustomFields': {
 		method: 'POST',
@@ -545,7 +548,8 @@ export const routes = {
 		path: '/tasks/{taskId}/checklistitems',
 		body: 'json',
 		riskLevel: 'write',
-		description: 'Add an item to the checklist of a task.',
+		description:
+			'Add an item to the checklist of a task. With isDone true, automations of the project can start, and they can email people or assign the task.',
 	},
 	'tasks.updateChecklistItem': {
 		method: 'PUT',
@@ -553,7 +557,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'destructive',
 		description:
-			'Tick off an item of a checklist, or change its text or place. What you leave out stays.',
+			'Tick off an item of a checklist, or change its text or place. What you leave out stays. Automations of the project can start, and they can email people or assign the task.',
 	},
 	'tasks.deleteChecklistItem': {
 		method: 'DELETE',
@@ -574,7 +578,8 @@ export const routes = {
 		path: '/taskdependencies',
 		body: 'json',
 		riskLevel: 'write',
-		description: 'Say that one task comes before another one.',
+		description:
+			'Say that one task comes before another one. Automations of the project can start, and they can email people or assign the task.',
 	},
 	'tasks.removeDependency': {
 		method: 'DELETE',
@@ -597,7 +602,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'destructive',
 		description:
-			'Write a comment on a task. The people who follow it can get a notification, and so do those it mentions. ~[task] and ~[workspace] in the text notify everyone there.',
+			'Write a comment on a task. The people who follow it can get a notification, and so do those it mentions. ~[task] and ~[workspace] in the text notify everyone there. Automations of the project can start, and they can email people or assign the task.',
 	},
 	'tasks.updateComment': {
 		method: 'PUT',
@@ -671,7 +676,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'write',
 		description:
-			'Record time that was worked. Give start with either end or duration. For a timer that runs now, use timer.start.',
+			"Record time that was worked. Give start with either end or duration. For a timer that runs now, use timer.start. With an API key the locks for closed projects and past days don't apply. Automations of the project can start, and they can email people or assign the task.",
 	},
 	'timeEntries.get': {
 		method: 'GET',
@@ -685,7 +690,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'destructive',
 		description:
-			'Change a time entry. What you leave out stays. A new start on its own moves the entry and keeps its length. If the entry has breaks, give start and end, not duration. While a timer runs, only its start can change.',
+			"Change a time entry. What you leave out stays. A new start on its own moves the entry and keeps its length. If the entry has breaks, give start and end, not duration. While a timer runs, only its start can change. With an API key the locks for closed projects and past days don't apply. An invoiced entry (isBilled) changes too, the invoice doesn't: a new time, project or isBillable then needs isBilled as well. Automations of the project can start, and they can email people or assign the task.",
 	},
 	'timeEntries.delete': {
 		method: 'DELETE',
@@ -693,7 +698,8 @@ export const routes = {
 		empty: true,
 		riskLevel: 'destructive',
 		irreversible: true,
-		description: 'Delete a time entry.',
+		description:
+			"Delete a time entry. With an API key the locks for closed projects and past days don't apply. An invoiced entry (isBilled) is deleted too, the invoice doesn't change.",
 	},
 	'timeEntries.setBilled': {
 		method: 'POST',
@@ -711,7 +717,7 @@ export const routes = {
 		mixed: true,
 		riskLevel: 'destructive',
 		description:
-			'Say whether the client pays for time entries. awork changes all of them or none.',
+			"Say whether the client pays for time entries. awork changes all of them or none. An invoiced entry (isBilled) changes too, the invoice doesn't.",
 	},
 	'timer.getLast': {
 		method: 'GET',
@@ -727,7 +733,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'destructive',
 		description:
-			'Start the timer of a person. A timer that runs or is paused is stopped first. Another person than yourself needs admin rights.',
+			'Start the timer of a person. A timer that runs or is paused is stopped first. Another person than yourself needs admin rights. Automations of the project can start, and they can email people or assign the task.',
 	},
 	'timer.stop': {
 		method: 'POST',
@@ -735,7 +741,7 @@ export const routes = {
 		empty: true,
 		riskLevel: 'destructive',
 		description:
-			'Stop the timer of a person, which saves the time. null means that no timer was running.',
+			'Stop the timer of a person, which saves the time. null means that no timer was running. Automations of the project can start, and they can email people or assign the task.',
 	},
 	'timer.pause': {
 		method: 'POST',

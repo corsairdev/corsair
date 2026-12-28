@@ -53,9 +53,10 @@ describe('a failed call', () => {
 		],
 		[
 			{ code: 'something-new', description: 'private' },
-			401,
-			'was not accepted',
+			403,
+			'do not allow this',
 		],
+		[{ code: '', description: 'private' }, 401, 'was not accepted'],
 		[{ code: 'unauthorized', description: 'private' }, 403, 'may not do that'],
 		[{ code: 'insufficient-subscription-level' }, 403, 'plan does not include'],
 	])('with 401 and %j counts as %i', async (body, status, words) => {
@@ -150,6 +151,32 @@ describe('an update', () => {
 		);
 		expect(mock).toHaveBeenCalledTimes(3);
 	});
+	it('does not make a public project with tracked time private', async () => {
+		const change = () =>
+			api.projects.update({ projectId: one, isPrivate: true });
+		holds({ ...project, isPrivate: false, trackedDuration: 60 });
+		const error = await failure(change());
+		expect(error.message).toBe(
+			'awork projects.update: awork can delete the tracked time of a public project that becomes private. Move its time entries to another project first. Nothing was changed.',
+		);
+		expect(error).toHaveProperty('status', 400);
+		expect(mock).toHaveBeenCalledTimes(1);
+		await api.projects.update({ projectId: one, color: 'blue' });
+		expect(sent(2)).toMatchObject({ isPrivate: false, color: 'blue' });
+		for (const now of [
+			{ isPrivate: false, trackedDuration: 0 },
+			{ isPrivate: false, trackedDuration: null },
+			{ isPrivate: true, trackedDuration: 60 },
+		]) {
+			holds({ ...project, ...now });
+			await expect(change()).resolves.toMatchObject({ isPrivate: true });
+		}
+	});
+	it('can take the client off a project', async () => {
+		holds({ ...project, companyId: two });
+		await api.projects.update({ projectId: one, companyId: null });
+		expect(sent(1)).toMatchObject({ companyId: null });
+	});
 	it('does not touch a company of another workspace', async () => {
 		holds({ id: one, name: 'A', isExternal: true });
 		const error = await failure(
@@ -227,7 +254,7 @@ describe('the time of an entry', () => {
 		breakDuration: 1800,
 	};
 	const short = { ...whole, endDateUtc: null, endTimeUtc: null };
-	const bare = { ...short, startTimeUtc: null };
+	const bare = { ...whole, startTimeUtc: null, endTimeUtc: null };
 	const running = { ...short, duration: 0 };
 	const TIMES = [
 		'startDateUtc',
@@ -255,12 +282,22 @@ describe('the time of an entry', () => {
 			{ note: 'x' },
 			{ ...whole, duration: undefined },
 		],
-		['stays without an end', short, { note: 'x' }, { ...short }],
 		['stays for a timer', running, { note: 'x' }, { ...running }],
 		['moves with its breaks', whole, { start }, { ...started, ...moved }],
-		['moves without an end', short, { start }, { ...started, duration: 9000 }],
+		[
+			'moves without times of day',
+			bare,
+			{ start },
+			{ ...started, duration: 9000 },
+		],
 		['moves for a timer', running, { start }, { ...started, duration: 0 }],
 		['gets another end', whole, { end }, { ...kept, ...ended }],
+		[
+			'ends a paused timer when both are given',
+			short,
+			{ start, end },
+			{ ...started, ...ended },
+		],
 		['gets a start and an end', bare, { start, end }, { ...started, ...ended }],
 		[
 			'gets another length',
@@ -315,6 +352,24 @@ describe('the time of an entry', () => {
 			{ start, duration: 5 },
 			'timer still runs',
 		],
+		[
+			'a note on what may be a paused timer',
+			short,
+			{ note: 'x' },
+			'timer.stop first',
+		],
+		[
+			'a start for what may be a paused timer',
+			short,
+			{ start },
+			'timer.stop first',
+		],
+		[
+			'a length for what may be a paused timer',
+			short,
+			{ start, duration: 5 },
+			'timer.stop first',
+		],
 		['an end without a start', bare, { end }, 'Give start too'],
 		[
 			'an end before the start',
@@ -350,6 +405,108 @@ describe('the time of an entry', () => {
 			duration: 60,
 		});
 	});
+});
+
+describe('an entry that was invoiced or belongs to a task', () => {
+	const entry = {
+		id: one,
+		projectId: two,
+		taskId: null,
+		isBilled: true,
+		isBillable: true,
+		startDateUtc: '2026-12-01T00:00:00Z',
+		startTimeUtc: '09:00:00',
+		endDateUtc: '2026-12-01T00:00:00Z',
+		endTimeUtc: '10:00:00',
+		duration: 3600,
+	};
+	const start = '2026-12-01T08:00:00Z';
+	const end = '2026-12-01T09:00:00Z';
+	const update = (change: object) =>
+		api.timeEntries.update({ timeEntryId: one, ...change });
+	it.each([
+		{ start },
+		{ end: '2026-12-01T11:00:00Z' },
+		{ duration: 60 },
+		{ projectId: three },
+		{ projectId: null },
+		{ isBillable: false },
+	])('needs isBilled for %j once it was invoiced', async (change) => {
+		holds(entry);
+		const error = await failure(update(change));
+		expect(error.message).toContain(
+			'it was invoiced already. Give isBilled too',
+		);
+		expect(error.message).toContain('Nothing was changed.');
+		expect(error).toHaveProperty('status', 400);
+		expect(mock).toHaveBeenCalledTimes(1);
+		await update({ ...change, isBilled: true });
+		expect(sent(2)).toMatchObject({ isBilled: true });
+		holds({ ...entry, isBilled: false });
+		await expect(update(change)).resolves.toBeTruthy();
+	});
+	it('takes a note without it', async () => {
+		holds(entry);
+		await update({ note: 'x' });
+		expect(sent(1)).toMatchObject({ note: 'x', isBilled: true });
+	});
+	it('does not go to another project with its old task', async () => {
+		holds({ ...entry, isBilled: false, taskId: three });
+		for (const projectId of [one, null]) {
+			const error = await failure(update({ projectId }));
+			expect(error.message).toContain('Give taskId too');
+			expect(error.message).toContain('Nothing was changed.');
+		}
+		expect(mock).toHaveBeenCalledTimes(2);
+		await update({ projectId: one, taskId: null });
+		expect(sent(3)).toMatchObject({ projectId: one, taskId: null });
+		await update({ projectId: two.toUpperCase(), start, end });
+		expect(sent(5)).toMatchObject({ taskId: three });
+	});
+});
+
+it.each<[string, boolean, keyof typeof schemas, object]>([
+	[
+		'time that goes with its tasks',
+		true,
+		'taskLists.archive',
+		{ openTasks: 'delete', deleteTimeTrackings: false },
+	],
+	[
+		'tasks to delete without a word on their time',
+		false,
+		'taskLists.archive',
+		{ openTasks: 'delete' },
+	],
+	[
+		'time to delete with tasks that stay',
+		false,
+		'taskLists.archive',
+		{ openTasks: 'keep', deleteTimeTrackings: false },
+	],
+	[
+		'a list with its tasks and their time',
+		true,
+		'taskLists.delete',
+		{ deleteTasks: true, deleteTimes: true },
+	],
+	[
+		'a list with its tasks without a word on their time',
+		false,
+		'taskLists.delete',
+		{ deleteTasks: true },
+	],
+	[
+		'a list without its tasks',
+		true,
+		'taskLists.delete',
+		{ deleteTasks: false },
+	],
+])('%s: accepted is %s', (_, accepted, id, args) => {
+	expect(
+		schemas[id].input.safeParse({ projectId: one, taskListId: two, ...args })
+			.success,
+	).toBe(accepted);
 });
 
 describe('time entries that change together', () => {
@@ -412,6 +569,23 @@ it.each([
 	},
 );
 
+it('does not take an empty list for tags or tasks that were added', async () => {
+	mock.mockImplementation(async () => Response.json([]));
+	const tags = [{ name: 'Design' }];
+	for (const work of [
+		api.projects.addTags({ projectId: one, tags }),
+		api.tasks.addTags({ taskId: one, tags }),
+		api.taskLists.addTasks({
+			projectId: one,
+			taskListId: two,
+			taskIds: [three],
+		}),
+	])
+		expect((await failure(work)).message).toContain(
+			'Check the outcome before retrying.',
+		);
+});
+
 it('says null when no timer runs', async () => {
 	mock.mockImplementation(async () => new Response(null, { status: 204 }));
 	await expect(api.timer.stop({ userId: one })).resolves.toBeNull();
@@ -419,15 +593,20 @@ it('says null when no timer runs', async () => {
 });
 
 it.each([
-	['done', 'task-to-done'],
-	['keep', 'task-remove'],
-	['delete', 'task-delete'],
+	['done', 'task-to-done', {}],
+	['keep', 'task-remove', {}],
+	['delete', 'task-delete', { deleteTimeTrackings: true }],
 ] as const)(
 	'archives a list with %s for its open tasks',
-	async (openTasks, taskOperation) => {
+	async (openTasks, taskOperation, time) => {
 		holds({ id: two });
-		await api.taskLists.archive({ projectId: one, taskListId: two, openTasks });
-		expect(sent(0)).toEqual({ isArchived: true, taskOperation });
+		await api.taskLists.archive({
+			projectId: one,
+			taskListId: two,
+			openTasks,
+			...time,
+		});
+		expect(sent(0)).toEqual({ isArchived: true, taskOperation, ...time });
 	},
 );
 

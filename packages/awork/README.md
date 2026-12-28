@@ -4,7 +4,7 @@ Run projects in awork: plan projects, tasks and milestones, assign people, comme
 
 ## Connect
 
-In awork, open Settings > Integrations, add an API client, open its menu and choose Manage API Keys. Give the key access to Work and Users, and to Workspace settings for events.
+An admin of the workspace opens Settings > Integrations > API Clients in awork and adds a client. It needs a redirect address, but a key never uses it, so any address of your own will do. In the menu of the client, choose Manage API Keys and add a key with access to Work and Users, and to Workspace settings for events. Copy it right away: awork shows it only once.
 
 Install `@corsair-dev/awork` next to `corsair`. Keep credentials on your server.
 
@@ -37,10 +37,14 @@ Updates keep what you leave out. awork itself replaces the whole record, so the 
 
 Comments, new assignees and new statuses can notify people. Their own settings in awork decide whether they get an email.
 
+A project can have automations. A new task, tag, date, status, comment, checked item, assignee, predecessor or time entry can start them. They can email people, assign tasks, write to Slack or call another service, whatever the settings of a person are.
+
+The user behind an API key is an admin unless someone changes that. The locks a workspace sets for closed projects and past days don't stop admins, so they don't stop the key.
+
 Deleting a project, task or company also touches its tracked time, so these operations ask what to do with it.
 
 awork allows 50 requests a second and 1,000 a minute.
 
-To receive events on your own server, give the webhook in awork a header `x-awork-secret` with a long random secret, and save the same secret as webhook_signature. Without a database, pass it to the plugin as webhookSecret instead. Deliveries without it are refused.
+To receive events on your own server, give the webhook in awork a header `x-awork-secret` with a long random secret, and save the same secret as webhook_signature. Without a database, pass it to the plugin as webhookSecret instead, which works for the default tenant only. Deliveries without it are refused.
 
 [awork API reference](https://developers.awork.com)

@@ -13,7 +13,7 @@ Part of the [awork API reference](/plugins/awork/api), which lists every operati
 
 `taskLists.addTasks`
 
-Put tasks on a task list of their project. They stay on other lists too.
+Put tasks on a task list of their project. They stay on other lists too. Automations of the project can start, and they can email people or assign the task.
 
 **Risk:** `write`
 
@@ -56,9 +56,9 @@ await corsair.awork.api.taskLists.addTasks({
 
 `taskLists.archive`
 
-Archive a task list, which can no longer be edited then. openTasks says what happens to its tasks that are not done. delete removes them for good. taskLists.restore brings the list back, but not deleted tasks.
+Archive a task list, which can no longer be edited then. openTasks says what happens to its tasks that are not done. delete removes them for good and needs deleteTimeTrackings. taskLists.restore brings the list back, but not deleted tasks. Automations of the project can start, and they can email people or assign tasks.
 
-**Risk:** `destructive`
+**Risk:** `destructive` · **Irreversible**
 
 ```ts
 await corsair.awork.api.taskLists.archive({ projectId: '5f0c2f6e-3f0b-4d57-9f0e-000000000001', taskListId: '5f0c2f6e-3f0b-4d57-9f0e-000000000004', openTasks: 'keep' });
@@ -72,7 +72,7 @@ await corsair.awork.api.taskLists.archive({ projectId: '5f0c2f6e-3f0b-4d57-9f0e-
 | `taskListId` | `string` | Yes | Task list ID, from taskLists.list |
 | `openTasks` | `done \| keep \| move \| delete` | Yes | For tasks that are not done. done: set them to done. keep: take them off the list only. move: put them on another list. delete: delete them |
 | `moveToTaskListId` | `string` | No | The other list, for move |
-| `deleteTimeTrackings` | `boolean` | No | For delete: true deletes the time tracked on those tasks too |
+| `deleteTimeTrackings` | `boolean` | No | Needed for delete, and only there. true deletes the time tracked on those tasks too, false keeps it |
 
 
 
@@ -138,7 +138,7 @@ await corsair.awork.api.taskLists.create({ projectId: '5f0c2f6e-3f0b-4d57-9f0e-0
 
 `taskLists.delete`
 
-Delete a task list. Its tasks stay in the project unless deleteTasks is true.
+Delete a task list. Its tasks stay in the project unless deleteTasks is true, which needs deleteTimes too.
 
 **Risk:** `destructive` · **Irreversible**
 
@@ -153,7 +153,7 @@ await corsair.awork.api.taskLists.delete({ projectId: '5f0c2f6e-3f0b-4d57-9f0e-0
 | `projectId` | `string` | Yes | Project ID, from projects.list |
 | `taskListId` | `string` | Yes | Task list ID, from taskLists.list |
 | `deleteTasks` | `boolean` | Yes | true deletes the tasks on the list too |
-| `deleteTimes` | `boolean` | No | With deleteTasks: true deletes the time tracked on them too |
+| `deleteTimes` | `boolean` | No | Needed when deleteTasks is true. true deletes the time tracked on them too, false keeps it |
 
 
 

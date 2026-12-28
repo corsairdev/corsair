@@ -13,7 +13,7 @@ Part of the [awork API reference](/plugins/awork/api), which lists every operati
 
 `projects.addComment`
 
-Write a comment on a project. The people who follow it can get a notification, and so do those it mentions. ~[project] and ~[workspace] in the text notify everyone there.
+Write a comment on a project. The people who follow it can get a notification, and so do those it mentions. ~[project] and ~[workspace] in the text notify everyone there. Automations of the project can start, and they can email people or assign tasks.
 
 **Risk:** `destructive`
 
@@ -57,7 +57,7 @@ await corsair.awork.api.projects.addComment({ projectId: '5f0c2f6e-3f0b-4d57-9f0
 
 `projects.addMember`
 
-Add a person to a project with a role, which gives them access to it.
+Add a person to a project with a role, which gives them access to it. Automations of the project can start, and they can email people or assign tasks.
 
 **Risk:** `destructive`
 
@@ -98,7 +98,7 @@ await corsair.awork.api.projects.addMember({ projectId: '5f0c2f6e-3f0b-4d57-9f0e
 
 `projects.addTags`
 
-Add tags to a project. A tag that does not exist yet is made. The other tags stay.
+Add tags to a project. A tag that does not exist yet is made. The other tags stay. Automations of the project can start, and they can email people or assign tasks.
 
 **Risk:** `write`
 
@@ -175,7 +175,7 @@ await corsair.awork.api.projects.create({ name: 'Website Design', dueDate: '2027
 | `color` | `string \| null` | No | Color of the project |
 | `deductNonBillableHours` | `boolean` | No | Whether hours that are not billable use up the budget too |
 | `isProjectKeyVisible` | `boolean \| null` | No | Whether the key shows in the app. null takes the setting of the workspace |
-| `isPrivate` | `boolean` | No | true shows the project only to its members and its creator. Not possible once time was tracked on a public project |
+| `isPrivate` | `boolean` | No | true shows the project only to its members and its creator |
 | `projectKey` | `string` | No | Short key for task numbers, new in the workspace. awork makes one from the name if left out |
 | `projectStatusId` | `string` | No | Status to begin with. With a workflow it has to be one of the workflow |
 | `workflowId` | `string` | No | Workflow to follow, which gives the project its statuses and rules |
@@ -327,7 +327,7 @@ await corsair.awork.api.projects.create({ name: 'Website Design', dueDate: '2027
 
 `projects.createFromTemplate`
 
-Make a project from a template, with its tasks. A template can put people on tasks, and they can get a notification.
+Make a project from a template, with its tasks. A template can put people on tasks, and they can get a notification. It can also bring automations, which can email people.
 
 **Risk:** `destructive`
 
@@ -355,7 +355,7 @@ await corsair.awork.api.projects.createFromTemplate({
 | `color` | `string \| null` | No | Color of the project |
 | `deductNonBillableHours` | `boolean` | No | Whether hours that are not billable use up the budget too |
 | `isProjectKeyVisible` | `boolean \| null` | No | Whether the key shows in the app. null takes the setting of the workspace |
-| `isPrivate` | `boolean` | No | true shows the project only to its members and its creator. Not possible once time was tracked on a public project |
+| `isPrivate` | `boolean` | No | true shows the project only to its members and its creator |
 | `projectKey` | `string` | No | Short key for task numbers, new in the workspace. awork makes one from the name if left out |
 | `projectTemplateId` | `string` | Yes | Template to start from: an ID from projectTemplates.list |
 | `projectStatusId` | `string` | No | Status to begin with. It has to be one of the template |
@@ -523,7 +523,7 @@ await corsair.awork.api.projects.delete({ projectId: '5f0c2f6e-3f0b-4d57-9f0e-00
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `projectId` | `string` | Yes | Project ID, from projects.list |
-| `deleteTimeTrackings` | `boolean` | Yes | true deletes the tracked time too. false keeps it, without its project and task |
+| `deleteTimeTrackings` | `boolean` | Yes | true deletes the tracked time too, also what was invoiced. false keeps it, without its project and task |
 
 
 
@@ -1171,7 +1171,7 @@ await corsair.awork.api.projects.removeMember({ projectId: '5f0c2f6e-3f0b-4d57-9
 
 `projects.removeTags`
 
-Take tags off a project.
+Take tags off a project. Automations of the project can start, and they can email people or assign tasks.
 
 **Risk:** `destructive`
 
@@ -1249,7 +1249,7 @@ await corsair.awork.api.projects.setCustomFields({
 
 `projects.setStatus`
 
-Give a project another status. That can add tasks to it and notify its members, as the workspace is set up. The people working on it see it at once.
+Give a project another status. When it goes from not started to in progress, awork tells everybody who has a task in it, all at once. A new status can also add tasks and notify the members, as the workspace is set up. Automations of the project can start, and they can email people or assign tasks.
 
 **Risk:** `destructive`
 
@@ -1275,7 +1275,7 @@ await corsair.awork.api.projects.setStatus({ projectId: '5f0c2f6e-3f0b-4d57-9f0e
 
 `projects.update`
 
-Change details of a project. What you leave out stays. null clears a value. The time budget of a retainer project comes from its retainers and cannot be set here.
+Change details of a project. What you leave out stays. null clears a value. The time budget of a retainer project comes from its retainers and cannot be set here. A new description can clear the document that people write together. A change made in awork at the same moment can be lost, such as who may see the project. Automations of the project can start, and they can email people or assign tasks.
 
 **Risk:** `destructive`
 
@@ -1292,14 +1292,14 @@ await corsair.awork.api.projects.update({ projectId: '5f0c2f6e-3f0b-4d57-9f0e-00
 | `description` | `string \| null` | No | What the project is about. Simple HTML is fine |
 | `startDate` | `string \| null` | No | First day |
 | `dueDate` | `string \| null` | No | Last day |
-| `companyId` | `string` | No | The client: an ID from companies.list |
+| `companyId` | `string \| null` | No | The client: an ID from companies.list. null takes the client off the project |
 | `timeBudget` | `number \| null` | No | Time budget in seconds |
 | `isBillableByDefault` | `boolean` | No | Whether new time entries count as billable |
 | `projectTypeId` | `string \| null` | No | Project type ID, from projectTypes.list |
 | `color` | `string \| null` | No | Color of the project |
 | `deductNonBillableHours` | `boolean` | No | Whether hours that are not billable use up the budget too |
 | `isProjectKeyVisible` | `boolean \| null` | No | Whether the key shows in the app. null takes the setting of the workspace |
-| `isPrivate` | `boolean` | No | true shows the project only to its members and its creator. Not possible once time was tracked on a public project |
+| `isPrivate` | `boolean` | No | true shows the project only to its members and its creator. awork can delete the time tracked on a public project when it becomes private, so this is refused while the project shows tracked time. Time the connection may not see is not noticed |
 
 
 

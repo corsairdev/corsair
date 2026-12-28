@@ -39,22 +39,22 @@ export function problem(status: number, body: Raw): Problem {
 	const { code, validationErrors } = Object(body);
 	const known =
 		typeof code === 'string' && Object.hasOwn(MEANS, code) ? code : undefined;
+	const lacksAccess =
+		status === 401 && Boolean(code) && code !== 'workspaceid-missing';
 	return {
 		text:
 			known !== undefined
 				? MEANS[known]
-				: status === 401
+				: status === 401 && !lacksAccess
 					? 'the API key or the sign-in was not accepted'
 					: undefined,
 		code: known,
 		fields:
 			Array.isArray(validationErrors) &&
 			validationErrors.map((one) => Object(one).property),
-		// awork says 401 to a user without the right as well. Their key still works,
-		// so they must not be asked to connect again.
-		...(status === 401 &&
-			known !== undefined &&
-			known !== 'workspaceid-missing' && { status: 403 }),
+		// awork says 401 to a user without the right as well, always with a code. Their key
+		// still works, so they must not be asked to connect again.
+		...(lacksAccess && { status: 403 }),
 	};
 }
 
@@ -159,6 +159,9 @@ const PROJECTS = {
 	deleteAll: 'delete-all',
 };
 
+/** What an invoice is made from. */
+const PAID = ['start', 'end', 'duration', 'projectId', 'isBillable'];
+
 /** awork keeps the day and the time of day in two fields. */
 function at(name: 'start' | 'end', time: number) {
 	const text = new Date(time).toISOString();
@@ -185,6 +188,15 @@ function timing(
 	const to = moment(endDateUtc, endTimeUtc);
 	const begin = start === undefined ? undefined : Date.parse(start);
 	const close = end === undefined ? undefined : Date.parse(end);
+	// That can be a paused timer. Sent back with its length, awork would take it as finished.
+	if (
+		!endDateUtc &&
+		now.duration &&
+		(begin === undefined || close === undefined)
+	)
+		return stop(
+			'it has a length and no end, as a paused timer can have, and this would end it. Use timer.stop first, or give start and end',
+		);
 	if (begin === undefined && close === undefined && duration === undefined)
 		return {
 			startDateUtc,
@@ -352,7 +364,34 @@ export async function send(resolved: string, id: Id, args: Loose) {
 					);
 				body.timeBudget = undefined;
 			}
+			if (
+				id === 'projects.update' &&
+				args.isPrivate === true &&
+				now.isPrivate !== true &&
+				Number(now.trackedDuration) > 0
+			)
+				return stop(
+					'awork can delete the tracked time of a public project that becomes private. Move its time entries to another project first',
+				);
 			if (id === 'timeEntries.update') {
+				if (
+					now.isBilled === true &&
+					args.isBilled === undefined &&
+					PAID.some((name) => args[name] !== undefined)
+				)
+					return stop(
+						'it was invoiced already. Give isBilled too: true if it stays invoiced, false if it has to be invoiced again',
+					);
+				if (
+					now.taskId &&
+					args.taskId === undefined &&
+					args.projectId !== undefined &&
+					String(args.projectId).toLowerCase() !==
+						String(now.projectId).toLowerCase()
+				)
+					return stop(
+						'it belongs to a task of the project it is in. Give taskId too: a task of the new project, or null',
+					);
 				for (const name of ['start', 'end', 'duration']) delete body[name];
 				Object.assign(body, timing(now, args as Given, stop));
 			}

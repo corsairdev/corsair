@@ -13,7 +13,7 @@ Part of the [awork API reference](/plugins/awork/api), which lists every operati
 
 `timeEntries.create`
 
-Record time that was worked. Give start with either end or duration. For a timer that runs now, use timer.start.
+Record time that was worked. Give start with either end or duration. For a timer that runs now, use timer.start. With an API key the locks for closed projects and past days don't apply. Automations of the project can start, and they can email people or assign the task.
 
 **Risk:** `write`
 
@@ -120,7 +120,7 @@ await corsair.awork.api.timeEntries.create({
 
 `timeEntries.delete`
 
-Delete a time entry.
+Delete a time entry. With an API key the locks for closed projects and past days don't apply. An invoiced entry (isBilled) is deleted too, the invoice doesn't change.
 
 **Risk:** `destructive` · **Irreversible**
 
@@ -307,7 +307,7 @@ await corsair.awork.api.timeEntries.list({});
 
 `timeEntries.setBillable`
 
-Say whether the client pays for time entries. awork changes all of them or none.
+Say whether the client pays for time entries. awork changes all of them or none. An invoiced entry (isBilled) changes too, the invoice doesn't.
 
 **Risk:** `destructive`
 
@@ -397,7 +397,7 @@ await corsair.awork.api.timeEntries.setBilled({
 
 `timeEntries.update`
 
-Change a time entry. What you leave out stays. A new start on its own moves the entry and keeps its length. If the entry has breaks, give start and end, not duration. While a timer runs, only its start can change.
+Change a time entry. What you leave out stays. A new start on its own moves the entry and keeps its length. If the entry has breaks, give start and end, not duration. While a timer runs, only its start can change. With an API key the locks for closed projects and past days don't apply. An invoiced entry (isBilled) changes too, the invoice doesn't: a new time, project or isBillable then needs isBilled as well. Automations of the project can start, and they can email people or assign the task.
 
 **Risk:** `destructive`
 
@@ -414,13 +414,13 @@ await corsair.awork.api.timeEntries.update({ timeEntryId: '5f0c2f6e-3f0b-4d57-9f
 | `end` | `string` | No | When it ended |
 | `duration` | `number` | No | How long, in seconds |
 | `note` | `string \| null` | No | What was done. null clears it |
-| `projectId` | `string \| null` | No | Project ID, from projects.list. null takes it off the project |
-| `taskId` | `string \| null` | No | Task ID. null takes it off the task |
+| `projectId` | `string \| null` | No | Project ID, from projects.list. null takes it off the project. If the entry has a task, give taskId too |
+| `taskId` | `string \| null` | No | Task ID. null takes it off the task. For a task of another project, give projectId too |
 | `typeOfWorkId` | `string` | No | Type of work ID, from typesOfWork.list |
 | `userId` | `string` | No | Who worked |
 | `timezone` | `string` | No | Time zone of the person, such as Europe/Berlin |
 | `isBillable` | `boolean` | No | Whether the client pays for it |
-| `isBilled` | `boolean` | No | Whether it was invoiced |
+| `isBilled` | `boolean` | No | Whether it was invoiced. Needed to change the time, the project or isBillable of an invoiced entry: true if it stays invoiced |
 
 
 

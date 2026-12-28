@@ -552,9 +552,7 @@ export const aworkEndpointInputSchemas = {
 		isPrivate: z
 			.boolean()
 			.optional()
-			.describe(
-				'true shows the project only to its members and its creator. Not possible once time was tracked on a public project',
-			),
+			.describe('true shows the project only to its members and its creator'),
 		projectKey: z
 			.string()
 			.regex(/^[A-Za-z0-9_-]{1,32}$/)
@@ -617,9 +615,7 @@ export const aworkEndpointInputSchemas = {
 			isPrivate: z
 				.boolean()
 				.optional()
-				.describe(
-					'true shows the project only to its members and its creator. Not possible once time was tracked on a public project',
-				),
+				.describe('true shows the project only to its members and its creator'),
 			projectKey: z
 				.string()
 				.regex(/^[A-Za-z0-9_-]{1,32}$/)
@@ -670,8 +666,11 @@ export const aworkEndpointInputSchemas = {
 			startDate: moment.nullable().optional().describe('First day'),
 			dueDate: moment.nullable().optional().describe('Last day'),
 			companyId: guid
+				.nullable()
 				.optional()
-				.describe('The client: an ID from companies.list'),
+				.describe(
+					'The client: an ID from companies.list. null takes the client off the project',
+				),
 			timeBudget: z
 				.number()
 				.int()
@@ -703,7 +702,7 @@ export const aworkEndpointInputSchemas = {
 				.boolean()
 				.optional()
 				.describe(
-					'true shows the project only to its members and its creator. Not possible once time was tracked on a public project',
+					'true shows the project only to its members and its creator. awork can delete the time tracked on a public project when it becomes private, so this is refused while the project shows tracked time. Time the connection may not see is not noticed',
 				),
 		})
 		.refine(
@@ -721,7 +720,7 @@ export const aworkEndpointInputSchemas = {
 		deleteTimeTrackings: z
 			.boolean()
 			.describe(
-				'true deletes the tracked time too. false keeps it, without its project and task',
+				'true deletes the tracked time too, also what was invoiced. false keeps it, without its project and task',
 			),
 	}),
 	'projects.listStatuses': z.strictObject({
@@ -1219,7 +1218,7 @@ export const aworkEndpointInputSchemas = {
 				.boolean()
 				.optional()
 				.describe(
-					'For delete: true deletes the time tracked on those tasks too',
+					'Needed for delete, and only there. true deletes the time tracked on those tasks too, false keeps it',
 				),
 		})
 		.refine(
@@ -1229,8 +1228,8 @@ export const aworkEndpointInputSchemas = {
 		)
 		.refine(
 			({ openTasks, deleteTimeTrackings }) =>
-				openTasks === 'delete' || deleteTimeTrackings === undefined,
-			'deleteTimeTrackings goes with openTasks delete only',
+				(openTasks === 'delete') === (deleteTimeTrackings !== undefined),
+			'deleteTimeTrackings goes with openTasks delete, which needs it',
 		)
 		.refine(
 			({ taskListId, moveToTaskListId }) =>
@@ -1252,12 +1251,13 @@ export const aworkEndpointInputSchemas = {
 				.boolean()
 				.optional()
 				.describe(
-					'With deleteTasks: true deletes the time tracked on them too',
+					'Needed when deleteTasks is true. true deletes the time tracked on them too, false keeps it',
 				),
 		})
 		.refine(
-			({ deleteTasks, deleteTimes }) => deleteTasks || !deleteTimes,
-			'deleteTimes goes with deleteTasks true only',
+			({ deleteTasks, deleteTimes }) =>
+				deleteTasks ? deleteTimes !== undefined : !deleteTimes,
+			'deleteTimes goes with deleteTasks true, which needs it',
 		),
 	'taskLists.addTasks': z.strictObject({
 		projectId: guid.describe('Project ID, from projects.list'),
@@ -1503,7 +1503,7 @@ export const aworkEndpointInputSchemas = {
 		deleteTimeTrackings: z
 			.boolean()
 			.describe(
-				'true deletes the tracked time too. false keeps it, without its project and task',
+				'true deletes the tracked time too, also what was invoiced. false keeps it, without its project and task',
 			),
 	}),
 	'tasks.setStatus': z.strictObject({
@@ -1839,12 +1839,14 @@ export const aworkEndpointInputSchemas = {
 				.nullable()
 				.optional()
 				.describe(
-					'Project ID, from projects.list. null takes it off the project',
+					'Project ID, from projects.list. null takes it off the project. If the entry has a task, give taskId too',
 				),
 			taskId: guid
 				.nullable()
 				.optional()
-				.describe('Task ID. null takes it off the task'),
+				.describe(
+					'Task ID. null takes it off the task. For a task of another project, give projectId too',
+				),
 			typeOfWorkId: guid
 				.optional()
 				.describe('Type of work ID, from typesOfWork.list'),
@@ -1859,7 +1861,12 @@ export const aworkEndpointInputSchemas = {
 				.boolean()
 				.optional()
 				.describe('Whether the client pays for it'),
-			isBilled: z.boolean().optional().describe('Whether it was invoiced'),
+			isBilled: z
+				.boolean()
+				.optional()
+				.describe(
+					'Whether it was invoiced. Needed to change the time, the project or isBillable of an invoiced entry: true if it stays invoiced',
+				),
 		})
 		.refine(
 			(args) => changes(args, ['timeEntryId']),
@@ -1991,7 +1998,7 @@ export const aworkEndpointInputSchemas = {
 			projects: z
 				.enum(['keep', 'move', 'deleteButKeepTime', 'deleteAll'])
 				.describe(
-					'keep: they stay without a client. move: they go to another company. deleteButKeepTime: projects and tasks are deleted, tracked time stays. deleteAll: tracked time is deleted too',
+					'keep: they stay without a client. move: they go to another company. deleteButKeepTime: projects and tasks are deleted, tracked time stays. deleteAll: tracked time is deleted too, also what was invoiced',
 				),
 			moveToCompanyId: guid.optional().describe('The other company, for move'),
 		})
@@ -2238,7 +2245,7 @@ export const aworkEndpointOutputSchemas = {
 	'projects.updateMember': member,
 	'projects.removeMember': z.null(),
 	'projects.listTags': z.array(tag),
-	'projects.addTags': z.array(tag),
+	'projects.addTags': z.array(tag).min(1),
 	'projects.removeTags': z.null(),
 	'projects.setCustomFields': z.null(),
 	'projects.listComments': z.array(comment),
@@ -2282,7 +2289,9 @@ export const aworkEndpointOutputSchemas = {
 	'taskLists.archive': taskList,
 	'taskLists.restore': taskList,
 	'taskLists.delete': z.null(),
-	'taskLists.addTasks': z.array(z.looseObject({ id, order: count.nullish() })),
+	'taskLists.addTasks': z
+		.array(z.looseObject({ id, order: count.nullish() }))
+		.min(1),
 	'taskLists.removeTasks': z.null(),
 	'tasks.list': z.array(task),
 	'tasks.listByProject': z.array(task),
@@ -2297,7 +2306,7 @@ export const aworkEndpointOutputSchemas = {
 	'tasks.setStatus': z.null(),
 	'tasks.setAssignees': z.null(),
 	'tasks.listTags': z.array(tag),
-	'tasks.addTags': z.array(tag),
+	'tasks.addTags': z.array(tag).min(1),
 	'tasks.removeTags': z.null(),
 	'tasks.setCustomFields': z.null(),
 	'tasks.listChecklist': z.array(checkItem),

@@ -78,8 +78,8 @@ function client(resolved: string) {
 			),
 		create: async (form: Record<string, Raw>) =>
 			hook.parse(await ask('POST', '/webhooks', form)),
-		update: (id: string, form: Record<string, Raw>) =>
-			ask('PUT', '/webhooks/{id}', { id, ...form }),
+		update: async (id: string, form: Record<string, Raw>) =>
+			hook.parse(await ask('PUT', '/webhooks/{id}', { id, ...form })),
 		async remove(id: string) {
 			try {
 				await ask('DELETE', '/webhooks/{id}', { id });
@@ -126,14 +126,23 @@ export async function subscribe(
 		authenticationType: 'header',
 		authentication: `${HEADER}=${secret}`,
 	};
-	if (!kept) return { vendorId: save((await awork.create(form)).id, target) };
+	// One that stays switched off sends nothing. The next setup finds it and tries again.
+	const on = ({ id, isActive }: { id: string; isActive: boolean }) => {
+		if (!isActive)
+			throw new Error(
+				'awork webhook setup: the webhook could not be switched on.',
+			);
+		return { vendorId: save(id, target) };
+	};
+	if (!kept) return on(await awork.create(form));
 	if (
 		!kept.isActive ||
 		kept.authenticationType !== form.authenticationType ||
 		kept.authentication !== form.authentication ||
 		names(kept.events) !== names(events)
 	)
-		await awork.update(kept.id, form);
+		// The others stay until this one works.
+		on(await awork.update(kept.id, form));
 	for (const { id } of there)
 		if (id !== kept.id)
 			// A second one only sends events twice, and the next setup tries again.

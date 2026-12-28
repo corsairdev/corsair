@@ -449,6 +449,16 @@ describe('setting up a webhook', () => {
 		expect(there).toEqual([hook('c')]);
 	});
 
+	it('does not count one that stays switched off', async () => {
+		there = [];
+		answers['POST'] = () => Response.json(hook('new', { isActive: false }));
+		await expect(subscribe()).rejects.toThrow('could not be switched on');
+		there = [hook('b', { isActive: false }), hook('c')];
+		answers['PUT /b'] = () => Response.json(hook('b', { isActive: false }));
+		await expect(subscribe()).rejects.toThrow('could not be switched on');
+		expect(calls).toEqual(['POST', 'PUT /b']);
+	});
+
 	it('works when the second one cannot be removed', async () => {
 		there = [hook('b'), hook('c')];
 		answers['DELETE /c'] = () => new Response(null, { status: 500 });

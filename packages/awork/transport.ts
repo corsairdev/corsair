@@ -110,11 +110,14 @@ function parse(text: string) {
 
 /** A reply can say no with a status that says yes. */
 // The reply has passed no schema yet.
-function refused(route: Route, data: Raw) {
-	const { error, errors, success, ok } = Object(data);
+function refused(route: Route, reply: Raw) {
+	const { error, errors, success, ok, status, data } = Object(reply);
 	return (
 		success === false ||
 		ok === false ||
+		// Beside data, a status is the one of the request and not of a record.
+		(data !== undefined &&
+			/^(?:error|fail(?:ed|ure)?)$/i.test(String(status))) ||
 		(!route.mixed && Boolean(error || Object.keys(Object(errors)).length))
 	);
 }
@@ -138,8 +141,9 @@ export async function before<T>(work: () => Promise<T>): Promise<T> {
 	try {
 		return await work();
 	} catch (error) {
-		// A refusal by the API keeps its status: a 401 has to stay a 401.
-		if (error instanceof ApiError && error.status < 500) throw error;
+		// A refusal by the API keeps its status: a 401 has to stay a 401. A 408 would say that the change may have run.
+		if (error instanceof ApiError && error.status < 500 && error.status !== 408)
+			throw error;
 		throw notSent(
 			`${error instanceof Error ? error.message : 'The check before it failed.'} Nothing was changed.`,
 		);
@@ -343,10 +347,11 @@ export async function run(
 			text ??
 			WORDS[meant] ??
 			(status >= 500 ? 'the server had a fault' : 'the request failed');
-		const said =
-			`${words}.` +
+		const said = (mark: string) =>
+			`${words}${mark}.` +
 			(fields.length ? ` Check ${fields.join(', ')}.` : '') +
-			(status >= 500 ? warning : '');
+			// A 408 can come after the change was made.
+			(status >= 500 || status === 408 ? warning : '');
 		throw new ApiError(
 			{ method: route.method, url: id },
 			{
@@ -354,10 +359,14 @@ export async function run(
 				ok: false,
 				status: meant,
 				statusText: 'Request failed',
-				// Whoever shows the body gets this sentence, never the text of the API.
-				body: { message: said },
+				// Whoever shows the body gets this sentence with the code, never the text of the API.
+				body: {
+					message: said(
+						code && code !== ` ${status}` ? ` (${code.trim()})` : '',
+					),
+				},
 			},
-			`awork ${id} failed (${meant}${code}): ${said}`,
+			`awork ${id} failed (${meant}${code}): ${said('')}`,
 			{ retryAfter: retryAfter(response) },
 		);
 	}
