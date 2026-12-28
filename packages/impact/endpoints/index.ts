@@ -15,32 +15,33 @@ type Output<K extends Id> = z.output<(typeof outputs)[K]>;
 
 // Only names from the schema are shown. A key that someone chose, such as a phone
 // number in a list of custom fields, becomes *.
-const place = (schema: z.ZodType, issue?: { path: PropertyKey[] }) => {
+const isOurs = (schema: z.ZodType) => {
 	const names = JSON.stringify(
 		z.toJSONSchema(schema, { io: 'input', unrepresentable: 'any' }),
 	);
+	return (name: PropertyKey) => names.includes(JSON.stringify(name) + ':');
+};
+const place = (schema: z.ZodType, issue?: { path: PropertyKey[] }) => {
+	const ours = isOurs(schema);
 	return (
 		issue?.path
 			.map((part) =>
-				typeof part === 'number' || names.includes(JSON.stringify(part) + ':')
-					? String(part)
-					: '*',
+				typeof part === 'number' || ours(part) ? String(part) : '*',
 			)
 			.join('.') || 'request'
 	);
 };
 
-// What is wrong, in our own words. Values and the messages about them stay out.
-const reason = (issue?: z.core.$ZodIssue) => {
+// What is wrong, in our own words. Values and the messages about them stay out, and so
+// does a name the schema doesn't have: it can be a customer's.
+const reason = (schema: z.ZodType, issue?: z.core.$ZodIssue) => {
 	if (issue?.code === 'custom' && issue.message !== 'Invalid input')
 		return ' ' + issue.message + '.';
 	if (issue?.code !== 'unrecognized_keys') return '';
-	const names = issue.keys.filter((name) =>
-		/^[A-Za-z][A-Za-z_]{1,40}$/.test(name),
-	);
+	const names = issue.keys.filter(isOurs(schema)).slice(0, 5);
 	return names.length
-		? ' It does not take ' + names.slice(0, 5).join(', ') + '.'
-		: '';
+		? ' It does not take ' + names.join(', ') + ' here.'
+		: ' It has a field that this does not know.';
 };
 
 function operation<K extends Id>(
@@ -55,7 +56,7 @@ function operation<K extends Id>(
 					' input at ' +
 					place(inputs[id], input.error.issues[0]) +
 					'.' +
-					reason(input.error.issues[0]),
+					reason(inputs[id], input.error.issues[0]),
 			);
 		const raw = await sendAuthorized(
 			ctx,

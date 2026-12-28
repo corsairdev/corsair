@@ -434,7 +434,10 @@ export async function send(
 				bytes,
 				response.headers.get('content-type')?.split(';')[0]?.trim() ||
 					'application/octet-stream',
-				{ filename: nameOf(response.headers, route.filename) },
+				{
+					filename: nameOf(response.headers, route.filename),
+					maxBytes: MAX_REPLY,
+				},
 			);
 		} else if (route.accept && response.ok) value = text;
 		else if (text.trim()) value = JSON.parse(text);
@@ -451,7 +454,9 @@ export async function send(
 				? 403
 				: response.status;
 		const message =
-			(reasons[status] ??
+			((status === 429 && route.daily
+				? 'Rate limited. This has a daily limit too, so it may only work again tomorrow'
+				: reasons[status]) ??
 				(status >= 500 ? 'Service unavailable' : 'Request refused')) +
 			shortCode(errorCode(value), token) +
 			refusedFields(value, token) +

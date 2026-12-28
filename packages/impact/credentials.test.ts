@@ -42,6 +42,8 @@ it('names what is missing or malformed before a request, without repeating it', 
 		[{ ...good, accountSid: 'IR1/../bad' }, 'account_sid'],
 		[{ ...good, accountType: undefined }, 'account_type'],
 		[{ ...good, accountType: 'bad' }, 'account_type'],
+		[{ ...good, accountType: 'constructor' }, 'account_type'],
+		[{ ...good, accountType: '__pro' + 'to__' }, 'account_type'],
 	];
 	for (const [options, name] of cases) {
 		const error = await client(options)

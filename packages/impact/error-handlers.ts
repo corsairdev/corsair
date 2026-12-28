@@ -1,8 +1,11 @@
 import type { CorsairErrorHandler } from 'corsair/core';
 import { ApiError } from 'corsair/http';
 import { endpointMeta } from './endpoints';
+import type { Route } from './endpoints/routes';
+import { routes } from './endpoints/routes';
 
 const risks: Record<string, { riskLevel: string }> = endpointMeta;
+const byId: Record<string, Route> = routes;
 
 export const errorHandlers = {
 	RATE_LIMIT: {
@@ -14,6 +17,8 @@ export const errorHandlers = {
 				!(error instanceof ApiError) ||
 				!Object.hasOwn(risks, error.request.url) ||
 				risks[error.request.url]?.riskLevel !== 'read' ||
+				// A limit for the whole day does not end within three tries.
+				byId[error.request.url]?.daily ||
 				(error.retryAfter ?? 0) > 60_000
 			)
 				return { maxRetries: 0 };

@@ -178,12 +178,13 @@ it('keeps path values inside their segment', async () => {
 	expect(checked).toBeGreaterThan(0);
 	expect(spy).not.toHaveBeenCalled();
 });
-it('names an unknown field without sending it', async () => {
+it('refuses an unknown field without repeating its name', async () => {
 	const spy = mock();
 	const c = byRisk('read');
-	await expect(call(c.id, { ...c.args, unknownField: 1 })).rejects.toThrow(
-		'Invalid impact.com',
-	);
+	const error = await call(c.id, { ...c.args, AliceSmith: 1 }).catch((e) => e);
+	expect(error.message).toContain('Invalid impact.com ' + c.id);
+	expect(error.message).toContain('a field that this does not know');
+	expect(error.message).not.toContain('AliceSmith');
 	expect(spy).not.toHaveBeenCalled();
 });
 it('reports the status, code and wait of a throttled read', async () => {
@@ -748,6 +749,40 @@ it('never shows what signs in as a brand or at an FTP server', async () => {
 	expect(seen[3]).toEqual({ Id: '2', Name: 'Cups' });
 	expect(JSON.stringify(seen)).not.toMatch(/private|SIDX|user/);
 });
+it('does not try again when the limit of the day is used up', async () => {
+	for (const [id, retries] of [
+		['reports.export', 0],
+		['brandClicks.export', 0],
+		['partnerClicks.export', 0],
+		['reports.run', 3],
+	] as const) {
+		const c = cases.find((x) => x.id === id)!;
+		for (const headers of [{}, { 'Retry-After': '5' }]) {
+			mock().mockResolvedValueOnce(
+				Response.json(
+					{},
+					{ status: 429, headers: headers as Record<string, string> },
+				),
+			);
+			const error = await refusal(c);
+			expect(await errorHandlers.RATE_LIMIT.handler(error)).toMatchObject({
+				maxRetries: retries,
+			});
+			expect(error.message.includes('daily limit')).toBe(!retries);
+		}
+	}
+});
+it('keeps the contents of a large export', async () => {
+	mock().mockResolvedValueOnce(
+		new Response(Buffer.alloc(2_000_000, 7), {
+			headers: { 'Content-Type': 'application/zip' },
+		}),
+	);
+	const file = (await call('jobs.download', { JobId: '1' })) as Json;
+	expect(Buffer.from(String(file.contentBase64), 'base64')).toHaveLength(
+		2_000_000,
+	);
+});
 it('names the fields of a refused conversion', async () => {
 	mock().mockResolvedValueOnce(
 		Response.json(
@@ -844,6 +879,8 @@ it('takes a code pattern only when it is narrow', async () => {
 		'SUMMER|',
 		'SUMMER|[A-Z]{6}',
 		'SUMMER(',
+		'SUMMER[Z-A]',
+		'SUMMER[0-9]{9,1}',
 		'^.',
 		'SU',
 		'SUMMER.*',

@@ -50,6 +50,8 @@ export type Route = {
 		id?: string;
 		rel?: Readonly<Record<string, readonly [name: string, type: string]>>;
 	};
+	/** This has a limit for each day. Once it is used up, another try is no use. */
+	daily?: true;
 	/** Whose account this works for. Each kind has a base path of its own. */
 	side: 'brand' | 'partner' | 'agency' | 'any';
 	/** Body fields that go out one by one: order lines with a number behind each name,
@@ -817,6 +819,7 @@ export const routes = {
 		description:
 			'Export the clicks of one day as a file. It starts a job: take the ID at the end of QueuedUri to jobs.get, and to jobs.download when it is COMPLETED. An account has 10 click exports a day.',
 		side: 'brand',
+		daily: true,
 	},
 	'brandInvoices.list': {
 		method: 'GET',
@@ -1706,6 +1709,7 @@ export const routes = {
 		description:
 			'Export the clicks of one day as a file. It starts a job: take the ID at the end of QueuedUri to jobs.get, and to jobs.download when it is COMPLETED. An account has 10 click exports a day.',
 		side: 'partner',
+		daily: true,
 	},
 	'partnerExceptionLists.get': {
 		method: 'GET',
@@ -1983,5 +1987,6 @@ export const routes = {
 			'Export a report as a file. It starts a job: take the ID at the end of QueuedUri to jobs.get, and to jobs.download when it is COMPLETED. The same request again gives the same job. An account has 100 report exports a day.',
 		side: 'any',
 		spread: 'filters',
+		daily: true,
 	},
 } as const satisfies Record<string, Route>;

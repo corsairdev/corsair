@@ -122,7 +122,9 @@ export function impact<const T extends ImpactPluginOptions>(
 				throw new AuthMissingError('impact', 'api_key');
 			if (!accountSid || !/^[A-Za-z0-9_-]+$/.test(accountSid))
 				throw new AuthMissingError('impact', 'account_sid');
-			const type = TYPES[(accountType ?? '').trim().toLowerCase()];
+			const name = (accountType ?? '').trim().toLowerCase();
+			// Its own names only: constructor is one of every object.
+			const type = Object.hasOwn(TYPES, name) ? TYPES[name] : undefined;
 			if (!type) throw new AuthMissingError('impact', 'account_type');
 			return JSON.stringify({
 				token: key,

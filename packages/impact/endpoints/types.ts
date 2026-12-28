@@ -144,10 +144,19 @@ const filters = z
 // A pattern that is too wide gives one partner the credit for every order. It is
 // looked at, never run: a pattern of somebody else's can take minutes. Each part
 // between | is made of plain characters, sets such as [0-9] and \d with a count, and
-// has at least 3 plain characters.
+// has at least 3 plain characters. Compiling it only checks its order: [Z-A] and
+// {9,1} are none.
 const SET = /(?:\[[A-Za-z\d-]+\]|\\d)(?:\{\d{1,2}(?:,\d{1,2})?\})?/g;
+const compiles = (pattern: string) => {
+	try {
+		return Boolean(new RegExp(pattern));
+	} catch {
+		return false;
+	}
+};
 const narrow = (pattern: string) =>
 	pattern.length <= 200 &&
+	compiles(pattern) &&
 	pattern
 		.split('|')
 		.every((part) =>
