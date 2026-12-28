@@ -81,7 +81,7 @@ const SAYS: readonly [says: RegExp, meaning: string][] = [
 	[/password/i, 'the password does not follow the rules of this server'],
 ];
 
-// The body of a failed reply can be anything.
+// The body of a failed reply can be anything. `fields` are checked in Call.main before one is repeated.
 function problem(_: number, body: Raw): Problem {
 	const { errors } = Object(body);
 	const all = Array.isArray(errors) ? errors.map(Object) : [];
@@ -143,6 +143,8 @@ class Call {
 	changed = false;
 	/** Set where hidden values would be kept as plain text. */
 	open = false;
+	/** The collection of the item, where the arguments don't say it. */
+	from?: string;
 	private links?: Promise<Relation[] | undefined>;
 	private readonly built = new Map<string, Promise<Field[] | undefined>>();
 
@@ -169,13 +171,30 @@ class Call {
 	/** The request that does what the operation is for. A finished change can have an empty answer. */
 	async main(args: Loose, query: Query = {}, more: Partial<Route> = {}) {
 		const route: Route = { ...routes[this.id], ...more };
+		let named: Raw;
 		const raw = await run(
 			this.id,
 			route,
 			{ ...this.target, query },
 			args,
-			problem,
-		);
+			(status, body) => {
+				const { fields, ...rest } = problem(status, body);
+				named = fields;
+				return rest;
+			},
+		).catch(async (error) => {
+			if (!(error instanceof ApiError)) throw error;
+			const fields = await this.known(args, named).catch(() => []);
+			throw fields.length
+				? refusal(
+						this.id,
+						error.status,
+						`${error.message} Check ${fields.join(', ')}.`,
+						route.method,
+						error.retryAfter,
+					)
+				: error;
+		});
 		const reply = Object(raw);
 		// Every other answer of Directus has its records in data.
 		if (
@@ -192,6 +211,23 @@ class Call {
 			total: Object(reply.meta).filter_count as Raw,
 			reply: raw,
 		};
+	}
+
+	/** The names in a refusal come from outside. Only those of fields the collection has are repeated. */
+	private async known({ collection }: Loose, named: Raw) {
+		const names = Array.isArray(named)
+			? named.filter((name) => name !== undefined)
+			: [];
+		if (!names.length) return [];
+		const own = {
+			users: 'directus_users',
+			files: 'directus_files',
+			folders: 'directus_folders',
+		}[this.id.split('.')[0]!];
+		const fields = await this.fields(collection ?? own ?? this.from);
+		return names
+			.filter((name) => fields?.some((field) => field.name === name))
+			.slice(0, 5);
 	}
 
 	/** A look at the server before it. */
@@ -239,11 +275,30 @@ class Call {
 		return seen !== undefined;
 	}
 
+	/** Whether the token sees every rule there is. Directus leaves out the ones it may not see, without a word. */
+	async sees() {
+		const mine = Object(await this.glance('/permissions/me', {}));
+		return Object.entries({
+			directus_access: ['role', 'user', 'policy'],
+			directus_policies: ['admin_access', 'permissions'],
+			directus_permissions: ['collection', 'action', 'permissions'],
+		}).every(([name, needed]) => {
+			const { access, fields } = Object(Object(mine[name]).read);
+			return (
+				access === 'full' &&
+				Array.isArray(fields) &&
+				(fields.includes('*') || needed.every((one) => fields.includes(one)))
+			);
+		});
+	}
+
 	/**
 	 * Whether visitors are kept away from drafts. The word for a draft in the status field says
-	 * what is meant; only the rules for visitors do it, or drafts that visitors do not get.
+	 * what is meant, but only the rules for visitors do it. Drafts that visitors do not get prove
+	 * nothing about another one: a rule can look at any field.
 	 */
-	async kept(collection: Raw, status: string, draft: Raw, key?: string) {
+	async kept(collection: Raw, status: string, draft: Raw) {
+		if (!(await this.sees())) return undefined;
 		const rules = await this.glance(
 			'/access',
 			{},
@@ -251,6 +306,18 @@ class Call {
 				filter: { role: { _null: true }, user: { _null: true } },
 				fields:
 					'policy.admin_access,policy.permissions.collection,policy.permissions.action,policy.permissions.permissions',
+				// A list inside a record stops at 100 otherwise.
+				deep: {
+					policy: {
+						permissions: {
+							_filter: {
+								collection: { _eq: collection },
+								action: { _eq: 'read' },
+							},
+							_limit: -1,
+						},
+					},
+				},
 				limit: -1,
 			}),
 		);
@@ -260,30 +327,10 @@ class Call {
 			.flatMap((one) => list(one.permissions))
 			.map(Object)
 			.filter((one) => one.collection === collection && one.action === 'read');
-		if (all.length)
-			return all.every((one) => hides(one.permissions, status, draft));
-		if (!key) return undefined;
-		const some = list(
-			await this.glance(
-				'/items/{collection}',
-				{ collection },
-				plain({
-					filter: { [status]: { _eq: draft } },
-					fields: key,
-					sort: `-${key}`,
-					limit: 50,
-				}),
-			),
-		);
-		if (!some.length) return undefined;
-		const filter = { [key]: { _in: some.map((one) => Object(one)[key]) } };
-		const seen = await this.glance(
-			'/items/{collection}',
-			{ collection },
-			plain({ filter, fields: key, limit: 1 }),
-			true,
-		);
-		return Array.isArray(seen) ? !seen.length : undefined;
+		// Visitors may read the collection, so there is a rule. Without one, not all of them came.
+		return all.length
+			? all.every((one) => hides(one.permissions, status, draft))
+			: undefined;
 	}
 
 	fields(collection: Raw): Promise<Field[] | undefined> {
@@ -466,7 +513,9 @@ class Call {
 		for (const [name, value] of Object.entries(Object(data))) {
 			const field = fields?.find((one) => one.name === name);
 			if (fields && !field)
-				this.refuse(`${collection} has no field ${name}. See collections.get`);
+				this.refuse(
+					`${collection} has no field for one of the names given. See collections.get`,
+				);
 			if (field?.primary && changes)
 				this.refuse('the id of an item cannot change');
 			if (value === STARS && (!field || hidden(field)))
@@ -566,17 +615,12 @@ class Call {
 				this.refuse(
 					`visitors may read ${collection}, so only items with ${name} ${draft} are saved here. Use ${live} for the others`,
 				);
-		const kept = await this.kept(
-			collection,
-			name,
-			draft,
-			setup.fields?.find((field) => field.primary)?.name,
-		);
+		const kept = await this.kept(collection, name, draft);
 		if (!kept)
 			this.refuse(
 				kept === false
 					? `visitors may read ${collection} with its drafts, so this would show at once. Use ${live}`
-					: `the token may not see the rules for visitors, and there is no draft in ${collection} to try them with, so it cannot be told whether visitors would see this. Use ${live}`,
+					: `the token may not see the rules for visitors of ${collection}. Use ${live}, or give it full read access to directus_access, directus_policies and directus_permissions`,
 			);
 	}
 }
@@ -971,6 +1015,7 @@ async function versions(call: Call, id: Id, args: Loose): Promise<Raw> {
 	if (typeof about.collection !== 'string')
 		call.refuse('there is no such version', 404);
 	const from = about.collection;
+	call.from = from;
 	switch (id) {
 		case 'versions.compare': {
 			const [known, { data: reply }] = await Promise.all([
@@ -1045,6 +1090,7 @@ async function revisions(call: Call, id: Id, args: Loose): Promise<Raw> {
 		call.refuse(
 			'this is a saved state of a version. Change the version with versions.save',
 		);
+	call.from = from;
 	const known =
 		(await call.fields(from)) ?? call.blind('nothing can be put back');
 	const now = await call.item(from, item);
@@ -1432,12 +1478,35 @@ async function model(call: Call, id: Id, args: Loose): Promise<Raw> {
 				call.glance('/fields/{collection}/{field}', { collection, field }),
 				call.glance('/relations/{collection}/{field}', { collection, field }),
 			]);
-			const half = there && !link ? described(there) : undefined;
-			if (
-				there &&
-				!(half?.type === known.type && half?.special.includes(special))
-			)
-				call.refuse(`${collection} has a field ${field} already`);
+			if (there) {
+				const { type, special: marks } = described(there);
+				// SQLite and MySQL keep a uuid as 36 letters, and without the link it reads as text.
+				const same =
+					type === known.type ||
+					(known.type === 'uuid' &&
+						type === 'string' &&
+						Object(Object(there).schema).max_length === 36);
+				if (link || !same || !marks.includes(special))
+					call.refuse(`${collection} has a field ${field} already`);
+				// One of another origin would have something in it.
+				const used = await call.look(
+					'/items/{collection}',
+					{ collection },
+					plain({
+						filter: { [String(field)]: { _nnull: true } },
+						fields: field,
+						limit: 1,
+					}),
+				);
+				if (
+					[used]
+						.flat()
+						.some((one) => (Object(one)[String(field)] ?? null) !== null)
+				)
+					call.refuse(
+						`${collection} has a field ${field} already, and it holds values`,
+					);
+			}
 			const data =
 				there ??
 				(
@@ -1474,9 +1543,16 @@ async function model(call: Call, id: Id, args: Loose): Promise<Raw> {
 			} catch (error) {
 				if (there) throw error;
 				throw new Error(
-					`Directus ${id}: the field ${field} is there, but it may not point to ${to} yet. See collections.get. The same call again finishes it, and fields.delete takes the field away. ${error instanceof Error ? error.message : ''}`,
+					`Directus ${id}: the field ${field} is there, but maybe not its link to ${to}. The same call again finishes it. ${error instanceof Error ? error.message : ''}`,
 				);
 			}
+			// The field of the earlier call may have other settings.
+			if (there && (note !== undefined || required !== undefined))
+				await call.main(
+					{ collection, field, body: { meta: { note, required } } },
+					{},
+					{ method: 'PATCH', path: '/fields/{collection}/{field}' },
+				);
 			return { field: part(data, ['collection', 'field', 'type']) };
 		}
 		default: {

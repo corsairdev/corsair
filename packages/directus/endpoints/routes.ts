@@ -40,7 +40,7 @@ export const routes = {
 		empty: true,
 		riskLevel: 'write',
 		description:
-			'Adds an item. Where visitors may read the collection, only drafts are saved this way: the item needs the draft value of its status field, and items.createLive takes the rest. The reply is null where the token may not read what it saved, and notInReply names fields that did not come back: they do not exist, or the token may not use them.',
+			'Adds an item. Where visitors may read the collection, only drafts are saved this way: the item needs the draft value of its status field, the token has to see the rules for visitors, and items.createLive takes the rest. The reply is null where the token may not read what it saved, and notInReply names fields that did not come back: they do not exist, or the token may not use them.',
 	},
 	'items.createMany': {
 		method: 'POST',
@@ -50,7 +50,7 @@ export const routes = {
 		empty: true,
 		riskLevel: 'write',
 		description:
-			'Adds up to 100 items, all or none. Where visitors may read the collection, only drafts are saved this way: the item needs the draft value of its status field, and items.createLive takes the rest. The reply is null where the token may not read what it saved, and notInReply names fields that did not come back: they do not exist, or the token may not use them.',
+			'Adds up to 100 items, all or none. Where visitors may read the collection, only drafts are saved this way: the item needs the draft value of its status field, the token has to see the rules for visitors, and items.createLive takes the rest. The reply is null where the token may not read what it saved, and notInReply names fields that did not come back: they do not exist, or the token may not use them.',
 	},
 	'items.createLive': {
 		method: 'POST',
@@ -107,7 +107,7 @@ export const routes = {
 		empty: true,
 		riskLevel: 'write',
 		description:
-			'Changes an item; fields you leave out stay. Where visitors may read the collection, only drafts are saved this way: the item needs the draft value of its status field, and items.updateLive changes and publishes the rest.',
+			'Changes an item; fields you leave out stay. Where visitors may read the collection, only drafts are saved this way: the item needs the draft value of its status field, the token has to see the rules for visitors, and items.updateLive changes and publishes the rest.',
 	},
 	'items.updateLive': {
 		method: 'PATCH',
@@ -204,7 +204,7 @@ export const routes = {
 		empty: true,
 		riskLevel: 'destructive',
 		description:
-			'Puts the values of a saved state back into its item, where visitors can see them at once. Records linked in lists and hidden values stay as they are now. restored names the fields that changed.',
+			'Puts the values of a saved state back into its item, where visitors can see them at once. Fields the saved state does not hold, records linked in lists and hidden values stay as they are now. restored names the fields that changed.',
 	},
 	'files.list': {
 		method: 'GET',

@@ -72,6 +72,13 @@ const rules = (...permissions: object[]) => [
 	},
 ];
 
+/** What a token may do that sees all of them. */
+const sees: Record<string, unknown> = Object.fromEntries(
+	['directus_access', 'directus_policies', 'directus_permissions'].map(
+		(name) => [name, { read: { access: 'full', fields: ['*'] } }],
+	),
+);
+
 /** A small Directus with articles visitors may read, their notes and tags, and a single item. Null is an empty answer. */
 const cms = (): Record<string, unknown> => ({
 	'GET /collections/articles': {
@@ -129,6 +136,7 @@ const cms = (): Record<string, unknown> => ({
 		link('articles_tags', 'tags_id', 'tags', { junction_field: 'articles_id' }),
 	],
 	'VISITOR GET /items/articles': [],
+	'GET /permissions/me': sees,
 	'GET /access': rules({ status: { _eq: 'published' } }),
 	'GET /items/articles/5': {
 		id: 5,
@@ -336,6 +344,7 @@ it.each([
 	],
 	[rules({ _or: [] }), false],
 	[rules({ status: { _in: 'Draft,published' } }), false],
+	[rules({ status: { _eq: ' DRAFT ' } }), false],
 	[rules({ status: { _neq: 'Draft' } }), false],
 	[rules({ status: { _nnull: true } }), false],
 	[rules({ author: { status: { _eq: 'active' } } }), false],
@@ -361,50 +370,116 @@ it.each([
 });
 
 it.each([
-	['drafts visitors do not get', [{ id: 5 }, { id: 8 }], [], undefined],
 	[
-		'a draft visitors get',
-		[{ id: 5 }, { id: 8 }],
-		[{ id: 8 }],
-		'with its drafts',
+		'some of the rules',
+		{ directus_permissions: { read: { access: 'partial', fields: ['*'] } } },
 	],
-	['no draft to try', [], [], 'cannot be told whether visitors would see this'],
+	['no policies', { directus_policies: undefined }],
 	[
-		'a refused look',
-		[{ id: 5 }],
-		undefined,
-		'cannot be told whether visitors would see this',
+		'policies without their rules',
+		{
+			directus_policies: {
+				read: { access: 'full', fields: ['id', 'name', 'admin_access'] },
+			},
+		},
 	],
-])(
-	'tries the drafts there are where the rules cannot be read: %s',
-	async (_, drafts, seen, words) => {
-		serve({
-			'GET /access': undefined,
-			'GET /items/articles': drafts,
-			'VISITOR GET /items/articles': [
-				json({ data: [] }),
-				seen ? json({ data: seen }) : refused('FORBIDDEN'),
-			],
-		});
-		const save = run('items.update', { ...A, id: 5, data: { title: 'x' } });
-		if (words)
-			expect(await failure(save)).toMatchObject({
-				status: 400,
-				message: expect.stringContaining(words),
-			});
-		else await save;
-		expect(changes()).toHaveLength(words ? 0 : 1);
-		if (drafts.length)
-			expect(
-				calls.filter(({ url }) => url.startsWith('VISITOR')).at(-1)!.url,
-			).toBe(
-				`VISITOR /items/articles?filter={"id":{"_in":[${drafts.map(({ id }) => id)}]}}&fields=id&limit=1`,
-			);
-	},
-);
+	['no right to read them', { directus_access: { read: { access: 'none' } } }],
+	['nothing at all', undefined],
+])('saves no draft for a token that sees %s', async (_, more) => {
+	// The drafts that are there are hidden from visitors. That proves nothing about this one.
+	serve({
+		'GET /permissions/me': more && { ...sees, ...more },
+		'GET /items/articles': [{ id: 5 }],
+		'VISITOR GET /items/articles': [],
+	});
+	const error = await failure(
+		run('items.update', { ...A, id: 5, data: { title: 'x' } }),
+	);
+	expect(error).toMatchObject({
+		status: 400,
+		message: expect.stringContaining(
+			'Use items.updateLive, or give it full read access to directus_access, directus_policies and directus_permissions',
+		),
+	});
+	expect(error.message.length).toBeLessThanOrEqual(200);
+	expect(changes()).toEqual([]);
+	expect(calls.some(({ url }) => url.startsWith('/access'))).toBe(false);
+});
+
+it('saves a draft with the fields of the rules it needs, and asks for all rules of the collection', async () => {
+	const read = (...fields: string[]) => ({ read: { access: 'full', fields } });
+	serve({
+		'GET /permissions/me': {
+			directus_access: read('role', 'user', 'policy'),
+			directus_policies: read('admin_access', 'permissions'),
+			directus_permissions: read('collection', 'action', 'permissions'),
+		},
+	});
+	await run('items.update', { ...A, id: 5, data: { title: 'x' } });
+	expect(changes()).toHaveLength(1);
+	expect(calls.find(({ url }) => url.startsWith('/access'))!.url).toContain(
+		'deep={"policy":{"permissions":{"_filter":{"collection":{"_eq":"articles"},"action":{"_eq":"read"}},"_limit":-1}}}',
+	);
+	// Visitors may read it, so an answer without a rule for it is not the whole answer.
+	for (const access of [[], rules()]) {
+		serve({ 'GET /access': access });
+		expect(
+			await says('items.update', { ...A, id: 5, data: { title: 'x' } }),
+		).toContain('may not see the rules for visitors');
+		expect(changes()).toHaveLength(1);
+	}
+});
+
+it('repeats only names of fields the collection has', async () => {
+	const failed = (...names: unknown[]) =>
+		json(
+			{
+				errors: names.map((name) => ({
+					message: 'vendor words',
+					extensions: { code: 'FAILED_VALIDATION', field: name },
+				})),
+			},
+			400,
+		);
+	serve({
+		'POST /items/articles': failed('title', 'kim@example.org', 'Kim', 7),
+	});
+	const said = await says('items.createLive', {
+		...A,
+		items: [{ title: 'x' }],
+	});
+	expect(said).toMatch(/Check title\.$/);
+	expect(said).not.toMatch(/kim/i);
+	serve({
+		'GET /items/articles': refused('FORBIDDEN', 403, {
+			reason:
+				'You don\'t have permission to access fields "door_code", "nope" in collection "articles"',
+		}),
+	});
+	expect(
+		await says('items.list', { ...A, fields: ['door_code', 'nope'] }),
+	).toMatch(/Check door_code\.$/);
+	serve({
+		'GET /fields/articles': undefined,
+		'POST /items/articles': failed('title'),
+	});
+	expect(
+		await says('items.createLive', { ...A, items: [{ title: 'x' }] }),
+	).not.toContain('Check');
+	serve({
+		'POST /users': refused('RECORD_NOT_UNIQUE', 400, { field: 'email' }),
+		'GET /fields/directus_users': [field('email')],
+	});
+	expect(
+		await says('users.create', {
+			email: 'sam@example.org',
+			password: 'example-Passw0rd',
+		}),
+	).toMatch(/Check email\.$/);
+});
 
 it.each([
-	[{ nope: 1 }, 'has no field nope'],
+	[{ nope: 1 }, 'articles has no field for one of the names given'],
 	[{ door_code: '**********' }, 'the stars Directus shows'],
 	[{ author: { email: 'new@example.org' } }, 'give its id'],
 	[{ title: ['x'] }, 'does not take a list'],
@@ -413,7 +488,7 @@ it.each([
 	[{ notes: [3] }, 'taken away from where it is'],
 	[{ notes: [{ id: 3, text: 'x' }] }, 'would change one that is there'],
 	[{ notes: [{ article: 3 }] }, 'filled in by itself'],
-	[{ notes: [{ nope: 1 }] }, 'notes has no field nope'],
+	[{ notes: [{ nope: 1 }] }, 'notes has no field for one of the names given'],
 	[{ tags: [{ tags_id: { name: 'new' } }] }, 'give its id'],
 ])('refuses to add %j', async (data, words) => {
 	serve();
@@ -728,7 +803,7 @@ describe('fields', () => {
 		serve(made);
 		const error = await failure(run('fields.createLink', args));
 		expect(error.message).toContain(
-			'the field category is there, but it may not point to categories yet',
+			'the field category is there, but maybe not its link to categories',
 		);
 		expect(error).not.toHaveProperty('status');
 		expect(changes().map(({ method, url }) => `${method} ${url}`)).toEqual([
@@ -743,12 +818,17 @@ describe('fields', () => {
 				collection: 'articles',
 			},
 		};
-		serve({ ...made, ...there, 'POST /relations': { collection: 'articles' } });
+		serve({
+			...made,
+			...there,
+			'GET /items/articles': [],
+			'POST /relations': { collection: 'articles' },
+		});
 		expect(await run('fields.createLink', args)).toEqual({
 			field: { collection: 'articles', field: 'category', type: 'integer' },
 		});
 		expect(changes().map(({ url }) => url)).toEqual(['/relations']);
-		serve({ ...made, ...there });
+		serve({ ...made, ...there, 'GET /items/articles': [] });
 		expect(await failure(run('fields.createLink', args))).toMatchObject({
 			status: 403,
 		});
@@ -768,6 +848,67 @@ describe('fields', () => {
 			);
 			expect(changes()).toHaveLength(2);
 		}
+		// One that holds values was made for something else.
+		serve({ ...made, ...there, 'GET /items/articles': [{ category: 3 }] });
+		expect(await says('fields.createLink', args)).toContain(
+			'and it holds values',
+		);
+		expect(changes()).toHaveLength(2);
+	});
+	it('finishes a link to records with a uuid, with the settings of this call', async () => {
+		const uuids = {
+			...args,
+			field: 'editor',
+			to: 'directus_users',
+			note: 'Who checks it',
+			required: true,
+		};
+		const half = {
+			...field('editor', 'string', ['m2o'], { max_length: 36 }),
+			collection: 'articles',
+		};
+		const all = {
+			'GET /fields/directus_users': [field('id', 'uuid')],
+			'GET /fields/articles/editor': half,
+			'GET /items/articles': [],
+			'POST /relations': {},
+			'PATCH /fields/articles/editor': half,
+		};
+		serve(all);
+		expect(await run('fields.createLink', uuids)).toEqual({
+			field: { collection: 'articles', field: 'editor', type: 'string' },
+		});
+		expect(
+			changes().map(({ method, url, body }) => [
+				method,
+				url,
+				Object.keys(body as object),
+			]),
+		).toEqual([
+			[
+				'POST',
+				'/relations',
+				['collection', 'field', 'related_collection', 'schema', 'meta'],
+			],
+			['PATCH', '/fields/articles/editor', ['meta']],
+		]);
+		expect(changes()[1]!.body).toEqual({
+			meta: { note: 'Who checks it', required: true },
+		});
+		serve({
+			...all,
+			'GET /fields/articles/editor': field('editor', 'string', ['m2o'], {
+				max_length: 255,
+			}),
+		});
+		expect(await says('fields.createLink', uuids)).toContain(
+			'has a field editor already',
+		);
+		// The link is made, so a refusal of the settings is no "nothing happened".
+		serve({ ...all, 'PATCH /fields/articles/editor': refused('FORBIDDEN') });
+		expect(await failure(run('fields.createLink', uuids))).not.toHaveProperty(
+			'status',
+		);
 	});
 	it('keeps the words of the values that stay', async () => {
 		const blue = { text: 'Deep blue', value: 'blue', color: '#00f' };
@@ -1000,8 +1141,14 @@ it.each([
 	],
 	[refused('RESOURCE_RESTRICTED'), 'plan or licence'],
 ])('explains %#', async (answer, words) => {
-	serve({ 'POST /collections': answer });
-	const said = await says('collections.create', { collection: 'articles' });
+	serve({
+		'POST /items/articles': answer,
+		'GET /fields/articles': [field('id'), field('title'), field('slug')],
+	});
+	const said = await says('items.createLive', {
+		...A,
+		items: [{ title: 'x' }],
+	});
 	expect(said).toContain(words);
 	expect(said).not.toContain('vendor words');
 });
