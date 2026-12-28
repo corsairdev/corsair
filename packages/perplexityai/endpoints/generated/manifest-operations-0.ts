@@ -6,12 +6,10 @@ export const operationData0: Record<string, () => PerplexityAiOperation> = {
 		method: 'POST',
 		path: '/v1/agent',
 		request: 'json',
-		response: 'json',
+		response: 'answer',
 		fields: [
 			['input', 'body', 'input'],
-			['background', 'body', 'background'],
 			['instructions', 'body', 'instructions'],
-			['include', 'body', 'include'],
 			['language_preference', 'body', 'language_preference'],
 			['max_output_tokens', 'body', 'max_output_tokens'],
 			['max_steps', 'body', 'max_steps'],
@@ -54,9 +52,9 @@ export const operationData0: Record<string, () => PerplexityAiOperation> = {
 				},
 				effort: {
 					type: 'string',
-					pattern: '^(fast|low|medium)(@[A-Za-z0-9._-]+)?$',
+					pattern: '^(fast|low)(@[A-Za-z0-9._-]+)?$',
 					description:
-						'How much research to do: fast (one fact, seconds), low (everyday questions) or medium (many sources, can take minutes: also set background true). Needed when model is not given. high, xhigh and ultra can act on websites, so they are in agent.create.',
+						'How much research to do: fast (one fact, about a second) or low (everyday questions, a few seconds). Needed when model is not given. For more use agent.research.',
 				},
 				model: {
 					description:
@@ -98,11 +96,6 @@ export const operationData0: Record<string, () => PerplexityAiOperation> = {
 						"OpenAI-compatible previous response id for multi-turn response chains. When set, the new response continues from the completed prior response's saved state. The prior response must belong to the same account and have completed.",
 					type: 'string',
 				},
-				background: {
-					description:
-						'Run the response asynchronously. With `stream: false`, the request returns immediately with `status: "queued"`; poll `GET /v1/responses/{id}` until the response reaches a terminal status. Background runs are durable, so you can also stream them and reconnect after a drop.',
-					type: 'boolean',
-				},
 				store: {
 					description:
 						'OpenAI-compatible storage toggle. When false, the response is hidden from later retrieve calls, and the echoed response reports `store: false`. It can still be used as a `previous_response_id` continuation source.',
@@ -122,11 +115,6 @@ export const operationData0: Record<string, () => PerplexityAiOperation> = {
 					type: 'integer',
 				},
 				reasoning: { $ref: 'ReasoningConfig' },
-				include: {
-					description: 'Extra output data to include in the response.',
-					type: 'array',
-					items: { $ref: 'ResponseIncludable' },
-				},
 				language_preference: {
 					description: 'ISO 639-1 language code for response language',
 					type: 'string',
@@ -154,7 +142,7 @@ export const operationData0: Record<string, () => PerplexityAiOperation> = {
 			},
 			required: ['input'],
 		},
-		output: { $ref: 'ResponsesResponse' },
+		output: { $ref: 'AgentAnswer' },
 	}),
 	'agent.cancel': () => ({
 		id: 'agent.cancel',
@@ -476,6 +464,22 @@ export const operationData0: Record<string, () => PerplexityAiOperation> = {
 		},
 		output: { $ref: 'ResponsesResponse' },
 	}),
+	'agent.getAnswer': () => ({
+		id: 'agent.getAnswer',
+		method: 'GET',
+		path: '/v1/agent/{id}',
+		request: 'none',
+		response: 'answer',
+		fields: [['id', 'path', 'id']],
+		input: {
+			type: 'object',
+			properties: {
+				id: { type: 'string', description: 'Response id (`resp_<...>`)' },
+			},
+			required: ['id'],
+		},
+		output: { $ref: 'AgentAnswer' },
+	}),
 	'agent.getChild': () => ({
 		id: 'agent.getChild',
 		method: 'GET',
@@ -518,6 +522,112 @@ export const operationData0: Record<string, () => PerplexityAiOperation> = {
 			required: ['id'],
 		},
 		output: { $ref: 'ResponseFileList' },
+	}),
+	'agent.research': () => ({
+		id: 'agent.research',
+		method: 'POST',
+		path: '/v1/agent',
+		request: 'json',
+		response: 'answer',
+		fields: [
+			['input', 'body', 'input'],
+			['background', 'body', 'background'],
+			['instructions', 'body', 'instructions'],
+			['language_preference', 'body', 'language_preference'],
+			['max_output_tokens', 'body', 'max_output_tokens'],
+			['max_steps', 'body', 'max_steps'],
+			['model', 'body', 'model'],
+			['effort', 'body', 'effort'],
+			['previous_response_id', 'body', 'previous_response_id'],
+			['reasoning', 'body', 'reasoning'],
+			['response_format', 'body', 'response_format'],
+			['store', 'body', 'store'],
+			['tools', 'body', 'tools'],
+			['metadata', 'body', 'metadata'],
+		],
+		input: {
+			type: 'object',
+			properties: {
+				input: {
+					description:
+						'The question: a text, or a list of messages (and results of your own functions).',
+					anyOf: [
+						{ type: 'string' },
+						{
+							type: 'array',
+							items: {
+								oneOf: [
+									{ $ref: 'AskInputMessage' },
+									{ $ref: 'AskFunctionCallInput' },
+									{ $ref: 'AskFunctionCallOutputInput' },
+								],
+							},
+						},
+					],
+				},
+				instructions: {
+					description: 'System instructions for the model',
+					type: 'string',
+				},
+				effort: {
+					type: 'string',
+					pattern: '^(low|medium)(@[A-Za-z0-9._-]+)?$',
+					description:
+						'medium (the default when model is not given) or low. high, xhigh and ultra can act on websites, so they are in agent.create.',
+				},
+				model: {
+					description:
+						'Model ID in provider/model format (e.g., "openai/gpt-5.6-terra", "anthropic/claude-sonnet-5-5"). If models is also provided, models takes precedence. Required if neither models nor effort is provided.',
+					type: 'string',
+				},
+				tools: {
+					type: 'array',
+					items: {
+						oneOf: [
+							{ $ref: 'AskWebSearchTool' },
+							{ $ref: 'AskFinanceSearchTool' },
+							{ $ref: 'AskPeopleSearchTool' },
+							{ $ref: 'AskFetchUrlTool' },
+							{ $ref: 'AskFileSearchTool' },
+						],
+					},
+					description:
+						'Where to look: web_search (with filters for domains and dates), fetch_url, finance_search, people_search or file_search. The web and its pages when left out.',
+				},
+				max_steps: {
+					type: 'integer',
+					minimum: 1,
+					maximum: 100,
+					description:
+						'How many rounds of searching and reading it may do: 30 when left out. More is deeper, slower and costs more.',
+				},
+				response_format: { $ref: 'ResponseFormat' },
+				previous_response_id: {
+					description:
+						"OpenAI-compatible previous response id for multi-turn response chains. When set, the new response continues from the completed prior response's saved state. The prior response must belong to the same account and have completed.",
+					type: 'string',
+				},
+				max_output_tokens: {
+					description:
+						"Optional total output-token budget across the run, including for Anthropic models. When neither the request nor its effort level or saved profile supplies a budget, each generation can produce up to 128,000 output tokens, capped by the model's supported limit.",
+					minimum: 1,
+					type: 'integer',
+				},
+				reasoning: { $ref: 'ReasoningConfig' },
+				language_preference: {
+					description: 'ISO 639-1 language code for response language',
+					type: 'string',
+				},
+				metadata: {
+					description:
+						'Key-value pairs to attach to the request. You can send a maximum of 16 pairs. A key has a maximum of 64 characters. A value is a string with a maximum of 512 characters. The response returns the same pairs in `metadata`.',
+					additionalProperties: { maxLength: 512, type: 'string' },
+					type: 'object',
+				},
+			},
+			required: ['input'],
+		},
+		output: { $ref: 'AgentAnswer' },
 	}),
 	'batches.cancel': () => ({
 		id: 'batches.cancel',

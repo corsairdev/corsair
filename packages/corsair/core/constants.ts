@@ -32,6 +32,7 @@ export const BaseProviders = [
 	'adtraction',
 	'activetrail',
 	'acuityscheduling',
+	'acumbamail',
 	'adapty',
 	'addevent',
 	'addressfinder',
@@ -879,6 +880,7 @@ export const BaseProviders = [
 	'repairdesk',
 	'prefect',
 	'productive',
+	'propertyradar',
 	'publer',
 	'rescuetime',
 	'rezdy',
@@ -1574,6 +1576,7 @@ export const BaseProviders = [
 	'scaleai',
 	'scaleway',
 	'scheduleonce',
+	'scispace',
 	'scrapecreators',
 	'scrapedo',
 	'scrapegraphai',
@@ -2043,6 +2046,7 @@ export const ProviderDisplayNames = {
 	adtraction: 'Adtraction',
 	activetrail: 'Active Trail',
 	acuityscheduling: 'Acuity Scheduling',
+	acumbamail: 'Acumbamail',
 	adapty: 'Adapty',
 	addevent: 'AddEvent',
 	addressfinder: 'Addressfinder',
@@ -2890,6 +2894,7 @@ export const ProviderDisplayNames = {
 	repairdesk: 'RepairDesk',
 	prefect: 'Prefect',
 	productive: 'Productive',
+	propertyradar: 'PropertyRadar',
 	publer: 'Publer',
 	rescuetime: 'RescueTime',
 	rezdy: 'Rezdy',
@@ -3585,6 +3590,7 @@ export const ProviderDisplayNames = {
 	scaleai: 'Scale AI',
 	scaleway: 'Scaleway',
 	scheduleonce: 'ScheduleOnce',
+	scispace: 'SciSpace',
 	scrapecreators: 'ScrapeCreators',
 	scrapedo: 'Scrape.do',
 	scrapegraphai: 'ScrapeGraphAI',
@@ -4061,6 +4067,7 @@ export type AllProviders =
 	| 'adtraction'
 	| 'activetrail'
 	| 'acuityscheduling'
+	| 'acumbamail'
 	| 'adapty'
 	| 'addevent'
 	| 'addressfinder'
@@ -4908,6 +4915,7 @@ export type AllProviders =
 	| 'repairdesk'
 	| 'prefect'
 	| 'productive'
+	| 'propertyradar'
 	| 'publer'
 	| 'rescuetime'
 	| 'rezdy'
@@ -5603,6 +5611,7 @@ export type AllProviders =
 	| 'scaleai'
 	| 'scaleway'
 	| 'scheduleonce'
+	| 'scispace'
 	| 'scrapecreators'
 	| 'scrapedo'
 	| 'scrapegraphai'

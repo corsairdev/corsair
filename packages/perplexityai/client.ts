@@ -40,10 +40,16 @@ const RATE_LIMIT_CONFIG: RateLimitConfig = {
 	headerNames: { retryAfter: 'retry-after' },
 };
 
+/** An endpoint's context: its key or token, and with a sign-in the way to renew it. */
+export type PerplexityAiCaller = {
+	key: string;
+	_refreshAuth?: () => Promise<string>;
+};
+
 /** POST or GET with a JSON body and answer: chat.completions' way in. */
 export async function makePerplexityAiRequest<T>(
 	endpoint: string,
-	apiKey: string,
+	caller: string | PerplexityAiCaller,
 	options: {
 		method?: 'GET' | 'POST' | 'PUT' | 'DELETE' | 'PATCH';
 		body?: Record<string, unknown>;
@@ -52,7 +58,7 @@ export async function makePerplexityAiRequest<T>(
 ): Promise<T> {
 	const { method = 'GET', body, query } = options;
 	return sendPerplexityAiRequest<T>(
-		apiKey,
+		typeof caller === 'string' ? { key: caller } : caller,
 		{
 			method,
 			url: endpoint,
@@ -67,14 +73,37 @@ export async function makePerplexityAiRequest<T>(
 	);
 }
 
-/** One call with the key. `secrets`: other credentials the call carries, which no error may repeat. */
+type SendOptions = {
+	/** Other credentials the call carries, which no error may repeat. */
+	secrets?: readonly string[];
+	timeoutMs?: number;
+};
+
+/**
+ * One call with the caller's key. With a sign-in, a call that isn't a GET goes
+ * out once more with a renewed token when Perplexity refuses the first:
+ * it checks the token before anything runs, so nothing is billed twice. Core
+ * does the same for the GETs.
+ */
 export async function sendPerplexityAiRequest<T>(
+	caller: PerplexityAiCaller,
+	options: ApiRequestOptions,
+	send: SendOptions = {},
+): Promise<T> {
+	try {
+		return await sendOnce<T>(caller.key, options, send);
+	} catch (error) {
+		const refused = error instanceof ApiError && error.status === 401;
+		if (!refused || options.method === 'GET' || !caller._refreshAuth)
+			throw error;
+		return sendOnce<T>(await caller._refreshAuth(), options, send);
+	}
+}
+
+async function sendOnce<T>(
 	apiKey: string,
 	options: ApiRequestOptions,
-	{
-		secrets = [],
-		timeoutMs = DEFAULT_TIMEOUT_MS,
-	}: { secrets?: readonly string[]; timeoutMs?: number } = {},
+	{ secrets = [], timeoutMs = DEFAULT_TIMEOUT_MS }: SendOptions,
 ): Promise<T> {
 	const token = apiKey.trim();
 	if (!token) throw new AuthMissingError('perplexityai', 'api_key');
@@ -220,6 +249,13 @@ function withoutRequestData(
 	const spentQuota = reportsSpentQuota(parsed);
 	const clean = (field?: string) =>
 		field ? scrub(field, hidden).slice(0, 300) : undefined;
+	// Perplexity answers 401 when the credits are gone. Passed on as a 401, core
+	// would renew the sign-in and people would be told to sign in again, so it
+	// goes on as the 402 it means.
+	const status =
+		error.status === 401 && parsed.type === 'insufficient_quota'
+			? 402
+			: error.status;
 	const message = clean(parsed.message);
 	const type = clean(parsed.type);
 	const code = clean(parsed.code);
@@ -232,7 +268,7 @@ function withoutRequestData(
 		{
 			url: error.url.split('?')[0] ?? '',
 			ok: false,
-			status: error.status,
+			status,
 			statusText: clean(error.statusText) ?? '',
 			body:
 				spentQuota || message || type || code
@@ -247,8 +283,33 @@ function withoutRequestData(
 					: undefined,
 		},
 		reason
-			? `Perplexity HTTP ${error.status}: ${reason}`
-			: `Perplexity HTTP ${error.status}`,
+			? `Perplexity HTTP ${status}: ${reason}`
+			: `Perplexity HTTP ${status}`,
+		{
+			retryAfter: error.retryAfter,
+			rateLimitReset: error.rateLimitReset,
+			rateLimitRemaining: error.rateLimitRemaining,
+			rateLimitLimit: error.rateLimitLimit,
+		},
+	);
+}
+
+/**
+ * For a sign-in on a route that takes only a key: a 403 in place of the "add
+ * credits" Perplexity answers, which sends people to pay for nothing.
+ */
+export function needsApiKey(error: ApiError, group: string): ApiError {
+	const message = `Perplexity runs ${group} operations only with an API key, not with a sign-in. Connect Perplexity with an API key to use them. Adding credits doesn't help.`;
+	return new ApiError(
+		{ method: error.request.method, url: error.request.url },
+		{
+			url: error.url,
+			ok: false,
+			status: 403,
+			statusText: 'Forbidden',
+			body: { error: { message, type: 'api_key_required' } },
+		},
+		`Perplexity HTTP 403: ${message}`,
 		{
 			retryAfter: error.retryAfter,
 			rateLimitReset: error.rateLimitReset,
@@ -262,7 +323,7 @@ function withoutRequestData(
 // (core/auth/key-manager.ts: `No DEK found for account ...`). An account that
 // was never given a stored key has no DEK, which means "no stored key"; any
 // other failure (decryption, database) is real and propagates.
-const NO_DEK_ERROR_PATTERN = /no dek found/i;
+export const NO_DEK_ERROR_PATTERN = /no dek found/i;
 
 /** A stored credential, or undefined when the account has none. */
 export async function tryGetStoredKey(

@@ -34,8 +34,8 @@ export type PerplexityAiOperation = {
 	method: 'GET' | 'POST' | 'PATCH' | 'PUT' | 'DELETE';
 	path: string;
 	request: 'none' | 'json' | 'multipart';
-	/** `file`: the answer is the file's bytes. `empty`: a 204 without a body. */
-	response: 'json' | 'file' | 'empty';
+	/** `file`: the answer is the file's bytes. `empty`: a 204 without a body. `answer`: an agent run, returned in short (answer.ts). */
+	response: 'json' | 'file' | 'empty' | 'answer';
 	fields: [input: string, location: FieldLocation, wire: string][];
 	input: OpenApiSchema;
 	output: OpenApiSchema;

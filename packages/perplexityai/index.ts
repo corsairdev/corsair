@@ -16,9 +16,10 @@ import type {
 import { AuthMissingError } from 'corsair/core';
 import {
 	createManagedPricingCredentialCache,
+	resolveManagedAccessToken,
 	resolveManagedPricingApiKey,
 } from 'corsair/hub';
-import { tryGetStoredKey } from './client';
+import { NO_DEK_ERROR_PATTERN, tryGetStoredKey } from './client';
 import { Chat } from './endpoints';
 import {
 	perplexityAiGeneratedEndpointMeta,
@@ -38,12 +39,14 @@ import { PerplexityAiSchema } from './schema';
 
 export type PerplexityAiPluginOptions = {
 	/**
+	 * `managed` lets people sign in with Perplexity through Corsair Hub.
+	 *
 	 * `managed_pricing` runs chat completions on Corsair's Perplexity key,
 	 * billed in Corsair credits for what each call cost. It runs `sonar`,
 	 * `sonar-pro` and `sonar-reasoning-pro`, without streaming.
 	 */
-	authType?: PickAuth<'api_key' | 'managed_pricing'>;
-	/** Perplexity API key, sent as a Bearer token. */
+	authType?: PickAuth<'api_key' | 'managed' | 'managed_pricing'>;
+	/** A Perplexity API key (`api_key` only: it never stands in for a sign-in). */
 	key?: string;
 	webhookSecret?: string;
 	hooks?: InternalPerplexityAiPlugin['hooks'];
@@ -126,6 +129,7 @@ export const perplexityAiAuthConfig = {
 	api_key: {
 		account: ['tenant_external_id'] as const,
 	},
+	managed: {},
 } as const satisfies PluginAuthConfig;
 
 export type BasePerplexityAiPlugin<T extends PerplexityAiPluginOptions> =
@@ -163,6 +167,17 @@ export function perplexityai<const T extends PerplexityAiPluginOptions>(
 	return {
 		id: 'perplexityai',
 		authConfig: perplexityAiAuthConfig,
+		// For signing in through Corsair. The client is public: PKCE, no secret,
+		// and a client id that is the address of a metadata document Hub hosts.
+		oauthConfig: {
+			providerName: 'Perplexity',
+			authUrl: 'https://api.perplexity.ai/oauth/authorize',
+			tokenUrl: 'https://api.perplexity.ai/oauth/token',
+			// `offline_access` is what gives a refresh token.
+			scopes: ['perplexity_api', 'offline_access'],
+			requiresRegisteredRedirect: true,
+			pkce: true,
+		},
 		schema: PerplexityAiSchema,
 		options: options,
 		hooks: options.hooks,
@@ -198,6 +213,8 @@ export function perplexityai<const T extends PerplexityAiPluginOptions>(
 				}
 				return '';
 			}
+			if (options.authType === 'managed' || ctx.authType === 'managed')
+				return signInToken(ctx, options.authType);
 			if (options.key?.trim()) return options.key;
 			if (ctx.authType === 'managed_pricing') {
 				return resolveManagedPricingApiKey(ctx, {
@@ -211,6 +228,25 @@ export function perplexityai<const T extends PerplexityAiPluginOptions>(
 			throw new AuthMissingError('perplexityai', 'api_key');
 		},
 	} satisfies InternalPerplexityAiPlugin;
+}
+
+/** The signed-in person's token, renewed when it has run out. A sign-in never falls back to an API key. */
+async function signInToken(
+	ctx: PerplexityAiKeyBuilderContext,
+	configured: AuthTypes,
+): Promise<string> {
+	if (ctx.authType !== 'managed' || configured !== 'managed' || !ctx.keys)
+		throw new AuthMissingError('perplexityai', 'managed');
+	try {
+		// Perplexity gives a new refresh token each time and ends the old access
+		// token at once. Core renews once per account and saves the pair first.
+		return await resolveManagedAccessToken(ctx, 'perplexityai');
+	} catch (error) {
+		// The account has no encryption key until someone connects it.
+		if (error instanceof Error && NO_DEK_ERROR_PATTERN.test(error.message))
+			throw new AuthMissingError('perplexityai', 'managed');
+		throw error;
+	}
 }
 
 export type {
