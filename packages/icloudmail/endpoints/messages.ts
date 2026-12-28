@@ -1,16 +1,16 @@
-import { toFileOutput } from 'corsair/http';
+import { ApiError, toFileOutput } from 'corsair/http';
 import type { ImapFlow } from 'imapflow';
-import type { Attachment } from '../compose';
-import { forward, MAX_ATTACHED_BYTES, replyTo } from '../compose';
+import { forward, replyTo } from '../compose';
 import {
 	changing,
 	ICloudMailError,
+	imapFailure,
 	unanswered,
 	withImap,
 	within,
 } from '../connection';
+import type { MessageRef } from '../ids';
 import { byMailbox, messageId, parseMessageId } from '../ids';
-import type { Part } from '../read';
 import {
 	addresses,
 	attachmentName,
@@ -32,13 +32,14 @@ import { list, search, thread } from './find';
 import { operation } from './operation';
 import {
 	deliver,
+	filesOf,
 	identity,
 	ownOf,
 	pathFor,
 	people,
+	picturesIn,
 	resolveAttachments,
 	senderOf,
-	tooBig,
 	write,
 } from './send';
 import { schemas } from './types';
@@ -62,27 +63,43 @@ async function onMessages(
 ) {
 	let done = 0;
 	const missing: string[] = [];
-	for (const refs of byMailbox(ids).values()) {
+	let changed = false;
+	const inMailbox = async (refs: MessageRef[]) => {
 		const [first] = refs;
-		if (!first) continue;
+		if (!first) return;
 		const { mailbox, uidValidity } = first;
-		const { exists } = await open(client, mailbox, {
-			write: true,
-			uidValidity,
-		});
+		const box = await open(client, mailbox, { write: true, uidValidity }).catch(
+			(error) => {
+				const failure = imapFailure(op, error, false);
+				// A mailbox that is gone or numbered again: so are these messages.
+				if (failure instanceof ApiError && failure.status === 404) return null;
+				throw failure;
+			},
+		);
 		// iCloud says OK to a change on a message that is gone, so ask first.
 		const present = new Set(
-			exists
+			box?.exists
 				? await find(client, op, { uid: refs.map((r) => r.uid).join(',') })
 				: [],
 		);
 		missing.push(...refs.filter((r) => !present.has(r.uid)).map(messageId));
 		const uids = refs.map((r) => r.uid).filter((uid) => present.has(uid));
-		if (uids.length === 0) continue;
+		if (uids.length === 0) return;
 		changing(client);
+		changed = true;
 		await change(uids, { mailbox, uidValidity });
 		done += uids.length;
-	}
+	};
+	for (const refs of byMailbox(ids).values())
+		await inMailbox(refs).catch((error) => {
+			// Core takes a 4xx for "nothing was changed".
+			if (changed && error instanceof ApiError && error.status < 500)
+				throw new ICloudMailError(
+					'iCloud Mail may have changed some of these messages before it refused the rest. List them again.',
+					'refused',
+				);
+			throw error;
+		});
 	return { done, ...(missing.length > 0 ? { missing } : {}) };
 }
 
@@ -116,44 +133,6 @@ async function move(client: ImapFlow, op: string, ids: string[], to: string) {
 	return { ...result, mailbox: target, moved };
 }
 
-/** A part's type with what belongs to it, such as an invitation's method. The name travels apart. */
-function fullType(part: Part): string {
-	const extra = Object.entries(part.parameters ?? {}).flatMap(([key, value]) =>
-		['charset', 'method', 'component', 'protocol', 'micalg'].includes(key) &&
-		/^[\w.+/-]{1,64}$/.test(value)
-			? [`; ${key}="${value}"`]
-			: [],
-	);
-	return `${part.type.toLowerCase()}${extra.join('')}`;
-}
-
-async function filesOf(
-	client: ImapFlow,
-	op: string,
-	uid: number,
-	parts: Part[],
-): Promise<Attachment[]> {
-	if (
-		parts.reduce((sum, p) => sum + attachmentView(p).size, 0) >
-		MAX_ATTACHED_BYTES
-	)
-		throw tooBig();
-	const bytes = await fetchParts(client, uid, parts);
-	return parts.map((part) => {
-		const found = bytes.get(part.part);
-		// A forward that quietly leaves a file behind is worse than none.
-		if (!found) throw gone(op);
-		return {
-			filename: attachmentName(part),
-			contentType: fullType(part),
-			content: decodeTransfer(found, part.encoding),
-			...(isInline(part) && part.id
-				? { cid: part.id.replace(/^<|>$/g, '') }
-				: {}),
-		};
-	});
-}
-
 export const messages = {
 	list: operation({
 		...schemas.messagesList,
@@ -178,7 +157,7 @@ export const messages = {
 			withImap(key, 'messages.get', async (client) => {
 				const ref = parseMessageId(input.messageId);
 				const message = await fetchMessage(client, 'messages.get', ref);
-				const { text, html } = await body(client, message);
+				const { text, html, cut } = await body(client, message);
 				const { envelope } = message;
 				const { attachments: _count, ...about } = summary(message, {
 					path: ref.mailbox,
@@ -194,7 +173,7 @@ export const messages = {
 						? { internetMessageId: envelope.messageId }
 						: {}),
 					text: text.slice(0, MAX_TEXT),
-					...(text.length > MAX_TEXT ? { textCut: true } : {}),
+					...(cut || text.length > MAX_TEXT ? { textCut: true } : {}),
 					...(input.html && html !== undefined ? { html } : {}),
 					attachments: contents(message.bodyStructure).attachments.map(
 						attachmentView,
@@ -336,7 +315,16 @@ export const messages = {
 						fromName: input.fromName,
 						address: answer.from,
 					}),
-					attachments,
+					attachments: [
+						...attachments,
+						...(await picturesIn(
+							client,
+							op,
+							original,
+							answer.html,
+							attachments,
+						)),
+					],
 				});
 				const sent = await deliver(client, key, op, boxes, written);
 				// The arrow mail apps show. The answer is out, so this may fail quietly.
@@ -371,6 +359,11 @@ export const messages = {
 				const known = await identity(client, pathFor(boxes, 'sent'));
 				const original = await fetchMessage(client, op, ref);
 				const quoted = await body(client, original);
+				if (quoted.cut)
+					throw new ICloudMailError(
+						'That message is too long to forward whole. messages.export gives it as a file to attach.',
+						'too_large',
+					);
 				const { attachments: parts } = contents(original.bodyStructure);
 				// Without its files, the message still needs the pictures inside it.
 				const own = await filesOf(

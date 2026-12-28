@@ -1,6 +1,6 @@
 import { ApiError } from 'corsair/http';
 import type { FetchMessageObject, ImapFlow } from 'imapflow';
-import type { Letter } from '../compose';
+import type { Attachment, Letter } from '../compose';
 import { replyTo } from '../compose';
 import {
 	changing,
@@ -29,6 +29,7 @@ import {
 	parseMessage,
 	pathFor,
 	people,
+	picturesIn,
 	resolveAttachments,
 	save,
 	senderOf,
@@ -147,6 +148,68 @@ function notSentBefore({ flags }: FetchMessageObject) {
 		);
 }
 
+/**
+ * The library's own way to run a command, which its types leave out. Its flag
+ * methods answer "done" also when the condition was not met, and only the
+ * server's answer tells. The version is pinned, and a test covers this.
+ */
+type Commands = {
+	exec(
+		command: string,
+		attributes: (Atom | Atom[])[],
+	): Promise<{
+		response: { attributes?: { section?: { value?: string }[] }[] };
+		next(): void;
+	}>;
+};
+type Atom = { type: 'ATOM' | 'SEQUENCE'; value: string };
+const atom = (value: string): Atom => ({ type: 'ATOM', value });
+
+const KEPT_MARK =
+	'Nothing was sent, but the draft may still be marked as being sent. Save it again with drafts.update and send the new one.';
+
+/**
+ * Marks the draft as being sent, on the condition that nobody touched it since
+ * it was read (RFC 7162). Of all the calls that try, on any machine, one gets through.
+ */
+async function claim(client: ImapFlow, { uid, modseq }: FetchMessageObject) {
+	if (!modseq)
+		throw new ICloudMailError(
+			'iCloud Mail can not keep a draft from going out twice right now, so nothing was sent. messages.send works without a draft.',
+			'not_sent',
+		);
+	const answer = await (client as ImapFlow & Commands)
+		.exec('UID STORE', [
+			{ type: 'SEQUENCE', value: String(uid) },
+			[atom('UNCHANGEDSINCE'), atom(String(modseq))],
+			atom('+FLAGS'),
+			[atom(SENDING)],
+		])
+		.catch(() => {
+			throw new ICloudMailError(KEPT_MARK, 'marked');
+		});
+	answer.next();
+	const refused = answer.response.attributes?.some(({ section }) =>
+		section?.some(({ value }) => value === 'MODIFIED'),
+	);
+	if (refused)
+		throw new ICloudMailError(
+			'The draft changed, or another call began to send it, at this very moment. This call sent nothing. Look at the draft again.',
+			'busy',
+		);
+}
+
+/** Takes the mark off a draft that did not go out. */
+async function release(client: ImapFlow, { uid }: MessageRef) {
+	const done = await within(
+		2_000,
+		client
+			.messageFlagsRemove([uid], [SENDING], { uid: true })
+			.catch(() => false),
+	);
+	if (!done) throw new ICloudMailError(KEPT_MARK, 'marked');
+}
+
 export const drafts = {
 	create: operation({
 		...schemas.draftsCreate,
@@ -165,12 +228,20 @@ export const drafts = {
 				const known = await identity(client, pathFor(boxes, 'sent'));
 				const words = { text: input.text, html: input.html };
 				let answer: Partial<ReturnType<typeof replyTo>> = words;
+				let pictures: Attachment[] = [];
 				if (original) {
 					const message = await fetchMessage(client, 'drafts.create', original);
 					answer = replyTo(message, words, await body(client, message), {
 						own: ownOf(key, known, who.from),
 						all: input.replyAll ?? false,
 					});
+					pictures = await picturesIn(
+						client,
+						'drafts.create',
+						message,
+						answer.html,
+						attachments,
+					);
 				}
 				return saveDraft(client, path, {
 					...answer,
@@ -183,7 +254,7 @@ export const drafts = {
 						address: answer.from,
 					}),
 					subject: input.subject ?? answer.subject ?? '',
-					attachments,
+					attachments: [...attachments, ...pictures],
 				});
 			});
 		},
@@ -218,7 +289,17 @@ export const drafts = {
 						...(input.bcc !== undefined ? { bcc: who.bcc } : {}),
 						...(who.replyTo ? { replyTo: who.replyTo } : {}),
 						...(input.subject !== undefined ? { subject: input.subject } : {}),
-						...(rewritten ? { text: input.text, html: input.html } : {}),
+						...(rewritten
+							? {
+									text: input.text,
+									html: input.html,
+									// The pictures of the old words go with them.
+									attachments: draft.attachments.filter(
+										({ shown, cid }) =>
+											!shown || input.html?.includes(`cid:${cid}`),
+									),
+								}
+							: {}),
 						...(attachments ? { attachments } : {}),
 					});
 					const draftRemoved = await removeDraft(client, ref);
@@ -245,22 +326,12 @@ export const drafts = {
 							'invalid',
 						);
 					const boxes = await mailboxes(client);
-					const one = [ref.uid];
-					if (!(await client.messageFlagsAdd(one, [SENDING], { uid: true })))
-						throw new ICloudMailError(
-							'iCloud Mail did not take the mark that keeps a draft from going out twice. Nothing was sent. Try again.',
-							'not_sent',
-						);
+					await claim(client, message);
 					const sent = await deliver(client, key, op, boxes, written).catch(
 						async (error) => {
 							// Below 500 nothing went out, so the draft may be sent again.
 							if (error instanceof ApiError && error.status < 500)
-								await within(
-									2_000,
-									client
-										.messageFlagsRemove(one, [SENDING], { uid: true })
-										.catch(() => false),
-								);
+								await release(client, ref);
 							throw error;
 						},
 					);
@@ -271,7 +342,7 @@ export const drafts = {
 							write: true,
 							uidValidity: ref.uidValidity,
 						});
-						await client.messageFlagsAdd(one, [SENT], { uid: true });
+						await client.messageFlagsAdd([ref.uid], [SENT], { uid: true });
 					};
 					await within(
 						2_000,

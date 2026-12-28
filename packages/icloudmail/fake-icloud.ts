@@ -8,7 +8,13 @@ import { createServer } from 'node:net';
 export const EMAIL = 'ana@icloud.com';
 export const PASSWORD = 'abcd-efgh-ijkl-mnop';
 
-type Stored = { uid: number; raw: Buffer; flags: Set<string>; date: Date };
+type Stored = {
+	uid: number;
+	raw: Buffer;
+	flags: Set<string>;
+	date: Date;
+	modseq: number;
+};
 type Box = { uidValidity: number; uidNext: number; messages: Stored[] };
 type Token = string | null | Token[];
 export type Delivered = { from: string; to: string[]; raw: string };
@@ -235,7 +241,7 @@ export class FakeICloud {
 	delivered: Delivered[] = [];
 	/** Every IMAP command after the sign-in as sent, without its tag. */
 	commands: string[] = [];
-	capabilities = 'IMAP4 IMAP4rev1 SASL-IR AUTH=PLAIN UIDPLUS';
+	capabilities = 'IMAP4 IMAP4rev1 SASL-IR AUTH=PLAIN UIDPLUS CONDSTORE ENABLE';
 	/** Addresses SMTP refuses, and what it says to a sender or a message it won't take. */
 	refuse = new Set<string>();
 	refuseMessage: string | null = null;
@@ -251,6 +257,7 @@ export class FakeICloud {
 	authAnswer: string | null = null;
 	open = 0;
 	mostOpen = 0;
+	private modseq = 1;
 	private sockets = new Set<Socket>();
 	private servers: Server[] = [];
 
@@ -286,6 +293,7 @@ export class FakeICloud {
 			raw: bytes,
 			flags: new Set(flags),
 			date,
+			modseq: ++this.modseq,
 		};
 		box.messages.push(message);
 		return message;
@@ -456,6 +464,7 @@ export class FakeICloud {
 				send(`* ${box.messages.length} EXISTS`);
 				send(`* OK [UIDVALIDITY ${box.uidValidity}]`);
 				send(`* OK [UIDNEXT ${box.uidNext}]`);
+				send(`* OK [HIGHESTMODSEQ ${this.modseq}]`);
 				return ok(name === 'SELECT' ? '[READ-WRITE]' : '[READ-ONLY]');
 			}
 			case 'SEARCH': {
@@ -475,13 +484,23 @@ export class FakeICloud {
 				return ok();
 			}
 			case 'STORE': {
+				const since = Array.isArray(rest[1])
+					? Number((rest.splice(1, 1)[0] as Token[])[1])
+					: Number.POSITIVE_INFINITY;
+				const late = pick(target).filter((m) => m.modseq > since);
+				if (late.length > 0)
+					return ok(
+						`[MODIFIED ${late.map((m) => m.uid).join(',')}] Conditional STORE failed`,
+					);
 				const flags = (Array.isArray(rest[2]) ? rest[2] : [rest[2]]).map(
 					String,
 				);
-				for (const message of pick(target))
+				for (const message of pick(target)) {
+					message.modseq = ++this.modseq;
 					for (const flag of flags)
 						if (String(rest[1]).startsWith('-')) message.flags.delete(flag);
 						else message.flags.add(flag);
+				}
 				return ok();
 			}
 			case 'MOVE':
@@ -538,6 +557,7 @@ export class FakeICloud {
 			case 'ID':
 				send('* ID NIL');
 				return ok();
+			case 'ENABLE':
 			case 'NOOP':
 			case 'SUBSCRIBE':
 			case 'UNSUBSCRIBE':
@@ -625,6 +645,8 @@ export class FakeICloud {
 			switch (name.toUpperCase()) {
 				case 'UID':
 					return `UID ${message.uid}`;
+				case 'MODSEQ':
+					return `MODSEQ (${message.modseq})`;
 				case 'FLAGS':
 					return `FLAGS (${[...message.flags].join(' ')})`;
 				case 'RFC822.SIZE':

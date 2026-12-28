@@ -38,6 +38,7 @@ const REFUSALS = {
 	exists: [409, 'Conflict'],
 	not_a_draft: [409, 'Conflict'],
 	sent_before: [409, 'Conflict'],
+	marked: [409, 'Conflict'],
 	too_large: [413, 'Too Large'],
 	busy: [429, 'Try Again Later'],
 	not_sent: [429, 'Try Again Later'],

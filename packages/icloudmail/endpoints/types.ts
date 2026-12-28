@@ -306,7 +306,9 @@ export const schemas = {
 			textCut: z
 				.boolean()
 				.optional()
-				.describe('The text was longer than 200,000 characters.'),
+				.describe(
+					'The message is longer than this. messages.export has all of it.',
+				),
 			html: z.string().optional(),
 			attachments: z.array(
 				z.object({

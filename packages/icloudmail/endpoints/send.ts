@@ -1,7 +1,8 @@
-import type { ImapFlow, ListResponse } from 'imapflow';
-import type { Identity, Letter, Written } from '../compose';
+import type { FetchMessageObject, ImapFlow, ListResponse } from 'imapflow';
+import type { Attachment, Identity, Letter, Written } from '../compose';
 import {
 	identity,
+	MAX_ATTACHED_BYTES,
 	parseAddresses,
 	resolveAttachments,
 	tooBig,
@@ -18,8 +19,18 @@ import {
 	within,
 } from '../connection';
 import { messageId } from '../ids';
-import type { Address } from '../read';
-import { find, SPECIAL } from '../read';
+import type { Address, Part } from '../read';
+import {
+	attachmentName,
+	attachmentView,
+	contents,
+	fetchParts,
+	find,
+	gone,
+	isInline,
+	SPECIAL,
+} from '../read';
+import { decodeTransfer } from '../text';
 
 /** Every address of the account that is known without asking. icloud.com, me.com and mac.com are one mailbox. */
 export function ownAddresses(...emails: string[]): string[] {
@@ -90,6 +101,65 @@ export const ownOf = (key: string, known: Identity, from?: Address) =>
 		...known.keys(),
 		...(from ? [from.email] : []),
 	);
+
+/** A part's type with what belongs to it, such as an invitation's method. The name travels apart. */
+function fullType(part: Part): string {
+	const extra = Object.entries(part.parameters ?? {}).flatMap(([key, value]) =>
+		['charset', 'method', 'component', 'protocol', 'micalg'].includes(key) &&
+		/^[\w.+/-]{1,64}$/.test(value)
+			? [`; ${key}="${value}"`]
+			: [],
+	);
+	return `${part.type.toLowerCase()}${extra.join('')}`;
+}
+
+export async function filesOf(
+	client: ImapFlow,
+	op: string,
+	uid: number,
+	parts: Part[],
+): Promise<Attachment[]> {
+	if (
+		parts.reduce((sum, p) => sum + attachmentView(p).size, 0) >
+		MAX_ATTACHED_BYTES
+	)
+		throw tooBig();
+	const bytes = await fetchParts(client, uid, parts);
+	return parts.map((part) => {
+		const found = bytes.get(part.part);
+		// A forward that quietly leaves a file behind is worse than none.
+		if (!found) throw gone(op);
+		return {
+			filename: attachmentName(part),
+			contentType: fullType(part),
+			content: decodeTransfer(found, part.encoding),
+			...(isInline(part) ? { cid: cidOf(part) } : {}),
+		};
+	});
+}
+
+const cidOf = (part: Part) => part.id?.replace(/^<|>$/g, '');
+
+/**
+ * The pictures that a quoted message shows, for the answer's HTML still points to
+ * them. They stay behind when the message would be too big with them.
+ */
+export async function picturesIn(
+	client: ImapFlow,
+	op: string,
+	quoted: FetchMessageObject,
+	html: string | undefined,
+	given: Attachment[],
+): Promise<Attachment[]> {
+	const shown = contents(quoted.bodyStructure).attachments.filter(
+		(part) => isInline(part) && html?.includes(`cid:${cidOf(part)}`),
+	);
+	const size =
+		shown.reduce((sum, part) => sum + attachmentView(part).size, 0) +
+		given.reduce((sum, file) => sum + file.content.byteLength, 0);
+	if (shown.length === 0 || size > MAX_ATTACHED_BYTES) return [];
+	return filesOf(client, op, quoted.uid, shown);
+}
 
 /** Saves a message in a mailbox and gives its id there. */
 export async function save(
@@ -235,6 +305,9 @@ export async function parseMessage(
 			contentType: file.mimeType,
 			content: Buffer.from(file.content as ArrayBuffer),
 			...(file.contentId ? { cid: file.contentId.replace(/^<|>$/g, '') } : {}),
+			...(file.disposition === 'inline' && file.mimeType.startsWith('image/')
+				? { shown: true }
+				: {}),
 		})),
 		...(mail.inReplyTo ? { inReplyTo: mail.inReplyTo } : {}),
 		...(mail.references
@@ -244,4 +317,4 @@ export async function parseMessage(
 	};
 }
 
-export { identity, resolveAttachments, tooBig, unanswered, write };
+export { identity, resolveAttachments, unanswered, write };

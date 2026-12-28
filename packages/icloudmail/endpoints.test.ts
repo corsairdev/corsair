@@ -455,6 +455,46 @@ JVBERi0xLjQK
 		]);
 	});
 
+	it('follows mail that names only the message it answers', async () => {
+		const chain = ['a', 'b', 'c', 'd', 'e'];
+		for (const [i, id] of chain.entries())
+			cloud.add(
+				i % 2 ? 'Sent Messages' : 'INBOX',
+				mail({
+					id,
+					subject: `Step ${id}`,
+					extra: i ? `In-Reply-To: <${chain[i - 1]}@example.com>\n` : '',
+				}),
+				{ date: day(i + 1) },
+			);
+		const { messages } = await api().messages.search({ subject: 'step c' });
+		const thread = await api().messages.getThread({
+			messageId: messages[0]?.id as string,
+		});
+		expect(thread.messages.map((m) => m.subject)).toEqual(
+			chain.map((id) => `Step ${id}`),
+		);
+	});
+
+	it('says when it left out the end of a message', async () => {
+		const parts = Array.from(
+			{ length: 101 },
+			(_, i) => `--many\nContent-Type: text/plain\n\nPart ${i}\n`,
+		).join('');
+		cloud.add(
+			'INBOX',
+			`From: bo@example.com\nTo: ${EMAIL}\nSubject: Many\nContent-Type: multipart/mixed; boundary="many"\n\n${parts}--many--\n`,
+		);
+		const messageId = await only();
+		const read = await api().messages.get({ messageId });
+		expect(read.textCut).toBe(true);
+		expect(read.text).not.toContain('Part 100');
+		await expect(
+			api().messages.forward({ messageId, to: 'cy@example.com' }),
+		).rejects.toThrow('too long to forward whole');
+		expect(cloud.delivered).toHaveLength(0);
+	});
+
 	it('says when a message is gone, or its id is from before', async () => {
 		cloud.add('INBOX', mail());
 		const messageId = await only();
@@ -563,7 +603,7 @@ describe('sending', () => {
 		cloud.refuse.add('no@example.com');
 		const error = await api()
 			.messages.send({ to: 'no@example.com', subject: 'Hi', text: 'x' })
-			.catch((e: unknown) => e);
+			.catch((e: Error) => e);
 		expect(error).toMatchObject({
 			status: 400,
 			message: expect.stringContaining('user does not exist'),
@@ -742,7 +782,7 @@ BEGIN:VCALENDAR
 		cloud.dropAt = 'EXAMINE';
 		const error = await api()
 			.messages.send({ to: 'bo@example.com', subject: 'Hi', text: 'x' })
-			.catch((e: unknown) => e as Error);
+			.catch((e: Error) => e);
 		expect((error as Error).message).toMatch(/Lost the connection.*Try again/);
 		expect(cloud.delivered).toHaveLength(0);
 	});
@@ -786,6 +826,17 @@ BEGIN:VCALENDAR
 			expect(html).not.toContain('<script');
 		}
 		expect(cloud.delivered).toHaveLength(2);
+	});
+
+	it('sends the pictures of a quoted message along, and not its files', async () => {
+		cloud.add('INBOX', RICH);
+		const [mailed] = (await api().messages.list({})).messages;
+		const messageId = mailed?.id as string;
+		await api().messages.reply({ messageId, text: 'Yes' });
+		expect(cloud.delivered[0]?.raw).toMatch(/Content-I[dD]: <map1>/);
+		expect(cloud.delivered[0]?.raw).not.toContain('menu.pdf');
+		await api().messages.reply({ messageId, text: 'Yes', quote: false });
+		expect(cloud.delivered[1]?.raw).not.toContain('map1');
 	});
 
 	it('forwards with the files, or without', async () => {
@@ -835,6 +886,39 @@ describe('filing', () => {
 		await expect(api().messages.update({ messageIds })).rejects.toThrow(
 			'Give unread or flagged',
 		);
+	});
+
+	it('counts messages of a mailbox that is gone as missing, and does the rest', async () => {
+		cloud.add('INBOX', mail());
+		cloud.add('Archive', mail());
+		cloud.addBox('Old');
+		cloud.add('Old', mail());
+		const [inbox, archive, old] = [
+			...(await ids()),
+			...(await ids('archive')),
+			...(await ids('Old')),
+		] as [string, string, string];
+		cloud.box('Archive').uidValidity++;
+		cloud.boxes.delete('Old');
+		await expect(
+			api().messages.delete({ messageIds: [inbox, archive, old] }),
+		).resolves.toEqual({ done: 1, missing: [archive, old] });
+	});
+
+	it('never says that nothing changed once something did', async () => {
+		cloud.add('INBOX', mail());
+		cloud.add('Archive', mail());
+		const messageIds = [...(await ids()), ...(await ids('archive'))];
+		const box = cloud.box('INBOX');
+		const splice = box.messages.splice.bind(box.messages);
+		box.messages.splice = (...args: Parameters<typeof splice>) => {
+			cloud.answers.SELECT = 'NO [LIMIT] slow down';
+			return splice(...args);
+		};
+		await expect(api().messages.delete({ messageIds })).rejects.toMatchObject({
+			status: 502,
+			message: expect.stringContaining('may have changed some'),
+		});
 	});
 
 	it('moves messages and gives their new ids', async () => {
@@ -1099,7 +1183,7 @@ describe('drafts', () => {
 	});
 
 	it('says so when a sent draft could not be taken away', async () => {
-		cloud.capabilities = 'IMAP4rev1 AUTH=PLAIN SASL-IR';
+		cloud.capabilities = 'IMAP4rev1 AUTH=PLAIN SASL-IR CONDSTORE ENABLE';
 		const { messageId } = await api().drafts.create({
 			to: 'bo@example.com',
 			text: 'Hi',
@@ -1107,6 +1191,80 @@ describe('drafts', () => {
 		await expect(api().drafts.send({ messageId })).resolves.toMatchObject({
 			draftKept: true,
 		});
+	});
+
+	it('sends a draft once when two machines try at the same moment', async () => {
+		const { messageId } = await api().drafts.create({
+			to: 'bo@example.com',
+			text: 'Once',
+		});
+		// Modules of its own, so this one knows nothing of the other's calls.
+		const machine = async () => {
+			let send = (): Promise<object> => Promise.reject(new Error('not loaded'));
+			await jest.isolateModulesAsync(async () => {
+				const own = await import('./connection');
+				Object.assign(own.servers.imap, servers.imap);
+				Object.assign(own.servers.smtp, servers.smtp);
+				const { createCorsair: create } = await import('corsair/core');
+				const { icloudmail: plugin } = await import('./index');
+				const { drafts } = create({
+					plugins: [plugin({ email: EMAIL, key: PASSWORD })],
+				}).icloudmail.api;
+				send = () => drafts.send({ messageId });
+			});
+			return send;
+		};
+		const sends = [await machine(), await machine(), await machine()];
+		const results = await Promise.allSettled(sends.map((send) => send()));
+		expect(results.filter((r) => r.status === 'fulfilled')).toHaveLength(1);
+		expect(cloud.delivered).toHaveLength(1);
+	});
+
+	it('sends no draft on a server where two could go out', async () => {
+		const { messageId } = await api().drafts.create({
+			to: 'bo@example.com',
+			text: 'Once',
+		});
+		cloud.capabilities = 'IMAP4rev1 AUTH=PLAIN SASL-IR UIDPLUS';
+		await expect(api().drafts.send({ messageId })).rejects.toThrow(
+			'nothing was sent',
+		);
+		expect(cloud.delivered).toHaveLength(0);
+	});
+
+	it('says how to go on when the mark of an unsent draft stays', async () => {
+		const { messageId } = await api().drafts.create({
+			to: 'gone@example.com',
+			text: 'Once',
+		});
+		cloud.refuse.has = () => {
+			cloud.answers.STORE = 'NO [UNAVAILABLE] later';
+			return true;
+		};
+		await expect(api().drafts.send({ messageId })).rejects.toMatchObject({
+			status: 409,
+			message: expect.stringContaining('Save it again with drafts.update'),
+		});
+		expect(cloud.delivered).toHaveLength(0);
+	});
+
+	it('shows the pictures of the mail it answers, until the words are replaced', async () => {
+		cloud.add('INBOX', RICH);
+		const [mailed] = (await api().messages.list({})).messages;
+		const { messageId } = await api().drafts.create({
+			replyToMessageId: mailed?.id as string,
+			text: 'Yes',
+		});
+		await expect(
+			api().messages.get({ messageId, html: true }),
+		).resolves.toMatchObject({
+			html: expect.stringContaining('cid:map1'),
+			attachments: [{ filename: 'map.png', inline: true }],
+		});
+		const changed = await api().drafts.update({ messageId, text: 'No' });
+		await expect(
+			api().messages.get({ messageId: changed.messageId }),
+		).resolves.toMatchObject({ text: 'No', attachments: [] });
 	});
 
 	it('sends nothing that is not a draft', async () => {
@@ -1123,7 +1281,7 @@ describe('signing in', () => {
 	it('explains a refused password, for core as a 401', async () => {
 		const error = await api({ key: 'wrong-pass' })
 			.messages.list({})
-			.catch((e: unknown) => e);
+			.catch((e: Error) => e);
 		expect(error).toMatchObject({
 			status: 401,
 			message: expect.stringContaining('app-specific password'),
@@ -1142,7 +1300,7 @@ describe('signing in', () => {
 		const missing = (options: { email?: string; key?: string }) =>
 			createCorsair({ plugins: [icloudmail(options)] })
 				.icloudmail.api.account.get({})
-				.catch((e: unknown) => e);
+				.catch((e: Error) => e);
 		expect(await missing({ key: PASSWORD })).toMatchObject({
 			name: 'AuthMissingError',
 			authType: 'email',

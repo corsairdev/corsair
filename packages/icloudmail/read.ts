@@ -482,11 +482,10 @@ const MAX_TEXT_PARTS = 100;
 export async function body(
 	client: ImapFlow,
 	message: FetchMessageObject,
-): Promise<{ text: string; html?: string }> {
+): Promise<{ text: string; html?: string; cut: boolean }> {
 	const { segments } = contents(message.bodyStructure);
-	const parts = segments
-		.flatMap((s) => [...s.plain, ...s.html])
-		.slice(0, MAX_TEXT_PARTS);
+	const all = segments.flatMap((s) => [...s.plain, ...s.html]);
+	const parts = all.slice(0, MAX_TEXT_PARTS);
 	const bytes = await fetchParts(client, message.uid, parts, MAX_TEXT_BYTES);
 	const read = (list: Part[]) =>
 		list
@@ -509,6 +508,9 @@ export async function body(
 		);
 	}
 	return {
+		cut:
+			all.length > parts.length ||
+			parts.some((part) => (part.size ?? 0) > MAX_TEXT_BYTES),
 		text: plain
 			.map((t) => t.replaceAll('\r\n', '\n').trim())
 			.filter(Boolean)

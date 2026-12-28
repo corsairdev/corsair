@@ -1,6 +1,6 @@
 import type { ImapFlow, SearchObject } from 'imapflow';
 import type { z } from 'zod';
-import { ICloudMailError, withImap } from '../connection';
+import { ICloudMailError, timeLeft, withImap } from '../connection';
 import { parseMessageId } from '../ids';
 import type { Summary } from '../read';
 import {
@@ -163,6 +163,11 @@ export const search = (key: string, input: Input<'messagesSearch'>) =>
 	});
 
 const MAX_THREAD = 100;
+/** Ids one search asks for, and how often it goes on with the ids it came upon. */
+const MAX_ASKED = 15;
+const MAX_ROUNDS = 6;
+/** Time a round and the summaries after it may need. */
+const ROUND_MS = 10_000;
 
 export const thread = (key: string, input: Input<'messagesGetThread'>) =>
 	withImap(key, 'messages.getThread', async (client) => {
@@ -172,19 +177,9 @@ export const thread = (key: string, input: Input<'messagesGetThread'>) =>
 		const box = { path: ref.mailbox, uidValidity: ref.uidValidity };
 		const own = message.envelope?.messageId;
 		const known = [...references(message), ...(own ? [own] : [])];
-		const root = known[0];
+		const [root] = known;
 		if (!root) return { messages: await summaries(client, [ref.uid], box) };
 
-		// Everything that names the first message, and everything this one names.
-		const query: SearchObject = {
-			or: [
-				{ header: { references: root } },
-				{ header: { 'in-reply-to': root } },
-				...[...new Set([root, ...known.slice(-15)])].map((id) => ({
-					header: { 'message-id': id },
-				})),
-			],
-		};
 		const boxes = await mailboxes(client);
 		const special = (name: keyof typeof SPECIAL) =>
 			boxes.find((b) => b.specialUse === SPECIAL[name])?.path;
@@ -193,22 +188,60 @@ export const thread = (key: string, input: Input<'messagesGetThread'>) =>
 				(path) => path !== undefined,
 			),
 		);
+		const validity = new Map([[ref.mailbox, ref.uidValidity]]);
+		const found = new Map([[ref.mailbox, new Set([ref.uid])]]);
+		const asked = new Set<string>();
+		// Most mail names the whole conversation, and the first round finds it. Some
+		// names only the message it answers, so each round follows what the last one found.
+		let ask = [...new Set([root, ...known.slice(-MAX_ASKED)])];
+		for (
+			let round = 0;
+			ask.length > 0 && round < MAX_ROUNDS && timeLeft(client) > ROUND_MS;
+			round++
+		) {
+			for (const id of ask) asked.add(id);
+			const query: SearchObject = {
+				or: ask.flatMap((id): SearchObject[] => [
+					{ header: { 'message-id': id } },
+					{ header: { 'in-reply-to': id } },
+					...(id === root ? [{ header: { references: id } }] : []),
+				]),
+			};
+			const named = new Set<string>();
+			for (const path of paths) {
+				const { uidValidity, exists } = await open(client, path, {
+					uidValidity: validity.get(path),
+				});
+				validity.set(path, uidValidity);
+				if (exists === 0) continue;
+				const here = found.get(path) ?? new Set<number>();
+				found.set(path, here);
+				const fresh = (await find(client, op, query)).filter(
+					(uid) => !here.has(uid),
+				);
+				if (fresh.length === 0) continue;
+				const messages = await client.fetchAll(
+					fresh.slice(-MAX_THREAD),
+					{ uid: true, envelope: true, headers: ['references'] },
+					{ uid: true },
+				);
+				for (const one of messages) {
+					here.add(one.uid);
+					for (const id of references(one)) named.add(id);
+					if (one.envelope?.messageId) named.add(one.envelope.messageId);
+				}
+			}
+			ask = [...named].filter((id) => !asked.has(id)).slice(-MAX_ASKED);
+		}
 		const messages = new Map<string, Summary>();
-		for (const path of paths) {
-			// The message itself is added by its number, so that must still be the same one.
-			const { uidValidity, exists } = await open(
-				client,
-				path,
-				path === ref.mailbox ? { uidValidity: ref.uidValidity } : {},
-			);
-			if (exists === 0) continue;
-			const uids = await find(client, op, query);
-			if (path === ref.mailbox && !uids.includes(ref.uid)) uids.push(ref.uid);
-			const page = await summaries(client, uids.slice(-MAX_THREAD), {
-				path,
-				uidValidity,
+		for (const [path, uids] of found) {
+			if (uids.size === 0) continue;
+			const { uidValidity } = await open(client, path, {
+				uidValidity: validity.get(path),
 			});
-			for (const found of page) messages.set(found.id, found);
+			const newest = [...uids].sort((a, b) => a - b).slice(-MAX_THREAD);
+			const page = await summaries(client, newest, { path, uidValidity });
+			for (const one of page) messages.set(one.id, one);
 		}
 		return {
 			messages: [...messages.values()]

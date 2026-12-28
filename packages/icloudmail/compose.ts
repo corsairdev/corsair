@@ -15,6 +15,8 @@ export type Attachment = {
 	contentType: string;
 	content: Buffer;
 	cid?: string;
+	/** A picture inside a stored message, which only its HTML shows. */
+	shown?: boolean;
 };
 
 /** A message to write, whoever asked for it: a new one, a reply, a forward or a draft. */
