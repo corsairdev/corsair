@@ -139,6 +139,7 @@ export const BaseProviders = [
 	'aviato',
 	'avoma',
 	'aweber',
+	'awork',
 	'aws',
 	'axiom',
 	'axonaut',
@@ -2132,6 +2133,7 @@ export const ProviderDisplayNames = {
 	aviato: 'Aviato',
 	avoma: 'Avoma',
 	aweber: 'AWeber',
+	awork: 'awork',
 	aws: 'AWS',
 	axiom: 'Axiom',
 	axonaut: 'Axonaut',
@@ -4132,6 +4134,7 @@ export type AllProviders =
 	| 'aviato'
 	| 'avoma'
 	| 'aweber'
+	| 'awork'
 	| 'aws'
 	| 'axiom'
 	| 'axonaut'
