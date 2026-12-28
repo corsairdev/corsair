@@ -49,11 +49,17 @@ async function signIn() {
 function serve(
 	// unknown: each API answers a different JSON body.
 	answer: unknown,
-	onReport = () => {},
+	// unknown: the report is only compared.
+	onReport: (report: unknown) => void = () => {},
 ) {
 	const seen: string[] = [];
 	jest.spyOn(globalThis, 'fetch').mockImplementation(async (url, init) => {
 		if (String(url) === 'https://hub.test/oauth/refresh') {
+			expect(JSON.parse(String(init?.body))).toMatchObject({
+				plugin: 'frameio',
+				tenantId: 'default',
+				refresh_token: 'original',
+			});
 			seen.push('renewed by Hub');
 			return Response.json({
 				access_token: 'next',
@@ -61,10 +67,12 @@ function serve(
 				expires_in: 3600,
 			});
 		}
-		if (!String(url).startsWith('https://api.frame.io/')) {
-			onReport();
+		if (String(url) === 'https://hub.test/connections/report') {
+			onReport(JSON.parse(String(init?.body)));
 			return Response.json({});
 		}
+		if (!String(url).startsWith('https://api.frame.io/'))
+			throw new Error(`Unexpected request to ${url}`);
 		const sent = new Headers(init?.headers).get('Authorization') ?? '';
 		seen.push(`${init?.method} ${sent}`);
 		return sent === 'Bearer next'
@@ -80,7 +88,7 @@ function serve(
 describe('managed sign-in', () => {
 	it('sends the token Hub holds, and renews it through Hub once when a read gets a 401', async () => {
 		const client = await signIn();
-		const { promise: reported, resolve } = Promise.withResolvers<void>();
+		const { promise: reported, resolve } = Promise.withResolvers<unknown>();
 		const seen = serve(
 			{ data: [], links: { next: null }, total_count: 0 },
 			resolve,
@@ -94,7 +102,12 @@ describe('managed sign-in', () => {
 		expect(await client.frameio.keys.get_refresh_token()).toBe('rotated');
 		// Core reports the working connection to Hub in the background. Let that
 		// finish before the mock is taken away.
-		await reported;
+		expect(await reported).toMatchObject({
+			plugin: 'frameio',
+			tenantId: 'default',
+			authType: 'managed',
+			connected: true,
+		});
 	});
 
 	it('does not send a refused write again', async () => {
