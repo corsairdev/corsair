@@ -192,6 +192,19 @@ async function notMine(group: Group, now: Loose, tools: Tools) {
 
 const refusal = (now: Loose) => `nginx refuses it: ${state(now).problem}`;
 
+/** Values in words, for whoever has to put them back by hand. Directives can hold logins, so they are only named. */
+const said = (values: Loose) =>
+	Object.entries(values)
+		.map(([name, value]) =>
+			name === 'locations' || name === 'advanced_config'
+				? `${name} as in auditLog.list`
+				: `${name} ${Array.isArray(value) ? value.join(' ') : value || 'none'}`.slice(
+						0,
+						200,
+					),
+		)
+		.join(', ');
+
 /** Saves new values, and puts the old ones back when nginx cannot work with them. */
 async function save(group: Group, now: Loose, wanted: Loose, tools: Tools) {
 	const { path, id, what } = KINDS[group];
@@ -201,14 +214,6 @@ async function save(group: Group, now: Loose, wanted: Loose, tools: Tools) {
 		...wanted,
 		...(group === 'streams' ? {} : cleaned(wanted, now)),
 	};
-	const { stuck } = await tools.change('PUT', target, sent);
-	const after = await tools.again(() => readHost(group, now.id, tools));
-	const saved = same(sent, after);
-	const broken = state(after).online === false && state(now).online !== false;
-	if (!stuck && !saved)
-		return tools.unsure('it shows other values than those sent');
-	if (!stuck && !broken) return { ...host(group, after), changed: true };
-	const reason = stuck ? await tools.stuck() : refusal(after);
 	const old = Object.fromEntries(
 		Object.keys(sent).map((name) => [
 			name,
@@ -216,8 +221,32 @@ async function save(group: Group, now: Loose, wanted: Loose, tools: Tools) {
 				(name === 'locations' ? [] : name === 'advanced_config' ? '' : 0),
 		]),
 	);
-	if (!same(old, after) || broken) await tools.change('PUT', target, old);
-	const end = await tools.again(() => readHost(group, now.id, tools));
+	// All paths go out together, and the server does not look whether somebody else changed one meanwhile.
+	if (
+		sent.locations &&
+		!same({ locations: old.locations }, await readHost(group, now.id, tools))
+	)
+		tools.stop(
+			'somebody else changed the paths of this host just now. Look at them again, and then send the change',
+		);
+	tools.before = said(
+		Object.fromEntries(Object.keys(wanted).map((name) => [name, old[name]])),
+	);
+	const { stuck } = await tools.change('PUT', target, sent);
+	const after = await readHost(group, now.id, tools);
+	const saved = same(sent, after);
+	const broken = state(after).online === false && state(now).online !== false;
+	if (!stuck && !saved)
+		return tools.unsure('it shows other values than those sent');
+	if (!stuck && !broken) return { ...host(group, after), changed: true };
+	const reason = stuck ? await tools.stuck() : refusal(after);
+	// What somebody else has saved since then stays.
+	if (!saved && !same(old, after))
+		return tools.unsure(
+			`${reason}, and somebody else changed the same values meanwhile`,
+		);
+	if (saved || broken) await tools.change('PUT', target, old);
+	const end = await readHost(group, now.id, tools);
 	if (same(old, end) && (stuck || state(end).online !== false))
 		return tools.undone(reason, 'The old settings were put back');
 	return tools.unsure(
@@ -255,22 +284,21 @@ async function create(group: Group, args: Loose, tools: Tools) {
 	const { reply, stuck } = await tools.change('POST', path, wanted);
 	const { meta, ...values } = wanted;
 	const made = stuck
-		? (await tools.again(() => tools.rows(path))).find(
+		? (await tools.rows(path)).find(
 				(one) => !before.includes(one.id) && same(values, one),
 			)?.id
 		: record(reply).id;
-	if (stuck && made === undefined) return tools.stop(await tools.stuck());
+	if (stuck && made === undefined)
+		return tools.undone(await tools.stuck(), 'The list shows no new one');
 	if (made === undefined) return tools.unsure('it gave no id');
-	const now = await tools.again(() => readHost(group, made, tools));
+	const now = await readHost(group, made, tools);
 	if (!stuck && state(now).online !== false)
 		return same(values, now)
 			? host(group, now)
 			: tools.unsure('it shows other values than those sent');
 	const reason = stuck ? await tools.stuck() : refusal(now);
 	await tools.change('DELETE', `${path}/${made}`);
-	if (
-		(await tools.again(() => tools.rows(path))).some((one) => one.id === made)
-	)
+	if ((await tools.rows(path)).some((one) => one.id === made))
 		return tools.unsure(
 			`${reason}. The new ${what} ${made} could not be deleted again`,
 		);
@@ -290,7 +318,7 @@ async function toggle(
 		'POST',
 		`${target}/${enabled ? 'enable' : 'disable'}`,
 	);
-	const after = await tools.again(() => readHost(group, now.id, tools));
+	const after = await readHost(group, now.id, tools);
 	if (!stuck && Boolean(after.enabled) !== enabled)
 		return tools.unsure('it shows the old state');
 	if (!stuck && state(after).online !== false)
@@ -298,7 +326,7 @@ async function toggle(
 	const reason = stuck ? await tools.stuck() : refusal(after);
 	if (Boolean(after.enabled) === enabled)
 		await tools.change('POST', `${target}/${enabled ? 'disable' : 'enable'}`);
-	const end = await tools.again(() => readHost(group, now.id, tools));
+	const end = await readHost(group, now.id, tools);
 	if (Boolean(end.enabled) === enabled)
 		return tools.unsure(`${reason}. It could not be switched back`);
 	return tools.undone(
@@ -310,9 +338,7 @@ async function toggle(
 async function remove(group: Group, now: Loose, tools: Tools) {
 	const { path } = KINDS[group];
 	const { stuck } = await tools.change('DELETE', `${path}/${now.id}`);
-	if (
-		(await tools.again(() => tools.rows(path))).some((one) => one.id === now.id)
-	)
+	if ((await tools.rows(path)).some((one) => one.id === now.id))
 		return tools.unsure('it is still there');
 	if (stuck)
 		return tools.unsure(

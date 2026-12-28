@@ -3,7 +3,7 @@ import type { z } from 'zod';
 import { send } from '../client';
 import type { NginxProxyManagerContext } from '../index';
 import type { Raw, Route } from '../transport';
-import { fault } from '../transport';
+import { fault, NginxProxyManagerAPIError } from '../transport';
 import { routes } from './routes';
 import {
 	nginxproxymanagerEndpointInputSchemas as inputs,
@@ -51,15 +51,11 @@ function operation<K extends Id>(
 		if (!output.success) {
 			const place =
 				named(output.error.issues[0]?.path ?? []) || 'the top level';
-			if (riskLevel === 'read')
-				throw new Error(
-					`Nginx Proxy Manager ${id} answered in a shape this operation does not know, at ${place}.`,
-				);
-			throw fault(
+			throw new NginxProxyManagerAPIError(
 				id,
-				routes[id].method,
-				409,
-				`this was accepted, but its reply has a shape this operation does not know, at ${place}. Check the outcome before retrying.`,
+				riskLevel === 'read'
+					? `the answer has a shape this operation does not know, at ${place}.`
+					: `this was accepted, but its reply has a shape this operation does not know, at ${place}. Check the outcome before retrying.`,
 			);
 		}
 		// The schema for this id checked the value; indexing by id widened its type.

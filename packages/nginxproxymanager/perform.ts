@@ -1,5 +1,6 @@
 import { certificates } from './certificates';
 import { hosts } from './hosts';
+import { lets } from './rules';
 import type { Loose } from './shapes';
 import {
 	accessList,
@@ -33,13 +34,11 @@ const readList = async (list_id: Raw, tools: Tools) => {
 };
 
 /** The proxy hosts that use a list, for all or for one of their paths. */
-const usedBy = (list_id: Raw, all: Loose[]) =>
+const usedBy = ({ id }: Loose, all: Loose[]) =>
 	all.filter(
 		(one) =>
-			one.access_list_id === list_id ||
-			list(one.locations).some(
-				(path) => Number(path.access_list_id) === list_id,
-			),
+			one.access_list_id === id ||
+			list(one.locations).some((path) => Number(path.access_list_id) === id),
 	);
 
 /** Refuses what would open a list to everybody, or shut everybody out. */
@@ -55,13 +54,9 @@ function sound(
 		tools.stop(
 			'without a user and without a rule, the access list lets everybody in. Add another one first, or take the list away from its hosts',
 		);
-	if (
-		rules.length &&
-		!rules.some(({ directive }) => directive === 'allow') &&
-		!(satisfy_any && users)
-	)
+	if (rules.length && !lets(rules) && !(satisfy_any && users))
 		tools.stop(
-			'no rule allows anybody, so nobody could get in. Who fits no rule is refused',
+			'these rules let nobody in, so nobody could get in. Who fits no rule is refused, and an allow does nothing after a deny for the same addresses',
 		);
 }
 
@@ -104,7 +99,7 @@ async function accessLists(id: Id, args: Loose, tools: Tools): Promise<Raw> {
 			);
 		const made = record(reply).id;
 		if (made === undefined) return tools.unsure('it gave no id');
-		const now = await tools.again(() => readList(made, tools));
+		const now = await readList(made, tools);
 		return list(now.items).length === users.length &&
 			list(now.clients).length === rules.length
 			? accessList(now)
@@ -112,10 +107,10 @@ async function accessLists(id: Id, args: Loose, tools: Tools): Promise<Raw> {
 	}
 	const now = await readList(list_id, tools);
 	const { host, all } = await tools.mine();
-	const uses = usedBy(list_id, all ?? []);
+	const uses = usedBy(now, all ?? []);
 	const hidden =
 		(Number(now.proxy_host_count) || 0) -
-		uses.filter((one) => one.access_list_id === list_id).length;
+		uses.filter((one) => one.access_list_id === now.id).length;
 	if (id === 'accessLists.get')
 		return {
 			...accessList(now),
@@ -136,11 +131,7 @@ async function accessLists(id: Id, args: Loose, tools: Tools): Promise<Raw> {
 				`proxy host ${uses[0]!.id} uses this access list and would be open to everybody. Give it another one first, or null`,
 			);
 		const { stuck } = await tools.change('DELETE', `${LISTS}/${list_id}`);
-		if (
-			(await tools.again(() => tools.rows(LISTS))).some(
-				(one) => one.id === list_id,
-			)
-		)
+		if ((await tools.rows(LISTS)).some((one) => one.id === now.id))
 			return tools.unsure(stuck ? await tools.stuck() : 'it is still there');
 		return null;
 	}
@@ -198,7 +189,7 @@ async function accessLists(id: Id, args: Loose, tools: Tools): Promise<Raw> {
 	const { stuck } = await put({
 		items: [...others, { username: args.username, password: args.password }],
 	});
-	const after = await tools.again(look);
+	const after = await look();
 	// It takes a password without looking at nginx again.
 	if (
 		after.users.length !== others.length + 1 ||
@@ -271,17 +262,13 @@ async function users(id: Id, args: Loose, tools: Tools): Promise<Raw> {
 			two_factor: typeof enabled === 'boolean' ? enabled : undefined,
 		};
 	}
-	const own = (await tools.one('/users/me')).id === user_id;
+	const own = (await tools.one('/users/me')).id === now.id;
 	const OWN =
 		'this is the user that Corsair signs in with, so it could be shut out. Change it on the page of Nginx Proxy Manager';
 	if (id === 'users.delete') {
 		if (own) tools.stop(OWN);
 		await tools.change('DELETE', `/users/${user_id}`);
-		if (
-			(await tools.again(() => tools.rows('/users'))).some(
-				(one) => one.id === user_id,
-			)
-		)
+		if ((await tools.rows('/users')).some((one) => one.id === now.id))
 			return tools.unsure('the user is still there');
 		return null;
 	}
@@ -294,11 +281,11 @@ async function users(id: Id, args: Loose, tools: Tools): Promise<Raw> {
 			);
 		const { user_id: _, proxy_host_ids, ...rest } = args;
 		if (proxy_host_ids !== undefined) {
-			const all = (await tools.rows(KINDS.proxyHosts.path)).map(
-				(one) => one.id,
+			const all = (await tools.rows(KINDS.proxyHosts.path)).map((one) =>
+				Number(one.id),
 			);
 			const missing = (proxy_host_ids as Raw[]).find(
-				(one) => !all.includes(one),
+				(one) => !all.includes(Number(one)),
 			);
 			if (missing !== undefined)
 				tools.stop(
@@ -404,7 +391,7 @@ async function logs(id: Id, args: Loose, tools: Tools): Promise<Raw> {
 	if (
 		type &&
 		!(await sources()).some(
-			(one) => one.source === source && one.host_id === host_id,
+			(one) => one.source === source && String(one.host_id) === String(host_id),
 		)
 	)
 		tools.stop('there is no such host or stream. logs.listSources shows them');
@@ -452,7 +439,9 @@ export async function perform(id: Id, args: Loose, tools: Tools): Promise<Raw> {
 			const found = (await tools.rows('/audit-log', { expand: 'user' })).filter(
 				(one) =>
 					(['action', 'object_type', 'user_id'] as const).every(
-						(name) => args[name] === undefined || one[name] === args[name],
+						(name) =>
+							args[name] === undefined ||
+							String(one[name]) === String(args[name]),
 					),
 			);
 			return {

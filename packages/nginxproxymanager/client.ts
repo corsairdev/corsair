@@ -275,7 +275,13 @@ export async function send(resolved: string, id: Id, args: Loose) {
 			return once(await tokenFor(id, account));
 		}
 	});
-	const work = async () => tidy(await perform(id, args, tools));
+	const work = async () => {
+		try {
+			return tidy(await perform(id, args, tools));
+		} catch (error) {
+			throw tools.told(error);
+		}
+	};
 	if (routes[id].riskLevel === 'read') return work();
 	// All hosts are in one configuration, which each change tests as a whole.
 	return inTurn(

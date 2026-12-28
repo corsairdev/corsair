@@ -1613,6 +1613,7 @@ export const nginxproxymanagerEndpointOutputSchemas = {
 		owner: text.nullish(),
 		created_on: text.nullish(),
 		modified_on: text.nullish(),
+		access_list_open_paths: z.array(text).nullish(),
 	}),
 	'proxyHosts.get': z.looseObject({
 		host_id: count.nullish(),
@@ -1639,6 +1640,7 @@ export const nginxproxymanagerEndpointOutputSchemas = {
 		owner: text.nullish(),
 		created_on: text.nullish(),
 		modified_on: text.nullish(),
+		access_list_open_paths: z.array(text).nullish(),
 	}),
 	'proxyHosts.update': z.looseObject({
 		host_id: count.nullish(),
@@ -1674,6 +1676,7 @@ export const nginxproxymanagerEndpointOutputSchemas = {
 		changed: flag,
 		access_list_id: count.nullish(),
 		access_list: text.nullish(),
+		access_list_open_paths: z.array(text).nullish(),
 		access_list_skipped: flag.nullish(),
 		certificate_id: count.nullish(),
 		certificate: z
@@ -1749,6 +1752,7 @@ export const nginxproxymanagerEndpointOutputSchemas = {
 		created_on: text.nullish(),
 		modified_on: text.nullish(),
 		changed: flag,
+		access_list_open_paths: z.array(text).nullish(),
 	}),
 	'proxyHosts.disable': z.looseObject({
 		host_id: count.nullish(),
@@ -1781,6 +1785,7 @@ export const nginxproxymanagerEndpointOutputSchemas = {
 		created_on: text.nullish(),
 		modified_on: text.nullish(),
 		changed: flag,
+		access_list_open_paths: z.array(text).nullish(),
 	}),
 	'redirectionHosts.list': z.looseObject({
 		total: count.nullish(),
@@ -2214,6 +2219,7 @@ export const nginxproxymanagerEndpointOutputSchemas = {
 	'defaultSite.get': z.looseObject({
 		page: text.nullish(),
 		html: text.nullish(),
+		redirect_url: text.nullish(),
 	}),
 	'defaultSite.set': z.looseObject({ page: text.nullish(), changed: flag }),
 	'account.get': z.looseObject({
@@ -2225,5 +2231,17 @@ export const nginxproxymanagerEndpointOutputSchemas = {
 		is_disabled: flag.nullish(),
 		created_on: text.nullish(),
 		modified_on: text.nullish(),
+		permissions: z
+			.looseObject({
+				visibility: text.nullish(),
+				proxy_hosts: text.nullish(),
+				redirection_hosts: text.nullish(),
+				dead_hosts: text.nullish(),
+				streams: text.nullish(),
+				access_lists: text.nullish(),
+				certificates: text.nullish(),
+				proxy_host_ids: z.array(count).nullish(),
+			})
+			.nullish(),
 	}),
 };

@@ -1,4 +1,5 @@
-import { directives, refused, shown } from './directives';
+import { directives, ownPaths, refused, shown } from './directives';
+import { lets, ranges } from './rules';
 import { line, log, uncovered, why } from './shapes';
 import { fit } from './tools';
 
@@ -84,7 +85,57 @@ describe('directives of nginx', () => {
 		expect(shown('if ($http_x_key = $http_key) { return 403; }')).toBe(
 			'if ($http_x_key = $http_key) { return 403; }',
 		);
+		for (const value of [
+			'onoffonoff',
+			'on off on off',
+			'BearerBasic',
+			'https://on',
+		])
+			expect(shown(`proxy_set_header X-Api-Key "${value}";`)).toBe(
+				'proxy_set_header X-Api-Key [hidden];',
+			);
+		for (const value of [
+			'on',
+			'"Bearer $token"',
+			'$scheme://$host$request_uri',
+			'"${a}$b"',
+		])
+			expect(shown(`proxy_set_header X-Api-Key ${value};`)).toBe(
+				`proxy_set_header X-Api-Key ${value};`,
+			);
+		for (const name of ['"proxy_set_header"', "'proxy_set_header'"])
+			expect(shown(`${name} X-Api-Key abc;`)).toBe(
+				`${name} X-Api-Key [hidden];`,
+			);
+		expect(shown('"if" ($arg_token = abc) { return 403; }')).toBe(
+			'"if" ($arg_token = [hidden]) { return 403; }',
+		);
 	});
+
+	it.each([
+		['gzip on;', []],
+		['# location / { }\ngzip on;', []],
+		['location / { return 200; }', [['/', true]]],
+		['gzip on; location = / {}', [['= /', true]]],
+		['location ^~ / {}', [['^~ /', true]]],
+		['location ~ "^/$" {}', [['~ ^/$', true]]],
+		['location ~* (?i)x {}', [['~* (?i)x', true]]],
+		[
+			'location ~ \\.php$ {}\nlocation /api/ { location /api/a {} }',
+			[
+				['~ \\.php$', false],
+				['/api/', false],
+				['/api/a', false],
+			],
+		],
+		['location @app {}', []],
+	] as [string, [string, boolean][]][])(
+		'finds the paths of their own in %j',
+		(text, found) =>
+			expect(ownPaths(text).map(({ path, root }) => [path, root])).toEqual(
+				found,
+			),
+	);
 });
 
 describe('lines of a log', () => {
@@ -138,12 +189,51 @@ describe('lines of a log', () => {
 			'pass '.repeat(40_000),
 			'@:'.repeat(80_000),
 			`set $key ${' '.repeat(100_000)}x`,
+			`location ${' '.repeat(100_000)}x`,
+			'location a '.repeat(20_000),
 			'"\\'.repeat(50_000),
 		]) {
 			line(text);
 			shown(text);
+			ownPaths(text);
+			log([text]);
 		}
 		expect(Date.now() - start).toBeLessThan(2000);
+	});
+});
+
+describe('rules for addresses', () => {
+	const rules = (...all: string[]) =>
+		all.map((one) => ({
+			directive: one.startsWith('-') ? 'deny' : 'allow',
+			address: one.slice(1),
+		}));
+	it.each([
+		[['+10.0.0.0/8'], true],
+		[['-10.0.0.0/8', '+10.1.0.0/16'], false],
+		[['+10.1.0.0/16', '-10.0.0.0/8'], true],
+		[['-10.1.0.0/16', '+10.0.0.0/8'], true],
+		[['-10.0.0.0/9', '-10.128.0.0/9', '+10.0.0.0/8'], false],
+		[['-10.128.0.0/9', '-10.0.0.0/10', '+10.0.0.0/8'], true],
+		[['-10.0.0.1', '+10.0.0.1'], false],
+		[['-10.0.0.0/8', '+10.0.0.1', '+fd00::1'], true],
+		[['-fd00::/8', '+fd12:3::4/64'], false],
+		[['-::ffff:10.0.0.0/104', '+::ffff:10.0.0.1'], false],
+		[['-all', '+10.0.0.1', '+fd00::1'], false],
+		[['-10.0.0.1'], false],
+		[['-all', '+proxy.example.org'], true],
+		[[], false],
+	] as [string[], boolean][])('%j lets somebody in: %s', (all, expected) =>
+		expect(lets(rules(...all))).toBe(expected),
+	);
+
+	it('gives the first and the last address', () => {
+		expect(ranges('10.0.0.77/24')).toEqual([
+			{ six: false, from: 0x0a00_0000n, to: 0x0a00_00ffn },
+		]);
+		expect(ranges('::1')).toEqual([{ six: true, from: 1n, to: 1n }]);
+		expect(ranges('0.0.0.0/0')[0]!.to).toBe(0xffff_ffffn);
+		expect(ranges('proxy.example.org')).toEqual([]);
 	});
 });
 
@@ -159,6 +249,8 @@ describe('names', () => {
 		const ranks = order.map((name) => fit(name, 'APP.example.org'));
 		expect(ranks).toEqual([...ranks].sort((a, b) => b - a));
 		expect(new Set(ranks).size).toBe(order.length);
+		expect(order.map((name) => fit(name, 'app.example.org.'))).toEqual(ranks);
+		expect(fit('app.example.org.', 'app.example.org')).toBe(ranks[0]);
 		for (const name of [
 			'example.org',
 			'*.app.example.org',

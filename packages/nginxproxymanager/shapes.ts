@@ -1,4 +1,4 @@
-import { shown } from './directives';
+import { ownPaths, shown } from './directives';
 import type { Raw } from './transport';
 
 // What the server sends has passed no schema yet; it is checked by the output schema after this.
@@ -67,6 +67,8 @@ function bare(word: string) {
 }
 
 const PEM = /-----BEGIN [A-Z ]+-----/;
+/** A line from the middle of a key or a certificate. */
+const KEY_PART = /^\s*[A-Za-z0-9+/]{40,}={0,2}\s*$/;
 
 /** One line of a log or of a configuration, without logins, tokens and the values after a ?. */
 export function line(raw: string) {
@@ -97,7 +99,13 @@ export function line(raw: string) {
  * and a key can go over many lines.
  */
 export function log(lines: string[]) {
-	let inside = false;
+	// The lines can begin in the middle of a key.
+	const mark = lines.find((one) => /-----(?:BEGIN|END) /.test(one)) ?? '';
+	const [first, last] = [
+		mark.indexOf('-----BEGIN '),
+		mark.indexOf('-----END '),
+	];
+	let inside = last >= 0 && (first < 0 || last < first);
 	return lines.map((one) => {
 		const was = inside;
 		const [start, end] = [
@@ -105,7 +113,7 @@ export function log(lines: string[]) {
 			one.lastIndexOf('-----END '),
 		];
 		if (start >= 0 || end >= 0) inside = start > end;
-		return was ? HIDDEN : line(one);
+		return was || KEY_PART.test(one) ? HIDDEN : line(one);
 	});
 }
 
@@ -236,11 +244,9 @@ export function state(value: Loose) {
 	};
 }
 
-/** A location / in the directives takes the place of the usual one, which has the access list. */
-export const ownRoot = (value: Loose) =>
-	/^(?:.*;)?\s*?location\s*?\/\s*?{/im.test(
-		String(value.advanced_config ?? ''),
-	);
+const own = (value: Loose) => ownPaths(String(value.advanced_config ?? ''));
+/** Whether the directives have a location of their own for /, in the place of the usual one, which has the access list. */
+export const ownRoot = (value: Loose) => own(value).some(({ root }) => root);
 
 /** A host or a stream as the operations give it. */
 export function host(group: Group, value: Loose): Loose {
@@ -311,6 +317,10 @@ export function host(group: Group, value: Loose): Loose {
 		access_list: access.name,
 		access_list_skipped:
 			some(value.access_list_id) && ownRoot(value) ? true : undefined,
+		access_list_open_paths:
+			some(value.access_list_id) && own(value).length
+				? own(value).map(({ path }) => path)
+				: undefined,
 		allow_websocket_upgrade: Boolean(value.allow_websocket_upgrade),
 		block_exploits: Boolean(value.block_exploits),
 		caching_enabled: Boolean(value.caching_enabled),

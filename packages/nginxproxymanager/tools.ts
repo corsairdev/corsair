@@ -4,15 +4,18 @@ import { routes } from './endpoints/routes';
 import type { Group, Loose } from './shapes';
 import { given, KINDS, list, record, strings, why } from './shapes';
 import type { Raw, Route } from './transport';
-import { fault } from './transport';
+import { fault, NginxProxyManagerAPIError } from './transport';
 
 export type Id = keyof typeof Routes;
 
 const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
+/** A name in one form. The dot that may end it changes nothing. */
+export const bare = (name: string) => name.toLowerCase().replace(/\.$/, '');
+
 /** How well a name of a host fits an address, in the order in which nginx chooses. */
 export function fit(name: string, hostname: string): number {
-	const [one, other] = [name.toLowerCase(), hostname.toLowerCase()];
+	const [one, other] = [bare(name), bare(hostname)];
 	if (one === other) return 3000;
 	if (one.startsWith('*.') && other.endsWith(one.slice(1)))
 		return 2000 + one.length;
@@ -28,15 +31,60 @@ export const BROWSER =
 
 /** Calls of one operation, and the checks that several of them need. */
 export class Tools {
+	/** Whether something was changed already. From then on, no error may look as if nothing was. */
+	private changed = false;
+	/** The values that a change replaces, for whoever has to put them back by hand. */
+	before = '';
 	constructor(
 		readonly id: Id,
 		/** The address through which Corsair comes. */
 		readonly address: URL,
-		/** Sends the operation itself, or another request for it. The reply is checked by the output schema after `send`. */
-		readonly call: (sent: Loose, route?: Partial<Route>) => Promise<Raw>,
+		private readonly send: (sent: Loose, route: Partial<Route>) => Promise<Raw>,
 	) {}
 
+	/** Sends the operation itself, or another request for it. The reply is checked by the output schema after `send`. */
+	async call(sent: Loose, route: Partial<Route> = {}) {
+		const reads = (route.riskLevel ?? routes[this.id].riskLevel) === 'read';
+		try {
+			const reply = await this.send(sent, route);
+			if (!reads) this.changed = true;
+			return reply;
+		} catch (error) {
+			// The server saves a change before it fails with 500, and nobody knows what a lost one did.
+			if (!reads && !(error instanceof ApiError && Number(error.status) < 500))
+				this.changed = true;
+			throw error;
+		}
+	}
+
+	/** What comes out of the operation when it fails: a status only while nothing was changed. */
+	told(error: unknown) {
+		if (!this.changed) return error;
+		const words =
+			error instanceof ApiError
+				? `this was accepted, but the new values could not be read: ${this.why(error)}. Check the outcome before retrying.`
+				: error instanceof NginxProxyManagerAPIError
+					? error.body.message
+					: undefined;
+		return words === undefined
+			? error
+			: new NginxProxyManagerAPIError(
+					this.id,
+					`${words}${this.before && ` Before: ${this.before}.`}`,
+				);
+	}
+
+	/** The words of an error, to go on with. */
+	why(error: unknown) {
+		return String(record(record(error).body).message).replace(
+			/\.( (Nothing was changed|Check the outcome before retrying)\.)*$/,
+			'',
+		);
+	}
+
+	/** Refuses, or says what is wrong when a change went out already. */
 	stop(reason: string): never {
+		if (this.changed) this.unsure(reason);
 		const { method, riskLevel } = routes[this.id];
 		throw fault(
 			this.id,
@@ -48,15 +96,14 @@ export class Tools {
 
 	/** For a change that was made and taken back. */
 	undone(reason: string, how: string): never {
-		throw fault(this.id, routes[this.id].method, 400, `${reason}. ${how}.`);
+		this.before = '';
+		throw new NginxProxyManagerAPIError(this.id, `${reason}. ${how}.`);
 	}
 
-	/** The kind of an error that came after the change can stay, but nobody may send the change again because of it. */
-	unsure(reason: string, status = 409): never {
-		throw fault(
+	/** The change went out, and nobody knows how it ended, or it does not do what it should. */
+	unsure(reason: string): never {
+		throw new NginxProxyManagerAPIError(
 			this.id,
-			routes[this.id].method,
-			status,
 			`this was accepted, but ${reason}. Check the outcome before retrying.`,
 		);
 	}
@@ -93,7 +140,11 @@ export class Tools {
 	/** Reads a list. */
 	async rows(path: string, query: Loose = {}) {
 		const found = await this.read(path, query);
-		if (!Array.isArray(found)) this.stop('the list could not be read');
+		if (
+			!Array.isArray(found) ||
+			found.some((one) => !one || typeof one !== 'object')
+		)
+			this.stop('the list could not be read');
 		return list(found);
 	}
 
@@ -152,7 +203,7 @@ export class Tools {
 		const now = await look();
 		if (isSo(now)) return { ...now, changed: false };
 		const { stuck } = await send(now);
-		const after = await this.again(look);
+		const after = await look();
 		if (stuck)
 			this.unsure(
 				isSo(after)
@@ -162,18 +213,6 @@ export class Tools {
 		return isSo(after)
 			? { ...after, changed: true }
 			: this.unsure('it shows other values than those sent');
-	}
-
-	async again<T>(look: () => Promise<T>) {
-		try {
-			return await look();
-		} catch (error) {
-			const { status } = error instanceof ApiError ? error : {};
-			return this.unsure(
-				'the new values could not be read',
-				[401, 403, 404, 429].includes(Number(status)) ? status : 409,
-			);
-		}
 	}
 
 	/** Looks again until the server is back. It starts anew after some faults, which takes a few seconds. */

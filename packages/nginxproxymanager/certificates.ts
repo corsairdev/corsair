@@ -12,8 +12,8 @@ import {
 	strings,
 } from './shapes';
 import type { Id, Tools } from './tools';
-import { BROWSER, ownPort } from './tools';
-import type { Raw } from './transport';
+import { BROWSER, bare, ownPort } from './tools';
+import type { Raw, Route } from './transport';
 
 const PATH = '/nginx/certificates';
 const USES = {
@@ -68,7 +68,12 @@ const files = (args: Loose) =>
 	);
 
 /** Sends the files. The reply repeats the key, so it goes no further. */
-async function upload(path: string, args: Loose, tools: Tools) {
+async function upload(
+	path: string,
+	args: Loose,
+	tools: Tools,
+	route: Partial<Route> = {},
+) {
 	await tools.call(files(args), {
 		method: 'POST',
 		path: `/api${PATH}${path}`,
@@ -76,8 +81,13 @@ async function upload(path: string, args: Loose, tools: Tools) {
 		files: FILES,
 		whole: false,
 		query: [],
+		...route,
 	});
 }
+
+/** Lets the server look at the files, which saves nothing. */
+const validate = (args: Loose, tools: Tools) =>
+	upload('/validate', args, tools, { riskLevel: 'read' });
 
 async function request(args: Loose, tools: Tools) {
 	const names = [
@@ -93,13 +103,11 @@ async function request(args: Loose, tools: Tools) {
 		tools.stop('a name with * needs dns');
 	const { host } = await tools.mine();
 	if (
-		host
-			? names.some((name) =>
-					strings(host.domain_names).some(
-						(mine) => mine.toLowerCase() === name,
-					),
-				)
-			: names.includes(tools.address.hostname)
+		names.some((name) =>
+			(host ? strings(host.domain_names) : [tools.address.hostname]).some(
+				(mine) => bare(mine) === name,
+			),
+		)
 	)
 		tools.stop(
 			`one of these names is that of the host that Corsair comes through, which would be offline meanwhile. ${BROWSER}`,
@@ -136,7 +144,7 @@ async function request(args: Loose, tools: Tools) {
 	const { id } = record(reply);
 	return id === undefined
 		? tools.unsure('it gave no id')
-		: certificate(await tools.again(() => readOne(id, tools)));
+		: certificate(await readOne(id, tools));
 }
 
 async function renew(certificate_id: Raw, tools: Tools) {
@@ -147,7 +155,7 @@ async function renew(certificate_id: Raw, tools: Tools) {
 		'POST',
 		`${PATH}/${certificate_id}/renew`,
 	);
-	const after = await tools.again(() => readOne(certificate_id, tools));
+	const after = await readOne(certificate_id, tools);
 	if (stuck) return tools.unsure(await tools.stuck());
 	return after.expires_on === now.expires_on
 		? tools.unsure('it ends on the same day and hour as before')
@@ -156,7 +164,7 @@ async function renew(certificate_id: Raw, tools: Tools) {
 
 async function add(args: Loose, tools: Tools) {
 	const { name, ...pems } = args;
-	await upload('/validate', pems, tools);
+	await validate(pems, tools);
 	const { reply } = await tools.change('POST', PATH, {
 		provider: 'other',
 		nice_name: name,
@@ -168,19 +176,18 @@ async function add(args: Loose, tools: Tools) {
 	} catch (error) {
 		// Without its files, the new entry would break each host that uses it.
 		await tools.change('DELETE', `${PATH}/${id}`);
-		if (
-			(await tools.again(() => tools.rows(PATH))).some((one) => one.id === id)
-		)
+		if ((await tools.rows(PATH)).some((one) => one.id === id))
 			return tools.unsure(
 				`its files were refused, and the empty certificate ${id} could not be deleted again`,
 			);
-		if (error instanceof ApiError && error.status === 400) throw error;
 		return tools.undone(
-			'the files could not be saved',
+			error instanceof ApiError && error.status === 400
+				? tools.why(error)
+				: 'the files could not be saved',
 			'The new certificate was deleted again',
 		);
 	}
-	const now = await tools.again(() => readOne(id, tools));
+	const now = await readOne(id, tools);
 	return { ...certificate(now), covers: covers(args.certificate) };
 }
 
@@ -222,19 +229,20 @@ async function replace(args: Loose, tools: Tools) {
 		tools.stop(
 			'the new certificate is for none of the names of the hosts that use it',
 		);
-	await upload('/validate', pems, tools);
+	await validate(pems, tools);
 	await upload(`/${certificate_id}/upload`, pems, tools);
 	// The server does not tell nginx. A change of a host that uses it does.
-	const running = uses.filter(({ one }) => one.enabled);
-	let served = !running.length;
-	for (const { group, one } of running) {
+	let [served, barred] = [false, false];
+	for (const { group, one } of uses.filter(({ one }) => one.enabled)) {
 		if (served) break;
+		const path = `${KINDS[group].path}/${one.id}`;
 		try {
-			const { stuck } = await tools.change(
-				'PUT',
-				`${KINDS[group].path}/${one.id}`,
-				{ certificate_id },
-			);
+			// Somebody may have given it another certificate meanwhile, and that one stays.
+			const host = await tools.find(path);
+			if (!host?.enabled || host.certificate_id !== now.id) continue;
+			const { stuck } = await tools.change('PUT', path, {
+				certificate_id: now.id,
+			});
 			if (stuck) return tools.unsure(await tools.stuck());
 			served = true;
 		} catch (error) {
@@ -244,10 +252,11 @@ async function replace(args: Loose, tools: Tools) {
 				![403, 404].includes(Number(error.status))
 			)
 				throw error;
+			barred = true;
 		}
 	}
-	const after = await tools.again(() => readOne(certificate_id, tools));
-	if (!served)
+	const after = await readOne(certificate_id, tools);
+	if (!served && barred)
 		return tools.unsure(
 			'this user may not change a host that uses it, so nginx shows the old one until the next change of any host',
 		);
@@ -307,11 +316,7 @@ export async function certificates(
 					'a host still uses this certificate. Give it another one first, or null. certificates.get shows them',
 				);
 			await tools.change('DELETE', `${PATH}/${certificate_id}`);
-			if (
-				(await tools.again(() => tools.rows(PATH))).some(
-					(one) => one.id === certificate_id,
-				)
-			)
+			if ((await tools.rows(PATH)).some((one) => one.id === now.certificate_id))
 				return tools.unsure('it is still there');
 			return null;
 		}

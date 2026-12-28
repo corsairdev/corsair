@@ -49,7 +49,7 @@ const failure = async (
 	id: Id,
 	args: object = {},
 	as = options,
-): Promise<{ message: string; status: number }> =>
+): Promise<Error & { status?: number }> =>
 	send(as, id, inputs[id].parse(args)).then(
 		() => {
 			throw new Error('The call was expected to fail');
@@ -67,6 +67,14 @@ const refused = async (id: Id, args: object, why: string) => {
 	expect(message).toContain('Nothing was changed');
 	expect(status).toBe(400);
 	expect(wrote()).toEqual([]);
+};
+/** Something was changed, so the error has no status that says otherwise. */
+const unclear = async (id: Id, args: object, why: string) => {
+	const { message, status } = await failure(id, args);
+	expect(message).toContain(why);
+	expect(message).not.toContain('Nothing was changed');
+	expect(status).toBeUndefined();
+	expect(wrote()).not.toEqual([]);
 };
 const taken = (id: Id, args: object) => inputs[id].safeParse(args).success;
 
@@ -495,16 +503,12 @@ describe('signing in', () => {
 	it('does not send a change again after a fault', async () => {
 		first = (at) =>
 			at === `POST ${LISTS}` ? no(500, 'Internal Error') : undefined;
-		const { message, status } = await failure('accessLists.create', {
-			name: 'New',
-			satisfy_any: false,
-			rules: [RULE],
-		});
-		expect([
-			message.includes('Check the outcome'),
-			status,
-			wrote().length,
-		]).toEqual([true, 409, 1]);
+		await unclear(
+			'accessLists.create',
+			{ name: 'New', satisfy_any: false, rules: [RULE] },
+			'Check the outcome',
+		);
+		expect(wrote()).toHaveLength(1);
 	});
 
 	it.each([
@@ -671,16 +675,11 @@ describe('hosts', () => {
 			advanced_config
 				? 'nginx: [emerg] "client_max_body_size" directive invalid value in /data/nginx/proxy_host/3.conf:9'
 				: undefined;
-		const error = await failure('proxyHosts.create', {
-			...NEW,
-			advanced_config: 'client_max_body_size lots;',
-		});
-		expect(error).toMatchObject({
-			status: 400,
-			message: expect.stringContaining(
-				'directive invalid value. The new proxy host was deleted again',
-			),
-		});
+		await unclear(
+			'proxyHosts.create',
+			{ ...NEW, advanced_config: 'client_max_body_size lots;' },
+			'directive invalid value. The new proxy host was deleted again',
+		);
 		expect(lists[PROXY]).toHaveLength(2);
 	});
 
@@ -731,12 +730,11 @@ describe('hosts', () => {
 	it('puts the old values back when nginx refuses the new ones', async () => {
 		bad = ({ forward_port }) =>
 			forward_port === 9 ? 'nginx: [emerg] no' : undefined;
-		expect(
-			await failure('proxyHosts.update', { host_id: 2, forward_port: 9 }),
-		).toMatchObject({
-			status: 400,
-			message: expect.stringContaining('The old settings were put back'),
-		});
+		await unclear(
+			'proxyHosts.update',
+			{ host_id: 2, forward_port: 9 },
+			'The old settings were put back',
+		);
 		expect(lists[PROXY]![1]).toMatchObject({
 			forward_port: 8080,
 			meta: { nginx_online: true },
@@ -745,26 +743,21 @@ describe('hosts', () => {
 
 	it('puts them back too when nginx is broken by something else, and names it', async () => {
 		broken = true;
-		expect(
-			await failure('proxyHosts.update', { host_id: 2, forward_port: 9 }),
-		).toMatchObject({
-			status: 400,
-			message: expect.stringContaining(
-				'host not found in upstream "gone.example.org", in stream 3. The old settings were put back',
-			),
-		});
-		expect(lists[PROXY]![1].forward_port).toBe(8080);
-		expect((await failure('proxyHosts.create', NEW)).message).toContain(
-			'was deleted again',
+		await unclear(
+			'proxyHosts.update',
+			{ host_id: 2, forward_port: 9 },
+			'host not found in upstream "gone.example.org", in stream 3. The old settings were put back',
 		);
+		expect(lists[PROXY]![1].forward_port).toBe(8080);
+		await unclear('proxyHosts.create', NEW, 'was deleted again');
 		expect(lists[PROXY]).toHaveLength(2);
+		first = (at) =>
+			at === `POST ${PROXY}` ? no(500, 'Internal Error') : undefined;
+		await unclear('proxyHosts.create', NEW, 'The list shows no new one');
 		expect(
 			(await failure('proxyHosts.disable', { host_id: 2 })).message,
 		).toContain('It was switched on again');
-		expect(await failure('proxyHosts.delete', { host_id: 2 })).toMatchObject({
-			status: 409,
-			message: expect.stringContaining('can go on working'),
-		});
+		await unclear('proxyHosts.delete', { host_id: 2 }, 'can go on working');
 	});
 
 	it('says so when the old values cannot be put back', async () => {
@@ -778,12 +771,116 @@ describe('hosts', () => {
 				return Response.json({});
 			return undefined;
 		};
-		expect(
-			await failure('proxyHosts.update', { host_id: 2, forward_port: 9 }),
-		).toMatchObject({
-			status: 409,
-			message: expect.stringContaining('could not be put back'),
+		await unclear(
+			'proxyHosts.update',
+			{ host_id: 2, forward_port: 9 },
+			'could not be put back. Check the outcome before retrying. Before: forward_port 8080.',
+		);
+	});
+
+	it('says what the values were when it could not see how a change ended', async () => {
+		const args = {
+			host_id: 2,
+			forward_host: '10.0.0.9',
+			advanced_config: 'gzip on;',
+		};
+		const BEFORE =
+			'Before: forward_host 10.0.0.5, advanced_config as in auditLog.list.';
+		first = (at) =>
+			at === `GET ${PROXY}/2` && wrote().length
+				? no(403, 'Permission Denied')
+				: undefined;
+		await unclear(
+			'proxyHosts.update',
+			args,
+			`the new values could not be read: this user may not do it. account.get shows what the user may do. Check the outcome before retrying. ${BEFORE}`,
+		);
+		lists[PROXY]![1] = proxy(2, 'app.example.org');
+		first = (at) => {
+			if (at === `PUT ${PROXY}/2`) throw new TypeError('fetch failed');
+			return undefined;
+		};
+		await unclear(
+			'proxyHosts.update',
+			args,
+			`no answer from the server. Check the outcome before retrying. ${BEFORE}`,
+		);
+		first = (at) =>
+			at === `PUT ${PROXY}/2` ? no(403, 'Permission Denied') : undefined;
+		const refusal = await failure('proxyHosts.update', args);
+		expect([refusal.status, refusal.message.includes('Before')]).toEqual([
+			403,
+			false,
+		]);
+	});
+
+	it('leaves alone what somebody else has changed meanwhile', async () => {
+		const other = {
+			path: '/a',
+			forward_scheme: 'http',
+			forward_host: '10.0.0.7',
+			forward_port: 1,
+			forward_path: '',
+			advanced_config: '',
+		};
+		let left = 1;
+		first = (at) => {
+			if (at === `GET ${PROXY}` && left-- > 0)
+				queueMicrotask(() => (lists[PROXY]![1].locations = [other]));
+			return undefined;
+		};
+		await refused(
+			'proxyHosts.saveLocation',
+			{
+				host_id: 2,
+				path: '/b',
+				forward_scheme: 'http',
+				forward_host: '10.0.0.8',
+				forward_port: 2,
+			},
+			'somebody else changed the paths',
+		);
+		first = (at) => {
+			if (at !== `PUT ${PROXY}/2`) return undefined;
+			Object.assign(lists[PROXY]![1], { forward_port: 10 });
+			return no(500, 'Internal Error');
+		};
+		await unclear(
+			'proxyHosts.update',
+			{ host_id: 2, forward_port: 9 },
+			'somebody else changed the same values',
+		);
+		expect(lists[PROXY]![1]).toMatchObject({
+			forward_port: 10,
+			locations: [other],
 		});
+		expect(wrote()).toHaveLength(1);
+	});
+
+	it('says which paths an access list does not hold for', async () => {
+		Object.assign(lists[PROXY]![1], {
+			access_list_id: 0,
+			advanced_config: 'location /open { return 200; }',
+		});
+		expect(
+			await run('proxyHosts.update', { host_id: 2, access_list_id: 3 }),
+		).toMatchObject({
+			changed: true,
+			access_list: 'Family',
+			access_list_open_paths: ['/open'],
+		});
+		for (const place of ['/', '= /', '^~ /', '~ ^/', '~* "^/(?:a|b)?$"']) {
+			Object.assign(lists[PROXY]![1], {
+				access_list_id: 0,
+				advanced_config: `gzip on;\nlocation ${place} {\n  return 200;\n}`,
+			});
+			calls = [];
+			await refused(
+				'proxyHosts.update',
+				{ host_id: 2, access_list_id: 3 },
+				'an access list does not hold there',
+			);
+		}
 	});
 
 	it.each([
@@ -809,6 +906,26 @@ describe('hosts', () => {
 	it('knows its own way through a name with *', async () => {
 		lists[PROXY]![0].domain_names = ['*.example.org'];
 		await refused('proxyHosts.disable', { host_id: 1 }, 'Corsair itself');
+		// A dot at the end of a name changes nothing.
+		const dotted = JSON.stringify({
+			...JSON.parse(options),
+			baseUrl: `${ORIGIN}.`,
+		});
+		expect(
+			(await failure('proxyHosts.disable', { host_id: 1 }, dotted)).message,
+		).toContain('Corsair itself');
+		expect(
+			(
+				await failure(
+					'certificates.request',
+					{
+						domain_names: ['*.example.org'],
+						dns: { provider: 'cloudflare', credentials: 'x' },
+					},
+					dotted,
+				)
+			).message,
+		).toContain('offline meanwhile');
 		await refused(
 			'redirectionHosts.create',
 			{
@@ -1085,6 +1202,15 @@ describe('access lists', () => {
 		],
 		[
 			{
+				rules: [
+					{ directive: 'deny', address: '10.0.0.0/8' },
+					{ directive: 'allow', address: '10.1.0.0/16' },
+				],
+			},
+			'nobody could get in',
+		],
+		[
+			{
 				users: [
 					{ username: 'kim', password: 'longer than 8' },
 					{ username: 'kim', password: 'longer than 8' },
@@ -1231,14 +1357,11 @@ describe('access lists', () => {
 
 	it('says that a saved change does not hold yet', async () => {
 		broken = true;
-		expect(
-			await failure('accessLists.setRules', { list_id: 3, rules: [RULE] }),
-		).toMatchObject({
-			status: 409,
-			message: expect.stringContaining(
-				'in stream 3, so the hosts can still go by the old values',
-			),
-		});
+		await unclear(
+			'accessLists.setRules',
+			{ list_id: 3, rules: [RULE] },
+			'in stream 3, so the hosts can still go by the old values',
+		);
 	});
 });
 
@@ -1353,10 +1476,19 @@ describe('certificates', () => {
 			at.endsWith('/upload')
 				? no(400, 'Certificate does not match the Certificate Key')
 				: undefined;
+		await unclear(
+			'certificates.addCustom',
+			{ name: 'Shop', ...PEMS },
+			'the key does not belong to the certificate. The new certificate was deleted again',
+		);
+		first = (at) =>
+			at.endsWith('/validate')
+				? no(400, 'Certificate does not match the Certificate Key')
+				: undefined;
 		expect(
 			(await failure('certificates.addCustom', { name: 'Shop', ...PEMS }))
-				.message,
-		).toContain('the key does not belong to the certificate');
+				.status,
+		).toBe(400);
 		expect(lists[CERTS]).toHaveLength(3);
 	});
 
@@ -1372,15 +1504,24 @@ describe('certificates', () => {
 		calls = [];
 		first = (at) =>
 			at === `PUT ${PROXY}/6` ? no(403, 'Permission Denied') : undefined;
+		await unclear(
+			'certificates.replaceCustom',
+			{ certificate_id: 5, ...PEMS },
+			'nginx shows the old one',
+		);
+		// Somebody gives the host another certificate during the upload.
+		calls = [];
+		first = (at) => {
+			if (at.endsWith('/upload')) lists[PROXY]!.at(-1)!.certificate_id = 4;
+			return undefined;
+		};
 		expect(
-			await failure('certificates.replaceCustom', {
-				certificate_id: 5,
-				...PEMS,
-			}),
-		).toMatchObject({
-			status: 409,
-			message: expect.stringContaining('nginx shows the old one'),
-		});
+			await run('certificates.replaceCustom', { certificate_id: 5, ...PEMS }),
+		).toMatchObject({ changed: true });
+		expect([
+			wrote().some(({ at }) => at.startsWith('PUT')),
+			lists[PROXY]!.at(-1)!.certificate_id,
+		]).toEqual([false, 4]);
 		calls = [];
 		lists[CERTS]![1].meta = {
 			certificate: true,
@@ -1465,12 +1606,11 @@ describe('default site', () => {
 			at === 'GET /settings/default-site' && wrote().length && left-- > 0
 				? new Response('<html>', { status: 502 })
 				: undefined;
-		expect(await failure('defaultSite.set', { page: '404' })).toMatchObject({
-			status: 409,
-			message: expect.stringContaining(
-				'in stream 3. So visitors see the usual page',
-			),
-		});
+		await unclear(
+			'defaultSite.set',
+			{ page: '404' },
+			'in stream 3. So visitors see the usual page',
+		);
 	});
 });
 
@@ -1561,6 +1701,40 @@ describe('users', () => {
 		expect(await run('users.delete', { user_id: 2 })).toBeNull());
 });
 
+it('knows a record by its own id, also when the id is given as text', async () => {
+	const as = async (id: Id, args: object) =>
+		send(options, id, args as Loose).then(
+			() => 'done',
+			({ message }: Error) => message,
+		);
+	expect(await as('users.delete', { user_id: '1' })).toContain(
+		'Corsair signs in with',
+	);
+	expect(await as('users.update', { user_id: '1', admin: false })).toContain(
+		'Corsair signs in with',
+	);
+	expect(
+		await as('users.setPermissions', { user_id: '1', streams: 'view' }),
+	).toContain('Corsair signs in with');
+	expect(await as('accessLists.delete', { list_id: '3' })).toContain(
+		'proxy host 2 uses this access list',
+	);
+	lists[PROXY]![0].locations = [{ path: '/api', access_list_id: '3' }];
+	expect(
+		await as('accessLists.setRules', { list_id: '3', rules: [RULE] }),
+	).toContain('Corsair itself');
+	expect(wrote()).toEqual([]);
+	lists[LISTS]!.push(people(7));
+	first = (at) => (at.startsWith('DELETE') ? Response.json(true) : undefined);
+	for (const [id, args] of [
+		['certificates.delete', { certificate_id: '4' }],
+		['accessLists.delete', { list_id: '7' }],
+		['users.delete', { user_id: '2' }],
+		['notFoundHosts.delete', { host_id: '1' }],
+	] as const)
+		expect(await as(id, args)).toContain('still there');
+});
+
 describe('changes and logs', () => {
 	it('gives only what is known of a change', async () => {
 		expect(await run('auditLog.list', { object_type: 'certificate' })).toEqual({
@@ -1620,6 +1794,30 @@ describe('changes and logs', () => {
 		expect(
 			await run('logs.read', { source: 'system', contains: 'MIIE' }),
 		).toEqual({ exists: true, lines: [] });
+	});
+
+	it('shows no key when the lines begin or end in the middle of one', async () => {
+		const part = 'MIIEvQIBADANBgkqhkiG9w0BAQEFAASCBKcwggSjAgEAAoIBAQC7'.slice(
+			0,
+			48,
+		);
+		let lines = [part, 'c2hvcnQ=', '-----END PRIVATE KEY-----', 'ready'];
+		first = (at) =>
+			at === 'GET /logs/tail'
+				? Response.json({ exists: true, lines })
+				: undefined;
+		expect((await run('logs.read', { source: 'system' })).lines).toEqual([
+			'[hidden]',
+			'[hidden]',
+			'[hidden]',
+			'ready',
+		]);
+		lines = ['ready', part, part];
+		expect((await run('logs.read', { source: 'system' })).lines).toEqual([
+			'ready',
+			'[hidden]',
+			'[hidden]',
+		]);
 	});
 
 	it('names the logs, and refuses one that is not there', async () => {

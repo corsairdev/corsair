@@ -93,9 +93,16 @@ export function refused(text: string) {
 
 const NAMED =
 	/pass|secret|token|key|auth|cookie|credential|session|signature|jwt/i;
-/** A value that holds no secret: empty, or made of variables of nginx. */
-const PLAIN =
-	/^(?:\$\w+(?!\w)|\$\{\w+\}|[\s:,;=/]|on|off|Bearer|Basic|https?)*$/;
+/** A value that holds no secret: empty, or made of variables of nginx, with one usual word at most. */
+function plain(value: string) {
+	const words = value
+		.split(/[\s:,;=/]+/)
+		.filter((one) => !/^(?:\$\w+|\$\{\w+\})*$/.test(one));
+	return (
+		!words.length ||
+		(words.length === 1 && /^(?:on|off|bearer|basic|https?)$/i.test(words[0]!))
+	);
+}
 
 /** Cuts a text after each directive, start or end of a block, and comment. */
 function* pieces(text: string) {
@@ -127,8 +134,9 @@ function* pieces(text: string) {
 function hidden(piece: string) {
 	const [, before = '', name = ''] =
 		/^([\s#]*([^\s#]\S*)\s+)/.exec(piece) ?? [];
+	// nginx takes "set" for set.
 	if (
-		!/^(?:proxy_set_header|add_header|more_set_(?:input_)?headers|fastcgi_param|uwsgi_param|set|if)$/.test(
+		!/^(["']?)(?:proxy_set_header|add_header|more_set_(?:input_)?headers|fastcgi_param|uwsgi_param|set|if)\1$/.test(
 			name,
 		)
 	)
@@ -139,8 +147,37 @@ function hidden(piece: string) {
 	if (!NAMED.test(key)) return undefined;
 	const last = /[;{}]$/.exec(rest)?.[0] ?? '';
 	const value = rest.slice(key.length, rest.length - last.length);
-	const end = `${name === 'if' && value.trimEnd().endsWith(')') ? ')' : ''}${value.slice(value.trimEnd().length)}${last}`;
-	return `${before}${key}${PLAIN.test(value.trim().replace(/["')]/g, '')) ? value + last : HIDDEN + end}`;
+	const end = `${/^["']?if/.test(name) && value.trimEnd().endsWith(')') ? ')' : ''}${value.slice(value.trimEnd().length)}${last}`;
+	return `${before}${key}${plain(value.trim().replace(/["')]/g, '')) ? value + last : HIDDEN + end}`;
+}
+
+/** Such as: location ~* "\.php$" { */
+const LOCATION =
+	/^\s*["']?location["']?\s+(?:(=|~\*?|\^~)\s*)?("(?:[^"\\]|\\[^])*"|'(?:[^'\\]|\\[^])*'|[^\s{]+)\s*\{$/;
+
+/** The paths that have a location of their own in the directives. The access list of the host does not hold there. */
+export function ownPaths(text: string) {
+	return [...pieces(text)].flatMap((piece) => {
+		const [, kind = '', word = ''] = LOCATION.exec(piece) ?? [];
+		const path = word.replace(/^(["'])([^]*)\1$/, '$2');
+		// Nobody outside can ask for one with a name.
+		if (!path || (!kind && path.startsWith('@'))) return [];
+		return [
+			{
+				path: `${kind}${kind && ' '}${path}`,
+				root: kind.startsWith('~') ? fits(path) : path === '/',
+			},
+		];
+	});
+}
+
+/** Whether a regular expression can stand for /. One that is only known to nginx may. */
+function fits(path: string) {
+	try {
+		return new RegExp(path, 'i').test('/');
+	} catch {
+		return true;
+	}
 }
 
 /** The directives of a host with the secrets in them hidden. */
