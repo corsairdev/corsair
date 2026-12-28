@@ -1,0 +1,176 @@
+---
+title: "Wise Agent API: Webhook Subscriptions"
+sidebarTitle: "Webhook Subscriptions"
+description: "Wise Agent API reference for Webhook Subscriptions: 4 `wiseagent.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Wise Agent API reference](/plugins/wiseagent/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`webhookSubscriptions.create`
+
+Let Wise Agent call an address of yours for one kind of event. It sends the event and the IDs, without a signature.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.wiseagent.api.webhookSubscriptions.create({
+	body: { EventType: 'contactCreate', Url: 'https://example.org/wiseagent/contact-created', Status: 'Active' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  EventType: contactCreate | contactUpdate | contactDelete | taskCreate | taskUpdate | taskDelete | propertyCreate | propertyUpdate | propertyDelete | noteCreate | noteUpdate,
+  Url: string,
+  Status: Active | Disabled
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| string \| number \| null` | No | — |
+
+
+
+---
+
+## delete
+
+`webhookSubscriptions.delete`
+
+Delete a webhook.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.wiseagent.api.webhookSubscriptions.delete({ WebhookID: 123 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `WebhookID` | `number \| string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| string \| number \| null` | No | — |
+
+
+
+---
+
+## list
+
+`webhookSubscriptions.list`
+
+List the webhooks. Only the host of each address shows.
+
+**Risk:** `read`
+
+```ts
+await corsair.wiseagent.api.webhookSubscriptions.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="Data full type">
+
+```text
+{
+  WebhookID?: number | string | null,
+  EventType?: string | null,
+  Status?: string | null,
+  Url?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## replace
+
+`webhookSubscriptions.replace`
+
+Replace a webhook: its event, its address and if it is active.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.wiseagent.api.webhookSubscriptions.replace({
+	body: {
+		WebhookID: 123,
+		EventType: 'contactCreate',
+		Url: 'https://example.org/wiseagent/contact-created',
+		Status: 'Active',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  WebhookID: number | string,
+  EventType: contactCreate | contactUpdate | contactDelete | taskCreate | taskUpdate | taskDelete | propertyCreate | propertyUpdate | propertyDelete | noteCreate | noteUpdate,
+  Url: string,
+  Status: Active | Disabled
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| string \| number \| null` | No | — |
+
+
+
+---
+

@@ -1,0 +1,203 @@
+---
+title: "Wise Agent API: Tasks"
+sidebarTitle: "Tasks"
+description: "Wise Agent API reference for Tasks: 4 `wiseagent.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Wise Agent API reference](/plugins/wiseagent/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`tasks.create`
+
+Create a task.
+
+**Risk:** `write`
+
+```ts
+await corsair.wiseagent.api.tasks.create({
+	body: {
+		Description: 'Send the contract',
+		TaskDue: '04/10/2026',
+		Priority: 3,
+		ContactID: 234,
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  Description: string,
+  TaskDue: string,
+  TaskNote?: string,
+  Priority?: number,
+  InsideTeamId?: number | string,
+  EstimatedTime?: number,
+  ContactID?: number | string,
+  Completed?: yes | no
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| string \| number \| null` | No | — |
+| `TaskID` | `number \| string \| null` | No | — |
+
+
+
+---
+
+## delete
+
+`tasks.delete`
+
+Delete a task.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.wiseagent.api.tasks.delete({ TaskID: 123 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `TaskID` | `number \| string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| string \| number \| null` | No | — |
+
+
+
+---
+
+## list
+
+`tasks.list`
+
+List the tasks. A CompletedDate in 1900 means that the task is not done.
+
+**Risk:** `read`
+
+```ts
+await corsair.wiseagent.api.tasks.list({ page: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | The page, from 1. Defaults to 1. |
+| `page_size` | `number` | No | Records on a page. The default is 100. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Page` | `number \| string \| null` | No | — |
+| `TotalCount` | `number \| string \| null` | No | — |
+| `Data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="Data full type">
+
+```text
+{
+  TaskID?: number | string | null,
+  TaskDue?: string | null,
+  Completed?: boolean | string | number | null,
+  Priority?: string | null,
+  Description?: string | null,
+  AssignedTo?: string | null,
+  InsideTeamId?: number | string | null,
+  DateCreated?: string | null,
+  DateModified?: string | null,
+  EstimatedTime?: string | null,
+  CompletedDate?: string | null,
+  ContactID?: number | string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`tasks.update`
+
+Change a task, or mark it as done.
+
+**Risk:** `write`
+
+```ts
+await corsair.wiseagent.api.tasks.update({
+	body: { TaskID: 123, Completed: 'yes' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  TaskID: number | string,
+  Description?: string,
+  TaskDue?: string,
+  Priority?: number,
+  InsideTeamId?: number | string,
+  EstimatedTime?: number,
+  ContactID?: number | string,
+  Completed?: yes | no
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| string \| number \| null` | No | — |
+| `TaskID` | `number \| string \| null` | No | — |
+
+
+
+---
+

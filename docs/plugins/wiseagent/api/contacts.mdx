@@ -1,0 +1,493 @@
+---
+title: "Wise Agent API: Contacts"
+sidebarTitle: "Contacts"
+description: "Wise Agent API reference for Contacts: 7 `wiseagent.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Wise Agent API reference](/plugins/wiseagent/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## assign
+
+`contacts.assign`
+
+Give a contact to a team member, or to someone outside the team by email. Someone outside then sees the contact, and their own lead rules run. With Reassignment the other team members lose it.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.wiseagent.api.contacts.assign({
+	body: { clientID: 1854784, InsideTeamId: 98, Reassignment: false },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  clientID: number | string,
+  InsideTeamId?: number | string,
+  Reassignment?: boolean,
+  OutsideTeamAssignment?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Success` | `string \| null` | No | — |
+
+
+
+---
+
+## count
+
+`contacts.count`
+
+Count the contacts that match, with the same filters as contacts.list.
+
+**Risk:** `read`
+
+```ts
+await corsair.wiseagent.api.contacts.count({
+	sources: ['Zillow', 'Trulia'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `email` | `string` | No | The exact address. |
+| `phone` | `string` | No | Digits only, such as 4808360345. |
+| `categories` | `string[]` | No | In any of these categories, or in all with categoryAll. |
+| `categoryAll` | `true` | No | Only contacts in all of the categories. |
+| `firstName` | `string` | No | The exact first name. |
+| `lastName` | `string` | No | The exact last name. |
+| `nameQuery` | `string` | No | Part of a first name, last name or company. |
+| `sources` | `string[]` | No | From any of these sources. |
+| `dtupdated` | `string` | No | Changed since this time in Arizona, such as 2026-01-15 14:30. |
+| `DateUpdatedUTC` | `string` | No | Changed since this time in UTC, such as 2026-01-15 14:30. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `count` | `number \| string \| null` | No | — |
+
+
+
+---
+
+## create
+
+`contacts.create`
+
+Create a contact. One that is there already is not changed, but gets the new phone numbers and emails: NewContact is false then. The account's automations may message the contact.
+
+**Risk:** `write`
+
+```ts
+await corsair.wiseagent.api.contacts.create({
+	body: {
+		CFirst: 'John',
+		CLast: 'Becker',
+		Source: 'API',
+		CEmail: 'john@example.com',
+		AddressNumber: '11657',
+		AddressStreet: 'E Carol Ave',
+		City: 'Scottsdale',
+		State: 'AZ',
+		Zip: '85259',
+		Country: 'USA',
+		Pipeline: 'Buyer',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  CFirst: string,
+  CLast: string,
+  Source: string,
+  CEmail?: string,
+  HomePhone?: string,
+  MobilePhone?: string,
+  WorkPhone?: string,
+  Company?: string,
+  AddressNumber?: string,
+  AddressStreet?: string,
+  SuiteNo?: string,
+  City?: string,
+  State?: string,
+  Zip?: string,
+  Country?: string,
+  Rank?: A | B | C | D | F | Unranked,
+  ContactStatus?: New | Attempted | Contacted | Active | Future Opportunity | Disqualified | Bad Lead | Closed | No Status | Inactive | Under Contract | Hot Lead | Warm Lead | Appointment Set | Showing Homes | Submitted Offers | Nurture | Rejected | Met with Client | Listing Agreement | Active Listing,
+  Pipeline?: number | string,
+  Fax?: string,
+  Website?: string,
+  Categories?: string,
+  InsideTeamId?: number | string,
+  Price?: number,
+  DNC?: Y
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| string \| number \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  ClientID?: number | string | null,
+  NewContact?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`contacts.get`
+
+Read one contact or vendor.
+
+**Risk:** `read`
+
+```ts
+await corsair.wiseagent.api.contacts.get({ clientID: 1822535 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `clientID` | `number \| string` | Yes | The ClientID of a contact, or the VendorID of a vendor, such as V26855. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ClientID?: number | string | null,
+  CFirst?: string | null,
+  CLast?: string | null,
+  Title?: string | null,
+  Categories?: string | {
+    name?: string | null
+  }[] | null,
+  InsideTeamAssignment?: string | {
+    InsideTeamId?: number | string | null
+  }[] | null,
+  OutsideTeamAssignment?: string | {
+    TeamMember?: string | null,
+    LeadStatus?: string | null,
+    Cell?: string | null,
+    Phone?: string | null,
+    Email?: string | null
+  }[] | null,
+  ContactUrl?: string | null,
+  HomePhone?: string | null,
+  MobilePhone?: string | null,
+  WorkPhone?: string | null,
+  SpouseFirst?: string | null,
+  SpouseLast?: string | null,
+  CEmail?: string | null,
+  Company?: string | null,
+  AddressStreet?: string | null,
+  Source?: string | null,
+  AddressNumber?: string | null,
+  SuiteNo?: string | null,
+  County?: string | null,
+  City?: string | null,
+  State?: string | null,
+  Zip?: string | null,
+  POBox?: string | null,
+  Country?: string | null,
+  Rank?: string | null,
+  Status?: JsonValue | null,
+  DtUpdated?: JsonValue | null,
+  DateUpdatedUTC?: JsonValue | null,
+  DateAddedUTC?: JsonValue | null,
+  LastContactDate?: JsonValue | null,
+  DateMet?: JsonValue | null,
+  Birthday?: JsonValue | null,
+  Anniversary?: JsonValue | null,
+  HomeSaleAnniversary?: JsonValue | null,
+  DNC?: boolean | string | number | null,
+  CustomData?: string | {
+    Key?: string | null,
+    Value?: string | null
+  }[] | null,
+  Website?: string | null,
+  SpouseWebsite?: string | null,
+  PreferredPhone?: string | null,
+  SpousePreferredPhone?: string | null,
+  Pipeline?: number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`contacts.list`
+
+List the contacts, or find them by one of email, phone, categories, name or nameQuery. The page is full when there are more.
+
+**Risk:** `read`
+
+```ts
+await corsair.wiseagent.api.contacts.list({ nameQuery: 'John', page: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `email` | `string` | No | The exact address. |
+| `phone` | `string` | No | Digits only, such as 4808360345. |
+| `categories` | `string[]` | No | In any of these categories, or in all with categoryAll. |
+| `categoryAll` | `true` | No | Only contacts in all of the categories. |
+| `firstName` | `string` | No | The exact first name. |
+| `lastName` | `string` | No | The exact last name. |
+| `nameQuery` | `string` | No | Part of a first name, last name or company. |
+| `sources` | `string[]` | No | From any of these sources. |
+| `dtupdated` | `string` | No | Changed since this time in Arizona, such as 2026-01-15 14:30. |
+| `DateUpdatedUTC` | `string` | No | Changed since this time in UTC, such as 2026-01-15 14:30. |
+| `page` | `number` | No | The page, from 1. Defaults to 1. |
+| `page_size` | `number` | No | Records on a page. The default is 100. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ClientID?: number | string | null,
+  CFirst?: string | null,
+  CLast?: string | null,
+  Title?: string | null,
+  Categories?: string | {
+    name?: string | null
+  }[] | null,
+  InsideTeamAssignment?: string | {
+    InsideTeamId?: number | string | null
+  }[] | null,
+  OutsideTeamAssignment?: string | {
+    TeamMember?: string | null,
+    LeadStatus?: string | null,
+    Cell?: string | null,
+    Phone?: string | null,
+    Email?: string | null
+  }[] | null,
+  ContactUrl?: string | null,
+  HomePhone?: string | null,
+  MobilePhone?: string | null,
+  WorkPhone?: string | null,
+  SpouseFirst?: string | null,
+  SpouseLast?: string | null,
+  CEmail?: string | null,
+  Company?: string | null,
+  AddressStreet?: string | null,
+  Source?: string | null,
+  AddressNumber?: string | null,
+  SuiteNo?: string | null,
+  County?: string | null,
+  City?: string | null,
+  State?: string | null,
+  Zip?: string | null,
+  POBox?: string | null,
+  Country?: string | null,
+  Rank?: string | null,
+  Status?: JsonValue | null,
+  DtUpdated?: JsonValue | null,
+  DateUpdatedUTC?: JsonValue | null,
+  DateAddedUTC?: JsonValue | null,
+  LastContactDate?: JsonValue | null,
+  DateMet?: JsonValue | null,
+  Birthday?: JsonValue | null,
+  Anniversary?: JsonValue | null,
+  HomeSaleAnniversary?: JsonValue | null,
+  DNC?: boolean | string | number | null,
+  CustomData?: string | {
+    Key?: string | null,
+    Value?: string | null
+  }[] | null,
+  Website?: string | null,
+  SpouseWebsite?: string | null,
+  PreferredPhone?: string | null,
+  SpousePreferredPhone?: string | null,
+  Pipeline?: number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## markDoNotCall
+
+`contacts.markDoNotCall`
+
+Mark a contact as do not call. The API cannot take the mark away again.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.wiseagent.api.contacts.markDoNotCall({
+	body: { clientID: 1854784, Dnc: 'Y' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  clientID: number | string,
+  Dnc: Y
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Success` | `string \| null` | No | — |
+
+
+
+---
+
+## update
+
+`contacts.update`
+
+Change a contact. Fields you leave out stay. The account's automations may message the contact.
+
+**Risk:** `write`
+
+```ts
+await corsair.wiseagent.api.contacts.update({
+	body: {
+		clientID: 1854784,
+		ContactStatus: 'Hot Lead',
+		AddCategories: ['New Lead', 'Prospect'],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  clientID: number | string,
+  CFirst?: string,
+  Clast?: string,
+  CEmail?: string,
+  HomePhone?: string,
+  MobilePhone?: string,
+  WorkPhone?: string,
+  Company?: string,
+  AddressNumber?: string,
+  AddressStreet?: string,
+  SuiteNo?: string,
+  City?: string,
+  State?: string,
+  Zip?: string,
+  Country?: string,
+  Rank?: A | B | C | D | F | Unranked,
+  ContactStatus?: New | Attempted | Contacted | Active | Future Opportunity | Disqualified | Bad Lead | Closed | No Status | Inactive | Under Contract | Hot Lead | Warm Lead | Appointment Set | Showing Homes | Submitted Offers | Nurture | Rejected | Met with Client | Listing Agreement | Active Listing,
+  Pipeline?: number | string,
+  County?: string,
+  Subdivision?: string,
+  BuildingFloor?: string,
+  AddCategories?: string[],
+  RemoveCategories?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Success` | `string \| null` | No | — |
+
+
+
+---
+

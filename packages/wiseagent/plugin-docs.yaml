@@ -1,0 +1,332 @@
+displayName: Wise Agent
+domain: wiseagent.com
+description: 'Real estate CRM of Wise Agent: contacts, notes, calls, tasks, calendar, properties, transactions and marketing programs.'
+category: crm
+docsUrl: https://wiseagent.com/docs/api.asp
+recommendedAuth: oauth_2
+authInstructions:
+  oauth_2: Wise Agent gives OAuth clients to partners only. On https://wiseagent.com/docs/api.asp choose Request API Access and send the name of your application, the public
+    address of its logo, the domain of your Corsair redirect URL and the scopes. After its review, Wise Agent sends you a client ID and a client secret.
+  managed: Managed sign-in requires a Corsair app registration and a Hub provider for wiseagent. Until both are enabled, use your own OAuth app.
+overviewNote: 'Wise Agent gives API access to partners whose product connects to it, not to single teams or agents. A partner asks for an OAuth client on the API page and Wise
+  Agent reviews the request. Without such a client nobody can connect.
+
+
+  The connection acts as the user who signs in. On the consent page the user can refuse single scopes. An operation without its scope answers that the granted access does not
+  allow it.
+
+
+  Contacts have a `ClientID`, which is a number. Vendors such as lenders and inspectors have a `VendorID` with a V in front. Where an operation takes both, send the ID as you
+  got it.
+
+
+  `contacts.list` takes one kind of search at a time: email, phone, categories, names, or part of a name with `nameQuery`. Lists have pages and no total, except for tasks.
+  `contacts.count` counts with the same filters.
+
+
+  A new contact, a new category or a new status can start automations that the account has set up. They can send emails and texts and give the contact to someone else. Use
+  a source that the user knows, since automations look at it.
+
+
+  Calls and calendar events use Arizona time. The API can add calendar events but not change or delete them, and it cannot delete contacts.
+
+
+  Scopes for an OAuth application: `profile`, `team`, `marketing`, `contacts`, `properties`, `calendar`.'
+examples:
+  read:
+    path: account.get
+    title: Read who this connection acts for
+    args: {}
+  write:
+    path: contacts.create
+    title: Create a contact
+    args:
+      body:
+        CFirst: John
+        CLast: Becker
+        Source: API
+        CEmail: john@example.com
+        AddressNumber: '11657'
+        AddressStreet: E Carol Ave
+        City: Scottsdale
+        State: AZ
+        Zip: '85259'
+        Country: USA
+        Pipeline: Buyer
+apiExamples:
+  contacts.list:
+    args:
+      nameQuery: John
+      page: 1
+  contacts.count:
+    args:
+      sources:
+      - Zillow
+      - Trulia
+  contacts.get:
+    args:
+      clientID: 1822535
+  contacts.create:
+    args:
+      body:
+        CFirst: John
+        CLast: Becker
+        Source: API
+        CEmail: john@example.com
+        AddressNumber: '11657'
+        AddressStreet: E Carol Ave
+        City: Scottsdale
+        State: AZ
+        Zip: '85259'
+        Country: USA
+        Pipeline: Buyer
+  contacts.update:
+    args:
+      body:
+        clientID: 1854784
+        ContactStatus: Hot Lead
+        AddCategories:
+        - New Lead
+        - Prospect
+  contacts.assign:
+    args:
+      body:
+        clientID: 1854784
+        InsideTeamId: 98
+        Reassignment: false
+  contacts.markDoNotCall:
+    args:
+      body:
+        clientID: 1854784
+        Dnc: Y
+  contactAddresses.list:
+    args:
+      ClientID: 88495232
+  contactAddresses.create:
+    args:
+      body:
+        clientid: 88495232
+        addressNum: '16631'
+        address: E. 56th St.
+        addressType: Liked
+        zip: '85008'
+  contactCustomFields.create:
+    args:
+      body:
+        ClientID: 1182332
+        Key: BuyersLink
+        Value: https://example.org/home
+  contactNotes.list:
+    args:
+      ClientID: 1855159
+      page: 1
+  contactNotes.create:
+    args:
+      body:
+        clientids:
+        - 1882131
+        note: Likes the second home best
+        subject: Viewing
+  contactNotes.update:
+    args:
+      body:
+        noteID: 663505
+        note: Made an offer
+        subject: Viewing
+  contactNotes.setCategories:
+    args:
+      body:
+        noteID: 663505
+        categories:
+        - Buyer
+  contactNotes.delete:
+    args:
+      noteID: 663505
+  categories.count:
+    args:
+      category: Buyer
+  categories.create:
+    args:
+      body:
+        categories:
+        - New Lead
+        - Prospect
+  categories.addContacts:
+    args:
+      body:
+        category: Buyer
+        clientids:
+        - 1854784
+        - 1882131
+  categories.removeContacts:
+    args:
+      body:
+        category: Buyer
+        clientids:
+        - 1854784
+  vendors.list:
+    args:
+      types:
+      - Cooperating-Agent
+      page: 1
+  calls.list:
+    args:
+      clientId: 234
+      page: 1
+  calls.create:
+    args:
+      body:
+        ClientId: 234
+        NextContactDate: 2026-04-10 14:30
+        Reason: Ask about the offer
+  calls.update:
+    args:
+      body:
+        CallId: 123
+        Completed: true
+  calls.delete:
+    args:
+      CallId: 123
+  tasks.list:
+    args:
+      page: 1
+  tasks.create:
+    args:
+      body:
+        Description: Send the contract
+        TaskDue: 04/10/2026
+        Priority: 3
+        ContactID: 234
+  tasks.update:
+    args:
+      body:
+        TaskID: 123
+        Completed: 'yes'
+  tasks.delete:
+    args:
+      TaskID: 123
+  calendar.list:
+    args:
+      startDate: 2024-05-14 00:00
+      endDate: 2024-05-15 00:00
+  calendar.createEvent:
+    args:
+      body:
+        eventName: Open house
+        eventStartDate: '2026-04-11'
+        eventStartTime: 02:30
+        eventAMPM: PM
+  properties.list:
+    args:
+      page: 1
+  properties.get:
+    args:
+      propertyID: 12434
+  properties.create:
+    args:
+      body:
+        AddressNum: '13400'
+        Address: E Shea Blvd
+        City: Scottsdale
+        State: AZ
+        ListingPrice: 350000
+        ListingStatus: For Sale
+        imageURLS_CSV:
+        - https://example.org/front.jpg
+        - https://example.org/kitchen.jpg
+  properties.update:
+    args:
+      body:
+        propertyID: 1234
+        AddressNum: '13400'
+        Address: E Shea Blvd
+        ListingPrice: 340000
+  properties.delete:
+    args:
+      propertyID: 1234
+  properties.addPhotos:
+    args:
+      body:
+        propertyId: 1234
+        imageURLS_CSV:
+        - https://example.org/garden.jpg
+  properties.connectContact:
+    args:
+      body:
+        PropertyID: 1234
+        ClientID: 1854784
+        ClientRelation: Seller
+  searchProfiles.list:
+    args:
+      clientID: 1074010
+  searchProfiles.get:
+    args:
+      SearchID: 1234
+  searchProfiles.create:
+    args:
+      body:
+        clientid: 1074010
+        propInfoCity: Mesa
+        propInfoMinPrice: 100000
+        propInfoMaxPrice: 200000
+        propInfoMinBeds: 2
+  searchProfiles.update:
+    args:
+      body:
+        searchID: 1234
+        propCity: Mesa
+        propZip: '85212'
+        propType: Residential
+        maxPrice: 220000
+  programs.addContacts:
+    args:
+      body:
+        programID: 234
+        clientids:
+        - 1854784
+  contents.list:
+    args:
+      Category: Buyer
+  contents.get:
+    args:
+      ContentId: 123
+  contents.create:
+    args:
+      body:
+        Name: Buyer 01
+        Category: Buyer
+        Subject: 5 Musts When Buying a New Home
+        Html: <h1>5 Things You Should Do Today</h1>
+  contents.replace:
+    args:
+      body:
+        ContentId: 12345
+        Name: Buyer 01
+        Category: Buyer
+        Subject: 5 Musts When Buying a New Home
+        Html: <h1>5 Things You Should Do Today</h1>
+  transactions.listNotes:
+    args:
+      transactionID: 42
+  files.attach:
+    args:
+      body:
+        url: https://example.org/contract.pdf
+        ClientID: 1854784
+        Description: Signed contract
+  webhookSubscriptions.create:
+    args:
+      body:
+        EventType: contactCreate
+        Url: https://example.org/wiseagent/contact-created
+        Status: Active
+  webhookSubscriptions.replace:
+    args:
+      body:
+        WebhookID: 123
+        EventType: contactCreate
+        Url: https://example.org/wiseagent/contact-created
+        Status: Active
+  webhookSubscriptions.delete:
+    args:
+      WebhookID: 123
