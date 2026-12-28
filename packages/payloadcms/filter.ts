@@ -67,6 +67,16 @@ export function understood(where: unknown, level = 0): boolean {
 	);
 }
 
+/**
+ * Whether the server reads all of a filter. A long address is refused, and Payload drops what comes after
+ * 1,000 values without a word, which would widen the filter.
+ */
+export function short(where: unknown): boolean {
+	let values = 0;
+	for (const _ of named('where', where)) if (++values > 200) return false;
+	return true;
+}
+
 /** A nested value in the bracket names Payload reads from an address. */
 export function* named(
 	name: string,

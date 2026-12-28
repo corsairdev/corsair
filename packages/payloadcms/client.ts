@@ -2,7 +2,7 @@ import { ApiError } from 'corsair/http';
 import { routes } from './endpoints/routes';
 import { chosen, named } from './filter';
 import type { Problem, Raw, Route, Target } from './transport';
-import { run } from './transport';
+import { partly, refusal, run } from './transport';
 
 /** Accepts the address as people copy it, and returns it without a trailing slash or the page they were on. */
 export function server(raw: string) {
@@ -10,7 +10,7 @@ export function server(raw: string) {
 	try {
 		url = new URL(raw.includes('://') ? raw : `https://${raw}`);
 	} catch {
-		throw new Error('Invalid server URL');
+		throw refusal('connection', 400, 'Invalid server URL');
 	}
 	const local =
 		url.protocol === 'http:' &&
@@ -21,7 +21,7 @@ export function server(raw: string) {
 		raw.includes('\\') ||
 		(url.protocol !== 'https:' && !local)
 	)
-		throw new Error('Invalid server URL');
+		throw refusal('connection', 400, 'Invalid server URL');
 	return (
 		url.origin +
 		url.pathname.replace(/\/(admin|api)(\/.*)?$/, '').replace(/\/+$/, '')
@@ -31,13 +31,13 @@ export function server(raw: string) {
 function apiPath(raw = '/api') {
 	const path = `/${raw.replace(/^\/+|\/+$/g, '')}`;
 	if (!/^(\/[A-Za-z0-9_-][\w.-]*)*$/.test(path))
-		throw new Error('Invalid path of the API');
+		throw refusal('connection', 400, 'Invalid path of the API');
 	return path;
 }
 
 function usersCollection(raw = 'users') {
 	if (!/^[A-Za-z0-9_][\w-]*$/.test(raw))
-		throw new Error('Invalid collection of the user');
+		throw refusal('connection', 400, 'Invalid collection of the user');
 	return raw;
 }
 
@@ -133,6 +133,8 @@ const OWN =
 
 class Call {
 	private readonly target: Target;
+	/** A request that changes something was accepted. */
+	changed = false;
 	readonly users: string;
 	readonly api: string;
 
@@ -152,22 +154,15 @@ class Call {
 			base: server(baseUrl) + this.api,
 			headers: { Authorization: `${this.users} API-Key ${key}` },
 			secrets: [key],
+			changed: () => {
+				this.changed = true;
+			},
 		};
 	}
 
 	/** Stops before anything has changed. */
 	refuse(why: string, status = 400): never {
-		throw new ApiError(
-			{ method: 'GET', url: this.id },
-			{
-				url: this.id,
-				ok: false,
-				status,
-				statusText: 'Request failed',
-				body: undefined,
-			},
-			`Payload ${this.id}: ${why}.`,
-		);
+		throw refusal(this.id, status, `Payload ${this.id}: ${why}.`);
 	}
 
 	/** The request that does what the operation is for. */
@@ -307,7 +302,7 @@ class Call {
 				),
 			),
 		);
-		if (!speaks(all, main, one, String(locale)))
+		if (!steady(all, main, one).some((read) => speaks(...read, String(locale))))
 			this.refuse(
 				`nothing there shows that the site has the language ${locale}. Check its code, or save the main language first`,
 			);
@@ -342,6 +337,25 @@ class Call {
 const isEmpty = (value: Raw) => value === null || value === undefined;
 const alike = (a: Raw, b: Raw) => JSON.stringify(a) === JSON.stringify(b);
 
+/** The same row in another reading. One without an id is told by its place. */
+const twin = (row: Raw, i: number, others: Raw): Raw => {
+	if (!Array.isArray(others)) return undefined;
+	const { id } = Object(row);
+	return isEmpty(id) ? others[i] : others.find((one) => Object(one).id === id);
+};
+
+/** Three readings of the same records, without those that came, went or changed in between. */
+function steady(all: Raw, main: Raw, one: Raw): [Raw, Raw, Raw][] {
+	const rows = (raw: Raw) => (Array.isArray(raw) ? raw : [raw]);
+	return rows(all).flatMap((row, i): [Raw, Raw, Raw][] => {
+		const others = [twin(row, i, rows(main)), twin(row, i, rows(one))] as const;
+		const saved = (raw: Raw) => Object(raw).updatedAt;
+		return others.every((other) => other && saved(other) === saved(row))
+			? [[row, ...others]]
+			: [];
+	});
+}
+
 /**
  * Whether a record shows that the site knows a language. It was read in all of them, in the
  * main one and in this one. For an unknown language Payload gives the main text, even when
@@ -349,9 +363,14 @@ const alike = (a: Raw, b: Raw) => JSON.stringify(a) === JSON.stringify(b);
  */
 export function speaks(all: Raw, main: Raw, one: Raw, locale: string): boolean {
 	if (Array.isArray(all))
-		return all.some((item, i) =>
-			speaks(item, Object(main)[i], Object(one)[i], locale),
-		);
+		return all.some((item, i) => {
+			const [text, here] = [twin(item, i, main), twin(item, i, one)];
+			return (
+				text !== undefined &&
+				here !== undefined &&
+				speaks(item, text, here, locale)
+			);
+		});
 	if (!all || typeof all !== 'object') return false;
 	return Object.entries(all).some(([name, value]) => {
 		if (!value || typeof value !== 'object') return false;
@@ -420,6 +439,14 @@ export async function send(
 	args: Loose,
 ): Promise<Raw> {
 	const call = new Call(resolved, id);
+	try {
+		return await act(call, id, args);
+	} catch (error) {
+		throw call.changed ? partly(error) : error;
+	}
+}
+
+async function act(call: Call, id: Id, args: Loose): Promise<Raw> {
 	if (id.startsWith('users.')) return people(call, id, args);
 	if (id.startsWith('globals.')) return globals(call, id, args);
 	if (id.startsWith('files.')) return files(call, id, args);
@@ -618,8 +645,13 @@ const select = (fields: Raw): Query =>
 	Array.isArray(fields)
 		? Object.fromEntries(
 				chosen(
-					// Only this field tells that an apiKey is the key of a person.
-					fields.includes('apiKey') ? [...fields, 'enableAPIKey'] : fields,
+					// Only enableAPIKey tells that an apiKey is the key of a person.
+					fields.flatMap((name: string) => [
+						name,
+						...(/(^|\.)apiKey(Index)?$/.test(name)
+							? [name.replace(/apiKey(Index)?$/, 'enableAPIKey')]
+							: []),
+					]),
 				),
 			)
 		: {};
@@ -674,31 +706,49 @@ async function many(call: Call, id: Id, args: Loose, filter: Query) {
 		locale,
 		call.some(collection, { ...filter, ...plain({ locale }) }),
 	);
-	const { totalDocs } = await call.look(
-		'/{collection}/count',
+	const changes = id === 'documents.updateMany';
+	const found = await call.look(
+		'/{collection}',
 		{ collection },
 		{
 			...filter,
-			...plain({ locale }),
+			...plain({
+				locale,
+				depth: 0,
+				limit: max,
+				draft: (changes && keeps) || undefined,
+			}),
+			'select[updatedAt]': 'true',
 		},
 	);
-	if (typeof totalDocs !== 'number')
-		call.refuse('the server did not say how many documents match');
+	const { totalDocs } = found;
+	const ids = (Array.isArray(found.docs) ? found.docs : []).map(
+		(one: Raw) => Object(one).id,
+	);
+	if (typeof totalDocs !== 'number' || ids.some(isEmpty))
+		call.refuse('the server did not say which documents match');
 	if (!totalDocs)
 		call.refuse('no document matches the filter, so nothing changed', 404);
 	if (totalDocs > Number(max))
 		call.refuse(
 			`the filter matches ${totalDocs} documents, more than max, so nothing changed`,
 		);
-	const changes = id === 'documents.updateMany';
+	if (ids.length !== totalDocs)
+		call.refuse('the server did not say which documents match');
+	// One that begins to match now is not among them, so max holds.
+	const where = Object(args.where);
+	const exactly = named('where', {
+		...where,
+		id: { ...Object(where.id), in: ids },
+	});
 	// Some can fail while the others are done. Payload then answers 400 with both lists.
-	let partly: Raw;
+	let split: Raw;
 	const reply = Object(
 		await call
 			.main(
 				{ collection, locale, ...(changes && { body: data }) },
 				{
-					...filter,
+					...Object.fromEntries(exactly),
 					depth: '0',
 					'select[updatedAt]': 'true',
 					...(changes && {
@@ -710,12 +760,12 @@ async function many(call: Call, id: Id, args: Loose, filter: Query) {
 				(status, body) => {
 					const { docs, errors } = Object(body);
 					if (status === 400 && Array.isArray(docs) && Array.isArray(errors))
-						partly = body;
+						split = body;
 					return problem(status, body);
 				},
 			)
 			.catch((error) => {
-				if (partly) return partly;
+				if (split) return split;
 				throw error;
 			}),
 	);

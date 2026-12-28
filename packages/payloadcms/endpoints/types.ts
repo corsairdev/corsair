@@ -1,6 +1,6 @@
 import { FileInputSchema, FileOutputSchema } from 'corsair/http';
 import { z } from 'zod';
-import { understood } from '../filter';
+import { short, understood } from '../filter';
 
 /** One part of a path: refuses what would leave the part, such as a slash or "..". */
 const segment = z
@@ -48,6 +48,10 @@ const filter = z
 	.refine(
 		(where) => understood(where),
 		'Give conditions such as {"title":{"equals":"News"}}. Payload would read a part it does not know as everything',
+	)
+	.refine(
+		short,
+		'Give at most 200 values in all, since longer filters do not reach the site whole',
 	);
 /** What a document holds. Publishing and the trash have operations of their own. */
 const content = z
@@ -97,8 +101,9 @@ export const payloadcmsEndpointInputSchemas = {
 		),
 		sort: z
 			.string()
-			.regex(
-				/^-?[\w-]+(\.[\w-]+)*(,-?[\w-]+(\.[\w-]+)*)*$/,
+			.max(500)
+			.refine(
+				(sort) => sort.split(',').every((part) => /^-?\w[\w.-]*$/.test(part)),
 				'Give a field, such as -createdAt',
 			)
 			.optional()
@@ -224,7 +229,7 @@ export const payloadcmsEndpointInputSchemas = {
 			.number()
 			.int()
 			.min(1)
-			.max(500)
+			.max(100)
 			.describe(
 				'The most documents this may change. When the filter matches more, nothing happens',
 			),
@@ -243,7 +248,7 @@ export const payloadcmsEndpointInputSchemas = {
 			.number()
 			.int()
 			.min(1)
-			.max(500)
+			.max(100)
 			.describe(
 				'The most documents this may delete. When the filter matches more, nothing happens',
 			),
@@ -333,7 +338,7 @@ export const payloadcmsEndpointInputSchemas = {
 			.string()
 			.optional()
 			.describe(
-				'updatedAt of the draft you read. When it changed since, nothing is published',
+				'updatedAt of the draft you read. When it changed since, nothing is published. This is checked just before, so an edit in the same moment can still slip in',
 			),
 	}),
 	'documents.unpublish': z.strictObject({
@@ -503,7 +508,7 @@ export const payloadcmsEndpointInputSchemas = {
 			.string()
 			.optional()
 			.describe(
-				'updatedAt of the draft you read. When it changed since, nothing is published',
+				'updatedAt of the draft you read. When it changed since, nothing is published. This is checked just before, so an edit in the same moment can still slip in',
 			),
 	}),
 	'globals.listVersions': z.strictObject({

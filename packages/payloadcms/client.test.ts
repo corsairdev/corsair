@@ -375,17 +375,21 @@ it('publishes only the draft that was read', async () => {
 
 it('changes many only when no more match than were expected', async () => {
 	const args = { collection: 'posts', where: { a: { equals: 1 } }, max: 2 };
-	for (const [totalDocs, words] of [
-		[3, 'matches 3 documents'],
-		[0, 'no document matches'],
-		[undefined, 'did not say'],
-		['2', 'did not say'],
+	const two = () => json({ docs: [{ id: 1 }, { id: 'b' }], totalDocs: 2 });
+	for (const [reply, words] of [
+		[{ docs: [{ id: 1 }, { id: 2 }], totalDocs: 3 }, 'matches 3 documents'],
+		[{ docs: [], totalDocs: 0 }, 'no document matches'],
+		[{}, 'did not say'],
+		[{ docs: [{ id: 1 }], totalDocs: '1' }, 'did not say'],
+		[{ docs: [{}], totalDocs: 1 }, 'did not say'],
+		[{ docs: [{ id: 1 }], totalDocs: 2 }, 'did not say'],
+		[{ totalDocs: 1 }, 'did not say'],
 	] as const)
 		for (const [id, more] of [
 			['documents.deleteMany', {}],
 			['documents.updateMany', { data: { b: 2 } }],
 		] as const) {
-			replies = [...kept(), json({ totalDocs })];
+			replies = [...kept(), json(reply)];
 			expect((await failure(run(id, { ...args, ...more }))).message).toContain(
 				words,
 			);
@@ -394,12 +398,12 @@ it('changes many only when no more match than were expected', async () => {
 	calls = [];
 	replies = [
 		...kept(),
-		json({ totalDocs: 2 }),
+		two(),
 		json(
 			{
 				docs: [{ id: 1 }],
 				errors: [
-					{ id: 2, message: 'The following field is invalid: slug' },
+					{ id: 'b', message: 'The following field is invalid: slug' },
 					{ message: 'private words of Kim' },
 				],
 			},
@@ -411,34 +415,79 @@ it('changes many only when no more match than were expected', async () => {
 	).toEqual({
 		changed: [1],
 		failed: [
-			{ id: 2, reason: 'The following field is invalid: slug' },
+			{ id: 'b', reason: 'The following field is invalid: slug' },
 			{ id: undefined, reason: 'the site refused it' },
 		],
 	});
-	expect(calls.at(-1)).toMatchObject({ method: 'PATCH', body: { b: 2 } });
-	expect(decodeURIComponent(calls.at(-1)!.url)).toBe(
-		'/api/posts?where[a][equals]=1&depth=0&select[updatedAt]=true&limit=2&draft=true',
+	const sent = (n: number) => decodeURIComponent(calls.at(n)!.url);
+	// What would be changed is looked up the way Payload looks it up for the change: among the drafts.
+	expect(sent(-2)).toBe(
+		'/api/posts?where[a][equals]=1&depth=0&limit=2&draft=true&select[updatedAt]=true',
 	);
+	expect(calls.at(-1)).toMatchObject({ method: 'PATCH', body: { b: 2 } });
+	const these =
+		'where[a][equals]=1&where[id][in][0]=1&where[id][in][1]=b&depth=0&select[updatedAt]=true';
+	expect(sent(-1)).toBe(`/api/posts?${these}&limit=2&draft=true`);
 	replies = [
 		...live(),
-		json({ totalDocs: 2 }),
-		json({ docs: [{ id: 1 }, { id: 2 }], errors: [] }),
+		two(),
+		json({ docs: [{ id: 1 }, { id: 'b' }], errors: [] }),
 	];
 	expect(await run('documents.deleteMany', args)).toEqual({
-		deleted: [1, 2],
+		deleted: [1, 'b'],
 		failed: [],
 	});
-	expect(decodeURIComponent(calls.at(-1)!.url)).toBe(
-		'/api/posts?where[a][equals]=1&depth=0&select[updatedAt]=true',
-	);
+	expect(sent(-1)).toBe(`/api/posts?${these}`);
 	replies = [
 		...live(),
-		json({ totalDocs: 2 }),
-		json({ errors: [{ message: 'x' }] }, 400),
+		two(),
+		json({ docs: [{ id: 1 }, { id: 'b' }], errors: [] }),
 	];
+	await run('documents.deleteMany', {
+		...args,
+		where: { id: { not_equals: 7, in: [1, 'b', 'c'] } },
+	});
+	expect(sent(-1)).toBe(
+		'/api/posts?where[id][not_equals]=7&where[id][in][0]=1&where[id][in][1]=b&depth=0&select[updatedAt]=true',
+	);
+	replies = [...live(), two(), json({ errors: [{ message: 'x' }] }, 400)];
 	expect(await failure(run('documents.deleteMany', args))).toMatchObject({
 		status: 400,
 	});
+});
+
+it('refuses a filter that is too long for the address of a request', () => {
+	const many = (count: number) => ({
+		and: Array.from({ length: count }, () => ({
+			a: { not_in: Array.from({ length: 100 }, (_, i) => i) },
+		})),
+	});
+	expect(
+		inputs['documents.find'].safeParse({ collection: 'posts', where: many(2) })
+			.success,
+	).toBe(true);
+	expect(
+		inputs['documents.find'].safeParse({ collection: 'posts', where: many(3) })
+			.success,
+	).toBe(false);
+	expect(
+		inputs['documents.deleteMany'].safeParse({
+			collection: 'posts',
+			where: many(3),
+			max: 1,
+		}).success,
+	).toBe(false);
+});
+
+it('asks for the mark of a person beside a key, also one level down', async () => {
+	replies = [json({ docs: [] })];
+	await run('documents.find', {
+		collection: 'posts',
+		fields: ['apiKeyIndex', 'author.apiKey', 'title'],
+	});
+	expect(decodeURIComponent(calls[0]!.url)).toContain(
+		'select[apiKeyIndex]=true&select[enableAPIKey]=true&select[author][apiKey]=true&select[author][enableAPIKey]=true&select[title]=true',
+	);
 });
 
 it.each([
@@ -518,6 +567,52 @@ it.each([
 	if (known) await change;
 	else expect((await failure(change)).message).toContain('has the language de');
 	expect(calls.some(({ method }) => method === 'PATCH')).toBe(known);
+});
+
+it('tells a language by the same documents only', async () => {
+	const at = '2026-12-01T10:00:00.000Z';
+	const doc = (id: number, title: unknown, updatedAt = at) => ({
+		id,
+		title,
+		updatedAt,
+	});
+	const change = async (...reads: object[][]) => {
+		calls = [];
+		replies = [
+			...kept(),
+			...reads.map((docs) => json({ docs })),
+			json({ doc: { id: 9, title: 'C' } }),
+		];
+		return run('documents.createDraft', {
+			collection: 'posts',
+			locale: 'xx',
+			data: { title: 'C' },
+		});
+	};
+	const all = [doc(1, { en: 'A' }), doc(2, {})];
+	const main = [doc(1, 'A'), doc(2, null)];
+	// The same two in another order, one that is gone, and one that got its title in between.
+	for (const here of [
+		[doc(2, null), doc(1, 'A')],
+		[doc(2, null)],
+		[doc(1, null, '2026-12-01T09:00:00.000Z'), doc(2, null)],
+	]) {
+		expect((await failure(change(all, main, here))).message).toContain(
+			'has the language xx',
+		);
+		expect(calls.every(({ method }) => method === 'GET')).toBe(true);
+	}
+	await change(all, main, [doc(2, null), doc(1, null)]);
+	expect(calls.at(-1)!.method).toBe('POST');
+	const rows = (...list: object[]) => ({ list });
+	expect(
+		speaks(
+			rows({ id: 'a', t: { en: 'A' } }, { id: 'b', t: {} }),
+			rows({ id: 'a', t: 'A' }, { id: 'b', t: null }),
+			rows({ id: 'b', t: null }, { id: 'a', t: 'A' }),
+			'xx',
+		),
+	).toBe(false);
 });
 
 it('puts no draft of a global in place of the published one', async () => {
