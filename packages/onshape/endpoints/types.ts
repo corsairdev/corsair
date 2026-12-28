@@ -164,20 +164,28 @@ const some = <T extends z.ZodType>(schema: T) =>
 		(v) => Object.values(v as object).some((x) => x !== undefined),
 		'Send at least one field',
 	);
-// A parameter of a feature names another document in its namespace, as in
-// d<document>::v<version>::e<tab>::m<microversion>. A namespace of the feature itself is
-// the code of a custom feature and shows nothing of a model. The value is unknown, because
-// features have about 200 shapes and it walks through all of them.
-const namesOther = (value: unknown, did: string, inside = false): boolean => {
+// A feature can name another document in many of its fields: as d<document>::v<version>::e<tab>
+// in a namespace, by an ID, or in the path of an import. The value is unknown, because features
+// have about 200 shapes and this walks through all of them. The namespace of the feature itself
+// stays out: it says where the code of a custom feature is, not which model it shows.
+const namesOther = (value: unknown, did: string, top = true): boolean => {
 	if (typeof value !== 'object' || value === null) return false;
-	return Object.entries(value).some(([name, item]) =>
-		typeof item === 'string'
-			? inside &&
-				name === 'namespace' &&
-				(/\bd([A-Za-z0-9]{24})(?=::)/.exec(item)?.[1] ?? did) !== did
-			: namesOther(item, did, inside || name === 'parameters'),
-	);
+	return Object.entries(value).some(([name, item]) => {
+		if (typeof item !== 'string') return namesOther(item, did, false);
+		if (top && name === 'namespace') return false;
+		const named = [...item.matchAll(/\bd([A-Za-z0-9]{24})(?=::)/g)].map(
+			(m) => m[1],
+		);
+		if (/documentId$/i.test(name) && item !== '') named.push(item);
+		// A path with one ID only is a tab of this document.
+		if (name === 'path')
+			named.push(/^([A-Za-z0-9]{24})\//.exec(item)?.[1] ?? did);
+		return named.some((id) => id !== did);
+	});
 };
+// A revision belongs to the company, so it can be of any document.
+const byRevision = (item: { partNumber?: string; revision?: string }) =>
+	item.partNumber !== undefined || item.revision !== undefined;
 const userSummaryBrief = z.looseObject({
 	href: z.string().nullish(),
 	id: reference.nullish(),
@@ -2795,6 +2803,14 @@ const elementsUpdateReferencesInput = z
 			message:
 				'This comes from another document. Use elements.updateReferencesToDocument for that, which asks for approval',
 		},
+	)
+	.refine(
+		(v) => !v.body.referenceUpdates.some((u) => byRevision(u.toReference)),
+		{
+			path: ['body', 'referenceUpdates'],
+			message:
+				'A part number or a revision can bring in a part of another document. Use elements.updateReferencesToDocument for that, which asks for approval',
+		},
 	);
 const elementsUpdateToLatestInput = z.strictObject({
 	did: onshapeId,
@@ -3251,30 +3267,36 @@ const assembliesListNamedViewsInput = z.strictObject({
 			'Whether to include named views that have section cuts applied. The default is false.',
 		),
 });
-const assembliesAddFeatureInput = z.strictObject({
-	did: onshapeId,
-	wid: onshapeId,
-	eid: onshapeId,
-	body: z.strictObject({
-		feature: feature,
-		rejectMicroversionSkew: z
-			.boolean()
-			.describe(
-				'true refuses the change when the tab has changed since sourceMicroversion.',
-			)
-			.optional(),
-		serializationVersion: z
-			.string()
-			.min(1)
-			.describe('As the reply you read names it.')
-			.optional(),
-		sourceMicroversion: z
-			.string()
-			.min(1)
-			.describe('The microversion you read, as the reply names it.')
-			.optional(),
-	}),
-});
+const assembliesAddFeatureInput = z
+	.strictObject({
+		did: onshapeId,
+		wid: onshapeId,
+		eid: onshapeId,
+		body: z.strictObject({
+			feature: feature,
+			rejectMicroversionSkew: z
+				.boolean()
+				.describe(
+					'true refuses the change when the tab has changed since sourceMicroversion.',
+				)
+				.optional(),
+			serializationVersion: z
+				.string()
+				.min(1)
+				.describe('As the reply you read names it.')
+				.optional(),
+			sourceMicroversion: z
+				.string()
+				.min(1)
+				.describe('The microversion you read, as the reply names it.')
+				.optional(),
+		}),
+	})
+	.refine((v) => !namesOther(v.body.feature, v.did), {
+		path: ['body', 'feature'],
+		message:
+			'This feature names another document, which is not possible here. Bring in its parts with assemblies.insertInstanceFromDocument, or make this feature in Onshape',
+	});
 const assembliesUpdateFeatureInput = z
 	.strictObject({
 		did: onshapeId,
@@ -3304,6 +3326,11 @@ const assembliesUpdateFeatureInput = z
 	.refine((v) => v.body.feature.featureId === v.fid, {
 		path: ['body', 'feature', 'featureId'],
 		message: 'Give the same featureId as in fid',
+	})
+	.refine((v) => !namesOther(v.body.feature, v.did), {
+		path: ['body', 'feature'],
+		message:
+			'This feature names another document, which is not possible here. Bring in its parts with assemblies.insertInstanceFromDocument, or make this feature in Onshape',
 	});
 const assembliesDeleteFeatureInput = z.strictObject({
 	did: onshapeId,
@@ -3330,9 +3357,7 @@ const assembliesInsertInstanceInput = z
 			),
 			elementId: onshapeId
 				.optional()
-				.describe(
-					'ID of the Part Studio or assembly to insert from. Required unless inserting by revision: `partNumber` and `revision` are set, `isWholePartStudio` is `false`, and `featureId` is blank.',
-				),
+				.describe('ID of the Part Studio or assembly to insert from.'),
 			featureId: z.string().min(1).describe('For a sketch.').optional(),
 			includePartTypes: z
 				.array(
@@ -3390,13 +3415,13 @@ const assembliesInsertInstanceInput = z
 				.string()
 				.optional()
 				.describe(
-					'Part number of a released item to insert. Must be specified together with `revision`.',
+					'Only for assemblies.insertInstanceFromDocument, because it can be of another document.',
 				),
 			revision: z
 				.string()
 				.optional()
 				.describe(
-					'Revision of a released item to insert. Must be specified together with `partNumber`. When set, the element, version, configuration, and part are taken from the matching revision. Ignored if `isWholePartStudio` is `true` or `featureId` is set.',
+					'Only for assemblies.insertInstanceFromDocument, because it can be of another document.',
 				),
 			versionId: onshapeId
 				.optional()
@@ -3409,6 +3434,11 @@ const assembliesInsertInstanceInput = z
 		path: ['body', 'documentId'],
 		message:
 			'This comes from another document. Use assemblies.insertInstanceFromDocument for that, which asks for approval',
+	})
+	.refine((v) => !byRevision(v.body), {
+		path: ['body'],
+		message:
+			'A part number or a revision can bring in a part of another document. Use assemblies.insertInstanceFromDocument for that, which asks for approval',
 	});
 const assembliesInsertInstancesInput = z
 	.strictObject({
@@ -3434,7 +3464,7 @@ const assembliesInsertInstancesInput = z
 									elementId: identifier
 										.optional()
 										.describe(
-											'ID of the Part Studio or assembly to insert from. Required unless inserting by revision: `partNumber` and `revision` are set, `isWholePartStudio` is `false`, and `featureId` is blank.',
+											'ID of the Part Studio or assembly to insert from.',
 										),
 									featureId: identifier
 										.optional()
@@ -3497,13 +3527,13 @@ const assembliesInsertInstancesInput = z
 										.string()
 										.optional()
 										.describe(
-											'Part number of a released item to insert. Must be specified together with `revision`.',
+											'Only for assemblies.insertInstancesFromDocument, because it can be of another document.',
 										),
 									revision: z
 										.string()
 										.optional()
 										.describe(
-											'Revision of a released item to insert. Must be specified together with `partNumber`. When set, the element, version, configuration, and part are taken from the matching revision. Ignored if `isWholePartStudio` is `true` or `featureId` is set.',
+											'Only for assemblies.insertInstancesFromDocument, because it can be of another document.',
 										),
 									versionId: identifier
 										.optional()
@@ -3538,6 +3568,14 @@ const assembliesInsertInstancesInput = z
 			path: ['body', 'transformGroups'],
 			message:
 				'This comes from another document. Use assemblies.insertInstancesFromDocument for that, which asks for approval',
+		},
+	)
+	.refine(
+		(v) => !v.body.transformGroups.some((g) => g.instances?.some(byRevision)),
+		{
+			path: ['body', 'transformGroups'],
+			message:
+				'A part number or a revision can bring in a part of another document. Use assemblies.insertInstancesFromDocument for that, which asks for approval',
 		},
 	);
 const assembliesDeleteInstanceInput = z.strictObject({
@@ -4383,7 +4421,7 @@ const partStudiosUpdateFeaturesInput = z
 				.optional(),
 		}),
 	})
-	.refine((v) => !namesOther(v.body.features, v.did), {
+	.refine((v) => !v.body.features.some((f) => namesOther(f, v.did)), {
 		path: ['body', 'features'],
 		message:
 			'This comes from another document. Use partStudios.updateFeatureFromDocument for that, which asks for approval',
@@ -5590,7 +5628,9 @@ const drawingsCreateInput = z
 			partNumber: z
 				.string()
 				.optional()
-				.describe('Include this part in the drawing.'),
+				.describe(
+					'Only for drawings.createFromDocument, because it can be of another document.',
+				),
 			partQuery: z
 				.string()
 				.optional()
@@ -5636,7 +5676,9 @@ const drawingsCreateInput = z
 			revision: z
 				.string()
 				.optional()
-				.describe('Create the drawing from this specific revision.'),
+				.describe(
+					'Only for drawings.createFromDocument, because it can be of another document.',
+				),
 			showCutGeomOnly: z
 				.boolean()
 				.optional()
@@ -5722,7 +5764,22 @@ const drawingsCreateInput = z
 		path: ['body', 'externalDocumentId'],
 		message:
 			'This comes from another document. Use drawings.createFromDocument for that, which asks for approval',
-	});
+	})
+	.refine((v) => !byRevision(v.body), {
+		path: ['body'],
+		message:
+			'A part number or a revision can bring in a part of another document. Use drawings.createFromDocument for that, which asks for approval',
+	})
+	.refine(
+		(v) =>
+			v.body.externalDocumentVersionId === undefined ||
+			v.body.externalDocumentId !== undefined,
+		{
+			path: ['body', 'externalDocumentId'],
+			message:
+				'Give the externalDocumentId of this version too. It can be another document. Use drawings.createFromDocument for that, which asks for approval',
+		},
+	);
 const drawingsModifyInput = z.strictObject({
 	did: onshapeId,
 	wid: onshapeId,
