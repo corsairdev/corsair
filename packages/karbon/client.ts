@@ -285,7 +285,9 @@ function maskAddress(value: string) {
 		const url = new URL(value);
 		if (url.password) url.password = HIDDEN;
 		// Anyone who has a hook address such as /hooks/catch/123/abc can post to it, so the path is hidden as well.
-		if (url.pathname.length > 1) url.pathname = '/' + HIDDEN;
+		// Looked at as it was saved: read as an address, "/key/.." turns into "/".
+		if (!/^[a-z][a-z0-9+.-]*:\/\/[^/\\?#]+\/?(?:[?#]|$)/i.test(value))
+			url.pathname = '/' + HIDDEN;
 		for (const name of new Set(url.searchParams.keys()))
 			url.searchParams.set(name, HIDDEN);
 		return url.href === new URL(value).href ? value : url.href;

@@ -81,6 +81,9 @@ it.each(cases)('$id sends $method and reads the reply', async (c) => {
 		byId[c.id]!.empty ? null : (c.result ?? c.response),
 	);
 	expect(spy).toHaveBeenCalledTimes(reads + 1);
+	// The stand-in takes any request. A real fetch refuses some, such as a GET with a body.
+	for (const [target, options] of spy.mock.calls)
+		expect(() => new Request(target, options)).not.toThrow();
 	const [url, init] = spy.mock.calls.at(-1)!;
 	expect(String(url)).toBe(c.url);
 	expect(init?.method).toBe(c.method);
