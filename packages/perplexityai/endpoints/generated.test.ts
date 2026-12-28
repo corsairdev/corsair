@@ -85,13 +85,17 @@ function sample(schema: OpenApiSchema, key = 'value'): unknown {
 		return Array.from({ length: Math.max(1, schema.minItems ?? 1) }, (_, i) =>
 			sample(schema.items ?? {}, `${key}${i}`),
 		);
-	if (schema.type === 'object' || schema.properties)
-		return Object.fromEntries(
-			(schema.required ?? []).map((field) => [
-				field,
-				sample(schema.properties?.[field] ?? { type: 'string' }, field),
-			]),
-		);
+	if (schema.type === 'object' || schema.properties) {
+		const entries = (schema.required ?? []).map((field): [string, unknown] => [
+			field,
+			sample(schema.properties?.[field] ?? { type: 'string' }, field),
+		]);
+		// A map that needs an entry (questions) gets one.
+		const values = schema.additionalProperties;
+		if (schema.minProperties && !entries.length && typeof values === 'object')
+			entries.push(['first', sample(values, 'first')]);
+		return Object.fromEntries(entries);
+	}
 	if (key.includes('url')) return 'https://example.com/hook';
 	if (key === 'interval') return '1d';
 	return `${key}-1`;
@@ -236,6 +240,52 @@ describe('requests', () => {
 		expect(failure).not.toContain('my secret');
 		expect(transport).not.toHaveBeenCalled();
 		expect(issueLocation(['metadata', 'my key'])).toBe('metadata');
+		expect(issueLocation(['answers', 'alice_smith', 'type'])).toBe('answers');
+		expect(
+			issueLocation(['answers', 'x', 'probabilities', 'alice_smith']),
+		).toBe('answers');
+		expect(issueLocation(['probabilities', 'alice_smith'])).toBe(
+			'probabilities',
+		);
+	});
+
+	it('refuses a map that needs an entry and has none', async () => {
+		const ask = (questions: unknown) =>
+			inputSchema('decisions.create').safeParse({
+				model: 'pplx-decider-latest',
+				state: 'x',
+				questions,
+			}).success;
+		expect(ask({})).toBe(false);
+		expect(ask({ kind: { type: 'choice', criteria: {} } })).toBe(false);
+		expect(
+			ask({ kind: { type: 'choice', criteria: { a: 'first', b: 'second' } } }),
+		).toBe(true);
+	});
+
+	it('never logs a name the caller chose, from an answer either', async () => {
+		transport.mockResolvedValue({ answers: { alice_smith: 'nope' } });
+		await call('decisions.create', {
+			model: 'pplx-decider-latest',
+			state: 'x',
+			questions: { alice_smith: { type: 'noul', instructions: 'Is it?' } },
+		});
+		expect(warn).toHaveBeenCalled();
+		expect(JSON.stringify(warn.mock.calls)).not.toContain('alice_smith');
+	});
+
+	it('returns a large file whole to a caller that keeps no files', async () => {
+		const bytes = new TextEncoder().encode('{"a":1}\n'.repeat(120_000));
+		transport.mockResolvedValue({
+			bytes,
+			contentType: 'application/octet-stream',
+		});
+		const file = (await call('files.download', { file_id: 'f' })) as {
+			text?: string;
+			byteLength: number;
+		};
+		expect(file.byteLength).toBe(960_000);
+		expect(file.text).toHaveLength(960_000);
 	});
 
 	it('returns an answer that does not fit the description, with a warning', async () => {

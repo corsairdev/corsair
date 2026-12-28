@@ -110,8 +110,17 @@ function objectSchema(
 	});
 	const shape = Object.fromEntries(fields);
 	const extra = schema.additionalProperties;
-	if (extra && typeof extra === 'object')
-		return z.object(shape).catchall(fromOpenApi(extra, mode));
+	const minimum = mode === 'input' ? schema.minProperties : undefined;
+	if (extra && typeof extra === 'object') {
+		// A map with the caller's own keys (questions, criteria): those count.
+		const map = z.object(shape).catchall(fromOpenApi(extra, mode));
+		return minimum === undefined
+			? map
+			: map.refine(
+					(value) => Object.keys(value).length >= minimum,
+					`Give at least ${minimum}`,
+				);
+	}
 	// The operation's own fields are strict, so a misspelt one is caught, and so
 	// is an input object the spec closes (additionalProperties: false). Other
 	// nested objects keep fields the description leaves out, for Perplexity to
@@ -119,8 +128,7 @@ function objectSchema(
 	const closed = mode === 'input' && schema.additionalProperties === false;
 	const object =
 		strict || closed ? z.strictObject(shape) : z.looseObject(shape);
-	const minimum = schema.minProperties;
-	return mode === 'output' || minimum === undefined
+	return minimum === undefined
 		? object
 		: object.refine(
 				(value) =>

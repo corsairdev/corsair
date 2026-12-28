@@ -148,7 +148,7 @@ export const perplexityAiGeneratedEndpointMeta = {
 	},
 	'agent.create': {
 		description:
-			'Run a Perplexity agent with any tool. Unlike agent.ask it can open a browser and click or submit on websites, call your Perplexity connectors (such as Slack or GitHub) and outside MCP servers, and run code with internet access; calls to those run without asking unless require_approval is set. effort high, xhigh and ultra bring the browser and the sandbox by themselves. Runs can take many minutes and cost dollars: set background true, then poll agent.get.',
+			"Run a Perplexity agent with any tool. Unlike agent.ask it can open a browser and click or submit on websites, call your Perplexity connectors (such as Slack or GitHub) and outside MCP servers, and run code with internet access; calls to those run without asking unless require_approval is set. effort high, xhigh and ultra bring the browser and the sandbox by themselves. Runs can take many minutes and cost dollars: set background true, then poll agent.get. If a call fails without an id, the run may still be going, and Perplexity has no list to find it: don't start it again without asking.",
 		riskLevel: 'destructive',
 	},
 	'agent.createLiveView': {

@@ -32,6 +32,12 @@ export type PerplexityAiOperationEndpoint<Id extends PerplexityAiOperationId> =
 const MAX_UPLOAD_BYTES = 200 * 1024 * 1024;
 
 /**
+ * The largest file returned whole. A host that keeps files (Hub) sets its own,
+ * smaller limit and hands out a file id above it.
+ */
+const MAX_DOWNLOAD_BYTES = 25 * 1024 * 1024;
+
+/**
  * Operations on what an organization keeps at Perplexity (answers, monitors,
  * skills, files). On Corsair's shared key those would be everybody's, so
  * managed pricing never runs them, whatever Hub has a price for.
@@ -160,14 +166,24 @@ function closestIssues(issue: Issue): Issue[] {
 /** A field name or list index; anything else is a caller's own key. */
 const NAMED_SEGMENT = /^(?:\d+|[a-z][a-z0-9_]*)$/;
 
-/** Maps whose keys are the caller's own. */
+/** Maps whose keys are the caller's own: in what is sent, then in what comes back. */
 const MAPS = new Set([
 	'metadata',
 	'headers',
 	'questions',
 	'criteria',
+	'instructions',
 	'parameters',
+	'filters',
 	'state',
+	'schema',
+	'input_schema',
+	'output_schema',
+	'tool_choice',
+	'answers',
+	'probabilities',
+	'attributes',
+	'legend',
 ]);
 
 /** Where an issue is. A path stops at a map or at the first key that isn't a field name: those are the caller's words. */
@@ -295,6 +311,7 @@ function answerOf(
 	// Batch files are JSON Lines sent as application/octet-stream: the name is
 	// what makes them come back as text.
 	return toFileOutput(file.bytes, file.contentType, {
+		maxBytes: MAX_DOWNLOAD_BYTES,
 		...(operation.id === 'files.download'
 			? { filename: `${fields.file_id}.jsonl` }
 			: {}),
