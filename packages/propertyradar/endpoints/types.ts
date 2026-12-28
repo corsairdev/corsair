@@ -46,7 +46,7 @@ export const propertyradarEndpointInputSchemas = {
 			.min(1)
 			.optional()
 			.describe(
-				'Fields or fieldsets to return. A minus in front of one leaves it out. Default: All.',
+				'Fields or fieldsets to return. A minus in front of one leaves it out. Default: All. The estimated value (AVM) and what is calculated from it come only when named.',
 			),
 		RadarID: id
 			.optional()
@@ -96,7 +96,7 @@ export const propertyradarEndpointInputSchemas = {
 			'Identifies the list that triggers this automation.',
 		),
 		isEnabled: z
-			.literal([0, 1])
+			.union([z.literal([0, 1]), z.boolean()])
 			.describe('Indicates if the automation is enabled or not.'),
 		Name: z
 			.string()
@@ -621,7 +621,7 @@ export const propertyradarEndpointInputSchemas = {
 			.min(1)
 			.optional()
 			.describe(
-				'Fields or fieldsets to return. A minus in front of one leaves it out. Default: default.',
+				'Fields or fieldsets to return. A minus in front of one leaves it out. Default: default. The estimated value (AVM) and what is calculated from it come only when named.',
 			),
 		Purchase: z
 			.literal([0, 1])
@@ -1127,7 +1127,7 @@ export const propertyradarEndpointInputSchemas = {
 			.min(1)
 			.optional()
 			.describe(
-				'Fields or fieldsets to return. A minus in front of one leaves it out. Default: Standard.',
+				'Fields or fieldsets to return. A minus in front of one leaves it out. Default: Standard. The estimated value (AVM) and what is calculated from it come only when named.',
 			),
 		Purchase: z
 			.literal([0, 1])

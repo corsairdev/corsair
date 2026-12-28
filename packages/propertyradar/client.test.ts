@@ -151,11 +151,13 @@ test('an automation can be read and sent back', async () => {
 	};
 	mock.mockResolvedValueOnce(
 		Response.json({
-			results: [{ Name: 'Homes', ...automation, AddToLists: null }],
+			results: [
+				{ Name: 'Homes', ...automation, isEnabled: true, AddToLists: null },
+			],
 		}),
 	);
 	const { results } = await api.automations.get({ ListID: 1 });
-	expect(results[0]).toMatchObject(automation);
+	expect(results[0]).toMatchObject({ ...automation, isEnabled: true });
 	mock.mockResolvedValueOnce(Response.json({ updateCount: 1 }));
 	// The reply is typed for reading, so its words and flags are wider than what goes in.
 	await api.automations.replace({ ListID: 1, ...results[0] } as never);
@@ -299,6 +301,20 @@ test('no listing is asked for or handed on', async () => {
 		Fields: ['Overview'],
 	});
 	expect(fieldset.results).toEqual([row]);
+
+	// The same for the other reads that take Fields.
+	const sale = { RadarID: 'P2', AVM: 1, EquityPercent: 2 };
+	for (const Fields of [undefined, ['default'], ['default', 'AVM']]) {
+		mock.mockResolvedValueOnce(Response.json({ results: [sale] }));
+		const { results } = await api.properties.listComparableSales({
+			RadarID: 'P1',
+			Purchase: 1,
+			Fields,
+		});
+		expect(results).toEqual([
+			{ RadarID: 'P2', ...(Fields?.includes('AVM') && { AVM: 1 }) },
+		]);
+	}
 
 	const free = await api.properties.get({ RadarID: 'P1', Purchase: 0 });
 	expect(free).toEqual({ results: [row], totalCost: '0.02' });

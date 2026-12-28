@@ -54,9 +54,12 @@ export async function send(resolved: string, id: Id, args: Loose) {
 	// What automations.get gives goes back as it is: the name can't be set, and null stands for nothing set.
 	if (id === 'automations.replace')
 		args = Object.fromEntries(
-			Object.entries(args).filter(
-				([name, value]) => name !== 'Name' && value !== null,
-			),
+			Object.entries(args)
+				.filter(([name, value]) => name !== 'Name' && value !== null)
+				.map(([name, value]) => [
+					name,
+					name === 'isEnabled' ? Number(value) : value,
+				]),
 		);
 	const reply = await request(resolved, id, {
 		...args,
@@ -67,8 +70,7 @@ export async function send(resolved: string, id: Id, args: Loose) {
 			}),
 	});
 	if (id.startsWith('webhooks.')) return masked(reply);
-	// A fieldset such as Overview brings estimates along. Of a property, only the ones named in Fields stay.
-	if (!property) return withoutListings(reply, free ? [] : true);
+	// A fieldset such as Overview brings estimates along. Only the ones named in Fields stay, whatever is read.
 	// The input schema for Fields is a list of names.
 	const named = free ? undefined : (args.Fields as string[] | undefined);
 	return withoutListings(reply, named ?? []);
