@@ -7,6 +7,8 @@ description: "Look up local conditions, forecasts, historical weather, alerts, t
 Use **WeatherAPI** through Corsair: one client, typed API calls, and incoming webhooks.
 
 Use one WeatherAPI.com subscription per application or service. Follow the [plan terms](https://www.weatherapi.com/terms) when displaying or sharing data. Coverage, history depth and add-ons depend on the subscription. Pass a city, postal code, decimal latitude and longitude pair, or id: followed by a search result ID as q. Avoid sending personal locations without permission. Each request returns a single result set.
+In Corsair Cloud you can also use `authType: 'managed_pricing'`: calls run on Corsair's WeatherAPI.com key, free, with no account or key of your own. Do not pass `key` with it. That key is shared, so Corsair limits how many calls each workspace makes an hour and a month. It is on the free plan: a forecast covers 3 days, history yesterday, and `future.get` needs your own key. Each weather reply has a `notice` with the source and a safety disclaimer. WeatherAPI.com's terms ask you to show it with the weather.
+
 Store the API key on each account. The key option works only when the SDK confirms the default tenant has no account selection. Older SDKs require stored credentials.
 
 Sign up for WeatherAPI.com Pro+ or higher. In Dashboard → Webhooks, add the public HTTPS receiver and select the location and trigger. Use the numeric webhook ID and signing secret. The event omits locations, names, trigger text and measurements. [Provider setup](https://www.weatherapi.com/docs/webhooks/). Store one subscription per Corsair account with `keys.set_webhook_id` (string) and `keys.set_webhook_secret`. Pass the original UTF-8 body to processWebhook with an explicit tenant and account. Reject duplicate signature headers before SDK normalization. Use after hooks for weather.alert, weather.condition, weather.condition.cleared, ping. Never log the SDK’s raw body.
@@ -50,7 +52,9 @@ import { weatherapi } from '@corsair-dev/weatherapi';
 
 export const corsair = createCorsair({
 	plugins: [
-		weatherapi(),
+		weatherapi({
+			authType: 'api_key',
+		}),
 	],
 	database: new Database('corsair.db'),
 	kek: process.env.CORSAIR_KEK!,
@@ -67,7 +71,21 @@ With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick
 </Step>
 
 <Step title="Choose authentication">
-Auth methods depend on how you configure `weatherapi({ ... })` — check the plugin source `*PluginOptions` type.
+<Tabs>
+<Tab title="API Key (Recommended)">
+
+Before the first authenticated call, store the WeatherAPI credentials for the selected tenant and account. Supply `api_key`. With Hub, enter the values together on the connect page. Keep secrets out of shell arguments. See [API key auth](/concepts/api-key).
+
+```ts
+weatherapi({
+	authType: 'api_key',
+})
+```
+
+More: [API Key](/concepts/api-key)
+
+</Tab>
+</Tabs>
 
 </Step>
 
@@ -94,11 +112,6 @@ const { connectUrl } = await corsair.manage.connect.createLink({
 const tenant = corsair.withTenant('acme');
 await tenant.weatherapi.api.current.get({ q: 'London', aqi: 'no' });
 ```
-
-
-**Write**
-
-_No write-style endpoint inferred; pick any operation from the [API](/plugins/weatherapi/api) reference._
 
 
 See the full list on the [API](/plugins/weatherapi/api) page.
