@@ -338,8 +338,13 @@ describe('sms.send', () => {
 		expect(error.message).not.toMatch(/\+34|Ann/);
 	});
 
-	test('does not say that nothing was sent when a text has no answer', async () => {
-		reply({ messages: [no()] });
+	test.each([
+		[[no()]],
+		[[]],
+		// Not a status that Acumbamail has.
+		[[{ status: [1] }, no()]],
+	])('does not know what happened after %j', async (messages) => {
+		reply({ messages });
 		const error = await failed(api.sms.send({ messages: [text, text] }));
 		// Without a status, an approval stays used.
 		expect(error).not.toHaveProperty('status');
@@ -347,7 +352,7 @@ describe('sms.send', () => {
 	});
 
 	test('gives everything back when some went out', async () => {
-		for (const messages of [[no('Sender is mandatory'), sent], [sent], []]) {
+		for (const messages of [[no('Sender is mandatory'), sent], [sent]]) {
 			reply({ messages });
 			expect(await api.sms.send({ messages: [text] })).toEqual({ messages });
 		}
