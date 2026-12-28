@@ -13,7 +13,16 @@ export type ConnectFact = {
  * date below. No verified facts: no entry, and the page has no section. Do not
  * fill this from a script.
  */
-export const CONNECT_FACTS_CHECKED = '26 December 2026';
+const CHECKED = '26 December 2026';
+
+/** Apps read on a later day than the rest. */
+const CHECKED_LATER: Record<string, string> = {
+	linear: '28 December 2026',
+	gmail: '28 December 2026',
+	outlook: '28 December 2026',
+	googlesheets: '28 December 2026',
+	quickbooks: '28 December 2026',
+};
 
 /** Goes with every sentence that says Cautious mode asks first: a new link does not. */
 const STARTS_OPEN =
@@ -216,8 +225,113 @@ const FACTS: Record<string, ConnectFact[]> = {
 			source: 'https://coinranking.com/blog/crypto-mcp-server/',
 		},
 	],
+	linear: [
+		{
+			label: "Linear's own server",
+			text: 'Linear runs one at https://mcp.linear.app/mcp. If you need only Linear, use it. Corsair adds Linear to one link with your other apps.',
+			source: 'https://linear.app/docs/mcp',
+		},
+		{
+			label: 'Workspace',
+			text: 'You pick one workspace when you sign in. For a second one, connect Linear again. Corsair takes up to five Linear accounts.',
+		},
+		{
+			label: 'Approval',
+			text: `In Cautious mode, Corsair asks you before your agent deletes an issue. Creating, changing and archiving issues run at once. ${STARTS_OPEN}`,
+		},
+	],
+	gmail: [
+		{
+			label: 'Gmail in Claude',
+			text: "Claude has its own Gmail connector, which runs on Google's server. If you need only Gmail in Claude, use it.",
+			source: 'https://claude.com/marketplace/plugins/gmail',
+		},
+		{
+			label: 'Other AI apps',
+			text: "To use Google's Gmail server, you first make a Google Cloud project and an OAuth client. With Corsair, you sign in to Google once for all your AI apps.",
+			source:
+				'https://developers.google.com/workspace/gmail/api/guides/configure-mcp-server',
+		},
+		{
+			label: 'Attachments',
+			text: 'Your agent can open files from an email and attach files to the emails it writes.',
+		},
+		{
+			label: 'Sending',
+			text: `Cautious mode asks only before deletes, so an email goes out at once. Choose Strict mode to approve each email first. ${STARTS_OPEN}`,
+		},
+	],
+	outlook: [
+		{
+			label: 'Outlook in Claude',
+			text: 'Claude has a Microsoft 365 connector on every plan. If you need only Microsoft apps in Claude, use it.',
+			source:
+				'https://support.claude.com/en/articles/15183774-connect-to-microsoft-365',
+		},
+		{
+			label: 'Personal account',
+			text: 'Accounts from outlook.com, hotmail.com and live.com work. To see when other people are free, you need a work or school account.',
+			source:
+				'https://learn.microsoft.com/en-us/graph/api/calendar-getschedule',
+		},
+		{
+			label: 'Work account',
+			text: "Your company's Microsoft admin may have to approve Corsair once before you can connect.",
+			source:
+				'https://learn.microsoft.com/en-us/entra/identity/enterprise-apps/configure-user-consent',
+		},
+		{
+			label: 'Attachments',
+			text: "Your agent can send files. It can't open files attached to an email.",
+		},
+		{
+			label: 'Sending',
+			text: `Cautious mode asks only before deletes. Sending an email and cancelling a meeting run at once. Choose Strict mode to approve them first. ${STARTS_OPEN}`,
+		},
+	],
+	googlesheets: [
+		{
+			label: 'Sheets in Claude',
+			text: 'Claude has a Google Sheets connector for spreadsheets you link to. To find one by name or make a new one, it also needs the Google Drive connector.',
+			source: 'https://claude.com/marketplace/plugins/google-sheets',
+		},
+		{
+			label: 'Which spreadsheets',
+			text: 'Every one that your Google account can open. Your agent finds it by name, so you paste no link. For a file in a shared drive, or one you only have a link to, paste the link.',
+		},
+		{
+			label: 'Approval',
+			text: `In Cautious mode, Corsair asks you before your agent clears cells or deletes rows, tabs or spreadsheets. Changing a cell runs at once. ${STARTS_OPEN}`,
+		},
+	],
+	quickbooks: [
+		{
+			label: "Intuit's connectors",
+			text: 'Intuit has a connector for Claude and a plugin for ChatGPT. They also answer payroll and loan questions. If you need only QuickBooks there, use them.',
+			source:
+				'https://www.intuit.com/blog/news-social/quickbooks-expands-into-claude-and-chatgpt-with-new-sales-invoicing-payroll-and-lending-features/',
+		},
+		{
+			label: 'Old Claude connector',
+			text: 'The one that Claude now lists as "[Retiring] Intuit QuickBooks" stops working in January 2027. The new one is called Intuit QuickBooks.',
+			source: 'https://claude.com/marketplace/plugins/quickbooks',
+		},
+		{
+			label: 'Which QuickBooks',
+			text: 'QuickBooks Online. You pick one company when you sign in. For a second one, connect QuickBooks again. Corsair takes up to five.',
+			source: 'https://docs.corsair.dev/plugins/quickbooks/overview',
+		},
+		{
+			label: 'Approval',
+			text: `In Cautious mode, Corsair asks you before your agent sends, voids or deletes an invoice. Creating or changing one runs at once. ${STARTS_OPEN}`,
+		},
+	],
 };
 
 export function connectFacts(id: string): ConnectFact[] {
 	return FACTS[id] ?? [];
+}
+
+export function connectFactsChecked(id: string): string {
+	return CHECKED_LATER[id] ?? CHECKED;
 }

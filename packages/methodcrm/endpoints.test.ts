@@ -338,14 +338,16 @@ it('refuses tables of rights and no table that only sounds like one', () => {
 });
 it('looks through a deep record in no time', () => {
 	let body: Json = Object.fromEntries(
-		Array.from({ length: 30_000 }, (_, i) => ['f' + i, 1]),
+		Array.from({ length: 15_000 }, (_, i) => ['f' + i, 1]),
 	);
-	for (let i = 0; i < 300; i++) body = { Name: body };
-	const start = performance.now();
+	for (let i = 0; i < 600; i++) body = { Name: body };
+	// CPU time, because the clock also counts the time other suites take.
+	const before = process.cpuUsage();
 	expect(
 		endpointSchemas['contacts.create'].input.safeParse({ body }).success,
 	).toBe(true);
-	expect(performance.now() - start).toBeLessThan(1_000);
+	const { user, system } = process.cpuUsage(before);
+	expect(user + system).toBeLessThan(1_000_000);
 });
 it('wants the RecordID of a new record before it calls it made', async () => {
 	const creates = cases.filter((c) => c.id.endsWith('.create'));

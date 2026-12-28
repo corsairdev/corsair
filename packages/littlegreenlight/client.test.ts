@@ -275,13 +275,15 @@ test('says which fault it was without repeating the answer', async () => {
 
 test('a long search term is checked at once', () => {
 	const long = 'x'.repeat(200_000);
-	const start = performance.now();
+	// CPU time, because the clock also counts the time other suites take.
+	const before = process.cpuUsage();
 	expect(takes('constituents.search', { name: long })).toBe(true);
 	expect(takes('constituents.search', { name: `${long};` })).toBe(false);
 	expect(takes('constituents.search', { name: ' '.repeat(200_000) })).toBe(
 		false,
 	);
-	expect(performance.now() - start).toBeLessThan(1000);
+	const { user, system } = process.cpuUsage(before);
+	expect(user + system).toBeLessThan(1_000_000);
 });
 
 test('a value of a custom field goes by its id or its name', async () => {
