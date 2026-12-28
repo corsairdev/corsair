@@ -873,6 +873,7 @@ export const BaseProviders = [
 	'pocketbase',
 	'portainer',
 	'practicebetter',
+	'proxmox',
 	'pushpress',
 	'redash',
 	'repairdesk',
@@ -2881,6 +2882,7 @@ export const ProviderDisplayNames = {
 	pocketbase: 'PocketBase',
 	portainer: 'Portainer',
 	practicebetter: 'Practice Better',
+	proxmox: 'Proxmox VE',
 	pushpress: 'PushPress',
 	redash: 'Redash',
 	repairdesk: 'RepairDesk',
@@ -4896,6 +4898,7 @@ export type AllProviders =
 	| 'pocketbase'
 	| 'portainer'
 	| 'practicebetter'
+	| 'proxmox'
 	| 'pushpress'
 	| 'redash'
 	| 'repairdesk'
