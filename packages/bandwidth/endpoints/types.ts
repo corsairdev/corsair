@@ -6076,8 +6076,9 @@ const reportsCreateInput = z.strictObject({
 			.array(z.string())
 			.optional()
 			.describe(
-				'The accounts whose data the scheduled report covers. These are the same account IDs you would provide when triggering a report directly, not the account(s) that own or administer the schedule.',
-			),
+				'The accounts whose data the report covers. One credential can cover several accounts, so name the ones you want.',
+			)
+			.optional(),
 		filters: z
 			.record(z.string(), z.array(z.string()))
 			.optional()
