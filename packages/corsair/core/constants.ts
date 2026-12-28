@@ -870,6 +870,7 @@ export const BaseProviders = [
 	'portainer',
 	'practicebetter',
 	'pushpress',
+	'redash',
 	'repairdesk',
 	'prefect',
 	'productive',
@@ -2873,6 +2874,7 @@ export const ProviderDisplayNames = {
 	portainer: 'Portainer',
 	practicebetter: 'Practice Better',
 	pushpress: 'PushPress',
+	redash: 'Redash',
 	repairdesk: 'RepairDesk',
 	prefect: 'Prefect',
 	productive: 'Productive',
@@ -4883,6 +4885,7 @@ export type AllProviders =
 	| 'portainer'
 	| 'practicebetter'
 	| 'pushpress'
+	| 'redash'
 	| 'repairdesk'
 	| 'prefect'
 	| 'productive'
