@@ -41,6 +41,15 @@ const yes = (raw: unknown) =>
 // The reply has passed no schema yet.
 const onlyWords = (raw: unknown) => {
 	const names = Object.keys(Object(raw));
+	// No record is only an id and a message: "Nothing was changed" can come with the id that was asked about.
+	if (
+		names.some(
+			(name) =>
+				/^(message|msg)$/i.test(name) && typeof Object(raw)[name] === 'string',
+		) &&
+		names.every((name) => /^(_?id|message|msg)$/i.test(name))
+	)
+		return true;
 	return (
 		names.some(
 			(name) =>
