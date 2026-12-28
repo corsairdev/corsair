@@ -46,7 +46,7 @@ function problem(status: number, body: Raw): Problem {
 	const said = SENTENCES.find(([words]) => words.test(String(message)));
 	const text =
 		status >= 300 && status < 400
-			? 'the site sends calls on to another address. Use the exact address it opens at, with or without www'
+			? 'the site sends calls on to another address. Use the exact address it opens at, with or without www. Its permalinks must not be set to Plain'
 			: status === 401
 				? 'WordPress did not accept the credentials. They are a username and an application password of that user'
 				: status === 403
@@ -116,11 +116,40 @@ async function knowTypes(site: Site, fields: Raw) {
 	const { field_types } = await site.ask('fields.listTypes', {});
 	const known = new Set(rows(field_types).map((row) => Object(row).name));
 	const strange = rows(fields).findIndex(({ type }) => !known.has(type));
+	// Its choices are pictures, and no ability can set those.
+	if (rows(fields).some(({ type }) => type === 'listimage'))
+		throw site.fail(
+			'a field of the type listimage needs pictures. Add it in the form builder of Ninja Forms',
+		);
 	if (strange >= 0)
 		throw site.fail(
 			`this site does not have this type of field${rows(fields).length > 1 ? ` (field ${strange + 1})` : ''}. fields.listTypes shows the ones it has`,
 		);
 }
+
+/** Ninja Forms stores a new list of choices as it comes, and gives back no more of the old one than this. */
+function keepNumbers(site: Site, stored: Raw, given: Raw) {
+	const counted = new Set(
+		rows(stored)
+			.filter(({ calc }) => calc !== undefined && calc !== '')
+			.map(({ value }) => value),
+	);
+	const lost = rows(given).findIndex(
+		({ value, calc }) => calc === undefined && counted.has(value),
+	);
+	if (lost >= 0)
+		throw site.fail(
+			`choice ${lost + 1} counts in calculations, and its number would be lost. Give calc with it, as forms.get shows it, or an empty calc to take it away`,
+		);
+}
+
+/** WordPress takes one level of backslashes out of a page or an answer it saves. */
+const slashed = (value: Raw): Raw =>
+	Array.isArray(value)
+		? value.map(slashed)
+		: typeof value === 'string'
+			? value.replaceAll('\\', '\\\\')
+			: value;
 
 /** Under the name default_value a 0 and the HTML of an html field get lost. */
 const field = ({ default_value, ...rest }: Args): Args => ({
@@ -207,9 +236,17 @@ const PREPARE: Partial<
 	},
 	'fields.update': async (args, site) => {
 		const form = await lookUp(site, args.form_id, { include_fields: true });
-		const { type } = pick(site, form.fields, args.field_id, 'field');
-		if (args.options && !String(type).startsWith('list'))
+		const { type, settings } = pick(site, form.fields, args.field_id, 'field');
+		if (!args.options) return args;
+		if (!String(type).startsWith('list'))
 			throw site.fail('only a list field has options');
+		if (type === 'listimage' || type === 'listcountry')
+			throw site.fail(
+				type === 'listimage'
+					? 'the choices of this field are pictures. Change them in the form builder of Ninja Forms'
+					: 'this field always shows the countries that Ninja Forms knows',
+			);
+		keepNumbers(site, Object(settings).options, args.options);
 		return args;
 	},
 	'fields.reorder': async ({ form_id, field_ids }, site) => {
@@ -288,19 +325,41 @@ const PREPARE: Partial<
 			include_fields: true,
 		});
 		answers(site, form.fields, field_values);
-		return args;
+		return {
+			submission_id,
+			field_values: Object.fromEntries(
+				Object.entries(Object(field_values)).map(([id, value]) => [
+					id,
+					slashed(value),
+				]),
+			),
+		};
 	},
 	'submissions.trash': (args) => ({ ...args, permanent: false }),
 	'submissions.delete': (args) => ({ ...args, permanent: true }),
 	'pages.embedForm': async (args, site) => {
 		const { block_index, embed_method = 'block', ...rest } = args;
-		if (block_index === undefined) return { ...rest, embed_method };
+		// This one is stored beside the page. The others save the whole page again.
+		if (embed_method === 'metabox') return { ...rest, embed_method };
 		const { form_id, post_id } = args;
 		const page = await site.ask('pages.find', { form_id, post_id });
+		if (typeof page.post_content !== 'string')
+			throw site.fail('the page could not be read. Nothing was changed');
+		if (page.post_content.includes('\\'))
+			throw site.fail(
+				'the page holds a backslash, which Ninja Forms would take out, and that breaks some blocks. Use embed_method metabox, or add the form in WordPress',
+			);
+		if (block_index === undefined) return { ...rest, embed_method };
 		// Ninja Forms puts the form at the end when it does not find the block.
 		if (!rows(page.content_blocks).some((row) => row.index === block_index))
 			throw site.fail(
 				`the page has no block with the index ${block_index}. pages.find shows the ones it has`,
+			);
+		// Next to a block, every block is written anew, with backslashes for these signs.
+		const settings = [...page.post_content.matchAll(/<!--\s+wp:([^]*?)-->/g)];
+		if (settings.some(([, text]) => /[&<>]|--/.test(String(text))))
+			throw site.fail(
+				'the settings of a block on this page hold a sign such as & or <, which Ninja Forms would damage when it puts a form next to a block. Use the placement at_beginning or at_end, or embed_method metabox',
 			);
 		return {
 			...rest,

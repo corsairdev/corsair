@@ -95,7 +95,7 @@ await corsair.ninjaforms.api.actions.delete({ form_id: 900012, action_id: 900007
 
 `actions.list`
 
-Lists what happens after someone sends the form: emails, redirects, texts and storing the submission.
+Lists what happens after someone sends the form: emails, redirects, texts and storing the submission. The text of an email, its sender and who gets a copy are not shown.
 
 **Risk:** `read`
 
@@ -488,7 +488,7 @@ await corsair.ninjaforms.api.fields.listTypes({});
 
 `fields.remove`
 
-Removes a field and every answer people gave to it. When there are answers it stops and says how many submissions hold one. This cannot be undone.
+Removes a field and every answer people gave to it. When there are answers it stops and says how many submissions hold one. Answers of submissions in the trash are not counted, and they go too. This cannot be undone.
 
 **Risk:** `destructive` · **Irreversible**
 
@@ -588,7 +588,7 @@ await corsair.ninjaforms.api.fields.update({
 | `default_value` | `string` | No | What the field starts with. For an html field this is its content |
 | `help_text` | `string` | No | Text behind the question mark next to the label |
 | `admin_label` | `string` | No | Name shown to administrators instead of the label |
-| `options` | `object[]` | No | The whole new list of choices of a list field, in order. Choices that are not in it are gone |
+| `options` | `object[]` | No | The whole new list of choices of a list field, in order. Choices that are not in it are gone, and no choice is selected beforehand any more |
 
 <AccordionGroup>
 <Accordion title="options full type">
@@ -801,7 +801,7 @@ await corsair.ninjaforms.api.forms.duplicate({ form_id: 900012 });
 
 `forms.export`
 
-Gives a form as the text of a .nff file, to keep it or to import it on another site. Submissions are not in it.
+Gives a form as the text of a .nff file, to keep it or to import it on another site. Submissions are not in it. Logins, keys and addresses saved in the actions of add-ons are.
 
 **Risk:** `read`
 
@@ -836,7 +836,7 @@ await corsair.ninjaforms.api.forms.export({ form_id: 12 });
 
 `forms.get`
 
-Gives one form with its settings, fields, actions and calculations. The text of its emails is not in it.
+Gives one form with its settings, fields, actions and calculations. The text of its emails is not in it, nor their sender and who gets a copy.
 
 **Risk:** `read`
 
@@ -1106,9 +1106,9 @@ await corsair.ninjaforms.api.pages.create({ form_id: 900012, post_title: 'Order 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `form_id` | `number \| string` | Yes | Id of the form, from forms.list |
-| `post_title` | `string` | Yes | Title of the new page. It must not be taken yet |
+| `post_title` | `string` | Yes | Title of the new page. It must not be taken yet. If someone takes it at the same moment, the form goes on that page |
 | `post_status` | `draft \| pending \| private \| publish` | Yes | draft keeps it to the people who edit the site |
-| `post_content` | `string` | No | Text above the form, as HTML or blocks |
+| `post_content` | `string` | No | Text above the form, as HTML or blocks, without scripts and backslashes |
 | `post_type` | `page \| post` | No | Whether it is a page or a blog post. Left out, page |
 | `embed_method` | `block \| shortcode \| metabox` | No | Left out, block. shortcode suits the classic editor. metabox shows the form below the content, instead of one that was set that way before |
 
@@ -1132,7 +1132,7 @@ await corsair.ninjaforms.api.pages.create({ form_id: 900012, post_title: 'Order 
 
 `pages.embedForm`
 
-Puts a form on an existing page or post. If the page is published, visitors see the form at once.
+Puts a form on an existing page or post. If the page is published, visitors see the form at once. A page with a backslash in it only takes the metabox, and next to a block some more pages are refused. If the WordPress user may not save unfiltered HTML, WordPress also takes scripts and other special HTML out of the rest of the page.
 
 **Risk:** `destructive`
 

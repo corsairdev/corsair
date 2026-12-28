@@ -133,8 +133,9 @@ export async function before<T>(work: () => Promise<T>): Promise<T> {
 	try {
 		return await work();
 	} catch (error) {
-		// A refusal by the API keeps its status: a 401 has to stay a 401.
-		if (error instanceof ApiError && error.status < 500) throw error;
+		// A refusal by the API keeps its status: a 401 has to stay a 401. A 408 would say that the change may have run.
+		if (error instanceof ApiError && error.status < 500 && error.status !== 408)
+			throw error;
 		throw notSent(
 			`${error instanceof Error ? error.message : 'The check before it failed.'} Nothing was changed.`,
 		);

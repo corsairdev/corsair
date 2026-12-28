@@ -535,7 +535,11 @@ it('puts a form next to a block only when the page has it', async () => {
 		'embed-form': ({ embed_method }) =>
 			embed_method
 				? DONE
-				: { success: true, content_blocks: [{ index: 0 }, { index: 2 }] },
+				: {
+						success: true,
+						post_content: '<p>Hello</p>',
+						content_blocks: [{ index: 0 }, { index: 2 }],
+					},
 	});
 	expect(await fails('pages.embedForm', { ...page, block_index: 1 })).toContain(
 		'no block with the index 1',
@@ -546,6 +550,120 @@ it('puts a form next to a block only when the page has it', async () => {
 		'embed-form',
 		{ ...page, embed_method: 'block', placement_reference: 'block_0' },
 	]);
+});
+
+it('changes a page only when the rest of it stays as it is', async () => {
+	const page = { form_id: 7, post_id: 44 };
+	const look = ['embed-form', page];
+	const beside = { placement: 'before', block_index: 0 };
+	const block = (settings: string) =>
+		`<!-- wp:my/box ${settings} --><p>A & B</p><!-- /wp:my/box -->`;
+	const backslash = 'the page holds a backslash';
+	const sign = 'a sign such as & or <';
+	for (const [post_content, more, words] of [
+		[block('{"n":1}'), {}, ''],
+		[block('{"n":1}'), beside, ''],
+		[block('{"q":"a \\u003c b"}'), {}, backslash],
+		[block('{"q":"a \\u003c b"}'), { embed_method: 'shortcode' }, backslash],
+		['<p>C:\\new</p>', beside, backslash],
+		[block('{"q":"A & B"}'), {}, ''],
+		[block('{"q":"A & B"}'), beside, sign],
+		[block('{"color":"var(--wp)"}'), beside, sign],
+		[undefined, {}, 'the page could not be read'],
+	] as const) {
+		site({
+			'embed-form': ({ embed_method }) =>
+				embed_method
+					? DONE
+					: { success: true, post_content, content_blocks: [{ index: 0 }] },
+		});
+		const change = ['pages.embedForm', { ...page, ...more }] as const;
+		if (words) {
+			expect(await fails(...change)).toContain(words);
+			expect(await status(...change)).toBe(400);
+			expect(ran).toEqual([look, look]);
+		} else {
+			await call(...change);
+			expect(ran[0]).toEqual(look);
+			expect(last()[1]).toMatchObject({ ...page, embed_method: 'block' });
+		}
+	}
+	// This one is stored beside the page.
+	site({ 'embed-form': DONE });
+	await call('pages.embedForm', { ...page, embed_method: 'metabox' });
+	expect(ran).toEqual([['embed-form', { ...page, embed_method: 'metabox' }]]);
+});
+
+it('keeps the numbers of choices and the backslashes of answers', async () => {
+	const fields = [
+		{
+			id: 1,
+			type: 'listselect',
+			settings: {
+				options: [
+					{ label: 'Rye', value: 'rye', calc: '3' },
+					{ label: 'Oat', value: 'oat', calc: '' },
+					{ label: 'Any', value: 'any' },
+				],
+			},
+		},
+		{ id: 2, type: 'listimage' },
+		{ id: 3, type: 'listcountry' },
+		{ id: 4, type: 'liststate' },
+	];
+	const form = { success: true, form: { ...FORM, fields } };
+	const rye = { label: 'Rye bread', value: 'rye' };
+	const others = [
+		{ label: 'Oat', value: 'oat' },
+		{ label: 'Spelt', value: 'spelt' },
+	];
+	for (const [field_id, options, words] of [
+		[1, [...others, rye], 'choice 3 counts in calculations'],
+		[1, [...others, { ...rye, calc: '3.5' }], ''],
+		[1, [...others, { ...rye, calc: '' }], ''],
+		[1, others, ''],
+		[2, others, 'the choices of this field are pictures'],
+		[3, others, 'always shows the countries'],
+		[4, others, ''],
+	] as const) {
+		site({ ...BASE, 'get-form': form, 'update-field': DONE });
+		const change = { form_id: 7, field_id, options };
+		if (words) {
+			expect(await fails('fields.update', change)).toContain(words);
+			expect(names()).toEqual(['get-form']);
+		} else {
+			await call('fields.update', change);
+			expect(last()).toEqual(['update-field', change]);
+		}
+		await call('fields.update', { form_id: 7, field_id, label: 'x' });
+	}
+	site({
+		...BASE,
+		'list-field-types': { success: true, field_types: [{ name: 'listimage' }] },
+	});
+	expect(
+		await fails('fields.add', { form_id: 7, type: 'listimage', label: 'x' }),
+	).toContain('needs pictures');
+	expect(
+		await fails('forms.create', {
+			title: 'x',
+			fields: [{ type: 'listimage', label: 'x' }],
+		}),
+	).toContain('needs pictures');
+	site({
+		...BASE,
+		'get-form': form,
+		'get-submission': { success: true, submission: { id: 5, form_id: 7 } },
+		'update-submission': DONE,
+	});
+	await call('submissions.update', {
+		submission_id: 5,
+		field_values: { 1: 'C:\\new', 2: ['a\\b', 'c'], 3: 4 },
+	});
+	expect(last()[1]).toEqual({
+		submission_id: 5,
+		field_values: { 1: 'C:\\\\new', 2: ['a\\\\b', 'c'], 3: 4 },
+	});
 });
 
 it('changes nothing when the form cannot be read', async () => {
@@ -627,6 +745,41 @@ it('refuses what Ninja Forms would take and get wrong', () => {
 			{ form_id: 7, name: 'a', formula },
 		]),
 		['submissions.update', { submission_id: 5, field_values: {} }],
+		[
+			'fields.add',
+			{
+				form_id: 7,
+				type: 'listcountry',
+				label: 'Land',
+				options: [{ label: 'x', value: 'x' }],
+			},
+		],
+		[
+			'fields.add',
+			{
+				form_id: 7,
+				type: 'listselect',
+				label: 'x',
+				options: [{ label: 'x', value: 'x', calc: '' }],
+			},
+		],
+		[
+			'fields.update',
+			{
+				form_id: 7,
+				field_id: 1,
+				options: [{ label: 'x', value: 'x', calc: 'x' }],
+			},
+		],
+		[
+			'pages.create',
+			{
+				form_id: 7,
+				post_title: 'x',
+				post_status: 'draft',
+				post_content: 'C:\\new',
+			},
+		],
 	];
 	expect(
 		refused.filter(([id, args]) => inputs[id].safeParse(args).success),

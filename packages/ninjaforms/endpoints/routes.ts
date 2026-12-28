@@ -16,7 +16,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'read',
 		description:
-			'Gives one form with its settings, fields, actions and calculations. The text of its emails is not in it.',
+			'Gives one form with its settings, fields, actions and calculations. The text of its emails is not in it, nor their sender and who gets a copy.',
 	},
 	'forms.create': {
 		method: 'POST',
@@ -65,7 +65,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'read',
 		description:
-			'Gives a form as the text of a .nff file, to keep it or to import it on another site. Submissions are not in it.',
+			'Gives a form as the text of a .nff file, to keep it or to import it on another site. Submissions are not in it. Logins, keys and addresses saved in the actions of add-ons are.',
 	},
 	'forms.import': {
 		method: 'POST',
@@ -114,7 +114,7 @@ export const routes = {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
-			'Removes a field and every answer people gave to it. When there are answers it stops and says how many submissions hold one. This cannot be undone.',
+			'Removes a field and every answer people gave to it. When there are answers it stops and says how many submissions hold one. Answers of submissions in the trash are not counted, and they go too. This cannot be undone.',
 	},
 	'actions.list': {
 		method: 'POST',
@@ -122,7 +122,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'read',
 		description:
-			'Lists what happens after someone sends the form: emails, redirects, texts and storing the submission.',
+			'Lists what happens after someone sends the form: emails, redirects, texts and storing the submission. The text of an email, its sender and who gets a copy are not shown.',
 	},
 	'actions.add': {
 		method: 'POST',
@@ -252,7 +252,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'destructive',
 		description:
-			'Puts a form on an existing page or post. If the page is published, visitors see the form at once.',
+			'Puts a form on an existing page or post. If the page is published, visitors see the form at once. A page with a backslash in it only takes the metabox, and next to a block some more pages are refused. If the WordPress user may not save unfiltered HTML, WordPress also takes scripts and other special HTML out of the rest of the page.',
 	},
 	'pages.create': {
 		method: 'POST',

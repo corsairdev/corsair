@@ -56,6 +56,11 @@ function suits(
 		ctx.addIssue({ code: 'custom', path: [...at, name], message });
 	if (field.options && !field.type.startsWith('list'))
 		say('options', 'Only a list field has options');
+	if (field.options && field.type === 'listcountry')
+		say(
+			'options',
+			'This field always shows the countries that Ninja Forms knows',
+		);
 	if (!field.options && CHOICES.includes(field.type))
 		say('options', 'This field needs its choices');
 	if ((field.type === 'starrating') !== (field.number_of_stars !== undefined))
@@ -552,15 +557,17 @@ export const ninjaformsEndpointInputSchemas = {
 							),
 						calc: z
 							.string()
-							.regex(/^-?\d+(\.\d+)?$/)
+							.regex(/^(-?\d+(\.\d+)?)?$/, 'Give a number')
 							.optional()
-							.describe('What the choice counts in a calculation'),
+							.describe(
+								'What the choice counts in a calculation. Needed for a choice that has one now, empty takes it away',
+							),
 					}),
 				)
 				.min(1)
 				.optional()
 				.describe(
-					'The whole new list of choices of a list field, in order. Choices that are not in it are gone',
+					'The whole new list of choices of a list field, in order. Choices that are not in it are gone, and no choice is selected beforehand any more',
 				),
 		})
 		.refine(
@@ -918,15 +925,21 @@ export const ninjaformsEndpointInputSchemas = {
 		post_title: z
 			.string()
 			.min(1)
-			.describe('Title of the new page. It must not be taken yet'),
+			.regex(/^[^\\]*$/, 'Ninja Forms would take the backslashes out')
+			.describe(
+				'Title of the new page. It must not be taken yet. If someone takes it at the same moment, the form goes on that page',
+			),
 		post_status: z
 			.enum(['draft', 'pending', 'private', 'publish'])
 			.describe('draft keeps it to the people who edit the site'),
 		post_content: z
 			.string()
 			.min(1)
+			.regex(/^[^\\]*$/, 'Ninja Forms would take the backslashes out')
 			.optional()
-			.describe('Text above the form, as HTML or blocks'),
+			.describe(
+				'Text above the form, as HTML or blocks, without scripts and backslashes',
+			),
 		post_type: z
 			.enum(['page', 'post'])
 			.optional()
