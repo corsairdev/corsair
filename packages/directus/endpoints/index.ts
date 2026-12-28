@@ -114,7 +114,6 @@ export const endpoints = {
 		replace: operation('files.replace'),
 		delete: operation('files.delete'),
 		download: operation('files.download'),
-		importFromUrl: operation('files.importFromUrl'),
 	},
 	folders: {
 		list: operation('folders.list'),

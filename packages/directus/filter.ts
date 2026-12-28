@@ -40,6 +40,45 @@ export const asks = (part: Raw, field: string): boolean =>
 				([name, value]) => name.includes(field) || asks(value, field),
 			);
 
+const PERSON = ['id', 'first_name', 'last_name', 'email'];
+/**
+ * Whether a condition on the activity stays with who did what. An activity also leads to what was
+ * saved, which holds settings and keys of other services.
+ */
+export const deeds = (
+	where: Raw,
+	names: readonly string[] = [
+		'action',
+		'collection',
+		'item',
+		'timestamp',
+		'user',
+	],
+): boolean =>
+	Object.entries(Object(where)).every(([name, part]) => {
+		if (name === '_and' || name === '_or')
+			return Array.isArray(part) && part.every((one) => deeds(one, names));
+		return (
+			names.includes(name) &&
+			Object.entries(Object(part)).every(([test, value]) =>
+				/^_(?!and$|or$)/.test(test)
+					? Object(value) !== value || Array.isArray(value)
+					: name === 'user' && deeds({ [test]: value }, PERSON),
+			)
+		);
+	});
+
+/** Whether a rule names a field of its own collection, or one of a linked collection. */
+export const uses = (rule: Raw, field: string, own: boolean): boolean =>
+	Object(rule) === rule &&
+	Object.entries(rule as object).some(
+		([name, part]) =>
+			(own &&
+				!Array.isArray(rule) &&
+				name.replace(/^\w+\((.*)\)$/, '$1') === field) ||
+			uses(part, field, own || !(Array.isArray(rule) || name.startsWith('_'))),
+	);
+
 /** Whether a rule for reading leaves out every record that has this value in this field. */
 // A rule can hold any JSON.
 export function hides(rule: Raw, field: string, value: Raw): boolean {

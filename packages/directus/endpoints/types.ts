@@ -1,6 +1,6 @@
 import { FileInputSchema, FileOutputSchema } from 'corsair/http';
 import { z } from 'zod';
-import { asks, narrow } from '../filter';
+import { asks, deeds, narrow } from '../filter';
 
 /** One part of a path: refuses what would leave the part, such as a slash or "..". */
 const segment = z
@@ -78,6 +78,10 @@ const filter = z
 	.refine(
 		(where) => !asks(where, 'auth_data'),
 		'auth_data holds keys people sign in with',
+	)
+	.refine(
+		(where) => !asks(where, '$FOLLOW'),
+		'$FOLLOW leads to tables Directus keeps for itself, with messages and keys. Follow the fields of the collection',
 	);
 /** Fields of an item, by the names they have in Directus. */
 const content = z
@@ -111,11 +115,13 @@ export const directusEndpointInputSchemas = {
 			.string()
 			.min(1)
 			.optional()
-			.describe('Words to look for in the text fields'),
+			.describe(
+				'Words to look for in the text fields. Before Directus 11.17 it is refused where it could look into hidden values',
+			),
 		sort: sorting
 			.optional()
 			.describe(
-				'Field to sort by, with - in front for the other way round, such as -date_created. Several are split by commas',
+				'Field to sort by, with - in front for the other way round, such as -date_created. Several are split by commas. Hidden values, lists and objects are refused',
 			),
 		limit: z
 			.number()
@@ -144,7 +150,9 @@ export const directusEndpointInputSchemas = {
 			.string()
 			.min(1)
 			.optional()
-			.describe('Words to look for in the text fields'),
+			.describe(
+				'Words to look for in the text fields. Before Directus 11.17 it is refused where it could look into hidden values',
+			),
 		limit: z
 			.number()
 			.int()
@@ -358,11 +366,13 @@ export const directusEndpointInputSchemas = {
 			.string()
 			.min(1)
 			.optional()
-			.describe('Words to look for in the text fields'),
+			.describe(
+				'Words to look for in title, description and file name. Each has to be in one of them',
+			),
 		sort: sorting
 			.optional()
 			.describe(
-				'Field to sort by, with - in front for the other way round, such as -date_created. Several are split by commas',
+				'Field to sort by, with - in front for the other way round, such as -date_created. Several are split by commas. Hidden values, lists and objects are refused',
 			),
 		limit: z
 			.number()
@@ -437,31 +447,12 @@ export const directusEndpointInputSchemas = {
 	}),
 	'files.delete': z.strictObject({ id: guid.describe('Id of the file') }),
 	'files.download': z.strictObject({ id: guid.describe('Id of the file') }),
-	'files.importFromUrl': z.strictObject({
-		url: z
-			.url({ protocol: /^https$/ })
-			.describe('Public https address of the file'),
-		title: z.string().min(1).max(255).optional().describe('Title'),
-		description: z
-			.string()
-			.max(5000)
-			.optional()
-			.describe(
-				'What the file shows. Many sites use it as the text for a picture',
-			),
-		tags: z
-			.array(z.string().min(1).max(100))
-			.max(50)
-			.optional()
-			.describe('Tags'),
-		folder: guid.optional().describe('Id of the folder, from folders.list'),
-	}),
 	'folders.list': z.strictObject({
 		search: z
 			.string()
 			.min(1)
 			.optional()
-			.describe('Words to look for in the text fields'),
+			.describe('Words to look for in the name'),
 	}),
 	'folders.create': z.strictObject({
 		name: z.string().min(1).max(255).describe('Name'),
@@ -697,11 +688,13 @@ export const directusEndpointInputSchemas = {
 			.string()
 			.min(1)
 			.optional()
-			.describe('Words to look for in the text fields'),
+			.describe(
+				'Words to look for in names and email addresses. Each has to be in one of them',
+			),
 		sort: sorting
 			.optional()
 			.describe(
-				'Field to sort by, with - in front for the other way round, such as -date_created. Several are split by commas',
+				'Field to sort by, with - in front for the other way round, such as -date_created. Several are split by commas. Hidden values, lists and objects are refused',
 			),
 		limit: z
 			.number()
@@ -724,6 +717,12 @@ export const directusEndpointInputSchemas = {
 			.optional()
 			.describe(
 				'Id of the role, from roles.list. It decides what the person may do. Left out, nothing',
+			),
+		administrator: z
+			.boolean()
+			.optional()
+			.describe(
+				'true when the role is meant to make an administrator, who may see and change everything. Without it such a role is refused',
 			),
 		first_name: z.string().max(255).optional().describe('First name'),
 		last_name: z.string().max(255).optional().describe('Last name'),
@@ -754,6 +753,12 @@ export const directusEndpointInputSchemas = {
 				.enum(['active', 'suspended', 'archived'])
 				.optional()
 				.describe('active, or one of the two that cannot sign in'),
+			administrator: z
+				.boolean()
+				.optional()
+				.describe(
+					'true when the role is meant to make an administrator, or when an administrator gets a new password or email. Without it both are refused',
+				),
 			first_name: z.string().max(255).optional().describe('First name'),
 			last_name: z.string().max(255).optional().describe('Last name'),
 			title: z.string().max(255).optional().describe('Job title'),
@@ -766,7 +771,7 @@ export const directusEndpointInputSchemas = {
 				.describe('Language of the app for them, such as de-DE'),
 		})
 		.refine(
-			({ id, ...change }) => Object.keys(change).length > 0,
+			({ id, administrator, ...change }) => Object.keys(change).length > 0,
 			'Give at least one field to change',
 		),
 	'users.delete': z.strictObject({
@@ -777,6 +782,12 @@ export const directusEndpointInputSchemas = {
 		role: guid.describe(
 			'Id of the role, from roles.list. It decides what the person may do',
 		),
+		administrator: z
+			.boolean()
+			.optional()
+			.describe(
+				'true when the role is meant to make an administrator, who may see and change everything. Without it such a role is refused',
+			),
 	}),
 	'roles.list': z.strictObject({}),
 	'comments.list': z.strictObject({
@@ -834,6 +845,10 @@ export const directusEndpointInputSchemas = {
 			.describe('Records on one page. Left out, 50'),
 		page: z.number().int().min(1).optional().describe('Page number, from 1'),
 		where: filter
+			.refine(
+				(where) => deeds(where),
+				'Only action, collection, item, timestamp and user can be asked for, and of the user id, first_name, last_name and email',
+			)
 			.optional()
 			.describe(
 				'Conditions on action, collection, item, timestamp and user, such as {"action":{"_eq":"delete"}}. Several fields must all match; _and and _or take lists of conditions. Tests: _eq, _neq, _in, _nin, _lt, _lte, _gt, _gte, _between, _null, _nnull, _empty, _nempty, _contains, _icontains, _ncontains, _starts_with, _ends_with. A linked record is reached by its field, such as {"author":{"last_name":{"_eq":"Example"}}}, and $NOW(-7 days) is a date',
@@ -971,9 +986,6 @@ export const directusEndpointOutputSchemas = {
 	}),
 	'files.delete': z.looseObject({ deleted: z.literal(true) }),
 	'files.download': FileOutputSchema,
-	'files.importFromUrl': z.looseObject({
-		file: z.looseObject({ id: z.string() }).nullable(),
-	}),
 	'folders.list': z.looseObject({
 		folders: z.array(
 			z.looseObject({
@@ -1144,6 +1156,7 @@ export const directusEndpointOutputSchemas = {
 				status: text.nullish(),
 				trigger: text.nullish(),
 				collections: z.array(z.string()).nullish(),
+				scope: z.array(z.string()).nullish(),
 				method: text.nullish(),
 				schedule: text.nullish(),
 			}),

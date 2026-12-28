@@ -153,6 +153,21 @@ const cms = (): Record<string, unknown> => ({
 	'DELETE /items/articles/5': null,
 	'POST /items/notes': { id: 1, text: 'x' },
 	'GET /users/me': { id: 'me', email: 'agent@example.org' },
+	'GET /server/info': { version: '12.8.0' },
+	'GET /roles': [
+		{
+			id: NO,
+			name: 'Editor',
+			policies: [{ policy: { name: 'Edit', admin_access: false } }],
+		},
+		{
+			id: 'boss',
+			name: 'Boss',
+			policies: [{ policy: { name: 'All', admin_access: true } }],
+		},
+		{ id: 'deputy', name: 'Deputy', parent: 'boss', policies: [] },
+	],
+	'GET /permissions': [],
 });
 
 /** Answers by method and path. What is not in the table is refused, the way Directus does it. */
@@ -227,6 +242,22 @@ it.each([
 			{ author: { 'json(auth_data)': { _eq: 'a' } } },
 		],
 	},
+	{
+		author: {
+			'$FOLLOW(directus_notifications,recipient)': {
+				message: { _contains: 'a' },
+			},
+		},
+	},
+	{
+		_and: [
+			{
+				'$FOLLOW(directus_flows,user_created)': {
+					_some: { name: { _eq: 'a' } },
+				},
+			},
+		],
+	},
 ])('refuses the filter %j', (where) => {
 	expect(inputs['items.list'].safeParse({ ...A, where }).success).toBe(false);
 });
@@ -280,24 +311,56 @@ it.each([
 ] as const)('%s keeps %j from visitors', async (id, args) => {
 	serve({ 'VISITOR GET /items/notes': [] });
 	expect(await says(id, { ...A, ...args })).toMatch(
-		/visitors may read .* Use items\.(create|update)Live/,
+		/(articles has drafts, so only items with status draft|visitors may read notes).* Use items\.(create|update)Live/,
+	);
+	expect(changes()).toEqual([]);
+	// A site can read them with a token of its own.
+	serve({
+		'VISITOR GET /items/articles': undefined,
+		'VISITOR GET /items/notes': [],
+	});
+	expect(await says(id, { ...A, ...args })).toMatch(
+		/Use items\.(create|update)Live/,
 	);
 	expect(changes()).toEqual([]);
 });
 
-it('takes any item where visitors may not look, and nothing where a draft cannot be told', async () => {
-	serve({ 'VISITOR GET /items/articles': undefined });
-	await run('items.update', { ...A, id: 6, data: { title: 'x' } });
-	expect(changes()).toHaveLength(1);
+it('takes what no site can show by a status, and nothing where a draft cannot be told', async () => {
+	const closed = { 'VISITOR GET /items/articles': undefined };
+	const about = (meta: unknown) => ({
+		'GET /collections/articles': { collection: 'articles', meta },
+	});
 	for (const meta of [
 		null,
 		{ archive_field: 'status', unarchive_value: 'published' },
 		{ archive_field: 'status', unarchive_value: null },
 	]) {
-		serve({ 'GET /collections/articles': { collection: 'articles', meta } });
+		serve({ ...closed, ...about(meta) });
+		await run('items.update', { ...A, id: 6, data: { title: 'x' } });
+		await run('items.create', { ...A, data: { title: 'x' } });
+		expect(changes()).toHaveLength(2);
+		if (meta) {
+			expect(
+				await says('items.update', {
+					...A,
+					id: 5,
+					data: { status: 'published' },
+				}),
+			).toContain('no value in it for drafts. Use items.updateLive');
+			expect(
+				await says('items.create', {
+					...A,
+					data: { title: 'x', status: 'published' },
+				}),
+			).toContain('no value in it for drafts. Use items.createLive');
+			expect(changes()).toHaveLength(2);
+		}
+		calls = [];
+		serve(about(meta));
 		expect(
 			await says('items.create', { ...A, data: { title: 'x' } }),
 		).toContain('no status field with a value for drafts');
+		expect(changes()).toEqual([]);
 	}
 	serve({
 		'GET /items/articles/5': {
@@ -308,7 +371,211 @@ it('takes any item where visitors may not look, and nothing where a draft cannot
 	expect(
 		await says('items.update', { ...A, id: 5, data: { title: 'x' } }),
 	).toContain('items.updateLive');
-	expect(changes()).toHaveLength(1);
+	serve({ ...closed, 'GET /collections/articles': undefined });
+	expect(
+		await says('items.update', { ...A, id: 5, data: { title: 'x' } }),
+	).toContain('and whether a site shows this. Use items.updateLive');
+	expect(changes()).toEqual([]);
+});
+
+const HIDDEN = () =>
+	refused('INVALID_QUERY', 400, {
+		reason: 'Field with "conceal" special does not allow this',
+	});
+it.each([
+	[
+		'items.list',
+		{ ...A, sort: '-door_code,title' },
+		'/items/articles',
+		[{ door_code: { _eq: null } }, { title: { _eq: null } }],
+	],
+	[
+		'items.list',
+		{ ...A, sort: 'author.token' },
+		'/items/articles',
+		[{ author: { token: { _eq: null } } }],
+	],
+	[
+		'users.list',
+		{ sort: 'tfa_secret' },
+		'/users',
+		[{ tfa_secret: { _eq: null } }],
+	],
+	[
+		'files.list',
+		{ sort: 'uploaded_by.password' },
+		'/files',
+		[{ uploaded_by: { password: { _eq: null } } }],
+	],
+	[
+		'items.aggregate',
+		{
+			...A,
+			aggregate: { count: ['*'], min: ['door_code'] },
+			groupBy: ['year(updated)', 'status'],
+		},
+		'/items/articles',
+		[
+			{ door_code: { _eq: null } },
+			{ updated: { _eq: null } },
+			{ status: { _eq: null } },
+		],
+	],
+] as const)(
+	'%s asks first whether %j names a hidden value',
+	async (id, args, path, tests) => {
+		serve({ [`GET ${path}`]: HIDDEN() });
+		expect(await failure(run(id, args))).toMatchObject({
+			status: 400,
+			message: expect.stringContaining('takes no hidden values'),
+		});
+		expect(calls.map(({ url }) => url)).toEqual([
+			`${path}?filter=${JSON.stringify({ _and: tests })}&limit=0`,
+		]);
+		serve({ [`GET ${path}`]: refused('FORBIDDEN') });
+		expect(await failure(run(id, args))).toMatchObject({ status: 403 });
+		serve({ [`GET ${path}`]: [] });
+		calls = [];
+		await run(id, args);
+		expect(calls).toHaveLength(2);
+	},
+);
+
+it('counts all items without a look before it', async () => {
+	serve({ 'GET /items/articles': [{ count: 3 }] });
+	expect(
+		await run('items.aggregate', { ...A, aggregate: { count: ['*'] } }),
+	).toEqual({ groups: [{ count: 3 }] });
+	expect(calls).toHaveLength(1);
+});
+
+it.each([
+	['12.8.0', {}, true],
+	['11.17.0', {}, true],
+	['11.16.9', {}, false],
+	[undefined, {}, false],
+	[
+		'11.2.0',
+		{
+			'GET /fields/articles': [
+				field('id', 'integer'),
+				field('title'),
+				field('door_code', 'hash', ['hash', 'conceal']),
+			],
+		},
+		true,
+	],
+	[
+		'11.2.0',
+		{
+			'GET /fields/articles': [field('title')],
+			'GET /permissions/me': {
+				articles: { read: { access: 'full', fields: ['title'] } },
+			},
+		},
+		false,
+	],
+	['11.2.0', { 'GET /fields/articles': undefined }, false],
+])(
+	'searches items on %s only where nothing hidden is found (%#)',
+	async (version, more, fine) => {
+		for (const [id, args] of [
+			['items.list', {}],
+			['items.aggregate', { aggregate: { count: ['*'] } }],
+		] as const) {
+			serve({
+				'GET /fields/articles': [
+					field('title'),
+					field('pin', 'string', ['conceal']),
+				],
+				'GET /server/info': { version },
+				'GET /items/articles': [],
+				'GET /permissions/me': {
+					articles: { read: { access: 'full', fields: ['*'] } },
+				},
+				...more,
+			});
+			calls = [];
+			const search = run(id, { ...A, ...args, search: 'summer' });
+			if (fine) await search;
+			else
+				expect(await failure(search)).toMatchObject({
+					status: 400,
+					message: expect.stringContaining(
+						'before Directus 11.17 a search can look into hidden values',
+					),
+				});
+			expect(calls.some(({ url }) => url.includes('search=summer'))).toBe(fine);
+		}
+	},
+);
+
+it('searches people, files and folders by the fields it shows', async () => {
+	serve({ 'GET /users': [], 'GET /files': [], 'GET /folders': [] });
+	const test = (names: string[], word: string) => ({
+		_or: names.map((name) => ({ [name]: { _icontains: word } })),
+	});
+	const status = { status: { _eq: 'active' } };
+	await run('users.list', { search: ' Kim  example', where: status });
+	await run('files.list', { search: 'summer', folder: NO });
+	await run('folders.list', { search: 'summer' });
+	const people = ['first_name', 'last_name', 'email'];
+	expect(
+		calls.map(({ url }) =>
+			JSON.parse(new URLSearchParams(url.split('?')[1]).get('filter')!),
+		),
+	).toEqual([
+		{
+			_and: [{ _and: [test(people, 'Kim'), test(people, 'example')] }, status],
+		},
+		{
+			_and: [
+				{ folder: { _eq: NO } },
+				{
+					_and: [test(['title', 'description', 'filename_download'], 'summer')],
+				},
+			],
+		},
+		{ _and: [test(['name'], 'summer')] },
+	]);
+	expect(calls.some(({ url }) => url.includes('search='))).toBe(false);
+});
+
+it.each([
+	[{ action: { _eq: 'delete' }, collection: { _in: ['articles'] } }, true],
+	[
+		{
+			_and: [
+				{ user: { email: { _contains: 'kim' } } },
+				{
+					_or: [{ user: { _eq: NO } }, { timestamp: { _gt: '$NOW(-1 day)' } }],
+				},
+			],
+		},
+		true,
+	],
+	[{ user: { _and: [{ first_name: { _eq: 'Kim' } }] } }, true],
+	[
+		{
+			revisions: {
+				data: {
+					_json: { 'options.headers[0].value': { _starts_with: 'Bearer s' } },
+				},
+			},
+		},
+		false,
+	],
+	[
+		{ _or: [{ action: { _eq: 'x' } }, { revisions: { id: { _gt: 0 } } }] },
+		false,
+	],
+	[{ user: { token: { _nnull: true } } }, false],
+	[{ user: { role: { name: { _eq: 'x' } } } }, false],
+	[{ user: { _some: { token: { _nnull: true } } } }, false],
+	[{ comment: { _contains: 'x' } }, false],
+	[{ action: { name: { _eq: 'x' } } }, false],
+])('asks the activity %j', (where, fine) => {
+	expect(inputs['activity.list'].safeParse({ where }).success).toBe(fine);
 });
 
 it.each([
@@ -885,14 +1152,14 @@ describe('fields', () => {
 				Object.keys(body as object),
 			]),
 		).toEqual([
+			['PATCH', '/fields/articles/editor', ['meta']],
 			[
 				'POST',
 				'/relations',
 				['collection', 'field', 'related_collection', 'schema', 'meta'],
 			],
-			['PATCH', '/fields/articles/editor', ['meta']],
 		]);
-		expect(changes()[1]!.body).toEqual({
+		expect(changes()[0]!.body).toEqual({
 			meta: { note: 'Who checks it', required: true },
 		});
 		serve({
@@ -904,11 +1171,83 @@ describe('fields', () => {
 		expect(await says('fields.createLink', uuids)).toContain(
 			'has a field editor already',
 		);
-		// The link is made, so a refusal of the settings is no "nothing happened".
+		// Without the settings the link is not made, so the same call again finishes both.
 		serve({ ...all, 'PATCH /fields/articles/editor': refused('FORBIDDEN') });
+		calls = [];
+		expect(await failure(run('fields.createLink', uuids))).toMatchObject({
+			status: 403,
+		});
+		expect(changes().map(({ method }) => method)).toEqual(['PATCH']);
+		serve({ ...all, 'POST /relations': refused('FORBIDDEN') });
 		expect(await failure(run('fields.createLink', uuids))).not.toHaveProperty(
 			'status',
 		);
+	});
+	const rule = (
+		collection: string,
+		permissions: unknown,
+		validation: unknown = null,
+	) => ({ 'GET /permissions': [{ collection, permissions, validation }] });
+	const gone = {
+		'GET /fields/articles/title': field('title'),
+		'GET /fields/articles/author': field('author', 'uuid'),
+		'DELETE /fields/articles/title': null,
+		'DELETE /fields/articles/author': null,
+		'DELETE /collections/articles': null,
+	};
+	it('keeps the status field', async () => {
+		serve({ 'GET /fields/articles/status': field('status') });
+		expect(await says('fields.delete', { ...A, field: 'status' })).toContain(
+			'this is the status field',
+		);
+		expect(changes()).toEqual([]);
+	});
+	it.each([
+		[
+			rule('articles', {
+				_and: [{ price: { _gt: 0 } }, { title: { _nempty: true } }],
+			}),
+			false,
+		],
+		[rule('articles', null, { title: { _nnull: true } }), false],
+		[rule('articles', { 'year(title)': { _eq: 1 } }), false],
+		[rule('notes', { article: { title: { _eq: 'x' } } }), false],
+		[rule('notes', { title: { _eq: 'x' } }), true],
+		[rule('articles', { status: { _in: ['title'] } }), true],
+		[{ 'GET /permissions': refused('FORBIDDEN') }, false],
+	])(
+		'deletes a field only where no rule needs it (%#)',
+		async (rules, fine) => {
+			serve({ ...gone, ...rules });
+			if (fine)
+				expect(await run('fields.delete', { ...A, field: 'title' })).toEqual({
+					deleted: true,
+				});
+			else
+				expect(await says('fields.delete', { ...A, field: 'title' })).toMatch(
+					/a rule of a policy uses this field|may not do this/,
+				);
+			expect(changes()).toHaveLength(fine ? 1 : 0);
+		},
+	);
+	it('looks at the list on the other side of a link, and at the links to a collection', async () => {
+		serve({
+			...gone,
+			...rule('people', { articles: { _some: { title: { _eq: 'x' } } } }),
+			'GET /relations': [
+				link('articles', 'author', 'people', { one_field: 'articles' }),
+			],
+		});
+		expect(await says('fields.delete', { ...A, field: 'author' })).toContain(
+			'a rule of a policy uses this field',
+		);
+		serve({ ...gone, ...rule('notes', { article: { _nnull: true } }) });
+		expect(await says('collections.delete', A)).toContain(
+			'a rule of a policy uses this field or a link to it',
+		);
+		expect(changes()).toEqual([]);
+		serve(gone);
+		expect(await run('collections.delete', A)).toEqual({ deleted: true });
 	});
 	it('keeps the words of the values that stay', async () => {
 		const blue = { text: 'Deep blue', value: 'blue', color: '#00f' };
@@ -1007,6 +1346,70 @@ describe('users', () => {
 			);
 		expect(changes()).toEqual([]);
 	});
+	it.each(['boss', 'deputy'])(
+		'gives the rights of an administrator only when that is said (%s)',
+		async (role) => {
+			const who = { id: NO, role: 'boss' };
+			const table = {
+				'GET /users': [],
+				'POST /users': who,
+				[`GET /users/${NO}`]: who,
+				[`PATCH /users/${NO}`]: who,
+				'POST /users/invite': null,
+			};
+			const add = {
+				email: 'sam@example.org',
+				password: 'example-Passw0rd',
+				role,
+			};
+			for (const [id, args] of [
+				['users.create', add],
+				['users.invite', { email: add.email, role }],
+				['users.update', { id: NO, role }],
+				['users.update', { id: NO, password: add.password }],
+				['users.update', { id: NO, email: add.email }],
+			] as const) {
+				serve(table);
+				calls = [];
+				expect(await failure(run(id, args))).toMatchObject({
+					status: 400,
+					message: expect.stringContaining(
+						'makes an administrator, who may see and change everything. Give administrator: true',
+					),
+				});
+				expect(changes()).toEqual([]);
+				if (id === 'users.invite') continue;
+				await run(id, { ...args, administrator: true });
+				expect(changes()).toHaveLength(1);
+				expect(changes()[0]!.body).not.toHaveProperty('administrator');
+			}
+			serve({
+				...table,
+				'GET /roles': [
+					json({ errors: [{ extensions: { code: 'FORBIDDEN' } }] }, 403),
+					json({ data: [{ id: role, name: 'x' }] }),
+				],
+			});
+			expect(await says('users.create', add)).toContain(
+				'the token may not see whether this role makes an administrator',
+			);
+			serve({ ...table, 'GET /roles': [] });
+			expect(await failure(run('users.create', add))).toMatchObject({
+				status: 404,
+			});
+		},
+	);
+	it('changes other details of an administrator as they are', async () => {
+		serve({
+			[`GET /users/${NO}`]: { id: NO, role: 'boss' },
+			[`PATCH /users/${NO}`]: { id: NO },
+		});
+		await run('users.update', { id: NO, location: 'Berlin' });
+		expect(changes()[0]!.body).toEqual({ location: 'Berlin' });
+		expect(
+			inputs['users.update'].safeParse({ id: NO, administrator: true }).success,
+		).toBe(false);
+	});
 	it('shows no sign-in secrets', async () => {
 		serve({
 			[`GET /users/${NO}`]: {
@@ -1103,7 +1506,64 @@ describe('flows.run', () => {
 		await run('flows.run', { id: NO, ...A, ids: [5] });
 		expect(calls.at(-1)!.body).toEqual({ collection: 'articles', keys: [5] });
 	});
+	it('gives back neither the request nor the settings of the server', async () => {
+		const answer = (body: unknown) => ({
+			...flow('webhook', { method: 'POST' }),
+			[`POST /flows/trigger/${NO}`]: new Response(
+				typeof body === 'string' ? body : JSON.stringify(body),
+			),
+		});
+		serve(
+			answer({
+				$trigger: {
+					body: { a: 1 },
+					headers: { authorization: 'Bearer fixture' },
+				},
+				$last: [{ headers: { 'x-key': 'k' }, data: 'It has fixture in it' }],
+				$env: { SHOP: 'k' },
+				$accountability: { user: 'me' },
+			}),
+		);
+		expect(await run('flows.run', { id: NO })).toEqual({
+			started: true,
+			result: {
+				$trigger: { body: { a: 1 } },
+				$last: [{ data: 'It has ********** in it' }],
+			},
+		});
+		serve(answer('Hello Bearer fixture'));
+		expect(await run('flows.run', { id: NO })).toEqual({
+			started: true,
+			result: 'Hello Bearer **********',
+		});
+	});
 	it('shows no settings of an automation that can hold keys', async () => {
+		serve({
+			'GET /flows': [
+				{
+					id: NO,
+					name: 'On save',
+					trigger: 'event',
+					options: {
+						type: 'action',
+						scope: ['items.create'],
+						collections: ['articles'],
+						secret: 'x',
+					},
+				},
+			],
+		});
+		expect(await run('flows.list', {})).toEqual({
+			flows: [
+				{
+					id: NO,
+					name: 'On save',
+					trigger: 'event',
+					scope: ['items.create'],
+					collections: ['articles'],
+				},
+			],
+		});
 		serve({
 			'GET /flows': [
 				{

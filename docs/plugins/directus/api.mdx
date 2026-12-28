@@ -181,7 +181,7 @@ await corsair.directus.api.collections.create({
 
 `collections.delete`
 
-Deletes a collection with all its items, their history and its permissions for good. Fields in other collections that point to it are deleted too. Needs an administrator.
+Deletes a collection with all its items, their history and its permissions for good. Fields in other collections that point to it are deleted too, and it is refused when a rule of a policy uses one of them. Needs an administrator.
 
 **Risk:** `destructive` · **Irreversible**
 
@@ -516,7 +516,7 @@ await corsair.directus.api.fields.createLink({ collection: 'articles', field: 'a
 
 `fields.delete`
 
-Deletes a field with its values in every item for good. Needs an administrator.
+Deletes a field with its values in every item for good. A list in another collection that shows this link goes too. The status field is refused, and so is a field that a rule of a policy uses. Needs an administrator.
 
 **Risk:** `destructive` · **Irreversible**
 
@@ -703,51 +703,6 @@ await corsair.directus.api.files.get({ id: '4d2f8a3c-1b6e-4f7a-8c9d-0e1f2a3b4c5d
 
 ---
 
-### importFromUrl
-
-`files.importFromUrl`
-
-Has Directus fetch a file from a public address and keep a copy. It gets the address /assets/&lt;id&gt;, which everyone can open where visitors may read files.
-
-**Risk:** `write`
-
-```ts
-await corsair.directus.api.files.importFromUrl({ url: 'https://example.org/picture.png', title: 'Example picture' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `url` | `string` | Yes | Public https address of the file |
-| `title` | `string` | No | Title |
-| `description` | `string` | No | What the file shows. Many sites use it as the text for a picture |
-| `tags` | `string[]` | No | Tags |
-| `folder` | `string` | No | Id of the folder, from folders.list |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `file` | `object \| null` | Yes | — |
-
-<AccordionGroup>
-<Accordion title="file full type">
-
-```text
-{
-  id: string
-} | null
-```
-</Accordion>
-</AccordionGroup>
-
-
-
----
-
 ### list
 
 `files.list`
@@ -768,8 +723,8 @@ await corsair.directus.api.files.list({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `search` | `string` | No | Words to look for in the text fields |
-| `sort` | `string` | No | Field to sort by, with - in front for the other way round, such as -date_created. Several are split by commas |
+| `search` | `string` | No | Words to look for in title, description and file name. Each has to be in one of them |
+| `sort` | `string` | No | Field to sort by, with - in front for the other way round, such as -date_created. Several are split by commas. Hidden values, lists and objects are refused |
 | `limit` | `number` | No | Records on one page. Left out, 50 |
 | `page` | `number` | No | Page number, from 1 |
 | `where` | `Record<string, JsonValue>` | No | Conditions, such as &#123;"status":&#123;"_eq":"published"&#125;&#125;. Several fields must all match; _and and _or take lists of conditions. Tests: _eq, _neq, _in, _nin, _lt, _lte, _gt, _gte, _between, _null, _nnull, _empty, _nempty, _contains, _icontains, _ncontains, _starts_with, _ends_with. A linked record is reached by its field, such as &#123;"author":&#123;"last_name":&#123;"_eq":"Example"&#125;&#125;&#125;, and $NOW(-7 days) is a date |
@@ -911,7 +866,7 @@ await corsair.directus.api.files.update({ id: '4d2f8a3c-1b6e-4f7a-8c9d-0e1f2a3b4
 
 `files.upload`
 
-Uploads a file. It gets the address /assets/&lt;id&gt;, which everyone can open where visitors may read files.
+Uploads a file. It gets the address /assets/&lt;id&gt;, which everyone can open where visitors may read files. A page that lists this folder shows it at once. Automations set up in Directus can run on this and send emails.
 
 **Risk:** `write`
 
@@ -979,7 +934,7 @@ string | {
 
 `flows.list`
 
-Lists the automations, up to 200, with what starts them. flows.run starts the ones with trigger webhook or manual.
+Lists the automations, up to 200, with what starts them. One with trigger event runs by itself: scope names what sets it off, such as items.create, and collections where. flows.run starts the ones with trigger webhook or manual.
 
 **Risk:** `read`
 
@@ -1007,6 +962,7 @@ await corsair.directus.api.flows.list({});
   status?: string | number | null,
   trigger?: string | number | null,
   collections?: string[] | null,
+  scope?: string[] | null,
   method?: string | number | null,
   schedule?: string | number | null
 }[]
@@ -1022,7 +978,7 @@ await corsair.directus.api.flows.list({});
 
 `flows.run`
 
-Starts an automation, which can send emails, call other services or change data. Look it up with flows.list first.
+Starts an automation, which can send emails, call other services or change data. Look it up with flows.list first. result is what it answers, without the headers of the request and the settings of the server.
 
 **Risk:** `destructive`
 
@@ -1148,7 +1104,7 @@ await corsair.directus.api.folders.list({});
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `search` | `string` | No | Words to look for in the text fields |
+| `search` | `string` | No | Words to look for in the name |
 
 
 
@@ -1247,7 +1203,7 @@ await corsair.directus.api.items.aggregate({
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `collection` | `string` | Yes | Name of the collection, from collections.list |
-| `search` | `string` | No | Words to look for in the text fields |
+| `search` | `string` | No | Words to look for in the text fields. Before Directus 11.17 it is refused where it could look into hidden values |
 | `limit` | `number` | No | The most groups. Left out, 100 |
 | `aggregate` | `object` | Yes | What to work out, each with its fields, such as &#123;"count":["*"],"sum":["price"]&#125; |
 | `groupBy` | `string[]` | No | Work it out for each value of these fields. A date can be grouped as month(date_created) |
@@ -1295,7 +1251,7 @@ await corsair.directus.api.items.aggregate({
 
 `items.create`
 
-Adds an item. Where visitors may read the collection, only drafts are saved this way: the item needs the draft value of its status field, the token has to see the rules for visitors, and items.createLive takes the rest. The reply is null where the token may not read what it saved, and notInReply names fields that did not come back: they do not exist, or the token may not use them.
+Adds an item. In a collection with a status field only drafts are saved this way, so the item needs the draft value of that field. Where visitors may read the collection, it needs such a field, and the token has to see the rules for visitors. Without a status field, a site that reads Directus with its own token shows this at once. items.createLive takes the rest. Automations set up in Directus can run on this and send emails. The reply is null where the token may not read what it saved, and notInReply names fields that did not come back: they do not exist, or the token may not use them.
 
 **Risk:** `write`
 
@@ -1385,7 +1341,7 @@ await corsair.directus.api.items.createLive({
 
 `items.createMany`
 
-Adds up to 100 items, all or none. Where visitors may read the collection, only drafts are saved this way: the item needs the draft value of its status field, the token has to see the rules for visitors, and items.createLive takes the rest. The reply is null where the token may not read what it saved, and notInReply names fields that did not come back: they do not exist, or the token may not use them.
+Adds up to 100 items, all or none. In a collection with a status field only drafts are saved this way, so the item needs the draft value of that field. Where visitors may read the collection, it needs such a field, and the token has to see the rules for visitors. Without a status field, a site that reads Directus with its own token shows this at once. items.createLive takes the rest. Automations set up in Directus can run on this and send emails. The reply is null where the token may not read what it saved, and notInReply names fields that did not come back: they do not exist, or the token may not use them.
 
 **Risk:** `write`
 
@@ -1561,8 +1517,8 @@ await corsair.directus.api.items.list({
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `collection` | `string` | Yes | Name of the collection, from collections.list |
-| `search` | `string` | No | Words to look for in the text fields |
-| `sort` | `string` | No | Field to sort by, with - in front for the other way round, such as -date_created. Several are split by commas |
+| `search` | `string` | No | Words to look for in the text fields. Before Directus 11.17 it is refused where it could look into hidden values |
+| `sort` | `string` | No | Field to sort by, with - in front for the other way round, such as -date_created. Several are split by commas. Hidden values, lists and objects are refused |
 | `limit` | `number` | No | Records on one page. Left out, 50 |
 | `page` | `number` | No | Page number, from 1 |
 | `where` | `Record<string, JsonValue>` | No | Conditions, such as &#123;"status":&#123;"_eq":"published"&#125;&#125;. Several fields must all match; _and and _or take lists of conditions. Tests: _eq, _neq, _in, _nin, _lt, _lte, _gt, _gte, _between, _null, _nnull, _empty, _nempty, _contains, _icontains, _ncontains, _starts_with, _ends_with. A linked record is reached by its field, such as &#123;"author":&#123;"last_name":&#123;"_eq":"Example"&#125;&#125;&#125;, and $NOW(-7 days) is a date |
@@ -1595,7 +1551,7 @@ await corsair.directus.api.items.list({
 
 `items.update`
 
-Changes an item; fields you leave out stay. Where visitors may read the collection, only drafts are saved this way: the item needs the draft value of its status field, the token has to see the rules for visitors, and items.updateLive changes and publishes the rest.
+Changes an item. Fields you leave out stay, but a field that holds a list or an object is replaced whole. In a collection with a status field only drafts are saved this way, so the item needs the draft value of that field. Where visitors may read the collection, it needs such a field, and the token has to see the rules for visitors. Without a status field, a site that reads Directus with its own token shows this at once. items.updateLive changes and publishes the rest. Automations set up in Directus can run on this and send emails.
 
 **Risk:** `write`
 
@@ -1642,7 +1598,7 @@ await corsair.directus.api.items.update({
 
 `items.updateLive`
 
-Changes an item also where visitors see the change at once, and publishes one by its status field. Fields you leave out stay.
+Changes an item also where visitors see the change at once, and publishes one by its status field. Fields you leave out stay, but a field that holds a list or an object is replaced whole.
 
 **Risk:** `destructive`
 
@@ -1689,7 +1645,7 @@ await corsair.directus.api.items.updateLive({
 
 `items.updateMany`
 
-Changes up to 100 items in the same way, all or none. Visitors see it at once where they may read the collection.
+Changes up to 100 items in the same way, all or none. Visitors see it at once where they may read the collection. Fields you leave out stay, but a field that holds a list or an object is replaced whole.
 
 **Risk:** `destructive`
 
@@ -2033,7 +1989,7 @@ await corsair.directus.api.singletons.get({
 
 `singletons.update`
 
-Changes a collection that holds a single item, such as the settings of a site. The whole site can show it at once.
+Changes a collection that holds a single item, such as the settings of a site. The whole site can show it at once. Fields you leave out stay, but a field that holds a list or an object is replaced whole.
 
 **Risk:** `destructive`
 
@@ -2095,6 +2051,7 @@ await corsair.directus.api.users.create({ email: 'sam@example.org', password: 'e
 | `email` | `string` | Yes | Email address to sign in with |
 | `password` | `string` | Yes | Password to sign in with |
 | `role` | `string` | No | Id of the role, from roles.list. It decides what the person may do. Left out, nothing |
+| `administrator` | `boolean` | No | true when the role is meant to make an administrator, who may see and change everything. Without it such a role is refused |
 | `first_name` | `string` | No | First name |
 | `last_name` | `string` | No | Last name |
 | `title` | `string` | No | Job title |
@@ -2214,6 +2171,7 @@ await corsair.directus.api.users.invite({ email: 'sam@example.org', role: '8b7c0
 |------|------|----------|-------------|
 | `email` | `string` | Yes | Email address |
 | `role` | `string` | Yes | Id of the role, from roles.list. It decides what the person may do |
+| `administrator` | `boolean` | No | true when the role is meant to make an administrator, who may see and change everything. Without it such a role is refused |
 
 
 
@@ -2247,8 +2205,8 @@ await corsair.directus.api.users.list({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `search` | `string` | No | Words to look for in the text fields |
-| `sort` | `string` | No | Field to sort by, with - in front for the other way round, such as -date_created. Several are split by commas |
+| `search` | `string` | No | Words to look for in names and email addresses. Each has to be in one of them |
+| `sort` | `string` | No | Field to sort by, with - in front for the other way round, such as -date_created. Several are split by commas. Hidden values, lists and objects are refused |
 | `limit` | `number` | No | Records on one page. Left out, 50 |
 | `page` | `number` | No | Page number, from 1 |
 | `where` | `Record<string, JsonValue>` | No | Conditions, such as &#123;"status":&#123;"_eq":"published"&#125;&#125;. Several fields must all match; _and and _or take lists of conditions. Tests: _eq, _neq, _in, _nin, _lt, _lte, _gt, _gte, _between, _null, _nnull, _empty, _nempty, _contains, _icontains, _ncontains, _starts_with, _ends_with. A linked record is reached by its field, such as &#123;"author":&#123;"last_name":&#123;"_eq":"Example"&#125;&#125;&#125;, and $NOW(-7 days) is a date |
@@ -2298,6 +2256,7 @@ await corsair.directus.api.users.update({ id: '8b7c0f7e-5a0b-4c3d-9e61-0f6f0c1d2
 | `password` | `string` | No | New password |
 | `role` | `string \| null` | No | Id of the role, from roles.list. It decides what the person may do. null takes the role away |
 | `status` | `active \| suspended \| archived` | No | active, or one of the two that cannot sign in |
+| `administrator` | `boolean` | No | true when the role is meant to make an administrator, or when an administrator gets a new password or email. Without it both are refused |
 | `first_name` | `string` | No | First name |
 | `last_name` | `string` | No | Last name |
 | `title` | `string` | No | Job title |

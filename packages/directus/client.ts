@@ -1,6 +1,6 @@
 import { ApiError } from 'corsair/http';
 import { routes } from './endpoints/routes';
-import { hides } from './filter';
+import { hides, uses } from './filter';
 import type { Problem, Raw, Route, Target } from './transport';
 import { partly, refusal, run } from './transport';
 
@@ -32,6 +32,8 @@ type Id = keyof typeof routes;
 type Loose = Record<string, Raw>;
 type Query = Record<string, string>;
 
+/** The types of field a search of Directus looks into. */
+const SEARCHED = /^(string|text|integer|bigInteger|float|decimal|uuid)$/;
 /** What Directus shows in place of a hidden value. */
 const STARS = '**********';
 
@@ -77,7 +79,6 @@ const SAYS: readonly [says: RegExp, meaning: string][] = [
 	[/No changes to promote/, 'this version holds no changes'],
 	[/admin/i, 'at least one active administrator has to stay'],
 	[/invalid content type/i, 'this file type is not accepted'],
-	[/fetch|url/i, 'the server could not fetch this address'],
 	[/password/i, 'the password does not follow the rules of this server'],
 ];
 
@@ -333,6 +334,96 @@ class Call {
 			: undefined;
 	}
 
+	/**
+	 * Refuses names of hidden values. Directus shows stars for them, but not everywhere: their order
+	 * tells what they are next to a record of one's own, and older servers work out the smallest one.
+	 */
+	async shown(
+		path: string,
+		args: Loose,
+		names: readonly string[],
+		what: string,
+	) {
+		if (!names.length) return;
+		// A comparison with nothing fits every type, and Directus refuses it for a hidden value.
+		const tests = [...new Set(names)].map((name) =>
+			name
+				.split('.')
+				.reduceRight<Raw>((inner, part) => ({ [part]: inner }), { _eq: null }),
+		);
+		await this.look(path, args, {
+			filter: JSON.stringify({ _and: tests }),
+			limit: '0',
+		}).catch((error) => {
+			if (!(error instanceof ApiError) || error.status !== 400) throw error;
+			this.refuse(
+				`${what} takes no hidden values and no lists or objects, and one of these fields holds that`,
+			);
+		});
+	}
+
+	/** Older servers search in hidden values and in fields the token may not read, and the number of matches gives them away. */
+	async searchable(collection: Raw) {
+		const { version } = Object(await this.glance('/server/info', {}));
+		const [major = 0, minor = 0] = String(version ?? '')
+			.split('.')
+			.map(Number);
+		if (major > 11 || (major === 11 && minor >= 17)) return;
+		const [fields, mine] = await Promise.all([
+			this.fields(collection),
+			this.glance('/permissions/me', {}),
+		]);
+		const { fields: read } = Object(
+			Object(Object(mine)[String(collection)]).read,
+		);
+		if (
+			!fields ||
+			fields.some(
+				(field) => hidden(field) && SEARCHED.test(String(field.type)),
+			) ||
+			!list(read).includes('*')
+		)
+			this.refuse(
+				'before Directus 11.17 a search can look into hidden values, and this collection may have some. Use where with _icontains, or update Directus',
+			);
+	}
+
+	/** Refuses to take fields away that a rule for reading or saving needs. Directus then answers every request the rule is for with an error. */
+	async ruled(gone: readonly (readonly [collection: Raw, field: Raw])[]) {
+		if (!gone.length) return;
+		const rules = list(
+			await this.look(
+				'/permissions',
+				{},
+				{ fields: 'collection,permissions,validation', limit: '-1' },
+			),
+		).map(Object);
+		if (
+			rules.some((rule) =>
+				gone.some(([collection, field]) =>
+					[rule.permissions, rule.validation].some((part) =>
+						uses(part, String(field), rule.collection === collection),
+					),
+				),
+			)
+		)
+			this.refuse(
+				'a rule of a policy uses this field or a link to it, and without it Directus refuses what the rule is for, also to visitors. Change the rule in Directus first',
+			);
+	}
+
+	/** Takes the token out of a text that comes from outside. */
+	cover(text: string) {
+		return this.target.secrets.reduce(
+			(rest, secret) =>
+				[secret, JSON.stringify(secret).slice(1, -1)].reduce(
+					(part, one) => part.replaceAll(one, STARS),
+					rest,
+				),
+			text,
+		);
+	}
+
 	fields(collection: Raw): Promise<Field[] | undefined> {
 		const known = this.built.get(String(collection));
 		if (known) return known;
@@ -584,7 +675,10 @@ class Call {
 		}
 	}
 
-	/** Refuses a save that visitors could see: only a draft in the status field of the collection stays out of sight. */
+	/**
+	 * Refuses a save that a site could show. Many sites read Directus with a token of their own, so
+	 * the status field decides, also where visitors may not read the collection.
+	 */
 	async quiet(
 		collection: Raw,
 		setup: Setup,
@@ -592,29 +686,42 @@ class Call {
 		live: string,
 		saved = false,
 	) {
-		if (!(await this.public(collection))) return;
-		const { archive_field: status, unarchive_value: draft } = setup.meta ?? {};
-		const name = String(status ?? '');
-		if (
-			!name ||
-			draft === null ||
-			draft === undefined ||
-			/publi|active|live|true|1/i.test(String(draft))
-		)
+		if (!setup.meta)
 			this.refuse(
-				`visitors may read ${collection}, and it has no status field with a value for drafts, so this would show at once. Use ${live}`,
+				`there is no such collection, or the token may not see how it is built and whether a site shows this. Use ${live}, or give its policy app access`,
 			);
+		const { archive_field: status, unarchive_value: draft } = setup.meta;
+		const name = String(status ?? '');
+		const drafts =
+			name &&
+			draft !== null &&
+			draft !== undefined &&
+			!/publi|active|live|true|1/i.test(String(draft));
 		const initial = saved
 			? undefined
 			: setup.fields?.find((field) => field.name === name)?.initial;
-		for (const item of items)
-			if (
-				String(name in Object(item) ? Object(item)[name] : initial) !==
-				String(draft)
-			)
-				this.refuse(
-					`visitors may read ${collection}, so only items with ${name} ${draft} are saved here. Use ${live} for the others`,
-				);
+		const states = items.map((item) =>
+			String(name in Object(item) ? Object(item)[name] : initial),
+		);
+		if (drafts && states.some((state) => state !== String(draft)))
+			this.refuse(
+				`${collection} has drafts, so only items with ${name} ${draft} are saved here. Use ${live} for the others`,
+			);
+		if (
+			!drafts &&
+			name &&
+			(saved
+				? new Set(states).size > 1
+				: states.some((state) => /publi|live/i.test(state)))
+		)
+			this.refuse(
+				`${name} can decide what a site shows, and ${collection} has no value in it for drafts. Use ${live}`,
+			);
+		if (!(await this.public(collection))) return;
+		if (!drafts)
+			this.refuse(
+				`visitors may read ${collection}, and it has no status field with a value for drafts, so this would show at once. Use ${live}`,
+			);
 		const kept = await this.kept(collection, name, draft);
 		if (!kept)
 			this.refuse(
@@ -832,9 +939,30 @@ function page(
 	});
 }
 
-/** Both conditions, where a filter is given as well. */
-const both = (fixed: Raw, where: Raw) =>
-	where === undefined ? fixed : { _and: [fixed, where] };
+/** All the conditions that are there. */
+const all = (...parts: readonly Raw[]) => {
+	const given = parts.filter((part) => part !== undefined);
+	return given.length > 1 ? { _and: given } : given[0];
+};
+/** Every word in one of these fields. A search of Directus itself can look into hidden ones. */
+const within = (search: Raw, names: readonly string[]) => {
+	const words = String(search ?? '')
+		.split(/\s+/)
+		.filter(Boolean);
+	return words.length
+		? {
+				_and: words.map((word) => ({
+					_or: names.map((name) => ({ [name]: { _icontains: word } })),
+				})),
+			}
+		: undefined;
+};
+const sorted = (sort: Raw) =>
+	sort === undefined
+		? []
+		: String(sort)
+				.split(',')
+				.map((name) => name.replace(/^-/, ''));
 
 async function items(call: Call, id: Id, args: Loose): Promise<Raw> {
 	const { collection, id: item, data, where, version } = args;
@@ -846,6 +974,13 @@ async function items(call: Call, id: Id, args: Loose): Promise<Raw> {
 		);
 	switch (id) {
 		case 'items.list': {
+			if (args.search !== undefined) await call.searchable(collection);
+			await call.shown(
+				'/items/{collection}',
+				{ collection },
+				sorted(args.sort),
+				'sort',
+			);
 			const { data: found, total } = await call.main(
 				{ collection },
 				page(args, fields),
@@ -887,6 +1022,19 @@ async function items(call: Call, id: Id, args: Loose): Promise<Raw> {
 		}
 		case 'items.aggregate': {
 			const { aggregate, groupBy, search, limit = 100 } = args;
+			if (search !== undefined) await call.searchable(collection);
+			const named = [
+				...Object.values(Object(aggregate)).flatMap(list),
+				...list(groupBy).map((name) =>
+					String(name).replace(/^\w+\((.*)\)$/, '$1'),
+				),
+			];
+			await call.shown(
+				'/items/{collection}',
+				{ collection },
+				named.map(String).filter((name) => name !== '*'),
+				'this',
+			);
 			const { data: groups } = await call.main(
 				{ collection },
 				plain({
@@ -1117,17 +1265,21 @@ async function revisions(call: Call, id: Id, args: Loose): Promise<Raw> {
 }
 
 async function files(call: Call, id: Id, args: Loose): Promise<Raw> {
-	const { id: which, folder, where, tags, url, file: content, ...about } = args;
+	const { id: which, folder, where, tags, file: content, ...about } = args;
 	const saved = async (change: Promise<{ data: Raw }>) => ({
 		file: file((await change).data),
 	});
 	switch (id) {
 		case 'files.list': {
-			const filter =
-				folder === undefined ? where : both({ folder: { _eq: folder } }, where);
+			const filter = all(
+				folder && { folder: { _eq: folder } },
+				within(args.search, ['title', 'description', 'filename_download']),
+				where,
+			);
+			await call.shown('/files', {}, sorted(args.sort), 'sort');
 			const { data, total } = await call.main(
 				{},
-				page({ ...args, where: filter }, '*'),
+				page({ ...args, search: undefined, where: filter }, '*'),
 			);
 			return { files: list(data).map(file), total };
 		}
@@ -1147,10 +1299,6 @@ async function files(call: Call, id: Id, args: Loose): Promise<Raw> {
 					},
 					ALL,
 				),
-			);
-		case 'files.importFromUrl':
-			return saved(
-				call.main({ body: { url, data: { ...about, folder, tags } } }, ALL),
 			);
 		default: {
 			const now = Object(
@@ -1176,7 +1324,7 @@ async function folders(call: Call, id: Id, args: Loose): Promise<Raw> {
 			{},
 			plain({
 				fields: FOLDER,
-				search,
+				filter: within(search, ['name']),
 				sort: 'name',
 				limit: 1000,
 				meta: 'filter_count',
@@ -1459,6 +1607,12 @@ async function model(call: Call, id: Id, args: Loose): Promise<Raw> {
 		}
 		case 'collections.delete':
 			await call.look('/collections/{collection}', { collection });
+			// Links to it from other collections go with it.
+			await call.ruled(
+				((await call.relations()) ?? [])
+					.filter((link) => link.to === collection && link.from !== collection)
+					.map((link) => [link.from, link.field]),
+			);
 			await call.main({ collection });
 			return { deleted: true };
 		case 'fields.create': {
@@ -1507,6 +1661,13 @@ async function model(call: Call, id: Id, args: Loose): Promise<Raw> {
 						`${collection} has a field ${field} already, and it holds values`,
 					);
 			}
+			// The field of the earlier call may have other settings. They are saved first, because the link finishes it.
+			if (there && (note !== undefined || required !== undefined))
+				await call.main(
+					{ collection, field, body: { meta: { note, required } } },
+					{},
+					{ method: 'PATCH', path: '/fields/{collection}/{field}' },
+				);
 			const data =
 				there ??
 				(
@@ -1546,13 +1707,6 @@ async function model(call: Call, id: Id, args: Loose): Promise<Raw> {
 					`Directus ${id}: the field ${field} is there, but maybe not its link to ${to}. The same call again finishes it. ${error instanceof Error ? error.message : ''}`,
 				);
 			}
-			// The field of the earlier call may have other settings.
-			if (there && (note !== undefined || required !== undefined))
-				await call.main(
-					{ collection, field, body: { meta: { note, required } } },
-					{},
-					{ method: 'PATCH', path: '/fields/{collection}/{field}' },
-				);
 			return { field: part(data, ['collection', 'field', 'type']) };
 		}
 		default: {
@@ -1563,6 +1717,22 @@ async function model(call: Call, id: Id, args: Loose): Promise<Raw> {
 			if (id === 'fields.delete') {
 				if (now.primary)
 					call.refuse('this field is the id of the items, so it stays');
+				const { archive_field: status } = Object(
+					Object(await call.look('/collections/{collection}', { collection }))
+						.meta,
+				);
+				if (status === field)
+					call.refuse(
+						'this is the status field, which keeps drafts and archived items apart from the others. Choose another one in Directus first',
+					);
+				// A list of these items in the linked collection goes with it.
+				const link = (await call.relations())?.find(
+					(one) => one.from === collection && one.field === field,
+				);
+				await call.ruled([
+					[collection, field],
+					...(link?.to && link.list ? [[link.to, link.list] as const] : []),
+				]);
 				await call.main({ collection, field });
 				return { deleted: true };
 			}
@@ -1605,10 +1775,32 @@ async function model(call: Call, id: Id, args: Loose): Promise<Raw> {
 }
 
 async function people(call: Call, id: Id, args: Loose): Promise<Raw> {
-	const { id: which, ...about } = args;
+	const { id: which, administrator, ...about } = args;
+	/** The person who approves sees only the id of a role, so one with full rights has to be named as such. */
+	const rights = async (role: Raw) => {
+		if (!role || administrator === true) return;
+		const found = (await roles(call)).find((one) => one.id === role);
+		if (!found)
+			call.refuse(
+				'there is no such role, or the token may not see it. See roles.list',
+				404,
+			);
+		if (found.admin_access !== false)
+			call.refuse(
+				`${found.admin_access ? 'this role makes an administrator, who may see and change everything' : 'the token may not see whether this role makes an administrator'}. Give administrator: true when that is meant`,
+			);
+	};
 	switch (id) {
 		case 'users.list': {
-			const { data, total } = await call.main({}, page(args, WITH_ROLE));
+			const filter = all(
+				within(args.search, ['first_name', 'last_name', 'email']),
+				args.where,
+			);
+			await call.shown('/users', {}, sorted(args.sort), 'sort');
+			const { data, total } = await call.main(
+				{},
+				page({ ...args, search: undefined, where: filter }, WITH_ROLE),
+			);
 			return { users: list(data).map(user), total };
 		}
 		case 'users.get':
@@ -1618,6 +1810,7 @@ async function people(call: Call, id: Id, args: Loose): Promise<Raw> {
 				),
 			};
 		case 'users.create': {
+			await rights(about.role);
 			const { data } = await call.main({ body: about }, { fields: WITH_ROLE });
 			return { user: user(data) };
 		}
@@ -1643,6 +1836,7 @@ async function people(call: Call, id: Id, args: Loose): Promise<Raw> {
 				call.refuse(
 					`this person has an account already, with status ${has.status}. See users.update`,
 				);
+			await rights(args.role);
 			await call.main({ body: { email: args.email, role: args.role } });
 			const now = await known();
 			if (!now)
@@ -1658,7 +1852,7 @@ async function people(call: Call, id: Id, args: Loose): Promise<Raw> {
 		default: {
 			const [me, now] = await Promise.all([
 				call.look('/users/me', {}, { fields: 'id' }),
-				call.look('/users/{id}', { id: which }, { fields: 'id' }),
+				call.look('/users/{id}', { id: which }, { fields: 'id,role' }),
 			]);
 			if (!Object(now).id) call.refuse('there is no such user', 404);
 			if (Object(me).id === Object(now).id)
@@ -1666,6 +1860,10 @@ async function people(call: Call, id: Id, args: Loose): Promise<Raw> {
 					'this is the user of this connection, and the change could end it. Do it in Directus',
 				);
 			if (id === 'users.update') {
+				await rights(about.role);
+				// With a new password or address somebody else can sign in as this person.
+				if (about.password !== undefined || about.email !== undefined)
+					await rights(Object(now).role);
 				const { data } = await call.main(
 					{ id: which, body: about },
 					{ fields: WITH_ROLE },
@@ -1678,6 +1876,46 @@ async function people(call: Call, id: Id, args: Loose): Promise<Raw> {
 	}
 }
 
+/** The roles, and which of them make an administrator where the token may see that. */
+async function roles(call: Call): Promise<Loose[]> {
+	const basic = 'id,name,description,parent';
+	const rights = ['id', 'name', 'admin_access']
+		.map((name) => `policies.policy.${name}`)
+		.join();
+	const more = { sort: 'name', limit: '-1' };
+	const found = list(
+		(await call.glance(
+			'/roles',
+			{},
+			{ fields: `${basic},${rights}`, ...more },
+		)) ?? (await call.look('/roles', {}, { fields: basic, ...more })),
+	).map(Object);
+	const held = (role: Loose) =>
+		list(role.policies).map((one) => Object(Object(one).policy));
+	// A role has the rights of the roles above it as well.
+	const admin = (role: Loose, seen: readonly Loose[] = []): boolean => {
+		const parent = found.find((one) => one.id === role.parent);
+		return (
+			held(role).some((one) => one.admin_access === true) ||
+			(parent !== undefined &&
+				!seen.includes(parent) &&
+				admin(parent, [...seen, role]))
+		);
+	};
+	return found.map((role) => ({
+		id: role.id,
+		name: role.name,
+		description: role.description,
+		parent: role.parent,
+		...(role.policies
+			? {
+					admin_access: admin(role),
+					policies: held(role).map((one) => one.name),
+				}
+			: {}),
+	}));
+}
+
 async function others(call: Call, id: Id, args: Loose): Promise<Raw> {
 	const { id: given, collection } = args;
 	switch (id) {
@@ -1688,45 +1926,8 @@ async function others(call: Call, id: Id, args: Loose): Promise<Raw> {
 			);
 			return { user: user(data), admin_access, app_access };
 		}
-		case 'roles.list': {
-			const basic = 'id,name,description,parent';
-			const rights = ['id', 'name', 'admin_access']
-				.map((name) => `policies.policy.${name}`)
-				.join();
-			const ask = (fields: string) =>
-				call.glance('/roles', {}, { fields, sort: 'name', limit: '200' });
-			const found = list(
-				(await ask(`${basic},${rights}`)) ??
-					(await call.main({}, { fields: basic, sort: 'name', limit: '200' }))
-						.data,
-			).map(Object);
-			const held = (role: Loose) =>
-				list(role.policies).map((one) => Object(Object(one).policy));
-			// A role has the rights of the roles above it as well.
-			const admin = (role: Loose, seen: readonly Loose[] = []): boolean => {
-				const parent = found.find((one) => one.id === role.parent);
-				return (
-					held(role).some((one) => one.admin_access === true) ||
-					(parent !== undefined &&
-						!seen.includes(parent) &&
-						admin(parent, [...seen, role]))
-				);
-			};
-			return {
-				roles: found.map((role) => ({
-					id: role.id,
-					name: role.name,
-					description: role.description,
-					parent: role.parent,
-					...(role.policies
-						? {
-								admin_access: admin(role),
-								policies: held(role).map((one) => one.name),
-							}
-						: {}),
-				})),
-			};
-		}
+		case 'roles.list':
+			return { roles: (await roles(call)).slice(0, 200) };
 		case 'comments.list': {
 			const filter = {
 				collection: { _eq: collection },
@@ -1805,8 +2006,8 @@ async function others(call: Call, id: Id, args: Loose): Promise<Raw> {
 				flows: list(data).map((raw) => {
 					// The other options can hold keys, so only these are shown.
 					const { options, ...flow } = Object(raw);
-					const { collections, method, cron } = Object(options);
-					return { ...flow, collections, method, schedule: cron };
+					const { collections, method, cron, scope } = Object(options);
+					return { ...flow, collections, scope, method, schedule: cron };
 				}),
 			};
 		}
@@ -1859,7 +2060,20 @@ async function start(call: Call, args: Loose): Promise<Raw> {
 	const [body, query, route] = sent;
 	// The automation decides what it answers, so it can be any text.
 	const { reply } = await call.main({ id, ...body }, query, route);
-	return { started: true, result: said(String(reply)) };
+	return { started: true, result: bare(said(call.cover(String(reply)))) };
+}
+
+/** The answer of an automation without the request it got and the settings of the server, which it can give back as they are. */
+function bare(value: Raw): Raw {
+	if (Array.isArray(value)) return value.map(bare);
+	if (!value || typeof value !== 'object') return value;
+	return Object.fromEntries(
+		Object.entries(value)
+			.filter(
+				([name]) => !['headers', '$env', '$accountability'].includes(name),
+			)
+			.map(([name, part]) => [name, bare(part)]),
+	);
 }
 
 /** JSON where it is, and the text otherwise. */

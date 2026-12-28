@@ -40,7 +40,7 @@ export const routes = {
 		empty: true,
 		riskLevel: 'write',
 		description:
-			'Adds an item. Where visitors may read the collection, only drafts are saved this way: the item needs the draft value of its status field, the token has to see the rules for visitors, and items.createLive takes the rest. The reply is null where the token may not read what it saved, and notInReply names fields that did not come back: they do not exist, or the token may not use them.',
+			'Adds an item. In a collection with a status field only drafts are saved this way, so the item needs the draft value of that field. Where visitors may read the collection, it needs such a field, and the token has to see the rules for visitors. Without a status field, a site that reads Directus with its own token shows this at once. items.createLive takes the rest. Automations set up in Directus can run on this and send emails. The reply is null where the token may not read what it saved, and notInReply names fields that did not come back: they do not exist, or the token may not use them.',
 	},
 	'items.createMany': {
 		method: 'POST',
@@ -50,7 +50,7 @@ export const routes = {
 		empty: true,
 		riskLevel: 'write',
 		description:
-			'Adds up to 100 items, all or none. Where visitors may read the collection, only drafts are saved this way: the item needs the draft value of its status field, the token has to see the rules for visitors, and items.createLive takes the rest. The reply is null where the token may not read what it saved, and notInReply names fields that did not come back: they do not exist, or the token may not use them.',
+			'Adds up to 100 items, all or none. In a collection with a status field only drafts are saved this way, so the item needs the draft value of that field. Where visitors may read the collection, it needs such a field, and the token has to see the rules for visitors. Without a status field, a site that reads Directus with its own token shows this at once. items.createLive takes the rest. Automations set up in Directus can run on this and send emails. The reply is null where the token may not read what it saved, and notInReply names fields that did not come back: they do not exist, or the token may not use them.',
 	},
 	'items.createLive': {
 		method: 'POST',
@@ -70,7 +70,7 @@ export const routes = {
 		empty: true,
 		riskLevel: 'destructive',
 		description:
-			'Changes up to 100 items in the same way, all or none. Visitors see it at once where they may read the collection.',
+			'Changes up to 100 items in the same way, all or none. Visitors see it at once where they may read the collection. Fields you leave out stay, but a field that holds a list or an object is replaced whole.',
 	},
 	'singletons.update': {
 		method: 'PATCH',
@@ -80,7 +80,7 @@ export const routes = {
 		empty: true,
 		riskLevel: 'destructive',
 		description:
-			'Changes a collection that holds a single item, such as the settings of a site. The whole site can show it at once.',
+			'Changes a collection that holds a single item, such as the settings of a site. The whole site can show it at once. Fields you leave out stay, but a field that holds a list or an object is replaced whole.',
 	},
 	'items.deleteMany': {
 		method: 'DELETE',
@@ -107,7 +107,7 @@ export const routes = {
 		empty: true,
 		riskLevel: 'write',
 		description:
-			'Changes an item; fields you leave out stay. Where visitors may read the collection, only drafts are saved this way: the item needs the draft value of its status field, the token has to see the rules for visitors, and items.updateLive changes and publishes the rest.',
+			'Changes an item. Fields you leave out stay, but a field that holds a list or an object is replaced whole. In a collection with a status field only drafts are saved this way, so the item needs the draft value of that field. Where visitors may read the collection, it needs such a field, and the token has to see the rules for visitors. Without a status field, a site that reads Directus with its own token shows this at once. items.updateLive changes and publishes the rest. Automations set up in Directus can run on this and send emails.',
 	},
 	'items.updateLive': {
 		method: 'PATCH',
@@ -117,7 +117,7 @@ export const routes = {
 		empty: true,
 		riskLevel: 'destructive',
 		description:
-			'Changes an item also where visitors see the change at once, and publishes one by its status field. Fields you leave out stay.',
+			'Changes an item also where visitors see the change at once, and publishes one by its status field. Fields you leave out stay, but a field that holds a list or an object is replaced whole.',
 	},
 	'items.delete': {
 		method: 'DELETE',
@@ -222,7 +222,7 @@ export const routes = {
 		empty: true,
 		riskLevel: 'write',
 		description:
-			'Uploads a file. It gets the address /assets/<id>, which everyone can open where visitors may read files.',
+			'Uploads a file. It gets the address /assets/<id>, which everyone can open where visitors may read files. A page that lists this folder shows it at once. Automations set up in Directus can run on this and send emails.',
 	},
 	'files.get': {
 		method: 'GET',
@@ -267,16 +267,6 @@ export const routes = {
 		accept: '*/*',
 		riskLevel: 'read',
 		description: 'Downloads a file, up to 50 MB.',
-	},
-	'files.importFromUrl': {
-		method: 'POST',
-		path: '/files/import',
-		body: 'json',
-		whole: true,
-		empty: true,
-		riskLevel: 'write',
-		description:
-			'Has Directus fetch a file from a public address and keep a copy. It gets the address /assets/<id>, which everyone can open where visitors may read files.',
 	},
 	'folders.list': {
 		method: 'GET',
@@ -345,7 +335,7 @@ export const routes = {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
-			'Deletes a collection with all its items, their history and its permissions for good. Fields in other collections that point to it are deleted too. Needs an administrator.',
+			'Deletes a collection with all its items, their history and its permissions for good. Fields in other collections that point to it are deleted too, and it is refused when a rule of a policy uses one of them. Needs an administrator.',
 	},
 	'fields.create': {
 		method: 'POST',
@@ -384,7 +374,7 @@ export const routes = {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
-			'Deletes a field with its values in every item for good. Needs an administrator.',
+			'Deletes a field with its values in every item for good. A list in another collection that shows this link goes too. The status field is refused, and so is a field that a rule of a policy uses. Needs an administrator.',
 	},
 	'users.list': {
 		method: 'GET',
@@ -485,7 +475,7 @@ export const routes = {
 		path: '/flows',
 		riskLevel: 'read',
 		description:
-			'Lists the automations, up to 200, with what starts them. flows.run starts the ones with trigger webhook or manual.',
+			'Lists the automations, up to 200, with what starts them. One with trigger event runs by itself: scope names what sets it off, such as items.create, and collections where. flows.run starts the ones with trigger webhook or manual.',
 	},
 	'flows.run': {
 		method: 'POST',
@@ -496,6 +486,6 @@ export const routes = {
 		reply: 'text',
 		riskLevel: 'destructive',
 		description:
-			'Starts an automation, which can send emails, call other services or change data. Look it up with flows.list first.',
+			'Starts an automation, which can send emails, call other services or change data. Look it up with flows.list first. result is what it answers, without the headers of the request and the settings of the server.',
 	},
 } as const satisfies Record<string, Route>;
