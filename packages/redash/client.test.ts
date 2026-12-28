@@ -142,6 +142,10 @@ class Status {
 class Turns {
 	constructor(readonly replies: unknown[]) {}
 }
+/** A reply as it is written. */
+class Text {
+	constructor(readonly text: string) {}
+}
 beforeEach(() => {
 	redash = {
 		'GET /api/session': session(),
@@ -178,6 +182,7 @@ beforeEach(() => {
 			reply =
 				reply.replies.length > 1 ? reply.replies.shift() : reply.replies[0];
 		if (reply instanceof Status) return json(reply.body, reply.status);
+		if (reply instanceof Text) return new Response(reply.text);
 		return name in redash ? json(reply) : json({ message: 'not found' }, 404);
 	});
 });
@@ -361,6 +366,52 @@ describe('runs', () => {
 				sql: 'insert into a values (1)',
 			}),
 		).toMatchObject({ status: 'done', rows: [], total: 0 });
+	});
+	it.each([
+		'relation "returned no data" does not exist',
+		'Query completed but it returned no data. Then it failed',
+	])('does not take the error %j for one', async (error) => {
+		redash['POST /api/query_results'] = job(4, { error });
+		expect(await run('sql.run', { dataSourceId: 1, sql: 'select 1' })).toEqual({
+			status: 'failed',
+			jobId: JOB,
+			error,
+		});
+	});
+	it.each([
+		[
+			{ query_result: { id: 345, data: {} } },
+			'results.get with resultId 345 reads them again. Check the outcome before retrying.',
+		],
+		[
+			{ query_result: { data: { rows: 'x' } } },
+			'its rows could not be read. Check the outcome before retrying.',
+		],
+	])('says that it ran when the rows are odd: %j', async (reply, words) => {
+		redash['POST /api/query_results'] = reply;
+		const error = await failure(
+			run('sql.run', {
+				dataSourceId: 1,
+				sql: 'insert into a values (1) returning id',
+			}),
+		);
+		expect(error.message).toContain(words);
+		expect(error).not.toHaveProperty('status');
+	});
+	it('keeps whole numbers that would lose digits as text', async () => {
+		redash['GET /api/queries/12/results.json'] = new Text(
+			'{"query_result":{"id":1,"data":{"columns":[],"rows":[{"a":1000000000000000100,"b":9007199254740991,"c":9007199254740992,"d":-1.50,"e":1e30}]}}}',
+		);
+		expect(await run('queries.getResult', { queryId: 12 })).toMatchObject({
+			rows: [
+				{
+					a: '1000000000000000100',
+					b: 9007199254740991,
+					c: '9007199254740992',
+					d: -1.5,
+				},
+			],
+		});
 	});
 	it('gives the error of the database without addresses', async () => {
 		redash['POST /api/query_results'] = job(4, {
@@ -558,6 +609,34 @@ describe('dashboards', () => {
 			sizeY: 4,
 		});
 	});
+	it.each<[Id, object, string]>([
+		['dashboards.update', { name: 'x' }, 'POST /api/dashboards/3'],
+		['dashboards.restore', {}, 'POST /api/dashboards/3'],
+	])('%s counts the same way', async (id, args, path) => {
+		redash['GET /api/session'] = session({ version: '10.1.0' });
+		redash[path] = {
+			...dashboard,
+			widgets: [{ id: 31, text: '', options: at(3, 0, 3, 3) }],
+		};
+		expect(await run(id, { dashboardId: 3, ...args })).toMatchObject({
+			dashboard: { widgets: [{ column: 6, width: 6 }] },
+		});
+		expect(calls.at(-1)!.method).toBe('POST');
+	});
+	it.each([
+		[{ width: 5 }, true],
+		[{ height: 5 }, false],
+	])('goes on fitting the height for %j', async (args, fits) => {
+		const fitted = {
+			id: 31,
+			text: '',
+			options: { position: { ...at(0, 0, 6, 3).position, autoHeight: true } },
+		};
+		redash['GET /api/dashboards/3'] = { ...dashboard, widgets: [fitted] };
+		redash['POST /api/widgets/31'] = fitted;
+		await run('widgets.update', { dashboardId: 3, widgetId: 31, ...args });
+		expect(place()).toMatchObject({ autoHeight: fits });
+	});
 	it('keeps the text and the rest of the place when a widget grows', async () => {
 		redash['POST /api/widgets/31'] = dashboard.widgets[1];
 		await run('widgets.update', { dashboardId: 3, widgetId: 31, height: 5 });
@@ -585,6 +664,7 @@ describe('dashboards', () => {
 			{ queryId: 12, visualizationId: 99 },
 			'no such visualization',
 		],
+		['widgets.add', { text: 'Note', column: 11, row: 0 }, 'this widget 6'],
 	])('%s refuses %j', async (id, args, words) => {
 		expect(
 			(await failure(run(id, { dashboardId: 3, ...args }))).message,
@@ -779,20 +859,54 @@ describe('groups and users', () => {
 			['POST /api/groups/4/data_sources/1', { view_only: true }],
 		]);
 	});
-	it('says so when the limit could not be set', async () => {
-		redash['POST /api/groups/4/data_sources'] = source;
-		redash['POST /api/groups/4/data_sources/1'] = new Status(500);
+	it.each<[string, unknown, unknown, string]>([
+		[
+			'a fault',
+			new Status(500),
+			null,
+			'so the group did not get the data source',
+		],
+		[
+			'a refusal',
+			new Status(403),
+			null,
+			'so the group did not get the data source',
+		],
+		[
+			'an odd answer',
+			{ ...source, view_only: false },
+			null,
+			'so the group did not get the data source',
+		],
+		[
+			'a fault in both',
+			new Status(500),
+			new Status(500),
+			'has full access now',
+		],
+	])(
+		'takes the access back when it cannot be limited: %s',
+		async (_, limit, back, words) => {
+			redash['POST /api/groups/4/data_sources'] = source;
+			redash['POST /api/groups/4/data_sources/1'] = limit;
+			redash['DELETE /api/groups/4/data_sources/1'] = back;
+			const error = await failure(
+				run('groups.setAccess', {
+					groupId: 4,
+					dataSourceId: 1,
+					access: 'view',
+				}),
+			);
+			expect(error.message).toContain(words);
+			expect(error).not.toHaveProperty('status');
+			expect(changes().at(-1)).toEqual(['DELETE /api/groups/4/data_sources/1']);
+		},
+	);
+	it('does not call an odd answer a sent link', async () => {
+		redash['POST /api/users/9/reset_password'] = false;
 		expect(
-			(
-				await failure(
-					run('groups.setAccess', {
-						groupId: 4,
-						dataSourceId: 1,
-						access: 'view',
-					}),
-				)
-			).message,
-		).toContain('has full access now');
+			(await failure(run('users.sendPasswordReset', { userId: 9 }))).message,
+		).toContain('Check the outcome before retrying');
 	});
 	it('adds nobody twice', async () => {
 		redash['GET /api/users/9'] = { ...person, id: 9, groups: [4] };

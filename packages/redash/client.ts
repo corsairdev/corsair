@@ -2,7 +2,7 @@ import { ApiError } from 'corsair/http';
 import { routes } from './endpoints/routes';
 import { gridOf, position, size } from './grid';
 import type { Problem, Raw, Route, Target } from './transport';
-import { run } from './transport';
+import { partly, refusal, run } from './transport';
 
 /** Pages of Redash people copy the address from. */
 const PAGES =
@@ -14,7 +14,7 @@ export function server(raw: string) {
 	try {
 		url = new URL(raw.includes('://') ? raw : `https://${raw}`);
 	} catch {
-		throw new Error('Invalid server URL');
+		throw refusal('connection', 400, 'Invalid server URL');
 	}
 	const local =
 		url.protocol === 'http:' &&
@@ -25,7 +25,7 @@ export function server(raw: string) {
 		raw.includes('\\') ||
 		(url.protocol !== 'https:' && !local)
 	)
-		throw new Error('Invalid server URL');
+		throw refusal('connection', 400, 'Invalid server URL');
 	return url.origin + url.pathname.replace(PAGES, '').replace(/\/+$/, '');
 }
 
@@ -135,6 +135,8 @@ type Query = Record<string, Raw>;
 
 class Call {
 	private readonly target: Target;
+	/** A request that changes something was accepted. */
+	changed = false;
 
 	constructor(
 		resolved: string,
@@ -145,22 +147,15 @@ class Call {
 			base: server(baseUrl),
 			headers: { Authorization: `Key ${key}` },
 			secrets: [key],
+			changed: () => {
+				this.changed = true;
+			},
 		};
 	}
 
 	/** Stops before anything has changed. */
 	refuse(why: string, status = 400): never {
-		throw new ApiError(
-			{ method: 'GET', url: this.id },
-			{
-				url: this.id,
-				ok: false,
-				status,
-				statusText: 'Request failed',
-				body: undefined,
-			},
-			`Redash ${this.id}: ${why}.`,
-		);
+		throw refusal(this.id, status, `Redash ${this.id}: ${why}.`);
 	}
 
 	private async send(
@@ -228,16 +223,22 @@ class Call {
 	}
 
 	/** A second change that belongs to the first. */
-	async then(path: string, args: Loose, body: Raw): Promise<Raw> {
+	async then(
+		method: 'POST' | 'DELETE',
+		path: string,
+		args: Loose,
+		body?: Raw,
+	): Promise<Raw> {
+		const route: Route = {
+			method,
+			path,
+			riskLevel: 'destructive',
+			description: '',
+		};
 		return this.send(
-			{
-				method: 'POST',
-				path,
-				body: 'json',
-				whole: true,
-				riskLevel: 'destructive',
-				description: '',
-			},
+			body === undefined
+				? { ...route, empty: true }
+				: { ...route, body: 'json', whole: true },
 			args,
 			{},
 			body,
@@ -255,7 +256,7 @@ class Call {
 			throw error;
 		});
 		if (!Number.isInteger(Object(raw).id))
-			this.refuse(`the ${what} could not be read, so nothing was changed`, 502);
+			this.refuse(`the ${what} could not be read, so nothing was changed`);
 		return Object(raw);
 	}
 
@@ -263,7 +264,7 @@ class Call {
 	async all(path: string, args: Loose = {}): Promise<Loose[]> {
 		const raw = await this.look(path, args);
 		if (!Array.isArray(raw))
-			this.refuse('the list could not be read, so nothing was changed', 502);
+			this.refuse('the list could not be read, so nothing was changed');
 		return list(raw);
 	}
 
@@ -331,7 +332,15 @@ export async function send(
 		users,
 		snippets,
 	};
-	return (handlers[id.slice(0, id.indexOf('.'))] ?? general)(call, id, args);
+	try {
+		return await (handlers[id.slice(0, id.indexOf('.'))] ?? general)(
+			call,
+			id,
+			args,
+		);
+	} catch (error) {
+		throw call.changed ? partly(error) : error;
+	}
 }
 
 const who = (raw: Raw) =>
@@ -656,7 +665,8 @@ function rows(raw: Raw, { limit = 100, offset = 0 }: Loose) {
 }
 
 /** What Redash calls an error when a statement worked and gave no rows. */
-const NO_ROWS = /returned no data|^No data was returned/i;
+const NO_ROWS =
+	/^(Query completed but it returned no data|No data was returned)\.?$/i;
 const FINISHED = 3;
 const FAILED = 4;
 const CANCELLED = 5;
@@ -674,7 +684,7 @@ async function state(call: Call, raw: Raw, args: Loose): Promise<Loose> {
 		throw new Error(
 			'Redash: the run has a shape that is not known. Check the outcome before retrying.',
 		);
-	if (typeof error === 'string' && NO_ROWS.test(error))
+	if (typeof error === 'string' && NO_ROWS.test(error.trim()))
 		return {
 			status: 'done',
 			jobId,
@@ -804,7 +814,17 @@ async function runs(call: Call, id: Id, args: Loose): Promise<Raw> {
 			},
 		);
 	}
-	if (Object(raw).query_result) return rows(raw, args);
+	const { query_result: ready } = Object(raw);
+	if (ready) {
+		try {
+			return rows(raw, args);
+		} catch {
+			const { id: found } = Object(ready);
+			throw new Error(
+				`Redash ${id}: it ran, but its rows could not be read.${Number.isInteger(found) ? ` results.get with resultId ${found} reads them again.` : ''} Check the outcome before retrying.`,
+			);
+		}
+	}
 	const started = working(raw);
 	try {
 		return await state(
@@ -912,9 +932,13 @@ function dashboard(call: Call, raw: Loose, columns = 12): Loose {
 async function dashboards(call: Call, id: Id, args: Loose): Promise<Raw> {
 	const { dashboardId, widgetId, queryId, visualizationId } = args;
 	const path = { dashboardId };
-	const change = async (body: Loose) => ({
-		dashboard: dashboard(call, await call.saved(path, body)),
-	});
+	const change = async (body: Loose) => {
+		// How wide the page is has to be known first: after the change a failed look would hide it.
+		const columns = gridOf((await call.session()).config.version);
+		return {
+			dashboard: dashboard(call, await call.saved(path, body), columns),
+		};
+	};
 	switch (id) {
 		case 'dashboards.list':
 			return records(
@@ -935,7 +959,12 @@ async function dashboards(call: Call, id: Id, args: Loose): Promise<Raw> {
 			await call.change(path);
 			return { done: true };
 		case 'dashboards.create':
-			return change(part(args, ['name']));
+			return {
+				dashboard: dashboard(
+					call,
+					await call.saved(path, part(args, ['name'])),
+				),
+			};
 		case 'dashboards.fork': {
 			const { version } = (await call.session()).config;
 			if (Number.parseInt(String(version), 10) < 11)
@@ -1020,6 +1049,16 @@ async function dashboards(call: Call, id: Id, args: Loose): Promise<Raw> {
 				);
 			type = found.type;
 		}
+		const place = size(
+			args,
+			columns,
+			widgets.map((one) => one.options),
+			String(type),
+		);
+		if (place.col + place.sizeX > columns)
+			call.refuse(
+				`it would stand out on the right. The page is 12 wide, and this widget ${(place.sizeX * 12) / columns}. Give width or another column`,
+			);
 		const raw = await call.saved(
 			{},
 			{
@@ -1027,15 +1066,7 @@ async function dashboards(call: Call, id: Id, args: Loose): Promise<Raw> {
 				visualization_id: visualizationId ?? null,
 				text,
 				width: 1,
-				options: {
-					isHidden: false,
-					position: size(
-						args,
-						columns,
-						widgets.map((one) => one.options),
-						String(type),
-					),
-				},
+				options: { isHidden: false, position: place },
 			},
 		);
 		return { widget: widget(raw, columns) };
@@ -1061,13 +1092,17 @@ async function dashboards(call: Call, id: Id, args: Loose): Promise<Raw> {
 		(name) => args[name] !== undefined,
 	);
 	const others = widgets.filter((one) => one !== old).map((one) => one.options);
+	const { position: saved } = Object(old.options);
+	// A height that follows the content goes on doing so until somebody gives one.
+	const autoHeight =
+		args.height === undefined && Object(saved).autoHeight === true;
 	const options = moved
 		? {
 				...Object(old.options),
 				position: {
-					...Object(Object(old.options).position),
+					...Object(saved),
 					...size(place, columns, others, 'moved'),
-					...(args.height !== undefined && { autoHeight: false }),
+					autoHeight,
 				},
 			}
 		: Object(old.options);
@@ -1418,12 +1453,9 @@ async function groups(call: Call, id: Id, args: Loose): Promise<Raw> {
 	}
 	await call.source(args);
 	const only = args.access === 'view';
+	const link = '/api/groups/{groupId}/data_sources/{dataSourceId}';
 	const set = () =>
-		call.then(
-			'/api/groups/{groupId}/data_sources/{dataSourceId}',
-			{ groupId, dataSourceId },
-			{ view_only: only },
-		);
+		call.then('POST', link, { groupId, dataSourceId }, { view_only: only });
 	if (attached)
 		return {
 			dataSource: source(
@@ -1432,13 +1464,23 @@ async function groups(call: Call, id: Id, args: Loose): Promise<Raw> {
 		};
 	const added = await call.saved(path, { data_source_id: dataSourceId });
 	if (!only) return { dataSource: source(added) };
+	// Redash always adds it with full access, which the group must not keep.
+	let limited: Loose = {};
 	try {
-		return { dataSource: source(Object(await set())) };
+		limited = Object(await set());
 	} catch {
-		throw new Error(
-			'Redash groups.setAccess: the group has full access now, and it could not be limited to view. Call it again, or take the data source away with groups.removeAccess.',
-		);
+		// What counts is whether it is limited now.
 	}
+	if (limited.view_only === true) return { dataSource: source(limited) };
+	await call.then('DELETE', link, { groupId, dataSourceId }).catch(() => {
+		throw new Error(
+			'Redash groups.setAccess: the group has full access now, and it could not be limited to view or taken back. Take the data source away with groups.removeAccess.',
+		);
+	});
+	call.changed = false;
+	throw new Error(
+		'Redash groups.setAccess: the access could not be limited to view, so the group did not get the data source.',
+	);
 }
 
 async function users(call: Call, id: Id, args: Loose): Promise<Raw> {
@@ -1499,7 +1541,10 @@ async function users(call: Call, id: Id, args: Loose): Promise<Raw> {
 					'this Redash has no mail server set up, so it cannot send the link',
 				);
 			// The answer holds the link itself, which is not passed on.
-			await call.main(path);
+			if (typeof Object(await call.main(path)).reset_link !== 'string')
+				throw new Error(
+					'Redash accepted users.sendPasswordReset, but its reply has a shape that is not known. Check the outcome before retrying.',
+				);
 			return { done: true };
 		}
 		case 'users.deletePending':
