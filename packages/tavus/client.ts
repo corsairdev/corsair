@@ -115,7 +115,7 @@ const told = (text: string) =>
 	text
 		.slice(0, 500)
 		.replace(/\b[a-z][a-z0-9+.-]*:\/\/[^\s"'<>]+/gi, address)
-		.replace(/(cookie["']?\s*[=:]\s*).+/gi, `$1${HIDDEN}`)
+		.replace(/(cookie[\\"']*\s*[=:]\s*).+/gi, `$1${HIDDEN}`)
 		.replace(/\b(Bearer )[^\s"']+/gi, `$1${HIDDEN}`)
 		.replace(NAMED, (part, name, value) =>
 			STATE.test(value) ? part : name + HIDDEN,

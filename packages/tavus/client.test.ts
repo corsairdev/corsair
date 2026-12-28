@@ -1191,6 +1191,11 @@ test.each([
 	['Incorrect API key provided: abc', 'Incorrect API key provided: [hidden]'],
 	['Authorization: Basic c2Ft', 'Authorization: [hidden]'],
 	['Set-Cookie: a=b; c=d', 'Set-Cookie: [hidden]'],
+	[String.raw`{\"cookie\":\"a=b\"}`, String.raw`{\"cookie\":[hidden]`],
+	[
+		String.raw`{\\\"cookie\\\":\\\"a=b\\\"}`,
+		String.raw`{\\\"cookie\\\":[hidden]`,
+	],
 	['postgres://sam:pw@db.example.org/x', 'postgres://db.example.org/[hidden]'],
 	['No access for sam.lee@example.org.', 'No access for [hidden].'],
 	['Key live_abcdef0123456789xyz is wrong', 'Key [hidden] is wrong'],

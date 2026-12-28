@@ -116,8 +116,8 @@ export function protectWalmartOutput(
 		const text =
 			key && /[\p{L}\p{N}]/u.test(key) ? body.split(key).join(REDACTED) : body;
 		return text.replace(
-			/("(?:access_token|clientSecret|client_secret|password|downloadUrl)"\s*:\s*)"[^"]*"/gi,
-			'$1"[REDACTED]"',
+			/("(?:access_token|clientSecret|client_secret|password|downloadUrl)\\*"\s*:\s*(\\*)")[^"]*"/gi,
+			'$1[REDACTED]$2"',
 		);
 	}
 	if (Array.isArray(body))

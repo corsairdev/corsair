@@ -399,6 +399,24 @@ it('keeps credentials out of a drifted response', async () => {
 	});
 });
 
+it.each([
+	[
+		String.raw`{\"user\":\"bob\",\"password\":\"hunter2\"}`,
+		String.raw`{\"user\":\"bob\",\"password\":\"[REDACTED]\"}`,
+	],
+	[
+		String.raw`{\\\"user\\\":\\\"bob\\\",\\\"password\\\":\\\"hunter2\\\"}`,
+		String.raw`{\\\"user\\\":\\\"bob\\\",\\\"password\\\":\\\"[REDACTED]\\\"}`,
+	],
+])('keeps a password out of JSON inside a text: %s', async (note, shown) => {
+	jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(Response.json({ ItemResponse: { note } }));
+	await expect(endpointFor('items.list')(context, {})).resolves.toEqual({
+		ItemResponse: { note: shown },
+	});
+});
+
 it('routes shipping migration and Walmart+ enrollment to distinct program feeds', async () => {
 	const fetchMock = jest
 		.spyOn(globalThis, 'fetch')

@@ -132,7 +132,7 @@ const plain = (text: Raw) =>
 		.slice(0, 20000)
 		.replace(/\b[a-z][a-z0-9+.-]{0,30}:\/\/[^\s"']+/gi, '[address]')
 		.replace(
-			/\b(password|passwd|pwd|secret|token|api_?key)(["']?[ \t]?[=:][ \t]?)[^\s,;)]+/gi,
+			/\b(password|passwd|pwd|secret|token|api_?key)((?:\\*["'])?[ \t]?[=:][ \t]?)[^\s,;)]+/gi,
 			'$1$2[hidden]',
 		)
 		.trim()

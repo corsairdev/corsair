@@ -78,7 +78,7 @@ export const words = (value: Raw) =>
 
 export const HIDDEN = '[hidden]';
 const NAMED =
-	/(?:pass(?:word|wd|phrase|code)?|pwd|secret|token|[\w-]{0,40}key|credentials?|authorization|cookie|signature|ticket)[\w-]{0,40}["']?(?:\s{0,3}[:=]\s*|\s+(?=['"]))/i;
+	/(?:pass(?:word|wd|phrase|code)?|pwd|secret|token|[\w-]{0,40}key|credentials?|authorization|cookie|signature|ticket)[\w-]{0,40}(?:\\*["'])?(?:\s{0,3}[:=]\s*|\s+(?=\\*['"]))/i;
 const BEARER =
 	/\b(?:bearer|basic|digest)\s+(?=\S)|\b(?:PVEAPIToken|PVEAuthCookie|PBSAPIToken)=/i;
 const PEM = /-----BEGIN [A-Z ]+-----/;

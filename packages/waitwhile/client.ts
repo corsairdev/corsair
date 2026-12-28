@@ -115,7 +115,7 @@ const PRIVATE =
 	'public[ _-]?id|token|secret|password|customheaders|oauth|api[ _-]?key';
 const PRIVATE_NAME = new RegExp(`${PRIVATE}|^key$`, 'i');
 const PRIVATE_PART = new RegExp(
-	`"[^"]*(?:${PRIVATE})[^"]*"\\s*:|"key"\\s*:`,
+	`"[^"]*(?:${PRIVATE})[^"]*"\\s*:|"key\\\\*"\\s*:`,
 	'i',
 );
 

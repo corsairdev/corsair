@@ -433,6 +433,15 @@ describe('provider error text', () => {
 		);
 	});
 
+	it.each([
+		String.raw`{\"user\":\"bob\",\"password\":\"hunter2\"}`,
+		String.raw`\"api_key\":\"hunter2\"`,
+		String.raw`{\\\"user\\\":\\\"bob\\\",\\\"password\\\":\\\"hunter2\\\"}`,
+	])('redacts a value in JSON inside a text: %s', (text) => {
+		expect(redactProviderText(text)).not.toContain('hunter2');
+		expect(redactProviderText(text)).toContain('[redacted]');
+	});
+
 	it('redacts many URL starts without a query in linear time', () => {
 		const urls = 'https://a/'.repeat(50_000);
 		const started = Date.now();

@@ -139,7 +139,7 @@ function redactUrlQuery(chunk: string): string {
 const EMAIL =
 	/[A-Za-z0-9._%+-]{1,64}@[A-Za-z0-9-]{1,63}(?:\.[A-Za-z0-9-]{1,63}){0,8}\.[A-Za-z]{2,63}/g;
 const NAMED_SECRET =
-	/(?<![A-Za-z])(token|key|secret|password|passwd|authorization)["']?\s*[=:]\s*\S+|(?<![A-Za-z])(bearer|basic)\s+\S+/gi;
+	/(?<![A-Za-z])(token|key|secret|password|passwd|authorization)(?:\\*["'])?\s*[=:]\s*\S+|(?<![A-Za-z])(bearer|basic)\s+\S+/gi;
 const MP_KEY = /(?<![A-Za-z0-9])mp_[A-Za-z0-9_-]{6,}/g;
 // A run of 32+ key characters with a letter and a digit in it; a long
 // snake_case word such as an error code has no digit and is kept.

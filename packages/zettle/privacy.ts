@@ -12,8 +12,8 @@ export function protectZettleOutput(
 			? value.split(accessToken).join('[REDACTED]')
 			: value;
 		return text.replace(
-			/("(?:signingKey|signing_key|access_token|refresh_token|password|client_secret)"\s*:\s*)"[^"]*"/gi,
-			'$1"[REDACTED]"',
+			/("(?:signingKey|signing_key|access_token|refresh_token|password|client_secret)\\*"\s*:\s*(\\*)")[^"]*"/gi,
+			'$1[REDACTED]$2"',
 		);
 	}
 	if (Array.isArray(value))

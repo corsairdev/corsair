@@ -57,19 +57,19 @@ function redactSecretsInString(text: string, secrets: string[]): string {
 	}
 	// "Authorization: Bearer <value>": redact the value after the scheme, not the scheme.
 	result = result.replace(
-		/(authorization["']?\s*[:=]\s*["']?(?:bearer|basic)\s+)([^"',\s}{\]]+)/gi,
-		(_match, prefix: string) => `${prefix}[redacted]`,
+		/(authorization(?:\\*["'])?\s*[:=]\s*(?:(\\*)["'])?(?:bearer|basic)\s+)[^"',\s}{\]]+/gi,
+		'$1[redacted]$2',
 	);
 	// "Authorization: <value>" with no scheme.
 	result = result.replace(
-		/(authorization["']?\s*[:=]\s*["']?)(?!(?:bearer|basic)\s)([^"',\s}{\]]+)/gi,
-		(_match, prefix: string) => `${prefix}[redacted]`,
+		/(authorization(?:\\*["'])?\s*[:=]\s*(?!(?:\\*["'])?(?:bearer|basic)\s)(?:(\\*)["'])?)[^"',\s}{\]]+/gi,
+		'$1[redacted]$2',
 	);
 	// Other labels: a leading "Bearer "/"Basic " may be the secret itself or a
 	// scheme before it, so redact both words.
 	result = result.replace(
-		/((?:password|proxyserverpassword|proxypassword|secret|token|apikey|api_key)["']?\s*[:=]\s*["']?)(?:(?:bearer|basic)\s+)?([^"',\s}{\]]+)/gi,
-		(_match, prefix: string) => `${prefix}[redacted]`,
+		/((?:password|proxyserverpassword|proxypassword|secret|token|apikey|api_key)(?:\\*["'])?\s*[:=]\s*(?:(\\*)["'])?)(?:(?:bearer|basic)\s+)?[^"',\s}{\]]+/gi,
+		'$1[redacted]$2',
 	);
 	return result;
 }

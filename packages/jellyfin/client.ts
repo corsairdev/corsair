@@ -394,8 +394,8 @@ const masked = (text: string) =>
 			`/$1/${HIDDEN}/${HIDDEN}/`,
 		)
 		.replace(
-			/((?:api[-_]?key|token|password|passwd|username|secret)["']?\s*[=:]\s*["']?)(?!<hidden>)[^\s&"',;)}\]]+/gi,
-			`$1${HIDDEN}`,
+			/((?:api[-_]?key|token|password|passwd|username|secret)(?:\\*["'])?\s*[=:]\s*(?:(\\*)["'])?)(?!<hidden>)[^\s&"',;)}\]]+/gi,
+			`$1${HIDDEN}$2`,
 		)
 		.replace(/(\b(?:pw|user|pass)=)[^\s&"',;)}\]]+/gi, `$1${HIDDEN}`);
 

@@ -100,8 +100,8 @@ export function sanitizeErrorMessage(
 			'[REDACTED_JWT]',
 		)
 		.replace(
-			/(["']?(?:api[_-]?key|token|secret|password|authorization|access_token|client_secret)["']?\s*[:=]\s*["']?)[^"',\s}]+/gi,
-			'$1[REDACTED]',
+			/(["']?(?:api[_-]?key|token|secret|password|authorization|access_token|client_secret)(?:\\*["'])?\s*[:=]\s*(?:(\\*)["'])?)[^"',\s}]+/gi,
+			'$1[REDACTED]$2',
 		);
 
 	const secretList: string[] = [];

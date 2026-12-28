@@ -212,6 +212,31 @@ describe('redaction helpers', () => {
 		);
 	});
 
+	it.each([
+		[
+			String.raw`{\"user\":\"bob\",\"password\":\"hunter2\"}`,
+			String.raw`{\"user\":\"bob\",\"password\":\"[redacted]\"}`,
+		],
+		[
+			String.raw`\"api_key\":\"hunter2\"`,
+			String.raw`\"api_key\":\"[redacted]\"`,
+		],
+		[
+			String.raw`{\\\"user\\\":\\\"bob\\\",\\\"password\\\":\\\"hunter2\\\"}`,
+			String.raw`{\\\"user\\\":\\\"bob\\\",\\\"password\\\":\\\"[redacted]\\\"}`,
+		],
+		[
+			String.raw`{\"authorization\":\"Bearer hunter2\"}`,
+			String.raw`{\"authorization\":\"Bearer [redacted]\"}`,
+		],
+		[
+			String.raw`{\"authorization\":\"hunter2\"}`,
+			String.raw`{\"authorization\":\"[redacted]\"}`,
+		],
+	])('redacts a value in JSON inside a text: %s', (message, shown) => {
+		expect(redactCredentials({ message })).toEqual({ message: shown });
+	});
+
 	it('redacts in-place on ApiError without replacing the instance', () => {
 		const error = apiError(
 			401,

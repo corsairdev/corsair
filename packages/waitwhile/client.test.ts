@@ -324,7 +324,10 @@ it('hides the same values in the log of changes', async () => {
 					},
 					{ name: 'state', op: 'update', new: 'SERVING', old: 'WAITING' },
 				],
-				info: [{ name: 'record', value: '{"publicId":"Kk1Bui"}' }],
+				info: [
+					{ name: 'record', value: '{"publicId":"Kk1Bui"}' },
+					{ name: 'record', value: String.raw`{\"key\":\"private\"}` },
+				],
 			},
 		],
 	});
@@ -345,7 +348,10 @@ it('hides the same values in the log of changes', async () => {
 					},
 					{ name: 'state', op: 'update', new: 'SERVING', old: 'WAITING' },
 				],
-				info: [{ name: 'record', value: '[set]' }],
+				info: [
+					{ name: 'record', value: '[set]' },
+					{ name: 'record', value: '[set]' },
+				],
 			},
 		],
 	});

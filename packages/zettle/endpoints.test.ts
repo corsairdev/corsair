@@ -183,6 +183,25 @@ describe('PayPal Point of Sale contract', () => {
 	});
 });
 
+it.each([
+	[
+		String.raw`{\"user\":\"bob\",\"password\":\"hunter2\"}`,
+		String.raw`{\"user\":\"bob\",\"password\":\"[REDACTED]\"}`,
+	],
+	[
+		String.raw`{\\\"user\\\":\\\"bob\\\",\\\"password\\\":\\\"hunter2\\\"}`,
+		String.raw`{\\\"user\\\":\\\"bob\\\",\\\"password\\\":\\\"[REDACTED]\\\"}`,
+	],
+])('keeps a password out of JSON inside a text: %s', async (body, shown) => {
+	jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(new Response(body, { status: 202 }));
+	const c = createCorsair({ plugins: [zettle({ accessToken: mockKey })] });
+	await expect(
+		c.zettle.api.products.update({ productUuid: product, description: null }),
+	).resolves.toMatchObject({ body: shown });
+});
+
 it('preserves next-page cursors for product stock and tracking pages', async () => {
 	const ret = (path: string, body: unknown) =>
 		Response.json(body, {

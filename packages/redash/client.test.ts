@@ -465,6 +465,22 @@ describe('runs', () => {
 			error: 'no column nope, see [address] or password=[hidden]',
 		});
 	});
+	it.each([
+		[
+			String.raw`{\"user\":\"bob\",\"password\":\"hunter2\"}`,
+			String.raw`{\"user\":\"bob\",\"password\":[hidden]`,
+		],
+		[String.raw`\"api_key\":\"hunter2\"`, String.raw`\"api_key\":[hidden]`],
+		[
+			String.raw`{\\\"user\\\":\\\"bob\\\",\\\"password\\\":\\\"hunter2\\\"}`,
+			String.raw`{\\\"user\\\":\\\"bob\\\",\\\"password\\\":[hidden]`,
+		],
+	])('hides the password in the error %s', async (error, shown) => {
+		redash['POST /api/query_results'] = job(4, { error });
+		expect(
+			await run('sql.run', { dataSourceId: 1, sql: 'select nope' }),
+		).toMatchObject({ error: shown });
+	});
 	it('refuses a value only the page of Redash can work out', async () => {
 		redash['GET /api/queries/12'] = {
 			...query,

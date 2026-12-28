@@ -120,6 +120,23 @@ describe('makeFeltRequest client', () => {
 		expect(arrayData[1]?.label).toBe('normal');
 	});
 
+	it.each([
+		[
+			String.raw`{\"user\":\"bob\",\"password\":\"hunter2\"}`,
+			String.raw`{\"user\":\"bob\",\"password\":\"[REDACTED]\"}`,
+		],
+		[
+			String.raw`\"api_key\":\"hunter2\"`,
+			String.raw`\"api_key\":\"[REDACTED]\"`,
+		],
+		[
+			String.raw`{\\\"user\\\":\\\"bob\\\",\\\"password\\\":\\\"hunter2\\\"}`,
+			String.raw`{\\\"user\\\":\\\"bob\\\",\\\"password\\\":\\\"[REDACTED]\\\"}`,
+		],
+	])('sanitizeErrorMessage redacts JSON inside a text: %s', (raw, shown) => {
+		expect(sanitizeErrorMessage(raw)).toBe(shown);
+	});
+
 	it('passes core ApiError through with credential fields redacted and the sent body dropped', async () => {
 		const rawError = new ApiError(
 			{

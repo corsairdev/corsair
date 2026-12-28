@@ -46,7 +46,7 @@ export const holds = (text: Raw, ...values: Raw[]) =>
 
 export const HIDDEN = '[hidden]';
 const NAMED =
-	/(?:pass(?:word|wd|phrase|code)?|pwd|secret|token|[\w-]{0,40}key|access[_-]?key|credentials?|authorization|cookie|signature|\bhint)[\w-]{0,40}["']?\s{0,3}[:=]\s*/i;
+	/(?:pass(?:word|wd|phrase|code)?|pwd|secret|token|[\w-]{0,40}key|access[_-]?key|credentials?|authorization|cookie|signature|\bhint)[\w-]{0,40}(?:\\*["'])?\s{0,3}[:=]\s*/i;
 const BEARER = /\b(?:bearer|basic|digest)\s+(?=\S)/i;
 const EMAIL =
 	/[\p{L}\d._%+'-]{1,64}(?:@|%40)(?:[\p{L}\d-]{1,63}\.){1,8}\p{L}[\p{L}\d-]{1,62}/giu;

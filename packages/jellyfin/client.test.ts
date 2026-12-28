@@ -907,6 +907,15 @@ test.each([
 	['X-Emby-Token: abc123', 'X-Emby-Token: <hidden>'],
 	['{"api_key":"abc123"}', '{"api_key":"<hidden>"}'],
 	[
+		String.raw`{\"user\":\"bob\",\"password\":\"hunter2\"}`,
+		String.raw`{\"user\":\"bob\",\"password\":\"<hidden>\"}`,
+	],
+	[String.raw`\"api_key\":\"hunter2\"`, String.raw`\"api_key\":\"<hidden>\"`],
+	[
+		String.raw`{\\\"user\\\":\\\"bob\\\",\\\"password\\\":\\\"hunter2\\\"}`,
+		String.raw`{\\\"user\\\":\\\"bob\\\",\\\"password\\\":\\\"<hidden>\\\"}`,
+	],
+	[
 		'[INF] Scan of /media/movies took 2 minutes',
 		'[INF] Scan of /media/movies took 2 minutes',
 	],
