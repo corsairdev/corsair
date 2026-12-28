@@ -32,6 +32,7 @@ export const BaseProviders = [
 	'adtraction',
 	'activetrail',
 	'acuityscheduling',
+	'acumbamail',
 	'adapty',
 	'addevent',
 	'addressfinder',
@@ -2043,6 +2044,7 @@ export const ProviderDisplayNames = {
 	adtraction: 'Adtraction',
 	activetrail: 'Active Trail',
 	acuityscheduling: 'Acuity Scheduling',
+	acumbamail: 'Acumbamail',
 	adapty: 'Adapty',
 	addevent: 'AddEvent',
 	addressfinder: 'Addressfinder',
@@ -4061,6 +4063,7 @@ export type AllProviders =
 	| 'adtraction'
 	| 'activetrail'
 	| 'acuityscheduling'
+	| 'acumbamail'
 	| 'adapty'
 	| 'addevent'
 	| 'addressfinder'
