@@ -120,17 +120,49 @@ it('empties a date of a job with null and sends switches as 1 and 0', async () =
 	]);
 });
 it('takes a price that waits for approval for done', async () => {
-	mock().mockResolvedValueOnce(
-		Response.json({
-			message: 'Job Price update request saved successfully.',
-			job_price_request: { id: 1 },
-		}),
-	);
-	await expect(
-		endpoints.jobs.setPrice(ctx, { job_id: 1, body: { amount: 10 } }),
-	).resolves.toMatchObject({
-		job_price_request: { id: 1 },
+	const set = (reply: object) => {
+		mock().mockResolvedValueOnce(Response.json(reply));
+		return endpoints.jobs.setPrice(ctx, {
+			job_id: 1,
+			body: { amount: 10, taxable: true, tax_rate: 5 },
+		});
+	};
+	// Both reply examples of the reference.
+	const price = { id: 2607063, amount: 10, taxable: true, tax_rate: '5' };
+	const request = { id: 69886, amount: '10', taxable: true, tax_rate: '5' };
+	await expect(set({ job_price: price })).resolves.toMatchObject({
+		job_price: price,
 	});
+	await expect(set({ job_price_request: request })).resolves.toMatchObject({
+		job_price_request: request,
+	});
+	const wrong: [object, string][] = [
+		[
+			{ job_price_request: { ...request, amount: '999' } },
+			'job_price_request.amount is 999 and not 10',
+		],
+		[
+			{ job_price_request: { ...request, taxable: 0 } },
+			'job_price_request.taxable is 0 and not true',
+		],
+		[
+			{ job_price_request: { ...request, tax_rate: '7' } },
+			'job_price_request.tax_rate is 7 and not 5',
+		],
+		[{ job_price_request: { id: 1 } }, 'job_price_request has no amount'],
+		[{ job_price: { id: 1 } }, 'job_price has no amount'],
+		[
+			{ job_price: price, job_price_request: { id: 1 } },
+			'job_price_request has no amount',
+		],
+	];
+	for (const [reply, text] of wrong) {
+		const stopped = set(reply);
+		await expect(stopped).rejects.toThrow(
+			text + '. Look at the price of the job in Leap',
+		);
+		await expect(stopped).rejects.not.toHaveProperty('status');
+	}
 	// Leap answers this with 200.
 	mock().mockResolvedValueOnce(
 		Response.json({ error: { status_code: 412, message: 'private' } }),
@@ -138,6 +170,67 @@ it('takes a price that waits for approval for done', async () => {
 	await expect(
 		endpoints.jobs.setPrice(ctx, { job_id: 1, body: { amount: 10 } }),
 	).rejects.toThrow('failed with 412');
+});
+it('asks to look at the job when the reply does not show its stage', async () => {
+	mock().mockResolvedValueOnce(
+		Response.json({
+			message: 'Stage saved successfully.',
+			job_workflow: { id: 1 },
+			status: 200,
+		}),
+	);
+	const moved = endpoints.jobs.moveToStage(ctx, {
+		body: { job_id: 1, stage: 2 },
+	});
+	await expect(moved).rejects.toThrow(
+		'read the stage of the job with jobs.get',
+	);
+	await expect(moved).rejects.not.toHaveProperty('status');
+});
+it('reads the status around a record, and the one in it', async () => {
+	const change = () =>
+		endpoints.tasks.update(ctx, { task_id: 1, body: { notes: 'a' } });
+	mock().mockResolvedValueOnce(
+		Response.json({ status: 'error', message: 'Not saved', data: { id: 1 } }),
+	);
+	await expect(change()).rejects.toThrow('tasks.update failed with 400');
+	const saved = {
+		status: 200,
+		message: 'Task updated successfully.',
+		data: { id: 1, status: 'failed' },
+	};
+	mock().mockResolvedValueOnce(Response.json(saved));
+	await expect(change()).resolves.toEqual(saved);
+});
+it('believes the sentence of a delete and not the ID beside it', async () => {
+	const { tasks, schedules, items, appointments } = endpoints;
+	const runs = [
+		() => tasks.delete(ctx, { task_id: 1 }),
+		() => schedules.delete(ctx, { schedule_id: 1 }),
+		() => items.delete(ctx, { item_id: 1 }),
+		() =>
+			appointments.setResult(ctx, {
+				appointment_id: 1,
+				body: {
+					result_option_id: 13,
+					result: [{ name: 'Product', type: 'text', value: 'Roof' }],
+				},
+			}),
+	];
+	for (const run of runs) {
+		mock().mockResolvedValueOnce(
+			Response.json({ id: 1, message: 'Nothing was deleted' }),
+		);
+		await expect(run()).rejects.toThrow('Check the outcome before retrying');
+		mock().mockResolvedValueOnce(
+			Response.json({
+				id: 1,
+				status: 'failed',
+				message: 'Saved successfully.',
+			}),
+		);
+		await expect(run()).resolves.toMatchObject({ id: 1 });
+	}
 });
 it('shows the link to a Google Sheet only where it is asked for', async () => {
 	const reply = {

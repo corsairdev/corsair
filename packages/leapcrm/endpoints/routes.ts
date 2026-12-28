@@ -51,6 +51,8 @@ export type Route = {
 	repeats?: Readonly<Record<string, string>>;
 	/** What a finished change leaves in these fields of the reply. */
 	becomes?: Readonly<Record<string, readonly (string | number | boolean)[]>>;
+	/** What to do when the reply doesn't show that the change is done. */
+	unclear?: string;
 	/** What to do when the reply shows something else than was asked for. */
 	advice?: string;
 	/** The field that holds the record in some replies. */
@@ -319,6 +321,9 @@ export const routes = {
 		description:
 			'Move a job to another stage of the workflow. The account can have automations that start there and write to the customer.',
 		repeats: { stage: 'job_workflow.stage_code' },
+		shows: ['job_workflow.stage_code'],
+		unclear:
+			'Check the outcome before retrying: read the stage of the job with jobs.get. The job may be there already, and moving it again can start the automations again.',
 		tells: ['job_workflow.id'],
 		form: 'multipart',
 	},
@@ -343,7 +348,9 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description:
-			'Set the price of a job, and its tax. Accounts that approve prices first save a request instead, and the reply then has job_price_request. Leap may pass this on to QuickBooks when the account is connected to it. Leap refuses it when the person behind the token may not see financials.',
+			'Set the price of a job, and its tax. Accounts that approve prices first save a request instead, and the reply then has job_price_request, which waits for approval. Leap may pass this on to QuickBooks when the account is connected to it. Leap refuses it when the person behind the token may not see financials.',
+		advice:
+			'Look at the price of the job in Leap, and at any price request, before you send this again.',
 		repeats: {
 			amount: 'job_price.amount',
 			taxable: 'job_price.taxable',
@@ -868,7 +875,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description:
-			'Replace an entry of the production calendar. Leap resets what is missing, and takes the crew, trades, work types and notes off that you do not name. So read it first with sub_contractors, reps, trades, work_types, work_crew_notes and reminders in includes, and send all of it back. New people in the crew are always told. Changing one entry of a series gives it a new ID, which is in the reply.',
+			'Replace an entry of the production calendar. Leap resets what is missing, and takes the crew, trades, work types and notes off that you do not name. So read it first with sub_contractors, reps, trades, work_types, work_crew_notes and reminders in includes, and send all of it back. New people in the crew are always told. Changing one entry of a series gives it a new ID, which is in the reply. When that reply is lost, look for the entry with schedules.list before you change it again.',
 		tells: ['data.id'],
 	},
 	'schedules.delete': {

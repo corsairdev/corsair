@@ -91,7 +91,8 @@ const REFUSAL = ['success', 'status', 'error', 'errors', 'code', 'message'];
 function saysNo(value: Unchecked, empty = false) {
 	if (!value || typeof value !== 'object' || Array.isArray(value)) return false;
 	const names = Object.keys(value);
-	const bare = names.every((k) => REFUSAL.includes(k));
+	// A frame around a record has a status of its own too, so data counts as part of it.
+	const bare = names.every((k) => k === 'data' || REFUSAL.includes(k));
 	// {"status":"error","message":"..."} refuses, also beside success: true. A record can
 	// have a status of its own.
 	if (
@@ -172,13 +173,10 @@ function saysItWorked(value: Unchecked, ids: readonly string[] = []): boolean {
 	// {"result":"error"} holds a word and no record.
 	if (Object.keys(record).length)
 		return (
-			own ||
-			(!blank(record) &&
-				!['result', 'state', 'outcome'].some((name) =>
-					/^(error|fail\w*|denied|rejected|refused)$/i.test(
-						String(record[name]),
-					),
-				))
+			!blank(record) &&
+			!['result', 'state', 'outcome'].some((name) =>
+				/^(error|fail\w*|denied|rejected|refused)$/i.test(String(record[name])),
+			)
 		);
 	const words = [status, message, detail]
 		.filter((item) => typeof item === 'string' && item)
@@ -217,7 +215,12 @@ function saysDone(
 			saysItWorked(value, ids) &&
 			(!tells ||
 				(all.length > 0 &&
-					all.every((item) => tells.some((path) => proves(item, path)))))
+					all.every((item) => tells.some((path) => proves(item, path))))) &&
+			// Where the sentence is the proof, an ID beside it excuses nothing.
+			!(
+				tells?.includes('message') &&
+				all.some((item) => FAILED.test(String(at(item, 'message') ?? '')))
+			)
 		);
 	}
 	if (Array.isArray(value) && route.tells)
@@ -225,7 +228,11 @@ function saysDone(
 			value.length > 0 && value.every((item) => saysDone(item, route, ids))
 		);
 	if (value === null || typeof value !== 'object' || Array.isArray(value))
-		return !route.empty || value === null || value === true;
+		// Nothing at all is only an answer where the reference shows no body. A change that is
+		// proven by a field of its reply isn't done without it.
+		return route.empty
+			? value === null || value === true
+			: !route.tells && !route.shows;
 	const names = Object.entries(value)
 		.filter(([, item]) => item !== null && item !== false && item !== '')
 		.map(([name]) => name);
@@ -493,7 +500,10 @@ export async function send(
 	);
 	if (route.riskLevel !== 'read' && !saysDone(value, route, ids))
 		throw new Error(
-			'Leap CRM answered ' + id + ' in a way it does not document.' + warning,
+			'Leap CRM answered ' +
+				id +
+				' in a way it does not document.' +
+				(route.unclear ? ' ' + route.unclear : warning),
 		);
 	const other = saved(content, value, route);
 	if (other)
@@ -525,6 +535,32 @@ function withoutSheets(value: Unchecked): Unchecked {
 				Reflect.deleteProperty(value, name);
 	return value;
 }
+// Leap answers with the new price, or with a request that somebody has to approve.
+function checkPrice(asked: Unchecked, reply: Unchecked, route: Route) {
+	const shown = ['job_price', 'job_price_request'].filter((name) =>
+		at(reply, name),
+	);
+	const wrong = shown.map((name) =>
+		proves(reply, name + '.amount')
+			? saved(asked, reply, {
+					...route,
+					repeats: {
+						amount: name + '.amount',
+						taxable: name + '.taxable',
+						tax_rate: name + '.tax_rate',
+					},
+				})
+			: name + ' has no amount',
+	);
+	const other = wrong.find(Boolean);
+	if (other)
+		throw new Error(
+			'Leap CRM answered jobs.setPrice, but in its reply ' +
+				other +
+				'. ' +
+				route.advice,
+		);
+}
 export async function sendAuthorized(
 	ctx: { key: string },
 	id: Id,
@@ -532,5 +568,6 @@ export async function sendAuthorized(
 	// The reply depends on the operation, which checks it.
 ): Promise<Unchecked> {
 	const reply = await send(ctx.key, id, args, routes[id]);
+	if (id === 'jobs.setPrice') checkPrice(args.body, reply, routes[id]);
 	return id === 'proposals.revealSheetLinks' ? reply : withoutSheets(reply);
 }
