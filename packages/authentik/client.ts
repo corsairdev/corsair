@@ -246,6 +246,14 @@ const plain = (text: Raw) =>
 		.trim()
 		.slice(0, 2000);
 
+const parentsOf = (groups: Loose[]): Raw[] => [
+	...new Set(
+		groups.flatMap((one): Raw[] =>
+			Array.isArray(one.parents) ? one.parents : [],
+		),
+	),
+];
+
 type Query = Record<string, Raw>;
 type Shape = (one: Loose) => Loose;
 
@@ -426,6 +434,26 @@ class Call {
 		});
 	}
 
+	/** Groups with all groups above them, whose rights and values their members have too. */
+	async above(groupIds: Raw[]): Promise<Loose[]> {
+		const found = new Map<Raw, Loose>();
+		for (let next = groupIds; next.length; ) {
+			if (found.size + next.length > 200)
+				this.refuse('there are too many groups above it to look through');
+			for (const groupId of next)
+				found.set(
+					groupId,
+					await this.known('/core/groups/{groupId}/', { groupId }, 'group', {
+						include_users: false,
+					}),
+				);
+			next = parentsOf(
+				next.map((groupId) => Object(found.get(groupId))),
+			).filter((groupId) => !found.has(groupId));
+		}
+		return [...found.values()];
+	}
+
 	user = (userId: Raw) =>
 		this.known('/core/users/{userId}/', { userId }, 'user');
 	application = (application: Raw) =>
@@ -458,6 +486,7 @@ class Call {
 			);
 	}
 
+	server = () => this.target.base;
 	/** The address of a page for administrators. */
 	page = (path: string) => `${this.target.base}/if/admin/#/${path}`;
 	/** An address of the server, which it gives without its name where it can. */
@@ -467,6 +496,33 @@ class Call {
 			: path;
 	link = (flow: Raw, invitation: Raw) =>
 		`${this.target.base}/if/flow/${flow}/?itoken=${invitation}`;
+}
+
+/** What looks for somebody or something that has to be left, and then changes it. */
+const GUARDED: Id[] = [
+	'users.disable',
+	'users.delete',
+	'groups.update',
+	'groups.delete',
+	'groups.removeMember',
+	'applications.addAccess',
+	'applications.updateAccess',
+	'applications.removeAccess',
+];
+const turns = new Map<string, Promise<void>>();
+/** One after the other: two at once would both see that somebody else is left. */
+async function inTurn<T>(place: string, work: () => Promise<T>): Promise<T> {
+	const mine = (turns.get(place) ?? Promise.resolve()).then(work);
+	const ended = mine.then(
+		() => undefined,
+		() => undefined,
+	);
+	turns.set(place, ended);
+	try {
+		return await mine;
+	} finally {
+		if (turns.get(place) === ended) turns.delete(place);
+	}
 }
 
 export async function send(
@@ -508,11 +564,9 @@ export async function send(
 		tokens,
 	};
 	try {
-		return await (handlers[id.slice(0, id.indexOf('.'))] ?? general)(
-			call,
-			id,
-			args,
-		);
+		const work = () =>
+			(handlers[id.slice(0, id.indexOf('.'))] ?? general)(call, id, args);
+		return await (GUARDED.includes(id) ? inTurn(call.server(), work) : work());
 	} catch (error) {
 		throw call.changed ? partly(error) : error;
 	}
@@ -722,6 +776,47 @@ async function elsewhere(
 		call.refuse(
 			`this deletes the ${what} in other systems too, so deleteSyncedAccounts has to be true${what === 'user' ? ' (users.disable keeps the account)' : ''}: ${found.join(', ').slice(0, 300)}`,
 		);
+}
+
+/** A rule that counts now, also one that ends some day. */
+const counts = (raw: Loose) => raw.enabled !== false && raw.dry_run !== true;
+const UNSEEN =
+	'this token cannot see whether this deletes accounts in a SCIM app. deleteSyncedAccounts true goes on all the same';
+/**
+ * At the next full sync, a SCIM app deletes the accounts of people who may not open its application
+ * any more. Google Workspace and Entra do not look at that. Who approves has to have seen it.
+ */
+function shutOut(call: Call, scim: Loose[]) {
+	if (scim.length)
+		call.refuse(
+			`people who lose access lose their account in ${scim
+				.map(({ name }) => plain(name).slice(0, 40))
+				.join(', ')
+				.slice(
+					0,
+					48,
+				)} (SCIM) too at the next sync: deleteSyncedAccounts has to be true`,
+		);
+}
+/** The same for people who are no longer in some groups. */
+async function leave(call: Call, from: () => Promise<Loose[]>, allowed: Raw) {
+	if (allowed === true) return;
+	const scim = (await call.seen(UNSEEN, '/providers/scim/')).filter(
+		(one) => one.assigned_backchannel_application_slug,
+	);
+	if (!scim.length) return;
+	const groups = await from();
+	const rules = (await call.seen(UNSEEN, '/policies/bindings/', {}, 50)).filter(
+		(rule) => counts(rule) && groups.some(({ pk }) => pk === rule.group),
+	);
+	const hit: Loose[] = [];
+	for (const one of scim) {
+		const { pk } = await call.application(
+			one.assigned_backchannel_application_slug,
+		);
+		if (rules.some((rule) => rule.target === pk)) hit.push(one);
+	}
+	shutOut(call, hit);
 }
 
 type Below = (groupId: Raw, children: Raw[]) => Raw[];
@@ -1121,29 +1216,10 @@ async function groups(call: Call, id: Id, args: Loose): Promise<Raw> {
 				parentIds === undefined && attributes === undefined
 					? {}
 					: await known(groupId);
+			const above = await call.above(Array.isArray(parentIds) ? parentIds : []);
 			// authentik takes a circle of groups without a word.
-			const seen = new Set<Raw>();
-			for (
-				let next = Array.isArray(parentIds) ? parentIds : [];
-				next.length;
-			) {
-				if (next.includes(groupId))
-					call.refuse('a group cannot be below itself');
-				if (seen.size > 200)
-					call.refuse('there are too many groups above it to look through');
-				const above: Loose[] = [];
-				for (const parent of next) {
-					seen.add(parent);
-					above.push(await known(parent));
-				}
-				next = [
-					...new Set(
-						above.flatMap((one) =>
-							Array.isArray(one.parents) ? one.parents : [],
-						),
-					),
-				].filter((one) => !seen.has(one));
-			}
+			if (above.some((one) => one.pk === groupId))
+				call.refuse('a group cannot be below itself');
 			const kept = merged(call, saved.attributes, attributes);
 			if (
 				Array.isArray(parentIds) &&
@@ -1158,6 +1234,18 @@ async function groups(call: Call, id: Id, args: Loose): Promise<Raw> {
 						...children.filter((child) => child !== groupId),
 						...(parentIds.includes(one) ? [groupId] : []),
 					],
+				);
+			if (
+				Array.isArray(parentIds) &&
+				parentsOf([saved]).some((one) => !parentIds.includes(one))
+			)
+				await leave(
+					call,
+					async () =>
+						(await call.above(parentsOf([saved]))).filter(
+							(one) => !above.some(({ pk }) => pk === one.pk),
+						),
+					args.deleteSyncedAccounts,
 				);
 			return {
 				group: group(call)(
@@ -1191,6 +1279,7 @@ async function groups(call: Call, id: Id, args: Loose): Promise<Raw> {
 				);
 			const check = await lastRule(call, 'group', groupId);
 			await elsewhere(call, 'group', groupId, args.deleteSyncedAccounts);
+			await leave(call, () => call.above([groupId]), args.deleteSyncedAccounts);
 			await call.change(path);
 			await check();
 			return { deleted: true };
@@ -1409,8 +1498,7 @@ const rule = (raw: Loose): Loose => ({
 	]),
 });
 /** A rule for a try only is looked at, but does not count. One that ends some day leaves the application open then. */
-const active = (raw: Loose) =>
-	raw.enabled !== false && raw.dry_run !== true && raw.expiring !== true;
+const active = (raw: Loose) => counts(raw) && raw.expiring !== true;
 /** Policies and mappings can put anything into a text, also what the user has and users.get hides (`known`). */
 const told = (text: Raw, known: readonly Raw[]) =>
 	plain(clean(String(text ?? ''), known));
@@ -1469,6 +1557,31 @@ async function applications(call: Call, id: Id, args: Loose): Promise<Raw> {
 			),
 		};
 	};
+	const closes = async (app: Loose) => {
+		if (args.deleteSyncedAccounts === true) return;
+		const { backchannel_providers_obj: synced } = app;
+		if (!Array.isArray(synced))
+			call.refuse('the application could not be read, so nothing was changed');
+		const scim: Loose[] = [];
+		for (const one of list(synced)) {
+			// Up to 2026.8 an application does not say of what kind they are.
+			const full = kind(one)
+				? one
+				: await call.provider(one.pk).catch((error) => {
+						if (error instanceof ApiError && [403, 404].includes(error.status))
+							call.refuse(UNSEEN, 403);
+						throw error;
+					});
+			if (kind(full) === 'scim') scim.push(full);
+		}
+		shutOut(call, scim);
+	};
+	/**
+	 * Whether a rule that comes or goes next to these can take access from somebody. The first one
+	 * shuts out all others. When the last one goes, authentik can be set to let nobody in.
+	 */
+	const takes = (app: Loose, others: Loose[], comes: boolean) =>
+		!others.some(counts) || (app.policy_engine_mode === 'all') === comes;
 	/** Changes or removes a rule of this application. Unless allowEverybody is given, an active one stays. */
 	const without = async <T>(
 		off: boolean,
@@ -1482,11 +1595,24 @@ async function applications(call: Call, id: Id, args: Loose): Promise<Raw> {
 				'this application has no such rule. See applications.listAccess',
 				404,
 			);
-		const counts = off && active(found) && !args.allowEverybody;
-		if (counts && !all.some((one) => one !== found && active(one)))
+		const needed = off && active(found) && !args.allowEverybody;
+		if (needed && !all.some((one) => one !== found && active(one)))
 			call.refuse(
 				`without this rule everybody could open the application${all.some((one) => one.expiring) ? ' once the temporary ones end' : ''}. Add another one first, or say allowEverybody`,
 			);
+		const now = !off && counts({ ...found, ...part(args, ['enabled']) });
+		const turned =
+			args.negate !== undefined && args.negate !== (found.negate === true);
+		if (
+			counts(found) !== now
+				? takes(
+						app,
+						all.filter((one) => one !== found),
+						now,
+					)
+				: now && turned
+		)
+			await closes(app);
 		// authentik fails with a fault when a change does not name them again.
 		const same = Object.fromEntries(
 			Object.entries(part(found, ['target', 'group', 'user', 'policy'])).filter(
@@ -1496,7 +1622,7 @@ async function applications(call: Call, id: Id, args: Loose): Promise<Raw> {
 		const done = await change(found, same);
 		// authentik cannot do this only while another rule is there. When that one went away in the same moment, this one comes back.
 		if (
-			counts &&
+			needed &&
 			!(await call.all('/policies/bindings/', {}, { target: app.pk })).some(
 				active,
 			)
@@ -1530,6 +1656,10 @@ async function applications(call: Call, id: Id, args: Loose): Promise<Raw> {
 			return one('application', await call.main(path), application(call));
 		case 'applications.create':
 		case 'applications.update':
+			if (match === 'all' && id === 'applications.update') {
+				const app = await call.application(slug);
+				if (app.policy_engine_mode !== 'all') await closes(app);
+			}
 			return { application: application(call)(await call.saved(path, body)) };
 		case 'applications.delete':
 			await call.change(path);
@@ -1604,6 +1734,7 @@ async function applications(call: Call, id: Id, args: Loose): Promise<Raw> {
 					`there is a rule for this already, ${same.pk}. applications.updateAccess changes it`,
 					409,
 				);
+			if (takes(app, all, true)) await closes(app);
 			const order =
 				args.order ?? Math.max(-1, ...all.map((one) => Number(one.order))) + 1;
 			return {
@@ -1734,10 +1865,30 @@ function provider(call: Call, raw: Loose): Loose {
 /** What users.get does not show of a user, to leave it out where a mapping passes it on under another name. */
 async function hiddenOf(call: Call, userId: Raw): Promise<Raw[]> {
 	const { attributes, groups_obj } = await call.user(userId);
-	return secrets([
-		attributes,
-		...list(groups_obj).map((one) => one.attributes),
-	]);
+	// authentik gives a user what the groups above theirs have, too.
+	const groups = async () => {
+		const own = list(groups_obj).length
+			? await call.all(
+					'/core/groups/',
+					{},
+					{ members_by_pk: userId, include_users: false },
+				)
+			: [];
+		if (list(groups_obj).some(({ pk }) => !own.some((one) => one.pk === pk)))
+			call.refuse('some groups are missing', 403);
+		return [...own, ...(await call.above(parentsOf(own)))];
+	};
+	const all = await groups().catch((error) => {
+		if (error instanceof ApiError && [403, 404].includes(error.status))
+			call.refuse(
+				'this token cannot see all groups of the user, so it cannot tell what to hide. Its role needs authentik_core.view_group',
+				403,
+			);
+		throw error;
+	});
+	return [attributes, ...all.map((one) => one.attributes)].flatMap((one) =>
+		secrets(one),
+	);
 }
 
 async function providers(call: Call, id: Id, args: Loose): Promise<Raw> {
@@ -2556,14 +2707,8 @@ async function policies(call: Call, id: Id, args: Loose): Promise<Raw> {
 				...(userId === undefined ? [] : await hiddenOf(call, userId)),
 				...(groupId === undefined
 					? []
-					: secrets(
-							(
-								await call.known(
-									'/core/groups/{groupId}/',
-									{ groupId },
-									'group',
-								)
-							).attributes,
+					: (await call.above([groupId])).flatMap((one) =>
+							secrets(one.attributes),
 						)),
 			];
 			const { successful, result } = Object(

@@ -4,7 +4,7 @@ import {
 	authentikEndpointInputSchemas as inputs,
 	authentikEndpointOutputSchemas as outputs,
 } from './index';
-import { clean, lost, secret, veil } from './secret';
+import { clean, lost, masked, secret, secrets, veil } from './secret';
 import type { Raw } from './transport';
 
 const ORIGIN = 'https://auth.example.org';
@@ -79,6 +79,7 @@ const wiki = {
 	meta_launch_url: '',
 	policy_engine_mode: 'any',
 	provider_obj: null,
+	backchannel_providers_obj: [] as object[],
 };
 const access = {
 	pk: RULE,
@@ -166,6 +167,7 @@ beforeEach(() => {
 				]),
 			),
 		),
+		'GET /providers/scim/': page(),
 		[`GET /core/groups/${ABOVE}/`]: {
 			...team,
 			pk: ABOVE,
@@ -485,8 +487,12 @@ describe('users', () => {
 		authentik['GET /core/users/12/'] = {
 			...person,
 			attributes: { app_password: 'key-of-app', vpn: { pin: 471199 } },
-			groups_obj: [{ pk: TEAM, attributes: { wifi_password: 'key-of-wifi' } }],
+			groups_obj: [{ pk: TEAM }],
 		};
+		authentik['GET /core/groups/'] = page({
+			...team,
+			attributes: { wifi_password: 'key-of-wifi' },
+		});
 		const claims = {
 			sub: 'a',
 			auth_time: 1,
@@ -548,8 +554,12 @@ describe('users', () => {
 				otp: '0042',
 				vpn: { password: 'abc', secret_set: true, token: '' },
 			},
-			groups_obj: [{ pk: TEAM, attributes: { wifi_key: 77 } }],
+			groups_obj: [{ pk: TEAM }],
 		};
+		authentik['GET /core/groups/'] = page({
+			...team,
+			attributes: { wifi_key: 77 },
+		});
 		authentik[`GET /core/groups/${TEAM}/`] = {
 			pk: TEAM,
 			attributes: { wifi_key: 77 },
@@ -569,13 +579,13 @@ describe('users', () => {
 		const shown = {
 			door: '[hidden]',
 			text: '[hidden]',
-			codes: ['[hidden]', 42],
+			codes: ['[hidden]', '[hidden]'],
 			vpn: { a: '[hidden]' },
 			wifi: '[hidden]',
 			empty: '',
 			on: true,
 			other: 12345,
-			note: 'abcdef since 1234',
+			note: 'abcdef since [hidden]',
 			sub: '12',
 		};
 		authentik['GET /providers/oauth2/7/preview_user/'] = { preview: claims };
@@ -601,6 +611,93 @@ describe('users', () => {
 			await run('mappings.test', { mappingId: MAPPING, groupId: TEAM }),
 		).toEqual({ successful: true, result: { wifi: '[hidden]', door: 1234 } });
 	});
+	it('hides what is a pair of a name and a value in the user', async () => {
+		authentik['GET /core/users/12/'] = {
+			...person,
+			attributes: {
+				claims: [
+					{ name: 'pin', value: 1234 },
+					{ name: 'room', value: '2.14' },
+				],
+				list: [
+					['otp', '7733'],
+					['room', '3.1'],
+				],
+			},
+		};
+		const reply = {
+			passing: false,
+			messages: ['1234', 'the code is 7733.', 'room 2.14'],
+			log_messages: [],
+		};
+		authentik[`POST /policies/all/${RULE}/test/`] = reply;
+		authentik['GET /providers/oauth2/7/preview_user/'] = {
+			preview: { door: 1234, codes: ['1234', 7733], room: '2.14' },
+		};
+		authentik[`POST /propertymappings/all/${MAPPING}/test/`] = {
+			successful: true,
+			result: '{"door": 1234, "room": "3.1"}',
+		};
+		expect(
+			await run('policies.test', { policyId: RULE, userId: 12 }),
+		).toMatchObject({
+			messages: ['[hidden]', 'the code is [hidden].', 'room 2.14'],
+		});
+		expect(
+			await run('providers.previewClaims', {
+				protocol: 'oauth2',
+				providerId: 7,
+				userId: 12,
+			}),
+		).toEqual({
+			claims: {
+				door: '[hidden]',
+				codes: ['[hidden]', '[hidden]'],
+				room: '2.14',
+			},
+		});
+		expect(
+			await run('mappings.test', { mappingId: MAPPING, userId: 12 }),
+		).toEqual({ successful: true, result: { door: '[hidden]', room: '3.1' } });
+	});
+	it('hides what a user has from the groups above theirs', async () => {
+		authentik['GET /core/users/12/'] = {
+			...person,
+			groups_obj: [{ pk: TEAM }],
+		};
+		authentik['GET /core/groups/'] = page({ ...team, parents: [ABOVE] });
+		authentik[`GET /core/groups/${TEAM}/`] = { ...team, parents: [ABOVE] };
+		authentik[`GET /core/groups/${ABOVE}/`] = {
+			...team,
+			pk: ABOVE,
+			attributes: { wifi_password: 'key-from-above' },
+		};
+		authentik[`POST /propertymappings/all/${MAPPING}/test/`] = {
+			successful: true,
+			result: '{"net": "key-from-above"}',
+		};
+		for (const who of [{ userId: 12 }, { groupId: TEAM }])
+			expect(
+				await run('mappings.test', { mappingId: MAPPING, ...who }),
+			).toEqual({ successful: true, result: { net: '[hidden]' } });
+		// Without a look at all groups it would show what it does not know.
+		calls = [];
+		for (const groups of [
+			new Status(403, {
+				detail: 'You do not have permission to perform this action.',
+			}),
+			page(),
+		]) {
+			authentik['GET /core/groups/'] = groups;
+			expect(
+				await failure(run('mappings.test', { mappingId: MAPPING, userId: 12 })),
+			).toMatchObject({
+				status: 403,
+				message: expect.stringContaining('authentik_core.view_group'),
+			});
+		}
+		expect(changes()).toEqual([]);
+	});
 	it('hides it in the texts of policies and of a mapping that fails', async () => {
 		authentik['GET /core/users/12/'] = {
 			...person,
@@ -614,7 +711,7 @@ describe('users', () => {
 		};
 		const shown = {
 			passing: false,
-			messages: ['code [hidden]', '[hidden]', 'since 1234'],
+			messages: ['code [hidden]', '[hidden]', 'since [hidden]'],
 			log: ['got [hidden]'],
 		};
 		authentik[`POST /policies/all/${RULE}/test/`] = reply;
@@ -861,6 +958,35 @@ describe('the last person with full rights', () => {
 		await run(id, args);
 		expect(changes()).toHaveLength(1);
 	});
+	it('does not let two at once lock each other out', async () => {
+		const people = [boss, { ...boss, pk: 13 }];
+		const list = () => page(...people.filter((one) => one.is_active));
+		authentik['GET /core/users/13/'] = people[1];
+		const answer = jest
+			.mocked(globalThis.fetch)
+			.getMockImplementation() as typeof fetch;
+		jest.mocked(globalThis.fetch).mockImplementation(async (url, init) => {
+			const [, pk] = /\/core\/users\/(\d+)\/$/.exec(String(url)) ?? [];
+			if (init?.method === 'PATCH')
+				for (const one of people)
+					if (String(one.pk) === pk) one.is_active = false;
+			authentik['PATCH /core/users/13/'] = people[1];
+			authentik['GET /core/users/'] = list();
+			return answer(url, init);
+		});
+		const both = await Promise.allSettled(
+			[12, 13].map((userId) => run('users.disable', { userId })),
+		);
+		expect(both.map(({ status }) => status).sort()).toEqual([
+			'fulfilled',
+			'rejected',
+		]);
+		expect(list().results).toHaveLength(1);
+		// The refusal of one does not stop the next.
+		people.forEach((one) => (one.is_active = true));
+		await run('users.disable', { userId: 13 });
+		expect(list().results).toHaveLength(1);
+	});
 	it('lets a group move below another one with full rights', async () => {
 		authentik['GET /core/groups/'] = page(
 			{ pk: ABOVE, is_superuser: true, children: [TEAM] },
@@ -901,6 +1027,15 @@ describe('names of secrets', () => {
 		'vpnPass',
 		'webhook_url',
 		'Passwort',
+		'SSHKey',
+		'sshkey',
+		'pin1',
+		'PINCode',
+		'doorpin',
+		'door_code',
+		'recovery_codes',
+		'public_wifi_password',
+		'Contraseña',
 	])('%s is one', (name) => expect(secret(name)).toBe(true));
 	it.each([
 		'department',
@@ -913,9 +1048,14 @@ describe('names of secrets', () => {
 		'key_type',
 		'num_historical_passwords',
 		'sshPublicKey',
+		'public_api_key',
 		'compass',
 		'spinning',
 		'monkey',
+		'postal_code',
+		'error_code',
+		'oauth2',
+		'access_code_validity',
 	])('%s is none', (name) => expect(secret(name)).toBe(false));
 	it.each([
 		['api_key = "s3cret"', 'api_key = "[hidden]"'],
@@ -978,10 +1118,107 @@ describe('names of secrets', () => {
 			{ key: 'room', value: 'b' },
 			{ name: 'pin', value: '[hidden]' },
 		]);
-		expect(clean({ ssh_keys: ['ssh-ed25519 AAAA kim', 'other'] })).toEqual({
-			ssh_keys: ['ssh-ed25519 AAAA kim', '[hidden]'],
-		});
 	});
+	it.each<[Raw, Raw]>([
+		[
+			{ key: 'pin', value: 1 },
+			{ key: 'pin', value: '[hidden]' },
+		],
+		[
+			{ Key: 'door PIN', VALUE: 'x9' },
+			{ Key: 'door PIN', VALUE: '[hidden]' },
+		],
+		[
+			{ title: 'PIN', val: 5 },
+			{ title: 'PIN', val: '[hidden]' },
+		],
+		[
+			{ field: 'otp', old_value: 1, newValue: '2' },
+			{ field: 'otp', old_value: '[hidden]', newValue: '[hidden]' },
+		],
+		[
+			{ claim_type: 'pin', value: { now: 1 } },
+			{ claim_type: 'pin', value: { now: '[hidden]' } },
+		],
+		[
+			[
+				['pin', 1],
+				['room', 2],
+			],
+			[
+				['pin', '[hidden]'],
+				['room', 2],
+			],
+		],
+		[
+			['pwd', 'mfa'],
+			['pwd', 'mfa'],
+		],
+		[
+			{ api_keys: { 'a1b2-c3d4': 'Kim', door: 'x' } },
+			{ api_keys: { '[hidden] 1': '[hidden]', door: '[hidden]' } },
+		],
+		[{ api_key_2024: 'x' }, { api_key_2024: '[hidden]' }],
+	])('hides in %j', (value, wanted) => {
+		expect(clean(value)).toEqual(wanted);
+		// What is hidden in the record is known, so it stays hidden under another name.
+		for (const one of secrets(value))
+			expect(
+				clean({ other: one, text: [String(one)] }, secrets(value)),
+			).toEqual({ other: '[hidden]', text: ['[hidden]'] });
+		expect(secrets(value).length > 0).toBe(
+			JSON.stringify(wanted).includes('[hidden]'),
+		);
+		expect(masked(clean(value))).toBe(
+			JSON.stringify(wanted).includes('[hidden]'),
+		);
+	});
+	const PUBLIC =
+		'ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIJNKwYYtv4FxEhhDRqbtLuJ7j+xzdGOU5JG8JsnfPDZx kim@laptop';
+	const PEM =
+		'-----BEGIN PUBLIC KEY-----\nMCowBQYDK2VwAyEA\n-----END PUBLIC KEY-----';
+	it.each([
+		PUBLIC,
+		PUBLIC.replace(' kim@laptop', ''),
+		`${PUBLIC}\n${PUBLIC}\n`,
+		PEM,
+		`${PEM}\n${PEM.replaceAll('PUBLIC KEY', 'CERTIFICATE')}\n`,
+	])('shows a public key: %s', (value) => {
+		expect(clean({ ssh_keys: [value] })).toEqual({ ssh_keys: [value] });
+		expect(secrets({ ssh_keys: [value] })).toEqual([]);
+	});
+	it.each([
+		'ssh-2026-winter',
+		'ssh-ed25519 AAAA kim',
+		'ssh-rsa hunter',
+		'sk-ssh-hunter',
+		'ecdsa-sha2-hunter',
+		`${PUBLIC}\nhunter`,
+		`hunter ${PUBLIC}`,
+		'-----BEGIN CERTIFICATE-----hunter',
+		`${PEM}\nhunter`,
+		PEM.replace('END PUBLIC', 'END PRIVATE'),
+	])('hides what only looks like one: %s', (value) => {
+		expect(clean({ app_password: value })).toEqual({
+			app_password: '[hidden]',
+		});
+		expect(secrets({ app_password: value })).toEqual([value]);
+	});
+	it.each<[string, Raw[], string]>([
+		['code 1234, or (1234).', [1234], 'code [hidden], or ([hidden]).'],
+		[
+			'1234-05-06, 12.1234, a1234 and 12345',
+			[1234],
+			'1234-05-06, 12.1234, a1234 and 12345',
+		],
+		['a+b* or a+b', ['a+b*'], '[hidden] or a+b'],
+		['abcdefghi', ['abcdef', 'abcdefghi'], '[hidden]'],
+		['no 12345678901234567890', [12345678901234567890], 'no [hidden]'],
+		['01234', [1234], '[hidden]'],
+		['ab is short', ['ab'], 'ab is short'],
+	])('takes what is known out of %s', (text, known, wanted) =>
+		expect(clean(text, known)).toBe(wanted),
+	);
 	it('is quick with odd texts', () => {
 		const from = Date.now();
 		for (const piece of [
@@ -998,6 +1235,24 @@ describe('names of secrets', () => {
 			'http://hook',
 		])
 			veil(piece.repeat(20_000));
+		for (const piece of [
+			'a',
+			' ',
+			'ssh-',
+			'\n',
+			'-----BEGIN CERTIFICATE-----',
+			'-----BEGIN CERTIFICATE-----a-----END CERTIFICATE-----',
+			'1',
+			'1 ',
+		])
+			clean(
+				{
+					[piece.repeat(20_000)]: 1,
+					ssh_key: piece.repeat(20_000) + '!',
+					note: piece.repeat(20_000),
+				},
+				[1234, 'a-1', 'abcdef'],
+			);
 		expect(Date.now() - from).toBeLessThan(5000);
 	});
 	it.each<[string, Raw, Raw, string | undefined]>([
@@ -1143,6 +1398,58 @@ describe('groups and roles', () => {
 			deleted: true,
 		});
 	});
+	const scim = {
+		pk: 3,
+		name: 'Chat',
+		meta_model_name: 'authentik_providers_scim.scimprovider',
+		assigned_backchannel_application_slug: 'wiki',
+	};
+	it.each<[Id, object, string]>([
+		['groups.delete', { groupId: TEAM }, `DELETE /core/groups/${TEAM}/`],
+		[
+			'groups.update',
+			{ groupId: TEAM, parentIds: [] },
+			`PATCH /core/groups/${TEAM}/`,
+		],
+	])(
+		'%s asks before accounts in a SCIM app go with it',
+		async (id, args, path) => {
+			authentik[`GET /core/groups/${TEAM}/`] = { ...team, parents: [ABOVE] };
+			authentik[`GET /core/groups/${ABOVE}/`] = { ...team, pk: ABOVE };
+			authentik['GET /core/users/me/'] = { user: { ...me, groups: [] } };
+			authentik[path] = path.startsWith('DELETE') ? NOTHING : team;
+			authentik['GET /providers/scim/'] = page(scim);
+			authentik['GET /policies/bindings/'] = page({ ...access, group: ABOVE });
+			expect(await failure(run(id, args))).toMatchObject({
+				status: 400,
+				message: expect.stringContaining(
+					'lose their account in Chat (SCIM) too',
+				),
+			});
+			authentik['GET /providers/scim/'] = new Status(403, {
+				detail: 'You do not have permission to perform this action.',
+			});
+			expect(await failure(run(id, args))).toMatchObject({
+				status: 403,
+				message: expect.stringContaining('cannot see whether'),
+			});
+			expect(changes()).toEqual([]);
+			await run(id, { ...args, deleteSyncedAccounts: true });
+			// A rule for another group, one that is off, and a provider without an application take nothing.
+			for (const rule of [{ group: DESK }, { group: ABOVE, enabled: false }]) {
+				authentik['GET /providers/scim/'] = page(scim);
+				authentik['GET /policies/bindings/'] = page({ ...access, ...rule });
+				await run(id, args);
+			}
+			authentik['GET /providers/scim/'] = page({
+				...scim,
+				assigned_backchannel_application_slug: null,
+			});
+			authentik['GET /policies/bindings/'] = page({ ...access, group: ABOVE });
+			await run(id, args);
+			expect(changes()).toHaveLength(4);
+		},
+	);
 	it('does not ask where the provider leaves the account alone', async () => {
 		authentik['GET /policies/bindings/'] = page();
 		authentik['GET /providers/microsoft_entra_users/'] = page({
@@ -1254,6 +1561,215 @@ describe('applications', () => {
 			);
 		},
 	);
+	describe('with a SCIM provider', () => {
+		const mail = {
+			pk: 5,
+			name: 'Mail',
+			meta_model_name:
+				'authentik_providers_google_workspace.googleworkspaceprovider',
+		};
+		const chat = {
+			pk: 3,
+			name: 'Chat',
+			meta_model_name: 'authentik_providers_scim.scimprovider',
+		};
+		const off = { ...access, enabled: false };
+		const add = ['applications.addAccess', { userId: 12 }] as const;
+		const change = (more: object) =>
+			['applications.updateAccess', { accessId: RULE, ...more }] as const;
+		const remove = ['applications.removeAccess', { accessId: RULE }] as const;
+		const open = { allowEverybody: true };
+		it.each<[string, readonly [Id, object], string, object[], boolean]>([
+			['the first rule', add, 'any', [], true],
+			[
+				'the first rule that is on',
+				add,
+				'any',
+				[off, { ...other, dry_run: true }],
+				true,
+			],
+			['one more rule with match any', add, 'any', [access], false],
+			['one more rule with match all', add, 'all', [access], true],
+			['a rule with match any goes', remove, 'any', [access, other], true],
+			['a rule with match all goes', remove, 'all', [access, other], false],
+			[
+				'the last rule goes',
+				[remove[0], { ...remove[1], ...open }],
+				'all',
+				[access],
+				true,
+			],
+			['a rule that was off goes', remove, 'any', [off, other], false],
+			[
+				'a rule with match any is switched off',
+				change({ enabled: false }),
+				'any',
+				[access, other],
+				true,
+			],
+			[
+				'a rule with match all is switched off',
+				change({ enabled: false }),
+				'all',
+				[access, other],
+				false,
+			],
+			[
+				'a rule is switched on as the first',
+				change({ enabled: true }),
+				'any',
+				[off],
+				true,
+			],
+			[
+				'a rule is switched on with match any',
+				change({ enabled: true }),
+				'any',
+				[off, other],
+				false,
+			],
+			[
+				'a rule is switched on with match all',
+				change({ enabled: true }),
+				'all',
+				[off, other],
+				true,
+			],
+			[
+				'a rule turns around',
+				change({ negate: true }),
+				'any',
+				[access, other],
+				true,
+			],
+			[
+				'a rule that is off turns around',
+				change({ negate: true }),
+				'any',
+				[off, other],
+				false,
+			],
+			[
+				'a rule stays as it is',
+				change({ negate: false, enabled: true, order: 1 }),
+				'all',
+				[access, other],
+				false,
+			],
+			[
+				'any becomes all',
+				['applications.update', { match: 'all' }],
+				'any',
+				[access],
+				true,
+			],
+			[
+				'all stays all',
+				['applications.update', { match: 'all' }],
+				'all',
+				[access],
+				false,
+			],
+			[
+				'all becomes any',
+				['applications.update', { match: 'any' }],
+				'all',
+				[access],
+				false,
+			],
+		])('%s', async (_, [id, more], policy_engine_mode, rules, asks) => {
+			const args = { application: 'wiki', ...more };
+			authentik['GET /policies/bindings/'] = page(...rules);
+			authentik[`DELETE /policies/bindings/${RULE}/`] = NOTHING;
+			authentik[`PATCH /policies/bindings/${RULE}/`] = authentik[
+				'POST /policies/bindings/'
+			] = access;
+			authentik['PATCH /core/applications/wiki/'] = wiki;
+			// Google Workspace does not look at the rules of the application.
+			for (const synced of [[], [mail]]) {
+				authentik['GET /core/applications/wiki/'] = {
+					...wiki,
+					policy_engine_mode,
+					backchannel_providers_obj: synced,
+				};
+				await run(id, args);
+			}
+			expect(changes()).toHaveLength(2);
+			authentik['GET /core/applications/wiki/'] = {
+				...wiki,
+				policy_engine_mode,
+				backchannel_providers_obj: [mail, chat],
+			};
+			if (asks)
+				expect(await failure(run(id, args))).toMatchObject({
+					status: 400,
+					message: expect.stringMatching(
+						/lose their account in Chat \(SCIM\) too.*deleteSyncedAccounts has to be true/,
+					),
+				});
+			expect(changes()).toHaveLength(2);
+			await run(id, asks ? { ...args, deleteSyncedAccounts: true } : args);
+			expect(changes()).toHaveLength(3);
+			expect(JSON.stringify(changes())).not.toContain('deleteSynced');
+		});
+		it('looks at a provider whose kind the application does not name', async () => {
+			// As authentik 2026.5 answers.
+			const bare = {
+				pk: 3,
+				name: 'Chat',
+				component: '',
+				meta_model_name: 'authentik_core.provider',
+			};
+			authentik['GET /policies/bindings/'] = page();
+			authentik['POST /policies/bindings/'] = access;
+			authentik['GET /core/applications/wiki/'] = {
+				...wiki,
+				backchannel_providers_obj: [bare],
+			};
+			authentik['GET /providers/all/3/'] = chat;
+			const args = { application: 'wiki', userId: 12 };
+			expect(
+				(await failure(run('applications.addAccess', args))).message,
+			).toContain('lose their account in Chat (SCIM) too');
+			for (const status of [403, 404]) {
+				authentik['GET /providers/all/3/'] = new Status(status);
+				expect(
+					await failure(run('applications.addAccess', args)),
+				).toMatchObject({
+					status: 403,
+					message: expect.stringContaining(
+						'cannot see whether this deletes accounts',
+					),
+				});
+			}
+			expect(changes()).toEqual([]);
+			await run('applications.addAccess', {
+				...args,
+				deleteSyncedAccounts: true,
+			});
+			authentik['GET /providers/all/3/'] = {
+				...chat,
+				meta_model_name: 'authentik_providers_ldap.ldapprovider',
+			};
+			await run('applications.addAccess', args);
+			expect(changes()).toHaveLength(2);
+		});
+		it('does not go on when it cannot see the providers', async () => {
+			authentik['GET /policies/bindings/'] = page();
+			authentik['GET /core/applications/wiki/'] = {
+				...wiki,
+				backchannel_providers_obj: undefined,
+			};
+			expect(
+				(
+					await failure(
+						run('applications.addAccess', { application: 'wiki', userId: 12 }),
+					)
+				).message,
+			).toContain('could not be read, so nothing was changed');
+			expect(changes()).toEqual([]);
+		});
+	});
 	it('reads every page of the rules', async () => {
 		const { pagination, results } = page(access);
 		authentik['GET /policies/bindings/'] = new Turns([
@@ -1808,6 +2324,12 @@ describe('input', () => {
 	it.each<[Id, object]>([
 		['users.update', { userId: 12 }],
 		['users.update', { userId: 12, attributes: { a: ['[hidden]'] } }],
+		['users.update', { userId: 12, attributes: { a: { '[hidden] 1': 'x' } } }],
+		['groups.update', { groupId: TEAM, deleteSyncedAccounts: true }],
+		[
+			'applications.update',
+			{ application: 'wiki', deleteSyncedAccounts: true },
+		],
 		['users.update', { userId: 12, attributes: { a: 12345678901234567000 } }],
 		['users.create', { username: 'a', name: 'a', path: 'a//b' }],
 		['users.sendRecoveryEmail', { userId: 12, validFor: '2h' }],

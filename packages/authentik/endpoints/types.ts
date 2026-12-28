@@ -576,9 +576,15 @@ export const authentikEndpointInputSchemas = {
 				.describe(
 					'Values to add or change, by their names on the top level, each whole. null removes one, the others stay',
 				),
+			deleteSyncedAccounts: z
+				.boolean()
+				.optional()
+				.describe(
+					'true to go on although people who lose access lose their account in a SCIM app too, or when the token cannot see whether that happens',
+				),
 		})
 		.refine(
-			({ groupId, ...change }) =>
+			({ groupId, deleteSyncedAccounts, ...change }) =>
 				Object.values(change).some((value) => value !== undefined),
 			'Give something to change',
 		),
@@ -588,7 +594,7 @@ export const authentikEndpointInputSchemas = {
 			.boolean()
 			.optional()
 			.describe(
-				'true to go on although the group is deleted in other systems too, or when the token cannot see whether that happens',
+				'true to go on although the group or accounts are deleted in other systems too, or when the token cannot see whether that happens',
 			),
 	}),
 	'groups.addMember': z.strictObject({
@@ -822,9 +828,15 @@ export const authentikEndpointInputSchemas = {
 				.boolean()
 				.optional()
 				.describe('Keep it off the page of applications. It still works'),
+			deleteSyncedAccounts: z
+				.boolean()
+				.optional()
+				.describe(
+					'true to go on although people who lose access lose their account in a SCIM app too',
+				),
 		})
 		.refine(
-			({ application, ...change }) =>
+			({ application, deleteSyncedAccounts, ...change }) =>
 				Object.values(change).some((value) => value !== undefined),
 			'Give something to change',
 		),
@@ -889,6 +901,12 @@ export const authentikEndpointInputSchemas = {
 				.describe(
 					'Place among the rules, lowest first. Left out, after the last one',
 				),
+			deleteSyncedAccounts: z
+				.boolean()
+				.optional()
+				.describe(
+					'true to go on although people who lose access lose their account in a SCIM app too',
+				),
 		})
 		.refine(
 			({ groupId, userId, policyId }) =>
@@ -920,6 +938,12 @@ export const authentikEndpointInputSchemas = {
 				.boolean()
 				.optional()
 				.describe('Go on when no active rule is left'),
+			deleteSyncedAccounts: z
+				.boolean()
+				.optional()
+				.describe(
+					'true to go on although people who lose access lose their account in a SCIM app too',
+				),
 		})
 		.refine(
 			({ enabled, negate, order }) =>
@@ -935,6 +959,12 @@ export const authentikEndpointInputSchemas = {
 			.boolean()
 			.optional()
 			.describe('Go on when no active rule is left'),
+		deleteSyncedAccounts: z
+			.boolean()
+			.optional()
+			.describe(
+				'true to go on although people who lose access lose their account in a SCIM app too',
+			),
 	}),
 	'providers.list': z.strictObject({
 		search: words.optional().describe('Words in the name'),

@@ -62,7 +62,7 @@ export const routes = {
 		whole: true,
 		riskLevel: 'destructive',
 		description:
-			'Locks a user out: the account can no longer sign in, its sessions end and its tokens stop working. users.enable undoes the lock. The last person with full rights is refused. The user the token belongs to is refused.',
+			'Locks a user out: the account can no longer sign in, its sessions end and its tokens stop working. users.enable undoes the lock. The last person with full rights is refused. Such changes sent here run one after the other, but another program that does the same at that moment can still leave nobody. The user the token belongs to is refused.',
 	},
 	'users.enable': {
 		method: 'PATCH',
@@ -80,7 +80,7 @@ export const routes = {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
-			'Deletes a user for good, with sessions, consents, devices, tokens, memberships and the invitations they made. users.disable keeps them. Where authentik syncs to Google Workspace, Entra or a SCIM app, the account there is deleted too, unless the provider is set otherwise: this needs deleteSyncedAccounts. Access rules for the user go too: with match all, one less lets more people in, and the last rule of an application is refused. So is the last person with full rights. The user the token belongs to is refused.',
+			'Deletes a user for good, with sessions, consents, devices, tokens, memberships and the invitations they made. users.disable keeps them. Where authentik syncs to Google Workspace, Entra or a SCIM app, the account there is deleted too, unless the provider is set otherwise: this needs deleteSyncedAccounts. Access rules for the user go too: with match all, one less lets more people in, and the last rule of an application is refused. So is the last person with full rights. Such changes sent here run one after the other, but another program that does the same at that moment can still leave nobody. The user the token belongs to is refused.',
 	},
 	'users.setPassword': {
 		method: 'POST',
@@ -215,7 +215,7 @@ export const routes = {
 		whole: true,
 		riskLevel: 'destructive',
 		description:
-			'Changes a group. What is left out stays. Members get the roles, access and full rights of all groups above. Applications that sort people by the name of a group follow a new name. Parents and roles of a group the user of the token is in are refused, and so is taking full rights from the last person who has them.',
+			'Changes a group. What is left out stays. Members get the roles, access and full rights of all groups above. Applications that sort people by the name of a group follow a new name. Parents and roles of a group the user of the token is in are refused, and so is taking full rights from the last person who has them. Such changes sent here run one after the other, but another program that does the same at that moment can still leave nobody. SCIM apps delete the accounts of people who lose access, at the next full sync: taking the group out of one that opens an application with such a provider needs deleteSyncedAccounts.',
 	},
 	'groups.delete': {
 		method: 'DELETE',
@@ -224,7 +224,7 @@ export const routes = {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
-			'Deletes a group for good. Its members stay, but lose what it gave them. Where authentik syncs to Google Workspace, Entra or a SCIM app, the group there is deleted too, unless the provider is set otherwise: this needs deleteSyncedAccounts. A SCIM app also deletes the accounts of people who lose access, at the next full sync. Access rules for the group go too: with match all, one less lets more people in, and the last rule of an application is refused. So are a group the user of the token is in, one with full rights, and one that gives them to the last person. Notification rules for it then tell nobody.',
+			'Deletes a group for good. Its members stay, but lose what it gave them. Where authentik syncs to Google Workspace, Entra or a SCIM app, the group there is deleted too, unless the provider is set otherwise, and SCIM apps delete the accounts of people who lose access, at the next full sync: both need deleteSyncedAccounts. Access rules for the group go too: with match all, one less lets more people in, and the last rule of an application is refused. So are a group the user of the token is in, one with full rights, and one that gives them to the last person. Notification rules for it then tell nobody. Such changes sent here run one after the other, but another program that does the same at that moment can still leave nobody.',
 	},
 	'groups.addMember': {
 		method: 'POST',
@@ -244,7 +244,7 @@ export const routes = {
 		empty: true,
 		riskLevel: 'destructive',
 		description:
-			'Takes a user out of a group, so they lose what it gave them. Where that was the access to an application with a SCIM provider, their account there is deleted at the next full sync. The last person with full rights is refused. The user the token belongs to is refused.',
+			'Takes a user out of a group, so they lose what it gave them. Where that was the access to an application with a SCIM provider, their account there is deleted at the next full sync. The last person with full rights is refused. Such changes sent here run one after the other, but another program that does the same at that moment can still leave nobody. The user the token belongs to is refused.',
 	},
 	'roles.list': {
 		method: 'GET',
@@ -367,7 +367,7 @@ export const routes = {
 		whole: true,
 		riskLevel: 'destructive',
 		description:
-			'Changes an application. What is left out stays. Sign-ins go to the addresses of its provider: show them with providers.get first. A new slug changes the addresses the application signs in with, so its own settings have to follow.',
+			'Changes an application. What is left out stays. Sign-ins go to the addresses of its provider: show them with providers.get first. A new slug changes the addresses the application signs in with, so its own settings have to follow. Going from match any to all can take access from people. SCIM apps delete the accounts of people who lose access, at the next full sync: then the change needs deleteSyncedAccounts.',
 	},
 	'applications.delete': {
 		method: 'DELETE',
@@ -376,7 +376,7 @@ export const routes = {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
-			'Deletes an application with its access rules and consents for good. Nobody can sign in to it any more. Its provider stays.',
+			'Deletes an application with its access rules and consents for good. Nobody can sign in to it any more. The provider for the sign-in stays, but its syncProviders are deleted too, such as one for SCIM or LDAP, with their settings. The accounts these made elsewhere stay there.',
 	},
 	'applications.checkAccess': {
 		method: 'GET',
@@ -406,7 +406,7 @@ export const routes = {
 		whole: true,
 		riskLevel: 'destructive',
 		description:
-			'Adds a rule for who may open an application: one group, user or policy. The first rule closes it for everybody else. With match any, each further rule lets more people in, with match all fewer. Where the application has a SCIM provider, accounts of people who lose access are deleted there at the next full sync, so the first rule can delete those of everybody else.',
+			'Adds a rule for who may open an application: one group, user or policy. The first rule closes it for everybody else. With match any, each further rule lets more people in, with match all fewer. SCIM apps delete the accounts of people who lose access, at the next full sync: on an application with such a provider, the first rule and any rule with match all needs deleteSyncedAccounts.',
 	},
 	'applications.updateAccess': {
 		method: 'PATCH',
@@ -415,7 +415,7 @@ export const routes = {
 		whole: true,
 		riskLevel: 'destructive',
 		description:
-			'Changes an access rule. What is left out stays. With match all, one rule less lets more people in. Where the application has a SCIM provider, accounts of people who lose access are deleted there at the next full sync. The change that leaves an application without an active rule that stays opens it to everybody and is refused, unless allowEverybody is true.',
+			'Changes an access rule. What is left out stays. With match all, one rule less lets more people in. SCIM apps delete the accounts of people who lose access, at the next full sync: on an application with such a provider, a change that can take access needs deleteSyncedAccounts. The change that leaves an application without an active rule that stays opens it to everybody and is refused, unless allowEverybody is true.',
 	},
 	'applications.removeAccess': {
 		method: 'DELETE',
@@ -423,7 +423,7 @@ export const routes = {
 		empty: true,
 		riskLevel: 'destructive',
 		description:
-			'Removes an access rule, so whom it let in may lose access. With match all, one rule less lets more people in. Where the application has a SCIM provider, accounts of people who lose access are deleted there at the next full sync. The change that leaves an application without an active rule that stays opens it to everybody and is refused, unless allowEverybody is true.',
+			'Removes an access rule, so whom it let in may lose access. With match all, one rule less lets more people in. SCIM apps delete the accounts of people who lose access, at the next full sync: on an application with such a provider, removing a rule with match any, or the last one, needs deleteSyncedAccounts. The change that leaves an application without an active rule that stays opens it to everybody and is refused, unless allowEverybody is true.',
 	},
 	'providers.list': {
 		method: 'GET',

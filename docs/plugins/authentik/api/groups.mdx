@@ -103,7 +103,7 @@ await corsair.authentik.api.groups.create({ name: 'Design team' });
 
 `groups.delete`
 
-Deletes a group for good. Its members stay, but lose what it gave them. Where authentik syncs to Google Workspace, Entra or a SCIM app, the group there is deleted too, unless the provider is set otherwise: this needs deleteSyncedAccounts. A SCIM app also deletes the accounts of people who lose access, at the next full sync. Access rules for the group go too: with match all, one less lets more people in, and the last rule of an application is refused. So are a group the user of the token is in, one with full rights, and one that gives them to the last person. Notification rules for it then tell nobody.
+Deletes a group for good. Its members stay, but lose what it gave them. Where authentik syncs to Google Workspace, Entra or a SCIM app, the group there is deleted too, unless the provider is set otherwise, and SCIM apps delete the accounts of people who lose access, at the next full sync: both need deleteSyncedAccounts. Access rules for the group go too: with match all, one less lets more people in, and the last rule of an application is refused. So are a group the user of the token is in, one with full rights, and one that gives them to the last person. Notification rules for it then tell nobody. Such changes sent here run one after the other, but another program that does the same at that moment can still leave nobody.
 
 **Risk:** `destructive` · **Irreversible**
 
@@ -116,7 +116,7 @@ await corsair.authentik.api.groups.delete({ groupId: '3f6a1c52-7d1e-4b0a-9c55-1d
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `groupId` | `string` | Yes | Id of the group, from groups.list |
-| `deleteSyncedAccounts` | `boolean` | No | true to go on although the group is deleted in other systems too, or when the token cannot see whether that happens |
+| `deleteSyncedAccounts` | `boolean` | No | true to go on although the group or accounts are deleted in other systems too, or when the token cannot see whether that happens |
 
 
 
@@ -258,7 +258,7 @@ await corsair.authentik.api.groups.list({ search: 'team' });
 
 `groups.removeMember`
 
-Takes a user out of a group, so they lose what it gave them. Where that was the access to an application with a SCIM provider, their account there is deleted at the next full sync. The last person with full rights is refused. The user the token belongs to is refused.
+Takes a user out of a group, so they lose what it gave them. Where that was the access to an application with a SCIM provider, their account there is deleted at the next full sync. The last person with full rights is refused. Such changes sent here run one after the other, but another program that does the same at that moment can still leave nobody. The user the token belongs to is refused.
 
 **Risk:** `destructive`
 
@@ -289,7 +289,7 @@ await corsair.authentik.api.groups.removeMember({ groupId: '3f6a1c52-7d1e-4b0a-9
 
 `groups.update`
 
-Changes a group. What is left out stays. Members get the roles, access and full rights of all groups above. Applications that sort people by the name of a group follow a new name. Parents and roles of a group the user of the token is in are refused, and so is taking full rights from the last person who has them.
+Changes a group. What is left out stays. Members get the roles, access and full rights of all groups above. Applications that sort people by the name of a group follow a new name. Parents and roles of a group the user of the token is in are refused, and so is taking full rights from the last person who has them. Such changes sent here run one after the other, but another program that does the same at that moment can still leave nobody. SCIM apps delete the accounts of people who lose access, at the next full sync: taking the group out of one that opens an application with such a provider needs deleteSyncedAccounts.
 
 **Risk:** `destructive`
 
@@ -309,6 +309,7 @@ await corsair.authentik.api.groups.update({
 | `parentIds` | `string[]` | No | All groups it should be in. An empty list takes it out of all |
 | `roleIds` | `string[]` | No | All roles it should give, from roles.list. An empty list removes them |
 | `attributes` | `Record<string, JsonValue>` | No | Values to add or change, by their names on the top level, each whole. null removes one, the others stay |
+| `deleteSyncedAccounts` | `boolean` | No | true to go on although people who lose access lose their account in a SCIM app too, or when the token cannot see whether that happens |
 
 
 

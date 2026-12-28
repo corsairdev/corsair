@@ -13,7 +13,7 @@ Part of the [authentik API reference](/plugins/authentik/api), which lists every
 
 `applications.addAccess`
 
-Adds a rule for who may open an application: one group, user or policy. The first rule closes it for everybody else. With match any, each further rule lets more people in, with match all fewer. Where the application has a SCIM provider, accounts of people who lose access are deleted there at the next full sync, so the first rule can delete those of everybody else.
+Adds a rule for who may open an application: one group, user or policy. The first rule closes it for everybody else. With match any, each further rule lets more people in, with match all fewer. SCIM apps delete the accounts of people who lose access, at the next full sync: on an application with such a provider, the first rule and any rule with match all needs deleteSyncedAccounts.
 
 **Risk:** `destructive`
 
@@ -31,6 +31,7 @@ await corsair.authentik.api.applications.addAccess({ application: 'wiki', groupI
 | `policyId` | `string` | No | Whoever this policy lets in |
 | `negate` | `boolean` | No | Turn the rule around, so it lets in everybody it would keep out. Left out, false |
 | `order` | `number` | No | Place among the rules, lowest first. Left out, after the last one |
+| `deleteSyncedAccounts` | `boolean` | No | true to go on although people who lose access lose their account in a SCIM app too |
 
 
 
@@ -190,7 +191,7 @@ await corsair.authentik.api.applications.create({
 
 `applications.delete`
 
-Deletes an application with its access rules and consents for good. Nobody can sign in to it any more. Its provider stays.
+Deletes an application with its access rules and consents for good. Nobody can sign in to it any more. The provider for the sign-in stays, but its syncProviders are deleted too, such as one for SCIM or LDAP, with their settings. The accounts these made elsewhere stay there.
 
 **Risk:** `destructive` · **Irreversible**
 
@@ -480,7 +481,7 @@ await corsair.authentik.api.applications.listForUser({ userId: 12 });
 
 `applications.removeAccess`
 
-Removes an access rule, so whom it let in may lose access. With match all, one rule less lets more people in. Where the application has a SCIM provider, accounts of people who lose access are deleted there at the next full sync. The change that leaves an application without an active rule that stays opens it to everybody and is refused, unless allowEverybody is true.
+Removes an access rule, so whom it let in may lose access. With match all, one rule less lets more people in. SCIM apps delete the accounts of people who lose access, at the next full sync: on an application with such a provider, removing a rule with match any, or the last one, needs deleteSyncedAccounts. The change that leaves an application without an active rule that stays opens it to everybody and is refused, unless allowEverybody is true.
 
 **Risk:** `destructive`
 
@@ -495,6 +496,7 @@ await corsair.authentik.api.applications.removeAccess({ accessId: 'a1d5e8c4-2b7f
 | `accessId` | `string` | Yes | Id of the rule, from applications.listAccess |
 | `application` | `string` | Yes | Slug of the application, from applications.list |
 | `allowEverybody` | `boolean` | No | Go on when no active rule is left |
+| `deleteSyncedAccounts` | `boolean` | No | true to go on although people who lose access lose their account in a SCIM app too |
 
 
 
@@ -512,7 +514,7 @@ await corsair.authentik.api.applications.removeAccess({ accessId: 'a1d5e8c4-2b7f
 
 `applications.update`
 
-Changes an application. What is left out stays. Sign-ins go to the addresses of its provider: show them with providers.get first. A new slug changes the addresses the application signs in with, so its own settings have to follow.
+Changes an application. What is left out stays. Sign-ins go to the addresses of its provider: show them with providers.get first. A new slug changes the addresses the application signs in with, so its own settings have to follow. Going from match any to all can take access from people. SCIM apps delete the accounts of people who lose access, at the next full sync: then the change needs deleteSyncedAccounts.
 
 **Risk:** `destructive`
 
@@ -535,6 +537,7 @@ await corsair.authentik.api.applications.update({ application: 'wiki', descripti
 | `publisher` | `string` | No | Who makes it |
 | `openInNewTab` | `boolean` | No | Open it in a new tab |
 | `hidden` | `boolean` | No | Keep it off the page of applications. It still works |
+| `deleteSyncedAccounts` | `boolean` | No | true to go on although people who lose access lose their account in a SCIM app too |
 
 
 
@@ -583,7 +586,7 @@ await corsair.authentik.api.applications.update({ application: 'wiki', descripti
 
 `applications.updateAccess`
 
-Changes an access rule. What is left out stays. With match all, one rule less lets more people in. Where the application has a SCIM provider, accounts of people who lose access are deleted there at the next full sync. The change that leaves an application without an active rule that stays opens it to everybody and is refused, unless allowEverybody is true.
+Changes an access rule. What is left out stays. With match all, one rule less lets more people in. SCIM apps delete the accounts of people who lose access, at the next full sync: on an application with such a provider, a change that can take access needs deleteSyncedAccounts. The change that leaves an application without an active rule that stays opens it to everybody and is refused, unless allowEverybody is true.
 
 **Risk:** `destructive`
 
@@ -601,6 +604,7 @@ await corsair.authentik.api.applications.updateAccess({ accessId: 'a1d5e8c4-2b7f
 | `negate` | `boolean` | No | Turn the rule around, so it lets in everybody it would keep out |
 | `order` | `number` | No | Place among the rules, lowest first |
 | `allowEverybody` | `boolean` | No | Go on when no active rule is left |
+| `deleteSyncedAccounts` | `boolean` | No | true to go on although people who lose access lose their account in a SCIM app too |
 
 
 
