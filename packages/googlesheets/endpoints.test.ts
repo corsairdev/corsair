@@ -338,10 +338,43 @@ describe('googlesheets sheets.getRows saving', () => {
 		await read(at(false), tab(1));
 		expect(JSON.stringify(await stored())).toContain('row 1');
 
-		await read(at(true), tab(1));
-		expect(JSON.stringify(await stored())).not.toContain('row 1');
+		const sealed = at(true);
+		await read(sealed, tab(1));
+		const rows = await stored();
+		expect(rows).toHaveLength(1);
+		expect(JSON.stringify(rows)).not.toContain('row 1');
+		const row =
+			await sealed.googlesheets.db.rows.findByEntityId('s1_Tab_Tab!1:1');
+		expect(row?.data.values).toEqual(['row 1', '0']);
 		cleanup();
 	});
+
+	it.each([
+		[{ sheetName: 'Tab', range: "'Tab'!A5:Z6" }, "'Tab'!A5:Z6", 'Tab', 5],
+		[
+			{ range: "'My ''Tab''!A9'!$B$7:$C$8" },
+			"'My ''Tab''!A9'!B7:C8",
+			"My 'Tab'!A9",
+			7,
+		],
+		[{ range: 'Other!A:Z' }, 'Other!A1:Z1000', 'Other', 1],
+		[{ sheetName: 'Tab' }, undefined, 'Tab', 1],
+	])(
+		'saves the rows of %j under their own tab and row numbers',
+		async (asked, range, name, first) => {
+			const { at, stored, cleanup } = await setup();
+			mockRequest.mockResolvedValueOnce({ range, values: tab(2) });
+			await at(true).googlesheets.api.sheets.getRows({
+				spreadsheetId: 's1',
+				...asked,
+			});
+
+			expect((await stored()).map((r) => r.entity_id)).toEqual(
+				[first, first + 1].map((n) => `s1_${name}_${name}!${n}:${n}`),
+			);
+			cleanup();
+		},
+	);
 
 	it('replaces a saved row that cannot be read, and saves the others', async () => {
 		const { db, at, read, cleanup } = await setup();

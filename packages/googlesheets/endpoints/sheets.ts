@@ -261,11 +261,12 @@ async function saveRows(
 	rows: GoogleSheetsContext['db']['rows'],
 	spreadsheetId: string,
 	sheetName: string,
+	firstRow: number,
 	values: NonNullable<ValueRange['values']>,
 ): Promise<void> {
 	const records = values.flatMap((rowValues, i) => {
 		if (!rowValues) return [];
-		const range = `${sheetName}!${i + 1}:${i + 1}`;
+		const range = `${sheetName}!${firstRow + i}:${firstRow + i}`;
 		return {
 			rowId: `${spreadsheetId}_${sheetName}_${range}`,
 			spreadsheetId,
@@ -318,10 +319,13 @@ export const getRows: GoogleSheetsEndpoints['sheetsGetRows'] = async (
 
 	if (result.values && ctx.db.rows) {
 		try {
+			// Google answers with the tab and the cells it read, such as 'My Tab'!A5:Z9.
+			const read = result.range ?? range;
 			await saveRows(
 				ctx.db.rows,
 				input.spreadsheetId,
-				input.sheetName || 'Sheet1',
+				sheetNameFromRange(read, input.sheetName || 'Sheet1'),
+				Number(/!\$?[A-Z]+\$?(\d+)[^!]*$/.exec(read)?.[1] ?? 1),
 				result.values,
 			);
 		} catch (error) {
