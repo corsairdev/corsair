@@ -108,24 +108,27 @@ export function filled(text: string, values: Loose): string | undefined {
 	return known ? whole : undefined;
 }
 
-/** A statement in a text: where it starts, where it can end, and where a SELECT in it ends. */
+/** A statement in a text: where it starts, where it can end, and where its last SELECT ends. */
 interface Statement {
 	start: number;
 	/** The last is the end of all of it. The others leave out comments at its end. */
 	ends: number[];
-	selects: number[];
+	/** The end of its last SELECT outside of brackets: Redash puts TOP there. */
+	select?: number;
 }
 
 /** Spaces, comments, texts, names and words: a semicolon or a sign within them is no sign of its own. */
 const PART =
-	/\s+|--[^\r\n]*|\/\*[^]*?\*\/|'[^']*'|"[^"]*"|`[^`]*`|\[[^\][]*\]|\$(?:[\p{L}_][\p{L}\p{N}_]*)?\$|[\p{L}\p{N}_][\p{L}\p{N}_$]*|[^]/uy;
+	/\s+|--[^\r\n]*|\/\*[^]*?\*\/|'[^']*'|"[^"]*"|`[^`]*`|\[(?:[^\][]|\]\])*\](?!\])|\$(?:[\p{L}_][\p{L}\p{N}_]*)?\$|[\p{L}\p{N}_][\p{L}\p{N}_$]*|[^]/uy;
 
 /** The statements of a text. Undefined where databases differ in how they read it, or it has no end. */
 function statements(text: string): Statement[] | undefined {
 	const all: Statement[] = [];
-	const whole = `${text}\n;`;
+	// Joined once: in a template, V8 can put the text together anew for each part.
+	const whole = [text, '\n;'].join('');
 	let now: Statement | undefined;
 	let last = 0;
+	let depth = 0;
 	for (let at = 0; at < whole.length; ) {
 		PART.lastIndex = at;
 		let [part = ''] = PART.exec(whole) ?? [];
@@ -150,14 +153,17 @@ function statements(text: string): Statement[] | undefined {
 			now = undefined;
 		} else if (part.trim()) {
 			if (!now) {
-				now = { start: at, ends: [], selects: [] };
+				now = { start: at, ends: [] };
 				last = at;
+				depth = 0;
 			}
 			// MySQL runs what is in /*! */, and reads -- without a space as two signs.
 			if (/^(?:--(?:[\s-]|$)|\/\*(?!!))/.test(part)) now.ends.push(last);
 			else now.ends = [];
 			last = at + part.trimEnd().length;
-			if (part.toLowerCase() === 'select') now.selects.push(last);
+			if (part === '(') depth++;
+			if (part === ')') depth--;
+			if (!depth && part.toLowerCase() === 'select') now.select = last;
 		}
 		at += part.length;
 	}
@@ -168,9 +174,7 @@ function statements(text: string): Statement[] | undefined {
 function single(text: string): Statement[] {
 	let end = text.length;
 	while (end && /[\s;]/.test(text.charAt(end - 1))) end--;
-	return [
-		{ start: text.length - text.trimStart().length, ends: [end], selects: [] },
-	];
+	return [{ start: text.length - text.trimStart().length, ends: [end] }];
 }
 
 /** What Redash adds to a statement so that it gives no more than 1,000 rows. */
@@ -188,8 +192,8 @@ export function isSame(ran: string, sent: string, limited: boolean): boolean {
 	if (!found || !wanted) [found, wanted] = [single(ran), single(sent)];
 	if (found.length !== wanted.length) return false;
 	const count = found.length;
-	return found.every(({ start, ends, selects }, i) => {
-		const other: Statement = wanted[i] ?? { start: 0, ends: [], selects: [] };
+	return found.every(({ start, ends, select }, i) => {
+		const other: Statement = wanted[i] ?? { start: 0, ends: [] };
 		const end = ends.at(-1) ?? start;
 		/** Whether it is the statement that was sent when the part between two places is left out. */
 		const without = (from: number, to: number) => {
@@ -207,9 +211,9 @@ export function isSame(ran: string, sent: string, limited: boolean): boolean {
 			LIMITS.some(
 				(words) => ran.endsWith(words, end) && without(end - words.length, end),
 			) ||
-			selects.some(
-				(at) => ran.startsWith(TOP, at) && without(at, at + TOP.length),
-			)
+			(select !== undefined &&
+				ran.startsWith(TOP, select) &&
+				without(select, select + TOP.length))
 		);
 	});
 }

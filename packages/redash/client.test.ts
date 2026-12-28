@@ -789,6 +789,9 @@ describe('runs', () => {
 		["select 'a;b'", "select 'a; b'", false, false],
 		['select "a;b"', 'select "a; b"', false, false],
 		['select [a;b]', 'select [a; b]', false, false],
+		['select [a]]; b] from t', 'select [a]];b] from t', false, false],
+		['select [a]]; b] from t', 'select [a]];b] from t', true, false],
+		['select [a]]b]; -- c', 'select [a]]b]', false, true],
 		['select $$a;b$$', 'select $$a; b$$', false, false],
 		['select $a$ $$;b$a$', 'select $a$ $$; b$a$', false, false],
 		["select '-- a' as b;", "select '-- a' as b", false, true],
@@ -812,6 +815,37 @@ describe('runs', () => {
 			'SELECT TOP 1000 a from (select 1 as a) as b',
 			true,
 			true,
+		],
+		// Redash puts TOP after the last SELECT outside of brackets, and nowhere else.
+		[
+			'select sum(a) from (select a from b) as c',
+			'select TOP 1000 sum(a) from (select a from b) as c',
+			true,
+			true,
+		],
+		[
+			'select sum(a) from (select a from b) as c',
+			'select sum(a) from (select TOP 1000 a from b) as c',
+			true,
+			false,
+		],
+		[
+			'select TOP 1000 sum(a) from (select a from b) as c',
+			'select TOP 1000 sum(a) from (select TOP 1000 a from b) as c',
+			true,
+			false,
+		],
+		[
+			'select a from b union select c from d',
+			'select a from b union select TOP 1000 c from d',
+			true,
+			true,
+		],
+		[
+			'select a from b union select c from d',
+			'select TOP 1000 a from b union select c from d',
+			true,
+			false,
 		],
 		// Databases read these in different ways.
 		['select 5 # 3', 'select 5', false, false],
@@ -851,6 +885,7 @@ describe('runs', () => {
 			'$',
 			'[',
 			'[a',
+			'[a]]',
 			"\\'",
 			'"',
 			'`',
@@ -862,6 +897,15 @@ describe('runs', () => {
 			isSame(one.repeat(300000), `${one.repeat(300000)}x`, true),
 				filled(one.repeat(300000), {});
 		expect(Date.now() - start).toBeLessThan(5000);
+	});
+	it('stays quick when a long list is compared again and again', () => {
+		const ids = Array.from({ length: 40000 }, (_, i) => 100000 + i);
+		const sent = `select a from b where id in (${ids.join(', ')})`;
+		const start = Date.now();
+		// The limit is far above the 0.4 seconds it takes, for a slow machine.
+		for (let i = 0; i < 12 && Date.now() - start < 15000; i++)
+			expect(isSame(`${sent} LIMIT 1000`, sent, true)).toBe(true);
+		expect(Date.now() - start).toBeLessThan(15000);
 	});
 	it.each<[string, Id, object, string]>([
 		[
