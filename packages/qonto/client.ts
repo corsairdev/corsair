@@ -6,7 +6,6 @@ import {
 	at,
 	bodyFor,
 	checksPayees,
-	keepKey,
 	LOOK,
 	newPayee,
 	newPayeesOf,
@@ -16,6 +15,7 @@ import {
 	reasonToStop,
 	sameIban,
 	sameName,
+	unsure,
 	usedKey,
 } from './guards';
 
@@ -296,10 +296,7 @@ export async function send(
 		if (content !== undefined) body = JSON.stringify(content);
 		if (route.method !== 'GET') headers.set('Content-Type', 'application/json');
 	}
-	const warning =
-		route.riskLevel === 'read'
-			? ''
-			: ' Check the outcome before retrying.' + keepKey(route.headers);
+	const warning = route.riskLevel === 'read' ? '' : unsure(id, route.headers);
 	let response: Response;
 	try {
 		response = await fetch(url, {
@@ -326,8 +323,9 @@ export async function send(
 			throw new Error(
 				'Qonto ' +
 					id +
-					' reply is over 32 MB, which is more than this can read.' +
-					warning,
+					(warning
+						? ' reply is over 32 MB.' + warning
+						: ' reply is over 32 MB, which is more than this can read.'),
 			);
 		bytes = Buffer.alloc(0);
 	}
@@ -393,7 +391,7 @@ export async function send(
 			' failed with ' +
 			status +
 			'.' +
-			(nextStep(status, route.headers, args) || reason());
+			(nextStep(status, id, route.headers, args) || reason());
 		throw new ApiError(
 			{ method: route.method, url: id },
 			// The body is what reaches the caller, so it holds our own sentence.

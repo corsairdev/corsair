@@ -911,7 +911,7 @@ it('takes no transfer without an ID for a payment', async () => {
 	])
 		expect(
 			(await failed(run(c.id, c.args, [...looks(c), body]))).message,
-		).toContain('Check the outcome before retrying');
+		).toContain(ADVICE);
 });
 it('keeps the status of what Qonto refused, because nothing ran then', async () => {
 	const c = find('sepaTransfers.create');
@@ -1060,33 +1060,132 @@ it('takes the first reply when the same request is repeated, and never asks for 
 	expect(docs).toContain('Keep the same one to repeat a payment');
 	expect(docs).not.toMatch(/new key for each request|use-a-new-one/);
 });
-const ADVICE =
-	'It may be done, so look at the list first. Repeat it only with the same idempotency_key and within 30 minutes, or it can happen twice.';
-it('keeps the advice about the key whole where an error is cut or searched for secrets', async () => {
-	const keyed = cases.filter((c) => 'idempotency_key' in c.args);
-	expect(keyed.length).toBe(Object.keys(full).length);
-	for (const { id, args, before } of keyed) {
-		const spy = mock().mockReset();
-		for (const look of before ?? [])
-			spy.mockResolvedValueOnce(Response.json(look.response));
-		spy.mockImplementation(async () =>
-			Response.json(
-				{ errors: [{ code: 'internal_error', detail: 'private' }] },
-				{ status: 500 },
-			),
-		);
-		const error = await failed(run(id, args));
-		expect(error.message).toBe('Qonto ' + id + ' failed with 500. ' + ADVICE);
-		expect(error.body).toEqual({ message: error.message });
-		expect(error.message.length).toBeLessThanOrEqual(200);
-		expect(error.message).not.toMatch(/(key|token)["']?\s*[:=]/i);
+const advice = (look: string) =>
+	' It may be done' +
+	look +
+	'. Repeat it only with the same idempotency_key, within 30 minutes.';
+const ADVICE = advice(', so look at the list first');
+const LOOKS: Record<string, string> = {
+	'terminals.createPayment': ', so look at the terminal first',
+	'transactions.uploadAttachment': ', so look at its attachments first',
+	'attachments.upload': '',
+};
+const pdf = {
+	file: {
+		base64: 'JVBERi0xLjQ=',
+		filename: 'a.pdf',
+		contentType: 'application/pdf',
+	},
+	idempotency_key: 'k-1',
+};
+const keyed: Case[] = [
+	...cases.filter((c) => 'idempotency_key' in c.args),
+	{ id: 'attachments.upload', args: pdf, response: { id: 'a1' } },
+	{
+		id: 'transactions.uploadAttachment',
+		args: { ...pdf, id: 't1' },
+		response: {},
+	},
+];
+/** More than 32 MB, from one small piece. */
+const huge = () => {
+	const piece = new Uint8Array(4 * 1024 * 1024);
+	let left = 9;
+	return new Response(
+		new ReadableStream({
+			pull: (stream) => (left-- ? stream.enqueue(piece) : stream.close()),
+		}),
+	);
+};
+it('has a key for these operations', () => {
+	expect(keyed.length).toBe(Object.keys(full).length + 2);
+	expect(keyed.length).toBe(14);
+});
+it.each(keyed)(
+	'$id keeps the advice about the key whole where an error is cut or searched for secrets',
+	async ({ id, args, before }) => {
+		const code = { errors: [{ code: 'internal_error', detail: 'private' }] };
+		for (const [last, text] of [
+			[async () => Response.json(code, { status: 500 }), ' failed with 500.'],
+			[async () => Response.json(code, { status: 408 }), ' failed with 408.'],
+			[() => Promise.reject(new Error('private')), ' connection failed.'],
+			[async () => huge(), ' reply is over 32 MB.'],
+			[async () => new Response('<html>'), ", but its reply couldn't be read."],
+			[
+				async () => Response.json({ status: 'rejected' }),
+				id === 'attachments.upload'
+					? ', but its reply was unexpected.'
+					: ' in a way it does not document.',
+			],
+		] as [() => Promise<Response>, string][]) {
+			const spy = mock().mockReset();
+			for (const look of before ?? [])
+				spy.mockResolvedValueOnce(Response.json(look.response));
+			spy.mockImplementationOnce(last);
+			const { message, body } = await failed(run(id, args));
+			expect(message).toContain(id + text);
+			expect(
+				message.endsWith(
+					text + advice(LOOKS[id] ?? ', so look at the list first'),
+				),
+			).toBe(true);
+			expect(message.length).toBeLessThanOrEqual(200);
+			expect(message).not.toMatch(/(key|token)["']?\s*[:=]|private/i);
+			if (body) expect(body).toEqual({ message });
+		}
+	},
+);
+it('keeps it whole too when one field of the reply is not what the reference shows', async () => {
+	/** Every field of a reply, down to the last one. */
+	const leaves = (node: Unchecked, path = ''): string[] =>
+		node && typeof node === 'object'
+			? Object.entries(node).flatMap(([name, item]) =>
+					leaves(item, path ? path + '.' + name : name),
+				)
+			: [path];
+	const odd: Record<string, number> = {};
+	for (const c of keyed.filter(({ id }) => full[id])) {
+		for (const [args, response] of [[c.args, c.response], full[c.id]!] as const)
+			for (const path of leaves(response)) {
+				const reply = structuredClone(response);
+				put(reply, path, { odd: ['x'] });
+				const error = await run(c.id, args, [...looks(c), reply]).then(
+					() => undefined,
+					(e: Error) => e,
+				);
+				if (!error?.message.includes(', odd reply at ')) continue;
+				odd[c.id] = (odd[c.id] ?? 0) + 1;
+				expect(
+					error.message.endsWith(
+						'.' + advice(LOOKS[c.id] ?? ', so look at the list first'),
+					),
+				).toBe(true);
+				expect([path, error.message.length <= 200]).toEqual([path, true]);
+			}
 	}
+	// The two uploads answer with an ID or with nothing.
+	expect(Object.keys(odd).sort()).toEqual(Object.keys(full).sort());
 });
 it('says that a key works for 30 minutes only, where the call is approved', () => {
+	const text = (id: string) =>
+		endpointMeta[id as keyof typeof endpointMeta].description;
 	for (const id of Object.keys(full))
-		expect(endpointMeta[id as keyof typeof endpointMeta].description).toMatch(
-			/first reply for 30 minutes\. After that the same key (pays|does it) again, so look at [\w.]+( terminal)? first\./,
+		expect(text(id)).toMatch(
+			id === 'terminals.createPayment'
+				? /After that the same key pays again\. No operation lists the payments of a terminal.+ look at the terminal or in the Qonto app first\./
+				: /first reply for 30 minutes\. After that the same key (pays|does it) again, so look at \w+\.\w+ first\./,
 		);
+	expect(text('transactions.uploadAttachment')).toContain(
+		'look at transactions.listAttachments',
+	);
+	expect(text('attachments.upload')).toContain(
+		'attachments.get shows its file. A lost reply leaves no ID',
+	);
+	// Every list that a text names is an operation.
+	const named = Object.keys(full).flatMap(
+		(id) => /so look at (\w+\.\w+) first/.exec(text(id))?.[1] ?? [],
+	);
+	expect(named.filter((name) => !(name in endpointMeta))).toEqual([]);
 });
 it('says to keep the key when the answer to a payment is lost or can not be read', async () => {
 	const c = find('sepaTransfers.create');

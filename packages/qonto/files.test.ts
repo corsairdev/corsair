@@ -191,7 +191,7 @@ it('says to check first when an upload answers something else', async () => {
 	await expect(
 		endpoints.attachments.upload(ctx(), { file: file(), idempotency_key: 'k' }),
 	).rejects.toThrow(
-		'its reply was unexpected. Check the outcome before retrying',
+		'its reply was unexpected. It may be done. Repeat it only with the same idempotency_key',
 	);
 	mock().mockResolvedValueOnce(
 		Response.json({ errors: [{ code: 'invalid_file' }] }, { status: 422 }),

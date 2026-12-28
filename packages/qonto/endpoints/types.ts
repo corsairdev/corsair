@@ -3210,7 +3210,7 @@ const terminalsCreatePaymentInput = z.strictObject({
 			),
 	}),
 	idempotency_key: headerText.describe(
-		'A unique text, such as a UUID: a new one for each new request, and the same one to repeat a request whose answer was lost or that had to be confirmed. A new one there can do it twice. Qonto keeps it for 30 minutes: the same text returns the first answer, even if the request differs, and nothing new is made. After that the same text does it again, so look at the list first.',
+		'A unique text, such as a UUID: a new one for each new request, and the same one to repeat a request whose answer was lost or that had to be confirmed. A new one there can do it twice. Qonto keeps it for 30 minutes: the same text returns the first answer, even if the request differs, and nothing new is made. After that the same text asks for the payment again. When the reply is lost, ask a person to look at the terminal or in the Qonto app first.',
 	),
 });
 const directDebitMandatesListInput = z.strictObject({

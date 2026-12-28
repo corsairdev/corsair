@@ -19,21 +19,35 @@ type Fields = Record<string, Unchecked>;
 export const isExampleKey = (key: Unchecked) =>
 	/^example-/i.test(String(key ?? ''));
 
+// Where to look when there is no list. A lost upload has no ID, so there is nothing to read.
+const PLACES: Partial<Record<string, string>> = {
+	'terminals.createPayment': 'the terminal',
+	'transactions.uploadAttachment': 'its attachments',
+	'attachments.upload': '',
+};
 /**
  * The advice after an answer that was lost or can't be read. What shows an error can cut
  * it after 200 characters, and can take the word behind "key:" for a secret.
  */
-export const keepKey = (headers: object = {}) =>
-	'X-Qonto-Idempotency-Key' in headers
-		? ' It may be done, so look at the list first. Repeat it only with the same idempotency_key and within 30 minutes, or it can happen twice.'
-		: '';
+export const unsure = (id: string, headers: object = {}) => {
+	if (!('X-Qonto-Idempotency-Key' in headers))
+		return ' Check the outcome before retrying.';
+	const place = PLACES[id] ?? 'the list';
+	return (
+		' It may be done' +
+		(place && ', so look at ' + place + ' first') +
+		'. Repeat it only with the same idempotency_key, within 30 minutes.'
+	);
+};
 /** What to do next, where that matters more than the reason of the failure. */
 export const nextStep = (
 	status: number,
-	headers: object | undefined,
+	id: string,
+	headers: object = {},
 	args: Fields,
 ) => {
-	if (status >= 500 || status === 408) return keepKey(headers);
+	if (status >= 500 || status === 408)
+		return 'X-Qonto-Idempotency-Key' in headers ? unsure(id, headers) : '';
 	// Qonto does not say if it looks at the token or at the key first. So this can also be
 	// the repeat of a payment that went through.
 	return status === 412 && args.sca_session_token !== undefined

@@ -1040,7 +1040,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description:
-			'Ask for a card payment on a terminal, from EUR 0.10 to 100,000. The terminal has to be on and online. The answer comes before the payment: read it with terminals.getPayment. Qonto answers a used idempotency_key with its first reply for 30 minutes. After that the same key pays again, so look at the terminal first. The plugin compares what that reply shows with your request.',
+			'Ask for a card payment on a terminal, from EUR 0.10 to 100,000. The terminal has to be on and online. The answer comes before the payment: read it with terminals.getPayment. Qonto answers a used idempotency_key with its first reply for 30 minutes. After that the same key pays again. No operation lists the payments of a terminal, and terminals.getPayment needs the ID from the reply. When the reply is lost, ask a person to look at the terminal or in the Qonto app first. The plugin compares what that reply shows with your request.',
 		headers: { 'X-Qonto-Idempotency-Key': 'idempotency_key' },
 		scope: 'terminal.write',
 		tells: ['terminal_payment.id'],
