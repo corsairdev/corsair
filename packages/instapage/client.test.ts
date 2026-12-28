@@ -369,6 +369,12 @@ it.each([
 		'could not be read',
 	],
 	[
+		'another page without its address',
+		() => api.pages.changeUrl(own),
+		[found([{ id: 5 }])],
+		'could not be read',
+	],
+	[
 		'a page without its state',
 		() => api.pages.publish(own),
 		[now({ publishStatus: undefined })],

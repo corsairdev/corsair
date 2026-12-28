@@ -128,7 +128,14 @@ async function freeAddress(account: Target, { pageId, targetUrl }: Args) {
 		});
 		if (
 			!Array.isArray(data) ||
-			data.some((one) => Object(one).id === undefined)
+			data.some((one) => {
+				const { id, url } = Object(one);
+				// Another page without an address could be the one that is live there.
+				return (
+					id === undefined ||
+					(typeof url !== 'string' && String(id) !== String(pageId))
+				);
+			})
 		)
 			throw unread('other pages at this address');
 		if (
