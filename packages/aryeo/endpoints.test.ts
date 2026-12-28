@@ -243,9 +243,7 @@ it('never reports a finished change as failed', async () => {
 	const change = cases.find(
 		(c) => byId[c.id]!.riskLevel !== 'read' && !byId[c.id]!.empty && !c.before,
 	)!;
-	// One reply is not what the reference shows, the others can't be read at all.
 	const replies: [string, string][] = [
-		['"text"', 'but its reply was unexpected'],
 		['{"id":', "but its reply couldn't be read"],
 		['<html>', "but its reply couldn't be read"],
 	];
@@ -298,12 +296,15 @@ it('takes only the documented answer to a change for done', async () => {
 		];
 		if (empty) words.push('false', '0', '"Failed"', '["x"]');
 		else if (!mayBeEmpty && (!open || tells)) words.push('{}');
+		// Without the fields that prove it, nobody says that the change was accepted.
+		if (tells && !empty) words.push('', 'null', 'true', '7', '"text"');
 		for (const body of words) {
 			answer(c, new Response(body));
 			const { message } = await refusal(c);
 			expect(message).toContain(c.id);
 			expect(message).toContain('Check the outcome before retrying');
 			expect(message).not.toContain('private');
+			if (!body.startsWith('{')) expect(message).not.toContain('accepted');
 		}
 	}
 });
@@ -699,9 +700,15 @@ it('reads a reply the reference does not show', async () => {
 		expect(await call(own.id, own.args)).toEqual(body);
 	}
 	for (const body of [
-		{ ...failed, id: 'x9' },
-		{ ...failed, success: false },
-		{ ...failed, error: 'private' },
+		...[
+			{ ...failed, id: 'x9' },
+			{ ...failed, success: false },
+			{ ...failed, error: 'private' },
+		],
+		...['result', 'state', 'outcome'].map((name) => ({
+			...failed,
+			[name]: 'rejected',
+		})),
 	]) {
 		mock().mockResolvedValueOnce(Response.json(body));
 		await expect(call(own.id, own.args)).rejects.toThrow(own.id);
