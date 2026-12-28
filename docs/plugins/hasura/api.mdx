@@ -276,7 +276,7 @@ await corsair.hasura.api.eventTriggers.delete({ name: 'article_added' });
 
 `eventTriggers.getEvent`
 
-Shows one event and every attempt to deliver it, with what the service answered. Addresses in an answer and the headers it repeats are left out. more tells that there are over 1,000 attempts.
+Shows one event and every attempt to deliver it, with what the service answered. Addresses in an answer and the headers it repeats are left out. more tells that 1,000 were read and there can be others.
 
 **Risk:** `read`
 
@@ -565,7 +565,7 @@ await corsair.hasura.api.functions.track({
 |------|------|----------|-------------|
 | `source` | `string` | No | Name of the database in Hasura, from sources.list. Left out, default |
 | `function` | `object \| string` | Yes | The function, such as &#123;"schema":"shop","name":"search_articles"&#125;. Without a schema, public |
-| `exposedAs` | `query \| mutation` | No | Left out, a function that changes data becomes a mutation and the others a query |
+| `exposedAs` | `query \| mutation` | No | Left out, a function that changes data becomes a mutation and the others a query. query is refused for a function the database marks as VOLATILE |
 
 <AccordionGroup>
 <Accordion title="function full type">
@@ -833,7 +833,7 @@ await corsair.hasura.api.graphql.mutate({
 
 `graphql.query`
 
-Runs a GraphQL query over everything Hasura offers: every kind of database, remote services and actions. As a role, it shows what people with that role get.
+Runs a GraphQL query over everything Hasura offers: every kind of database, remote services and actions. As a role, it shows what people with that role get. Actions, functions and other services that the setup offers as queries do what they were made for, which can be more than reading.
 
 **Risk:** `read`
 
@@ -882,7 +882,7 @@ await corsair.hasura.api.graphql.query({
 
 `metadata.dropProblems`
 
-Removes everything metadata.listProblems shows from the setup of Hasura for good, such as the permissions of a table that is gone. A database or service that is only out of reach for now goes too, with all its setup. Tables and rows stay. removed is what was there right before.
+Removes everything metadata.listProblems shows from the setup of Hasura for good, such as the permissions of a table that is gone. When a whole database or GraphQL service is among them, nothing happens, because it may only be out of reach for now. Tables and rows stay. removed is what was there right before.
 
 **Risk:** `destructive` · **Irreversible**
 
@@ -1074,11 +1074,11 @@ await corsair.hasura.api.permissions.set({
 | `action` | `select \| insert \| update \| delete` | Yes | What the role may do |
 | `rows` | `all \| Record<string, JsonValue>` | Yes | Rows the role may use: all, or conditions such as &#123;"author_id":&#123;"_eq":"X-Hasura-User-Id"&#125;&#125;. For insert, what a new row has to be like |
 | `columns` | `all \| string[]` | No | Columns the role may read or fill in. Needed for select, insert and update. all covers columns added later as well |
-| `after` | `Record<string, JsonValue>` | No | For update: what a changed row has to be like. Left out, nothing is checked, so a role could move a row out of its own reach |
-| `preset` | `Record<string, string \| number \| boolean \| null \| JsonValue[] \| Record<string, JsonValue>>` | No | For insert and update: values the role cannot choose, such as &#123;"author_id":"X-Hasura-User-Id"&#125; |
-| `maxRows` | `number` | No | For select: the most rows of one query |
+| `after` | `Record<string, JsonValue> \| null` | No | For update: what a changed row has to be like. Left out or null, nothing is checked, so a role could move a row out of its own reach |
+| `preset` | `Record<string, string \| number \| boolean \| null \| JsonValue[] \| Record<string, JsonValue>> \| null` | No | For insert and update: values the role cannot choose, such as &#123;"author_id":"X-Hasura-User-Id"&#125;. null for none |
+| `maxRows` | `number \| null` | No | For select: the most rows of one query. null for no limit |
 | `aggregates` | `boolean` | No | For select: true also allows counts and sums |
-| `replace` | `boolean` | No | true puts this in place of the permission the role has |
+| `replace` | `boolean` | No | true puts this in place of the permission the role has. When that one has a preset, a check after changes, a limit or counts, name it here as well, or null for none |
 
 <AccordionGroup>
 <Accordion title="table full type">
@@ -2178,9 +2178,9 @@ await corsair.hasura.api.sources.list({});
 
 `sql.query`
 
-Runs one SQL SELECT on a Postgres database and gives the rows. It runs as the database user of Hasura and sees all tables, in a transaction in which Postgres refuses changes. Functions the database marks as volatile are refused, but views are not looked into: a function in one runs with it. Give columns of the same name different ones with AS.
+Runs one SQL SELECT on a Postgres database and gives the rows. It runs as the database user of Hasura and sees all tables, in a transaction in which Postgres refuses changes. It asks for approval all the same, because no check of SQL is complete: functions and operators the database marks as volatile are refused, but one behind a view, a cast or a rule for rows runs with it. rows.list, rows.count and graphql.query read without approval. Give columns of the same name different ones with AS.
 
-**Risk:** `read`
+**Risk:** `destructive`
 
 ```ts
 await corsair.hasura.api.sql.query({ sql: 'select status, count(*) from shop.article group by status order by 2 desc', limit: 50 });

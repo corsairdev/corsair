@@ -1,5 +1,5 @@
 import { routes } from './endpoints/routes';
-import { called, single } from './language';
+import { names, single } from './language';
 import { exactly } from './numbers';
 import type { Problem, Raw, Route, Target } from './transport';
 import { partly, refusal, run } from './transport';
@@ -39,6 +39,8 @@ const CODES: Record<string, string> = {
 	'already-exists': 'there is one with this name already',
 	'already-tracked': 'Hasura offers this already',
 	'already-untracked': 'Hasura does not offer this',
+	conflict:
+		'somebody changed the setup of Hasura just now, so nothing changed here. Look at it again',
 	'constraint-error':
 		'no unique constraint covers exactly the columns of match',
 	'constraint-violation':
@@ -134,7 +136,7 @@ function missing(id: string) {
 function problem(_: number, body: Raw, id: string): Problem {
 	const { errors } = Object(body);
 	const first = Object(Array.isArray(errors) ? errors[0] : body);
-	const { code, internal } = Object(first.extensions ?? first);
+	const { code, internal, path } = Object(first.extensions ?? first);
 	const { status_code: state, message } = Object(Object(internal).error);
 	const said = [
 		first.message,
@@ -144,6 +146,13 @@ function problem(_: number, body: Raw, id: string): Problem {
 	].filter((text) => typeof text === 'string');
 	return {
 		code,
+		// GraphQL answers a wrong secret with a good status. A joined service can say the same of itself, but then the path is another.
+		status:
+			code === 'access-denied' &&
+			path === '$' &&
+			/x-hasura-admin-secret/.test(String(first.message))
+				? 401
+				: undefined,
 		text:
 			STATES[String(state)] ??
 			SAYS.find(([says]) => said.some((text) => says.test(text)))?.[1] ??
@@ -179,6 +188,12 @@ const is = (one: Table, other: Table) =>
 	one.schema === other.schema && one.name === other.name;
 const list = (value: Raw): Raw[] => (Array.isArray(value) ? value : []);
 
+/** Whether a change says that it worked. Nothing at all counts as well. */
+const went = (raw: Raw) =>
+	raw === null ||
+	Object(raw).message === 'success' ||
+	(typeof raw === 'object' && !Array.isArray(raw) && !Object.keys(raw).length);
+
 type Source = {
 	name: string;
 	kind: string;
@@ -197,6 +212,8 @@ class Call {
 	private readonly target: Target;
 	/** A request that changes something was accepted. */
 	changed = false;
+	/** The version of the setup that was looked at. With it, Hasura refuses a change when somebody else changed something since. */
+	private version?: Raw;
 
 	constructor(
 		resolved: string,
@@ -235,14 +252,26 @@ class Call {
 	/** A change that answers with nothing but its success. */
 	async change(type: string, args: Loose) {
 		const raw = await this.main({ type, args });
+		if (!went(raw) && !(Array.isArray(raw) && !raw.length)) this.unknown();
+	}
+
+	/** Changes on top of the setup that was looked at. All of them happen or none. */
+	async changeAll(...steps: { type: string; args: Loose }[]) {
+		const raw = await this.main({
+			...(steps.length > 1 ? { type: 'bulk', args: steps } : steps[0]),
+			resource_version: this.version,
+		});
 		if (
-			Object(raw).message !== 'success' &&
-			!(Object(raw) === raw && !Object.keys(Object(raw)).length) &&
-			raw !== null
+			!went(raw) &&
+			!(Array.isArray(raw) && raw.length === steps.length && raw.every(went))
 		)
-			throw new Error(
-				`Hasura accepted ${this.id}, but its reply has a shape that is not known. Check the outcome before retrying.`,
-			);
+			this.unknown();
+	}
+
+	unknown(): never {
+		throw new Error(
+			`Hasura accepted ${this.id}, but its reply has a shape that is not known. Check the outcome before retrying.`,
+		);
 	}
 
 	/** A look at the setup before it. */
@@ -250,6 +279,7 @@ class Call {
 		type: string,
 		args: Loose = {},
 		path = '/v1/metadata',
+		more: Loose = {},
 	): Promise<Raw> {
 		const route: Route = {
 			method: 'POST',
@@ -259,11 +289,23 @@ class Call {
 			riskLevel: 'read',
 			description: '',
 		};
-		return run(this.id, route, this.target, { body: { type, args } }, problem);
+		return run(
+			this.id,
+			route,
+			this.target,
+			{ body: { type, args, ...more } },
+			problem,
+		);
 	}
 
 	async setup(): Promise<Loose> {
-		return Object(await this.look('export_metadata'));
+		const { resource_version, metadata } = Object(
+			await this.look('export_metadata', {}, '/v1/metadata', { version: 2 }),
+		);
+		if (typeof resource_version !== 'number')
+			this.refuse('the setup of Hasura could not be read');
+		this.version = resource_version;
+		return Object(metadata);
 	}
 
 	/** A database and what Hasura offers of it. */
@@ -333,7 +375,8 @@ export async function send(
 			args,
 		);
 	} catch (error) {
-		throw call.changed ? partly(error) : error;
+		// GraphQL is one request, so nothing went before it.
+		throw call.changed && group !== 'graphql' ? partly(error) : error;
 	}
 }
 
@@ -379,6 +422,9 @@ const headers = (raw: Raw) =>
 const plain = (text: string) =>
 	text.replace(/\b[a-z][a-z0-9+]*:\/\/[^\s"']+/gi, '[address]');
 
+/** Problems with everything that hangs on them: a database, its driver and a joined service. */
+const WHOLE = ['source', 'data_connector_agent', 'remote_schema'];
+
 const problems = (raw: Raw) =>
 	list(Object(raw).inconsistent_objects)
 		.map(Object)
@@ -423,13 +469,19 @@ async function setup(call: Call, id: Id, args: Loose): Promise<Raw> {
 			return { consistent: found.is_consistent, problems: problems(found) };
 		}
 		case 'metadata.dropProblems': {
+			await call.setup();
 			const found = problems(await call.look('get_inconsistent_metadata'));
 			const names = (all: Raw[]) => JSON.stringify(all.map(String).sort());
 			if (names(found.map((one) => one.name)) !== names(list(args.names)))
 				call.refuse(
 					'metadata.listProblems shows others now, so nothing was removed. Look at them again',
 				);
-			await call.change('drop_inconsistent_metadata', {});
+			const whole = found.find(({ type }) => WHOLE.includes(String(type)));
+			if (whole)
+				call.refuse(
+					`${whole.name ?? 'one of them'} is a whole ${whole.type === 'remote_schema' ? 'GraphQL service, which may only be out of reach for now. remoteSchemas.delete takes it out' : 'database, which may only be out of reach for now. The console of Hasura takes it out'}`,
+				);
+			await call.changeAll({ type: 'drop_inconsistent_metadata', args: {} });
 			return { removed: found };
 		}
 		case 'sources.list': {
@@ -567,7 +619,12 @@ const permissions = (entry: Loose) =>
 	ACTIONS.flatMap((action) =>
 		list(entry[`${action}_permissions`])
 			.map(Object)
-			.map(({ role, permission }) => ({ role, action, ...Object(permission) })),
+			.map(({ role, permission, comment }) => ({
+				role,
+				action,
+				comment,
+				...Object(permission),
+			})),
 	);
 const relationships = (entry: Loose) =>
 	['object', 'array'].flatMap((kind) =>
@@ -596,6 +653,7 @@ async function tables(call: Call, id: Id, args: Loose): Promise<Raw> {
 	const table = named(args.table);
 	const {
 		command,
+		kind,
 		tables: offered,
 		name: source,
 	} = await call.postgres(args.source);
@@ -726,34 +784,35 @@ async function tables(call: Call, id: Id, args: Loose): Promise<Raw> {
 				call.refuse(
 					'the role has this permission already. See tables.get, and give replace to put this in its place',
 				);
-			// Settings that this operation cannot give would be gone afterwards.
-			const lost = Object.entries(there ?? {}).find(
-				([name, value]) =>
-					!(name in permission) &&
-					!['role', 'action', 'set'].includes(name) &&
-					!empty(value),
-			);
-			if (lost)
-				call.refuse(
-					`the permission has a setting that would be lost, ${lost[0]}. Change it in the console of Hasura`,
-				);
+			// What the call does not name would be gone without a word.
+			for (const [name, value] of Object.entries(there ?? {})) {
+				if (
+					nothing(name, value) ||
+					['role', 'action', 'comment', 'columns', 'filter'].includes(name) ||
+					(name === 'check' && action === 'insert')
+				)
+					continue;
+				const given = NAMED[name];
+				if (!given)
+					call.refuse(
+						`the permission has a setting that would be lost, ${name}. Change it in the console of Hasura`,
+					);
+				if (args[given] === undefined)
+					call.refuse(
+						`give ${given}, or ${given === 'aggregates' ? 'false' : 'null for none'}. The permission has one that would be gone: ${JSON.stringify(value).slice(0, 80)}`,
+					);
+			}
+			const whose = { ...own, role };
 			const create = {
 				type: command(`create_${action}_permission`),
-				args: { ...own, role, permission },
+				args: { ...whose, permission, comment: there?.comment },
 			};
-			if (!there) await call.change(create.type, create.args);
-			// Both happen or none.
-			else
-				await call.main({
-					type: 'bulk',
-					args: [
-						{
-							type: command(`drop_${action}_permission`),
-							args: { ...own, role },
-						},
-						create,
-					],
-				});
+			await call.changeAll(
+				...(there
+					? [{ type: command(`drop_${action}_permission`), args: whose }]
+					: []),
+				create,
+			);
 			return { done: true, replaced: there !== undefined };
 		}
 		case 'permissions.delete':
@@ -765,15 +824,32 @@ async function tables(call: Call, id: Id, args: Loose): Promise<Raw> {
 				call.refuse('the role has no such permission. See tables.get', 404);
 			await call.change(command(`drop_${action}_permission`), { ...own, role });
 			return { deleted: true };
-		case 'functions.track':
+		case 'functions.track': {
+			const about = named(args.function);
+			if (args.exposedAs === 'query') {
+				const { result } = Object(
+					await call.look(
+						kind === 'postgres' ? 'run_sql' : command('run_sql'),
+						{ source, read_only: true, sql: volatile(about) },
+						'/v2/query',
+					),
+				);
+				if (!Array.isArray(result))
+					call.refuse('the function could not be looked up');
+				if (result.length > 1)
+					call.refuse(
+						'the database marks this function as VOLATILE, so it may change data, and a query should not. Leave exposedAs out, or mark it as STABLE if it only reads',
+					);
+			}
 			await call.change(command('track_function'), {
 				source,
-				function: named(args.function),
+				function: about,
 				...(args.exposedAs !== undefined && {
 					configuration: { exposed_as: args.exposedAs },
 				}),
 			});
 			return { done: true };
+		}
 		default:
 			await call.change(command('untrack_function'), {
 				source,
@@ -783,8 +859,21 @@ async function tables(call: Call, id: Id, args: Loose): Promise<Raw> {
 	}
 }
 
-/** Whether a setting is as good as not given. */
-const empty = (value: Raw) => !value || (Array.isArray(value) && !value.length);
+/** Settings of a permission and what this operation calls them. */
+const NAMED: Record<string, string> = {
+	set: 'preset',
+	check: 'after',
+	limit: 'maxRows',
+	allow_aggregations: 'aggregates',
+};
+/** Whether a setting is as good as not there. An empty list of root fields is one: it closes them all. */
+const nothing = (name: string, value: Raw) =>
+	value === undefined ||
+	value === null ||
+	value === false ||
+	(typeof value === 'object' &&
+		!Object.keys(value).length &&
+		!name.endsWith('_root_fields'));
 
 /** A permission in the words of Hasura. What does not belong to the action is refused, because Hasura would drop it. */
 function rule(
@@ -808,17 +897,17 @@ function rule(
 			return {
 				columns: fields,
 				filter: all(rows),
-				limit: maxRows,
+				limit: maxRows ?? undefined,
 				allow_aggregations: aggregates ?? false,
 			};
 		case 'insert':
-			return { columns: fields, check: all(rows), set: preset };
+			return { columns: fields, check: all(rows), set: preset ?? undefined };
 		case 'update':
 			return {
 				columns: fields,
 				filter: all(rows),
 				check: after ?? null,
-				set: preset,
+				set: preset ?? undefined,
 			};
 		default:
 			return { filter: all(rows) };
@@ -1057,17 +1146,33 @@ const HARMLESS = [
 	'pg_database_size',
 	'pg_tablespace_size',
 ];
-const quoted = (names: readonly string[]) =>
-	names.map((name) => `'${name.replaceAll("'", "''")}'`).join();
-/** Looks up which functions can have an effect. One that somebody made under a harmless name counts. */
-const effects = (
-	names: readonly string[],
-) => `select distinct p.proname from pg_catalog.pg_proc p
-where p.provolatile = 'v' and p.proname in (${quoted(names)}) and not (p.proname in (${quoted(HARMLESS)}) and (
+const quoted = (name: string) =>
+	`E'${name.replaceAll('\\', '\\\\').replaceAll("'", "''")}'`;
+const among = (names: readonly string[]) =>
+	(names.length ? names : ['']).map(quoted).join();
+/**
+ * Looks up which functions and operators can have an effect. A function that somebody made under a harmless name counts.
+ * Without a bracket, (value).name runs only functions that can do with one value.
+ */
+const effects = ({
+	called,
+	fields,
+	signs,
+}: ReturnType<typeof names>) => `select p.proname from pg_catalog.pg_proc p
+where p.provolatile = 'v' and (p.proname in (${among(called)}) or p.proname in (${among(fields)}) and p.pronargs >= 1 and p.pronargs - p.pronargdefaults <= 1
+	and not 'pg_catalog.internal'::pg_catalog.regtype = any (p.proargtypes)) and not (p.proname in (${among(HARMLESS)}) and (
 	p.pronamespace = 'pg_catalog'::pg_catalog.regnamespace or exists (
 		select from pg_catalog.pg_depend d join pg_catalog.pg_extension e on e.oid = d.refobjid
 		where d.classid = 'pg_catalog.pg_proc'::pg_catalog.regclass and d.objid = p.oid and d.deptype = 'e'
-			and d.refclassid = 'pg_catalog.pg_extension'::pg_catalog.regclass and e.extname in ('uuid-ossp', 'pgcrypto'))))`;
+			and d.refclassid = 'pg_catalog.pg_extension'::pg_catalog.regclass and e.extname in ('uuid-ossp', 'pgcrypto'))))
+union select o.oprname from pg_catalog.pg_operator o join pg_catalog.pg_proc p on p.oid = o.oprcode
+where p.provolatile = 'v' and pg_catalog.strpos(${quoted(signs)}, o.oprname::text) > 0`;
+/** Finds a function when it can have an effect. */
+const volatile = ({
+	schema,
+	name,
+}: Table) => `select p.proname from pg_catalog.pg_proc p join pg_catalog.pg_namespace n on n.oid = p.pronamespace
+where p.provolatile = 'v' and n.nspname = ${quoted(schema)} and p.proname = ${quoted(name)}`;
 
 async function sql(call: Call, id: Id, args: Loose): Promise<Raw> {
 	const { limit = 200, cascade = false } = args;
@@ -1092,25 +1197,20 @@ async function sql(call: Call, id: Id, args: Loose): Promise<Raw> {
 		);
 	const command = kind === 'citus' ? 'citus_run_sql' : 'run_sql';
 	const statement = single(String(args.sql));
-	const names = called(statement);
-	if (names.length) {
-		const { result } = Object(
-			await call.look(
-				command,
-				{ source, read_only: true, sql: effects(names) },
-				'/v2/query',
-			),
+	const { result: known } = Object(
+		await call.look(
+			command,
+			{ source, read_only: true, sql: effects(names(statement)) },
+			'/v2/query',
+		),
+	);
+	if (!Array.isArray(known))
+		call.refuse('the functions in it could not be looked up');
+	const risky = known.slice(1).map((row) => list(row)[0]);
+	if (risky.length)
+		call.refuse(
+			`${risky.join(', ')} can have an effect outside this query, such as a change or a message. sql.run runs it`,
 		);
-		const found = list(result)
-			.slice(1)
-			.map((row) => list(row)[0]);
-		if (!Array.isArray(result))
-			call.refuse('the functions in it could not be looked up');
-		if (found.length)
-			call.refuse(
-				`${found.join(', ')} can have an effect outside this query, such as a change or a message. sql.run runs it`,
-			);
-	}
 	const { result } = await call.command(command, {
 		source,
 		read_only: true,

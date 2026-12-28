@@ -38,6 +38,8 @@ export type Target = {
 
 /** What a failed reply says, in our own words. `code` and `fields` come from the API. */
 export type Problem = {
+	/** The status of a refusal that came with a good one. Nothing was done then. */
+	status?: number;
 	text?: string;
 	// Read from an untrusted reply and checked before use.
 	code?: Raw;
@@ -304,7 +306,7 @@ export async function run(
 		const fields = (Array.isArray(found.fields) ? found.fields : [])
 			.filter((name) => typeof name === 'string' && safe(name))
 			.slice(0, 12);
-		return { code, fields, text: found.text };
+		return { code, fields, text: found.text, status: found.status };
 	};
 	if (!response.ok) {
 		const body = await read(response, MB).catch(() => Buffer.alloc(0));
@@ -337,7 +339,14 @@ export async function run(
 	// Any reply: a refusal can come with a good status.
 	const checked = (data: Raw) => {
 		if (!refused(route, data)) return data;
-		const { code, fields, text } = explain(data);
+		const { code, fields, text, status: meant } = explain(data);
+		if (meant)
+			throw refusal(
+				id,
+				meant,
+				`Hasura ${id} failed (${meant}${code}): ${text ?? WORDS[meant]}.`,
+				route.method,
+			);
 		throw new Error(
 			`Hasura ${id}: the answer reports an error${code}${text ? `, ${text}` : ''}.` +
 				(fields.length ? ` Check ${fields.join(', ')}.` : '') +

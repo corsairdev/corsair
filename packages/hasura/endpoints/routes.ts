@@ -35,7 +35,7 @@ export const routes = {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
-			'Removes everything metadata.listProblems shows from the setup of Hasura for good, such as the permissions of a table that is gone. A database or service that is only out of reach for now goes too, with all its setup. Tables and rows stay. removed is what was there right before.',
+			'Removes everything metadata.listProblems shows from the setup of Hasura for good, such as the permissions of a table that is gone. When a whole database or GraphQL service is among them, nothing happens, because it may only be out of reach for now. Tables and rows stay. removed is what was there right before.',
 	},
 	'sources.list': {
 		method: 'POST',
@@ -260,7 +260,7 @@ export const routes = {
 		whole: true,
 		riskLevel: 'read',
 		description:
-			'Shows one event and every attempt to deliver it, with what the service answered. Addresses in an answer and the headers it repeats are left out. more tells that there are over 1,000 attempts.',
+			'Shows one event and every attempt to deliver it, with what the service answered. Addresses in an answer and the headers it repeats are left out. more tells that 1,000 were read and there can be others.',
 	},
 	'eventTriggers.redeliver': {
 		method: 'POST',
@@ -424,9 +424,9 @@ export const routes = {
 		path: '/v2/query',
 		body: 'json',
 		whole: true,
-		riskLevel: 'read',
+		riskLevel: 'destructive',
 		description:
-			'Runs one SQL SELECT on a Postgres database and gives the rows. It runs as the database user of Hasura and sees all tables, in a transaction in which Postgres refuses changes. Functions the database marks as volatile are refused, but views are not looked into: a function in one runs with it. Give columns of the same name different ones with AS.',
+			'Runs one SQL SELECT on a Postgres database and gives the rows. It runs as the database user of Hasura and sees all tables, in a transaction in which Postgres refuses changes. It asks for approval all the same, because no check of SQL is complete: functions and operators the database marks as volatile are refused, but one behind a view, a cast or a rule for rows runs with it. rows.list, rows.count and graphql.query read without approval. Give columns of the same name different ones with AS.',
 	},
 	'sql.run': {
 		method: 'POST',
@@ -445,7 +445,7 @@ export const routes = {
 		whole: true,
 		riskLevel: 'read',
 		description:
-			'Runs a GraphQL query over everything Hasura offers: every kind of database, remote services and actions. As a role, it shows what people with that role get.',
+			'Runs a GraphQL query over everything Hasura offers: every kind of database, remote services and actions. As a role, it shows what people with that role get. Actions, functions and other services that the setup offers as queries do what they were made for, which can be more than reading.',
 	},
 	'graphql.mutate': {
 		method: 'POST',

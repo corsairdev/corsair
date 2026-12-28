@@ -2,6 +2,7 @@ import { z } from 'zod';
 import { narrow } from '../filter';
 import { objection, only } from '../language';
 import { exact } from '../numbers';
+import { holdsKeys, inCloud } from '../targets';
 
 /** Ids are accepted as text or as a number, so one read from a reply works as it is. */
 const id = z.union([z.string().min(1), z.number()]);
@@ -72,12 +73,19 @@ const session = z
 			),
 		'Names start with x-hasura-, and role is given on its own',
 	);
+const KEEPS =
+	'This variable holds a key of Hasura or of its database, which should not leave the server';
 const webhook = z
 	.string()
 	.max(2000)
 	.regex(
 		/^(https?:\/\/|\{\{\w+\}\})[^\s]*$/,
-		'Give an address that starts with https:// or with a variable such as {{BACKEND}}',
+		'Give an address that starts with https://, http:// or a variable such as {{BACKEND}}',
+	)
+	.refine((address) => !holdsKeys(address), KEEPS)
+	.refine(
+		(address) => !inCloud(address),
+		'Give the address of a service. This one cannot be read, or it belongs to the cloud the server runs in',
 	);
 const headers = z
 	.array(
@@ -96,6 +104,7 @@ const headers = z
 					.string()
 					.regex(/^\w+$/)
 					.max(200)
+					.refine((name) => !holdsKeys(name), KEEPS)
 					.optional()
 					.describe('Name of an environment variable of Hasura'),
 			})
@@ -260,23 +269,26 @@ export const hasuraEndpointInputSchemas = {
 				'Columns the role may read or fill in. Needed for select, insert and update. all covers columns added later as well',
 			),
 		after: where
+			.nullable()
 			.optional()
 			.describe(
-				'For update: what a changed row has to be like. Left out, nothing is checked, so a role could move a row out of its own reach',
+				'For update: what a changed row has to be like. Left out or null, nothing is checked, so a role could move a row out of its own reach',
 			),
 		preset: z
 			.record(columnName, value)
+			.nullable()
 			.optional()
 			.describe(
-				'For insert and update: values the role cannot choose, such as {"author_id":"X-Hasura-User-Id"}',
+				'For insert and update: values the role cannot choose, such as {"author_id":"X-Hasura-User-Id"}. null for none',
 			),
 		maxRows: z
 			.number()
 			.int()
 			.min(1)
 			.max(1000000)
+			.nullable()
 			.optional()
-			.describe('For select: the most rows of one query'),
+			.describe('For select: the most rows of one query. null for no limit'),
 		aggregates: z
 			.boolean()
 			.optional()
@@ -284,7 +296,9 @@ export const hasuraEndpointInputSchemas = {
 		replace: z
 			.boolean()
 			.optional()
-			.describe('true puts this in place of the permission the role has'),
+			.describe(
+				'true puts this in place of the permission the role has. When that one has a preset, a check after changes, a limit or counts, name it here as well, or null for none',
+			),
 	}),
 	'permissions.delete': z.strictObject({
 		source: source
@@ -322,7 +336,7 @@ export const hasuraEndpointInputSchemas = {
 			.enum(['query', 'mutation'])
 			.optional()
 			.describe(
-				'Left out, a function that changes data becomes a mutation and the others a query',
+				'Left out, a function that changes data becomes a mutation and the others a query. query is refused for a function the database marks as VOLATILE',
 			),
 	}),
 	'functions.untrack': z.strictObject({

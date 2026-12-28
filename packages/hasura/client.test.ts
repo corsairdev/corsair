@@ -1,6 +1,7 @@
 import { send, server } from './client';
 import type { routes } from './endpoints/routes';
 import { hasuraEndpointInputSchemas as inputs } from './index';
+import { names, only } from './language';
 import { exact, exactly } from './numbers';
 
 const ORIGIN = 'https://my-app.hasura.app';
@@ -107,6 +108,54 @@ const hasura = (): Record<string, unknown> => ({
 									query_root_fields: ['select'],
 								},
 							},
+							{
+								role: 'closed',
+								permission: {
+									columns: ['id'],
+									filter: {},
+									query_root_fields: [],
+								},
+							},
+							{
+								role: 'sums',
+								comment: 'Shown on the site',
+								permission: {
+									columns: ['id'],
+									filter: {},
+									allow_aggregations: true,
+								},
+							},
+						],
+						insert_permissions: [
+							{
+								role: 'editor',
+								permission: {
+									columns: ['title'],
+									check: { id: 5 },
+									set: { author_id: 'X-Hasura-User-Id' },
+									backend_only: false,
+								},
+							},
+						],
+						update_permissions: [
+							{
+								role: 'editor',
+								permission: {
+									columns: ['title'],
+									filter: {},
+									check: { id: 5 },
+									set: {},
+								},
+							},
+							{
+								role: 'free',
+								permission: {
+									columns: ['title'],
+									filter: {},
+									check: null,
+									set: {},
+								},
+							},
 						],
 						event_triggers: [
 							{
@@ -186,7 +235,7 @@ const hasura = (): Record<string, unknown> => ({
 		is_consistent: false,
 		inconsistent_objects: [
 			{
-				type: 'source',
+				type: 'table',
 				name: 'x',
 				reason: 'cannot reach postgres://a:key-in-url@db/x now',
 				definition: { a: 'key-in-setup' },
@@ -217,6 +266,8 @@ function serve(more: Record<string, unknown> = {}) {
 		const answer =
 			typeof found === 'function' ? found(body.args ?? body) : found;
 		if (answer === undefined) return json({ message: 'success' });
+		if (body?.version === 2 && !(answer instanceof Response))
+			return json({ resource_version: 7, metadata: answer });
 		return answer instanceof Response ? answer.clone() : json(answer);
 	});
 }
@@ -494,7 +545,11 @@ it('writes over a row only by the columns given', async () => {
 it.each([
 	['select 1', undefined],
 	[' /* a /* b */ */ (select 1) union (select 2);\n-- end', undefined],
-	["values ('a;b''c', $$;)$$, $x$ $$ ; $x$, E'\\';', \"a;)\")", undefined],
+	[
+		"values ('a;b''c $$;)$$', E'\\';', \"a;)$$\", a$b$, 1.5e3, .5, 1.)",
+		undefined,
+	],
+	["select ((a).b).c, d[1].e, f .g from h where 1<2 and i.j='x'", undefined],
 	['table shop.article', undefined],
 	['with a as (select 1) select * from a', undefined],
 	['', 'starts with SELECT'],
@@ -503,13 +558,24 @@ it.each([
 	['"select" 1', 'starts with SELECT'],
 	['select 1; delete from a', 'Give one statement'],
 	['select 1;;', 'Give one statement'],
-	['select $a$ $a$ ; commit', 'Give one statement'],
+	['select $$a$$', 'a $ outside of names and quotes'],
+	[
+		`select $${'a'.repeat(70)}$ ' $${'a'.repeat(70)}$) t; commit; delete from a; select (select $${'a'.repeat(70)}$ ' $${'a'.repeat(70)}$`,
+		'a $ outside of names and quotes',
+	],
+	['select "a"$b$ ; commit; $b$', 'a $ outside of names and quotes'],
+	['select $1', 'a $ outside of names and quotes'],
+	[
+		'select 1a$b$) t; commit; delete from a; select (2 c$b$',
+		'a number runs into a letter',
+	],
+	["select 1e'\\' ; commit; --'", 'a number runs into a letter'],
+	['select 1.e, 2', 'a number runs into a letter'],
 	['select 1 -- \r; commit', 'Give one statement'],
 	['select 1) t; commit; select (1', 'brackets'],
 	['select 1) t cross join (select 2', 'brackets'],
 	['select (1', 'brackets'],
 	["select 'a", 'a text in quotes has no end'],
-	['select $a$ x', 'a text in $ signs has no end'],
 	['select 1 /* /* */', 'a comment has no end'],
 	["select '\\' ; delete from a; --'", "needs E'"],
 	["select u&'\\0027'", 'U& in front'],
@@ -517,7 +583,30 @@ it.each([
 	['select * from HDB_CATALOG.hdb_metadata', 'holds passwords or keys'],
 	['select * from "hdb_catalog".hdb_metadata', 'holds passwords or keys'],
 	['select * from pg_shadow', 'holds passwords or keys'],
-	["select * from crosstab ('select 1')", 'runs a text as SQL'],
+	[
+		'select * from information_schema.user_mapping_options',
+		'holds passwords or keys',
+	],
+	[
+		"select table_to_xml('hdb_catalog.hdb_metadata'::regclass, true, false, '')",
+		'hdb_catalog holds passwords or keys',
+	],
+	[
+		"select table_to_xml(('hdb_' || 'catalog.hdb_metadata')::regclass, true, false, '')",
+		'table_to_xml runs or shows what a text names',
+	],
+	[
+		"select SCHEMA_TO_XML ('a', true, false, '')",
+		'schema_to_xml runs or shows',
+	],
+	[
+		"select * from crosstab ('select 1')",
+		'crosstab runs or shows what a text names',
+	],
+	[
+		'select (\'delete from a\'::text) . "crosstab2"',
+		'crosstab2 runs or shows what a text names',
+	],
 ])('looks at the SQL %j first', (sql, why) => {
 	const { success, error } = inputs['sql.query'].safeParse({ sql });
 	expect(success).toBe(why === undefined);
@@ -543,7 +632,7 @@ it('runs a query so that it can change nothing', async () => {
 			source: 'default',
 			read_only: true,
 			sql: expect.stringContaining(
-				"p.proname in ('count','Odd''s','random') and not (",
+				"p.proname in (E'count',E'Odd''s',E'random') or",
 			),
 		},
 		{
@@ -556,6 +645,38 @@ it('runs a query so that it can change nothing', async () => {
 		rows: [{ a: 1 }, { a: '9007199254740993' }],
 		more: false,
 	});
+});
+
+it.each([
+	[
+		'select pg_catalog . PG_Notify /* x */ (1), É(2)',
+		['pg_notify', 'É', 'é'],
+		[],
+	],
+	[
+		'select (\'a\'::text).pg_read_file, a."Touch", (b.c). /* x */ d',
+		['select'],
+		['pg_read_file', 'Touch', 'c', 'd'],
+	],
+	['select a, 1.5, b', [], []],
+	['select "a\\"(1)', ['a\\'], []],
+])('finds the names that can run something in %s', (sql, called, fields) => {
+	expect(names(sql)).toMatchObject({ called, fields });
+});
+
+it('looks up operators too', async () => {
+	serve({
+		run_sql: { result_type: 'TuplesOk', result: [['proname'], ['@+@']] },
+	});
+	expect(await says('sql.query', { sql: 'select @+@1 - "a\\".b' })).toContain(
+		'@+@ can have an effect outside this query',
+	);
+	const { sql } = changes()[0]!.args;
+	// A \ is doubled, so that it can't end a text in any setting of Postgres.
+	expect(sql).toContain("strpos(E' @+@0 - .', o.oprname::text) > 0");
+	expect(sql).toContain("p.proname in (E'b') and p.pronargs >= 1");
+	await says('sql.query', { sql: 'select "a\\"(1)' });
+	expect(changes()[1]!.args.sql).toContain("p.proname in (E'a\\\\') or");
 });
 
 it('refuses functions with an effect of their own', async () => {
@@ -612,7 +733,10 @@ it.each([
 		'query',
 	],
 	['# mutation { a }\nfragment f on T { a } query { ...f }', 'query'],
-	['{ a(b: """ } mutation { "a" \\""" """) }', 'query'],
+	['{ a(b: """ } mutation { a } # """, c: """""") }', 'query'],
+	['{ a(b: """ } mutation { "a" \\""" """) }', undefined],
+	['{ a(b: """ "\\""") } mutation { c } { a(b: """#"""\n) }', undefined],
+	['{ a(b: """\\\\""") } mutation { c } { a(b: """#"""\n) }', undefined],
 	['mutation query { a }', 'mutation'],
 	['mutation A { a } mutation B { b } fragment f on T { a }', 'mutation'],
 	['{ a } mutation { b }', undefined],
@@ -633,6 +757,90 @@ it.each([
 	expect(valid('graphql.mutate', { mutation: document })).toBe(
 		kind === 'mutation',
 	);
+});
+
+/** The kinds of the operations the way Hasura splits a document (blockString in its Parser.hs). */
+function split(text: string) {
+	const NEXT: Record<string, [quote: string, slash: string, other: string]> = {
+		text: ['open', 'escaped', 'text'],
+		open: ['closed', 'text', 'text'],
+		closed: ['done', 'text', 'text'],
+		escaped: ['one', 'text', 'text'],
+		one: ['two', 'text', 'text'],
+		two: ['text', 'text', 'text'],
+	};
+	const kinds: string[] = [];
+	for (let i = 0, depth = 0; i < text.length; ) {
+		if (text[i] === '#') i = `${text}\n`.indexOf('\n', i);
+		else if (text.startsWith('"""', i)) {
+			i += 3;
+			for (let state = 'text'; state !== 'done'; i++) {
+				if (i >= text.length) return [];
+				state = NEXT[state]![text[i] === '"' ? 0 : text[i] === '\\' ? 1 : 2];
+			}
+		} else if (text[i] === '"') {
+			const [whole] = /^"(?:[^"\\]|\\[^])*"/.exec(text.slice(i)) ?? [];
+			if (!whole) return [];
+			i += whole.length;
+		} else {
+			const [token] = /^(\w+|[^])/.exec(text.slice(i))!;
+			if (depth === 0 && token === '{' && kinds.at(-1) !== 'mutation')
+				kinds.push('query');
+			if (depth === 0 && token === 'mutation') kinds.push(token);
+			depth += '{('.includes(token) ? 1 : '})'.includes(token) ? -1 : 0;
+			i += token.length;
+		}
+	}
+	return kinds;
+}
+
+it('never takes a mutation for a query, whatever is in a text', () => {
+	const signs = ['', '"', '\\', '#', '\n', 'x'];
+	const texts = [
+		...new Set(
+			signs.flatMap((a) => signs.flatMap((b) => signs.map((c) => a + b + c))),
+		),
+	];
+	const wrong: string[] = [];
+	for (const one of texts)
+		for (const two of texts) {
+			const document = `{a(x:"""${one}"""){b}} mutation{c} {a(x:"""${two}"""\n){b}}`;
+			if (only(document, 'query') && split(document).includes('mutation'))
+				wrong.push(document);
+		}
+	expect(wrong).toEqual([]);
+	expect(split('{a(x:""" "\\"""){b}} mutation{c} {a(x:"""#"""\n){b}}')).toEqual(
+		['query', 'mutation'],
+	);
+	expect(only('{a(x:"""# } mutation {"""){b}}', 'query')).toBe(true);
+});
+
+it('says when the secret is wrong, also where the answer looks good', async () => {
+	const denied = (
+		path: string,
+		message = 'invalid \"x-hasura-admin-secret\"/\"x-hasura-access-key\"',
+	) => ({ errors: [{ message, extensions: { path, code: 'access-denied' } }] });
+	serve({ '/v1/graphql': denied('$') });
+	for (const [id, args] of [
+		['graphql.query', { query: '{ a }' }],
+		['graphql.mutate', { mutation: 'mutation { a }' }],
+		['graphql.listFields', { kind: 'query' }],
+	] as const) {
+		const error = await failure(run(id, args));
+		expect(error).toMatchObject({ status: 401 });
+		expect(error.message).toBe(
+			`Hasura ${id} failed (401 access-denied): the credentials were not accepted. Check the admin secret.`,
+		);
+	}
+	// A joined service can say it of itself, after other parts of the document have run.
+	for (const other of [denied('$.b'), denied('$', 'no')]) {
+		serve({ '/v1/graphql': other });
+		const error = await failure(
+			run('graphql.mutate', { mutation: 'mutation { a }' }),
+		);
+		expect(error).not.toHaveProperty('status');
+		expect(error.message).toMatch(/Check the outcome before retrying\.$/);
+	}
 });
 
 it('asks as a role', async () => {
@@ -788,6 +996,45 @@ it('shows a table with what is set up for it', async () => {
 				filter: {},
 				query_root_fields: ['select'],
 			},
+			{
+				role: 'closed',
+				action: 'select',
+				columns: ['id'],
+				filter: {},
+				query_root_fields: [],
+			},
+			{
+				role: 'sums',
+				action: 'select',
+				comment: 'Shown on the site',
+				columns: ['id'],
+				filter: {},
+				allow_aggregations: true,
+			},
+			{
+				role: 'editor',
+				action: 'insert',
+				columns: ['title'],
+				check: { id: 5 },
+				set: { author_id: 'X-Hasura-User-Id' },
+				backend_only: false,
+			},
+			{
+				role: 'editor',
+				action: 'update',
+				columns: ['title'],
+				filter: {},
+				check: { id: 5 },
+				set: {},
+			},
+			{
+				role: 'free',
+				action: 'update',
+				columns: ['title'],
+				filter: {},
+				check: null,
+				set: {},
+			},
 		],
 		event_triggers: ['changed', 'env'],
 		computed_fields: [],
@@ -836,6 +1083,7 @@ it.each([
 		{
 			type: `pg_create_${args.action}_permission`,
 			args: { source: 'default', table: T, role: 'writer', permission },
+			resource_version: 7,
 		},
 	]);
 });
@@ -868,6 +1116,32 @@ it.each([
 		'would be lost, query_root_fields',
 	],
 	[
+		{ action: 'select', columns: 'all', role: 'closed', replace: true },
+		'would be lost, query_root_fields',
+	],
+	[
+		{ action: 'select', columns: 'all', role: 'editor', replace: true },
+		'give maxRows, or null for none. The permission has one that would be gone: 5.',
+	],
+	[
+		{ action: 'select', columns: 'all', role: 'sums', replace: true },
+		'give aggregates, or false. The permission has one',
+	],
+	[
+		{ action: 'insert', columns: 'all', role: 'editor', replace: true },
+		'give preset, or null for none. The permission has one that would be gone: {"author_id":"X-Hasura-User-Id"}.',
+	],
+	[
+		{
+			action: 'update',
+			columns: 'all',
+			role: 'editor',
+			replace: true,
+			preset: { a: 1 },
+		},
+		'give after, or null for none. The permission has one that would be gone: {"id":5}.',
+	],
+	[
 		{ action: 'select', columns: 'all', table: 'nope' },
 		'does not offer this table',
 	],
@@ -884,50 +1158,139 @@ it.each([
 	expect(changes()).toEqual([]);
 });
 
-it('replaces a permission in one step', async () => {
-	serve();
-	expect(
-		await run('permissions.set', {
-			table: T,
-			role: 'editor',
-			action: 'select',
-			rows: 'all',
-			columns: ['id'],
-			replace: true,
-		}),
-	).toEqual({ done: true, replaced: true });
-	expect(changes()).toEqual([
-		{
-			type: 'bulk',
-			args: [
-				{
-					type: 'pg_drop_select_permission',
-					args: { source: 'default', table: T, role: 'editor' },
-				},
-				{
-					type: 'pg_create_select_permission',
-					args: {
-						source: 'default',
-						table: T,
-						role: 'editor',
-						permission: {
-							columns: ['id'],
-							filter: {},
-							allow_aggregations: false,
+it.each([
+	[
+		{ role: 'editor', action: 'select', columns: ['id'], maxRows: null },
+		{ columns: ['id'], filter: {}, allow_aggregations: false },
+	],
+	[
+		{ role: 'sums', action: 'select', columns: ['id'], aggregates: true },
+		{ columns: ['id'], filter: {}, allow_aggregations: true },
+	],
+	[
+		{ role: 'editor', action: 'insert', columns: ['id'], preset: null },
+		{ columns: ['id'], check: {} },
+	],
+	[
+		{ role: 'editor', action: 'update', columns: ['id'], after: null },
+		{ columns: ['id'], filter: {}, check: null },
+	],
+	[
+		{ role: 'free', action: 'update', columns: ['id'] },
+		{ columns: ['id'], filter: {}, check: null },
+	],
+] as const)(
+	'replaces the permission in one step: %j',
+	async (args, permission) => {
+		serve();
+		const { role, action } = args;
+		expect(
+			await run('permissions.set', {
+				table: T,
+				rows: 'all',
+				replace: true,
+				...args,
+			}),
+		).toEqual({ done: true, replaced: true });
+		const whose = { source: 'default', table: T, role };
+		expect(changes()).toEqual([
+			{
+				type: 'bulk',
+				resource_version: 7,
+				args: [
+					{ type: `pg_drop_${action}_permission`, args: whose },
+					{
+						type: `pg_create_${action}_permission`,
+						args: {
+							...whose,
+							permission,
+							...(role === 'sums' && { comment: 'Shown on the site' }),
 						},
 					},
-				},
-			],
-		},
-	]);
+				],
+			},
+		]);
+	},
+);
+
+it('takes a replaced permission for done only when both steps are', async () => {
+	const args = {
+		table: T,
+		role: 'free',
+		action: 'update',
+		rows: 'all',
+		columns: ['id'],
+		replace: true,
+	};
+	const good = { message: 'success' };
+	for (const bulk of [
+		false,
+		'Failed',
+		{ message: 'Not saved' },
+		[],
+		[good],
+		[good, { message: 'failed' }],
+		[good, []],
+	]) {
+		serve({ bulk });
+		expect(await says('permissions.set', args)).toMatch(
+			/Check the outcome before retrying\.$/,
+		);
+	}
+	serve({
+		bulk: refused(
+			'conflict',
+			'metadata resource version referenced (7) did not match current version',
+			{},
+			409,
+		),
+	});
+	const error = await failure(run('permissions.set', args));
+	expect(error).toMatchObject({ status: 409 });
+	expect(error.message).toContain(
+		'somebody changed the setup of Hasura just now, so nothing changed here',
+	);
+	serve();
 	expect(
 		await says('permissions.delete', {
 			table: T,
 			role: 'editor',
-			action: 'update',
+			action: 'delete',
 		}),
 	).toContain('no such permission');
-	expect(changes()).toHaveLength(1);
+	serve({ export_metadata: () => json({ metadata: {} }) });
+	expect(await says('permissions.set', args)).toContain('could not be read');
+});
+
+it('offers no function that can change data as a query', async () => {
+	const args = {
+		function: { schema: 'shop', name: "odd's" },
+		exposedAs: 'query',
+	};
+	serve({ run_sql: { result: [['proname'], ["odd's"]] } });
+	expect(await says('functions.track', args)).toContain(
+		'the database marks this function as VOLATILE',
+	);
+	expect(changes().map(({ type }) => type)).toEqual(['run_sql']);
+	expect(changes()[0]!.args).toMatchObject({
+		read_only: true,
+		sql: expect.stringContaining(
+			"n.nspname = E'shop' and p.proname = E'odd''s'",
+		),
+	});
+	serve({ run_sql: { result: null } });
+	expect(await says('functions.track', args)).toContain(
+		'could not be looked up',
+	);
+	serve({ run_sql: { result: [['proname']] } });
+	expect(await run('functions.track', args)).toEqual({ done: true });
+	serve({ run_sql: new Response('', { status: 500 }) });
+	expect(
+		await run('functions.track', { ...args, exposedAs: 'mutation' }),
+	).toEqual({ done: true });
+	expect(await run('functions.track', { function: 'a' })).toEqual({
+		done: true,
+	});
 });
 
 it('shows no keys of services', async () => {
@@ -1122,10 +1485,47 @@ it('sets up calls with everything Hasura needs', async () => {
 				headers: bad,
 			}),
 		).toBe(false);
-	for (const webhook of ['ftp://x', 'x', '{{a b}}/x', 'https://a b'])
-		expect(
-			valid('scheduledEvents.create', { webhook, at: '2030-01-01T00:00:00Z' }),
-		).toBe(false);
+	const takes = (webhook: string, env = 'KEY') =>
+		valid('scheduledEvents.create', {
+			webhook,
+			at: '2030-01-01T00:00:00Z',
+			headers: [{ name: 'A', env }],
+		});
+	for (const webhook of [
+		'ftp://x',
+		'x',
+		'{{a b}}/x',
+		'https://a b',
+		'https://',
+		'https://a.example/{{HASURA_GRAPHQL_ADMIN_SECRET}}',
+		'{{PG_DATABASE_URL}}',
+		'https://a.example/?a={{hasura_graphql_jwt_secret}}',
+		'http://169.254.169.254/latest',
+		'http://2852039166/x',
+		'http://0xa9.0xfe.0xa9.0xfe',
+		'http://[::ffff:169.254.169.254]/x',
+		'http://[fe80::1]/',
+		'http://[fd00:ec2::254]/',
+		'http://metadata.google.internal/x',
+		'http://METADATA.google.internal./x',
+		'http://169.254.169.254/{{A}}',
+	])
+		expect([webhook, takes(webhook)]).toEqual([webhook, false]);
+	for (const webhook of [
+		'http://hook:8080/x',
+		'http://10.0.0.5/x',
+		'https://a.example/{{KEY}}',
+		'https://{{HOST}}/x',
+		'{{BACKEND}}/x',
+		'https://metadata.example.org',
+	])
+		expect([webhook, takes(webhook)]).toEqual([webhook, true]);
+	for (const env of [
+		'HASURA_GRAPHQL_ADMIN_SECRET',
+		'PG_DATABASE_URL',
+		'DATABASE_URL',
+	])
+		expect(takes(secret, env)).toBe(false);
 });
 
 it('deletes a planned call only when it is there', async () => {
@@ -1172,7 +1572,32 @@ it('removes only the problems that were seen', async () => {
 	expect(await run('metadata.dropProblems', { names: ['x'] })).toMatchObject({
 		removed: [{ name: 'x' }],
 	});
-	expect(changes()).toEqual([{ type: 'drop_inconsistent_metadata', args: {} }]);
+	expect(changes()).toEqual([
+		{ type: 'drop_inconsistent_metadata', args: {}, resource_version: 7 },
+	]);
+});
+
+it.each([
+	['source', 'is a whole database'],
+	['data_connector_agent', 'is a whole database'],
+	[
+		'remote_schema',
+		'is a whole GraphQL service, which may only be out of reach for now. remoteSchemas.delete',
+	],
+])('does not remove a whole %s with the problems', async (type, words) => {
+	serve({
+		get_inconsistent_metadata: {
+			is_consistent: false,
+			inconsistent_objects: [
+				{ type: 'table', name: 'x' },
+				{ type, name: 'y' },
+			],
+		},
+	});
+	expect(await says('metadata.dropProblems', { names: ['x', 'y'] })).toContain(
+		`y ${words}`,
+	);
+	expect(changes()).toEqual([]);
 });
 
 it.each([
@@ -1357,7 +1782,7 @@ it('looks up who made a function', async () => {
 		'random can have an effect',
 	);
 	expect(String(Object(calls.at(-1)!.body).args.sql)).toContain(
-		"p.proname in ('random')",
+		"p.proname in (E'random')",
 	);
 	expect(changes()).toHaveLength(1);
 });
