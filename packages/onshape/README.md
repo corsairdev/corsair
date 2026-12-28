@@ -17,7 +17,7 @@ pnpm add @corsair-dev/onshape
 | `aliases.get` | `onshape.api.aliases.get` | `read` | Read an alias with all its members. |
 | `aliases.list` | `onshape.api.aliases.list` | `read` | List the aliases of an enterprise. An alias is a named list of users and teams. |
 | `aliases.listMembers` | `onshape.api.aliases.listMembers` | `read` | Search the members of an alias. |
-| `assemblies.addFeature` | `onshape.api.assemblies.addFeature` | `write` | Add a mate or another feature to an assembly. A feature can not name another document here. Its parts come in with assemblies.insertInstanceFromDocument. Only the featureStatus OK in the reply means that it works. With ERROR it is saved but broken. |
+| `assemblies.addFeature` | `onshape.api.assemblies.addFeature` | `write` | Add a mate or another feature to an assembly. Only the code of a custom feature may come from another document here: the namespace of the feature names it. Parts of another document come in with assemblies.insertInstanceFromDocument. Only the featureStatus OK in the reply means that it works. With ERROR it is saved but broken. |
 | `assemblies.create` | `onshape.api.assemblies.create` | `write` | Create an assembly as a new tab. |
 | `assemblies.createBomTab` | `onshape.api.assemblies.createBomTab` | `write` | Get the bill of materials of an assembly as a tab. It is made when there is none. |
 | `assemblies.deleteFeature` | `onshape.api.assemblies.deleteFeature` | `destructive` | Delete a mate or another feature of an assembly. |
@@ -46,7 +46,7 @@ pnpm add @corsair-dev/onshape
 | `assemblies.moveInstances` | `onshape.api.assemblies.moveInstances` | `write` | Move or turn instances of an assembly. Lengths are in meters. |
 | `assemblies.setDesignators` | `onshape.api.assemblies.setDesignators` | `write` | Set the reference designators of instances, such as R1 for a resistor. |
 | `assemblies.setMateValues` | `onshape.api.assemblies.setMateValues` | `write` | Move or turn parts along their mates. A value that a mate does not allow is ignored, so compare the reply with what you sent. |
-| `assemblies.updateFeature` | `onshape.api.assemblies.updateFeature` | `write` | Replace a mate or another feature of an assembly. Read it first and send all of it. A feature can not name another document here. Its parts come in with assemblies.insertInstanceFromDocument. Only the featureStatus OK in the reply means that it works. With ERROR it is saved but broken. |
+| `assemblies.updateFeature` | `onshape.api.assemblies.updateFeature` | `write` | Replace a mate or another feature of an assembly. Read it first and send all of it. Only the code of a custom feature may come from another document here: the namespace of the feature names it. Parts of another document come in with assemblies.insertInstanceFromDocument. Only the featureStatus OK in the reply means that it works. With ERROR it is saved but broken. |
 | `comments.attachImage` | `onshape.api.comments.attachImage` | `write` | Attach a JPEG, PNG or GIF to a comment. |
 | `comments.create` | `onshape.api.comments.create` | `destructive` | Comment on a document or a tab, or answer a comment. The people you name or assign can be notified. |
 | `comments.delete` | `onshape.api.comments.delete` | `destructive` | Delete a comment. |

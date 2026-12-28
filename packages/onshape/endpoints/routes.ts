@@ -809,7 +809,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'write',
 		description:
-			'Add a mate or another feature to an assembly. A feature can not name another document here. Its parts come in with assemblies.insertInstanceFromDocument. Only the featureStatus OK in the reply means that it works. With ERROR it is saved but broken.',
+			'Add a mate or another feature to an assembly. Only the code of a custom feature may come from another document here: the namespace of the feature names it. Parts of another document come in with assemblies.insertInstanceFromDocument. Only the featureStatus OK in the reply means that it works. With ERROR it is saved but broken.',
 		fixed: { btType: 'BTFeatureDefinitionCall-1406' },
 		tells: ['feature'],
 	},
@@ -819,7 +819,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'write',
 		description:
-			'Replace a mate or another feature of an assembly. Read it first and send all of it. A feature can not name another document here. Its parts come in with assemblies.insertInstanceFromDocument. Only the featureStatus OK in the reply means that it works. With ERROR it is saved but broken.',
+			'Replace a mate or another feature of an assembly. Read it first and send all of it. Only the code of a custom feature may come from another document here: the namespace of the feature names it. Parts of another document come in with assemblies.insertInstanceFromDocument. Only the featureStatus OK in the reply means that it works. With ERROR it is saved but broken.',
 		fixed: { btType: 'BTFeatureDefinitionCall-1406' },
 		tells: ['feature'],
 	},
