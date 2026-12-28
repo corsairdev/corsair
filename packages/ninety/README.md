@@ -63,7 +63,7 @@ pnpm add @corsair-dev/ninety
 | `teams.list` | `ninety.api.teams.list` | `read` | List the teams you are on. |
 | `teams.listAvailable` | `ninety.api.teams.listAvailable` | `read` | List the teams you can create work for or read, with whether you are a member. |
 | `todos.addComment` | `ninety.api.todos.addComment` | `destructive` | Comment on a To-Do. It is posted under your name and notifies everyone who follows the item. Nobody can edit or delete it afterwards, so agree the words first. |
-| `todos.assign` | `ninety.api.todos.assign` | `destructive` | Hand a To-Do to somebody else, who can get a notification. A private one can then be read by that person, and no longer by you. |
+| `todos.assign` | `ninety.api.todos.assign` | `destructive` | Hand a To-Do to somebody else, who can get a notification. A private one can then be read by that person, and no longer by you, so you cannot look at it to check: ask them when the answer is unclear. |
 | `todos.create` | `ninety.api.todos.create` | `write` | Add a To-Do. Without teamId it is private to its owner. It is yours unless userId names somebody else, and that person can get a notification. |
 | `todos.delete` | `ninety.api.todos.delete` | `destructive` | Delete a To-Do. A private one is gone for good. One on a team stays in the Trash for 90 days, by the help center. It no longer counts in the completion rate. To keep it, set archived with todos.update. |
 | `todos.get` | `ninety.api.todos.get` | `read` | Get one To-Do with its comments. |

@@ -326,4 +326,33 @@ test('handing a To-Do to somebody is its own decision, and the reply has to show
 	await expect(api.todos.create({ title: 'x', userId: 'u2' })).rejects.toThrow(
 		'does not show userId as it was sent. Check the outcome',
 	);
+	const headline = { title: 'x', teamId: 't1', isCascadedMessage: false };
+	mock.mockImplementation(async () =>
+		Response.json({ id: 'h1', ...headline, userId: 'me' }),
+	);
+	await expect(
+		api.headlines.create({ ...headline, userId: 'u2' }),
+	).rejects.toThrow('does not show userId as it was sent');
+	await expect(api.headlines.create(headline)).resolves.toMatchObject({
+		id: 'h1',
+	});
+	// A milestone names its owner in another field.
+	const milestone = (ownedByUserId?: string) => ({
+		_id: 'm1',
+		title: 'x',
+		isDone: false,
+		ownedByUserId,
+	});
+	const give = () => api.milestones.update({ id: 'm1', ownedByUserId: 'u2' });
+	mock.mockImplementation(async () => Response.json(milestone('u2')));
+	await expect(give()).resolves.toMatchObject({ ownedByUserId: 'u2' });
+	for (const wrong of ['me', undefined]) {
+		mock.mockImplementation(async () => Response.json(milestone(wrong)));
+		await expect(give()).rejects.toThrow(
+			'does not show ownedByUserId as it was sent. Check the outcome',
+		);
+	}
+	await expect(
+		api.milestones.update({ id: 'm1', title: 'x' }),
+	).resolves.toMatchObject({ _id: 'm1' });
 });

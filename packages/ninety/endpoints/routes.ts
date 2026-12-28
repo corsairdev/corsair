@@ -156,7 +156,7 @@ export const routes = {
 		shows: { userId: 'userId' },
 		riskLevel: 'destructive',
 		description:
-			'Hand a To-Do to somebody else, who can get a notification. A private one can then be read by that person, and no longer by you.',
+			'Hand a To-Do to somebody else, who can get a notification. A private one can then be read by that person, and no longer by you, so you cannot look at it to check: ask them when the answer is unclear.',
 	},
 	'todos.moveToTeam': {
 		method: 'PATCH',
@@ -416,6 +416,7 @@ export const routes = {
 		method: 'PATCH',
 		path: '/v1/milestones/{id}',
 		body: 'json',
+		shows: { ownedByUserId: 'ownedByUserId' },
 		riskLevel: 'write',
 		description:
 			'Change or complete a milestone. What you leave out stays. followers replaces the list of people who are told about it, and an empty list removes them all: read milestones.get first and send everybody who stays. There is no call that deletes a milestone.',
@@ -530,6 +531,7 @@ export const routes = {
 		method: 'POST',
 		path: '/v1/headlines',
 		body: 'json',
+		shows: { userId: 'userId' },
 		riskLevel: 'destructive',
 		description:
 			'Post a Headline to a team, or with isCascadedMessage a Cascading Message. The team sees it at once, its followers are notified, and it comes up in the next meeting. There is no call that takes it back: in Ninety it can be deleted.',
