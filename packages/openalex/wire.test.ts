@@ -449,3 +449,23 @@ it('awards.list sends the documented GET request', async () => {
 	expect(new Headers(init?.headers).get('Authorization')).toBe('Bearer ' + key);
 	expect(init?.body).toBeUndefined();
 });
+
+it('asks only for the selected fields, always with the id', async () => {
+	const wire = jest.spyOn(globalThis, 'fetch').mockImplementation(async () =>
+		Response.json({
+			id: 'https://openalex.org/W2741809807',
+			meta: { count: 0 },
+			results: [],
+		}),
+	);
+	await api.works.list({ search: 'sleep', select: 'title, doi' });
+	await api.works.get({ id: 'W2741809807', select: 'id,title' });
+	const selected = wire.mock.calls.map(([target]) =>
+		new URL(String(target)).searchParams.get('select'),
+	);
+	expect(selected).toEqual(['id,title,doi', 'id,title']);
+	await expect(api.works.list({ select: 'title&filter=x' })).rejects.toThrow(
+		/use field names with commas/,
+	);
+	expect(wire).toHaveBeenCalledTimes(2);
+});
