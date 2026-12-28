@@ -1,4 +1,4 @@
-import { BlockList } from 'node:net';
+import { BlockList, isIP, SocketAddress } from 'node:net';
 import { ApiError } from 'corsair/http';
 import { routes } from './endpoints/routes';
 import { fitsEveryName, isComment, isUnreadable } from './rules';
@@ -24,7 +24,7 @@ import {
 	upstreamAddress,
 } from './shapes';
 import type { Problem, Raw, Route, Target } from './transport';
-import { run } from './transport';
+import { AdGuardHomeAPIError, fault, run } from './transport';
 import { inTurn } from './turns';
 
 /** Accepts the address as people copy it, and returns it without a trailing slash or the page they were on. */
@@ -176,22 +176,46 @@ export async function send(resolved: string, id: Id, args: Loose) {
 
 /** Calls of one operation, and the checks that several of them need. */
 class Tools {
+	/** Whether something was changed already. From then on, a refusal must not look as if nothing was. */
+	private changed = false;
 	constructor(
 		readonly id: Id,
-		/** Sends the operation itself, or another request for it. The reply is checked by the output schema after `send`. */
-		readonly call: (sent: Loose, route?: Partial<Route>) => Promise<Raw>,
+		private readonly send: (sent: Loose, route: Partial<Route>) => Promise<Raw>,
 	) {}
 
+	/** Sends the operation itself, or another request for it. The reply is checked by the output schema after `send`. */
+	call = async (sent: Loose, route: Partial<Route> = {}) => {
+		try {
+			const reply = await this.send(sent, route);
+			if ((route.riskLevel ?? routes[this.id].riskLevel) !== 'read')
+				this.changed = true;
+			return reply;
+		} catch (error) {
+			if (this.changed && error instanceof ApiError)
+				this.unsure(
+					`the new values could not be read: ${String(record(error.body).message).replace(/\.$/, '')}`,
+				);
+			throw error;
+		}
+	};
+
+	/** Refuses, or says what is wrong when the change went out already. */
 	stop(why: string): never {
-		const { riskLevel } = routes[this.id];
-		throw new Error(
-			`AdGuard Home ${this.id}: ${why}.${riskLevel === 'read' ? '' : ' Nothing was changed.'}`,
+		if (this.changed) this.unsure(why);
+		const { method, riskLevel } = routes[this.id];
+		throw fault(
+			this.id,
+			method,
+			400,
+			`${why}.${riskLevel === 'read' ? '' : ' Nothing was changed.'}`,
 		);
 	}
 
+	/** The change went out, and nobody knows how it ended. */
 	unsure(why: string): never {
-		throw new Error(
-			`AdGuard Home accepted ${this.id}, but ${why}. Check the outcome before retrying.`,
+		throw new AdGuardHomeAPIError(
+			this.id,
+			`this was accepted, but ${why}. Check the outcome before retrying.`,
 		);
 	}
 
@@ -246,21 +270,9 @@ class Tools {
 		const now = await look();
 		if (isSo(now)) return { ...now, changed: false };
 		await change(now);
-		const after = await this.again(look);
+		const after = await look();
 		if (!isSo(after)) this.unsure('it shows other values than those sent');
 		return { ...after, changed: true };
-	}
-
-	async again<T>(look: () => Promise<T>) {
-		try {
-			return await look();
-		} catch (error) {
-			const why = 'the new values could not be read';
-			if (!(error instanceof ApiError)) return this.unsure(why);
-			// The kind of the error stays.
-			error.message = `AdGuard Home accepted ${this.id}, but ${why}. Check the outcome before retrying. ${error.message}`;
-			throw error;
-		}
 	}
 }
 
@@ -330,11 +342,7 @@ async function changeList(id: Id, args: Loose, tools: Tools) {
 		const reply = await tools.call(address, { reply: 'text', accept: '*/*' });
 		if (!/^OK\b/.test(String(reply)))
 			tools.unsure('its reply could not be read');
-		if (
-			(await tools.again(() => subscribed(tools))).some(
-				(left) => left.one.id === args.list_id,
-			)
-		)
+		if ((await subscribed(tools)).some((left) => left.one.id === args.list_id))
 			tools.unsure('the list is still there');
 		return null;
 	}
@@ -379,7 +387,7 @@ async function addList({ type, url, name }: Loose, tools: Tools) {
 		{ reply: 'text', accept: '*/*' },
 	);
 	if (!/^OK\b/.test(String(reply))) tools.unsure('its reply could not be read');
-	const made = await tools.again(find);
+	const made = await find();
 	if (!made) return tools.unsure('the list does not show up');
 	return { ...filterList(made.type, made.one), changed: true };
 }
@@ -432,7 +440,7 @@ async function changeRules(id: Id, args: Loose, tools: Tools) {
 			changed: false,
 		};
 	await tools.done({ rules: wanted });
-	const after = await tools.again(look);
+	const after = await look();
 	if (JSON.stringify(after) !== JSON.stringify(wanted))
 		tools.unsure('the rules are not as they were sent');
 	return {
@@ -511,7 +519,7 @@ async function changeRewrite(id: Id, args: Loose, tools: Tools) {
 			);
 		if (found) return { ...found, changed: false };
 		await tools.done({ domain: name(domain), answer, enabled });
-		const made = (await tools.again(all)).find(isRewrite(domain, answer));
+		const made = (await all()).find(isRewrite(domain, answer));
 		return made
 			? { ...made, changed: true }
 			: tools.unsure('the rewrite does not show up');
@@ -521,7 +529,7 @@ async function changeRewrite(id: Id, args: Loose, tools: Tools) {
 	const target = { domain: found.domain, answer: found.answer };
 	if (id === 'rewrites.delete') {
 		await tools.done(target);
-		if ((await tools.again(all)).some(isRewrite(domain, answer)))
+		if ((await all()).some(isRewrite(domain, answer)))
 			tools.unsure('the rewrite is still there');
 		return null;
 	}
@@ -540,7 +548,7 @@ async function changeRewrite(id: Id, args: Loose, tools: Tools) {
 	if (!isNew(found) && now.some(isNew))
 		tools.stop('there is a rewrite with this name and answer already');
 	await tools.done({ target, update });
-	const after = (await tools.again(all)).find(isNew);
+	const after = (await all()).find(isNew);
 	return after && holds(update, after)
 		? { ...after, changed: true }
 		: tools.unsure('the rewrite is not as it was sent');
@@ -702,12 +710,12 @@ async function changeDns(args: Loose, tools: Tools) {
 		(present) => holds(wanted, present),
 		() => tools.done(next),
 	);
-	if (result.changed) {
-		const { running } = await tools.again(() =>
-			tools.record('/status', 'running'),
+	// The server saves the settings before it starts with them, so they can be there without a DNS server.
+	const { running } = await tools.record('/status', 'running');
+	if (running !== true)
+		tools.stop(
+			`${result.changed ? '' : 'the settings are so already, but '}the DNS server is not running now. Look into the log of AdGuard Home`,
 		);
-		if (running !== true) tools.unsure('the DNS server is not running now');
-	}
 	return dns(result);
 }
 
@@ -754,6 +762,22 @@ const ENGINES = [
 const every = (value: boolean) =>
 	Object.fromEntries(ENGINES.map((engine) => [engine, value]));
 
+/** An id as the server writes it: small letters, MAC addresses with colons, IPv6 addresses in their short form. */
+function idOf(value: Raw) {
+	const [, address = '', rest = ''] = /^([^/%]*)(.*)$/s.exec(text(value)) ?? [];
+	if (isIP(address) === 6)
+		return new SocketAddress({ address, family: 'ipv6' }).address + rest;
+	return /^([\da-f]{2}[:-]){5,}[\da-f]{2}$|^([\da-f]{4}\.){2,}[\da-f]{4}$/.test(
+		address,
+	)
+		? address.replace(/[:.-]/g, '') + rest
+		: address + rest;
+}
+const comparable = ({ ids, ...rest }: Loose): Loose => ({
+	...rest,
+	...(ids !== undefined && { ids: [...new Set(strings(ids).map(idOf))] }),
+});
+
 async function changeClient(id: Id, args: Loose, tools: Tools) {
 	const all = async () =>
 		tools.rows((await tools.record('/clients', 'clients')).clients);
@@ -766,8 +790,7 @@ async function changeClient(id: Id, args: Loose, tools: Tools) {
 		tools.stop('there is no client with this name. clients.list shows them');
 	if (id === 'clients.delete') {
 		await tools.done({ name: args.name });
-		if (await tools.again(() => find(args.name)))
-			tools.unsure('the client is still there');
+		if (await find(args.name)) tools.unsure('the client is still there');
 		return null;
 	}
 	const {
@@ -800,7 +823,7 @@ async function changeClient(id: Id, args: Loose, tools: Tools) {
 		)
 	)
 		tools.stop('the current values could not be read');
-	const known = strings(before.upstreams);
+	const saved = strings(before.upstreams);
 	const wanted: Loose = {
 		...rest,
 		...(new_name !== undefined && { name: new_name }),
@@ -814,7 +837,7 @@ async function changeClient(id: Id, args: Loose, tools: Tools) {
 			},
 		}),
 		...(upstreams !== undefined && {
-			upstreams: whole(upstreams, known, tools),
+			upstreams: whole(upstreams, saved, tools),
 		}),
 	};
 	const data: Loose = { ...before, ...wanted };
@@ -835,21 +858,20 @@ async function changeClient(id: Id, args: Loose, tools: Tools) {
 		tools.stop(
 			'blocked_services and their schedule only count with use_global_blocked_services false',
 		);
-	if (found && holds(wanted, found))
+	if (found && holds(comparable(wanted), comparable(found)))
 		return { ...client(found), changed: false };
 	if (upstreams !== undefined) {
 		const { bootstrap_dns } = await tools.record('/dns_info', 'bootstrap_dns');
 		await answering(
 			strings(wanted.upstreams),
-			known,
+			saved,
 			strings(bootstrap_dns),
 			tools,
 		);
 	}
 	await tools.done(id === 'clients.add' ? data : { name: args.name, data });
-	const after = await tools.again(() => find(data.name));
-	const { ids: _, ...sent } = wanted;
-	if (!after || !holds(sent, after))
+	const after = await find(data.name);
+	if (!after || !holds(comparable(wanted), comparable(after)))
 		return tools.unsure('the client is not as it was sent');
 	return { ...client(after), changed: true };
 }
@@ -898,8 +920,12 @@ async function changeAccess(args: Loose, tools: Tools) {
 }
 
 /** Another DHCP server in the network would give devices other addresses at the same time. */
-async function aloneIn(interface_name: Raw, tools: Tools) {
-	const { v4, v6 } = record(
+async function aloneIn(
+	interface_name: Raw,
+	kinds: ('v4' | 'v6')[],
+	tools: Tools,
+) {
+	const reply = record(
 		await tools.call(
 			{ interface: interface_name },
 			{
@@ -910,16 +936,19 @@ async function aloneIn(interface_name: Raw, tools: Tools) {
 			},
 		),
 	);
-	const found = [v4, v6].map((one) => record(record(one).other_server).found);
 	const more = 'With skip_check true it is switched on all the same';
-	if (found.includes('yes'))
-		tools.stop(
-			`another DHCP server answers in this network, such as the one in the router. Switch it off first. ${more}`,
-		);
-	if (found[0] !== 'no')
-		tools.stop(
-			`it could not be found out whether another DHCP server runs in this network. ${more}`,
-		);
+	for (const kind of kinds) {
+		const { found } = record(record(reply[kind]).other_server);
+		const what = `DHCP server for ${kind === 'v4' ? 'IPv4' : 'IPv6'}`;
+		if (found === 'yes')
+			tools.stop(
+				`another ${what} answers in this network, such as the one in the router. Switch it off first. ${more}`,
+			);
+		if (found !== 'no')
+			tools.stop(
+				`it could not be found out whether another ${what} runs in this network${kind === 'v6' ? '. The interface may have no IPv6 address' : ''}. ${more}`,
+			);
+	}
 }
 
 async function changeDhcp(args: Loose, tools: Tools) {
@@ -960,16 +989,16 @@ async function changeDhcp(args: Loose, tools: Tools) {
 			tools.stop(
 				'to switch DHCP on, v4 with gateway_ip, subnet_mask, range_start and range_end is needed',
 			);
-		if (
-			!skip_check &&
-			(!now.enabled || next.interface_name !== now.interface_name)
-		)
-			await aloneIn(next.interface_name, tools);
+		// What works on this interface already is not looked for, as it would find itself.
+		const fresh = !now.enabled || next.interface_name !== now.interface_name;
+		const kinds = (['v4', 'v6'] as const).filter(
+			(kind) => next[kind] && (fresh || !record(now[kind]).range_start),
+		);
+		if (!skip_check && kinds.length)
+			await aloneIn(next.interface_name, kinds, tools);
 	}
 	await tools.done(next);
-	const after = await tools.again(() =>
-		tools.record('/dhcp/status', 'enabled'),
-	);
+	const after = await tools.record('/dhcp/status', 'enabled');
 	if (!holds(wanted, after))
 		tools.unsure('dhcp.getStatus shows other values than those sent');
 	return { ...dhcp(after), changed: true };
@@ -999,7 +1028,7 @@ async function changeLease(id: Id, args: Loose, tools: Tools) {
 				'the DHCP server has no range yet. Set it with dhcp.updateSettings first',
 			);
 		await tools.done(lease);
-		const made = await tools.again(find);
+		const made = await find();
 		return made?.ip === args.ip
 			? { ...made, changed: true }
 			: tools.unsure('the fixed address does not show up');
@@ -1015,14 +1044,13 @@ async function changeLease(id: Id, args: Loose, tools: Tools) {
 	};
 	if (id === 'dhcp.removeStaticLease') {
 		await tools.done(present);
-		if (await tools.again(find))
-			tools.unsure('the fixed address is still there');
+		if (await find()) tools.unsure('the fixed address is still there');
 		return null;
 	}
 	const { mac: _, ...wanted } = given(args);
 	if (holds(wanted, present)) return { ...present, changed: false };
 	await tools.done({ ...present, ...wanted });
-	const after = await tools.again(find);
+	const after = await find();
 	return after && holds(wanted, { ...after, hostname: after.hostname ?? '' })
 		? { ...after, changed: true }
 		: tools.unsure('the fixed address is not as it was sent');
@@ -1333,8 +1361,9 @@ async function perform(id: Id, args: Loose, tools: Tools): Promise<Raw> {
 			return changeLease(id, args, tools);
 		case 'dhcp.deleteAllLeases': {
 			await tools.done(undefined);
-			const { static_leases } = await tools.again(() =>
-				tools.record('/dhcp/status', 'static_leases'),
+			const { static_leases } = await tools.record(
+				'/dhcp/status',
+				'static_leases',
 			);
 			if (list(static_leases).length)
 				tools.unsure('there are still fixed addresses');

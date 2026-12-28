@@ -34,21 +34,38 @@ const run = async (id: Id, args: object = {}) => {
 	expect(outputs[id].safeParse(result).error).toBeUndefined();
 	return result;
 };
-const failure = async (id: Id, args: object = {}): Promise<string> =>
+const thrown = async (
+	id: Id,
+	args: object = {},
+): Promise<Error & { status?: number; body?: Loose }> =>
 	send(options, id, inputs[id].parse(args)).then(
 		() => {
 			throw new Error('The call was expected to fail');
 		},
-		(reason) => reason.message,
+		(reason) => reason,
 	);
-/** Refused before anything was changed. */
+const failure = async (id: Id, args: object = {}) =>
+	(await thrown(id, args)).message;
+const sent = () =>
+	wrote().filter(({ at }) => !/test_upstream_dns|find_active_dhcp/.test(at));
+/** Refused before anything was changed, and the error says so. */
 const refused = async (id: Id, args: object, why: string) => {
-	const message = await failure(id, args);
-	expect(message).toContain(why);
-	expect(message).toContain('Nothing was changed');
-	expect(
-		wrote().filter(({ at }) => !/test_upstream_dns|find_active_dhcp/.test(at)),
-	).toEqual([]);
+	const reason = await thrown(id, args);
+	expect(reason.message).toContain(why);
+	expect(reason.message).toContain('Nothing was changed');
+	expect(reason).toMatchObject({
+		status: 400,
+		body: { message: expect.stringContaining(why) },
+	});
+	expect(sent()).toEqual([]);
+};
+/** The change went out, so the error has no status that says otherwise. */
+const unclear = async (id: Id, args: object, why: string) => {
+	const reason = await thrown(id, args);
+	expect(reason.body.message).toContain(why);
+	expect(reason.message).toContain('Check the outcome before retrying');
+	expect(reason.status).toBeUndefined();
+	expect(sent()).not.toEqual([]);
 };
 const taken = (id: Id, args: object) => inputs[id].safeParse(args).success;
 
@@ -421,25 +438,27 @@ describe('protection', () => {
 	});
 	it('does not take a change for done that the server does not show', async () => {
 		changes['POST /protection'] = () => 'OK\n';
-		expect(await failure('protection.disable', { seconds: 60 })).toContain(
-			'it shows other values than those sent. Check the outcome before retrying',
+		await unclear(
+			'protection.disable',
+			{ seconds: 60 },
+			'it shows other values than those sent',
 		);
 		changes['POST /protection'] = () => 'false';
-		expect(await failure('protection.disable', { seconds: 60 })).toContain(
-			'its reply could not be read. Check the outcome',
+		await unclear(
+			'protection.disable',
+			{ seconds: 60 },
+			'its reply could not be read',
 		);
 	});
-	it('says so when the new values cannot be read, and keeps the kind of the error', async () => {
+	it('says so when the new values cannot be read', async () => {
 		changes['POST /protection'] = () => {
 			state['/status'] = undefined;
 		};
-		const error: Loose = await send(options, 'protection.disable', {
-			seconds: 60,
-		}).catch((reason: Loose) => reason);
-		expect(error.message).toContain(
-			'accepted protection.disable, but the new values could not be read. Check the outcome before retrying',
+		await unclear(
+			'protection.disable',
+			{ seconds: 60 },
+			'this was accepted, but the new values could not be read: ',
 		);
-		expect(error.status).toBe(404);
 	});
 });
 
@@ -494,6 +513,11 @@ describe('rules', () => {
 			{ rules: ['secret name'] },
 			'the rule has a space in it',
 		);
+		expect(
+			await run('rules.add', {
+				rules: ["||x.example^$client='Tablet of Kim'"],
+			}),
+		).toMatchObject({ changed: true });
 		expect(
 			await failure('rules.add', { rules: ['secret name'] }),
 		).not.toContain('secret');
@@ -620,9 +644,7 @@ describe('lists', () => {
 	it('makes sure that a deleted one is gone', async () => {
 		await refused('lists.delete', { list_id: 8 }, 'there is no such list');
 		changes['POST /filtering/remove_url'] = () => 'OK 0 rules\n';
-		expect(await failure('lists.delete', { list_id: 7 })).toContain(
-			'the list is still there',
-		);
+		await unclear('lists.delete', { list_id: 7 }, 'the list is still there');
 	});
 	it('deletes by the address that belongs to the id', async () => {
 		expect(await run('lists.delete', { list_id: 7 })).toBeNull();
@@ -730,9 +752,11 @@ describe('safe search and safe browsing', () => {
 			changed: true,
 		});
 		changes['PUT /safebrowsing'] = () => '{"enabled":true}';
-		expect(
-			await failure('safeBrowsing.setEnabled', { enabled: false }),
-		).toContain('its reply says otherwise');
+		await unclear(
+			'safeBrowsing.setEnabled',
+			{ enabled: false },
+			'its reply says otherwise',
+		);
 	});
 });
 
@@ -835,6 +859,43 @@ describe('clients', () => {
 			'clients.add',
 			{ ...tablet, name: 'Phone' },
 			'Use clients.update',
+		);
+	});
+	it('makes sure that the ids were saved, however they were written', async () => {
+		changes['POST /clients/add'] = (body) => {
+			state['/clients'].clients.push({
+				...body,
+				ids: [
+					'10.0.0.9',
+					'2001:db8::1',
+					'fd00::/64',
+					'02:aa:bb:cc:dd:ee',
+					'02:aa:bb:cc:dd:ef',
+					'kims-phone',
+				],
+			});
+		};
+		const ids = [
+			'Kims-Phone',
+			'02-AA-BB-CC-DD-EE',
+			'02aa.bbcc.ddef',
+			'2001:0DB8:0::0001',
+			'FD00:0::/64',
+			'10.0.0.9',
+			'10.0.0.9',
+		];
+		expect(await run('clients.add', { name: 'Tablet', ids })).toMatchObject({
+			changed: true,
+		});
+		calls = [];
+		expect(await run('clients.update', { name: 'Tablet', ids })).toMatchObject({
+			changed: false,
+		});
+		changes['POST /clients/update'] = () => undefined;
+		await unclear(
+			'clients.update',
+			{ name: 'Tablet', ids: ['10.0.0.10'] },
+			'the client is not as it was sent',
 		);
 	});
 	it('sends the whole client back and hides nothing in it from the server', async () => {
@@ -1023,8 +1084,17 @@ describe('dns', () => {
 	});
 	it('warns when the DNS server is not running after a change', async () => {
 		state['/status'].running = false;
-		expect(await failure('dns.updateSettings', { ratelimit: 30 })).toContain(
-			'the DNS server is not running now. Check the outcome',
+		await unclear(
+			'dns.updateSettings',
+			{ ratelimit: 30 },
+			'the DNS server is not running now',
+		);
+		// The settings are saved by now, and that alone is no success.
+		calls = [];
+		await refused(
+			'dns.updateSettings',
+			{ ratelimit: 30 },
+			'the settings are so already, but the DNS server is not running now',
 		);
 	});
 	it('hides addresses in what a test says', async () => {
@@ -1123,7 +1193,7 @@ describe('dhcp', () => {
 		]);
 	});
 	it.each([
-		['yes', 'another DHCP server answers'],
+		['yes', 'another DHCP server for IPv4 answers'],
 		['error', 'could not be found out'],
 	])('stops when the search says %s', async (found, why) => {
 		changes['POST /dhcp/find_active_dhcp'] = () =>
@@ -1132,6 +1202,39 @@ describe('dhcp', () => {
 		expect(
 			await run('dhcp.updateSettings', { enabled: true, skip_check: true }),
 		).toMatchObject({ enabled: true });
+	});
+	it('looks at IPv6 too when it is switched on, and only then', async () => {
+		changes['POST /dhcp/find_active_dhcp'] = () =>
+			JSON.stringify({
+				v4: {
+					other_server: { found: state['/dhcp/status'].enabled ? 'yes' : 'no' },
+				},
+				v6: { other_server: { found: 'error' } },
+			});
+		await refused(
+			'dhcp.updateSettings',
+			{ enabled: true, v6: { range_start: 'fd00::100' } },
+			'another DHCP server for IPv6 runs in this network',
+		);
+		calls = [];
+		expect(await run('dhcp.updateSettings', { enabled: true })).toMatchObject({
+			enabled: true,
+		});
+		calls = [];
+		await refused(
+			'dhcp.updateSettings',
+			{ v6: { range_start: 'fd00::100' } },
+			'another DHCP server for IPv6 runs in this network',
+		);
+		expect(
+			await run('dhcp.updateSettings', { v4: { range_end: '192.168.1.210' } }),
+		).toMatchObject({ changed: true });
+		expect(
+			await run('dhcp.updateSettings', {
+				v6: { range_start: 'fd00::100' },
+				skip_check: true,
+			}),
+		).toMatchObject({ v6: { range_start: 'fd00::100' } });
 	});
 	it('keeps the values of a range that were left out', async () => {
 		expect(

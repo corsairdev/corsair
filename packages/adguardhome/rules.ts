@@ -48,6 +48,19 @@ export function fitsEveryName(rule: string) {
 	return expression ? fitsAll(expression[1]!) : !/[^|*^.\s]/.test(pattern);
 }
 
-/** AdGuard Home saves a line it cannot read, and it then does nothing. */
-export const isUnreadable = (rule: string) =>
-	!isComment(rule) && !isHosts(rule) && /\s/.test(rule);
+/**
+ * AdGuard Home saves a line it cannot read, and it then does nothing. Only the name of a client and the
+ * answer of a rewrite can have spaces. One before | or @@ means that a second rule begins.
+ */
+export function isUnreadable(rule: string) {
+	if (isComment(rule) || isHosts(rule)) return false;
+	const { pattern, options } = split(rule);
+	return (
+		/\s/.test(pattern) ||
+		options.some(
+			(one) =>
+				/\s/.test(one) &&
+				(!/^(client|dnsrewrite)=/.test(one) || /\s(\||@@)/.test(one)),
+		)
+	);
+}

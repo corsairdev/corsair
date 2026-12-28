@@ -71,6 +71,46 @@ function retryAfter(response: Response) {
 	return Number.isFinite(ms) ? Math.max(0, ms) : undefined;
 }
 
+/**
+ * A refusal in our own words. The body has them too, because an API error is often shown by its body alone.
+ * A status from 400 to 499 says that nothing was done, so an approval for it can be used again.
+ */
+export function fault(
+	id: string,
+	method: Route['method'],
+	status: number,
+	words: string,
+	{
+		message = `AdGuard Home ${id}: ${words}`,
+		wait,
+	}: { message?: string; wait?: number } = {},
+) {
+	return new ApiError(
+		{ method, url: id },
+		{
+			url: id,
+			ok: false,
+			status,
+			statusText: 'Request failed',
+			body: { message: words },
+		},
+		message,
+		{ retryAfter: wait },
+	);
+}
+
+/**
+ * The request went out, and it is not clear how it ended. There is no status, since one could say that nothing was done.
+ */
+export class AdGuardHomeAPIError extends Error {
+	readonly body: { message: string };
+	constructor(id: string, words: string) {
+		super(`AdGuard Home ${id}: ${words}`);
+		this.name = 'AdGuardHomeAPIError';
+		this.body = { message: words };
+	}
+}
+
 class TooLarge extends Error {}
 
 async function read(response: Response, limit: number) {
@@ -232,8 +272,8 @@ export async function run(
 	const body = route.body
 		? await encode(route, args, used, headers)
 		: undefined;
-	const warning =
-		route.riskLevel === 'read' ? '' : ' Check the outcome before retrying.';
+	const reads = route.riskLevel === 'read';
+	const warning = reads ? '' : ' Check the outcome before retrying.';
 	let response: Response;
 	try {
 		response = await fetch(url, {
@@ -245,7 +285,10 @@ export async function run(
 		});
 	} catch {
 		// The cause can hold the address and headers, so it is not passed on.
-		throw new Error(`AdGuard Home ${id}: no answer from the server.${warning}`);
+		const words = `no answer from the server.${warning}`;
+		throw reads
+			? fault(id, route.method, 504, words)
+			: new AdGuardHomeAPIError(id, words);
 	}
 	const { status } = response;
 	// The body has passed no schema; only its code and field names are repeated.
@@ -269,53 +312,50 @@ export async function run(
 	};
 	if (!response.ok) {
 		const body = await read(response, MB).catch(() => Buffer.alloc(0));
-		const said = body.toString('utf8');
-		const { code, fields, text } = explain(parse(said) ?? said);
+		const raw = body.toString('utf8');
+		const { code, fields, text } = explain(parse(raw) ?? raw);
 		const words =
 			text ??
 			WORDS[status] ??
 			(status >= 500 ? 'the server had a fault' : 'the request failed');
-		throw new ApiError(
-			{ method: route.method, url: id },
-			{
-				url: id,
-				ok: false,
-				status,
-				statusText: 'Request failed',
-				body: undefined,
-			},
-			`AdGuard Home ${id} failed (${status}${code}): ${words}.` +
-				(fields.length ? ` Check ${fields.join(', ')}.` : '') +
-				(status >= 500 ? warning : ''),
-			{ retryAfter: retryAfter(response) },
-		);
+		const said =
+			`${words}.` +
+			(fields.length ? ` Check ${fields.join(', ')}.` : '') +
+			(status >= 500 ? warning : '');
+		throw fault(id, route.method, status, said, {
+			message: `AdGuard Home ${id} failed (${status}${code}): ${said}`,
+			wait: retryAfter(response),
+		});
 	}
 	const file = route.reply === 'file';
 	let bytes: Buffer;
 	try {
 		bytes = await read(response, (file ? 25 : 25) * MB);
 	} catch (error) {
-		throw new Error(
-			`AdGuard Home ${id}: ${error instanceof TooLarge ? 'the answer is too large to read' : 'the answer broke off'}.${warning}`,
-		);
+		const large = error instanceof TooLarge;
+		const words = `${large ? 'the answer is too large to read' : 'the answer broke off'}.${warning}`;
+		throw reads
+			? fault(id, route.method, large ? 413 : 502, words)
+			: new AdGuardHomeAPIError(id, words);
 	}
 	const type = response.headers.get('Content-Type')?.split(';')[0]?.trim();
 	// Any reply: a refusal can come with a good status.
 	const checked = (data: Raw) => {
 		if (!refused(route, data)) return data;
 		const { code, fields, text } = explain(data);
-		throw new Error(
-			`AdGuard Home ${id}: the answer reports an error${code}${text ? `, ${text}` : ''}.` +
-				(fields.length ? ` Check ${fields.join(', ')}.` : '') +
-				warning,
-		);
+		const words =
+			`the answer reports an error${code}${text ? `, ${text}` : ''}.` +
+			(fields.length ? ` Check ${fields.join(', ')}.` : '') +
+			warning;
+		throw reads
+			? fault(id, route.method, 400, words)
+			: new AdGuardHomeAPIError(id, words);
 	};
 	if (file) {
 		// A file has a name; JSON without one can be a refusal.
 		if (type === 'application/json' && !filename(response))
 			checked(parse(bytes.toString('utf8')));
-		if (!bytes.length)
-			throw new Error(`AdGuard Home ${id}: the file is empty.`);
+		if (!bytes.length) throw fault(id, route.method, 404, 'the file is empty.');
 		return toFileOutput(bytes, type || 'application/octet-stream', {
 			filename: filename(response),
 			maxBytes: 25 * MB,
@@ -329,10 +369,11 @@ export async function run(
 	if (route.empty && !text.trim()) return null;
 	const data = parse(text);
 	if (data === undefined)
-		throw new Error(
-			warning
-				? `AdGuard Home accepted ${id}, but its reply could not be read.${warning}`
-				: `AdGuard Home ${id}: the answer was not JSON.`,
-		);
+		throw reads
+			? fault(id, route.method, 502, 'the answer was not JSON.')
+			: new AdGuardHomeAPIError(
+					id,
+					`this was accepted, but its reply could not be read.${warning}`,
+				);
 	return checked(data);
 }

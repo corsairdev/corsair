@@ -44,6 +44,11 @@ test.each([
 	'/.*/$important',
 	'/\\./',
 	'/[a-z]/',
+	'/[^\\s]/',
+	'/[\\w.-]/',
+	'/[\\]a-z]/',
+	'/[^[:space:]]/',
+	'/[^\\]]/',
 ])('%s fits every name', (rule) => {
 	expect(fitsEveryName(rule)).toBe(true);
 });
@@ -69,15 +74,30 @@ test.each([
 	'/a$/',
 	'/^.{40,}$/',
 	'/x\\$y/',
+	'/[^\\D]/',
+	'/[\\d]/',
+	'/[^\\w.-]/',
+	'/[^\\W]{30}/',
+	'/[^\\pL]/',
+	'/[\\]]/',
+	'/[^[:alnum:].-]/',
+	'/[^\\x00-\\x7f]/',
+	'/[^[:^digit:]]/',
 ])('%s does not', (rule) => {
 	expect(fitsEveryName(rule)).toBe(false);
 });
-test('a rule with a space does nothing, unless it is a line of a hosts file or a comment', () => {
+test('a rule with a space does nothing, unless it is a line of a hosts file, a comment or the name of a client', () => {
 	expect(
-		['a b', '||x.example^ ||y.example^', 'example.org 0.0.0.0'].every(
-			isUnreadable,
-		),
-	).toBe(true);
+		[
+			'a b',
+			'||x.example^ ||y.example^',
+			'example.org 0.0.0.0',
+			'||x^ $client=a',
+			'||x^$client=a ||y^',
+			"||x^$client='a b' @@||y^",
+			'||x^$dnstype=A, important',
+		].filter((rule) => !isUnreadable(rule)),
+	).toEqual([]);
 	expect(
 		[
 			'0.0.0.0 x.example',
@@ -85,8 +105,11 @@ test('a rule with a space does nothing, unless it is a line of a hosts file or a
 			'! a b',
 			'# a b',
 			'||x^',
-		].some(isUnreadable),
-	).toBe(false);
+			"||x^$client='Tablet of Kim'",
+			'||x^$client=Tablet of Kim|10.0.0.9,important',
+			'||x^$dnsrewrite=NOERROR;TXT;hello world',
+		].filter(isUnreadable),
+	).toEqual([]);
 });
 test('reads any expression in a moment, and never runs it', () => {
 	const begun = Date.now();

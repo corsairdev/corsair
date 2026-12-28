@@ -213,6 +213,59 @@ it.each(every.filter((c) => c.steps))(
 	},
 );
 
+// These only look something up, so nothing is done after them.
+const writes = ({ method, url }: { method: string; url: string }) =>
+	method !== 'GET' && !/\/(test_upstream_dns|find_active_dhcp)$/.test(url);
+it.each(every.filter((c) => c.risk !== 'read' && c.steps?.some(writes)))(
+	'$id says no only while nothing was done',
+	async (c) => {
+		const steps = c.steps!;
+		const first = steps.findIndex(writes);
+		const now = globalThis.setTimeout;
+		let clock = 1_800_000_000_000;
+		const fixed = [
+			jest.spyOn(Date, 'now').mockImplementation(() => (clock += 1000)),
+			jest
+				.spyOn(globalThis, 'setTimeout')
+				.mockImplementation((then: () => void) => now(then, 0)),
+		];
+		try {
+			// From one step on, everything fails: the line breaks, or the server refuses.
+			for (let at = first; at < steps.length; at++)
+				for (const refuses of at === first ? [false] : [false, true]) {
+					mock.mockReset();
+					mock.mockImplementation(async () => {
+						if (refuses) return Response.json({}, { status: 403 });
+						throw new TypeError('fetch failed');
+					});
+					for (const step of steps.slice(0, at))
+						mock.mockResolvedValueOnce(answer(step));
+					const error = await call(c.id, c.args).then(
+						() => undefined,
+						(e) => e,
+					);
+					// A status from 400 to 499 would say that nothing was done.
+					if (error)
+						expect({
+							at,
+							refuses,
+							status: error.status,
+							message: error.message,
+						}).toEqual({
+							at,
+							refuses,
+							status: undefined,
+							message: expect.stringContaining('AdGuard Home'),
+						});
+					if (at === first) expect(error?.message).toContain('Check');
+				}
+		} finally {
+			for (const one of fixed) one.mockRestore();
+		}
+	},
+	30_000,
+);
+
 it('accepts every example in the API reference', () => {
 	for (const example of examples) {
 		const io = 'input' in example ? 'input' : 'output';
@@ -223,17 +276,21 @@ it('accepts every example in the API reference', () => {
 			throw new Error(
 				`${example.id} ${io}: ${JSON.stringify(parsed.error.issues[0])}`,
 			);
+		// Some callers check the arguments before the operation checks them again.
+		expect(schema.safeParse(parsed.data).error).toBeUndefined();
 	}
 });
 
 it('refuses an unknown argument and a path that leaves its place', async () => {
+	const tried = new Set<string>();
 	for (const c of every) {
 		await expect(call(c.id, { ...c.args, notAField: 1 })).rejects.toThrow(
 			'notAField',
 		);
 		for (const name of Object.keys(c.args).filter((n) =>
 			PATHS[c.id]?.includes(n),
-		))
+		)) {
+			tried.add(c.id);
 			for (const bad of [
 				'..',
 				'.',
@@ -250,7 +307,10 @@ it('refuses an unknown argument and a path that leaves its place', async () => {
 				await expect(call(c.id, { ...c.args, [name]: bad })).rejects.toThrow(
 					name,
 				);
+		}
 	}
+	// A name that no example has would check nothing.
+	expect([...tried].sort()).toEqual(Object.keys(PATHS).sort());
 	expect(mock).not.toHaveBeenCalled();
 });
 
@@ -295,17 +355,21 @@ it('says what went wrong without repeating the reply', async () => {
 		[404, 'no such record'],
 		[503, 'server had a fault'],
 	] as const) {
-		mock.mockResolvedValueOnce(
-			new Response('private customer text', { status }),
+		mock.mockImplementation(
+			async () => new Response('private customer text', { status }),
 		);
 		const error = await call(c.id, c.args).then(
 			() => undefined,
 			(e: Error) => e,
 		);
 		expect(error).toBeInstanceOf(ApiError);
-		expect(error).toMatchObject({ status, body: undefined });
+		// The body has our own words as well, and nothing of the reply.
+		expect(error).toMatchObject({
+			status,
+			body: { message: expect.stringContaining(words) },
+		});
 		expect(error!.message).toContain(words);
-		expect(error!.message).not.toContain('private');
+		expect(JSON.stringify([error!.message, error])).not.toContain('private');
 	}
 });
 
@@ -336,7 +400,12 @@ it('warns about an unclear write and hides the cause', async () => {
 			(e) => e,
 		);
 		expect(error.message).toContain('Check the outcome before retrying.');
-		expect(error.message).not.toContain('private');
+		expect(error).toMatchObject({
+			body: { message: expect.stringContaining('Check the outcome') },
+		});
+		// A status could say that nothing was done.
+		expect(error).not.toHaveProperty('status');
+		expect(JSON.stringify([error.message, error])).not.toContain('private');
 	}
 });
 

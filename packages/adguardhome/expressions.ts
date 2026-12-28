@@ -34,12 +34,17 @@ const ANY: Part = { reach: [-1, 1, -1, -1], dots: [HERE], letters: [LETTER] };
 const CLASSES: Record<string, string> = {
 	alnum: `${LETTERS}0123456789`,
 	alpha: LETTERS,
+	ascii: SIGNS,
+	blank: '',
+	cntrl: '',
 	digit: '0123456789',
 	graph: SIGNS,
 	lower: LETTERS,
 	print: SIGNS,
 	punct: '-.',
+	space: '',
 	upper: LETTERS,
+	word: `${LETTERS}0123456789`,
 	xdigit: 'abcdef0123456789',
 };
 const ESCAPES: Record<string, string> = {
@@ -251,11 +256,14 @@ function read(text: string): Part | undefined {
 		else if (sign === '$') part = { ...UNSURE, anchor: '$', fixed: true };
 		else if (sign === '.') part = ANY;
 		else if (sign === '[') {
-			const set = /^(\^?)(\]?(?:\[:\w+:\]|[^\]])*)\]/.exec(text.slice(at));
+			const set = /^(\^?)(\]?(?:\[:\^?\w+:\]|\\.|[^\]\\])*)\]/s.exec(
+				text.slice(at),
+			);
 			if (!set) return undefined;
 			at += set[0].length;
 			const signs = members(set[2]!);
-			part = oneOf(set[1] ? without(signs) : signs);
+			if (signs === undefined) part = UNSURE;
+			else part = oneOf(set[1] ? without(signs) : signs);
 		} else if (sign === '\\') {
 			const signs = escaped(text[at] ?? '');
 			at += 1;
@@ -285,21 +293,32 @@ function read(text: string): Part | undefined {
 	return open.length ? undefined : choice([...rows, row(parts)]);
 }
 
-/** The signs of a set such as [a-z.], as far as a name can have them. */
+/** The signs of a set such as [a-z.], as far as a name can have them. Undefined when it is not understood. */
 function members(set: string) {
 	let signs = '';
-	const text = set.toLowerCase().replace(/\[:(\w+):\]/g, (_, name) => {
-		signs += CLASSES[name] ?? '';
-		return '';
-	});
-	for (let at = 0; at < text.length; at += 1) {
-		const from = text[at]!;
-		const to = text[at + 1] === '-' ? text[at + 2] : undefined;
+	// A class such as [:alpha:], an escape such as \d, or a sign.
+	const parts = set.match(/\[:\^?\w+:\]|\\.|[^]/g) ?? [];
+	for (let at = 0; at < parts.length; at += 1) {
+		const part = parts[at]!;
+		const [, not, name] = /^\[:(\^?)(\w+):\]$/.exec(part) ?? [];
+		if (name) {
+			const known = CLASSES[name];
+			if (known === undefined) return undefined;
+			signs += not ? without(known) : known;
+			continue;
+		}
+		const from = part.startsWith('\\') ? escaped(part[1]!) : part.toLowerCase();
+		if (from === undefined) return undefined;
+		const to = parts[at + 1] === '-' ? parts[at + 2] : undefined;
 		if (to === undefined) {
 			signs += from;
 			continue;
 		}
-		signs += [...SIGNS].filter((sign) => sign >= from && sign <= to).join('');
+		const last = to.startsWith('\\') ? to.slice(1) : to.toLowerCase();
+		// A class has no place in a range.
+		if ([part, to].some((one) => /^\\[a-z\d]|^\[:/i.test(one)))
+			return undefined;
+		signs += [...SIGNS].filter((sign) => sign >= from && sign <= last).join('');
 		at += 2;
 	}
 	return signs;
