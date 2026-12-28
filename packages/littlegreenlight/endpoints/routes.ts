@@ -409,7 +409,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'write',
 		description:
-			'Add an email address to a constituent. If the account is linked to Mailchimp or Constant Contact, a new preferred address takes the place of the old one there.',
+			'Add an email address to a constituent. If the account is linked to Mailchimp, a new preferred address takes the place of the old one there. The same goes for people on Constant Contact lists that are managed in Little Green Light.',
 	},
 	'emailAddresses.get': {
 		method: 'GET',
@@ -423,7 +423,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'write',
 		description:
-			'Change an email address. What you leave out stays. To keep an old address without using it, set not_current. If the account is linked to Mailchimp or Constant Contact, a new preferred address takes the place of the old one there.',
+			'Change an email address. What you leave out stays. To keep an old address without using it, set not_current. If the account is linked to Mailchimp, a new preferred address takes the place of the old one there. The same goes for people on Constant Contact lists that are managed in Little Green Light.',
 	},
 	'emailAddresses.delete': {
 		method: 'DELETE',

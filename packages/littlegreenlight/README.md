@@ -58,11 +58,11 @@ pnpm add @corsair-dev/littlegreenlight
 | `contactReports.listForConstituent` | `littlegreenlight.api.contactReports.listForConstituent` | `read` | List the contact reports of one constituent. |
 | `contactReports.search` | `littlegreenlight.api.contactReports.search` | `read` | Find contact reports by name, text, type, date or constituent. Every term has to match. |
 | `contactReports.update` | `littlegreenlight.api.contactReports.update` | `write` | Change a contact report. What you leave out stays. |
-| `emailAddresses.create` | `littlegreenlight.api.emailAddresses.create` | `write` | Add an email address to a constituent. If the account is linked to Mailchimp or Constant Contact, a new preferred address takes the place of the old one there. |
+| `emailAddresses.create` | `littlegreenlight.api.emailAddresses.create` | `write` | Add an email address to a constituent. If the account is linked to Mailchimp, a new preferred address takes the place of the old one there. The same goes for people on Constant Contact lists that are managed in Little Green Light. |
 | `emailAddresses.delete` | `littlegreenlight.api.emailAddresses.delete` | `destructive` | Delete an email address for good. To keep it without using it, set not_current with emailAddresses.update. |
 | `emailAddresses.get` | `littlegreenlight.api.emailAddresses.get` | `read` | Get one email address. |
 | `emailAddresses.list` | `littlegreenlight.api.emailAddresses.list` | `read` | List the email addresses of one constituent. |
-| `emailAddresses.update` | `littlegreenlight.api.emailAddresses.update` | `write` | Change an email address. What you leave out stays. To keep an old address without using it, set not_current. If the account is linked to Mailchimp or Constant Contact, a new preferred address takes the place of the old one there. |
+| `emailAddresses.update` | `littlegreenlight.api.emailAddresses.update` | `write` | Change an email address. What you leave out stays. To keep an old address without using it, set not_current. If the account is linked to Mailchimp, a new preferred address takes the place of the old one there. The same goes for people on Constant Contact lists that are managed in Little Green Light. |
 | `events.create` | `littlegreenlight.api.events.create` | `write` | Add an event to keep a list of invited people, RSVPs and gifts for. |
 | `events.delete` | `littlegreenlight.api.events.delete` | `destructive` | Delete an event for good. The reference does not say what happens to its invitations and gifts. To close it, set is_active to false with events.update. |
 | `events.get` | `littlegreenlight.api.events.get` | `read` | Get one event. |

@@ -160,6 +160,13 @@ test('an ordinary change of a constituent removes nothing', async () => {
 	expect(
 		takes('constituents.replaceKeywords', { id: 1, categories: [tags] }),
 	).toBe(false);
+	// With false the keywords would only be added.
+	expect(
+		takes('constituents.replaceKeywords', {
+			id: 1,
+			categories: [{ ...tags, remove_previous_keywords: false }],
+		}),
+	).toBe(false);
 	expect(takes('constituents.replaceKeywords', { id: 1, categories: [] })).toBe(
 		false,
 	);

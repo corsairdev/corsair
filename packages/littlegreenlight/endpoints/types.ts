@@ -2428,11 +2428,9 @@ export const littlegreenlightEndpointInputSchemas = {
 						)
 						.min(1)
 						.describe('Keyword Values.'),
-					remove_previous_keywords: z
-						.boolean()
-						.describe(
-							'true: the keywords the person has in this category now are taken off.',
-						),
+					remove_previous_keywords: yes.describe(
+						'true: the keywords the person has in this category now are taken off.',
+					),
 				}),
 			)
 			.min(1)
