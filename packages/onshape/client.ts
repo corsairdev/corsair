@@ -140,6 +140,52 @@ function faultOf(value: Unchecked, { fault }: Route) {
 	);
 }
 
+/** A fixed word of Onshape, such as FAILED_PRECOMMIT. */
+const word = (value: Unchecked) =>
+	typeof value === 'string' && /^[A-Z_]{1,64}$/.test(value)
+		? value
+		: 'an error';
+// Each attempt to take a step gets an entry in this list, and the older ones stay in it. The
+// one with the highest sequenceNumber is the latest.
+function failedStep(value: Unchecked) {
+	const list = at(value, 'transitionStatus');
+	const order = (entry: Unchecked) =>
+		Number(at(entry, 'sequenceNumber') ?? -Infinity);
+	let last: Unchecked;
+	for (const entry of Array.isArray(list) ? list : [])
+		if (last === undefined || order(entry) >= order(last)) last = entry;
+	const state = at(last, 'summaryState');
+	// Without a state the message tells: it is null unless the step failed.
+	if (
+		filled(state)
+			? !String(state).startsWith('FAILED')
+			: !filled(at(last, 'errorMessage'))
+	)
+		return;
+	return (
+		'Onshape reports ' +
+		word(state) +
+		' for the last attempt. The step may have taken effect or not: look at workflow.state with releases.get before you try again. transitionStatus there has the reason'
+	);
+}
+// One row for each part. When some of them worked, the caller gets all the rows.
+function failedRows(value: Unchecked) {
+	const rows = at(value, 'responses');
+	if (!Array.isArray(rows) || !rows.length) return;
+	const worked = (row: Unchecked) =>
+		at(row, 'error') === 'NONE' ||
+		(!filled(at(row, 'error')) && !filled(at(row, 'errorMessage')));
+	if (rows.some(worked)) return;
+	return (
+		'Onshape reports ' +
+		word(at(rows[0], 'error')) +
+		(rows.length > 1
+			? ' for the first part and an error for every other one'
+			: '') +
+		', so nothing was set. standardContent.listParameters has the sizes and finishes that exist, and metadata.listProperties the properties'
+	);
+}
+
 /** The status inside such a reply, such as {"status":422,"success":false}. */
 function innerStatus(value: Unchecked) {
 	const status =
@@ -384,7 +430,10 @@ export async function send(
 						", but its reply couldn't be read." +
 						warning,
 		);
-	const fault = faultOf(value, route);
+	const fault =
+		(id === 'releases.transition' && failedStep(value)) ||
+		(id === 'standardContent.setPartNumbers' && failedRows(value)) ||
+		faultOf(value, route);
 	// No status: a 4xx says that nothing ran, and an approval would be good once more.
 	if (fault) throw new Error('Onshape ' + id + ': ' + fault + '.');
 	if (route.riskLevel !== 'read' && !saysDone(value, route))
