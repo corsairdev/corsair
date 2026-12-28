@@ -21,5 +21,13 @@ export const errorHandlers = {
 			error instanceof ApiError && [401, 403].includes(error.status),
 		handler: stop,
 	},
+	// The full-text search answers about one call in ten with a 500 and the next one normally (24 calls, 2026-12-28).
+	SERVER_ERROR: {
+		match: (error: Error) => error instanceof ApiError && error.status >= 500,
+		handler: async () => ({
+			maxRetries: 2,
+			retryStrategy: 'exponential_backoff' as const,
+		}),
+	},
 	DEFAULT: { match: () => true, handler: stop },
 } satisfies CorsairErrorHandler;
