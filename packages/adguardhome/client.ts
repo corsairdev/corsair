@@ -243,7 +243,13 @@ class Tools {
 
 	/** Reads a list. The server gives null for an empty one. */
 	rows(value: Raw) {
-		if (value !== null && !Array.isArray(value))
+		if (
+			value !== null &&
+			(!Array.isArray(value) ||
+				value.some(
+					(one) => !one || typeof one !== 'object' || Array.isArray(one),
+				))
+		)
 			this.stop('the current values could not be read');
 		return list(value);
 	}
@@ -770,7 +776,7 @@ function idOf(value: Raw) {
 	return /^([\da-f]{2}[:-]){5,}[\da-f]{2}$|^([\da-f]{4}\.){2,}[\da-f]{4}$/.test(
 		address,
 	)
-		? address.replace(/[:.-]/g, '') + rest
+		? address.replace(/[:.-]/g, '').replace(/..(?=.)/g, '$&:') + rest
 		: address + rest;
 }
 const comparable = ({ ids, ...rest }: Loose): Loose => ({

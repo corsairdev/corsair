@@ -821,6 +821,19 @@ describe('rewrites', () => {
 			}),
 		).toBeNull();
 	});
+	it('gives no list that has holes, and changes nothing after one', async () => {
+		for (const hole of [null, [], 7]) {
+			state['/rewrite/list'] = [hole];
+			expect(await failure('rewrites.list')).toContain(
+				'the current values could not be read',
+			);
+			await refused(
+				'rewrites.delete',
+				{ domain: 'nas.lan', answer: '192.168.1.5' },
+				'the current values could not be read',
+			);
+		}
+	});
 	it('refuses names for everything', () => {
 		for (const domain of ['*', '', 'a b', '*.*', '*.', 'https://x.lan', '||x^'])
 			expect(taken('rewrites.add', { domain, answer: '1.2.3.4' })).toBe(false);
@@ -891,6 +904,16 @@ describe('clients', () => {
 		expect(await run('clients.update', { name: 'Tablet', ids })).toMatchObject({
 			changed: false,
 		});
+		// The same letters without colons are a ClientID, which is another device.
+		const other = ids.map((one) =>
+			one === '02-AA-BB-CC-DD-EE' ? '02aabbccddee' : one,
+		);
+		expect(
+			await run('clients.update', { name: 'Tablet', ids: other }),
+		).toMatchObject({ changed: true });
+		expect(wrote()).toMatchObject([
+			{ at: 'POST /clients/update', body: { data: { ids: other } } },
+		]);
 		changes['POST /clients/update'] = () => undefined;
 		await unclear(
 			'clients.update',
