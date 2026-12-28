@@ -183,7 +183,13 @@ function segment(id: string, name: string, value: unknown) {
 
 function filename(response: Response) {
 	const header = response.headers.get('Content-Disposition') ?? '';
-	const name = /filename="?([^";]+)"?/i.exec(header)?.[1]?.trim();
+	const coded = /filename\*=UTF-8'[^']*'([^;\s]+)/i.exec(header)?.[1];
+	let name = /filename="?([^";]+)"?/i.exec(header)?.[1]?.trim();
+	try {
+		if (coded) name = decodeURIComponent(coded).trim();
+	} catch {
+		// The plain name stays when the other one cannot be read.
+	}
 	return name && !/[\\/\u0000-\u001f\u007f]/.test(name) ? name : undefined;
 }
 

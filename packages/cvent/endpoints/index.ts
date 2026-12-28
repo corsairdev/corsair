@@ -42,8 +42,10 @@ const yes = (raw: unknown) =>
 const onlyWords = (raw: unknown) => {
 	const names = Object.keys(Object(raw));
 	return (
-		names.some((name) =>
-			/^(message|msg|details?|description|reason)$/i.test(name),
+		names.some(
+			(name) =>
+				/^(message|msg|details?|description|reason)$/i.test(name) &&
+				typeof Object(raw)[name] !== 'object',
 		) &&
 		names.every((name) =>
 			/^(message|msg|details?|description|reason|title|type|code|status|timestamp|(request|trace|correlation)_?id)$/i.test(
@@ -69,6 +71,7 @@ function doubt(route: Route, args: Record<string, unknown>, raw: unknown) {
 		return 'its reply does not name the record';
 	for (const [where, name] of Object.entries(route.shows ?? {}))
 		if (
+			args[name] !== undefined &&
 			String(at(raw, where)).toLowerCase() !== String(args[name]).toLowerCase()
 		)
 			return `its reply does not show ${name} as it was sent`;

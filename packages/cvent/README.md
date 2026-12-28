@@ -71,7 +71,7 @@ pnpm add @corsair-dev/cvent
 | `discounts.list` | `cvent.api.discounts.list` | `read` | List the discounts of an event. |
 | `discounts.listAgendaItems` | `cvent.api.discounts.listAgendaItems` | `read` | List what the discounts of an event count for. |
 | `discounts.unlinkAgendaItem` | `cvent.api.discounts.unlinkAgendaItem` | `destructive` | Stop a discount from counting for an agenda item. |
-| `discounts.update` | `cvent.api.discounts.update` | `destructive` | Replace a discount. Every value you leave out goes back to its default, so send all of them: discounts.list shows them. A discount without method.type is an amount of money. |
+| `discounts.update` | `cvent.api.discounts.update` | `destructive` | Replace a discount. Every value you leave out goes back to its default, so send all of them: discounts.list shows them. A value with the method BY_AMOUNT is money, not percent. |
 | `emails.getSendStatus` | `cvent.api.emails.getSendStatus` | `read` | See for each attendee whether an email went out. |
 | `emails.list` | `cvent.api.emails.list` | `read` | List emails that were sent, with whether they were opened or clicked. |
 | `emails.listBounces` | `cvent.api.emails.listBounces` | `read` | List emails that bounced. |

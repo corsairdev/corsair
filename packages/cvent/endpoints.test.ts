@@ -342,9 +342,12 @@ it('takes the plain reply to exactly what was sent', async () => {
 it('asks a reply to name the record and to show the values that were sent', async () => {
 	const named = wire.flatMap((c) => {
 		const { tells, shows }: Route = routes[c.id];
-		return [...(tells ? [tells] : []), ...Object.keys(shows ?? {})].map(
-			(place) => ({ c, place }),
-		);
+		return [
+			...(tells ? [tells] : []),
+			...Object.entries(shows ?? {}).flatMap(([place, name]) =>
+				c.args[name] === undefined ? [] : [place],
+			),
+		].map((place) => ({ c, place }));
 	});
 	expect(named.length).toBeGreaterThan(0);
 	for (const { c, place } of named)
@@ -356,7 +359,7 @@ it('asks a reply to name the record and to show the values that were sent', asyn
 			const parts = place.split('.');
 			const last = parts.pop()!;
 			// The case for this route has a record at that place.
-			const holder = parts.reduce(
+			const holder = parts.reduce<Record<string, unknown>>(
 				(part, name) => part[name] as Record<string, unknown>,
 				reply as Record<string, unknown>,
 			);
