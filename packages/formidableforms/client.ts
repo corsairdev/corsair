@@ -422,9 +422,11 @@ const LISTS: Partial<Record<Id, readonly [string, string?, string?]>> = {
 	'applications.list': ['applications'],
 	'views.list': ['views'],
 };
-const compare = (a: Raw, b: Raw) =>
-	typeof a === 'number' && typeof b === 'number'
-		? a - b
+/** What holds a number. A site can send it as text, which would put 10 before 9. */
+const NUMBERS = new Set(['id', 'field_order', 'amount']);
+const compare = (name: string, a: Raw, b: Raw) =>
+	NUMBERS.has(name)
+		? Number(a) - Number(b)
 		: String(a ?? '').localeCompare(String(b ?? ''));
 
 /** Formidable gives lists as objects with ids for names. JavaScript sorts those by number, so the order is made again. */
@@ -438,11 +440,14 @@ function tidy(id: Id, reply: Raw, args: Args): Raw {
 		const sign = (args.order ?? direction) === 'desc' ? -1 : 1;
 		rows.sort((a, b) => {
 			const [x, y] = [Object(a), Object(b)];
-			return sign * (compare(x[key], y[key]) || compare(x.id, y.id));
+			return sign * (compare(key, x[key], y[key]) || compare('id', x.id, y.id));
 		});
 	}
 	return { [name]: rows };
 }
+
+/** A confirmation is an action, and the first one saves its form as well. So these wait for each other. */
+const FORM = new Set(['forms', 'fields', 'formActions']);
 
 export async function send(resolved: string, id: Id, args: Args): Promise<Raw> {
 	const { siteUrl, username, key } = JSON.parse(resolved);
@@ -491,5 +496,9 @@ export async function send(resolved: string, id: Id, args: Args): Promise<Raw> {
 	};
 	if (reads) return work();
 	// Formidable reads a form, a field, an action or a style, changes it and saves it whole. Two at once undo each other.
-	return inTurn(JSON.stringify([target.base, id.split('.')[0]]), work);
+	const [group = ''] = id.split('.');
+	return inTurn(
+		JSON.stringify([target.base, FORM.has(group) ? 'forms' : group]),
+		work,
+	);
 }

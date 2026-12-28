@@ -91,7 +91,8 @@ function complete(
 		...(type === 'on_submit' ? [] : CONFIRMATION),
 	])
 		if (given.get(name) !== undefined)
-			say(name, `The type ${type} does not have this`);
+			// The type is free text, so the error does not repeat it.
+			say(name, 'This type of action does not have this');
 	const need = NEEDS[success_action];
 	if (type === 'on_submit' && given.get(need) === undefined)
 		say(need, `A confirmation of the kind ${success_action} needs this`);
@@ -1346,7 +1347,7 @@ export const formidableformsEndpointOutputSchemas = {
 	}),
 	'forms.get': z.looseObject({
 		id: id,
-		form_key: text.nullish(),
+		form_key: text,
 		name: text.nullish(),
 		description: text.nullish(),
 		status: text.nullish(),
@@ -1361,7 +1362,7 @@ export const formidableformsEndpointOutputSchemas = {
 	'forms.getHtml': z.looseObject({ renderedHtml: text }),
 	'forms.create': z.looseObject({
 		id: id,
-		form_key: text.nullish(),
+		form_key: text,
 		name: text.nullish(),
 		description: text.nullish(),
 		status: text.nullish(),
@@ -1375,7 +1376,7 @@ export const formidableformsEndpointOutputSchemas = {
 	}),
 	'forms.update': z.looseObject({
 		id: id,
-		form_key: text.nullish(),
+		form_key: text,
 		name: text.nullish(),
 		description: text.nullish(),
 		status: text.nullish(),
@@ -1389,7 +1390,7 @@ export const formidableformsEndpointOutputSchemas = {
 	}),
 	'forms.trash': z.looseObject({
 		id: id,
-		form_key: text.nullish(),
+		form_key: text,
 		name: text.nullish(),
 		description: text.nullish(),
 		status: text.nullish(),
@@ -1403,7 +1404,7 @@ export const formidableformsEndpointOutputSchemas = {
 	}),
 	'forms.delete': z.looseObject({
 		id: id,
-		form_key: text.nullish(),
+		form_key: text,
 		name: text.nullish(),
 		description: text.nullish(),
 		status: text.nullish(),
@@ -1435,7 +1436,7 @@ export const formidableformsEndpointOutputSchemas = {
 	}),
 	'fields.create': z.looseObject({
 		id: id,
-		field_key: text.nullish(),
+		field_key: text,
 		name: text.nullish(),
 		description: text.nullish(),
 		type: text.nullish(),
@@ -1449,7 +1450,7 @@ export const formidableformsEndpointOutputSchemas = {
 	}),
 	'fields.update': z.looseObject({
 		id: id,
-		field_key: text.nullish(),
+		field_key: text,
 		name: text.nullish(),
 		description: text.nullish(),
 		type: text.nullish(),
@@ -1463,7 +1464,7 @@ export const formidableformsEndpointOutputSchemas = {
 	}),
 	'fields.delete': z.looseObject({
 		id: id,
-		field_key: text.nullish(),
+		field_key: text,
 		name: text.nullish(),
 		description: text.nullish(),
 		type: text.nullish(),
@@ -1496,7 +1497,7 @@ export const formidableformsEndpointOutputSchemas = {
 	}),
 	'entries.get': z.looseObject({
 		id: id,
-		item_key: text.nullish(),
+		item_key: text,
 		name: text.nullish(),
 		ip: text.nullish(),
 		meta: open.nullish(),
@@ -1511,7 +1512,7 @@ export const formidableformsEndpointOutputSchemas = {
 	}),
 	'entries.markSpam': z.looseObject({
 		id: id,
-		item_key: text.nullish(),
+		item_key: text,
 		name: text.nullish(),
 		ip: text.nullish(),
 		meta: open.nullish(),
@@ -1526,7 +1527,7 @@ export const formidableformsEndpointOutputSchemas = {
 	}),
 	'entries.delete': z.looseObject({
 		id: id,
-		item_key: text.nullish(),
+		item_key: text,
 		name: text.nullish(),
 		ip: text.nullish(),
 		meta: open.nullish(),
@@ -1558,7 +1559,7 @@ export const formidableformsEndpointOutputSchemas = {
 		type: text.nullish(),
 		form_id: id.nullish(),
 		post_title: text.nullish(),
-		post_status: text.nullish(),
+		post_status: text,
 		post_content: open.nullish(),
 		created_at: text.nullish(),
 		modified_at: text.nullish(),
@@ -1568,7 +1569,7 @@ export const formidableformsEndpointOutputSchemas = {
 		type: text.nullish(),
 		form_id: id.nullish(),
 		post_title: text.nullish(),
-		post_status: text.nullish(),
+		post_status: text,
 		post_content: open.nullish(),
 		created_at: text.nullish(),
 		modified_at: text.nullish(),
@@ -1578,7 +1579,7 @@ export const formidableformsEndpointOutputSchemas = {
 		type: text.nullish(),
 		form_id: id.nullish(),
 		post_title: text.nullish(),
-		post_status: text.nullish(),
+		post_status: text,
 		post_content: open.nullish(),
 		created_at: text.nullish(),
 		modified_at: text.nullish(),
@@ -1588,7 +1589,7 @@ export const formidableformsEndpointOutputSchemas = {
 		type: text.nullish(),
 		form_id: id.nullish(),
 		post_title: text.nullish(),
-		post_status: text.nullish(),
+		post_status: text,
 		post_content: open.nullish(),
 		created_at: text.nullish(),
 		modified_at: text.nullish(),
@@ -1608,7 +1609,7 @@ export const formidableformsEndpointOutputSchemas = {
 	}),
 	'styles.get': z.looseObject({
 		id: id,
-		post_name: text.nullish(),
+		post_name: text,
 		name: text.nullish(),
 		post_content: open.nullish(),
 		menu_order: count.nullish(),
@@ -1617,7 +1618,7 @@ export const formidableformsEndpointOutputSchemas = {
 	}),
 	'styles.update': z.looseObject({
 		id: id,
-		post_name: text.nullish(),
+		post_name: text,
 		name: text.nullish(),
 		post_content: open.nullish(),
 		menu_order: count.nullish(),
@@ -1652,7 +1653,7 @@ export const formidableformsEndpointOutputSchemas = {
 		sub_id: text.nullish(),
 		amount: count.nullish(),
 		status: text.nullish(),
-		paysys: text.nullish(),
+		paysys: text,
 		begin_date: text.nullish(),
 		expire_date: text.nullish(),
 		created_at: text.nullish(),
@@ -1667,7 +1668,7 @@ export const formidableformsEndpointOutputSchemas = {
 		sub_id: text.nullish(),
 		amount: count.nullish(),
 		status: text.nullish(),
-		paysys: text.nullish(),
+		paysys: text,
 		begin_date: text.nullish(),
 		expire_date: text.nullish(),
 		created_at: text.nullish(),
@@ -1682,7 +1683,7 @@ export const formidableformsEndpointOutputSchemas = {
 		sub_id: text.nullish(),
 		amount: count.nullish(),
 		status: text.nullish(),
-		paysys: text.nullish(),
+		paysys: text,
 		begin_date: text.nullish(),
 		expire_date: text.nullish(),
 		created_at: text.nullish(),
@@ -1722,7 +1723,7 @@ export const formidableformsEndpointOutputSchemas = {
 		end_count: count.nullish(),
 		next_bill_date: text.nullish(),
 		status: text.nullish(),
-		paysys: text.nullish(),
+		paysys: text,
 		created_at: text.nullish(),
 		test: flag.nullish(),
 	}),
@@ -1739,7 +1740,7 @@ export const formidableformsEndpointOutputSchemas = {
 		end_count: count.nullish(),
 		next_bill_date: text.nullish(),
 		status: text.nullish(),
-		paysys: text.nullish(),
+		paysys: text,
 		created_at: text.nullish(),
 		test: flag.nullish(),
 	}),
@@ -1756,7 +1757,7 @@ export const formidableformsEndpointOutputSchemas = {
 		end_count: count.nullish(),
 		next_bill_date: text.nullish(),
 		status: text.nullish(),
-		paysys: text.nullish(),
+		paysys: text,
 		created_at: text.nullish(),
 		test: flag.nullish(),
 	}),

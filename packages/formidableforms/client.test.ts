@@ -310,7 +310,6 @@ it('gives lists in the order that was asked for', async () => {
 			1: row(1, '', 0, { name: 'Wide' }),
 			2: row(2, '', 0, { name: 'Bakery' }),
 		},
-		'list-views': [{ id: 9 }, { id: 2 }],
 	});
 	expect(await ids('payments.list')).toEqual([2, 1, 3]);
 	expect(await ids('payments.list', { order: 'asc' })).toEqual([3, 1, 2]);
@@ -320,7 +319,42 @@ it('gives lists in the order that was asked for', async () => {
 	]);
 	expect(await ids('fields.list', { form_id: 7 })).toEqual([5, 9, 4]);
 	expect(await ids('styles.list')).toEqual([2, 1]);
+	// A site can send its numbers as text.
+	const text = (id: string, more: object) => ({
+		id,
+		created_at: '2026-12-05',
+		...more,
+	});
+	site({
+		'list-payments': {
+			2: text('2', { amount: '3.00' }),
+			9: text('9', { amount: '12.50' }),
+			10: text('10', { amount: '12.50' }),
+		},
+		'list-fields': {
+			a: text('4', { field_order: '10' }),
+			b: text('10', { field_order: '9' }),
+			c: text('9', { field_order: '9' }),
+		},
+	});
+	expect(await ids('payments.list', { order_by: 'amount' })).toEqual([
+		'10',
+		'9',
+		'2',
+	]);
+	expect(await ids('payments.list', { order: 'asc' })).toEqual([
+		'2',
+		'9',
+		'10',
+	]);
+	expect(await ids('payments.list', { order_by: 'id', order: 'asc' })).toEqual([
+		'2',
+		'9',
+		'10',
+	]);
+	expect(await ids('fields.list', { form_id: 7 })).toEqual(['9', '10', '4']);
 	// This one comes as a list, in the order of the site.
+	site({ 'list-views': [{ id: 9 }, { id: 2 }] });
 	expect(await ids('views.list')).toEqual([9, 2]);
 });
 
@@ -954,4 +988,59 @@ it('sends the changes of one kind one after another', async () => {
 	]);
 	await Promise.all([1, 2, 3].map((id) => call('forms.get', { id })));
 	expect(most).toEqual({ change: 1, read: 3 });
+});
+
+it('does not publish a form that goes to the trash at the same time', async () => {
+	// What Formidable does: a first confirmation also saves the form, as published.
+	let form = { id: 7, status: 'published', options: {} };
+	const wait = () => new Promise((done) => setTimeout(done, 5));
+	site({
+		'get-form': async () => {
+			const now = { ...form };
+			await wait();
+			return now;
+		},
+		'update-form': async ({ status }) => {
+			await wait();
+			form = { ...form, status };
+			return DONE;
+		},
+		'create-form-action': async () => {
+			await wait();
+			form = { ...form, status: 'published' };
+			return DONE;
+		},
+		'create-field': DONE,
+	});
+	const thanks = { form_id: 7, type: 'on_submit', success_msg: 'Thanks' };
+	await Promise.all([
+		call('formActions.create', thanks),
+		call('forms.trash', { id: 7 }),
+	]);
+	expect(form.status).toBe('trash');
+	form = { ...form, status: 'published' };
+	const [trash, action, field] = await Promise.all([
+		call('forms.trash', { id: 7 }),
+		status('formActions.create', thanks),
+		call('fields.create', { form_id: 7, type: 'text' }),
+	]);
+	expect([Boolean(trash), action, Boolean(field)]).toEqual([true, 400, true]);
+	expect(form.status).toBe('trash');
+	expect(names().slice(-4)).toEqual([
+		'get-form',
+		'update-form',
+		'get-form',
+		'create-field',
+	]);
+});
+
+it('does not repeat an unknown type of action', () => {
+	const given = inputs['formActions.create'].safeParse({
+		form_id: 7,
+		type: 'kim@example.org',
+		email_to: 'a@example.org',
+	});
+	expect(given.error?.issues[0]?.message).toBe(
+		'This type of action does not have this',
+	);
 });

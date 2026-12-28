@@ -40,7 +40,6 @@ export const routes = {
 		method: 'POST',
 		path: '/wp-json/wp-abilities/v1/abilities/formidable-forms/create-form/run',
 		body: 'json',
-		mixed: true,
 		riskLevel: 'write',
 		description:
 			'Creates a form with its fields. It shows on no page until someone puts it there, but anyone who has its preview link can open it. Formidable adds an email to the administrator of the site for each entry.',
@@ -49,7 +48,6 @@ export const routes = {
 		method: 'POST',
 		path: '/wp-json/wp-abilities/v1/abilities/formidable-forms/update-form/run',
 		body: 'json',
-		mixed: true,
 		riskLevel: 'destructive',
 		description:
 			'Changes the name, the texts or the settings of a form. What you leave out stays. A form in the trash comes back with the status published or draft. Visitors of a page with this form see the change at once. If the WordPress user may not save unfiltered HTML, WordPress also takes scripts and other special HTML out of the rest of the form when options are given.',
@@ -58,16 +56,14 @@ export const routes = {
 		method: 'POST',
 		path: '/wp-json/wp-abilities/v1/abilities/formidable-forms/update-form/run',
 		body: 'json',
-		mixed: true,
 		riskLevel: 'destructive',
 		description:
-			'Puts a form in the trash, so it no longer shows on pages. forms.update with a status brings it back, with its entries. After 30 days Formidable deletes it for good with all its entries, or at its next daily clean-up when the site has its trash switched off.',
+			'Puts a form in the trash, so it no longer shows on pages. forms.update with a status brings it back, with its entries. After 30 days, or as many as the site has set, Formidable deletes it for good with all its entries. When the site has its trash switched off, the next daily clean-up does.',
 	},
 	'forms.delete': {
 		method: 'POST',
 		path: '/wp-json/wp-abilities/v1/abilities/formidable-forms/delete-form/run',
 		body: 'json',
-		mixed: true,
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
@@ -86,7 +82,6 @@ export const routes = {
 		method: 'POST',
 		path: '/wp-json/wp-abilities/v1/abilities/formidable-forms/create-field/run',
 		body: 'json',
-		mixed: true,
 		riskLevel: 'destructive',
 		description:
 			'Adds a field to a form. Visitors of a page with this form see the change at once.',
@@ -95,7 +90,6 @@ export const routes = {
 		method: 'POST',
 		path: '/wp-json/wp-abilities/v1/abilities/formidable-forms/update-field/run',
 		body: 'json',
-		mixed: true,
 		riskLevel: 'destructive',
 		description:
 			'Changes a field. What you leave out stays, but a list of choices replaces the old one. Entries keep what people answered. Choices with pictures, limits or an "Other" answer can only be changed in WordPress. Visitors of a page with this form see the change at once. If the WordPress user may not save unfiltered HTML, WordPress also takes scripts and other special HTML out of the rest of the field.',
@@ -104,7 +98,6 @@ export const routes = {
 		method: 'POST',
 		path: '/wp-json/wp-abilities/v1/abilities/formidable-forms/delete-field/run',
 		body: 'json',
-		mixed: true,
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
@@ -142,7 +135,6 @@ export const routes = {
 		method: 'POST',
 		path: '/wp-json/wp-abilities/v1/abilities/formidable-forms/mark-entry-spam/run',
 		body: 'json',
-		mixed: true,
 		riskLevel: 'destructive',
 		description:
 			'Moves a submitted entry to spam. It leaves the lists and numbers of the form. An administrator can bring it back in WordPress, and Formidable Forms Pro deletes old spam after a while. Needs Formidable Forms 7.1.',
@@ -151,7 +143,6 @@ export const routes = {
 		method: 'POST',
 		path: '/wp-json/wp-abilities/v1/abilities/formidable-forms/delete-entry/run',
 		body: 'json',
-		mixed: true,
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
@@ -179,7 +170,6 @@ export const routes = {
 		method: 'POST',
 		path: '/wp-json/wp-abilities/v1/abilities/formidable-forms/create-form-action/run',
 		body: 'json',
-		mixed: true,
 		riskLevel: 'destructive',
 		description:
 			'Adds an email, a confirmation or an action of an add-on to a form. It runs each time someone sends the form, starting at once unless post_status is draft. The first confirmation of a form, even a draft, switches off the text or address in the settings of the form. Visitors then read a standard text until a confirmation is on. A draft or a form in the trash that still has such a text of its own is refused, because Formidable would publish it.',
@@ -188,7 +178,6 @@ export const routes = {
 		method: 'POST',
 		path: '/wp-json/wp-abilities/v1/abilities/formidable-forms/update-form-action/run',
 		body: 'json',
-		mixed: true,
 		riskLevel: 'destructive',
 		description:
 			'Changes an action, or switches it on or off. What you leave out stays. The next person who sends the form gets the change.',
@@ -197,7 +186,6 @@ export const routes = {
 		method: 'POST',
 		path: '/wp-json/wp-abilities/v1/abilities/formidable-forms/delete-form-action/run',
 		body: 'json',
-		mixed: true,
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
@@ -224,7 +212,6 @@ export const routes = {
 		method: 'POST',
 		path: '/wp-json/wp-abilities/v1/abilities/formidable-forms/update-style/run',
 		body: 'json',
-		mixed: true,
 		riskLevel: 'destructive',
 		description:
 			'Changes the name or the looks of a style. What you leave out stays. Every form with this style changes at once.',
@@ -251,7 +238,6 @@ export const routes = {
 		method: 'POST',
 		path: '/wp-json/wp-abilities/v1/abilities/formidable-forms/refund-payment/run',
 		body: 'json',
-		mixed: true,
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
@@ -261,7 +247,6 @@ export const routes = {
 		method: 'POST',
 		path: '/wp-json/wp-abilities/v1/abilities/formidable-forms/delete-payment/run',
 		body: 'json',
-		mixed: true,
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
@@ -289,7 +274,6 @@ export const routes = {
 		method: 'POST',
 		path: '/wp-json/wp-abilities/v1/abilities/formidable-forms/cancel-subscription/run',
 		body: 'json',
-		mixed: true,
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
@@ -299,7 +283,6 @@ export const routes = {
 		method: 'POST',
 		path: '/wp-json/wp-abilities/v1/abilities/formidable-forms/delete-subscription/run',
 		body: 'json',
-		mixed: true,
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
@@ -344,7 +327,6 @@ export const routes = {
 		method: 'POST',
 		path: '/wp-json/wp-abilities/v1/abilities/formidable-forms/create-application/run',
 		body: 'json',
-		mixed: true,
 		riskLevel: 'write',
 		description:
 			'Creates an empty application. Forms, views and pages are put into it in WordPress. Needs Formidable Forms Pro.',
@@ -371,7 +353,6 @@ export const routes = {
 		method: 'POST',
 		path: '/wp-json/wp-abilities/v1/abilities/formidable-forms/create-view/run',
 		body: 'json',
-		mixed: true,
 		riskLevel: 'write',
 		description:
 			'Creates a view of the entries of a form. It is private until views.update publishes it. Needs the Formidable Views add-on, 5.13 or later.',
@@ -380,7 +361,6 @@ export const routes = {
 		method: 'POST',
 		path: '/wp-json/wp-abilities/v1/abilities/formidable-forms/update-view/run',
 		body: 'json',
-		mixed: true,
 		riskLevel: 'destructive',
 		description:
 			'Changes a view or publishes it. What you leave out stays. A published view shows the entries it holds, with all they contain, to anyone who opens it. Needs the Formidable Views add-on, 5.13 or later.',
