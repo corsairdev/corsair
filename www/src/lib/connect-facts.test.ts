@@ -21,6 +21,7 @@ describe('connectFacts', () => {
 			'outlook',
 			'googlesheets',
 			'quickbooks',
+			'squarespace',
 		]) {
 			const facts = connectFacts(id);
 			assert.ok(facts.length >= 2 && facts.length <= 5, id);

@@ -96,6 +96,11 @@ const ASKS: Record<string, string[]> = {
 		'Create a QuickBooks invoice for Acme: 10 hours of consulting at $120. Do not send it.',
 		'List the bills that are due in the next 14 days, with the total.',
 	],
+	squarespace: [
+		'Which product variants have five or fewer units left? Skip the ones with unlimited stock.',
+		'List my products that have no images, with the link to each one.',
+		'Which orders are still waiting to be fulfilled? Show the oldest first.',
+	],
 };
 
 export function integrationAsks(id: string): string[] {
