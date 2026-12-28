@@ -24,9 +24,12 @@ let changes: Record<
 >;
 // Each test checks its own body.
 let calls: { at: string; query: string; body: Loose; type: string | null }[];
+// A name that nobody has asked for before, which goes to each new server.
+const probed = ({ body }: Loose) =>
+	/^fresh-\d+-\d+\.example\.com$/.test(body?.upstream_dns?.[0]);
 const wrote = () =>
 	calls
-		.filter(({ at }) => !at.startsWith('GET'))
+		.filter((one) => !one.at.startsWith('GET') && !probed(one))
 		.map(({ at, body }) => ({ at, body }));
 const no = (status: number, text: string) => new Response(text, { status });
 const run = async (id: Id, args: object = {}) => {
@@ -234,6 +237,8 @@ beforeEach(() => {
 			ignored: ['*.lan'],
 			ignored_enabled: true,
 		},
+		'/querylog': { data: [], oldest: '' },
+		'/stats': { top_clients: [] },
 		'/stats/config': {
 			enabled: true,
 			interval: 86_400_000,
@@ -359,6 +364,12 @@ beforeEach(() => {
 			body,
 			type: headers.get('Content-Type'),
 		});
+		if (at === 'GET /querylog' && url.searchParams.has('search'))
+			return Response.json({
+				data: state[path].data.filter(
+					(one: Loose) => one.question.name === url.searchParams.get('search'),
+				),
+			});
 		if (init?.method === 'GET')
 			return state[path] !== undefined
 				? Response.json(state[path])
@@ -904,7 +915,7 @@ describe('clients', () => {
 		expect(await run('clients.update', { name: 'Tablet', ids })).toMatchObject({
 			changed: false,
 		});
-		// The same letters without colons are a ClientID, which is another device.
+		// With nothing between the letters it is a ClientID for some versions, and the same MAC address for others.
 		const other = ids.map((one) =>
 			one === '02-AA-BB-CC-DD-EE' ? '02aabbccddee' : one,
 		);
@@ -914,6 +925,19 @@ describe('clients', () => {
 		expect(wrote()).toMatchObject([
 			{ at: 'POST /clients/update', body: { data: { ids: other } } },
 		]);
+		changes['POST /clients/update'] = () => {
+			state['/clients'].clients.at(-1).ids = [
+				'02:aa:bb:cc:dd:ee',
+				'02:aa:bb:cc:dd:ee:ff:01',
+				'02aabbccdde',
+			];
+		};
+		expect(
+			await run('clients.update', {
+				name: 'Tablet',
+				ids: ['02AABBCCDDEE', '02aabbccddeeff01', '02aabbccdde'],
+			}),
+		).toMatchObject({ changed: true });
 		changes['POST /clients/update'] = () => undefined;
 		await unclear(
 			'clients.update',
@@ -1105,6 +1129,184 @@ describe('dns', () => {
 			body: { upstream_dns: DNS.upstream_dns, bootstrap_dns: ['1.1.1.1'] },
 		});
 	});
+	/** A server that gets its answers from AdGuard Home, whose query log has the name then. */
+	const asksBack = (asker: string) => {
+		const test = changes['POST /test_upstream_dns']!;
+		changes['POST /test_upstream_dns'] = (body) => {
+			if (probed({ body }) && body.bootstrap_dns[0] === asker)
+				state['/querylog'].data.push({
+					client: asker,
+					question: { name: body.upstream_dns[0] },
+				});
+			return test(body);
+		};
+	};
+	it.each([
+		'192.168.1.2',
+		'192.168.1.2:53',
+		'udp://192.168.1.2',
+		'tcp://127.0.0.1',
+		'127.9.9.9',
+		'0.0.0.0',
+		'::1',
+		'[::1]:53',
+		'[0:0:0:0:0:0:0:1]',
+		'localhost',
+		'FE80:0::1',
+		'tls://192.168.1.2',
+		'https://127.0.0.1/dns-query',
+	])('refuses AdGuard Home as its own server: %s', async (own) => {
+		const why = 'one of these servers is AdGuard Home itself';
+		await refused(
+			'dns.updateSettings',
+			{ upstream_dns: ['9.9.9.9', own] },
+			why,
+		);
+		await refused(
+			'dns.updateSettings',
+			{ upstream_dns: ['9.9.9.9', `[/example.org/]1.1.1.1 ${own}`] },
+			why,
+		);
+		await refused('dns.updateSettings', { fallback_dns: [own] }, why);
+		await refused('dns.updateSettings', { bootstrap_dns: [own] }, why);
+		await refused('clients.update', { name: 'Phone', upstreams: [own] }, why);
+	});
+	it('knows itself on another port, and leaves other servers on the same machine alone', async () => {
+		Object.assign(state['/status'], {
+			dns_addresses: ['192.168.1.2:5353', '[fe80::1%lan0]:5353'],
+			dns_port: 5353,
+		});
+		for (const own of ['192.168.1.2:5353', '[fe80::1]:5353', '127.0.0.1:5353'])
+			await refused(
+				'dns.updateSettings',
+				{ upstream_dns: [own] },
+				'AdGuard Home itself',
+			);
+		expect(
+			await run('dns.updateSettings', {
+				upstream_dns: ['127.0.0.1:5335', '192.168.1.2'],
+			}),
+		).toMatchObject({ changed: true });
+	});
+	it('refuses a router that asks AdGuard Home, also one that is there for the names of devices', async () => {
+		asksBack('192.168.1.1');
+		state['/dns_info'] = { ...DNS, local_ptr_upstreams: ['192.168.1.1'] };
+		const why = '192.168.1.1 asks AdGuard Home itself';
+		for (const name of ['upstream_dns', 'fallback_dns', 'bootstrap_dns'])
+			await refused(
+				'dns.updateSettings',
+				{ [name]: ['1.1.1.1', '192.168.1.1'] },
+				why,
+			);
+		await refused(
+			'clients.update',
+			{ name: 'Phone', upstreams: ['192.168.1.1'] },
+			why,
+		);
+		// For some names alone, it is no circle.
+		expect(
+			await run('dns.updateSettings', {
+				upstream_dns: ['9.9.9.9', '[/lan/]192.168.1.1'],
+			}),
+		).toMatchObject({ changed: true });
+	});
+	it.each([
+		['it says so', (body: Loose) => !probed({ body })],
+		[
+			'a stored answer hides it, and only a new name shows it',
+			(body: Loose) => probed({ body }),
+		],
+	])(
+		'puts the old servers back when the new ones do not answer afterwards: %s',
+		async (_, fails) => {
+			const test = changes['POST /test_upstream_dns']!;
+			changes['POST /test_upstream_dns'] = (body) =>
+				state['/dns_info'].upstream_dns.includes('192.168.1.1') && fails(body)
+					? JSON.stringify({
+							x: 'dialing "x": resolving hostname: exchanging with 192.168.1.1:53: i/o timeout',
+						})
+					: test(body);
+			await unclear(
+				'dns.updateSettings',
+				{
+					upstream_dns: ['192.168.1.1'],
+					fallback_dns: ['1.1.1.1'],
+					cache_ttl_min: 60,
+				},
+				'did not answer any more, as it happens when one of them asks AdGuard Home itself. The settings from before were put back',
+			);
+			expect(state['/dns_info']).toEqual(DNS);
+		},
+	);
+	it('says that DNS may be down, with the values from before, when the server had a fault', async () => {
+		changes['POST /dns_config'] = (body) =>
+			body.ratelimit === 30
+				? (merge('/dns_info')(body), no(500, 'reconfiguring: x'))
+				: merge('/dns_info')(body);
+		await unclear(
+			'dns.updateSettings',
+			{ ratelimit: 30 },
+			'the server had a fault while it started with these settings. The settings from before were put back',
+		);
+		expect(state['/dns_info'].ratelimit).toBe(20);
+		changes['POST /dns_config'] = () => no(500, 'reconfiguring: x');
+		await unclear(
+			'dns.updateSettings',
+			{ ratelimit: 30, fallback_dns: ['1.1.1.1'] },
+			'could not be put back, so NOBODY MAY BE ABLE TO OPEN ANYTHING now. Before: {"fallback_dns":[],"ratelimit":20}',
+		);
+		await unclear(
+			'dns.updateSettings',
+			{ upstream_dns: ['1.1.1.1'] },
+			'Before: {"upstream_dns":["https://dns.nextdns.io/[hidden]","9.9.9.9"]}',
+		);
+	});
+	it('has no limit that stops a whole home', () => {
+		expect(
+			[0, 1, 19, 20, 500].map((ratelimit) =>
+				taken('dns.updateSettings', { ratelimit }),
+			),
+		).toEqual([true, false, false, true, true]);
+	});
+	it('hides the customer in the name of a server', async () => {
+		const upstream_dns = [
+			'tls://ab12cd.dns.nextdns.io',
+			'quic://Kims--Phone-1a2b.d.adguard-dns.com:853',
+			'tls://xyz.dns.controld.com',
+			'tls://p2.freedns.controld.com',
+			'tls://dns.adguard-dns.com',
+			'tls://dns.nextdns.io',
+		];
+		state['/dns_info'] = { ...DNS, upstream_dns };
+		const shown = [
+			'tls://[hidden].dns.nextdns.io',
+			'quic://[hidden].d.adguard-dns.com:853',
+			'tls://[hidden].dns.controld.com',
+			...upstream_dns.slice(3),
+		];
+		expect(await run('dns.getSettings')).toMatchObject({ upstream_dns: shown });
+		expect(
+			await run('dns.updateSettings', {
+				upstream_dns: [...shown.slice(0, 2), '1.1.1.1'],
+			}),
+		).toMatchObject({ changed: true });
+		expect(state['/dns_info'].upstream_dns).toEqual([
+			...upstream_dns.slice(0, 2),
+			'1.1.1.1',
+		]);
+		changes['POST /test_upstream_dns'] = () =>
+			JSON.stringify({
+				'tls://ab12cd.dns.nextdns.io:853':
+					'dialing ab12cd.dns.nextdns.io:853 over tcp: timeout',
+			});
+		expect(
+			JSON.stringify(
+				await run('dns.testUpstreams', {
+					upstream_dns: ['tls://ab12cd.dns.nextdns.io'],
+				}),
+			),
+		).not.toContain('ab12cd');
+	});
 	it('warns when the DNS server is not running after a change', async () => {
 		state['/status'].running = false;
 		await unclear(
@@ -1199,6 +1401,74 @@ describe('access', () => {
 			}),
 		).toMatchObject({ changed: true });
 	});
+	it('needs a yes for the first client that is allowed, which shuts out all others', async () => {
+		await refused(
+			'access.updateSettings',
+			{ allowed_clients: ['192.168.1.20'], disallowed_clients: [] },
+			'ALL OTHERS ARE SHUT OUT',
+		);
+		expect(
+			await run('access.updateSettings', {
+				allowed_clients: ['192.168.1.20'],
+				shut_out_others: true,
+			}),
+		).toMatchObject({ allowed_clients: ['192.168.1.20'], changed: true });
+		expect(sent()[0]!.body).not.toHaveProperty('shut_out_others');
+		expect(
+			await run('access.updateSettings', {
+				allowed_clients: ['192.168.1.20', '192.168.1.21'],
+			}),
+		).toMatchObject({ changed: true });
+		expect(
+			await run('access.updateSettings', { allowed_clients: [] }),
+		).toMatchObject({ changed: true });
+		expect(taken('access.updateSettings', { shut_out_others: true })).toBe(
+			false,
+		);
+	});
+	it('knows its own network also with another port', async () => {
+		Object.assign(state['/status'], {
+			dns_addresses: ['192.168.1.2:5353', '[fd00:7::2]:5353'],
+			dns_port: 5353,
+		});
+		for (const net of ['192.168.1.0/24', 'fd00:7::/64'])
+			await refused(
+				'access.updateSettings',
+				{ disallowed_clients: [net] },
+				'the network of the server itself',
+			);
+	});
+	it('does not shut out most devices when it runs in a container', async () => {
+		state['/status'].dns_addresses = ['172.17.0.2'];
+		state['/stats'] = {
+			top_clients: [
+				{ '192.168.1.20': 9 },
+				{ '192.168.1.21': 5 },
+				{ '203.0.113.9': 4 },
+				{ '172.17.0.2': 1 },
+				{ 'kims-phone': 1 },
+			],
+		};
+		for (const nets of [
+			['192.168.1.0/24'],
+			['192.168.1.20/31'],
+			['192.168.1.20/32', '192.168.1.21/32'],
+		])
+			await refused(
+				'access.updateSettings',
+				{ disallowed_clients: nets },
+				'most of the devices that AdGuard Home has seen',
+			);
+		expect(
+			await run('access.updateSettings', {
+				disallowed_clients: [
+					'192.168.1.20/32',
+					'192.168.5.0/24',
+					'203.0.113.0/24',
+				],
+			}),
+		).toMatchObject({ changed: true });
+	});
 });
 
 describe('dhcp', () => {
@@ -1286,11 +1556,92 @@ describe('dhcp', () => {
 			'no range yet',
 		);
 	});
-	it('says so when the settings were saved but the server did not start', async () => {
+	it('puts the old settings back when the server does not start with the new ones', async () => {
+		state['/dhcp/status'] = { ...DHCP, enabled: true };
+		const START = { interface_name: 'eth9', skip_check: true };
+		changes['POST /dhcp/set_config'] = (body) => (
+			merge('/dhcp/status')(body),
+			body.interface_name === 'eth9'
+				? no(
+						400,
+						'enabling dhcp: starting dhcp server: dhcpv4: finding interface eth9 by name',
+					)
+				: undefined
+		);
+		await unclear(
+			'dhcp.updateSettings',
+			START,
+			'could not start with these settings. Those from before were put back, and it is running again',
+		);
+		expect(state['/dhcp/status']).toEqual({ ...DHCP, enabled: true });
+		state['/dhcp/status'] = DHCP;
+		await unclear(
+			'dhcp.updateSettings',
+			{ ...START, enabled: true },
+			'and it is off as before',
+		);
+		state['/dhcp/status'] = { ...DHCP, enabled: true };
+		changes['POST /dhcp/set_config'] = (body) => (
+			merge('/dhcp/status')(body),
+			no(500, 'enabling dhcp: checking static ip: x')
+		);
+		await unclear(
+			'dhcp.updateSettings',
+			START,
+			`could not be put back, so DEVICES GET NO ADDRESSES NOW. Before: ${JSON.stringify({ enabled: true, interface_name: 'eth0', v4: DHCP.v4 })}`,
+		);
+		// Here it stops before anything is saved.
 		changes['POST /dhcp/set_config'] = () =>
-			no(500, 'enabling dhcp: starting dhcp server: x');
-		expect(await failure('dhcp.updateSettings', { enabled: true })).toContain(
-			'the settings were saved, but the DHCP server could not start',
+			no(400, 'bad dhcpv4 configuration: x');
+		state['/dhcp/status'] = DHCP;
+		expect(
+			await thrown('dhcp.updateSettings', {
+				v4: { range_end: '192.168.1.220' },
+			}),
+		).toMatchObject({ status: 400 });
+	});
+	it('names the fixed addresses that a new network would lose', async () => {
+		const [laptop] = DHCP.static_leases;
+		state['/dhcp/status'] = {
+			...DHCP,
+			static_leases: [
+				laptop,
+				{ mac: '00:20:e0:3b:13:aa', ip: '192.168.1.140', hostname: '' },
+				{ mac: '00:20:e0:3b:13:ab', ip: '192.168.1.141', hostname: 'nas' },
+			],
+		};
+		const v4 = {
+			gateway_ip: '192.168.2.1',
+			range_start: '192.168.2.100',
+			range_end: '192.168.2.200',
+		};
+		await refused(
+			'dhcp.updateSettings',
+			{ v4 },
+			'3 of the fixed addresses are not in the new network and would be lost for good: 192.168.1.50 (laptop), 192.168.1.140 (00:20:e0:3b:13:aa), 192.168.1.141 (nas). Give drop_static_leases true',
+		);
+		await refused(
+			'dhcp.updateSettings',
+			{
+				v4: {
+					gateway_ip: '192.168.1.129',
+					subnet_mask: '255.255.255.128',
+					range_start: '192.168.1.200',
+				},
+			},
+			'1 of the fixed addresses is not in the new network and would be lost for good: 192.168.1.50 (laptop).',
+		);
+		expect(
+			await run('dhcp.updateSettings', {
+				v4: { subnet_mask: '255.255.254.0' },
+			}),
+		).toMatchObject({ changed: true });
+		expect(
+			await run('dhcp.updateSettings', { v4, drop_static_leases: true }),
+		).toMatchObject({ changed: true });
+		expect(sent().at(-1)!.body).not.toHaveProperty('drop_static_leases');
+		expect(taken('dhcp.updateSettings', { drop_static_leases: true })).toBe(
+			false,
 		);
 	});
 	it('finds a fixed address by its MAC address, however it is written', async () => {

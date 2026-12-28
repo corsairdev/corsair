@@ -55,6 +55,7 @@ export function server(raw: string) {
 
 type Id = keyof typeof routes;
 
+const NO_START = 'the DHCP server could not start';
 // AdGuard Home says what is wrong in a sentence, which can repeat an address with its secret. So it is told in our own words.
 const SAYS: readonly [says: RegExp, meaning: string][] = [
 	[/url already exists/, 'there is a list with this address already'],
@@ -106,7 +107,7 @@ const SAYS: readonly [says: RegExp, meaning: string][] = [
 	],
 	[
 		/enabling dhcp|starting dhcp server|setting static ip|checking static ip/,
-		'the settings were saved, but the DHCP server could not start. See dhcp.getStatus',
+		`the settings were saved, but ${NO_START}`,
 	],
 	[
 		/static lease already exists/,
@@ -611,10 +612,154 @@ async function answering(
 		);
 }
 
+const HERE = new BlockList();
+HERE.addSubnet('127.0.0.0', 8, 'ipv4');
+HERE.addAddress('0.0.0.0', 'ipv4');
+HERE.addAddress('::1', 'ipv6');
+HERE.addAddress('::', 'ipv6');
+const within = (net: BlockList, address: string) =>
+	isIP(address) > 0 &&
+	net.check(address, isIP(address) === 6 ? 'ipv6' : 'ipv4');
+/** Addresses of the server itself. One can have the name of its interface at the end, and a port when that is not 53. */
+const ownAddresses = (value: Raw) =>
+	strings(value).map((one) =>
+		idOf(
+			one
+				.replace(/^\[(.*)\]:\d+$/, '$1')
+				.replace(/^([\d.]+):\d+$/, '$1')
+				.replace(/%.*/, ''),
+		),
+	);
+
+/** The servers of one entry, which can begin with the domains that it is for. */
+function servers(entry: string) {
+	const [, domains, rest = ''] = /^\s*(\[\/[^\]]*\])?(.*)$/s.exec(entry) ?? [];
+	return rest
+		.split(/\s+/)
+		.filter((one) => one && one !== '#')
+		.map((address) => {
+			const [, scheme = 'udp', name = '', port = 53] = isIP(address)
+				? [, , address]
+				: (/^(?:([a-z\d+]+):\/\/)?(?:[^/?#]*@)?(\[[^\]]*\]|[^:/?#]*)(?::(\d+))?/i.exec(
+						address,
+					) ?? []);
+			return {
+				address,
+				host: idOf(name.replace(/^\[|\]$/g, '')),
+				port: Number(port),
+				plain: /^(udp|tcp)$/i.test(scheme),
+				forAll: !domains,
+			};
+		});
+}
+
+/**
+ * Whether a server asks AdGuard Home itself, as many routers do. Names would then go round in a circle. It is
+ * asked for a name that nobody has asked for before, so no stored answer can hide the circle, and AdGuard Home has the name in its query log then.
+ */
+async function asksBack(address: string, at: number, tools: Tools) {
+	const fresh = `fresh-${Date.now()}-${at}.example.com`;
+	const said = Object.values(
+		record(
+			await tools.call(
+				{ body: { upstream_dns: [fresh], bootstrap_dns: [address] } },
+				TEST,
+			),
+		),
+	);
+	const { data } = record(
+		await tools.call(
+			{ search: fresh, limit: 1 },
+			{
+				method: 'GET',
+				path: '/control/querylog',
+				body: undefined,
+				query: ['search', 'limit'],
+				riskLevel: 'read',
+			},
+		),
+	);
+	return {
+		seen: list(data).length > 0,
+		silent: said.some((one) => String(one).includes('resolving hostname')),
+	};
+}
+/** Those that can be asked alone: given by IP address, and for all names. */
+const alone = (entries: string[]) =>
+	entries
+		.flatMap(servers)
+		.filter(({ host, forAll }) => forAll && isIP(host))
+		.map(({ address }) => address);
+
+/** Refuses AdGuard Home as its own upstream server, directly or through another one, which its own test takes for one that answers. Gives those that answer. */
+async function noCircle(entries: string[], tools: Tools) {
+	const fresh = entries.filter((one) => !isNote(one));
+	if (!fresh.length) return [];
+	const { dns_addresses, dns_port } = await tools.record(
+		'/status',
+		'dns_addresses',
+	);
+	const own = ownAddresses(dns_addresses);
+	// Another resolver can run on the same machine, on a port of its own.
+	const itself = ({ host, port, plain }: ReturnType<typeof servers>[number]) =>
+		(host === 'localhost' || within(HERE, host) || own.includes(host)) &&
+		(!plain || port === Number(dns_port ?? 53));
+	const circle =
+		'so names would go round in a circle and nobody could open anything any more';
+	if (fresh.flatMap(servers).some(itself))
+		tools.stop(`one of these servers is AdGuard Home itself, ${circle}`);
+	const asked = alone(fresh);
+	const found = await Promise.all(
+		asked.map((one, at) => asksBack(one, at, tools)),
+	);
+	const at = found.findIndex(({ seen }) => seen);
+	if (at >= 0)
+		tools.stop(
+			`${asked[at]} asks AdGuard Home itself, as a router often does, ${circle}. Give a server on the internet, or set another DNS server in the router first`,
+		);
+	return asked.filter((_, one) => !found[one]!.silent);
+}
+
 const together = (names: string[], wanted: Loose, now: Loose): Loose =>
 	names.some((name) => wanted[name] !== undefined)
 		? Object.fromEntries(names.map((name) => [name, wanted[name] ?? now[name]]))
 		: {};
+
+/** Whether the new servers answer with the new settings too. */
+async function stillAnswering(
+	added: string[][],
+	asked: string[],
+	after: Loose,
+	tools: Tools,
+) {
+	const [upstream = [], fallback = [], bootstrap = []] = added;
+	const names = [
+		...(bootstrap.length ? strings(after.upstream_dns) : upstream),
+		...fallback,
+	].filter((one) => !isNote(one));
+	try {
+		const [reply, ...alike] = await Promise.all([
+			names.length
+				? tools.call(
+						{
+							body: {
+								upstream_dns: names,
+								bootstrap_dns: strings(after.bootstrap_dns),
+							},
+						},
+						TEST,
+					)
+				: {},
+			...asked.map((one, at) => asksBack(one, at, tools)),
+		]);
+		return (
+			Object.values(record(reply)).every((one) => one === 'OK') &&
+			!alike.some(({ seen, silent }) => seen || silent)
+		);
+	} catch {
+		return false;
+	}
+}
 
 async function changeDns(args: Loose, tools: Tools) {
 	const now = await tools.record(
@@ -637,6 +782,10 @@ async function changeDns(args: Loose, tools: Tools) {
 	for (const name of LISTS)
 		if (wanted[name] !== undefined)
 			wanted[name] = whole(wanted[name], saved, tools);
+	// A router can be there for the names of devices already, and still make a circle as an upstream server.
+	const added = ['upstream_dns', 'fallback_dns', 'bootstrap_dns'].map((name) =>
+		strings(wanted[name]).filter((one) => !strings(now[name]).includes(one)),
+	);
 	const next: Loose = {
 		...wanted,
 		// The server takes the ones left out of these groups for empty, or checks each of them alone.
@@ -694,6 +843,7 @@ async function changeDns(args: Loose, tools: Tools) {
 		tools.stop('edns_cs_use_custom needs edns_cs_custom_ip');
 	if (wanted.edns_cs_custom_ip !== undefined && !after.edns_cs_use_custom)
 		tools.stop('edns_cs_custom_ip only counts with edns_cs_use_custom true');
+	const asked = await noCircle(added.flat(), tools);
 	await answering(
 		[...strings(wanted.upstream_dns), ...strings(wanted.fallback_dns)],
 		saved,
@@ -711,11 +861,42 @@ async function changeDns(args: Loose, tools: Tools) {
 			strings(after.bootstrap_dns),
 			tools,
 		);
+	const before: Loose = Object.fromEntries(
+		Object.keys(next).map((name) => [
+			name,
+			LISTS.includes(name) ? strings(now[name]) : now[name],
+		]),
+	);
+	const back = async (why: string): Promise<never> => {
+		const isBack = await tools
+			.done(before)
+			.then(
+				async () =>
+					holds(before, await tools.record('/dns_info', 'upstream_dns')) &&
+					(await tools.record('/status', 'running')).running === true,
+			)
+			.catch(() => false);
+		return tools.unsure(
+			`${why}. The settings from before ${isBack ? 'were put back' : `could not be put back, so NOBODY MAY BE ABLE TO OPEN ANYTHING now. Before: ${upstreamAddress(JSON.stringify(before))}`}`,
+		);
+	};
 	const result = await tools.settle(
 		() => tools.record('/dns_info', 'upstream_dns'),
 		(present) => holds(wanted, present),
-		() => tools.done(next),
+		() =>
+			tools.done(next).catch((error) => {
+				// The server saves first and starts again then, and a fault in that stops it for the whole network.
+				if (error instanceof ApiError && error.status >= 500)
+					return back(
+						'the server had a fault while it started with these settings',
+					);
+				throw error;
+			}),
 	);
+	if (result.changed && !(await stillAnswering(added, asked, after, tools)))
+		await back(
+			'afterwards the new servers did not answer any more, as it happens when one of them asks AdGuard Home itself',
+		);
 	// The server saves the settings before it starts with them, so they can be there without a DNS server.
 	const { running } = await tools.record('/status', 'running');
 	if (running !== true)
@@ -768,20 +949,28 @@ const ENGINES = [
 const every = (value: boolean) =>
 	Object.fromEntries(ENGINES.map((engine) => [engine, value]));
 
-/** An id as the server writes it: small letters, MAC addresses with colons, IPv6 addresses in their short form. */
-function idOf(value: Raw) {
-	const [, address = '', rest = ''] = /^([^/%]*)(.*)$/s.exec(text(value)) ?? [];
-	if (isIP(address) === 6)
-		return new SocketAddress({ address, family: 'ipv6' }).address + rest;
-	return /^([\da-f]{2}[:-]){5,}[\da-f]{2}$|^([\da-f]{4}\.){2,}[\da-f]{4}$/.test(
-		address,
-	)
-		? address.replace(/[:.-]/g, '').replace(/..(?=.)/g, '$&:') + rest
-		: address + rest;
+/** An id as the server writes it: small letters, MAC addresses with colons, IPv6 addresses in their short form. Versions differ on a MAC address with nothing between the letters: a MAC address, or a ClientID. */
+function idOf(value: Raw, bare = false) {
+	const [, asked = '', rest = ''] = /^([^/%]*)(.*)$/s.exec(text(value)) ?? [];
+	const mac =
+		/^([\da-f]{2}[:-]){5,}[\da-f]{2}$|^([\da-f]{4}\.){2,}[\da-f]{4}$/.test(
+			asked,
+		) ||
+		(bare && /^([\da-f]{12}|[\da-f]{16}|[\da-f]{40})$/.test(asked));
+	const address = mac
+		? asked.replace(/[:.-]/g, '').replace(/..(?=.)/g, '$&:')
+		: asked;
+	return (
+		(isIP(address) === 6
+			? new SocketAddress({ address, family: 'ipv6' }).address
+			: address) + rest
+	);
 }
-const comparable = ({ ids, ...rest }: Loose): Loose => ({
+const comparable = ({ ids, ...rest }: Loose, bare = false): Loose => ({
 	...rest,
-	...(ids !== undefined && { ids: [...new Set(strings(ids).map(idOf))] }),
+	...(ids !== undefined && {
+		ids: [...new Set(strings(ids).map((one) => idOf(one, bare)))],
+	}),
 });
 
 async function changeClient(id: Id, args: Loose, tools: Tools) {
@@ -868,6 +1057,10 @@ async function changeClient(id: Id, args: Loose, tools: Tools) {
 		return { ...client(found), changed: false };
 	if (upstreams !== undefined) {
 		const { bootstrap_dns } = await tools.record('/dns_info', 'bootstrap_dns');
+		await noCircle(
+			strings(wanted.upstreams).filter((one) => !saved.includes(one)),
+			tools,
+		);
 		await answering(
 			strings(wanted.upstreams),
 			saved,
@@ -877,7 +1070,7 @@ async function changeClient(id: Id, args: Loose, tools: Tools) {
 	}
 	await tools.done(id === 'clients.add' ? data : { name: args.name, data });
 	const after = await find(data.name);
-	if (!after || !holds(comparable(wanted), comparable(after)))
+	if (!after || !holds(comparable(wanted, true), comparable(after, true)))
 		return tools.unsure('the client is not as it was sent');
 	return { ...client(after), changed: true };
 }
@@ -898,15 +1091,40 @@ function isWide(net: string, own: string[]) {
 	);
 }
 
-async function changeAccess(args: Loose, tools: Tools) {
+/** Devices of private networks that AdGuard Home has seen. In a container it knows no address of the network it serves. */
+async function devices(own: string[], tools: Tools) {
+	const { auto_clients } = await tools.record('/clients', 'auto_clients');
+	const { top_clients } = record(await tools.read('/stats'));
+	const seen = [
+		...list(auto_clients).map(({ ip }) => String(ip)),
+		...list(top_clients).flatMap((one) => Object.keys(one)),
+	];
+	return [...new Set(seen.map((one) => idOf(one)))].filter(
+		(one) => (PRIVATE.test(one) || /^f[cd].*:/.test(one)) && !own.includes(one),
+	);
+}
+
+async function changeAccess({ shut_out_others, ...args }: Loose, tools: Tools) {
 	const wanted = given(args);
-	if (strings(wanted.disallowed_clients).some((one) => one.includes('/'))) {
+	const nets = strings(wanted.disallowed_clients).filter((one) =>
+		one.includes('/'),
+	);
+	if (nets.length) {
 		const { dns_addresses } = await tools.record('/status', 'dns_addresses');
-		// An address of a network interface can have its name at the end.
-		const own = strings(dns_addresses).map((one) => one.replace(/%.*/, ''));
-		if (strings(wanted.disallowed_clients).some((one) => isWide(one, own)))
+		const own = ownAddresses(dns_addresses);
+		const why =
+			'so most devices could not resolve names any more. Give single addresses or a smaller net';
+		if (nets.some((one) => isWide(one, own)))
 			tools.stop(
-				'disallowed_clients has a net that holds a great part of all addresses, or the network of the server itself, so most devices could not resolve names any more. Give single addresses or a smaller net',
+				`disallowed_clients has a net that holds a great part of all addresses, or the network of the server itself, ${why}`,
+			);
+		const seen = await devices(own, tools);
+		if (
+			seen.filter((one) => nets.some((net) => isWide(net, [one]))).length * 2 >
+			seen.length
+		)
+			tools.stop(
+				`disallowed_clients has nets that hold most of the devices that AdGuard Home has seen, ${why}`,
 			);
 	}
 	if (strings(wanted.blocked_hosts).some(fitsEveryName))
@@ -921,7 +1139,17 @@ async function changeAccess(args: Loose, tools: Tools) {
 	return tools.settle(
 		look,
 		(now) => holds(wanted, now),
-		(now) => tools.done({ ...now, ...wanted }),
+		(now) => {
+			if (
+				strings(wanted.allowed_clients).length &&
+				!strings(now.allowed_clients).length &&
+				!shut_out_others
+			)
+				tools.stop(
+					'so far everybody may use the DNS server. With a first entry in allowed_clients ALL OTHERS ARE SHUT OUT. Give shut_out_others true if that is meant',
+				);
+			return tools.done({ ...now, ...wanted });
+		},
 	);
 }
 
@@ -957,6 +1185,25 @@ async function aloneIn(
 	}
 }
 
+/** Fixed addresses that are not in a network. The server lets go of them without a word. */
+function outside(leases: Loose[], { gateway_ip, subnet_mask }: Loose) {
+	if (isIP(String(gateway_ip)) !== 4 || isIP(String(subnet_mask)) !== 4)
+		return [];
+	const net = new BlockList();
+	net.addSubnet(
+		String(gateway_ip),
+		String(subnet_mask)
+			.split('.')
+			.map((part) => Number(part).toString(2))
+			.join('')
+			.replaceAll('0', '').length,
+		'ipv4',
+	);
+	return leases.filter(
+		({ ip }) => isIP(String(ip)) === 4 && !net.check(String(ip), 'ipv4'),
+	);
+}
+
 async function changeDhcp(args: Loose, tools: Tools) {
 	const now = await tools.record(
 		'/dhcp/status',
@@ -964,8 +1211,9 @@ async function changeDhcp(args: Loose, tools: Tools) {
 		'interface_name',
 		'v4',
 		'v6',
+		'static_leases',
 	);
-	const { skip_check, v4, v6, ...rest } = given(args);
+	const { skip_check, drop_static_leases, v4, v6, ...rest } = given(args);
 	const wanted: Loose = {
 		...rest,
 		...(v4 !== undefined && {
@@ -986,6 +1234,19 @@ async function changeDhcp(args: Loose, tools: Tools) {
 	// The server refuses a kind that was never set up.
 	if (!record(next.v4).range_start && !wanted.v4) next.v4 = undefined;
 	if (!record(next.v6).range_start && !wanted.v6) next.v6 = undefined;
+	const lost =
+		wanted.v4 && !drop_static_leases
+			? outside(tools.rows(now.static_leases), record(next.v4))
+			: [];
+	if (lost.length)
+		tools.stop(
+			`${lost.length} of the fixed addresses ${lost.length === 1 ? 'is' : 'are'} not in the new network and would be lost for good: ${lost
+				.slice(0, 20)
+				.map(({ ip, hostname, mac }) => `${ip} (${hostname || mac})`)
+				.join(
+					', ',
+				)}${lost.length > 20 ? ' and more' : ''}. Give drop_static_leases true if that is meant`,
+		);
 	if (next.enabled) {
 		if (!next.interface_name)
 			tools.stop(
@@ -1003,7 +1264,29 @@ async function changeDhcp(args: Loose, tools: Tools) {
 		if (!skip_check && kinds.length)
 			await aloneIn(next.interface_name, kinds, tools);
 	}
-	await tools.done(next);
+	await tools.done(next).catch(async (error) => {
+		// The server stops, saves and starts then. So when it cannot start, that is no refusal, although its status says so.
+		if (
+			!(error instanceof ApiError) ||
+			(error.status < 500 && !error.message.includes(NO_START))
+		)
+			throw error;
+		const before = given({
+			enabled: now.enabled,
+			interface_name: now.interface_name,
+			v4: next.v4 && record(now.v4).range_start ? now.v4 : undefined,
+			v6: next.v6 && record(now.v6).range_start ? now.v6 : undefined,
+		});
+		const isBack = await tools
+			.done(before)
+			.then(async () =>
+				holds(before, await tools.record('/dhcp/status', 'enabled')),
+			)
+			.catch(() => false);
+		tools.unsure(
+			`the DHCP server could not start with these settings. Those from before ${isBack ? `were put back, and it is ${now.enabled ? 'running again' : 'off as before'}` : `could not be put back, so DEVICES GET NO ADDRESSES NOW. Before: ${JSON.stringify(before)}`}`,
+		);
+	});
 	const after = await tools.record('/dhcp/status', 'enabled');
 	if (!holds(wanted, after))
 		tools.unsure('dhcp.getStatus shows other values than those sent');

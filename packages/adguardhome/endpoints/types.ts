@@ -131,7 +131,7 @@ export const adguardhomeEndpointInputSchemas = {
 				.max(100)
 				.optional()
 				.describe(
-					'Servers that resolve names, such as 9.9.9.9, tls://dns.quad9.net or https://dns.quad9.net/dns-query. [/lan/]192.168.1.1 asks a server only for names below lan. They replace the present ones',
+					'Servers that resolve names, such as 9.9.9.9, tls://dns.quad9.net or https://dns.quad9.net/dns-query. [/lan/]192.168.1.1 asks a server only for names below lan. AdGuard Home itself, or a router that asks it, makes a circle and is refused. They replace the present ones',
 				),
 			fallback_dns: z
 				.array(line)
@@ -186,11 +186,14 @@ export const adguardhomeEndpointInputSchemas = {
 			ratelimit: z
 				.number()
 				.int()
-				.min(0)
-				.max(100000)
+				.max(100_000)
+				.refine(
+					(value) => value === 0 || value >= 20,
+					'Give 0 for no limit, or 20 at least',
+				)
 				.optional()
 				.describe(
-					'Queries a second that one client may send before more are dropped. 0 is no limit, and a low number breaks web pages',
+					'Queries a second before more are dropped, 20 at least. All clients in the same subnet of ratelimit_subnet_len_ipv4 SHARE it, usually the whole home, so a low number breaks web pages for everyone. 0 is no limit',
 				),
 			ratelimit_subnet_len_ipv4: z
 				.number()
@@ -496,9 +499,15 @@ export const adguardhomeEndpointInputSchemas = {
 				.describe(
 					'true switches it on without looking for another DHCP server',
 				),
+			drop_static_leases: z
+				.literal(true)
+				.optional()
+				.describe(
+					'true lets go of the fixed addresses that are not in the new network, for good. Without it such a change is refused and names them',
+				),
 		})
 		.refine(
-			({ skip_check: _0, ...rest }) =>
+			({ skip_check: _0, drop_static_leases: _1, ...rest }) =>
 				Object.values(rest).some((value) => value !== undefined),
 			'Give at least one value to change',
 		),
@@ -1035,7 +1044,7 @@ export const adguardhomeEndpointInputSchemas = {
 				.max(100)
 				.optional()
 				.describe(
-					'The only clients that may use the DNS server: IP addresses, subnets or ClientIDs. As soon as there is one, ALL OTHERS ARE SHUT OUT. An empty list lets everyone in',
+					'The only clients that may use the DNS server: IP addresses, subnets or ClientIDs. As soon as there is one, ALL OTHERS ARE SHUT OUT, so the first one needs shut_out_others. With an empty list, EVERYBODY who reaches the server may use it, except disallowed_clients',
 				),
 			disallowed_clients: z
 				.array(
@@ -1049,7 +1058,7 @@ export const adguardhomeEndpointInputSchemas = {
 				.max(100)
 				.optional()
 				.describe(
-					'Clients that may not use the DNS server. Your own network cannot be shut out here. It does not count while allowed_clients holds any',
+					'Clients that may not use the DNS server. A subnet with the server itself, or with most of the devices it has seen, is refused. The server may not know all of your network, so look with clients.listSeen first. It does not count while allowed_clients holds any',
 				),
 			blocked_hosts: z
 				.array(line)
@@ -1059,9 +1068,16 @@ export const adguardhomeEndpointInputSchemas = {
 				.describe(
 					'Names that nobody may ask for, as a name or a rule. Such queries get no answer and no entry in the query log',
 				),
+			shut_out_others: z
+				.literal(true)
+				.optional()
+				.describe(
+					'true says that all other clients may be shut out. Needed for the first entry in allowed_clients',
+				),
 		})
 		.refine(
-			({ ...rest }) => Object.values(rest).some((value) => value !== undefined),
+			({ shut_out_others: _0, ...rest }) =>
+				Object.values(rest).some((value) => value !== undefined),
 			'Give at least one value to change',
 		),
 	'services.list': z.strictObject({

@@ -37,19 +37,24 @@ const bare = (address: string) =>
 export const listAddress = (text: string) =>
 	text.replace(/\b[a-z][a-z0-9+]*:\/\/\S+/gi, bare);
 
+/** Some services have the id of a customer in the name of the server, with the name of a device before it. */
+const CUSTOMER =
+	/[\w%-]+(?:\.[\w%-]+)*(?=\.(?:dns\.nextdns\.io|dns\.controld\.com|d\.adguard-dns\.com)\b)/gi;
 /** The address of an upstream server. Its path is often the key of a customer, unless it is the usual one. */
 export const upstreamAddress = (text: string) =>
-	text.replace(/\b[a-z][a-z0-9+]*:\/\/[^\s"]+/gi, (address) => {
-		// A stamp of a server for DNS over HTTPS holds its path, in letters nobody can read at sight.
-		if (/^sdns:\/\/Ag/i.test(address)) return `sdns://${HIDDEN}`;
-		const [, start = '', path = '', rest = ''] =
-			/^([a-z0-9+]+:\/\/[^/?#]*)([^?#]*)(.*)$/is.exec(bare(address)) ?? [];
-		return (
-			start +
-			(/^(\/|\/dns-query|\/resolve)?$/.test(path) ? path : `/${HIDDEN}`) +
-			rest
-		);
-	});
+	text
+		.replace(CUSTOMER, HIDDEN)
+		.replace(/\b[a-z][a-z0-9+]*:\/\/[^\s"]+/gi, (address) => {
+			// A stamp of a server for DNS over HTTPS holds its path, in letters nobody can read at sight.
+			if (/^sdns:\/\/Ag/i.test(address)) return `sdns://${HIDDEN}`;
+			const [, start = '', path = '', rest = ''] =
+				/^([a-z0-9+]+:\/\/[^/?#]*)([^?#]*)(.*)$/is.exec(bare(address)) ?? [];
+			return (
+				start +
+				(/^(\/|\/dns-query|\/resolve)?$/.test(path) ? path : `/${HIDDEN}`) +
+				rest
+			);
+		});
 
 const HOUR = 3_600_000;
 const MINUTE = 60_000;
