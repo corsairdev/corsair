@@ -1,3 +1,5 @@
+import type { Raw } from './transport';
+
 // not_like and near are left out: with SQL Payload compares not_like with the whole text, and with MongoDB it counts without near.
 const TESTS = new Set([
 	'equals',
@@ -16,20 +18,20 @@ const TESTS = new Set([
 const LISTS = ['in', 'not_in', 'all'];
 
 // A filter has passed no closer schema than "an object", so each part is looked at here.
-const parts = (value: unknown) =>
+const parts = (value: Raw) =>
 	value && typeof value === 'object' && !Array.isArray(value)
 		? Object.entries(value)
 		: [];
-const list = (value: unknown): unknown[] => (Array.isArray(value) ? value : []);
+const list = (value: Raw): Raw[] => (Array.isArray(value) ? value : []);
 // Only one value. The server would read an object as part of its own query.
-const single = (value: unknown) =>
+const single = (value: Raw) =>
 	['string', 'number', 'boolean'].includes(typeof value);
 
 /**
  * Whether every part of a filter says something. Payload leaves out a part it cannot
  * read, and a filter without parts matches everything.
  */
-export function understood(where: unknown, level = 0): boolean {
+export function understood(where: Raw, level = 0): boolean {
 	const all = parts(where);
 	return (
 		all.length > 0 &&
@@ -68,7 +70,7 @@ export function understood(where: unknown, level = 0): boolean {
 }
 
 /** One test of one field. null is written as "has no value", which every database reads alike. */
-const alone = (name: string, test: string, value: unknown) => ({
+const alone = (name: string, test: string, value: Raw) => ({
 	[name]:
 		value === null ? { exists: test === 'not_equals' } : { [test]: value },
 });
@@ -77,7 +79,7 @@ const alone = (name: string, test: string, value: unknown) => ({
  * A filter as tests that each stand alone, all of which have to hold. Payload drops one of two tests of the
  * same field, or an "and" beside something else, without a word, and that would widen the filter.
  */
-const split = (where: unknown): Record<string, unknown>[] =>
+const split = (where: Raw): Record<string, Raw>[] =>
 	parts(where).flatMap(([name, rule]) =>
 		name === 'and'
 			? list(rule).flatMap(split)
@@ -92,7 +94,7 @@ const split = (where: unknown): Record<string, unknown>[] =>
 	);
 
 /** The filter in the one form that every version of Payload reads whole. */
-export function apart(where: unknown): Record<string, unknown> {
+export function apart(where: Raw): Record<string, Raw> {
 	const [first = {}, ...others] = split(where);
 	return others.length ? { and: [first, ...others] } : first;
 }
@@ -101,7 +103,7 @@ export function apart(where: unknown): Record<string, unknown> {
  * Whether the server reads all of a filter. A long address is refused, and Payload drops what comes after
  * 1,000 values or ten levels without a word, which would widen the filter.
  */
-export function reaches(where: unknown): boolean {
+export function reaches(where: Raw): boolean {
 	let values = 0;
 	for (const [name] of named('where', apart(where)))
 		if (++values > 200 || name.split('[').length > 11) return false;
@@ -110,8 +112,8 @@ export function reaches(where: unknown): boolean {
 
 /** Every test in a filter, also those inside and and or. */
 export const tests = (
-	where: unknown,
-): { field: string; test: string; value: unknown }[] =>
+	where: Raw,
+): { field: string; test: string; value: Raw }[] =>
 	parts(where).flatMap(([name, rule]) =>
 		name === 'and' || name === 'or'
 			? list(rule).flatMap(tests)
@@ -122,7 +124,7 @@ export const tests = (
  * Before 3.88, Payload puts a value for a part of a JSON field into its SQL as it is. A value for such a field
  * can only do harm with signs that later versions refuse there, or as several words in a list.
  */
-export const harmless = (test: string, value: unknown) =>
+export const harmless = (test: string, value: Raw) =>
 	(Array.isArray(value) ? value : [value]).every(
 		(one) =>
 			typeof one !== 'string' ||
@@ -130,11 +132,7 @@ export const harmless = (test: string, value: unknown) =>
 	);
 
 /** A nested value in the bracket names Payload reads from an address. */
-export function* named(
-	name: string,
-	// Filters and fields nest freely.
-	value: unknown,
-): Generator<[string, string]> {
+export function* named(name: string, value: Raw): Generator<[string, string]> {
 	if (value === undefined) return;
 	if (value === null || typeof value !== 'object') yield [name, String(value)];
 	else

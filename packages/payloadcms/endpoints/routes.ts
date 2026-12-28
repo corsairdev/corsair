@@ -201,7 +201,7 @@ export const routes = {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
-			'Deletes someone who can sign in, for good. The user of this connection is refused, and so is the only one in a collection: Payload lets any visitor make the first account of an empty one.',
+			'Deletes someone who can sign in, for good. The user of this connection is refused, and so is the only one in a collection: Payload lets any visitor make the first account of an empty one. Deletes sent here run one after the other, but another program that deletes someone at the same moment can still leave it empty.',
 	},
 	'documents.duplicate': {
 		method: 'POST',

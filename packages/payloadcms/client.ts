@@ -57,6 +57,10 @@ const SAYS: readonly [says: RegExp, meaning: string][] = [
 		'this collection holds files, so use files.upload',
 	],
 	[
+		/not allowed as a JSON query value/,
+		'a filter on a part of this field takes words without signs only',
+	],
+	[
 		/cannot be queried/,
 		'there is no such field to filter or sort by, or the key may not see it',
 	],
@@ -158,6 +162,7 @@ class Call {
 	changed = false;
 	readonly users: string;
 	readonly api: string;
+	readonly site: string;
 
 	constructor(
 		resolved: string,
@@ -171,8 +176,9 @@ class Call {
 		} = JSON.parse(resolved);
 		this.users = usersCollection(users ?? undefined);
 		this.api = apiPath(path ?? undefined);
+		this.site = server(baseUrl) + this.api;
 		this.target = {
-			base: server(baseUrl) + this.api,
+			base: this.site,
 			headers: { Authorization: `${this.users} API-Key ${key}` },
 			secrets: [key],
 			changed: () => {
@@ -362,8 +368,9 @@ class Call {
 		);
 		for (const field of new Set(risky.map((one) => one.field))) {
 			let fault = false;
-			// A quotation mark alone breaks the SQL of a version that does not look at the value.
-			await this.look(
+			// A quotation mark alone breaks the SQL of a version that does not look at the value. Only a count
+			// shows that the text is safe: without an answer, or with a refusal, the filter stays here.
+			const { totalDocs } = await this.look(
 				'/{collection}/count',
 				{ collection },
 				{ [`where[${field}][equals]`]: "'" },
@@ -371,10 +378,13 @@ class Call {
 					fault = status === 500;
 					return problem(status, body);
 				},
-			).catch(() => undefined);
-			if (fault)
+			).catch((error) => {
+				if (fault) return {};
+				throw error;
+			});
+			if (typeof totalDocs !== 'number')
 				this.refuse(
-					'this version of Payload would run such a text as a part of its database query. Use words without signs, or update Payload to 3.97 or later',
+					'this version of Payload could run such a text as a part of its database query. Use words without signs, or update Payload to 3.97 or later',
 				);
 		}
 	}
@@ -904,8 +914,30 @@ async function many(call: Call, id: Id, args: Loose) {
 	const changes = id === 'documents.updateMany';
 	const unclear = () =>
 		new Error(
-			`Payload ${id}: the answer could not be read, so some documents may be ${changes ? 'changed' : 'deleted'}. Check the outcome before retrying.`,
+			`Payload ${id}: the answer does not show for sure what was done, so some documents may be ${changes ? 'changed' : 'deleted'}. Check the outcome before retrying.`,
 		);
+	/** When each of them was last saved, by id. */
+	const dates = async (some: Raw[]) => {
+		const { docs } = await call.look(
+			'/{collection}',
+			{ collection },
+			{
+				...Object.fromEntries(named('where', { id: { in: some } })),
+				...plain({
+					limit: 100,
+					depth: 0,
+					draft: (changes && keeps) || undefined,
+				}),
+				'select[updatedAt]': 'true',
+			},
+		);
+		return Array.isArray(docs)
+			? new Map(
+					docs.map((one) => [String(Object(one).id), Object(one).updatedAt]),
+				)
+			: undefined;
+	};
+	const before = ids.length > 1 ? await dates(ids) : undefined;
 	// Some can fail while the others are done. Payload then answers 400 with both lists.
 	let split: Raw;
 	let unread = false;
@@ -935,43 +967,39 @@ async function many(call: Call, id: Id, args: Loose) {
 				throw unread ? unclear() : error;
 			}),
 	);
-	if (!Array.isArray(reply.docs)) return reply;
+	// Without both lists nobody knows what was done, and an id would wrongly count as not found.
+	if (!Array.isArray(reply.docs) || !Array.isArray(reply.errors))
+		throw unclear();
 	const said: Loose[] = reply.docs.map((one: Raw) => Object(one));
-	const failed: { id: Raw; reason: string }[] = (
-		Array.isArray(reply.errors) ? reply.errors : []
-	).map((one: Raw) => ({
-		id: Object(one).id,
-		reason: reason(Object(one).message),
-	}));
+	if (said.some((one) => isEmpty(one.id))) throw unclear();
+	const failed: { id: Raw; reason: string }[] = reply.errors.map(
+		(one: Raw) => ({
+			id: Object(one).id,
+			reason: reason(Object(one).message),
+		}),
+	);
 	let undone: Loose[] = [];
 	if (failed.length && said.length) {
 		// With Postgres one failure takes back all the others, and Payload still lists them as done.
-		const { docs } = await call
-			.look(
-				'/{collection}',
-				{ collection },
-				{
-					...Object.fromEntries(
-						named('where', { id: { in: said.map((one) => one.id) } }),
-					),
-					...plain({
-						limit: 100,
-						depth: 0,
-						draft: (changes && keeps) || undefined,
-					}),
-					'select[updatedAt]': 'true',
-				},
-			)
-			.catch(() => ({ docs: undefined }));
-		if (!Array.isArray(docs)) throw unclear();
+		const now = await dates(said.map((one) => one.id)).catch(() => undefined);
+		if (!now) throw unclear();
 		undone = said.filter((one) => {
-			const now = docs
-				.map((other): Loose => Object(other))
-				.find(({ id: other }) => same(other, one.id));
-			if (!changes) return now !== undefined;
-			// Without dates, nothing tells whether it was changed.
-			if (!now?.updatedAt || !one.updatedAt) throw unclear();
-			return now.updatedAt !== one.updatedAt;
+			const id = String(one.id);
+			if (
+				changes
+					? !isEmpty(one.updatedAt) && now.get(id) === one.updatedAt
+					: !now.has(id)
+			)
+				return false;
+			// It is as it was before. Any other date can also come from someone who saved it since.
+			if (
+				before?.has(id) &&
+				now.has(id) &&
+				now.get(id) === before.get(id) &&
+				!(changes && isEmpty(now.get(id)))
+			)
+				return true;
+			throw unclear();
 		});
 	}
 	const done = said.filter((one) => !undone.includes(one)).map((one) => one.id);
@@ -1162,6 +1190,23 @@ async function files(call: Call, id: Id, args: Loose) {
 	);
 }
 
+const turns = new Map<string, Promise<void>>();
+
+/** One after the other: two at once would both see that somebody else is left. */
+async function inTurn<T>(place: string, work: () => Promise<T>): Promise<T> {
+	const mine = (turns.get(place) ?? Promise.resolve()).then(work);
+	const ended = mine.then(
+		() => undefined,
+		() => undefined,
+	);
+	turns.set(place, ended);
+	try {
+		return await mine;
+	} finally {
+		if (turns.get(place) === ended) turns.delete(place);
+	}
+}
+
 async function people(call: Call, id: Id, args: Loose) {
 	const { id: person, email, username, password, data } = args;
 	const { collection = call.users } = args;
@@ -1194,15 +1239,20 @@ async function people(call: Call, id: Id, args: Loose) {
 			await call.main({ collection, id: person, body }, { depth: '0' }),
 			data,
 		);
-	const { docs } = await call.look(
-		'/{collection}',
-		{ collection },
-		{ limit: '2', depth: '0', 'select[updatedAt]': 'true' },
-	);
-	// Nobody left means that the next visitor makes the first account, without a sign-in.
-	if (!Array.isArray(docs) || docs.every((one) => same(Object(one).id, person)))
-		call.refuse(
-			'this is the only person the key sees in this collection. Without anyone in it, Payload lets every visitor make the first account',
+	return inTurn(`${call.site}/${collection}`, async () => {
+		const { docs } = await call.look(
+			'/{collection}',
+			{ collection },
+			{ limit: '2', depth: '0', 'select[updatedAt]': 'true' },
 		);
-	return remove(call, collection, person);
+		// Nobody left means that the next visitor makes the first account, without a sign-in.
+		if (
+			!Array.isArray(docs) ||
+			docs.every((one) => same(Object(one).id, person))
+		)
+			call.refuse(
+				'this is the only person the key sees in this collection. Without anyone in it, Payload lets every visitor make the first account',
+			);
+		return remove(call, collection, person);
+	});
 }

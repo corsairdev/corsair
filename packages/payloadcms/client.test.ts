@@ -2,18 +2,19 @@ import { send, server, speaks } from './client';
 import type { routes } from './endpoints/routes';
 import { apart, understood } from './filter';
 import { payloadcmsEndpointInputSchemas as inputs } from './index';
+import type { Raw } from './transport';
 
 const ORIGIN = 'https://cms.example.org';
 const options = JSON.stringify({ baseUrl: ORIGIN, key: 'fixture' });
 type Id = keyof typeof routes;
 // Each test checks its own body.
-let calls: { method?: string; url: string; body: unknown }[];
+let calls: { method?: string; url: string; body: Raw }[];
 let replies: Response[];
 // Some replies are broken on purpose.
-const json = (body: unknown, status = 200) =>
+const json = (body: Raw, status = 200) =>
 	new Response(JSON.stringify(body), { status });
 const done = () => new Response(null, { status: 204 });
-const failure = async (call: Promise<unknown>): Promise<Error> =>
+const failure = async (call: Promise<Raw>): Promise<Error> =>
 	call.then(
 		() => {
 			throw new Error('The call was expected to fail');
@@ -27,7 +28,7 @@ beforeEach(() => {
 	replies = [];
 	jest.spyOn(globalThis, 'fetch').mockImplementation(async (url, init) => {
 		const { body } = init ?? {};
-		let read: unknown = body;
+		let read: Raw = body;
 		if (typeof body === 'string')
 			try {
 				read = JSON.parse(body);
@@ -44,7 +45,7 @@ afterEach(() => jest.restoreAllMocks());
 
 const LIST = '/api/posts/count?where%5B_status%5D%5Bexists%5D=true';
 const INIT = '/api/posts/init';
-const unknown = (path: string) =>
+const nowhere = (path: string) =>
 	json(
 		{
 			errors: [
@@ -59,7 +60,7 @@ const unknown = (path: string) =>
 	);
 const missing = () => json({ errors: [{ message: 'Not Found' }] }, 404);
 const kept = () => [missing(), json({ totalDocs: 3 })];
-const live = () => [missing(), unknown('_status')];
+const live = () => [missing(), nowhere('_status')];
 
 it('reads an address as people copy it', () => {
 	for (const [raw, base] of [
@@ -270,7 +271,7 @@ it.each([
 });
 
 it('sorts only by a field the key may filter by', async () => {
-	replies = [unknown('apiToken')];
+	replies = [nowhere('apiToken')];
 	const error = await failure(
 		run('documents.find', { collection: 'posts', sort: '-createdAt,apiToken' }),
 	);
@@ -309,7 +310,7 @@ it.each([
 	// Payload reads author__name as author.name.
 	for (const name of [`author.${field}`, `author__${field}`]) {
 		calls = [];
-		replies = [unknown('author.email'), json({ totalDocs: 1 })];
+		replies = [nowhere('author.email'), json({ totalDocs: 1 })];
 		expect(
 			(
 				await failure(
@@ -351,16 +352,11 @@ it('keeps a text out of the database query of an old version', async () => {
 			`/api/posts/count?where[${field}][equals]='`,
 		]);
 	}
-	// A version that looks at the text itself answers, or refuses it in its own way.
-	for (const reply of [
-		json({ totalDocs: 0 }),
-		json({ errors: [{ message: 'x' }] }, 400),
-	]) {
-		calls = [];
-		replies = [reply, json({ totalDocs: 1 })];
-		await count('author.name', { equals: "O'Brien" });
-		expect(calls).toHaveLength(2);
-	}
+	// With a count as the answer, the text goes on.
+	calls = [];
+	replies = [json({ totalDocs: 0 }), json({ totalDocs: 1 })];
+	await count('author.name', { equals: "O'Brien" });
+	expect(calls).toHaveLength(2);
 	calls = [];
 	for (const [field, rule] of [
 		['title', { equals: "it's" }],
@@ -373,6 +369,57 @@ it('keeps a text out of the database query of an old version', async () => {
 	}
 	expect(calls).toHaveLength(4);
 });
+
+it.each([
+	[
+		'is refused',
+		json(
+			{ errors: [{ message: "' is not allowed as a JSON query value" }] },
+			400,
+		),
+		400,
+		'words without signs only',
+	],
+	[
+		'is not allowed',
+		json({ errors: [{ message: 'x' }] }, 403),
+		403,
+		'may not do this',
+	],
+	['comes too often', json({}, 429), 429, ''],
+	['finds a busy server', json({}, 503), 503, ''],
+	[
+		'has no count in its answer',
+		json({ hello: 1 }),
+		400,
+		'could run such a text',
+	],
+	['gets a page', new Response('<html></html>'), undefined, ''],
+	['gets no answer', undefined, undefined, ''],
+])(
+	'sends no filter when the test of its text %s',
+	async (_, reply, status, words) => {
+		for (const [id, more] of [
+			['documents.count', {}],
+			['documents.find', { sort: 'id' }],
+		] as const) {
+			calls = [];
+			replies = reply ? [reply.clone(), json({ totalDocs: 1 })] : [];
+			if (!reply)
+				jest.mocked(fetch).mockRejectedValueOnce(new TypeError('fetch failed'));
+			const error = await failure(
+				run(id, {
+					collection: 'posts',
+					where: { 'info.text': { equals: "x' OR '1'='1" } },
+					...more,
+				}),
+			);
+			expect('status' in error ? error.status : undefined).toBe(status);
+			expect(error.message).toContain(words);
+			expect(calls.filter(({ url }) => url.includes('OR'))).toEqual([]);
+		}
+	},
+);
 
 it.each([
 	['documents.createDraft', { data: { a: 1 } }, live, 'keeps no drafts'],
@@ -418,7 +465,7 @@ it('leaves people to users.*', async () => {
 		['versions.restore', { versionId: 5 }],
 		['versions.restoreAsDraft', { versionId: 5 }],
 	] as const) {
-		replies = [json({ initialized: false }), unknown('_status')];
+		replies = [json({ initialized: false }), nowhere('_status')];
 		expect(
 			(await failure(run(id, { collection: 'posts', ...more }))).message,
 		).toContain('people who sign in');
@@ -567,8 +614,16 @@ it('changes and deletes exactly the documents that were named', async () => {
 	});
 	const these =
 		'where[id][in][0]=1&where[id][in][1]=b&where[id][in][2]=7&depth=0&select[updatedAt]=true';
+	const read = (updatedAt?: string) =>
+		json({
+			docs: [
+				{ id: 1, updatedAt },
+				{ id: 'b', updatedAt },
+			],
+		});
 	replies = [
 		...kept(),
+		read(before),
 		partly(slug),
 		json({ docs: [{ id: 1, updatedAt: at }] }),
 	];
@@ -578,6 +633,10 @@ it('changes and deletes exactly the documents that were named', async () => {
 		changed: [1],
 		failed: [{ id: 'b', reason: 'The following field is invalid: slug' }],
 		notFound: [7],
+	});
+	expect(last(-3)).toMatchObject({
+		method: 'GET',
+		url: '/api/posts?where[id][in][0]=1&where[id][in][1]=b&where[id][in][2]=7&limit=100&depth=0&draft=true&select[updatedAt]=true',
 	});
 	expect(last(-2)).toEqual({
 		method: 'PATCH',
@@ -592,6 +651,7 @@ it('changes and deletes exactly the documents that were named', async () => {
 	const back = 'the site took it back because another one failed';
 	replies = [
 		...live(),
+		read(before),
 		partly(slug),
 		json({ docs: [{ id: 1, updatedAt: before }] }),
 	];
@@ -605,37 +665,54 @@ it('changes and deletes exactly the documents that were named', async () => {
 		],
 		notFound: [7],
 	});
-	replies = [
-		...live(),
-		partly(slug),
-		json({ docs: [{ id: 1, updatedAt: at }] }),
-	];
-	expect(await run('documents.deleteMany', args)).toMatchObject({
-		deleted: [],
-		failed: [{ id: 'b' }, { id: 1, reason: back }],
-	});
-	replies = [...live(), partly(slug), json({ docs: [] })];
+	// A collection without timestamps still shows what is left.
+	for (const date of [before, undefined]) {
+		replies = [
+			...live(),
+			read(date),
+			partly(slug),
+			json({ docs: [{ id: 1, updatedAt: date }] }),
+		];
+		expect(await run('documents.deleteMany', args)).toMatchObject({
+			deleted: [],
+			failed: [{ id: 'b' }, { id: 1, reason: back }],
+		});
+	}
+	replies = [...live(), read(before), partly(slug), json({ docs: [] })];
 	expect(await run('documents.deleteMany', args)).toMatchObject({
 		deleted: [1],
 		failed: [{ id: 'b' }],
 	});
-	// Without an answer or a date, nobody knows.
-	for (const look of [
-		json({}, 503),
-		json({}),
-		json({ docs: [{ id: 1 }] }),
-		json({ docs: [] }),
+	// Without an answer or a date, nobody knows. A third date can come from someone who saved it since.
+	const later = json({
+		docs: [{ id: 1, updatedAt: '2026-12-01T10:00:01.000Z' }],
+	});
+	for (const [id, word, look] of [
+		...[
+			json({}, 503),
+			json({}),
+			json({ docs: [{ id: 1 }] }),
+			json({ docs: [] }),
+			later.clone(),
+		].map((one) => ['documents.updateMany', 'may be changed', one] as const),
+		...[json({}, 503), json({}), later.clone()].map(
+			(one) => ['documents.deleteMany', 'may be deleted', one] as const,
+		),
 	]) {
-		replies = [...live(), partly(slug), look];
+		replies = [...live(), read(before), partly(slug), look];
 		const error = await failure(
-			run('documents.updateMany', { ...args, data: { b: 2 } }),
+			run(id, {
+				...args,
+				...(id === 'documents.updateMany' && { data: { b: 2 } }),
+			}),
 		);
 		expect('status' in error).toBe(false);
-		expect(error.message).toContain('may be changed');
+		expect(error.message).toContain(word);
 	}
 	// A failure that names no document could be any of them.
 	replies = [
 		...live(),
+		read(before),
 		partly({ message: 'private words of Kim' }),
 		json({ docs: [{ id: 1, updatedAt: at }] }),
 	];
@@ -647,6 +724,7 @@ it('changes and deletes exactly the documents that were named', async () => {
 	});
 	replies = [
 		...live(),
+		read(before),
 		json({ docs: [{ id: 1 }, { id: 'b' }, { id: '7' }], errors: [] }),
 	];
 	expect(await run('documents.deleteMany', args)).toEqual({
@@ -658,10 +736,45 @@ it('changes and deletes exactly the documents that were named', async () => {
 		method: 'DELETE',
 		url: `/api/posts?${these}`,
 	});
-	replies = [...live(), json({ errors: [{ message: 'x' }] }, 400)];
+	replies = [
+		...live(),
+		read(before),
+		json({ errors: [{ message: 'x' }] }, 400),
+	];
 	expect(await failure(run('documents.deleteMany', args))).toMatchObject({
 		status: 400,
 	});
+	// Nothing is sent when the look before it fails. One document alone needs none.
+	calls = [];
+	replies = [...live(), json({}, 503)];
+	expect(await failure(run('documents.deleteMany', args))).toMatchObject({
+		status: 503,
+	});
+	expect(calls.every(({ method }) => method === 'GET')).toBe(true);
+	replies = [...live(), json({ docs: [{ id: 1 }], errors: [] })];
+	expect(await run('documents.deleteMany', { ...args, ids: [1] })).toEqual({
+		deleted: [1],
+		failed: [],
+		notFound: [],
+	});
+	// Half an answer is no list of what was not found.
+	for (const reply of [
+		{ docs: [], errors: {} },
+		{ docs: [] },
+		{ errors: [] },
+		{},
+		{ docs: {}, errors: [] },
+		{ docs: [{}], errors: [] },
+	])
+		for (const [id, more] of [
+			['documents.updateMany', { data: { b: 2 } }],
+			['documents.deleteMany', {}],
+		] as const) {
+			replies = [...live(), read(before), json(reply)];
+			const error = await failure(run(id, { ...args, ...more }));
+			expect('status' in error).toBe(false);
+			expect(error.message).toContain('Check the outcome before retrying');
+		}
 	for (const ids of [
 		[],
 		[1, '1'],
@@ -711,7 +824,7 @@ it('takes the address of no file in data', async () => {
 	// Elsewhere it is a field like any other.
 	replies = [
 		...live(),
-		unknown('filename'),
+		nowhere('filename'),
 		json({ doc: { id: 9, url: 'x' } }, 201),
 	];
 	expect(
@@ -830,7 +943,7 @@ it.each([
 
 it('tells a language by the same documents only', async () => {
 	const at = '2026-12-01T10:00:00.000Z';
-	const doc = (id: number, title: unknown, updatedAt = at) => ({
+	const doc = (id: number, title: Raw, updatedAt = at) => ({
 		id,
 		title,
 		updatedAt,
@@ -948,7 +1061,11 @@ it.each([
 	['says neither', '{}', 'may be changed'],
 	['lists errors only', '{"errors":[{"message":"x"}]}', undefined],
 ])('a change of many whose answer %s', async (_, body, unclear) => {
-	replies = [...live(), new Response(body, { status: 400 })];
+	replies = [
+		...live(),
+		json({ docs: [] }),
+		new Response(body, { status: 400 }),
+	];
 	const error = await failure(
 		run('documents.updateMany', {
 			collection: 'posts',
@@ -962,7 +1079,7 @@ it.each([
 });
 
 it('names a field in a refusal only when it was sent or the site has it', async () => {
-	const refusal = (...names: unknown[]) =>
+	const refusal = (...names: Raw[]) =>
 		json(
 			{
 				errors: [
@@ -991,7 +1108,7 @@ it('names a field in a refusal only when it was sent or the site has it', async 
 		refusal('intro', 'rows.2.name', 'kim.example', 'broken', 'Kim says no', 5),
 		one(),
 		json({ totalDocs: 0 }),
-		unknown('kim.example'),
+		nowhere('kim.example'),
 		json({}, 500),
 	];
 	const { message } = await failure(change());
@@ -1012,7 +1129,7 @@ it('names a field in a refusal only when it was sent or the site has it', async 
 	expect(plain.message).not.toContain('author');
 	// A filter with a field that is not there: the name is not repeated.
 	calls = [];
-	replies = [unknown('kim')];
+	replies = [nowhere('kim')];
 	expect(
 		(
 			await failure(
@@ -1054,7 +1171,7 @@ it('puts no draft of a global in place of the published one', async () => {
 	expect(calls).toHaveLength(1);
 	for (const [answer, id, words] of [
 		[missing(), 'globals.updateDraft', 'keeps no drafts'],
-		[unknown('version._status'), 'globals.updateDraft', 'keeps no drafts'],
+		[nowhere('version._status'), 'globals.updateDraft', 'keeps no drafts'],
 		[json({ totalDocs: 0 }), 'globals.update', 'keeps drafts'],
 	] as const) {
 		replies = [answer];
@@ -1091,7 +1208,7 @@ it('gives back a record whose own fields look like a refusal', async () => {
 });
 
 it('sends the key only to Payload for a file', async () => {
-	const at = (url: unknown, filename: unknown = 'a.txt') =>
+	const at = (url: Raw, filename: Raw = 'a.txt') =>
 		json({ docs: [{ id: 5, filename, url }] });
 	for (const url of [
 		'https://files.example.net/a.txt',
@@ -1202,6 +1319,34 @@ it('leaves somebody in a collection of people', async () => {
 		method: 'DELETE',
 		url: '/api/members/7?depth=0',
 	});
+});
+
+it('deletes people of one collection one after the other', async () => {
+	// A site with two people. Each answer takes a moment, so two calls at once would both see two.
+	let left = [7, 8];
+	jest.mocked(fetch).mockImplementation(async (address, init) => {
+		const { pathname } = new URL(String(address));
+		await new Promise((done) => setTimeout(done, 2));
+		if (pathname.endsWith('/init')) return json({ initialized: true });
+		if (pathname.endsWith('/me')) return json({ user: { id: 5 } });
+		const id = Number(pathname.split('/')[3]);
+		if (init?.method !== 'DELETE')
+			return json({ docs: left.map((one) => ({ id: one })) });
+		left = left.filter((one) => one !== id);
+		return json({ doc: { id } });
+	});
+	const remove = (id: number) =>
+		run('users.delete', { collection: 'members', id });
+	const [first, second] = await Promise.allSettled([remove(7), remove(8)]);
+	expect([first.status, second.status].sort()).toEqual([
+		'fulfilled',
+		'rejected',
+	]);
+	expect(left).toHaveLength(1);
+	// A refusal does not hold up the next one.
+	left = [7, 8];
+	await remove(7);
+	expect(left).toEqual([8]);
 });
 
 it('says in its own words why Payload refused', async () => {
