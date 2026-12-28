@@ -5,7 +5,6 @@ import type {
 
 type AgentRun = PerplexityAiOperationOutputs['agent.get'];
 export type AgentAnswer = PerplexityAiOperationOutputs['agent.getAnswer'];
-type Source = NonNullable<AgentAnswer['sources']>[number];
 
 type Page = {
 	id?: number | null;
@@ -13,19 +12,30 @@ type Page = {
 	url?: string | null;
 	date?: string | null;
 };
+type Hit = Page & {
+	/** An image's page. */
+	origin_url?: string | null;
+	/** Where a finance figure comes from. */
+	sources?: string[] | null;
+};
 /** The parts of a run's output read here. */
 type Item = {
 	type?: string | null;
 	content?: { text?: string | null }[] | null;
-	results?: Page[] | null;
+	results?: Hit[] | null;
 	contents?: Page[] | null;
 };
+type Found = { id?: string; title?: string; url: string; date?: string };
 
 /** What a run stops for: the caller has to answer these before it goes on. */
 const CALLS = new Set(['function_call', 'mcp_approval_request']);
 
-/** How an effort's answer names its sources: `[web:3]`. A named model links them instead. */
-const CITED = /\bweb:(\d+)/g;
+/** What an effort's answer calls the results of a search: `[web:3]`, `[people:3]`. A named model links them instead. */
+const KINDS = new Map([
+	['search_results', 'web'],
+	['people_search_results', 'people'],
+]);
+const CITED = /\b(?:web|people):\d+/g;
 
 /** The most pages listed for an answer that cites none. */
 const MAX_UNCITED = 50;
@@ -44,17 +54,10 @@ export function agentAnswer(run: AgentRun): AgentAnswer {
 				.flatMap(({ content }) => content ?? [])
 				.map((part) => part.text ?? '')
 				.join('');
-	const hits = items.flatMap(({ type, results }) =>
-		type === 'search_results' ? (results ?? []) : [],
-	);
-	const pages = oncePerAddress([
-		...hits,
-		...items.flatMap(({ type, contents }) =>
-			type === 'fetch_url_results' ? (contents ?? []) : [],
-		),
-	]);
-	const ids = new Set([...text.matchAll(CITED)].map(([, id]) => Number(id)));
-	const cited = hits.filter(({ id }) => typeof id === 'number' && ids.has(id));
+	const found = items.flatMap(foundBy);
+	const pages = oncePerAddress(found);
+	const ids = new Set(text.match(CITED));
+	const cited = found.filter(({ id }) => id && ids.has(id));
 	const linked = pages.filter(({ url }) => text.includes(`](${url})`));
 	const last = items.findLastIndex(({ type }) => type === 'message');
 	const calls = running
@@ -69,7 +72,7 @@ export function agentAnswer(run: AgentRun): AgentAnswer {
 		id: run.id as string,
 		status: run.status as AgentAnswer['status'],
 		answer: text || null,
-		sources: running ? [] : sources.map(asSource),
+		sources: running ? [] : sources,
 		sources_found: pages.length,
 		...(calls.length ? { calls } : {}),
 		...(run.model ? { model: run.model } : {}),
@@ -81,20 +84,26 @@ export function agentAnswer(run: AgentRun): AgentAnswer {
 	};
 }
 
-function oncePerAddress(pages: Page[]): Page[] {
-	const seen = new Map<string, Page>();
-	for (const page of pages)
-		if (page.url && !seen.has(page.url)) seen.set(page.url, page);
-	return [...seen.values()];
+/** The pages behind one step of a run. */
+function foundBy({ type, results, contents }: Item): Found[] {
+	const kind = KINDS.get(type ?? '');
+	const hits: Hit[] = [...(results ?? []), ...(contents ?? [])];
+	return hits.flatMap(({ id, title, url, date, origin_url, sources }) => {
+		const page = {
+			...(kind && typeof id === 'number' ? { id: `${kind}:${id}` } : {}),
+			...(title ? { title } : {}),
+			...(date ? { date } : {}),
+		};
+		return [url, origin_url, ...(sources ?? [])]
+			.filter((address) => typeof address === 'string' && address !== '')
+			.map((address) => ({ ...page, url: address as string }));
+	});
 }
 
-function asSource({ id, title, url, date }: Page): Source {
-	return {
-		...(typeof id === 'number' ? { id } : {}),
-		...(title ? { title } : {}),
-		url: url ?? '',
-		...(date ? { date } : {}),
-	};
+function oncePerAddress(pages: Found[]): Found[] {
+	const seen = new Map<string, Found>();
+	for (const page of pages) if (!seen.has(page.url)) seen.set(page.url, page);
+	return [...seen.values()];
 }
 
 /** The web and its pages, for a named model: it has no tools of its own. */
@@ -103,7 +112,11 @@ const READING_TOOLS: PerplexityAiOperationInputs['agent.research']['tools'] = [
 	{ type: 'fetch_url' },
 ];
 
-/** What a long run is sent with beyond what the caller gave. */
+/**
+ * What a long run is sent with beyond what the caller gave. The values are
+ * `unknown` because every operation's input comes through here: inputSchema(id)
+ * has checked them, and this only looks at which ones are there.
+ */
 export function withDefaults(
 	id: string,
 	input: Record<string, unknown>,

@@ -15,7 +15,7 @@ export const definitionData0: Record<string, () => unknown> = {
 			answer: {
 				nullable: true,
 				description:
-					'The text, or JSON text when response_format asked for it. [web:3] cites the source with id 3. null while it is still running, or when it wrote nothing.',
+					'The text, or JSON text when response_format asked for it. [web:3] cites the source with id web:3. null while it is still running, or when it wrote nothing. Cut short when status is incomplete.',
 				type: 'string',
 			},
 			sources: {
@@ -26,7 +26,10 @@ export const definitionData0: Record<string, () => unknown> = {
 					required: ['url'],
 					type: 'object',
 					properties: {
-						id: { type: 'integer' },
+						id: {
+							description: 'web:3 or people:3, as the answer cites it.',
+							type: 'string',
+						},
 						title: { type: 'string' },
 						url: { type: 'string' },
 						date: { type: 'string' },

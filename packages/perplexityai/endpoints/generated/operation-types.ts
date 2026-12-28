@@ -765,7 +765,7 @@ type Out_AgentAnswer = {
 	answer?: string | null | null;
 	sources?: Array<
 		{
-			id?: number | null;
+			id?: string | null;
 			title?: string | null;
 			url?: string | null;
 			date?: string | null;

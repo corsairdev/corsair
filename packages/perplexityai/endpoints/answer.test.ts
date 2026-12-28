@@ -21,6 +21,7 @@ const ctx = {
 	$getAccountId: async () => 'test-account',
 	db: {},
 } as unknown as PerplexityAiContext;
+// `unknown` values: the tests compare what goes out, and its fields differ per operation.
 const sent = () =>
 	(transport.mock.calls.at(-1)![1] as ApiRequestOptions).body as Record<
 		string,
@@ -42,6 +43,7 @@ const message = (text: string) => ({
 	status: 'completed',
 	content: [{ type: 'output_text', text, annotations: [] }],
 });
+// `unknown` items: each test builds only the fields of a step that agentAnswer reads.
 const run = (output: unknown[], extra: object = {}) =>
 	({
 		id: 'resp_1',
@@ -74,7 +76,7 @@ describe('an answer in short', () => {
 			status: 'completed',
 			answer: 'Rust checks ownership [web:3], Zig does not [web:1].',
 			sources: [1, 3].map((id) => ({
-				id,
+				id: `web:${id}`,
 				title: `Page ${id}`,
 				url: `https://example.com/${id}`,
 				date: '2026-12-01',
@@ -100,6 +102,54 @@ describe('an answer in short', () => {
 		);
 		expect(short.sources?.map(({ url }) => url)).toEqual([
 			'https://example.com/2',
+		]);
+	});
+
+	it('keeps the sources of the other searches, and people apart from pages', () => {
+		const short = agentAnswer(
+			run([
+				{ type: 'search_results', results: [page(3)] },
+				{
+					type: 'people_search_results',
+					results: [page(3, 'https://example.com/in/ada')],
+				},
+				message('Ada leads the team [people:3].'),
+			]),
+		);
+		expect(short.sources).toEqual([
+			{
+				id: 'people:3',
+				title: 'Page 3',
+				url: 'https://example.com/in/ada',
+				date: '2026-12-01',
+			},
+		]);
+		expect(short.sources_found).toBe(2);
+		expect(
+			agentAnswer(
+				run([
+					{
+						type: 'finance_results',
+						results: [
+							{
+								category: 'quote',
+								content: '1',
+								sources: ['https://example.com/quote'],
+							},
+						],
+					},
+					{
+						type: 'image_search_results',
+						results: [
+							{ title: 'Tower', origin_url: 'https://example.com/tower' },
+						],
+					},
+					message('It is 1 [finance:1].'),
+				]),
+			).sources,
+		).toEqual([
+			{ url: 'https://example.com/quote' },
+			{ title: 'Tower', url: 'https://example.com/tower' },
 		]);
 	});
 
@@ -209,6 +259,9 @@ describe('long runs', () => {
 			'agent.research',
 			'batches.create',
 		]);
+		// A report that ran out of tokens is cut short: not a finished job.
+		for (const id of ['agent.create', 'agent.research'] as const)
+			expect(meta[id]?.job?.status.failed).toContain('incomplete');
 		for (const [, { idPath, status, cancel }] of jobs) {
 			expect(idPath).toBe('id');
 			expect(perplexityAiOperation(status.op).input.properties).toHaveProperty(
