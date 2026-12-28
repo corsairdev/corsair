@@ -292,8 +292,9 @@ export const routes = {
 		method: 'POST',
 		path: '/panel/companies/{companyId}/add-contact-by-contactId',
 		query: [],
-		riskLevel: 'write',
-		description: 'Link a contact to a company.',
+		riskLevel: 'destructive',
+		description:
+			'Link a contact to a company. The API can not take the link away again.',
 		empty: true,
 		form: ['companyId', 'contactId'],
 	},
@@ -301,8 +302,9 @@ export const routes = {
 		method: 'POST',
 		path: '/panel/companies/{companyId}/add-contact-by-contactEmail',
 		query: [],
-		riskLevel: 'write',
-		description: 'Link the contact with an email address to a company.',
+		riskLevel: 'destructive',
+		description:
+			'Link the contact with an email address to a company. The API can not take the link away again.',
 		empty: true,
 		form: ['companyId', 'contactEmail'],
 	},
@@ -592,9 +594,9 @@ export const routes = {
 		method: 'POST',
 		path: '/panel/contactlist/add-subscriber/{email}/{listId}',
 		query: [],
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
-			'Add a contact to a static list. Emails that are planned for the list go to them too. No call takes them out again: that is done in EngageBay. Automations of the account can start on this and message the contact.',
+			'Add a contact to a static list. Emails that are planned for the list go to the contact too. The API can not take the contact off the list again: people do that in EngageBay. Automations of the account can start on this and message the contact.',
 		empty: true,
 	},
 	'users.list': {

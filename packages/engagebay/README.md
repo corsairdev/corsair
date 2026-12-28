@@ -13,8 +13,8 @@ pnpm add @corsair-dev/engagebay
 | Operation | Operation ID | Risk | Description |
 |-----------|--------------|------|-------------|
 | `broadcasts.send` | `engagebay.api.broadcasts.send` | `destructive` | Email a template at once to up to 100 addresses. Write only to people who agreed to get email: EngageBay bans unsolicited bulk email, and does not say if people who unsubscribed are left out. contacts.getByEmail shows an unsubscribeList. Sending it again emails everybody again. The API has no list of broadcasts, so after an error people have to look in EngageBay before anyone sends again. |
-| `companies.addContact` | `engagebay.api.companies.addContact` | `write` | Link a contact to a company. |
-| `companies.addContactByEmail` | `engagebay.api.companies.addContactByEmail` | `write` | Link the contact with an email address to a company. |
+| `companies.addContact` | `engagebay.api.companies.addContact` | `destructive` | Link a contact to a company. The API can not take the link away again. |
+| `companies.addContactByEmail` | `engagebay.api.companies.addContactByEmail` | `destructive` | Link the contact with an email address to a company. The API can not take the link away again. |
 | `companies.create` | `engagebay.api.companies.create` | `write` | Create a company. EngageBay does not say what happens when there is one with the same name or website, so search first. Automations of the account can start on this. EngageBay can raise the fee of the plan when the account holds more data. |
 | `companies.delete` | `engagebay.api.companies.delete` | `destructive` | Delete a company. It stays in the Trash of EngageBay for 30 days, where people can bring it back. Then it is gone for good. |
 | `companies.get` | `engagebay.api.companies.get` | `read` | Read one company. |
@@ -57,7 +57,7 @@ pnpm add @corsair-dev/engagebay
 | `events.update` | `engagebay.api.events.update` | `destructive` | Change a calendar event. EngageBay does not say if fields you leave out are kept, and there is no call to read one event. So take the event from events.list and send back every field of it that this call takes: name, owner_id, source_type, created_time, contact_ids, company_ids, deal_ids, event_ids, subscriber_id, color, user_data and user_time_zone. Divide start_time and end_time by 1000 and round down. EngageBay does not say if a linked contact gets an email about it. Bookings through a calendar link do send confirmations and reminders. |
 | `forms.addContact` | `engagebay.api.forms.addContact` | `destructive` | Put a contact on a form, as if they had filled it in. A form can send an email to confirm the address and an automatic answer, and automations can start on it. |
 | `forms.list` | `engagebay.api.forms.list` | `read` | List the web forms, with their HTML and settings. |
-| `lists.addContact` | `engagebay.api.lists.addContact` | `write` | Add a contact to a static list. Emails that are planned for the list go to them too. No call takes them out again: that is done in EngageBay. Automations of the account can start on this and message the contact. |
+| `lists.addContact` | `engagebay.api.lists.addContact` | `destructive` | Add a contact to a static list. Emails that are planned for the list go to the contact too. The API can not take the contact off the list again: people do that in EngageBay. Automations of the account can start on this and message the contact. |
 | `lists.list` | `engagebay.api.lists.list` | `read` | List the contact lists. A list with rules is a smart list, which EngageBay fills by itself. |
 | `notes.create` | `engagebay.api.notes.create` | `write` | Add a note to a contact, company or deal. The text can be HTML. A name after @ would email that user, so it is refused. Automations of the account can start on this. |
 | `products.addToContact` | `engagebay.api.products.addToContact` | `write` | Note on a contact that they have a product. Automations of the account can start on this. |
