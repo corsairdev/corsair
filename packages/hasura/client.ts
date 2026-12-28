@@ -799,7 +799,7 @@ async function tables(call: Call, id: Id, args: Loose): Promise<Raw> {
 					);
 				if (args[given] === undefined)
 					call.refuse(
-						`give ${given}, or ${given === 'aggregates' ? 'false' : 'null for none'}. The permission has one that would be gone: ${JSON.stringify(value).slice(0, 80)}`,
+						`give ${given}, or ${given === 'aggregates' ? 'false' : 'null for none'}. The permission has one that would be gone, and tables.get shows it`,
 					);
 			}
 			const whose = { ...own, role };

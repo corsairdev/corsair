@@ -1121,7 +1121,7 @@ it.each([
 	],
 	[
 		{ action: 'select', columns: 'all', role: 'editor', replace: true },
-		'give maxRows, or null for none. The permission has one that would be gone: 5.',
+		'give maxRows, or null for none. The permission has one that would be gone, and tables.get shows it.',
 	],
 	[
 		{ action: 'select', columns: 'all', role: 'sums', replace: true },
@@ -1129,7 +1129,7 @@ it.each([
 	],
 	[
 		{ action: 'insert', columns: 'all', role: 'editor', replace: true },
-		'give preset, or null for none. The permission has one that would be gone: {"author_id":"X-Hasura-User-Id"}.',
+		'give preset, or null for none. The permission has one that would be gone, and tables.get shows it.',
 	],
 	[
 		{
@@ -1139,7 +1139,7 @@ it.each([
 			replace: true,
 			preset: { a: 1 },
 		},
-		'give after, or null for none. The permission has one that would be gone: {"id":5}.',
+		'give after, or null for none. The permission has one that would be gone, and tables.get shows it.',
 	],
 	[
 		{ action: 'select', columns: 'all', table: 'nope' },
@@ -1509,6 +1509,12 @@ it('sets up calls with everything Hasura needs', async () => {
 		'http://metadata.google.internal/x',
 		'http://METADATA.google.internal./x',
 		'http://169.254.169.254/{{A}}',
+		'{{A}}@169.254.169.254/x',
+		'{{A}}169.254.169.254/x',
+		'{{A}}://169.254.169.254',
+		'{{A}}:80@169.254.169.254/x',
+		'{{A}}{{B}}',
+		'http://{{A}}@169.254.169.254/x',
 	])
 		expect([webhook, takes(webhook)]).toEqual([webhook, false]);
 	for (const webhook of [
@@ -1517,6 +1523,9 @@ it('sets up calls with everything Hasura needs', async () => {
 		'https://a.example/{{KEY}}',
 		'https://{{HOST}}/x',
 		'{{BACKEND}}/x',
+		'{{BACKEND}}',
+		'{{BACKEND}}:8080/x',
+		'{{BACKEND}}?a=b@c',
 		'https://metadata.example.org',
 	])
 		expect([webhook, takes(webhook)]).toEqual([webhook, true]);
@@ -1526,6 +1535,20 @@ it('sets up calls with everything Hasura needs', async () => {
 		'DATABASE_URL',
 	])
 		expect(takes(secret, env)).toBe(false);
+	const fills = (value: string) =>
+		valid('scheduledEvents.create', {
+			webhook: secret,
+			at: '2030-01-01T00:00:00Z',
+			headers: [{ name: 'A', value }],
+		});
+	for (const value of [
+		'{{HASURA_GRAPHQL_ADMIN_SECRET}}',
+		'Bearer {{ PG_DATABASE_URL }}',
+		'{{KEY}}{{hasura_graphql_jwt_secret}}',
+	])
+		expect([value, fills(value)]).toEqual([value, false]);
+	for (const value of ['{{KEY}}', 'Bearer {{KEY}}', 'about DATABASE_URL'])
+		expect([value, fills(value)]).toEqual([value, true]);
 });
 
 it('deletes a planned call only when it is there', async () => {

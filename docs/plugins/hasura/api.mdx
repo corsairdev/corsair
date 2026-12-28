@@ -1078,7 +1078,7 @@ await corsair.hasura.api.permissions.set({
 | `preset` | `Record<string, string \| number \| boolean \| null \| JsonValue[] \| Record<string, JsonValue>> \| null` | No | For insert and update: values the role cannot choose, such as &#123;"author_id":"X-Hasura-User-Id"&#125;. null for none |
 | `maxRows` | `number \| null` | No | For select: the most rows of one query. null for no limit |
 | `aggregates` | `boolean` | No | For select: true also allows counts and sums |
-| `replace` | `boolean` | No | true puts this in place of the permission the role has. When that one has a preset, a check after changes, a limit or counts, name it here as well, or null for none |
+| `replace` | `boolean` | No | true puts this in place of the permission the role has. When that one has a preset, a check after changes or a limit, name it here as well, or null for none. When it has counts, give aggregates, or false for none |
 
 <AccordionGroup>
 <Accordion title="table full type">
@@ -1967,7 +1967,7 @@ await corsair.hasura.api.scheduledEvents.create({
 
 `scheduledEvents.delete`
 
-Deletes a planned call, one_off or of a cron trigger, so that it does not happen.
+Deletes a planned call, one_off or of a cron trigger, so that it does not happen. One that is due at this moment can still go out.
 
 **Risk:** `destructive` · **Irreversible**
 
@@ -2178,7 +2178,7 @@ await corsair.hasura.api.sources.list({});
 
 `sql.query`
 
-Runs one SQL SELECT on a Postgres database and gives the rows. It runs as the database user of Hasura and sees all tables, in a transaction in which Postgres refuses changes. It asks for approval all the same, because no check of SQL is complete: functions and operators the database marks as volatile are refused, but one behind a view, a cast or a rule for rows runs with it. rows.list, rows.count and graphql.query read without approval. Give columns of the same name different ones with AS.
+Runs one SQL SELECT on a Postgres database and gives the rows. It runs as the database user of Hasura and sees all tables, in a transaction in which Postgres refuses changes. It counts as a change that wants approval all the same, because no check of SQL is complete: functions and operators the database marks as volatile are refused, but one behind a view, a cast or a rule for rows runs with it. rows.list, rows.count and graphql.query read without approval. Give columns of the same name different ones with AS.
 
 **Risk:** `destructive`
 

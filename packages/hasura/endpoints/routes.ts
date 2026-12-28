@@ -336,7 +336,7 @@ export const routes = {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
-			'Deletes a planned call, one_off or of a cron trigger, so that it does not happen.',
+			'Deletes a planned call, one_off or of a cron trigger, so that it does not happen. One that is due at this moment can still go out.',
 	},
 	'scheduledEvents.listAttempts': {
 		method: 'POST',
@@ -426,7 +426,7 @@ export const routes = {
 		whole: true,
 		riskLevel: 'destructive',
 		description:
-			'Runs one SQL SELECT on a Postgres database and gives the rows. It runs as the database user of Hasura and sees all tables, in a transaction in which Postgres refuses changes. It asks for approval all the same, because no check of SQL is complete: functions and operators the database marks as volatile are refused, but one behind a view, a cast or a rule for rows runs with it. rows.list, rows.count and graphql.query read without approval. Give columns of the same name different ones with AS.',
+			'Runs one SQL SELECT on a Postgres database and gives the rows. It runs as the database user of Hasura and sees all tables, in a transaction in which Postgres refuses changes. It counts as a change that wants approval all the same, because no check of SQL is complete: functions and operators the database marks as volatile are refused, but one behind a view, a cast or a rule for rows runs with it. rows.list, rows.count and graphql.query read without approval. Give columns of the same name different ones with AS.',
 	},
 	'sql.run': {
 		method: 'POST',

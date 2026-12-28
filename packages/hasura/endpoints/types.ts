@@ -2,7 +2,7 @@ import { z } from 'zod';
 import { narrow } from '../filter';
 import { objection, only } from '../language';
 import { exact } from '../numbers';
-import { holdsKeys, inCloud } from '../targets';
+import { fillsKeys, holdsKeys, inCloud } from '../targets';
 
 /** Ids are accepted as text or as a number, so one read from a reply works as it is. */
 const id = z.union([z.string().min(1), z.number()]);
@@ -99,6 +99,7 @@ const headers = z
 					.string()
 					.regex(/^[\x20-\x7e]*$/)
 					.max(4000)
+					.refine((value) => !fillsKeys(value), KEEPS)
 					.optional(),
 				env: z
 					.string()
@@ -297,7 +298,7 @@ export const hasuraEndpointInputSchemas = {
 			.boolean()
 			.optional()
 			.describe(
-				'true puts this in place of the permission the role has. When that one has a preset, a check after changes, a limit or counts, name it here as well, or null for none',
+				'true puts this in place of the permission the role has. When that one has a preset, a check after changes or a limit, name it here as well, or null for none. When it has counts, give aggregates, or false for none',
 			),
 	}),
 	'permissions.delete': z.strictObject({
