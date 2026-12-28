@@ -118,7 +118,7 @@ pnpm add @corsair-dev/frameio
 
 ## Auth
 
-Auth: API key, OAuth 2.0 (default API key). Set `authType` on the plugin factory to pick one.
+Auth: API key, OAuth 2.0, Managed (default API key). Set `authType` on the plugin factory to pick one.
 
 ## Webhooks
 

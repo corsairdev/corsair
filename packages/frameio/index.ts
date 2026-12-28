@@ -11,6 +11,7 @@ import type {
 	RequiredPluginEndpointMeta,
 } from 'corsair/core';
 import { AuthMissingError, getOAuthAccessToken } from 'corsair/core';
+import { resolveManagedAccessToken } from 'corsair/hub';
 import { tryGetStoredKey } from './client';
 import {
 	frameioEndpointSchemas,
@@ -31,8 +32,11 @@ import {
 } from './webhooks';
 
 export type FrameioPluginOptions = {
-	authType?: PickAuth<'api_key' | 'oauth_2'>;
-	/** A pre-issued Adobe IMS access token for the Frame.io V4 API. */
+	authType?: PickAuth<'api_key' | 'oauth_2' | 'managed'>;
+	/**
+	 * A pre-issued Adobe IMS access token for the Frame.io V4 API. `managed`
+	 * ignores it.
+	 */
 	key?: string;
 	hooks?: InternalFrameioPlugin['hooks'];
 	webhookHooks?: InternalFrameioPlugin['webhookHooks'];
@@ -43,9 +47,15 @@ export type FrameioPluginOptions = {
 const webhookTenantFields = ['account_id', 'workspace_id'] as const;
 const FRAMEIO_TOKEN_URL = 'https://ims-na1.adobelogin.com/ims/token/v3';
 
+/**
+ * `api_key`: an access token issued by Adobe IMS. `oauth_2`: a sign-in through
+ * your own Adobe Developer Console app. `managed`: a sign-in through Corsair
+ * Hub, which holds the app and renews the token.
+ */
 export const frameioAuthConfig = {
 	api_key: { account: webhookTenantFields },
 	oauth_2: { account: webhookTenantFields },
+	managed: { account: webhookTenantFields },
 } as const satisfies PluginAuthConfig;
 
 export type FrameioContext = CorsairPluginContext<
@@ -155,6 +165,17 @@ export function frameio<const T extends FrameioPluginOptions>(
 				return accountId && workspaceId && secret
 					? JSON.stringify({ accountId, workspaceId, secret })
 					: '';
+			}
+			// Corsair's Frame.io app issued the token. A missing connection never
+			// falls back to the key option, which is someone's own account.
+			if (options.authType === 'managed' || ctx.authType === 'managed') {
+				if (ctx.authType !== 'managed' || !ctx.keys)
+					throw new AuthMissingError('frameio', 'managed');
+				const token = await tryGetStoredKey(() =>
+					resolveManagedAccessToken(ctx, 'frameio'),
+				);
+				if (!token) throw new AuthMissingError('frameio', 'managed');
+				return token;
 			}
 			if (ctx.authType === 'oauth_2') {
 				return getOAuthAccessToken(ctx, {
