@@ -1,6 +1,6 @@
 import { routes } from './endpoints/routes';
 import type { Problem, Raw, Route } from './transport';
-import { run } from './transport';
+import { before, notSent, run } from './transport';
 
 type Id = keyof typeof routes;
 
@@ -89,6 +89,9 @@ function problem(status: number, body: Raw, id: string): Problem {
 	};
 }
 
+/** How the lead emails look. Instapage takes these without an error while a page has no branded email, and ignores them. */
+const LOOKS = ['fromName', 'replyTo', 'subject', 'customHtml', 'logo'];
+
 /** The team calls take a bare list where the operation has a name for it. */
 function prepare(id: Id, args: Record<string, Raw>) {
 	const { members, emails, ...rest } = args;
@@ -110,17 +113,27 @@ export async function send(
 ) {
 	const { key } = JSON.parse(resolved);
 	const route: Route = routes[id];
-	const reply = await run(
-		id,
-		route,
-		{
-			base: 'https://api.instapage.com/v1',
-			headers: { Authorization: `Bearer ${key}` },
-			secrets: [key],
-		},
-		prepare(id, args),
-		problem,
-	);
+	const account = {
+		base: 'https://api.instapage.com/v1',
+		headers: { Authorization: `Bearer ${key}` },
+		secrets: [key],
+	};
+	if (
+		id === 'leadNotifications.update' &&
+		args.isBranded === undefined &&
+		LOOKS.some((name) => args[name] !== undefined)
+	) {
+		const { data } = Object(
+			await before(() =>
+				run(id, routes['leadNotifications.get'], account, args, problem),
+			),
+		);
+		if (Object(Object(data).setup).isBranded !== true)
+			throw notSent(
+				`Instapage ${id}: this page sends the standard email of Instapage, which ignores these values. Give isBranded true with fromName, replyTo and subject. Nothing was changed.`,
+			);
+	}
+	const reply = await run(id, route, account, prepare(id, args), problem);
 	// A preview is HTML. In its place Instapage can send a refusal as JSON with a good status.
 	if (route.reply === 'text' && /^\s*[[{]/.test(String(reply)))
 		throw new Error(`Instapage ${id}: the answer reports an error.`);

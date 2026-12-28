@@ -306,6 +306,44 @@ it('names the fields of a page that were not accepted', async () => {
 	expect(error.message).not.toContain('private');
 });
 
+it('changes how the emails look only on a page with branded emails', async () => {
+	const change = () =>
+		api.leadNotifications.update({ ...page, subject: 'New lead' });
+	mock.mockClear();
+	for (const setup of [{ isBranded: false }, [], null]) {
+		mock.mockResolvedValueOnce(
+			Response.json({ data: { recipients: [], setup }, meta: {} }),
+		);
+		const error = await failure(change());
+		expect(error.message).toContain('ignores these values');
+		expect(error).toHaveProperty('status', 400);
+	}
+	mock.mockResolvedValueOnce(new Response('busy', { status: 503 }));
+	expect((await failure(change())).message).toContain('Nothing was changed.');
+	expect(mock.mock.calls.map(([, init]) => init?.method)).toEqual([
+		'GET',
+		'GET',
+		'GET',
+		'GET',
+	]);
+	mock.mockResolvedValueOnce(
+		Response.json({
+			data: { recipients: [], setup: { isBranded: true } },
+			meta: {},
+		}),
+	);
+	mock.mockResolvedValueOnce(new Response(null));
+	await change();
+	const [url, init] = mock.mock.calls.at(-1)!;
+	expect(String(url)).toBe(
+		'https://api.instapage.com/v1/workspaces/7068/pages/9371/lead-notifications',
+	);
+	expect([init?.method, JSON.parse(String(init?.body))]).toEqual([
+		'PUT',
+		{ subject: 'New lead' },
+	]);
+});
+
 it('takes an error with a good status for no success', async () => {
 	mock.mockResolvedValueOnce(
 		Response.json({ title: 'ExampleException', details: 'private' }),

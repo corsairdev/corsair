@@ -182,11 +182,33 @@ it('accepts every example in the API reference', () => {
 	}
 });
 
+it('takes its own parsed input again, as the adapters for agents send it', () => {
+	const inputs: [string, z.ZodType, unknown][] = [
+		...every.map((c) => [c.id, c.args] as const),
+		...examples.flatMap((e) =>
+			'input' in e ? [[e.id, e.input] as const] : [],
+		),
+	].map(([id, args]) => [id, instapageEndpointSchemas[id].input, args]);
+	for (const [id, schema, args] of inputs)
+		expect([id, schema.safeParse(schema.parse(args)).success]).toEqual([
+			id,
+			true,
+		]);
+});
+
 it('refuses an unknown argument and a path that leaves its place', async () => {
 	for (const c of every) {
-		await expect(call(c.id, { ...c.args, notAField: 1 })).rejects.toThrow(
-			'notAField',
-		);
+		// The name can be personal, so the error does not repeat it.
+		const extra = call(c.id, { ...c.args, notAField: 1 });
+		await expect(extra).rejects.toMatchObject({
+			status: 400,
+			body: {
+				message: expect.stringContaining(
+					'a field this operation does not know',
+				),
+			},
+		});
+		await expect(extra).rejects.not.toThrow('notAField');
 		for (const name of Object.keys(c.args).filter((n) =>
 			PATHS[c.id]?.includes(n),
 		))
@@ -203,9 +225,12 @@ it('refuses an unknown argument and a path that leaves its place', async () => {
 				'a#b',
 				'a b',
 			])
-				await expect(call(c.id, { ...c.args, [name]: bad })).rejects.toThrow(
-					name,
-				);
+				await expect(
+					call(c.id, { ...c.args, [name]: bad }),
+				).rejects.toMatchObject({
+					status: 400,
+					message: expect.stringContaining(name),
+				});
 	}
 	expect(mock).not.toHaveBeenCalled();
 });
@@ -242,6 +267,8 @@ it('takes a change without an answer as done, and says when it cannot read one',
 			expect(error.message).toContain(words);
 			expect(error.message).toContain('Check the outcome before retrying.');
 			expect(error.message).not.toContain('private');
+			// A status would say that nothing ran.
+			expect(error).not.toHaveProperty('status');
 		}
 	}
 });

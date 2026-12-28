@@ -384,7 +384,7 @@ export const routes = {
 		empty: true,
 		riskLevel: 'destructive',
 		description:
-			'Change single values of the lead emails of a page. The others stay. The list of recipients is replaced as a whole: use leadNotifications.addRecipients or leadNotifications.removeRecipients to change it one by one.',
+			'Change single values of the lead emails of a page. The others stay. How the email looks can change only while isBranded is true. The list of recipients is replaced as a whole: use leadNotifications.addRecipients or leadNotifications.removeRecipients to change it one by one.',
 	},
 	'leadNotifications.addRecipients': {
 		method: 'PUT',
