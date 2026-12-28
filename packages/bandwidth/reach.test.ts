@@ -174,6 +174,18 @@ it.each([
 	['Forward to nobody', '<Bxml><Forward from="+19195551234"/></Bxml>'],
 	['Forward without quotes', '<Bxml><Forward to=911 /></Bxml>'],
 	[
+		'Forward with to behind a text',
+		`<Bxml><Forward from="to='+19195551234'" to="911"/></Bxml>`,
+	],
+	[
+		'Forward with to right after a value',
+		'<Bxml><Forward to="+19195551234" from="x"to="911"/></Bxml>',
+	],
+	[
+		'Forward with to twice',
+		'<Bxml><Forward to="+19195551234" to="911"/></Bxml>',
+	],
+	[
 		'an entity of its own',
 		'<!DOCTYPE Bxml [<!ENTITY e "911">]>' + number('&e;'),
 	],
@@ -192,6 +204,9 @@ it.each([
 	'<Bxml><!-- <PhoneNumber>911</PhoneNumber> --><Hangup/></Bxml>',
 	'<?xml version="1.0" encoding="UTF-8"?>\n<Bxml><Transfer transferCallerId="+19195550000" tag="a>b"><PhoneNumber tag=\'911\'>+19195551234</PhoneNumber><SipUri>sip:sam@example.org</SipUri></Transfer></Bxml>',
 	'<Bxml><Forward to="+19195551234" from="+19195550000"/></Bxml>',
+	// The word to inside the text of another attribute is no destination.
+	`<Bxml><Forward to="+19195551234" callerDisplayName="route to='911'"/></Bxml>`,
+	`<Bxml><Forward callerDisplayName='call to="911"' to = '+19195551234' ></Forward></Bxml>`,
 ])('takes %s', (document) => {
 	expect(callsOnlyReachable(document)).toBe(true);
 });

@@ -127,8 +127,10 @@ function plainXml(document: string) {
 // name is taken whole, or a long one without an end would take very long.
 const TAG =
 	/<(\/?)(?:[\w.-]+:)?([\w.-]+)(?![\w.-])((?:[^<>"']|"[^"<]*"|'[^'<]*')*)>/g;
-/** The value of to in <Forward to="+19195551234">. */
-const TO = /(?:^|\s)(?:[\w.-]+:)?to\s*=\s*(?:"([^"]*)"|'([^']*)')/gi;
+/** One attribute with its whole value, so that a text such as "route to='911'" stays
+ * a text. */
+const ATTRIBUTE =
+	/(?<=^|\s)(?:[\w.-]+:)?([\w.-]+)\s*=\s*(?:"([^"]*)"|'([^']*)')/g;
 
 /**
  * Whether everybody a BXML document calls may be called: each PhoneNumber and SipUri,
@@ -149,9 +151,11 @@ export function callsOnlyReachable(document: string) {
 		const verb = name.toLowerCase();
 		if (closing) return true;
 		if (verb === 'forward') {
-			const targets = [...attributes.matchAll(TO)].map(([, double, single]) =>
-				textOf(double ?? single ?? ''),
-			);
+			// What is left over is no attribute, so nobody can say how it is read.
+			if (/[^\s/]/.test(attributes.replace(ATTRIBUTE, ''))) return false;
+			const targets = [...attributes.matchAll(ATTRIBUTE)]
+				.filter(([, name]) => name!.toLowerCase() === 'to')
+				.map(([, , double, single]) => textOf(double ?? single ?? ''));
 			return (
 				targets.length > 0 &&
 				targets.every((to) => to !== undefined && callable(to.trim()))
