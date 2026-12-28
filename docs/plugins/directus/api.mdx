@@ -181,7 +181,7 @@ await corsair.directus.api.collections.create({
 
 `collections.delete`
 
-Deletes a collection with all its items, their history and its permissions for good. Fields in other collections that point to it are deleted too, and it is refused when a rule of a policy uses one of them. Needs an administrator.
+Deletes a collection with all its items, their history and its permissions for good. Fields in other collections that point to it or list its items are deleted too, and it is refused when a rule of a policy uses one of them. Needs an administrator.
 
 **Risk:** `destructive` · **Irreversible**
 
@@ -469,7 +469,7 @@ await corsair.directus.api.fields.create({
 
 `fields.createLink`
 
-Adds a field that points to one record of another collection, such as the author of an article. When that record is deleted, the field becomes empty. This takes two steps, and the same call again finishes one that stopped in between. Needs an administrator.
+Adds a field that points to one record of another collection, such as the author of an article. When that record is deleted, the field becomes empty. This takes two steps. When it stops in between, collections.get shows whether the link is there, and if not, the same call again adds it. Needs an administrator.
 
 **Risk:** `write`
 
@@ -934,7 +934,7 @@ string | {
 
 `flows.list`
 
-Lists the automations, up to 200, with what starts them. One with trigger event runs by itself: scope names what sets it off, such as items.create, and collections where. flows.run starts the ones with trigger webhook or manual.
+Lists the automations with what starts them. One with trigger event runs by itself: scope names what sets it off, such as items.create, and collections where. flows.run starts the ones with trigger webhook or manual.
 
 **Risk:** `read`
 
@@ -942,7 +942,13 @@ Lists the automations, up to 200, with what starts them. One with trigger event 
 await corsair.directus.api.flows.list({});
 ```
 
-**Input:** _empty object_
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | Records on one page. Left out, 50 |
+| `page` | `number` | No | Page number, from 1 |
+
 
 
 **Output**
@@ -950,6 +956,7 @@ await corsair.directus.api.flows.list({});
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `flows` | `object[]` | Yes | — |
+| `total` | `number \| string \| null` | No | — |
 
 <AccordionGroup>
 <Accordion title="flows full type">
@@ -978,7 +985,7 @@ await corsair.directus.api.flows.list({});
 
 `flows.run`
 
-Starts an automation, which can send emails, call other services or change data. Look it up with flows.list first. result is what it answers, without the headers of the request and the settings of the server.
+Starts an automation, which can send emails, call other services or change data. Look it up with flows.list first. result is what it answers, without the token, the headers of the request and the settings of the server. It can hold whatever the automation reads, so start only one you trust.
 
 **Risk:** `destructive`
 
@@ -1092,7 +1099,7 @@ await corsair.directus.api.folders.delete({ id: '8b7c0f7e-5a0b-4c3d-9e61-0f6f0c1
 
 `folders.list`
 
-Lists the folders of the file library, up to 1000, with the folder each is in.
+Lists the folders of the file library with the folder each is in.
 
 **Risk:** `read`
 
@@ -1105,6 +1112,8 @@ await corsair.directus.api.folders.list({});
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `search` | `string` | No | Words to look for in the name |
+| `limit` | `number` | No | Records on one page. Left out, 50 |
+| `page` | `number` | No | Page number, from 1 |
 
 
 
@@ -1251,7 +1260,7 @@ await corsair.directus.api.items.aggregate({
 
 `items.create`
 
-Adds an item. In a collection with a status field only drafts are saved this way, so the item needs the draft value of that field. Where visitors may read the collection, it needs such a field, and the token has to see the rules for visitors. Without a status field, a site that reads Directus with its own token shows this at once. items.createLive takes the rest. Automations set up in Directus can run on this and send emails. The reply is null where the token may not read what it saved, and notInReply names fields that did not come back: they do not exist, or the token may not use them.
+Adds an item. In a collection with a status field only drafts are saved this way, so Directus has to know a value of it for drafts, which is unarchive_value in collections.get. Where visitors may read the collection, it needs such a field, and the token has to see the rules for visitors. A site that reads Directus with its own token can show drafts too, and has to leave them out itself. items.createLive takes the rest. Automations set up in Directus can run on this and send emails. The reply is null where the token may not read what it saved, and notInReply names fields that did not come back: they do not exist, or the token may not use them.
 
 **Risk:** `write`
 
@@ -1341,7 +1350,7 @@ await corsair.directus.api.items.createLive({
 
 `items.createMany`
 
-Adds up to 100 items, all or none. In a collection with a status field only drafts are saved this way, so the item needs the draft value of that field. Where visitors may read the collection, it needs such a field, and the token has to see the rules for visitors. Without a status field, a site that reads Directus with its own token shows this at once. items.createLive takes the rest. Automations set up in Directus can run on this and send emails. The reply is null where the token may not read what it saved, and notInReply names fields that did not come back: they do not exist, or the token may not use them.
+Adds up to 100 items, all or none. In a collection with a status field only drafts are saved this way, so Directus has to know a value of it for drafts, which is unarchive_value in collections.get. Where visitors may read the collection, it needs such a field, and the token has to see the rules for visitors. A site that reads Directus with its own token can show drafts too, and has to leave them out itself. items.createLive takes the rest. Automations set up in Directus can run on this and send emails. The reply is null where the token may not read what it saved, and notInReply names fields that did not come back: they do not exist, or the token may not use them.
 
 **Risk:** `write`
 
@@ -1551,7 +1560,7 @@ await corsair.directus.api.items.list({
 
 `items.update`
 
-Changes an item. Fields you leave out stay, but a field that holds a list or an object is replaced whole. In a collection with a status field only drafts are saved this way, so the item needs the draft value of that field. Where visitors may read the collection, it needs such a field, and the token has to see the rules for visitors. Without a status field, a site that reads Directus with its own token shows this at once. items.updateLive changes and publishes the rest. Automations set up in Directus can run on this and send emails.
+Changes an item. Fields you leave out stay. JSON and a list of plain values are replaced whole; a list of linked records only takes additions. In a collection with a status field only drafts are saved this way, so Directus has to know a value of it for drafts, which is unarchive_value in collections.get. Where visitors may read the collection, it needs such a field, and the token has to see the rules for visitors. A site that reads Directus with its own token can show drafts too, and has to leave them out itself. items.updateLive changes and publishes the rest. Automations set up in Directus can run on this and send emails.
 
 **Risk:** `write`
 
@@ -1598,7 +1607,7 @@ await corsair.directus.api.items.update({
 
 `items.updateLive`
 
-Changes an item also where visitors see the change at once, and publishes one by its status field. Fields you leave out stay, but a field that holds a list or an object is replaced whole.
+Changes an item also where visitors see the change at once, and publishes one by its status field. Fields you leave out stay. JSON and a list of plain values are replaced whole; a list of linked records only takes additions.
 
 **Risk:** `destructive`
 
@@ -1645,7 +1654,7 @@ await corsair.directus.api.items.updateLive({
 
 `items.updateMany`
 
-Changes up to 100 items in the same way, all or none. Visitors see it at once where they may read the collection. Fields you leave out stay, but a field that holds a list or an object is replaced whole.
+Changes up to 100 items in the same way, all or none. Visitors see it at once where they may read the collection. Fields you leave out stay. JSON and a list of plain values are replaced whole; a list of linked records only takes additions.
 
 **Risk:** `destructive`
 
@@ -1906,7 +1915,7 @@ await corsair.directus.api.revisions.restore({ id: '900012' });
 
 `roles.list`
 
-Lists the roles, up to 200, with their policies and which of them make an administrator.
+Lists the roles with their policies and which of them make an administrator. admin_access is left out where the token may not see every policy.
 
 **Risk:** `read`
 
@@ -1914,7 +1923,13 @@ Lists the roles, up to 200, with their policies and which of them make an admini
 await corsair.directus.api.roles.list({});
 ```
 
-**Input:** _empty object_
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | Records on one page. Left out, 50 |
+| `page` | `number` | No | Page number, from 1 |
+
 
 
 **Output**
@@ -1922,6 +1937,7 @@ await corsair.directus.api.roles.list({});
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `roles` | `object[]` | Yes | — |
+| `total` | `number \| string \| null` | No | — |
 
 <AccordionGroup>
 <Accordion title="roles full type">
@@ -1929,7 +1945,8 @@ await corsair.directus.api.roles.list({});
 ```text
 {
   id: string,
-  name?: string | number | null
+  name?: string | number | null,
+  admin_access?: boolean | number | string | null
 }[]
 ```
 </Accordion>
@@ -1989,7 +2006,7 @@ await corsair.directus.api.singletons.get({
 
 `singletons.update`
 
-Changes a collection that holds a single item, such as the settings of a site. The whole site can show it at once. Fields you leave out stay, but a field that holds a list or an object is replaced whole.
+Changes a collection that holds a single item, such as the settings of a site. The whole site can show it at once. Fields you leave out stay. JSON and a list of plain values are replaced whole; a list of linked records only takes additions.
 
 **Risk:** `destructive`
 
@@ -2256,7 +2273,7 @@ await corsair.directus.api.users.update({ id: '8b7c0f7e-5a0b-4c3d-9e61-0f6f0c1d2
 | `password` | `string` | No | New password |
 | `role` | `string \| null` | No | Id of the role, from roles.list. It decides what the person may do. null takes the role away |
 | `status` | `active \| suspended \| archived` | No | active, or one of the two that cannot sign in |
-| `administrator` | `boolean` | No | true when the role is meant to make an administrator, or when an administrator gets a new password or email. Without it both are refused |
+| `administrator` | `boolean` | No | true when the role is meant to make an administrator, or when an administrator gets a new password or email. Without it both are refused, and so is a new password or email where the token may not see the policies of the user |
 | `first_name` | `string` | No | First name |
 | `last_name` | `string` | No | Last name |
 | `title` | `string` | No | Job title |
@@ -2443,6 +2460,8 @@ await corsair.directus.api.versions.list({ collection: 'articles', id: 12 });
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
+| `limit` | `number` | No | Records on one page. Left out, 50 |
+| `page` | `number` | No | Page number, from 1 |
 | `collection` | `string` | Yes | Name of the collection |
 | `id` | `string \| number` | Yes | Id of the item |
 
@@ -2453,6 +2472,7 @@ await corsair.directus.api.versions.list({ collection: 'articles', id: 12 });
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `versions` | `object[]` | Yes | — |
+| `total` | `number \| string \| null` | No | — |
 
 <AccordionGroup>
 <Accordion title="versions full type">

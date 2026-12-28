@@ -311,6 +311,14 @@ export const directusEndpointInputSchemas = {
 		id: segment.describe('Id of the item'),
 	}),
 	'versions.list': z.strictObject({
+		limit: z
+			.number()
+			.int()
+			.min(1)
+			.max(200)
+			.optional()
+			.describe('Records on one page. Left out, 50'),
+		page: z.number().int().min(1).optional().describe('Page number, from 1'),
 		collection: collection.describe('Name of the collection'),
 		id: id.describe('Id of the item'),
 	}),
@@ -453,6 +461,14 @@ export const directusEndpointInputSchemas = {
 			.min(1)
 			.optional()
 			.describe('Words to look for in the name'),
+		limit: z
+			.number()
+			.int()
+			.min(1)
+			.max(200)
+			.optional()
+			.describe('Records on one page. Left out, 50'),
+		page: z.number().int().min(1).optional().describe('Page number, from 1'),
 	}),
 	'folders.create': z.strictObject({
 		name: z.string().min(1).max(255).describe('Name'),
@@ -757,7 +773,7 @@ export const directusEndpointInputSchemas = {
 				.boolean()
 				.optional()
 				.describe(
-					'true when the role is meant to make an administrator, or when an administrator gets a new password or email. Without it both are refused',
+					'true when the role is meant to make an administrator, or when an administrator gets a new password or email. Without it both are refused, and so is a new password or email where the token may not see the policies of the user',
 				),
 			first_name: z.string().max(255).optional().describe('First name'),
 			last_name: z.string().max(255).optional().describe('Last name'),
@@ -789,7 +805,16 @@ export const directusEndpointInputSchemas = {
 				'true when the role is meant to make an administrator, who may see and change everything. Without it such a role is refused',
 			),
 	}),
-	'roles.list': z.strictObject({}),
+	'roles.list': z.strictObject({
+		limit: z
+			.number()
+			.int()
+			.min(1)
+			.max(200)
+			.optional()
+			.describe('Records on one page. Left out, 50'),
+		page: z.number().int().min(1).optional().describe('Page number, from 1'),
+	}),
 	'comments.list': z.strictObject({
 		limit: z
 			.number()
@@ -854,7 +879,16 @@ export const directusEndpointInputSchemas = {
 				'Conditions on action, collection, item, timestamp and user, such as {"action":{"_eq":"delete"}}. Several fields must all match; _and and _or take lists of conditions. Tests: _eq, _neq, _in, _nin, _lt, _lte, _gt, _gte, _between, _null, _nnull, _empty, _nempty, _contains, _icontains, _ncontains, _starts_with, _ends_with. A linked record is reached by its field, such as {"author":{"last_name":{"_eq":"Example"}}}, and $NOW(-7 days) is a date',
 			),
 	}),
-	'flows.list': z.strictObject({}),
+	'flows.list': z.strictObject({
+		limit: z
+			.number()
+			.int()
+			.min(1)
+			.max(200)
+			.optional()
+			.describe('Records on one page. Left out, 50'),
+		page: z.number().int().min(1).optional().describe('Page number, from 1'),
+	}),
 	'flows.run': z.strictObject({
 		id: guid.describe('Id of the automation, from flows.list'),
 		collection: collection
@@ -920,7 +954,10 @@ export const directusEndpointOutputSchemas = {
 		notInReply: z.array(z.string()).optional(),
 	}),
 	'items.delete': z.looseObject({ deleted: z.array(id) }),
-	'versions.list': z.looseObject({ versions: z.array(version) }),
+	'versions.list': z.looseObject({
+		versions: z.array(version),
+		total: count.nullish(),
+	}),
 	'versions.create': z.looseObject({ version: version.nullable() }),
 	'versions.compare': z.looseObject({
 		outdated: z.boolean(),
@@ -1122,7 +1159,14 @@ export const directusEndpointOutputSchemas = {
 	'users.delete': z.looseObject({ deleted: z.literal(true) }),
 	'users.invite': z.looseObject({ invited: z.literal(true) }),
 	'roles.list': z.looseObject({
-		roles: z.array(z.looseObject({ id: z.string(), name: text.nullish() })),
+		roles: z.array(
+			z.looseObject({
+				id: z.string(),
+				name: text.nullish(),
+				admin_access: flag.nullish(),
+			}),
+		),
+		total: count.nullish(),
 	}),
 	'comments.list': z.looseObject({
 		comments: z.array(
@@ -1161,6 +1205,7 @@ export const directusEndpointOutputSchemas = {
 				schedule: text.nullish(),
 			}),
 		),
+		total: count.nullish(),
 	}),
 	'flows.run': z.looseObject({
 		started: z.literal(true),

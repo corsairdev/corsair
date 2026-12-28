@@ -1,17 +1,18 @@
 import { send, server } from './client';
 import type { routes } from './endpoints/routes';
 import { directusEndpointInputSchemas as inputs } from './index';
+import type { Raw } from './transport';
 
 const ORIGIN = 'https://cms.example.org';
 const options = JSON.stringify({ baseUrl: ORIGIN, key: 'fixture' });
 type Id = keyof typeof routes;
 // Each test checks its own body.
-let calls: { method?: string; url: string; body: unknown }[];
+let calls: { method?: string; url: string; body: Raw }[];
 // Some replies are broken on purpose.
-const json = (body: unknown, status = 200) =>
+const json = (body: Raw, status = 200) =>
 	new Response(JSON.stringify(body), { status });
 const done = () => new Response(null, { status: 204 });
-const failure = async (call: Promise<unknown>): Promise<Error> =>
+const failure = async (call: Promise<Raw>): Promise<Error> =>
 	call.then(
 		() => {
 			throw new Error('The call was expected to fail');
@@ -73,14 +74,14 @@ const rules = (...permissions: object[]) => [
 ];
 
 /** What a token may do that sees all of them. */
-const sees: Record<string, unknown> = Object.fromEntries(
+const sees: Record<string, Raw> = Object.fromEntries(
 	['directus_access', 'directus_policies', 'directus_permissions'].map(
 		(name) => [name, { read: { access: 'full', fields: ['*'] } }],
 	),
 );
 
 /** A small Directus with articles visitors may read, their notes and tags, and a single item. Null is an empty answer. */
-const cms = (): Record<string, unknown> => ({
+const cms = (): Record<string, Raw> => ({
 	'GET /collections/articles': {
 		collection: 'articles',
 		schema: {},
@@ -171,8 +172,8 @@ const cms = (): Record<string, unknown> => ({
 });
 
 /** Answers by method and path. What is not in the table is refused, the way Directus does it. */
-function serve(more: Record<string, unknown> = {}) {
-	const table: Record<string, unknown> = { ...cms(), ...more };
+function serve(more: Record<string, Raw> = {}) {
+	const table: Record<string, Raw> = { ...cms(), ...more };
 	jest.mocked(fetch).mockImplementation(async (url, init) => {
 		const { pathname, search } = new URL(String(url));
 		const visitor = new Headers(init?.headers).has('Authorization')
@@ -325,43 +326,58 @@ it.each([
 	expect(changes()).toEqual([]);
 });
 
-it('takes what no site can show by a status, and nothing where a draft cannot be told', async () => {
+it('takes what no visitor can see, and nothing where a draft cannot be told', async () => {
 	const closed = { 'VISITOR GET /items/articles': undefined };
-	const about = (meta: unknown) => ({
+	const about = (meta: Raw) => ({
 		'GET /collections/articles': { collection: 'articles', meta },
 	});
-	for (const meta of [
-		null,
-		{ archive_field: 'status', unarchive_value: 'published' },
-		{ archive_field: 'status', unarchive_value: null },
-	]) {
-		serve({ ...closed, ...about(meta) });
+	const status = (...choices: Raw[]) => ({
+		'GET /fields/articles': [
+			field('id', 'integer'),
+			field('title'),
+			{ ...field('status'), meta: { options: { choices } } },
+		],
+	});
+	const switched = (value: Raw) => ({
+		archive_field: 'status',
+		archive_value: 'true',
+		unarchive_value: value,
+	});
+	for (const [meta, more] of [
+		[{ archive_field: 'status', unarchive_value: 'published' }, {}],
+		[{ archive_field: 'status', unarchive_value: null }, {}],
+		[switched('false'), {}],
+		[switched('0'), {}],
+		[null, status({ value: 'draft' }, { value: 'Published' })],
+		[{}, status('draft', 'live')],
+	] as const) {
+		serve({ ...closed, ...about(meta), ...more });
+		for (const id of [5, 6])
+			expect(
+				await says('items.update', { ...A, id, data: { title: 'x' } }),
+			).toContain(
+				'Directus knows no value in it for drafts of articles. Use items.updateLive',
+			);
+		expect(
+			await says('items.create', { ...A, data: { title: 'x' } }),
+		).toContain(
+			'Directus knows no value in it for drafts of articles. Use items.createLive',
+		);
+	}
+	expect(changes()).toEqual([]);
+	for (const more of [{}, status(), status('new', 'paid')]) {
+		calls = [];
+		serve({ ...closed, ...about(null), ...more });
 		await run('items.update', { ...A, id: 6, data: { title: 'x' } });
 		await run('items.create', { ...A, data: { title: 'x' } });
 		expect(changes()).toHaveLength(2);
-		if (meta) {
-			expect(
-				await says('items.update', {
-					...A,
-					id: 5,
-					data: { status: 'published' },
-				}),
-			).toContain('no value in it for drafts. Use items.updateLive');
-			expect(
-				await says('items.create', {
-					...A,
-					data: { title: 'x', status: 'published' },
-				}),
-			).toContain('no value in it for drafts. Use items.createLive');
-			expect(changes()).toHaveLength(2);
-		}
-		calls = [];
-		serve(about(meta));
+		serve({ ...about(null), ...more });
 		expect(
 			await says('items.create', { ...A, data: { title: 'x' } }),
 		).toContain('no status field with a value for drafts');
-		expect(changes()).toEqual([]);
+		expect(changes()).toHaveLength(2);
 	}
+	calls = [];
 	serve({
 		'GET /items/articles/5': {
 			id: 5,
@@ -510,6 +526,23 @@ it.each([
 	},
 );
 
+it.each([
+	['versions.list', { ...A, id: 5 }, 'versions'],
+	['folders.list', { search: 'x' }, 'folders'],
+	['flows.list', {}, 'flows'],
+] as const)('%s goes on where a page ends', async (id, args, name) => {
+	serve({ [`GET /${name}`]: json({ data: [], meta: { filter_count: 120 } }) });
+	expect(await run(id, { ...args, limit: 20, page: 3 })).toEqual({
+		[name]: [],
+		total: 120,
+	});
+	expect(calls.at(-1)!.url).toMatch(
+		/sort=(date_created|name),id&limit=20&page=3&meta=filter_count/,
+	);
+	await run(id, args);
+	expect(calls.at(-1)!.url).toContain('limit=50&meta');
+});
+
 it('searches people, files and folders by the fields it shows', async () => {
 	serve({ 'GET /users': [], 'GET /files': [], 'GET /folders': [] });
 	const test = (names: string[], word: string) => ({
@@ -602,6 +635,9 @@ it.each([
 		),
 		true,
 	],
+	// _eq takes one value, also one with a comma in it.
+	[rules({ status: { _eq: 'published,draft' } }), true],
+	[rules({ status: { _in: 'published,draft' } }), false],
 	[rules({}), false],
 	[rules(null as never), false],
 	[rules({ status: { _eq: 'published' } }, {}), false],
@@ -698,7 +734,7 @@ it('saves a draft with the fields of the rules it needs, and asks for all rules 
 });
 
 it('repeats only names of fields the collection has', async () => {
-	const failed = (...names: unknown[]) =>
+	const failed = (...names: Raw[]) =>
 		json(
 			{
 				errors: names.map((name) => ({
@@ -794,6 +830,53 @@ it('adds to a list with every part an old server needs', async () => {
 		extra: { a: [1] },
 		notes: { update: [], delete: [], create: [{ text: 'x' }] },
 	});
+});
+
+it('hides hidden values in what a write gives back', async () => {
+	const saved = {
+		id: 5,
+		title: 'x',
+		door_code: '1234',
+		extra: { door_code: 'a' },
+		author: 'someone',
+		notes: [1],
+		gone: 'y',
+	};
+	const told = { ...saved, door_code: '**********', gone: '**********' };
+	const item = { ...A, id: 5, data: { title: 'x' } };
+	serve({ 'POST /items/articles': saved, 'PATCH /items/articles/5': saved });
+	for (const [id, args] of [
+		['items.create', { ...A, data: { title: 'x' } }],
+		['items.update', item],
+		['items.updateLive', item],
+	] as const)
+		expect(await run(id, args)).toEqual({ item: told });
+	serve({
+		'POST /items/articles': [saved, saved],
+		'PATCH /items/articles': [saved],
+		'GET /items/articles': [{ id: 5 }],
+	});
+	for (const id of ['items.createMany', 'items.createLive'] as const)
+		expect(
+			await run(id, { ...A, items: [{ title: 'x' }, { title: 'x' }] }),
+		).toEqual({ items: [told, told] });
+	expect(
+		await run('items.updateMany', { ...A, ids: [5], data: { title: 'x' } }),
+	).toEqual({ items: [told] });
+	serve({
+		'GET /fields/site': [
+			field('id', 'integer'),
+			field('name'),
+			field('key', 'string', ['conceal']),
+		],
+		'PATCH /items/site': { id: 1, name: 'x', key: 'k' },
+	});
+	expect(
+		await run('singletons.update', { collection: 'site', data: { name: 'x' } }),
+	).toEqual({ item: { id: 1, name: 'x', key: '**********' } });
+	// What was saved is told even where nothing comes back.
+	serve({ 'PATCH /items/articles/5': null });
+	expect(await run('items.update', item)).toEqual({ item: null });
 });
 
 it('tells a token without a view of the collection what it cannot know', async () => {
@@ -1072,6 +1155,10 @@ describe('fields', () => {
 		expect(error.message).toContain(
 			'the field category is there, but maybe not its link to categories',
 		);
+		// The link can be there although its answer got lost, and then the same call is refused.
+		expect(error.message).toContain(
+			'See collections.get: without the link, the same call again adds it',
+		);
 		expect(error).not.toHaveProperty('status');
 		expect(changes().map(({ method, url }) => `${method} ${url}`)).toEqual([
 			'POST /fields/articles',
@@ -1185,8 +1272,8 @@ describe('fields', () => {
 	});
 	const rule = (
 		collection: string,
-		permissions: unknown,
-		validation: unknown = null,
+		permissions: Raw,
+		validation: Raw = null,
 	) => ({ 'GET /permissions': [{ collection, permissions, validation }] });
 	const gone = {
 		'GET /fields/articles/title': field('title'),
@@ -1213,6 +1300,36 @@ describe('fields', () => {
 		[rule('articles', { 'year(title)': { _eq: 1 } }), false],
 		[rule('notes', { article: { title: { _eq: 'x' } } }), false],
 		[rule('notes', { title: { _eq: 'x' } }), true],
+		[rule('notes', { author: { title: { _eq: 'x' } } }), false],
+		[rule('articles', { author: { title: { _eq: 'x' } } }), true],
+		// Where that list leads is not known.
+		[
+			rule('articles', {
+				author: { articles: { _some: { title: { _eq: 'x' } } } },
+			}),
+			false,
+		],
+		[rule('articles', { notes: { _some: { title: { _eq: 'x' } } } }), true],
+		[
+			rule('articles', {
+				notes: { _none: { _and: [{ article: { title: { _eq: 'x' } } }] } },
+			}),
+			false,
+		],
+		[rule('blocks', { 'item:articles': { title: { _eq: 'x' } } }), false],
+		[rule('blocks', { 'item:notes': { title: { _eq: 'x' } } }), true],
+		[
+			rule('people', { '$FOLLOW(articles,author)': { title: { _eq: 'x' } } }),
+			false,
+		],
+		[rule('people', { team: { _eq: '$CURRENT_USER.title' } }), false],
+		[
+			{
+				...rule('articles', { author: { title: { _eq: 'x' } } }),
+				'GET /relations': undefined,
+			},
+			false,
+		],
 		[rule('articles', { status: { _in: ['title'] } }), true],
 		[{ 'GET /permissions': refused('FORBIDDEN') }, false],
 	])(
@@ -1245,6 +1362,29 @@ describe('fields', () => {
 		expect(await says('collections.delete', A)).toContain(
 			'a rule of a policy uses this field or a link to it',
 		);
+		// The list of articles a person has goes with them.
+		serve({
+			...gone,
+			...rule('people', { articles: { _some: { title: { _eq: 'x' } } } }),
+			'GET /relations': [
+				link('articles', 'author', 'people', { one_field: 'articles' }),
+			],
+		});
+		expect(await says('collections.delete', A)).toContain(
+			'a rule of a policy uses this field or a link to it',
+		);
+		serve({
+			...gone,
+			...rule('blocks', { 'item:articles': { _nnull: true } }),
+			'GET /fields/blocks/item': field('item'),
+			'GET /collections/blocks': { collection: 'blocks', meta: null },
+			'GET /relations': [
+				{ ...link('blocks', 'item', ''), related_collection: null },
+			],
+		});
+		expect(
+			await says('fields.delete', { collection: 'blocks', field: 'item' }),
+		).toContain('a rule of a policy uses this field');
 		expect(changes()).toEqual([]);
 		serve(gone);
 		expect(await run('collections.delete', A)).toEqual({ deleted: true });
@@ -1349,7 +1489,7 @@ describe('users', () => {
 	it.each(['boss', 'deputy'])(
 		'gives the rights of an administrator only when that is said (%s)',
 		async (role) => {
-			const who = { id: NO, role: 'boss' };
+			const who = { id: NO, role: 'boss', policies: [] };
 			const table = {
 				'GET /users': [],
 				'POST /users': who,
@@ -1399,6 +1539,125 @@ describe('users', () => {
 			});
 		},
 	);
+	it.each([
+		[
+			'a policy of their own',
+			{
+				policies: [
+					{ policy: { admin_access: false } },
+					{ policy: { admin_access: true } },
+				],
+			},
+			{},
+			'this user is an administrator',
+		],
+		[
+			'a policy without a right to read it',
+			{ policies: [{ policy: null }] },
+			{},
+			'may not see whether this user is',
+		],
+		[
+			'a policy named by its id',
+			{ policies: ['x'] },
+			{},
+			'may not see whether this user is',
+		],
+		['policies that are not shown', {}, {}, 'may not see whether this user is'],
+		[
+			'policies the token may see in part',
+			{ policies: [] },
+			{
+				'GET /permissions/me': {
+					...sees,
+					directus_policies: { read: { access: 'partial', fields: ['*'] } },
+				},
+			},
+			'may not see whether this user is',
+		],
+		[
+			'a role above it that is not shown',
+			{ policies: [], role: 'lost' },
+			{},
+			'may not see whether this role makes',
+		],
+		[
+			'a role with a policy that is not shown',
+			{ policies: [], role: 'odd' },
+			{},
+			'may not see whether this role makes',
+		],
+	])(
+		'asks before somebody with %s gets a new password',
+		async (_, about, more, words) => {
+			const table = {
+				[`GET /users/${NO}`]: { id: NO, role: null, ...about },
+				[`PATCH /users/${NO}`]: { id: NO },
+				'GET /roles': [
+					{ id: 'lost', name: 'Lost', parent: 'hidden', policies: [] },
+					{ id: 'odd', name: 'Odd', policies: [{ policy: null }] },
+				],
+				...more,
+			};
+			for (const change of [
+				{ password: 'example-Passw0rd' },
+				{ email: 'new@example.org' },
+			]) {
+				serve(table);
+				calls = [];
+				expect(
+					await failure(run('users.update', { id: NO, ...change })),
+				).toMatchObject({
+					status: 400,
+					message: expect.stringContaining(words),
+				});
+				expect(changes()).toEqual([]);
+				await run('users.update', { id: NO, ...change, administrator: true });
+				expect(changes().map(({ body }) => body)).toEqual([change]);
+			}
+		},
+	);
+	it('gives a new password to somebody who is known to be no administrator', async () => {
+		for (const about of [
+			{ role: null, policies: [] },
+			{ role: NO, policies: [{ policy: { admin_access: false } }] },
+		]) {
+			calls = [];
+			serve({
+				[`GET /users/${NO}`]: { id: NO, ...about },
+				[`PATCH /users/${NO}`]: { id: NO },
+			});
+			await run('users.update', { id: NO, password: 'example-Passw0rd' });
+			expect(changes()).toHaveLength(1);
+		}
+	});
+	it('lists roles by the page, and says nothing about rights it cannot tell', async () => {
+		serve();
+		expect(await run('roles.list', { limit: 1, page: 3 })).toEqual({
+			roles: [
+				{
+					id: 'deputy',
+					name: 'Deputy',
+					parent: 'boss',
+					admin_access: true,
+					policies: [],
+				},
+			],
+			total: 3,
+		});
+		expect(await run('roles.list', { limit: 1 })).toMatchObject({
+			roles: [{ id: NO, admin_access: false }],
+			total: 3,
+		});
+		serve({ 'GET /permissions/me': undefined });
+		expect(await run('roles.list', {})).toMatchObject({
+			roles: [
+				{ id: NO, admin_access: undefined },
+				{ id: 'boss', admin_access: true },
+				{ id: 'deputy', admin_access: true },
+			],
+		});
+	});
 	it('changes other details of an administrator as they are', async () => {
 		serve({
 			[`GET /users/${NO}`]: { id: NO, role: 'boss' },
@@ -1507,7 +1766,7 @@ describe('flows.run', () => {
 		expect(calls.at(-1)!.body).toEqual({ collection: 'articles', keys: [5] });
 	});
 	it('gives back neither the request nor the settings of the server', async () => {
-		const answer = (body: unknown) => ({
+		const answer = (body: Raw) => ({
 			...flow('webhook', { method: 'POST' }),
 			[`POST /flows/trigger/${NO}`]: new Response(
 				typeof body === 'string' ? body : JSON.stringify(body),
@@ -1536,6 +1795,33 @@ describe('flows.run', () => {
 			started: true,
 			result: 'Hello Bearer **********',
 		});
+	});
+	it('finds the token however JSON spells it', async () => {
+		const hook = (text: string) => ({
+			...flow('webhook', { method: 'POST' }),
+			[`POST /flows/trigger/${NO}`]: new Response(text),
+		});
+		serve(
+			hook(
+				'{"value":"\\u0066ixture","\\u0066ixture":["a \\u0066ixture b"],"n":5}',
+			),
+		);
+		expect(await run('flows.run', { id: NO })).toEqual({
+			started: true,
+			result: { value: '**********', '**********': ['a ********** b'], n: 5 },
+		});
+		serve(hook(`${'x'.repeat(9996)}fixture`));
+		expect(Object(await run('flows.run', { id: NO })).result).toBe(
+			`${'x'.repeat(9996)}****`,
+		);
+		serve(hook('{"pin":12345678}'));
+		expect(
+			await send(
+				JSON.stringify({ baseUrl: ORIGIN, key: '12345678' }),
+				'flows.run',
+				{ id: NO },
+			),
+		).toEqual({ started: true, result: { pin: '**********' } });
 	});
 	it('shows no settings of an automation that can hold keys', async () => {
 		serve({

@@ -40,7 +40,7 @@ export const routes = {
 		empty: true,
 		riskLevel: 'write',
 		description:
-			'Adds an item. In a collection with a status field only drafts are saved this way, so the item needs the draft value of that field. Where visitors may read the collection, it needs such a field, and the token has to see the rules for visitors. Without a status field, a site that reads Directus with its own token shows this at once. items.createLive takes the rest. Automations set up in Directus can run on this and send emails. The reply is null where the token may not read what it saved, and notInReply names fields that did not come back: they do not exist, or the token may not use them.',
+			'Adds an item. In a collection with a status field only drafts are saved this way, so Directus has to know a value of it for drafts, which is unarchive_value in collections.get. Where visitors may read the collection, it needs such a field, and the token has to see the rules for visitors. A site that reads Directus with its own token can show drafts too, and has to leave them out itself. items.createLive takes the rest. Automations set up in Directus can run on this and send emails. The reply is null where the token may not read what it saved, and notInReply names fields that did not come back: they do not exist, or the token may not use them.',
 	},
 	'items.createMany': {
 		method: 'POST',
@@ -50,7 +50,7 @@ export const routes = {
 		empty: true,
 		riskLevel: 'write',
 		description:
-			'Adds up to 100 items, all or none. In a collection with a status field only drafts are saved this way, so the item needs the draft value of that field. Where visitors may read the collection, it needs such a field, and the token has to see the rules for visitors. Without a status field, a site that reads Directus with its own token shows this at once. items.createLive takes the rest. Automations set up in Directus can run on this and send emails. The reply is null where the token may not read what it saved, and notInReply names fields that did not come back: they do not exist, or the token may not use them.',
+			'Adds up to 100 items, all or none. In a collection with a status field only drafts are saved this way, so Directus has to know a value of it for drafts, which is unarchive_value in collections.get. Where visitors may read the collection, it needs such a field, and the token has to see the rules for visitors. A site that reads Directus with its own token can show drafts too, and has to leave them out itself. items.createLive takes the rest. Automations set up in Directus can run on this and send emails. The reply is null where the token may not read what it saved, and notInReply names fields that did not come back: they do not exist, or the token may not use them.',
 	},
 	'items.createLive': {
 		method: 'POST',
@@ -70,7 +70,7 @@ export const routes = {
 		empty: true,
 		riskLevel: 'destructive',
 		description:
-			'Changes up to 100 items in the same way, all or none. Visitors see it at once where they may read the collection. Fields you leave out stay, but a field that holds a list or an object is replaced whole.',
+			'Changes up to 100 items in the same way, all or none. Visitors see it at once where they may read the collection. Fields you leave out stay. JSON and a list of plain values are replaced whole; a list of linked records only takes additions.',
 	},
 	'singletons.update': {
 		method: 'PATCH',
@@ -80,7 +80,7 @@ export const routes = {
 		empty: true,
 		riskLevel: 'destructive',
 		description:
-			'Changes a collection that holds a single item, such as the settings of a site. The whole site can show it at once. Fields you leave out stay, but a field that holds a list or an object is replaced whole.',
+			'Changes a collection that holds a single item, such as the settings of a site. The whole site can show it at once. Fields you leave out stay. JSON and a list of plain values are replaced whole; a list of linked records only takes additions.',
 	},
 	'items.deleteMany': {
 		method: 'DELETE',
@@ -107,7 +107,7 @@ export const routes = {
 		empty: true,
 		riskLevel: 'write',
 		description:
-			'Changes an item. Fields you leave out stay, but a field that holds a list or an object is replaced whole. In a collection with a status field only drafts are saved this way, so the item needs the draft value of that field. Where visitors may read the collection, it needs such a field, and the token has to see the rules for visitors. Without a status field, a site that reads Directus with its own token shows this at once. items.updateLive changes and publishes the rest. Automations set up in Directus can run on this and send emails.',
+			'Changes an item. Fields you leave out stay. JSON and a list of plain values are replaced whole; a list of linked records only takes additions. In a collection with a status field only drafts are saved this way, so Directus has to know a value of it for drafts, which is unarchive_value in collections.get. Where visitors may read the collection, it needs such a field, and the token has to see the rules for visitors. A site that reads Directus with its own token can show drafts too, and has to leave them out itself. items.updateLive changes and publishes the rest. Automations set up in Directus can run on this and send emails.',
 	},
 	'items.updateLive': {
 		method: 'PATCH',
@@ -117,7 +117,7 @@ export const routes = {
 		empty: true,
 		riskLevel: 'destructive',
 		description:
-			'Changes an item also where visitors see the change at once, and publishes one by its status field. Fields you leave out stay, but a field that holds a list or an object is replaced whole.',
+			'Changes an item also where visitors see the change at once, and publishes one by its status field. Fields you leave out stay. JSON and a list of plain values are replaced whole; a list of linked records only takes additions.',
 	},
 	'items.delete': {
 		method: 'DELETE',
@@ -131,6 +131,7 @@ export const routes = {
 	'versions.list': {
 		method: 'GET',
 		path: '/versions',
+		query: ['limit', 'page'],
 		riskLevel: 'read',
 		description:
 			'Lists the versions of an item: changes kept beside it that are not on the site yet.',
@@ -271,10 +272,10 @@ export const routes = {
 	'folders.list': {
 		method: 'GET',
 		path: '/folders',
-		query: ['search'],
+		query: ['search', 'limit', 'page'],
 		riskLevel: 'read',
 		description:
-			'Lists the folders of the file library, up to 1000, with the folder each is in.',
+			'Lists the folders of the file library with the folder each is in.',
 	},
 	'folders.create': {
 		method: 'POST',
@@ -335,7 +336,7 @@ export const routes = {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
-			'Deletes a collection with all its items, their history and its permissions for good. Fields in other collections that point to it are deleted too, and it is refused when a rule of a policy uses one of them. Needs an administrator.',
+			'Deletes a collection with all its items, their history and its permissions for good. Fields in other collections that point to it or list its items are deleted too, and it is refused when a rule of a policy uses one of them. Needs an administrator.',
 	},
 	'fields.create': {
 		method: 'POST',
@@ -355,7 +356,7 @@ export const routes = {
 		empty: true,
 		riskLevel: 'write',
 		description:
-			'Adds a field that points to one record of another collection, such as the author of an article. When that record is deleted, the field becomes empty. This takes two steps, and the same call again finishes one that stopped in between. Needs an administrator.',
+			'Adds a field that points to one record of another collection, such as the author of an article. When that record is deleted, the field becomes empty. This takes two steps. When it stops in between, collections.get shows whether the link is there, and if not, the same call again adds it. Needs an administrator.',
 	},
 	'fields.update': {
 		method: 'PATCH',
@@ -431,9 +432,10 @@ export const routes = {
 	'roles.list': {
 		method: 'GET',
 		path: '/roles',
+		query: ['limit', 'page'],
 		riskLevel: 'read',
 		description:
-			'Lists the roles, up to 200, with their policies and which of them make an administrator.',
+			'Lists the roles with their policies and which of them make an administrator. admin_access is left out where the token may not see every policy.',
 	},
 	'comments.list': {
 		method: 'GET',
@@ -473,9 +475,10 @@ export const routes = {
 	'flows.list': {
 		method: 'GET',
 		path: '/flows',
+		query: ['limit', 'page'],
 		riskLevel: 'read',
 		description:
-			'Lists the automations, up to 200, with what starts them. One with trigger event runs by itself: scope names what sets it off, such as items.create, and collections where. flows.run starts the ones with trigger webhook or manual.',
+			'Lists the automations with what starts them. One with trigger event runs by itself: scope names what sets it off, such as items.create, and collections where. flows.run starts the ones with trigger webhook or manual.',
 	},
 	'flows.run': {
 		method: 'POST',
@@ -486,6 +489,6 @@ export const routes = {
 		reply: 'text',
 		riskLevel: 'destructive',
 		description:
-			'Starts an automation, which can send emails, call other services or change data. Look it up with flows.list first. result is what it answers, without the headers of the request and the settings of the server.',
+			'Starts an automation, which can send emails, call other services or change data. Look it up with flows.list first. result is what it answers, without the token, the headers of the request and the settings of the server. It can hold whatever the automation reads, so start only one you trust.',
 	},
 } as const satisfies Record<string, Route>;

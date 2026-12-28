@@ -68,16 +68,42 @@ export const deeds = (
 		);
 	});
 
-/** Whether a rule names a field of its own collection, or one of a linked collection. */
-export const uses = (rule: Raw, field: string, own: boolean): boolean =>
-	Object(rule) === rule &&
-	Object.entries(rule as object).some(
-		([name, part]) =>
-			(own &&
-				!Array.isArray(rule) &&
-				name.replace(/^\w+\((.*)\)$/, '$1') === field) ||
-			uses(part, field, own || !(Array.isArray(rule) || name.startsWith('_'))),
-	);
+/**
+ * Whether a rule needs this field of this collection. `leads` tells where a link goes. Where it
+ * can't, the name alone counts.
+ */
+export function uses(
+	rule: Raw,
+	gone: readonly [collection: string, field: string],
+	leads: (from: string, name: string) => string | undefined,
+	at?: string,
+): boolean {
+	const [collection, field] = gone;
+	// A rule can compare with a field of the user, such as $CURRENT_USER.team.
+	if (typeof rule === 'string')
+		return /^\$CURRENT_\w+\./.test(rule) && rule.split('.').includes(field);
+	if (Array.isArray(rule))
+		return rule.some((one) => uses(one, gone, leads, at));
+	return Object.entries(Object(rule)).some(([name, part]) => {
+		if (/^_(and|or|some|none)$/.test(name)) return uses(part, gone, leads, at);
+		// year(date), item:articles for a link to any collection, or $FOLLOW(articles,author)
+		const follows = name.startsWith('$');
+		const [first = '', second] = name
+			.replace(/^\$?\w+\((.*)\)$/, '$1')
+			.split(/[:,]/)
+			.map((one) => one.trim());
+		const own = at === undefined || at === collection;
+		return (
+			(follows ? second === field : own && first === field) ||
+			uses(
+				part,
+				gone,
+				leads,
+				follows ? first : (second ?? (at && leads(at, first))),
+			)
+		);
+	});
+}
 
 /** Whether a rule for reading leaves out every record that has this value in this field. */
 // A rule can hold any JSON.
@@ -95,11 +121,13 @@ export function hides(rule: Raw, field: string, value: Raw): boolean {
 		if (name !== field) return false;
 		// Some databases take Draft, draft and one with a space behind it for the same.
 		return Object.entries(Object(part)).some(([test, wanted]) =>
-			test === '_eq' || test === '_in'
-				? !texts(wanted).map(loose).includes(loose(text))
-				: test === '_neq'
-					? wanted === value
-					: test === '_nin' && texts(wanted).includes(text),
+			test === '_eq'
+				? loose(String(wanted)) !== loose(text)
+				: test === '_in'
+					? !texts(wanted).map(loose).includes(loose(text))
+					: test === '_neq'
+						? wanted === value
+						: test === '_nin' && texts(wanted).includes(text),
 		);
 	});
 }
