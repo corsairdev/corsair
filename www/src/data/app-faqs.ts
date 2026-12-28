@@ -196,7 +196,7 @@ export const APP_FAQS: Record<string, IntegrationFaqItem[]> = {
 			id: 'calendar',
 			question: 'Does the Outlook MCP server include the calendar?',
 			answer:
-				'Yes. In Corsair, Outlook covers mail, folders, contacts and calendars. Your agent can create and change events, see when people are free and suggest a time for a meeting.',
+				'Yes. In Corsair, Outlook covers mail, folders, contacts and calendars. Your agent can create, change and move meetings. With a work or school account, it can also see when people are free and suggest a time. Microsoft does not offer that for personal accounts.',
 		},
 	],
 	googlesheets: [

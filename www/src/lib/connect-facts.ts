@@ -270,7 +270,9 @@ const FACTS: Record<string, ConnectFact[]> = {
 		},
 		{
 			label: 'Personal account',
-			text: 'Accounts from outlook.com, hotmail.com and live.com work.',
+			text: 'Accounts from outlook.com, hotmail.com and live.com work. To see when other people are free, you need a work or school account.',
+			source:
+				'https://learn.microsoft.com/en-us/graph/api/calendar-getschedule',
 		},
 		{
 			label: 'Work account',
@@ -295,7 +297,7 @@ const FACTS: Record<string, ConnectFact[]> = {
 		},
 		{
 			label: 'Which spreadsheets',
-			text: 'Every one that your Google account can open. Your agent finds it by name, so you paste no link.',
+			text: 'Every one that your Google account can open. Your agent finds it by name, so you paste no link. For a file in a shared drive, paste the link.',
 		},
 		{
 			label: 'Approval',

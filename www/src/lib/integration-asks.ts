@@ -81,7 +81,7 @@ const ASKS: Record<string, string[]> = {
 	outlook: [
 		'Find unread Outlook emails from the last 2 days that need a reply and summarize them.',
 		'Draft an email to Maria Lopez that moves our call to Friday. Do not send it.',
-		'Find a 30-minute slot next week when Tom Reed and I are both free.',
+		'Show my Outlook meetings for next week and tell me where I have a free half hour.',
 		'Create a folder called Invoices and move the emails with an invoice into it.',
 	],
 	googlesheets: [
