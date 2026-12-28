@@ -1021,6 +1021,19 @@ it('compares a new payee by name before and by IBAN after the transfer', async (
 				...c.response,
 				warning: expect.stringContaining('could not be read afterwards'),
 			});
+		// A number is an ID too. A reply without one can't be checked, and says so.
+		const numbered = structuredClone(c.response);
+		put(numbered, group + '.beneficiary_id', 42);
+		expect(await run(id, args, [numbered, saved(iban)])).toEqual(numbered);
+		expect(String(mock().mock.calls.at(-1)![0])).toContain(
+			'/v2/sepa/beneficiaries/42',
+		);
+		const nameless = structuredClone(c.response);
+		put(nameless, group + '.beneficiary_id', undefined);
+		expect(await run(id, args, [nameless])).toMatchObject({
+			warning: expect.stringContaining('could not be read afterwards'),
+		});
+		expect(mock()).toHaveBeenCalledTimes(1);
 	}
 });
 it('takes the first reply when the same request is repeated, and never asks for a new key then', async () => {

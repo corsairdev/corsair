@@ -528,14 +528,17 @@ export async function sendAuthorized(ctx: Caller, id: Id, args: Fields) {
 	let unread = false;
 	if (payee && !problem) {
 		// The transfer is made, so a read that fails here must not look like a failure of it.
-		const found = await withRenewal(ctx, 'write', (key) =>
-			send(
-				key,
-				'beneficiaries.get',
-				{ id: payee.saved },
-				routes['beneficiaries.get'],
-			),
-		).catch(() => undefined);
+		const found =
+			payee.saved === undefined
+				? undefined
+				: await withRenewal(ctx, 'write', (key) =>
+						send(
+							key,
+							'beneficiaries.get',
+							{ id: payee.saved },
+							routes['beneficiaries.get'],
+						),
+					).catch(() => undefined);
 		const iban = at(found, 'beneficiary.iban');
 		// An IBAN that is hidden or missing can't be compared.
 		unread = typeof iban !== 'string' || /[*•]|X{4}/.test(iban);

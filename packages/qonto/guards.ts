@@ -450,9 +450,11 @@ export function newPayee(id: Id, args: Fields, reply: Unchecked) {
 	const iban = group && at(args, group + '.beneficiary.iban');
 	const saved =
 		group && at(reply, group.replace('body.', '') + '.beneficiary_id');
-	return typeof iban === 'string' && typeof saved === 'string'
-		? { iban, saved }
-		: undefined;
+	if (typeof iban !== 'string') return;
+	// Without an ID nobody can read the payee, and the caller has to hear that.
+	const known =
+		typeof saved === 'number' || (typeof saved === 'string' && saved !== '');
+	return { iban, saved: known ? String(saved) : undefined };
 }
 export const sameIban = (one: Unchecked, other: Unchecked) =>
 	solid(one) === solid(other);
