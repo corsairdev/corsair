@@ -779,8 +779,8 @@ it('keeps the contents of a large export', async () => {
 		}),
 	);
 	const file = (await call('jobs.download', { JobId: '1' })) as Json;
-	expect(Buffer.from(String(file.contentBase64), 'base64')).toHaveLength(
-		2_000_000,
+	expect(Buffer.from(String(file.contentBase64), 'base64')).toEqual(
+		Buffer.alloc(2_000_000, 7),
 	);
 });
 it('names the fields of a refused conversion', async () => {

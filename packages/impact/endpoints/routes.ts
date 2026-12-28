@@ -497,7 +497,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description:
-			'Correct an action or one line of it, before its locking date. Every change, a note too, works the payout out again with the contract that is active now. Amount is the new total of the order in whole units of the currency the action was reported in: 0 reverses the action and the partner gets nothing. For one line give Sku with its new Quantity and Amount. A DispositionCode of your own can approve or reject the action, and with open-ended locking a correction of the whole order always does one of the two. The partner sees the change and its reason, such as CONS_FRAUD. An action takes 1,000 corrections at most. Payouts for a task cannot be corrected, only reversed. impact.com works on it in the background: look at ErrorType and ErrorReason in brandSubmissions.get, because Complete alone does not mean that it worked.',
+			'Correct an action or one line of it, before its locking date. Every change, a note too, works the payout out again with the contract that is active now. Amount is the new total of the order in whole units of the currency the action was reported in: 0 reverses the action and the partner gets nothing. For one line give Sku with its new Quantity and Amount. A DispositionCode of your own can approve or reject the action, and with open-ended locking a correction of the whole order always does one of the two. The partner sees the change and its reason, such as CONS_FRAUD. An action takes 1,000 corrections at most. Payouts for a task cannot be corrected, only reversed. impact.com works on it in the background: look at ErrorType and ErrorReason in brandSubmissions.get, because Complete alone does not mean that it worked. A reply without QueuedUri was accepted too: look for it in brandSubmissions.list, and do not send it again.',
 		side: 'brand',
 		urlencoded: true,
 		says: { Status: 'ok|queued' },
@@ -508,7 +508,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description:
-			'Reverse an action before its locking date, so that the payout that is pending for it is cancelled. A payout that is due already is not taken back, and an action that follows from this one can stay and still be paid. The partner sees the reason. Until it locks it can be restored in impact.com, not here. impact.com works on it in the background: look at ErrorType and ErrorReason in brandSubmissions.get, because Complete alone does not mean that it worked.',
+			'Reverse an action before its locking date, so that the payout that is pending for it is cancelled. A payout that is due already is not taken back, and an action that follows from this one can stay and still be paid. The partner sees the reason. Until it locks it can be restored in impact.com, not here. impact.com works on it in the background: look at ErrorType and ErrorReason in brandSubmissions.get, because Complete alone does not mean that it worked. A reply without QueuedUri was accepted too: look for it in brandSubmissions.list, and do not send it again.',
 		side: 'brand',
 		urlencoded: true,
 		says: { Status: 'ok|queued' },
@@ -519,7 +519,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description:
-			'Report a sale, lead or install, so that the partner behind it is paid. Name the event with EventTypeId, EventTypeCode or ActionTrackerId, and the partner with ClickId, OrderPromoCode, CustomerId or another trace. MediaPartnerId credits a partner no matter what the traces say, so only use it on purpose. Amounts are in whole currency units. For a task of a creator, with CreatorCampaignId, Amount is the payout itself and not the order: it cannot be corrected later, only reversed. impact.com works on it in the background: look at ErrorType and ErrorReason in brandSubmissions.get, because Complete alone does not mean that it worked.',
+			'Report a sale, lead or install, so that the partner behind it is paid. Name the event with EventTypeId, EventTypeCode or ActionTrackerId, and the partner with ClickId, OrderPromoCode, CustomerId or another trace. MediaPartnerId credits a partner no matter what the traces say, so only use it on purpose. Amounts are in whole currency units. For a task of a creator, with CreatorCampaignId, Amount is the payout itself and not the order: it cannot be corrected later, only reversed. impact.com works on it in the background: look at ErrorType and ErrorReason in brandSubmissions.get, because Complete alone does not mean that it worked. A reply without QueuedUri was accepted too: look for it in brandSubmissions.list, and do not send it again.',
 		items: 'Items',
 		custom: 'Custom',
 		side: 'brand',
@@ -1892,7 +1892,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description:
-			'Have pages checked for the rules of a program. With Monitored true impact.com keeps checking them, as often as Cadence says. AdvertiserId and CampaignId name the brand and the program. The end of QueuedUri is the ID for agencyCompliance.getStatus.',
+			'Have pages checked for the rules of a program. With Monitored true impact.com keeps checking them, as often as Cadence says. AdvertiserId and CampaignId name the brand and the program. The end of QueuedUri is the ID for agencyCompliance.getStatus. Keep it, because no list shows it again. A reply without one was accepted too, so do not send it again: ask impact.com.',
 		side: 'agency',
 		says: { Status: 'ok|queued' },
 	},
@@ -1935,7 +1935,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'read',
 		description:
-			'Download the file of an export job that is COMPLETED, up to 32 MB. Export a shorter time or fewer rows when it is larger.',
+			'Download the file of an export job that is COMPLETED, up to 32 MB. Export a shorter time or fewer rows when it is larger. A reply with contentOmitted and no fileId has no file in it: where this runs, files of that size are not kept, so export less.',
 		side: 'any',
 		binary: true,
 		filename: 'result.csv',
