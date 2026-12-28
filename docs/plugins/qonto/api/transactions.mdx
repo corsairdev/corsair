@@ -1,0 +1,734 @@
+---
+title: "Qonto API: Transactions"
+sidebarTitle: "Transactions"
+description: "Qonto API reference for Transactions: 7 `qonto.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Qonto API reference](/plugins/qonto/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`transactions.get`
+
+Read one transaction. Its labels, attachments and VAT come with it when you ask for them in includes.
+
+**Risk:** `read`
+
+```ts
+await corsair.qonto.api.transactions.get({ id: '7b7a5ed6-3903-4782-889d-b4f64bd7bef9' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | UUID of the transaction to retrieve. |
+| `includes` | `(vat_details \| labels \| attachments)[]` | No | Use this parameter to embed the associated resources (labels, attachments and/or VAT details) of the transactions in the JSON response. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `transaction` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="transaction full type">
+
+```text
+{
+  id?: number | string | null,
+  transaction_id?: number | string | null,
+  amount?: number | string | null,
+  amount_cents?: number | string | null,
+  settled_balance?: number | string | null,
+  settled_balance_cents?: number | string | null,
+  attachment_ids?: (number | string | null)[] | null,
+  logo?: {
+    small?: string | null,
+    medium?: string | null
+  } | null,
+  local_amount?: number | string | null,
+  local_amount_cents?: number | string | null,
+  side?: string | null,
+  operation_type?: string | null,
+  currency?: string | null,
+  local_currency?: string | null,
+  label?: string | null,
+  clean_counterparty_name?: string | null,
+  settled_at?: string | null,
+  emitted_at?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  status?: string | null,
+  note?: string | null,
+  reference?: string | null,
+  vat_amount?: number | string | null,
+  vat_amount_cents?: number | string | null,
+  vat_rate?: number | string | null,
+  initiator_id?: number | string | null,
+  label_ids?: (number | string | null)[] | null,
+  attachment_lost?: boolean | null,
+  attachment_required?: boolean | null,
+  card_last_digits?: string | null,
+  card_id?: number | string | null,
+  transfer_id?: number | string | null,
+  category?: string | null,
+  cashflow_category?: {
+    id?: number | string | null,
+    name?: string | null
+  } | null,
+  cashflow_subcategory?: {
+    id?: number | string | null,
+    name?: string | null
+  } | null,
+  subject_type?: string | null,
+  bank_account_id?: number | string | null,
+  is_external_transaction?: boolean | null,
+  attachments?: {
+    id?: number | string | null,
+    created_at?: string | null,
+    file_name?: string | null,
+    file_size?: string | null,
+    file_content_type?: string | null,
+    url?: string | null,
+    probative_attachment?: {
+      status?: string | null,
+      file_name?: string | null,
+      file_content_type?: string | null,
+      file_size?: string | null,
+      url?: string | null
+    } | null
+  }[] | null,
+  labels?: {
+    id?: number | string | null,
+    name?: string | null,
+    parent_id?: number | string | null
+  }[] | null,
+  vat_details?: {
+    items?: {
+      amount?: number | string | null,
+      amount_cents?: number | string | null,
+      amount_excluding_vat?: number | string | null,
+      amount_excluding_vat_cents?: number | string | null,
+      rate?: number | string | null
+    }[] | null
+  } | null,
+  transfer?: {
+    counterparty_account_number?: string | null,
+    counterparty_account_number_format?: string | null,
+    counterparty_bank_identifier?: string | null,
+    counterparty_bank_identifier_format?: string | null
+  } | null,
+  income?: {
+    counterparty_account_number?: string | null,
+    counterparty_account_number_format?: string | null,
+    counterparty_bank_identifier?: string | null,
+    counterparty_bank_identifier_format?: string | null
+  } | null,
+  swift_income?: {
+    counterparty_account_number?: string | null,
+    counterparty_account_number_format?: string | null,
+    counterparty_bank_identifier?: string | null,
+    counterparty_bank_identifier_format?: string | null
+  } | null,
+  direct_debit?: {
+    counterparty_account_number?: string | null,
+    counterparty_account_number_format?: string | null,
+    counterparty_bank_identifier?: string | null,
+    counterparty_bank_identifier_format?: string | null,
+    unique_mandate_reference?: string | null
+  } | null,
+  check?: {
+    check_number?: string | null,
+    check_key?: string | null
+  } | null,
+  financing_installment?: {
+    total_installments_number?: number | string | null,
+    current_installment_number?: number | string | null
+  } | null,
+  pagopa_payment?: {
+    notice_number?: string | null,
+    creditor_fiscal_code?: string | null,
+    iuv?: string | null
+  } | null,
+  direct_debit_collection?: {
+    counterparty_account_number?: string | null,
+    counterparty_account_number_format?: string | null,
+    counterparty_bank_identifier?: string | null,
+    counterparty_bank_identifier_format?: string | null,
+    unique_mandate_reference?: string | null
+  } | null,
+  direct_debit_hold?: {
+    guarding_rate?: string | null
+  } | null,
+  deferred_debit_card_repayment?: {
+    period_start?: string | null,
+    period_end?: string | null,
+    capital_amount?: number | string | null,
+    accumulated_fees_amount?: number | string | null,
+    total_transactions_count?: number | string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`transactions.list`
+
+List the transactions of one business account, newest settled first. Give bank_account_id or iban.
+
+**Risk:** `read`
+
+```ts
+await corsair.qonto.api.transactions.list({ bank_account_id: '018f71db-c635-78b5-b90a-ea05de98c2bf', page: 1, per_page: 20 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `bank_account_id` | `number \| string` | No | `id` of the bank account for which transactions will be retrieved. Use organization.get to get this parameter. If both `bank_account_id` and `iban` are specified, `bank_account_id` takes precedence. |
+| `iban` | `string` | No | IBAN of the bank account for which transactions will be retrieved. Use organization.get to get this parameter. If both `bank_account_id` and `iban` are specified, `bank_account_id` takes precedence. |
+| `includes` | `(vat_details \| labels \| attachments)[]` | No | Use this query parameter to embed the associated resources (labels, attachments and/or VAT details) of the transactions in the JSON response. |
+| `status` | `(pending \| declined \| completed \| reversed)[]` | No | Transactions can be filtered by their `status` property. When not specified, only `completed` transactions will be returned. |
+| `updated_at_from` | `string` | No | Transactions can be filtered by their `updated_at` property. This filter can be used in combination with the `updated_at_to` query parameter to get transactions updated within a specific timeframe. |
+| `updated_at_to` | `string` | No | Transactions can be filtered by their `updated_at` property. This filter can be used in combination with the `updated_at_from` query parameter to get transactions updated within a specific timeframe. |
+| `created_at_from` | `string` | No | Transactions can be filtered by their `created_at` property. This filter can be used in combination with the `created_at_to` query parameter to get transactions created within a specific timeframe. |
+| `created_at_to` | `string` | No | Transactions can be filtered by their `created_at` property. This filter can be used in combination with the `created_at_from` query parameter to get transactions created within a specific timeframe. |
+| `emitted_at_from` | `string` | No | Transactions can be filtered by their `emitted_at` property. This filter can be used in combination with the `emitted_at_to` query parameter to get transactions emitted within a specific timeframe. |
+| `emitted_at_to` | `string` | No | Transactions can be filtered by their `emitted_at` property. This filter can be used in combination with the `emitted_at_from` query parameter to get transactions emitted within a specific timeframe. |
+| `settled_at_from` | `string` | No | Transactions can be filtered by their `settled_at` property. This filter can be used in combination with the `settled_at_to` query parameter to get transactions settled within a specific timeframe. |
+| `settled_at_to` | `string` | No | Transactions can be filtered by their `settled_at` property. This filter can be used in combination with the `settled_at_from` query parameter to get transactions settled within a specific timeframe. |
+| `side` | `credit \| debit` | No | Transactions can be filtered by their `side` property. |
+| `operation_type` | `string[]` | No | Transactions can be filtered by their `operation_type` property. |
+| `with_attachments` | `boolean` | No | Transactions can be filtered based on the presence of one or more attachments. |
+| `sort_by` | `string` | No | Sorts transactions, written as `property:order`. - `property`: `settled_at` (default), `created_at`, `updated_at` or `emitted_at`. - `order`: `asc` or `desc` (default). Either part can be left out: - `settled_at` is `settled_at:desc`. - `:asc` is `settled_at:asc`. |
+| `page` | `number` | No | Returned page (cf. Pagination). Must be an integer of 1 or more, otherwise the API returns a 422. `page` × `per_page` can't exceed 10,000. Past that, the API returns a 422 too. To reach older transactions, narrow the date filters. The default is 1. |
+| `per_page` | `number` | No | Number of transactions per page (cf. Pagination). From 1 to 100. The default is 100. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `transactions` | `object[] \| null` | No | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="transactions full type">
+
+```text
+{
+  id?: number | string | null,
+  transaction_id?: number | string | null,
+  amount?: number | string | null,
+  amount_cents?: number | string | null,
+  settled_balance?: number | string | null,
+  settled_balance_cents?: number | string | null,
+  attachment_ids?: (number | string | null)[] | null,
+  logo?: {
+    small?: string | null,
+    medium?: string | null
+  } | null,
+  local_amount?: number | string | null,
+  local_amount_cents?: number | string | null,
+  side?: string | null,
+  operation_type?: string | null,
+  currency?: string | null,
+  local_currency?: string | null,
+  label?: string | null,
+  clean_counterparty_name?: string | null,
+  settled_at?: string | null,
+  emitted_at?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  status?: string | null,
+  note?: string | null,
+  reference?: string | null,
+  vat_amount?: number | string | null,
+  vat_amount_cents?: number | string | null,
+  vat_rate?: number | string | null,
+  initiator_id?: number | string | null,
+  label_ids?: (number | string | null)[] | null,
+  attachment_lost?: boolean | null,
+  attachment_required?: boolean | null,
+  card_last_digits?: string | null,
+  card_id?: number | string | null,
+  transfer_id?: number | string | null,
+  category?: string | null,
+  cashflow_category?: {
+    id?: number | string | null,
+    name?: string | null
+  } | null,
+  cashflow_subcategory?: {
+    id?: number | string | null,
+    name?: string | null
+  } | null,
+  subject_type?: string | null,
+  bank_account_id?: number | string | null,
+  is_external_transaction?: boolean | null,
+  attachments?: {
+    id?: number | string | null,
+    created_at?: string | null,
+    file_name?: string | null,
+    file_size?: string | null,
+    file_content_type?: string | null,
+    url?: string | null,
+    probative_attachment?: {
+      status?: string | null,
+      file_name?: string | null,
+      file_content_type?: string | null,
+      file_size?: string | null,
+      url?: string | null
+    } | null
+  }[] | null,
+  labels?: {
+    id?: number | string | null,
+    name?: string | null,
+    parent_id?: number | string | null
+  }[] | null,
+  vat_details?: {
+    items?: {
+      amount?: number | string | null,
+      amount_cents?: number | string | null,
+      amount_excluding_vat?: number | string | null,
+      amount_excluding_vat_cents?: number | string | null,
+      rate?: number | string | null
+    }[] | null
+  } | null,
+  transfer?: {
+    counterparty_account_number?: string | null,
+    counterparty_account_number_format?: string | null,
+    counterparty_bank_identifier?: string | null,
+    counterparty_bank_identifier_format?: string | null
+  } | null,
+  income?: {
+    counterparty_account_number?: string | null,
+    counterparty_account_number_format?: string | null,
+    counterparty_bank_identifier?: string | null,
+    counterparty_bank_identifier_format?: string | null
+  } | null,
+  swift_income?: {
+    counterparty_account_number?: string | null,
+    counterparty_account_number_format?: string | null,
+    counterparty_bank_identifier?: string | null,
+    counterparty_bank_identifier_format?: string | null
+  } | null,
+  direct_debit?: {
+    counterparty_account_number?: string | null,
+    counterparty_account_number_format?: string | null,
+    counterparty_bank_identifier?: string | null,
+    counterparty_bank_identifier_format?: string | null,
+    unique_mandate_reference?: string | null
+  } | null,
+  check?: {
+    check_number?: string | null,
+    check_key?: string | null
+  } | null,
+  financing_installment?: {
+    total_installments_number?: number | string | null,
+    current_installment_number?: number | string | null
+  } | null,
+  pagopa_payment?: {
+    notice_number?: string | null,
+    creditor_fiscal_code?: string | null,
+    iuv?: string | null
+  } | null,
+  direct_debit_collection?: {
+    counterparty_account_number?: string | null,
+    counterparty_account_number_format?: string | null,
+    counterparty_bank_identifier?: string | null,
+    counterparty_bank_identifier_format?: string | null,
+    unique_mandate_reference?: string | null
+  } | null,
+  direct_debit_hold?: {
+    guarding_rate?: string | null
+  } | null,
+  deferred_debit_card_repayment?: {
+    period_start?: string | null,
+    period_end?: string | null,
+    capital_amount?: number | string | null,
+    accumulated_fees_amount?: number | string | null,
+    total_transactions_count?: number | string | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  current_page?: number | string | null,
+  next_page?: number | string | null,
+  prev_page?: number | string | null,
+  total_pages?: number | string | null,
+  total_count?: number | string | null,
+  per_page?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listAttachments
+
+`transactions.listAttachments`
+
+List the receipts and invoices attached to a transaction. Each link opens the file for anyone for 30 minutes, so pass it on with care.
+
+**Risk:** `read`
+
+```ts
+await corsair.qonto.api.transactions.listAttachments({ id: 'aab86d8a-0d4c-4749-9a49-0ada88a9c423', page: 1, per_page: 20 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | — |
+| `page` | `number` | No | Returned page (cf. Pagination). |
+| `per_page` | `number` | No | Number of attachments per page (cf. Pagination). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `attachments` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="attachments full type">
+
+```text
+(
+  {
+    id?: number | string | null,
+    created_at?: string | null,
+    file_name?: string | null,
+    file_size?: string | null,
+    file_content_type?: string | null,
+    url?: string | null,
+    probative_attachment?: {
+      status?: string | null,
+      file_name?: string | null,
+      file_content_type?: string | null,
+      file_size?: string | null,
+      url?: string | null
+    } | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listChildren
+
+`transactions.listChildren`
+
+List the fees and instalments that belong to a transaction.
+
+**Risk:** `read`
+
+```ts
+await corsair.qonto.api.transactions.listChildren({ id: '7b7a5ed6-3903-4782-889d-b4f64bd7bef9', page: 1, per_page: 20 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | UUID of the parent transaction. |
+| `link_types` | `(ddc_repayment \| related_fee \| merged_fee)[]` | No | Filter links by type. When omitted, all link types are returned. Possible values: - `ddc_repayment`: a deferred debit card repayment installment linked to a repayment transaction - `related_fee`: a fee transaction related to the parent transaction - `merged_fee`: a merged fee transaction related to the parent transaction |
+| `page` | `number` | No | Returned page (cf. Pagination). |
+| `per_page` | `number` | No | Number of links per page (cf. Pagination). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `links` | `object[] \| null` | No | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="links full type">
+
+```text
+{
+  link_type?: string | null,
+  related_transaction_id?: number | string | null,
+  transaction?: {
+    id?: number | string | null,
+    transaction_id?: number | string | null,
+    amount?: number | string | null,
+    amount_cents?: number | string | null,
+    settled_balance?: number | string | null,
+    settled_balance_cents?: number | string | null,
+    attachment_ids?: (number | string | null)[] | null,
+    logo?: {
+      small?: string | null,
+      medium?: string | null
+    } | null,
+    local_amount?: number | string | null,
+    local_amount_cents?: number | string | null,
+    side?: string | null,
+    operation_type?: string | null,
+    currency?: string | null,
+    local_currency?: string | null,
+    label?: string | null,
+    clean_counterparty_name?: string | null,
+    settled_at?: string | null,
+    emitted_at?: string | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    status?: string | null,
+    note?: string | null,
+    reference?: string | null,
+    vat_amount?: number | string | null,
+    vat_amount_cents?: number | string | null,
+    vat_rate?: number | string | null,
+    initiator_id?: number | string | null,
+    label_ids?: (number | string | null)[] | null,
+    attachment_lost?: boolean | null,
+    attachment_required?: boolean | null,
+    card_last_digits?: string | null,
+    card_id?: number | string | null,
+    transfer_id?: number | string | null,
+    category?: string | null,
+    cashflow_category?: {
+      id?: number | string | null,
+      name?: string | null
+    } | null,
+    cashflow_subcategory?: {
+      id?: number | string | null,
+      name?: string | null
+    } | null,
+    subject_type?: string | null,
+    bank_account_id?: number | string | null,
+    is_external_transaction?: boolean | null,
+    attachments?: {
+      id?: number | string | null,
+      created_at?: string | null,
+      file_name?: string | null,
+      file_size?: string | null,
+      file_content_type?: string | null,
+      url?: string | null,
+      probative_attachment?: {
+        status?: string | null,
+        file_name?: string | null,
+        file_content_type?: string | null,
+        file_size?: string | null,
+        url?: string | null
+      } | null
+    }[] | null,
+    labels?: {
+      id?: number | string | null,
+      name?: string | null,
+      parent_id?: number | string | null
+    }[] | null,
+    vat_details?: {
+      items?: {
+        amount?: number | string | null,
+        amount_cents?: number | string | null,
+        amount_excluding_vat?: number | string | null,
+        amount_excluding_vat_cents?: number | string | null,
+        rate?: number | string | null
+      }[] | null
+    } | null,
+    transfer?: {
+      counterparty_account_number?: string | null,
+      counterparty_account_number_format?: string | null,
+      counterparty_bank_identifier?: string | null,
+      counterparty_bank_identifier_format?: string | null
+    } | null,
+    income?: {
+      counterparty_account_number?: string | null,
+      counterparty_account_number_format?: string | null,
+      counterparty_bank_identifier?: string | null,
+      counterparty_bank_identifier_format?: string | null
+    } | null,
+    swift_income?: {
+      counterparty_account_number?: string | null,
+      counterparty_account_number_format?: string | null,
+      counterparty_bank_identifier?: string | null,
+      counterparty_bank_identifier_format?: string | null
+    } | null,
+    direct_debit?: {
+      counterparty_account_number?: string | null,
+      counterparty_account_number_format?: string | null,
+      counterparty_bank_identifier?: string | null,
+      counterparty_bank_identifier_format?: string | null,
+      unique_mandate_reference?: string | null
+    } | null,
+    check?: {
+      check_number?: string | null,
+      check_key?: string | null
+    } | null,
+    financing_installment?: {
+      total_installments_number?: number | string | null,
+      current_installment_number?: number | string | null
+    } | null,
+    pagopa_payment?: {
+      notice_number?: string | null,
+      creditor_fiscal_code?: string | null,
+      iuv?: string | null
+    } | null,
+    direct_debit_collection?: {
+      counterparty_account_number?: string | null,
+      counterparty_account_number_format?: string | null,
+      counterparty_bank_identifier?: string | null,
+      counterparty_bank_identifier_format?: string | null,
+      unique_mandate_reference?: string | null
+    } | null,
+    direct_debit_hold?: {
+      guarding_rate?: string | null
+    } | null,
+    deferred_debit_card_repayment?: {
+      period_start?: string | null,
+      period_end?: string | null,
+      capital_amount?: number | string | null,
+      accumulated_fees_amount?: number | string | null,
+      total_transactions_count?: number | string | null
+    } | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  current_page?: number | string | null,
+  next_page?: number | string | null,
+  prev_page?: number | string | null,
+  total_pages?: number | string | null,
+  total_count?: number | string | null,
+  per_page?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## removeAllAttachments
+
+`transactions.removeAllAttachments`
+
+Remove every attachment from a transaction.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.qonto.api.transactions.removeAllAttachments({ id: '2750ad5e-6c04-4096-88d8-ab43363bdb57' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | — |
+
+
+
+**Output:** `null`
+
+
+---
+
+## removeAttachment
+
+`transactions.removeAttachment`
+
+Remove one attachment from a transaction.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.qonto.api.transactions.removeAttachment({ transaction_id: '644cf847-125e-4ec9-920d-0d09aaeb4bbc', attachment_id: '644cf847-125e-4ec9-920d-0d09aaeb4bbc' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `transaction_id` | `number \| string` | Yes | — |
+| `attachment_id` | `number \| string` | Yes | — |
+
+
+
+**Output:** `null`
+
+
+---
+
+## uploadAttachment
+
+`transactions.uploadAttachment`
+
+Attach a receipt or an invoice to a transaction, as a PDF, JPEG or PNG. Qonto works on the file first, so it shows up a little later. The reply is empty, so nobody can see from it if an idempotency_key was used before.
+
+**Risk:** `write`
+
+```ts
+await corsair.qonto.api.transactions.uploadAttachment({ id: '4d5418bb-bd0d-4df4-865c-c07afab8bb48', file: 'https://example.org/invoice.pdf', idempotency_key: 'example-transactions-uploadAttachment-put-your-own-here' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | — |
+| `file` | `string \| object` | Yes | A file: a public URL to it, or &#123;url, filename?, contentType?&#125;, or &#123;base64, filename?, contentType?&#125; for a small one. |
+| `idempotency_key` | `string` | Yes | A new unique text for each upload, such as a UUID, and the same one to repeat an upload whose answer was lost. The same text within 30 minutes returns the first answer and uploads nothing. |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `null`
+
+
+---
+

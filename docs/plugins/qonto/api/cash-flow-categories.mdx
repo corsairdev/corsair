@@ -1,0 +1,359 @@
+---
+title: "Qonto API: Cash Flow Categories"
+sidebarTitle: "Cash Flow Categories"
+description: "Qonto API reference for Cash Flow Categories: 7 `qonto.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Qonto API reference](/plugins/qonto/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## assign
+
+`cashFlowCategories.assign`
+
+Put up to 100 transactions in a cash flow category. It replaces the category they have. A category with subcategories needs one of those.
+
+**Risk:** `write`
+
+```ts
+await corsair.qonto.api.cashFlowCategories.assign({
+	body: {
+		transaction_ids: ['019259fb-8731-767a-b8fd-9206aa052e3d'],
+		category_id: '3786f44c-a2e1-472e-870d-4cdb152b33fa',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  transaction_ids: (number | string)[],
+  category_id: number | string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `transaction_ids` | `(number \| string)[]` | Yes | — |
+| `category_id` | `number \| string \| null` | No | — |
+
+
+
+---
+
+## create
+
+`cashFlowCategories.create`
+
+Create a cash flow category.
+
+**Risk:** `write`
+
+```ts
+await corsair.qonto.api.cashFlowCategories.create({
+	body: { name: 'Suppliers', type: 'CATEGORY_TYPE_OUTFLOW' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name: string,
+  type: CATEGORY_TYPE_INFLOW | CATEGORY_TYPE_OUTFLOW
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cash_flow_category` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="cash_flow_category full type">
+
+```text
+{
+  id?: number | string | null,
+  name?: string | null,
+  type?: string | null,
+  vat_rate?: string | null,
+  subcategories?: {
+    id?: number | string | null,
+    name?: string | null,
+    vat_rate?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createSubcategory
+
+`cashFlowCategories.createSubcategory`
+
+Create a subcategory.
+
+**Risk:** `write`
+
+```ts
+await corsair.qonto.api.cashFlowCategories.createSubcategory({
+	category_id: '3786f44c-a2e1-472e-870d-4cdb152b33fa',
+	body: { name: 'Cloud hosting' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `category_id` | `number \| string` | Yes | UUID of the parent cash flow category. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cash_flow_subcategory` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="cash_flow_subcategory full type">
+
+```text
+{
+  id?: number | string | null,
+  name?: string | null,
+  vat_rate?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`cashFlowCategories.delete`
+
+Delete a cash flow category with its subcategories. It is refused while transactions use it.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.qonto.api.cashFlowCategories.delete({ id: 'a1b2c3' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | ID of the category or subcategory to delete |
+
+
+
+**Output:** `null`
+
+
+---
+
+## list
+
+`cashFlowCategories.list`
+
+List the cash flow categories with their subcategories.
+
+**Risk:** `read`
+
+```ts
+await corsair.qonto.api.cashFlowCategories.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cash_flow_categories` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="cash_flow_categories full type">
+
+```text
+{
+  id?: number | string | null,
+  name?: string | null,
+  type?: string | null,
+  vat_rate?: string | null,
+  subcategories?: {
+    id?: number | string | null,
+    name?: string | null,
+    vat_rate?: string | null
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## unassign
+
+`cashFlowCategories.unassign`
+
+Take up to 100 transactions out of their cash flow category.
+
+**Risk:** `write`
+
+```ts
+await corsair.qonto.api.cashFlowCategories.unassign({
+	body: {
+		transaction_ids: ['019259fb-8731-767a-b8fd-9206aa052e3d'],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  transaction_ids: (number | string)[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `transaction_ids` | `(number \| string)[]` | Yes | — |
+
+
+
+---
+
+## update
+
+`cashFlowCategories.update`
+
+Rename a cash flow category, or change its direction. Default categories cannot be changed.
+
+**Risk:** `write`
+
+```ts
+await corsair.qonto.api.cashFlowCategories.update({
+	id: 'a1b2c3',
+	body: { name: 'Cloud services', type: 'CATEGORY_TYPE_OUTFLOW' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | ID of the category or subcategory to update |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name?: string,
+  type?: CATEGORY_TYPE_INFLOW | CATEGORY_TYPE_OUTFLOW
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  cash_flow_category?: {
+    id?: number | string | null,
+    name?: string | null,
+    type?: string | null,
+    subcategories?: {
+      id?: number | string | null,
+      name?: string | null
+    }[] | null
+  } | null
+} | {
+  cash_flow_subcategory?: {
+    id?: number | string | null,
+    name?: string | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

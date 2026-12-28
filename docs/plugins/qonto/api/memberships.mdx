@@ -1,0 +1,198 @@
+---
+title: "Qonto API: Memberships"
+sidebarTitle: "Memberships"
+description: "Qonto API reference for Memberships: 3 `qonto.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Qonto API reference](/plugins/qonto/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## getMine
+
+`memberships.getMine`
+
+Read who is signed in and their role.
+
+**Risk:** `read`
+
+```ts
+await corsair.qonto.api.memberships.getMine({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `membership` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="membership full type">
+
+```text
+{
+  id?: number | string | null,
+  first_name?: string | null,
+  last_name?: string | null,
+  email?: string | null,
+  phone_number?: string | null,
+  position?: string | null,
+  status?: string | null,
+  role?: string | null,
+  locale?: string | null,
+  team_id?: number | string | null,
+  kyc_status?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## invite
+
+`memberships.invite`
+
+Invite someone to the company account. Qonto emails them, and they get access when they accept.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.qonto.api.memberships.invite({
+	body: {
+		membership: {
+			email: 'jane@example.com',
+			first_name: 'Jane',
+			last_name: 'Doe',
+			role: 'employee',
+		},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  membership: {
+    email: string,
+    first_name: string,
+    last_name: string,
+    role: reporting | employee,
+    team_id?: number | string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `membership` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="membership full type">
+
+```text
+{
+  id?: number | string | null,
+  first_name?: string | null,
+  last_name?: string | null,
+  email?: string | null,
+  role?: string | null,
+  locale?: string | null,
+  team_id?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`memberships.list`
+
+List the members of the company with their role and team.
+
+**Risk:** `read`
+
+```ts
+await corsair.qonto.api.memberships.list({ page: 1, per_page: 20 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | Returned page. |
+| `per_page` | `number` | No | Number of memberships per page (cf. Pagination). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `memberships` | `object[] \| null` | No | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="memberships full type">
+
+```text
+{
+  id?: number | string | null,
+  first_name?: string | null,
+  last_name?: string | null,
+  email?: string | null,
+  role?: string | null,
+  residence_country?: string | null,
+  birthdate?: string | null,
+  nationality?: string | null,
+  ubo?: boolean | null,
+  birth_country?: string | null,
+  status?: string | null,
+  team_id?: number | string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  current_page?: number | string | null,
+  next_page?: number | string | null,
+  prev_page?: number | string | null,
+  total_pages?: number | string | null,
+  total_count?: number | string | null,
+  per_page?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

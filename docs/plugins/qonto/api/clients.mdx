@@ -1,0 +1,694 @@
+---
+title: "Qonto API: Clients"
+sidebarTitle: "Clients"
+description: "Qonto API reference for Clients: 5 `qonto.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Qonto API reference](/plugins/qonto/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`clients.create`
+
+Create a client. Qonto does not check for doubles, so look with clients.list first. An invoice also needs currency, locale and billing_address.
+
+**Risk:** `write`
+
+```ts
+await corsair.qonto.api.clients.create({
+	body: { first_name: 'First name', last_name: 'Last name', kind: 'individual' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name?: string,
+  first_name: string,
+  last_name: string,
+  kind: individual | company | freelancer,
+  email?: string,
+  extra_emails?: string[] | null,
+  phone?: {
+    country_code?: string,
+    number?: string
+  },
+  e_invoicing_address?: string,
+  vat_number?: string,
+  tax_identification_number?: string,
+  billing_address?: {
+    street_address?: string,
+    city?: string,
+    zip_code?: string,
+    province_code?: string,
+    country_code?: string
+  },
+  delivery_address?: {
+    street_address?: string,
+    city?: string,
+    zip_code?: string,
+    province_code?: string,
+    country_code?: string
+  },
+  recipient_code?: string,
+  currency?: string,
+  locale?: string
+} | {
+  name: string,
+  first_name?: string,
+  last_name?: string,
+  kind: company | freelancer,
+  email?: string,
+  extra_emails?: string[] | null,
+  phone?: {
+    country_code?: string,
+    number?: string
+  },
+  e_invoicing_address?: string,
+  vat_number?: string,
+  tax_identification_number?: string,
+  billing_address?: {
+    street_address?: string,
+    city?: string,
+    zip_code?: string,
+    province_code?: string,
+    country_code?: string
+  },
+  delivery_address?: {
+    street_address?: string,
+    city?: string,
+    zip_code?: string,
+    province_code?: string,
+    country_code?: string
+  },
+  recipient_code?: string,
+  currency?: string,
+  locale?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `client` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="client full type">
+
+```text
+{
+  id?: number | string | null,
+  name?: string | null,
+  first_name?: string | null,
+  last_name?: string | null,
+  phone_number?: string | null,
+  phone?: {
+    country_code?: string | null,
+    number?: string | null
+  } | null,
+  kind?: string | null,
+  type?: string | null,
+  email?: string | null,
+  extra_emails?: string[] | null,
+  currency?: string | null,
+  e_invoicing_address?: string | null,
+  e_invoicing_reachable?: boolean | null,
+  vat_number?: string | null,
+  tax_identification_number?: string | null,
+  address?: string | null,
+  city?: string | null,
+  zip_code?: string | null,
+  province_code?: string | null,
+  country_code?: string | null,
+  billing_address?: {
+    street_address?: string | null,
+    city?: string | null,
+    zip_code?: string | null,
+    province_code?: string | null,
+    country_code?: string | null
+  } | null,
+  delivery_address?: {
+    street_address?: string | null,
+    city?: string | null,
+    zip_code?: string | null,
+    province_code?: string | null,
+    country_code?: string | null
+  } | null,
+  recipient_code?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  locale?: string | null
+} | {
+  id?: number | string | null,
+  first_name?: string | null,
+  last_name?: string | null,
+  phone_number?: string | null,
+  phone?: {
+    country_code?: string | null,
+    number?: string | null
+  } | null,
+  kind?: string | null,
+  type?: string | null,
+  email?: string | null,
+  extra_emails?: string[] | null,
+  currency?: string | null,
+  e_invoicing_address?: string | null,
+  e_invoicing_reachable?: boolean | null,
+  vat_number?: string | null,
+  tax_identification_number?: string | null,
+  address?: string | null,
+  city?: string | null,
+  zip_code?: string | null,
+  province_code?: string | null,
+  country_code?: string | null,
+  billing_address?: {
+    street_address?: string | null,
+    city?: string | null,
+    zip_code?: string | null,
+    province_code?: string | null,
+    country_code?: string | null
+  } | null,
+  delivery_address?: {
+    street_address?: string | null,
+    city?: string | null,
+    zip_code?: string | null,
+    province_code?: string | null,
+    country_code?: string | null
+  } | null,
+  recipient_code?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  locale?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`clients.delete`
+
+Delete a client for good. Their recurring invoices are canceled. Invoices that were issued stay.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.qonto.api.clients.delete({ id: 'a1b2c3' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | ID of the client |
+
+
+
+**Output:** `null`
+
+
+---
+
+## get
+
+`clients.get`
+
+Read one client.
+
+**Risk:** `read`
+
+```ts
+await corsair.qonto.api.clients.get({ id: 'a1b2c3' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | ID of the client |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `client` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="client full type">
+
+```text
+{
+  id?: number | string | null,
+  name?: string | null,
+  first_name?: string | null,
+  last_name?: string | null,
+  phone_number?: string | null,
+  phone?: {
+    country_code?: string | null,
+    number?: string | null
+  } | null,
+  kind?: string | null,
+  type?: string | null,
+  email?: string | null,
+  extra_emails?: string[] | null,
+  currency?: string | null,
+  e_invoicing_address?: string | null,
+  e_invoicing_reachable?: boolean | null,
+  vat_number?: string | null,
+  tax_identification_number?: string | null,
+  address?: string | null,
+  city?: string | null,
+  zip_code?: string | null,
+  province_code?: string | null,
+  country_code?: string | null,
+  billing_address?: {
+    street_address?: string | null,
+    city?: string | null,
+    zip_code?: string | null,
+    province_code?: string | null,
+    country_code?: string | null
+  } | null,
+  delivery_address?: {
+    street_address?: string | null,
+    city?: string | null,
+    zip_code?: string | null,
+    province_code?: string | null,
+    country_code?: string | null
+  } | null,
+  recipient_code?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  locale?: string | null
+} | {
+  id?: number | string | null,
+  first_name?: string | null,
+  last_name?: string | null,
+  phone_number?: string | null,
+  phone?: {
+    country_code?: string | null,
+    number?: string | null
+  } | null,
+  kind?: string | null,
+  type?: string | null,
+  email?: string | null,
+  extra_emails?: string[] | null,
+  currency?: string | null,
+  e_invoicing_address?: string | null,
+  e_invoicing_reachable?: boolean | null,
+  vat_number?: string | null,
+  tax_identification_number?: string | null,
+  address?: string | null,
+  city?: string | null,
+  zip_code?: string | null,
+  province_code?: string | null,
+  country_code?: string | null,
+  billing_address?: {
+    street_address?: string | null,
+    city?: string | null,
+    zip_code?: string | null,
+    province_code?: string | null,
+    country_code?: string | null
+  } | null,
+  delivery_address?: {
+    street_address?: string | null,
+    city?: string | null,
+    zip_code?: string | null,
+    province_code?: string | null,
+    country_code?: string | null
+  } | null,
+  recipient_code?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  locale?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`clients.list`
+
+List the clients, or find them by name, email, VAT or tax number. The name also matches in part.
+
+**Risk:** `read`
+
+```ts
+await corsair.qonto.api.clients.list({ page: 1, per_page: 20, email: 'john.doe@qonto.eu' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `updated_at_from` | `string` | No | Clients can be filtered by their `updated_at` property. This filter can be used in combination with the `updated_at_to` query parameter to get clients updated within a specific timeframe. |
+| `updated_at_to` | `string` | No | Clients can be filtered by their `updated_at` property. This filter can be used in combination with the `updated_at_from` query parameter to get clients updated within a specific timeframe. |
+| `page` | `number` | No | Returned page (cf. Pagination). |
+| `per_page` | `number` | No | Number of clients per page (cf. Pagination). |
+| `sort_by` | `created_at:asc \| created_at:desc \| updated_at:asc \| updated_at:desc \| name:asc \| name:desc` | No | Clients can be sorted by their `created_at` / `updated_at` / `name` property in 2 possible orders: `asc` (Ascending) / `desc` (Descending). The default is name:asc. |
+| `name` | `string` | No | — |
+| `email` | `string` | No | — |
+| `vat_number` | `string` | No | — |
+| `tax_identification_number` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `clients` | `object[] \| null` | No | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="clients full type">
+
+```text
+(
+  {
+    id?: number | string | null,
+    name?: string | null,
+    first_name?: string | null,
+    last_name?: string | null,
+    phone_number?: string | null,
+    phone?: {
+      country_code?: string | null,
+      number?: string | null
+    } | null,
+    kind?: string | null,
+    type?: string | null,
+    email?: string | null,
+    extra_emails?: string[] | null,
+    currency?: string | null,
+    e_invoicing_address?: string | null,
+    e_invoicing_reachable?: boolean | null,
+    vat_number?: string | null,
+    tax_identification_number?: string | null,
+    address?: string | null,
+    city?: string | null,
+    zip_code?: string | null,
+    province_code?: string | null,
+    country_code?: string | null,
+    billing_address?: {
+      street_address?: string | null,
+      city?: string | null,
+      zip_code?: string | null,
+      province_code?: string | null,
+      country_code?: string | null
+    } | null,
+    delivery_address?: {
+      street_address?: string | null,
+      city?: string | null,
+      zip_code?: string | null,
+      province_code?: string | null,
+      country_code?: string | null
+    } | null,
+    recipient_code?: string | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    locale?: string | null
+  } | {
+    id?: number | string | null,
+    first_name?: string | null,
+    last_name?: string | null,
+    phone_number?: string | null,
+    phone?: {
+      country_code?: string | null,
+      number?: string | null
+    } | null,
+    kind?: string | null,
+    type?: string | null,
+    email?: string | null,
+    extra_emails?: string[] | null,
+    currency?: string | null,
+    e_invoicing_address?: string | null,
+    e_invoicing_reachable?: boolean | null,
+    vat_number?: string | null,
+    tax_identification_number?: string | null,
+    address?: string | null,
+    city?: string | null,
+    zip_code?: string | null,
+    province_code?: string | null,
+    country_code?: string | null,
+    billing_address?: {
+      street_address?: string | null,
+      city?: string | null,
+      zip_code?: string | null,
+      province_code?: string | null,
+      country_code?: string | null
+    } | null,
+    delivery_address?: {
+      street_address?: string | null,
+      city?: string | null,
+      zip_code?: string | null,
+      province_code?: string | null,
+      country_code?: string | null
+    } | null,
+    recipient_code?: string | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    locale?: string | null
+  }
+)[] | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  current_page?: number | string | null,
+  next_page?: number | string | null,
+  previous_page?: number | string | null,
+  total_pages?: number | string | null,
+  total_count?: number | string | null,
+  per_page?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`clients.update`
+
+Change a client. Fields you leave out stay, also inside addresses and phone. null clears a field.
+
+**Risk:** `write`
+
+```ts
+await corsair.qonto.api.clients.update({
+	id: 'a1b2c3',
+	body: {
+		name: 'Acme',
+		first_name: 'First name',
+		last_name: 'Last name',
+		kind: 'individual',
+		email: 'john.doe@qonto.com',
+		extra_emails: ['additional@email.com', 'backup@email.com'],
+		phone: { country_code: '+33', number: '123456789' },
+		e_invoicing_address: '987654321',
+		vat_number: 'FR12345678901',
+		tax_identification_number: '123456789',
+		billing_address: {
+			street_address: '123 Main Street',
+			city: 'Paris',
+			zip_code: '75010',
+			province_code: 'RM',
+			country_code: 'FR',
+		},
+		delivery_address: {
+			street_address: '123 Main Street',
+			city: 'Paris',
+			zip_code: '75010',
+			province_code: 'RM',
+			country_code: 'FR',
+		},
+		recipient_code: 'ABC1234',
+		currency: 'EUR',
+		locale: 'FR',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | ID of the client |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name?: string,
+  first_name?: string | null,
+  last_name?: string | null,
+  kind?: individual | company | freelancer,
+  email?: string | null,
+  extra_emails?: string[] | null,
+  phone?: {
+    country_code?: string | null,
+    number?: string | null
+  } | null,
+  e_invoicing_address?: string | null,
+  vat_number?: string | null,
+  tax_identification_number?: string | null,
+  billing_address?: {
+    street_address?: string,
+    city?: string,
+    zip_code?: string,
+    province_code?: string,
+    country_code?: string
+  } | null,
+  delivery_address?: {
+    street_address?: string,
+    city?: string,
+    zip_code?: string,
+    province_code?: string,
+    country_code?: string
+  } | null,
+  recipient_code?: string | null,
+  currency?: string | null,
+  locale?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `client` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="client full type">
+
+```text
+{
+  id?: number | string | null,
+  name?: string | null,
+  first_name?: string | null,
+  last_name?: string | null,
+  phone_number?: string | null,
+  phone?: {
+    country_code?: string | null,
+    number?: string | null
+  } | null,
+  kind?: string | null,
+  type?: string | null,
+  email?: string | null,
+  extra_emails?: string[] | null,
+  currency?: string | null,
+  e_invoicing_address?: string | null,
+  e_invoicing_reachable?: boolean | null,
+  vat_number?: string | null,
+  tax_identification_number?: string | null,
+  address?: string | null,
+  city?: string | null,
+  zip_code?: string | null,
+  province_code?: string | null,
+  country_code?: string | null,
+  billing_address?: {
+    street_address?: string | null,
+    city?: string | null,
+    zip_code?: string | null,
+    province_code?: string | null,
+    country_code?: string | null
+  } | null,
+  delivery_address?: {
+    street_address?: string | null,
+    city?: string | null,
+    zip_code?: string | null,
+    province_code?: string | null,
+    country_code?: string | null
+  } | null,
+  recipient_code?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  locale?: string | null
+} | {
+  id?: number | string | null,
+  first_name?: string | null,
+  last_name?: string | null,
+  phone_number?: string | null,
+  phone?: {
+    country_code?: string | null,
+    number?: string | null
+  } | null,
+  kind?: string | null,
+  type?: string | null,
+  email?: string | null,
+  extra_emails?: string[] | null,
+  currency?: string | null,
+  e_invoicing_address?: string | null,
+  e_invoicing_reachable?: boolean | null,
+  vat_number?: string | null,
+  tax_identification_number?: string | null,
+  address?: string | null,
+  city?: string | null,
+  zip_code?: string | null,
+  province_code?: string | null,
+  country_code?: string | null,
+  billing_address?: {
+    street_address?: string | null,
+    city?: string | null,
+    zip_code?: string | null,
+    province_code?: string | null,
+    country_code?: string | null
+  } | null,
+  delivery_address?: {
+    street_address?: string | null,
+    city?: string | null,
+    zip_code?: string | null,
+    province_code?: string | null,
+    country_code?: string | null
+  } | null,
+  recipient_code?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  locale?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
