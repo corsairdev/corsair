@@ -1,3 +1,4 @@
+import { isDeepStrictEqual } from 'node:util';
 import { ApiError } from 'corsair/http';
 import { routes } from './endpoints/routes';
 import { gridOf, position, size } from './grid';
@@ -131,6 +132,10 @@ const plain = (text: Raw) =>
 		.trim()
 		.slice(0, 2000);
 
+/** How Redash says yes when it has nothing to tell. */
+const blank = (raw: Raw) =>
+	raw === null || (Object(raw) === raw && !Object.keys(Object(raw)).length);
+
 type Query = Record<string, Raw>;
 
 class Call {
@@ -164,13 +169,22 @@ class Call {
 		query: Query,
 		body?: Raw,
 	): Promise<Raw> {
-		return run(
-			this.id,
-			{ ...route, query: Object.keys(query) },
-			this.target,
-			{ ...path, ...query, body },
-			problem,
-		);
+		const earlier = this.changed;
+		try {
+			return await run(
+				this.id,
+				{ ...route, query: Object.keys(query) },
+				this.target,
+				{ ...path, ...query, body },
+				problem,
+			);
+		} catch (error) {
+			// partly says the same about a refusal.
+			if (!earlier || error instanceof ApiError) throw error;
+			throw new Error(
+				`${Object(error).message} An earlier step of this call went through.`,
+			);
+		}
 	}
 
 	/** The request that does what the operation is for. `path` has the values for its address. */
@@ -193,11 +207,7 @@ class Call {
 
 	/** The same for a change that answers with nothing but its success. */
 	async change(path: Loose, body?: Raw) {
-		const raw = await this.main(path, { body });
-		if (
-			raw !== null &&
-			Object.keys(Object(raw)).length + (Object(raw) === raw ? 0 : 1)
-		)
+		if (!blank(await this.main(path, { body })))
 			throw new Error(
 				`Redash accepted ${this.id}, but its reply has a shape that is not known. Check the outcome before retrying.`,
 			);
@@ -593,17 +603,44 @@ async function queries(call: Call, id: Id, args: Loose): Promise<Raw> {
 				weekday = null,
 				until = null,
 			} = args;
-			const { version, is_archived, options } = await call.query(args);
+			const now = await call.query(args);
+			const { version, is_archived, options } = now;
 			if (is_archived)
 				call.refuse(
 					'this query is in the archive. queries.restore takes it out',
 				);
+			same(call, now, args);
 			const saved = list(Object(options).parameters).map(shown);
 			const empty = saved.find((one) => one.value === undefined || later(one));
 			if (empty)
 				call.refuse(
 					`the parameter ${empty.name} has no fixed value saved, and Redash leaves out such a run without a word`,
 				);
+			const named: Loose = { ...Object(parameters) };
+			for (const { name, type, value } of saved) {
+				const key = String(name);
+				if (
+					named[key] === undefined
+						? !checked(type)
+						: !isDeepStrictEqual(named[key], value)
+				)
+					call.refuse(
+						`each run has the saved value of ${key}, so the call has to name it in parameters just as queries.get shows it`,
+					);
+				delete named[key];
+			}
+			const [odd] = Object.keys(named);
+			if (odd !== undefined)
+				call.refuse(
+					'parameters names one that this query does not have. queries.get shows them',
+				);
+			if (now.latest_query_data_id === null) {
+				const { version: server } = (await call.session()).config;
+				if (before11(server))
+					call.refuse(
+						`Redash ${server} never starts the schedule of a query without a saved result. Run it with queries.run first. A query with parameters or without rows keeps no result there, so it cannot have a schedule`,
+					);
+			}
 			// Redash turns a schedule off when one of these is missing.
 			return one({
 				schedule: { interval, time, day_of_week: weekday, until },
@@ -733,11 +770,23 @@ const working = (raw: Raw) => {
 	return ![FINISHED, FAILED, CANCELLED].includes(status) && !error && id;
 };
 
+const before11 = (version: Raw) => Number.parseInt(String(version), 10) < 11;
+
 /** Values such as d_last_7_days. The page of Redash works them out before it asks the server. */
 const later = ({ type, value }: Loose) =>
 	/^date/.test(String(type)) &&
 	typeof value === 'string' &&
 	value.startsWith('d_');
+
+/** Whoever approves a call sees what is in it and no more, so it carries the text that will run. */
+function same(call: Call, raw: Loose, args: Loose) {
+	if (raw.query !== args.query)
+		call.refuse(
+			'the query has another text than this call, so nothing was run or changed. queries.get shows what is saved now',
+		);
+}
+/** Redash checks these to be a number or a date. A value of another kind goes into the text as it is and can hold more of it. */
+const checked = (type: Raw) => /^(number|date)/.test(String(type));
 
 /** The values a query runs with: the given ones, and the saved ones for the rest. */
 function values(call: Call, raw: Loose, args: Loose): Loose {
@@ -754,6 +803,10 @@ function values(call: Call, raw: Loose, args: Loose): Loose {
 		if (later({ type, value }))
 			call.refuse(
 				`give a value for ${key}. Its saved one, ${value}, is only worked out on the page of Redash`,
+			);
+		if (!checked(type))
+			call.refuse(
+				`give a value for ${key} in parameters. It goes into the text as it is, so the call has to show it. queries.get has the saved one`,
 			);
 		chosen[key] = value;
 	}
@@ -801,6 +854,7 @@ async function runs(call: Call, id: Id, args: Loose): Promise<Raw> {
 			call.refuse(
 				'the query has no data source any more. queries.update gives it another one',
 			);
+		same(call, query, args);
 		// Redash 10 only keeps the result with the query when the limit is the one saved in it.
 		const limited = Boolean(Object(query.options).apply_auto_limit);
 		raw = await call.main(
@@ -967,9 +1021,17 @@ async function dashboards(call: Call, id: Id, args: Loose): Promise<Raw> {
 			};
 		case 'dashboards.fork': {
 			const { version } = (await call.session()).config;
-			if (Number.parseInt(String(version), 10) < 11)
+			if (before11(version))
 				call.refuse(
 					`Redash ${version} cannot copy a dashboard, newer versions can`,
+				);
+			// Before 26.9 the copy would open them to this user.
+			if (
+				list((await call.dashboard(args)).widgets).some((one) => one.restricted)
+			)
+				call.refuse(
+					'it shows queries of a data source this user has no group for, so it cannot be copied',
+					403,
 				);
 			return change({});
 		}
@@ -1003,6 +1065,12 @@ async function dashboards(call: Call, id: Id, args: Loose): Promise<Raw> {
 		case 'dashboards.restore':
 			return change({ is_archived: false, version });
 		case 'dashboards.archive':
+			// Redash before 26.9 lets everybody archive every dashboard, and has no page to bring one back.
+			if (now.can_edit === false)
+				call.refuse(
+					'this dashboard belongs to somebody else, and this user may not change it',
+					403,
+				);
 			return {
 				dashboard: {
 					...dashboard(call, await call.saved(path)),
@@ -1287,17 +1355,25 @@ const OPEN = [
 	'sslmode',
 	'use_ssl',
 ];
+/** A name, an address without a sign-in, a number or a switch. People can type a whole connection text into these fields. */
+const bare = (value: Raw) =>
+	typeof value === 'number' ||
+	typeof value === 'boolean' ||
+	(typeof value === 'string' &&
+		!value.includes('//') &&
+		/^[\p{L}\p{N} _.:,$/\\[\]-]*$/u.test(value));
 function source(raw: Loose): Loose {
 	const { options, groups, paused } = raw;
 	const names = Object.keys(Object(options));
+	const open = OPEN.filter((name) => bare(Object(options)[name]));
 	return {
 		...part(raw, ['id', 'name', 'type', 'syntax']),
 		paused: Boolean(paused),
 		...part(raw, ['pause_reason', 'supports_auto_limit', 'view_only']),
 		...(options
 			? {
-					settings: part(options, OPEN),
-					otherSettings: names.filter((name) => !OPEN.includes(name)),
+					settings: part(options, open),
+					otherSettings: names.filter((name) => !open.includes(name)),
 				}
 			: {}),
 		groups: groups
@@ -1472,11 +1548,13 @@ async function groups(call: Call, id: Id, args: Loose): Promise<Raw> {
 		// What counts is whether it is limited now.
 	}
 	if (limited.view_only === true) return { dataSource: source(limited) };
-	await call.then('DELETE', link, { groupId, dataSourceId }).catch(() => {
+	const back = await call
+		.then('DELETE', link, { groupId, dataSourceId })
+		.catch(() => false);
+	if (!blank(back))
 		throw new Error(
-			'Redash groups.setAccess: the group has full access now, and it could not be limited to view or taken back. Take the data source away with groups.removeAccess.',
+			'Redash groups.setAccess: the group got full access, which could not be limited to view, and Redash did not confirm that it was taken back. Look with groups.listDataSources, and take the data source away with groups.removeAccess.',
 		);
-	});
 	call.changed = false;
 	throw new Error(
 		'Redash groups.setAccess: the access could not be limited to view, so the group did not get the data source.',

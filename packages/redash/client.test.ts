@@ -62,6 +62,8 @@ const query = {
 		{ id: 22, type: 'TABLE', name: 'Table', options: {} },
 	],
 };
+/** What a call to run or schedule this query has to carry. */
+const seen = { queryId: 12, query: query.query, parameters: { state: 'paid' } };
 const at = (col: number, row: number, sizeX: number, sizeY: number) => ({
 	isHidden: false,
 	position: { col, row, sizeX, sizeY },
@@ -291,6 +293,24 @@ describe('what never comes back', () => {
 				groups: [{ id: 2, view_only: true }],
 			},
 		}));
+	it.each([
+		'https://bob:key-of-database@db.example.com',
+		'bob@db',
+		'host=db password=key-of-database',
+		'db?token=key-of-database',
+		{ a: 'key-of-database' },
+	])('only names a host that is more than a name: %j', async (host) => {
+		redash['GET /api/data_sources/1'] = {
+			...source,
+			options: { host, port: 5432, dbname: 'Größe_1' },
+		};
+		expect(await run('dataSources.get', { dataSourceId: 1 })).toMatchObject({
+			dataSource: {
+				settings: { port: 5432, dbname: 'Größe_1' },
+				otherSettings: ['host'],
+			},
+		});
+	});
 	it('says when an invitation could not be sent', async () => {
 		redash['POST /api/users'] = { ...person, invite_link: 'x' };
 		expect(
@@ -302,10 +322,10 @@ describe('what never comes back', () => {
 describe('runs', () => {
 	const start = 'POST /api/queries/12/results';
 	const look = `GET /api/jobs/${JOB}`;
-	it('waits for the rows, and fills in saved values', async () => {
+	it('waits for the rows', async () => {
 		redash[start] = job(1);
 		redash[look] = new Turns([job(2), job(3, { query_result_id: 345 })]);
-		expect(await run('queries.run', { queryId: 12, limit: 2 })).toEqual({
+		expect(await run('queries.run', { ...seen, limit: 2 })).toEqual({
 			status: 'done',
 			jobId: JOB,
 			resultId: 345,
@@ -327,7 +347,7 @@ describe('runs', () => {
 		redash[start] = result;
 		expect(
 			await run('queries.run', {
-				queryId: 12,
+				...seen,
 				parameters: { state: 'open' },
 				maxAgeSeconds: 60,
 				offset: 2,
@@ -342,7 +362,7 @@ describe('runs', () => {
 	});
 	it('gives the id of a run that takes longer', async () => {
 		redash[start] = job(1);
-		expect(await run('queries.run', { queryId: 12, waitSeconds: 0 })).toEqual({
+		expect(await run('queries.run', { ...seen, waitSeconds: 0 })).toEqual({
 			status: 'running',
 			jobId: JOB,
 		});
@@ -350,7 +370,7 @@ describe('runs', () => {
 	it('does not lose a run it cannot look at', async () => {
 		redash[start] = job(1);
 		redash[look] = new Status(502);
-		expect(await run('queries.run', { queryId: 12 })).toMatchObject({
+		expect(await run('queries.run', seen)).toMatchObject({
 			status: 'running',
 			jobId: JOB,
 			note: expect.stringContaining('before you run it again'),
@@ -433,12 +453,17 @@ describe('runs', () => {
 			},
 		};
 		expect(
-			(await failure(run('queries.run', { queryId: 12 }))).message,
+			(await failure(run('queries.run', { queryId: 12, query: query.query })))
+				.message,
 		).toContain('give a value for day');
 		expect(
 			(
 				await failure(
-					run('queries.setSchedule', { queryId: 12, everySeconds: 60 }),
+					run('queries.setSchedule', {
+						queryId: 12,
+						query: query.query,
+						everySeconds: 60,
+					}),
 				)
 			).message,
 		).toContain('day has no fixed value');
@@ -448,9 +473,101 @@ describe('runs', () => {
 		redash[start] = new Status(400, {
 			job: { status: 4, error: 'Missing parameter value for: a, b' },
 		});
+		expect((await failure(run('queries.run', seen))).message).toMatch(
+			/a parameter has no value.*Check a, b/,
+		);
+	});
+	it('fills in the saved numbers and dates', async () => {
+		redash['GET /api/queries/12'] = {
+			...query,
+			options: {
+				parameters: [
+					{ name: 'least', type: 'number', value: 5 },
+					{ name: 'day', type: 'date', value: '2026-01-02' },
+					{ name: 'none', type: 'text', value: null },
+				],
+			},
+		};
+		redash[start] = result;
+		await run('queries.run', { queryId: 12, query: query.query });
+		expect(changes()).toEqual([
+			[
+				start,
+				{
+					parameters: { least: 5, day: '2026-01-02' },
+					max_age: 0,
+					apply_auto_limit: false,
+				},
+			],
+		]);
+	});
+	it.each<[string, Id, object, string]>([
+		[
+			'another text',
+			'queries.run',
+			{ query: 'select 2' },
+			'has another text than this call',
+		],
+		[
+			'one more space',
+			'queries.run',
+			{ query: 'select 1 ' },
+			'has another text than this call',
+		],
+		[
+			'a saved text that is not in the call',
+			'queries.run',
+			{ parameters: {} },
+			'give a value for state in parameters',
+		],
+		[
+			'another text',
+			'queries.setSchedule',
+			{ everySeconds: 60, query: 'select 2' },
+			'has another text than this call',
+		],
+		[
+			'a saved text that is not in the call',
+			'queries.setSchedule',
+			{ everySeconds: 60, parameters: undefined },
+			'the saved value of state',
+		],
+		[
+			'a value that is not saved',
+			'queries.setSchedule',
+			{ everySeconds: 60, parameters: { state: 'open' } },
+			'the saved value of state',
+		],
+		[
+			'a parameter that is not there',
+			'queries.setSchedule',
+			{ everySeconds: 60, parameters: { state: 'paid', other: 1 } },
+			'does not have',
+		],
+	])(
+		'does not run what the call does not show: %s in %s',
+		async (_, id, args, words) => {
+			const error = await failure(run(id, { ...seen, ...args }));
+			expect(error).toMatchObject({
+				status: 400,
+				message: expect.stringContaining(words),
+			});
+			// Values can hold anything, so they are not repeated.
+			expect(error.message).not.toContain('paid');
+			expect(changes()).toEqual([]);
+		},
+	);
+	it('has no schedule for a query that Redash 10 would never start', async () => {
+		redash['POST /api/queries/12'] = query;
+		redash['GET /api/session'] = session({ version: '10.1.0' });
 		expect(
-			(await failure(run('queries.run', { queryId: 12 }))).message,
-		).toMatch(/a parameter has no value.*Check a, b/);
+			(await failure(run('queries.setSchedule', { ...seen, everySeconds: 60 })))
+				.message,
+		).toContain('without a saved result');
+		expect(changes()).toEqual([]);
+		redash['GET /api/queries/12'] = { ...query, latest_query_data_id: 5 };
+		await run('queries.setSchedule', { ...seen, everySeconds: 60 });
+		expect(changes()).toHaveLength(1);
 	});
 	it('does not run on a data source that is not there', async () => {
 		expect(
@@ -549,11 +666,27 @@ describe('queries', () => {
 	});
 	it('always sends all parts of a schedule', async () => {
 		redash['POST /api/queries/12'] = query;
-		await run('queries.setSchedule', { queryId: 12, everySeconds: 3600 });
+		await run('queries.setSchedule', { ...seen, everySeconds: 3600 });
 		expect(changes()[0]?.[1]).toEqual({
 			schedule: { interval: 3600, time: null, day_of_week: null, until: null },
 			version: 3,
 		});
+	});
+	it('keeps to what the user may do where an old Redash does not', async () => {
+		redash['GET /api/dashboards/3'] = { ...dashboard, can_edit: false };
+		expect(
+			await failure(run('dashboards.archive', { dashboardId: 3 })),
+		).toMatchObject({
+			status: 403,
+			message: expect.stringContaining('belongs to somebody else'),
+		});
+		expect(
+			await failure(run('dashboards.fork', { dashboardId: 3 })),
+		).toMatchObject({
+			status: 403,
+			message: expect.stringContaining('has no group for'),
+		});
+		expect(changes()).toEqual([]);
 	});
 	it('does not archive a query with two alerts', async () => {
 		redash['GET /api/alerts'] = [alert, { ...alert, id: 8 }];
@@ -882,7 +1015,19 @@ describe('groups and users', () => {
 			'a fault in both',
 			new Status(500),
 			new Status(500),
-			'has full access now',
+			'did not confirm that it was taken back',
+		],
+		[
+			'an odd answer to the second',
+			new Status(500),
+			false,
+			'did not confirm that it was taken back',
+		],
+		[
+			'a refusal in a frame',
+			new Status(500),
+			{ message: 'Not saved' },
+			'did not confirm that it was taken back',
 		],
 	])(
 		'takes the access back when it cannot be limited: %s',
@@ -918,6 +1063,25 @@ describe('groups and users', () => {
 });
 
 describe('odd answers', () => {
+	it('says that something changed before the server went away', async () => {
+		let looks = 0;
+		const server = jest.mocked(globalThis.fetch).getMockImplementation()!;
+		redash['GET /api/dashboards/3'] = {
+			...dashboard,
+			public_url: 'https://redash.example.org/public/dashboards/x',
+		};
+		redash['DELETE /api/dashboards/3/share'] = null;
+		jest.mocked(globalThis.fetch).mockImplementation(async (url, init) => {
+			if (init?.method === 'GET' && ++looks > 1)
+				throw new TypeError('fetch failed');
+			return server(url, init);
+		});
+		const error = await failure(run('dashboards.unshare', { dashboardId: 3 }));
+		expect(error.message).toBe(
+			'Redash dashboards.unshare: no answer from the server. An earlier step of this call went through.',
+		);
+		expect(error).not.toHaveProperty('status');
+	});
 	it.each<[Id, object, string]>([
 		['queries.fork', { queryId: 12 }, 'POST /api/queries/12/fork'],
 		['queries.favorite', { queryId: 12 }, 'POST /api/queries/12/favorite'],
@@ -945,10 +1109,19 @@ describe('odd answers', () => {
 
 describe('input', () => {
 	it.each<[Id, object]>([
-		['queries.setSchedule', { queryId: 1, everySeconds: 3600, time: '08:00' }],
 		[
 			'queries.setSchedule',
-			{ queryId: 1, everySeconds: 86400, time: '08:00', weekday: 'Monday' },
+			{ queryId: 1, query: 'x', everySeconds: 3600, time: '08:00' },
+		],
+		[
+			'queries.setSchedule',
+			{
+				queryId: 1,
+				query: 'x',
+				everySeconds: 86400,
+				time: '08:00',
+				weekday: 'Monday',
+			},
 		],
 		[
 			'queries.create',

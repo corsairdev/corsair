@@ -286,6 +286,19 @@ export const redashEndpointInputSchemas = {
 	'queries.setSchedule': z
 		.strictObject({
 			queryId: id.describe('Id of the query, from queries.list'),
+			query: z
+				.string()
+				.min(1)
+				.max(1000000)
+				.describe(
+					'The text of the query, exactly as queries.get shows it. When another one is saved by now, nothing happens',
+				),
+			parameters: z
+				.record(z.string().min(1).max(255), parameterValue)
+				.optional()
+				.describe(
+					'The saved values each run has, as queries.get shows them: all but numbers and dates have to be here. queries.update changes them',
+				),
 			everySeconds: z
 				.number()
 				.int()
@@ -317,7 +330,9 @@ export const redashEndpointInputSchemas = {
 			until: z.iso
 				.date()
 				.optional()
-				.describe('Last day, such as 2099-12-31. Left out, it goes on'),
+				.describe(
+					'First day without runs, in UTC, such as 2099-12-31. Left out, it goes on',
+				),
 		})
 		.refine(
 			({ everySeconds, time }) =>
@@ -344,11 +359,18 @@ export const redashEndpointInputSchemas = {
 	}),
 	'queries.run': z.strictObject({
 		queryId: id.describe('Id of the query, from queries.list'),
+		query: z
+			.string()
+			.min(1)
+			.max(1000000)
+			.describe(
+				'The text of the query, exactly as queries.get shows it. When another one is saved by now, nothing happens',
+			),
 		parameters: z
 			.record(z.string().min(1).max(255), parameterValue)
 			.optional()
 			.describe(
-				'Values of the parameters, such as {"country":"India","period":{"start":"2026-01-01","end":"2026-01-31"}}. A list goes to one that takes several. What is left out has the value saved in the query. Free text goes into the query as it is and can change what it does',
+				'Values of the parameters, such as {"country":"India","period":{"start":"2026-01-01","end":"2026-01-31"}}. A list goes to one that takes several. A number or date that is left out has the value saved in the query. The others go into the text as they are and can change what it does, so each of them has to be here',
 			),
 		maxAgeSeconds: z
 			.number()
@@ -953,7 +975,7 @@ export const redashEndpointInputSchemas = {
 		access: z
 			.enum(['full', 'view'])
 			.describe(
-				'full lets members run any text on it, view only shows results of saved queries',
+				'full lets members run any text on it, view shows results and runs saved queries, also ones that change data',
 			),
 	}),
 	'groups.removeAccess': z.strictObject({

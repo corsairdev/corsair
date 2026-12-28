@@ -5,10 +5,11 @@ description: 'Work with your Redash: find and run queries, read their results, r
 category: analytics
 readmeAuthLine: 'You need the address you open Redash at, such as https://redash.example.org, and your API key.
   In Redash, open your profile from the menu at the bottom left and copy the API Key. The key can do what you can:
-  with the key of an administrator Corsair can also manage users, groups and data sources. A user of its own for
-  Corsair, in a group with view only access or with a database user that can only read, keeps it from changing data.
-  The API key of a single query or of a shared dashboard does not work. Corsair has to reach the server over HTTPS,
-  and Corsair Cloud reaches it from the internet.'
+  with the key of an administrator Corsair can also manage users, groups and data sources. Only a database user
+  that can only read, set in the data source, keeps queries from changing data. A user of its own for Corsair in
+  a group with view only access cannot write queries, but can run saved ones. The API key of a single query or of
+  a shared dashboard does not work. Corsair has to reach the server over HTTPS, and Corsair Cloud reaches it from
+  the internet.'
 recommendedAuth: api_key
 connect:
   fields:
@@ -24,14 +25,18 @@ connect:
     op: account.get
 overviewNote: 'You need the address you open Redash at, such as https://redash.example.org, and your API key. In
   Redash, open your profile from the menu at the bottom left and copy the API Key. The key can do what you can:
-  with the key of an administrator Corsair can also manage users, groups and data sources. A user of its own for
-  Corsair, in a group with view only access or with a database user that can only read, keeps it from changing data.
-  The API key of a single query or of a shared dashboard does not work. Corsair has to reach the server over HTTPS,
-  and Corsair Cloud reaches it from the internet.
+  with the key of an administrator Corsair can also manage users, groups and data sources. Only a database user
+  that can only read, set in the data source, keeps queries from changing data. A user of its own for Corsair in
+  a group with view only access cannot write queries, but can run saved ones. The API key of a single query or of
+  a shared dashboard does not work. Corsair has to reach the server over HTTPS, and Corsair Cloud reaches it from
+  the internet.
 
 
-  Made for Redash 10 and later on your own server. Redash does not check what a text does: queries.run and sql.run
-  do everything the database user behind the data source may do, so both are marked destructive. Whether a call
+  Made for Redash 10 and later on your own server. 26.9 or later is safest: older ones have known holes, such as
+  public links that give away the keys of queries, and view only users who can run a text of their own. Redash does
+  not check what a text does: queries.run and sql.run do everything the database user behind the data source may
+  do, so both are marked destructive. queries.run and queries.setSchedule take the text of the query as well, and
+  nothing happens when another one is saved by then, so whoever approves a call sees what will run. Whether a call
   asks first is up to the permissions set for Corsair, such as mode cautious. queries.getResult reads the last result
   without a run. A run that takes long comes back with status running and a jobId; look with jobs.get and do not
   start it again. A statement that gives no rows, such as an INSERT, is reported as done here, while Redash itself
@@ -87,6 +92,7 @@ apiExamples:
   queries.setSchedule:
     args:
       queryId: 900012
+      query: select status, count(*) as orders from orders group by status
       everySeconds: 86400
       time: 08:00
   queries.stopSchedule:
@@ -104,6 +110,7 @@ apiExamples:
   queries.run:
     args:
       queryId: 900012
+      query: select status, count(*) as orders from orders group by status
       limit: 50
   queries.getResult:
     args:

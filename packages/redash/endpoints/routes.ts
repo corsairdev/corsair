@@ -62,7 +62,7 @@ export const routes = {
 		whole: true,
 		riskLevel: 'destructive',
 		description:
-			'Has Redash run a query again and again, from now on. Each run does what its text says, puts load on the database and checks the alerts of the query. A query that never ran starts within a minute.',
+			'Has Redash run a query again and again, from now on. Each run does what its text says, puts load on the database and checks the alerts of the query. A query that never ran starts within a minute. Redash 10 never starts one without a saved result, so that is refused.',
 	},
 	'queries.stopSchedule': {
 		method: 'POST',
@@ -108,7 +108,7 @@ export const routes = {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
-			'Runs a saved query on its data source and gives the rows. Whatever its text says is done, also changing or deleting data: read it with queries.get first. A run with the saved values gives the result dashboards show and alerts are checked with. To read the last result without a run, use queries.getResult.',
+			'Runs a saved query on its data source and gives the rows. Whatever its text says is done, also changing or deleting data: read it with queries.get first and give it in query, so that whoever approves the run can see it. A run with the saved values gives the result dashboards show and alerts are checked with. To read the last result without a run, use queries.getResult.',
 	},
 	'queries.getResult': {
 		method: 'GET',
@@ -148,7 +148,7 @@ export const routes = {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
-			'Runs a text on a data source without saving it as a query, and gives the rows. It runs with the rights Redash has in that database: Redash does not stop a text that changes or deletes data, and there is no undo.',
+			'Runs a text on a data source without saving it as a query, and gives the rows. It runs with the rights Redash has in that database: Redash does not stop a text that changes or deletes data, and there is no undo. For a data source of the kind URL or JSON, the server of Redash calls the address in the text, and for Python or Script it runs code there.',
 	},
 	'jobs.get': {
 		method: 'GET',
@@ -251,7 +251,7 @@ export const routes = {
 		whole: true,
 		riskLevel: 'write',
 		description:
-			'Copies a dashboard with its widgets into a new draft of the user the key belongs to. The copy shows the same queries. Redash 10 cannot do this.',
+			'Copies a dashboard with its widgets into a new draft of the user the key belongs to. The copy shows the same queries, so a dashboard with one this user may not see is refused. Redash 10 cannot do this.',
 	},
 	'dashboards.share': {
 		method: 'POST',
@@ -260,7 +260,7 @@ export const routes = {
 		whole: true,
 		riskLevel: 'destructive',
 		description:
-			'Makes a public link to a dashboard. Anybody who has it sees all results on the dashboard and can have its queries run again, without signing in. When there is a link already, that one comes back.',
+			'Makes a public link to a dashboard. Anybody who has it sees all results on the dashboard and can have its queries run again, without signing in. When there is a link already, that one comes back. Before Redash 26.9 the link also gives away the text and the keys of its queries, and those keys work on after dashboards.unshare.',
 	},
 	'dashboards.unshare': {
 		method: 'DELETE',
@@ -420,7 +420,7 @@ export const routes = {
 		path: '/api/data_sources/{dataSourceId}',
 		riskLevel: 'read',
 		description:
-			'Shows a data source: kind, language, whether it is paused, and for administrators its host and the groups that may use it. Passwords and keys are left out.',
+			'Shows a data source: kind, language, whether it is paused, and for administrators its host and the groups that may use it. Passwords and keys are left out, and so is a host or database with more than a name in it.',
 	},
 	'dataSources.getSchema': {
 		method: 'GET',
@@ -451,9 +451,9 @@ export const routes = {
 	'dataSources.resume': {
 		method: 'DELETE',
 		path: '/api/data_sources/{dataSourceId}/pause',
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
-			'Lets queries run on a paused data source again. Only for administrators.',
+			'Lets queries run on a paused data source again. Scheduled queries that came due in the meantime run at once, and their alerts can send messages. Only for administrators.',
 	},
 	'groups.list': {
 		method: 'GET',
@@ -517,7 +517,7 @@ export const routes = {
 		path: '/api/groups/{groupId}/data_sources',
 		riskLevel: 'read',
 		description:
-			'Lists the data sources a group can use. view_only means its members see results but cannot write queries. Only for administrators.',
+			'Lists the data sources a group can use. view_only means its members see results and run saved queries, but cannot write any. Only for administrators.',
 	},
 	'groups.setAccess': {
 		method: 'POST',

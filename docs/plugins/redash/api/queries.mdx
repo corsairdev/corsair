@@ -555,12 +555,12 @@ await corsair.redash.api.queries.restore({ queryId: 900012 });
 
 `queries.run`
 
-Runs a saved query on its data source and gives the rows. Whatever its text says is done, also changing or deleting data: read it with queries.get first. A run with the saved values gives the result dashboards show and alerts are checked with. To read the last result without a run, use queries.getResult.
+Runs a saved query on its data source and gives the rows. Whatever its text says is done, also changing or deleting data: read it with queries.get first and give it in query, so that whoever approves the run can see it. A run with the saved values gives the result dashboards show and alerts are checked with. To read the last result without a run, use queries.getResult.
 
 **Risk:** `destructive` · **Irreversible**
 
 ```ts
-await corsair.redash.api.queries.run({ queryId: 900012, limit: 50 });
+await corsair.redash.api.queries.run({ queryId: 900012, query: 'select status, count(*) as orders from orders group by status', limit: 50 });
 ```
 
 **Input**
@@ -568,7 +568,8 @@ await corsair.redash.api.queries.run({ queryId: 900012, limit: 50 });
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `queryId` | `number` | Yes | Id of the query, from queries.list |
-| `parameters` | `object` | No | Values of the parameters, such as &#123;"country":"India","period":&#123;"start":"2026-01-01","end":"2026-01-31"&#125;&#125;. A list goes to one that takes several. What is left out has the value saved in the query. Free text goes into the query as it is and can change what it does |
+| `query` | `string` | Yes | The text of the query, exactly as queries.get shows it. When another one is saved by now, nothing happens |
+| `parameters` | `object` | No | Values of the parameters, such as &#123;"country":"India","period":&#123;"start":"2026-01-01","end":"2026-01-31"&#125;&#125;. A list goes to one that takes several. A number or date that is left out has the value saved in the query. The others go into the text as they are and can change what it does, so each of them has to be here |
 | `maxAgeSeconds` | `number` | No | Take a saved result when it is not older than this. Left out, it is run anew |
 | `waitSeconds` | `number` | No | How long to wait for the rows. Left out, 15. When it takes longer, the answer has status running and a jobId for jobs.get |
 | `limit` | `number` | No | The most rows to give back. Left out, 100 |
@@ -632,12 +633,17 @@ Record<string, string | number | string[] | {
 
 `queries.setSchedule`
 
-Has Redash run a query again and again, from now on. Each run does what its text says, puts load on the database and checks the alerts of the query. A query that never ran starts within a minute.
+Has Redash run a query again and again, from now on. Each run does what its text says, puts load on the database and checks the alerts of the query. A query that never ran starts within a minute. Redash 10 never starts one without a saved result, so that is refused.
 
 **Risk:** `destructive`
 
 ```ts
-await corsair.redash.api.queries.setSchedule({ queryId: 900012, everySeconds: 86400, time: '08:00' });
+await corsair.redash.api.queries.setSchedule({
+	queryId: 900012,
+	query: 'select status, count(*) as orders from orders group by status',
+	everySeconds: 86400,
+	time: '08:00',
+});
 ```
 
 **Input**
@@ -645,10 +651,24 @@ await corsair.redash.api.queries.setSchedule({ queryId: 900012, everySeconds: 86
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `queryId` | `number` | Yes | Id of the query, from queries.list |
+| `query` | `string` | Yes | The text of the query, exactly as queries.get shows it. When another one is saved by now, nothing happens |
+| `parameters` | `object` | No | The saved values each run has, as queries.get shows them: all but numbers and dates have to be here. queries.update changes them |
 | `everySeconds` | `number` | Yes | Seconds between two runs, such as 3600 for each hour, 86400 for each day or 604800 for each week |
 | `time` | `string` | No | Time of day in UTC, such as 08:00. Only for whole days |
 | `weekday` | `Monday \| Tuesday \| Wednesday \| Thursday \| Friday \| Saturday \| Sunday` | No | Day of the week. Only for whole weeks, and with time |
-| `until` | `string` | No | Last day, such as 2099-12-31. Left out, it goes on |
+| `until` | `string` | No | First day without runs, in UTC, such as 2099-12-31. Left out, it goes on |
+
+<AccordionGroup>
+<Accordion title="parameters full type">
+
+```text
+Record<string, string | number | string[] | {
+  start: string,
+  end: string
+}>
+```
+</Accordion>
+</AccordionGroup>
 
 
 
