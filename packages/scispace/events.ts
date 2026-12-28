@@ -70,18 +70,18 @@ function meaning(method: Raw, data: Raw, main: boolean) {
 	return undefined;
 }
 
-/** More than any event has, so that one without an end cannot fill the memory. */
-const LONGEST = 16 * 1024 * 1024;
+/** As much as any other answer can have. The last event brings the whole run, so a lower limit could hide its end. */
+const LONGEST = 100 * 1024 * 1024;
 /**
  * Cuts a stream into lines. A line can arrive in thousands of pieces, so they are joined once, when its end is there.
  * One that is too long comes out empty.
  */
-function lines() {
+export function lines(longest = LONGEST) {
 	let pieces: string[] = [];
 	let size = 0;
 	const keep = (piece: string) => {
 		size += piece.length;
-		if (size > LONGEST) pieces = [];
+		if (size > longest) pieces = [];
 		else pieces.push(piece);
 	};
 	return (chunk: string) => {

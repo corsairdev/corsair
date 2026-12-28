@@ -1,3 +1,4 @@
+import { lines } from './events';
 import { answer, api, failure, sent } from './mock';
 
 const TASK = 'task_8f3c1a5d2b7e4c9a8d6f0e1b3a5c7d9e';
@@ -213,7 +214,7 @@ it('does not wait longer for a slow answer than it was told', async () => {
 	expect(Date.now() - before).toBeLessThan(5000);
 });
 
-it('reads a huge event in small pieces, and drops one without an end', async () => {
+it('reads a huge event in small pieces, also when it is the last one', async () => {
 	const pieces = (text: string) =>
 		Array.from({ length: Math.ceil(text.length / 16_384) }, (_, i) =>
 			text.slice(i * 16_384, (i + 1) * 16_384),
@@ -221,14 +222,28 @@ it('reads a huge event in small pieces, and drops one without an end', async () 
 	stream(
 		[
 			...pieces(wrote(1, 'x'.repeat(4_000_000))),
-			...pieces(wrote(2, 'y'.repeat(17_000_000))),
-			ended(3),
+			...pieces(
+				event(2, 'lifecycle', {
+					event: 'completed',
+					run: { ...run, output: { text: 'y'.repeat(17_000_000) } },
+				}),
+			),
 		],
 		'close',
 	);
 	const seen = await api.tasks.listEvents({ task_id: TASK, wait_seconds: 20 });
 	expect(seen.events.map(({ id }) => id)).toEqual([1]);
-	expect(seen).toMatchObject({ last_event_id: 3, finished: true });
+	expect(seen).toMatchObject({ last_event_id: 2, finished: true });
+	expect(seen.run?.output?.text).toHaveLength(17_000_000);
+});
+
+it('drops a line without an end, and goes on with the next one', () => {
+	const cut = lines(10);
+	expect(cut('one\ntwo')).toEqual(['one']);
+	expect(cut('2\n')).toEqual(['two2']);
+	expect(cut('123456')).toEqual([]);
+	expect(cut('789012')).toEqual([]);
+	expect(cut('345\nthree\n')).toEqual(['', 'three']);
 });
 
 it('gives at most 100 events at a time', async () => {

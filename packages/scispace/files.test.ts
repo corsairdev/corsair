@@ -63,15 +63,17 @@ describe('files.upload', () => {
 	});
 
 	it('says where a copy is left when that cannot be cleared away', async () => {
-		answer(
-			arrives,
-			failure(409, 'name_conflict'),
+		for (const unsure of [
 			failure(503, 'service_unavailable'),
-		);
-		expect(await failed()).toMatchObject({
-			status: 409,
-			message: expect.stringMatching(/left at \/corsair-upload-/),
-		});
+			Response.json({}),
+			Response.json({ id: FILE.id, path: '/', deleted: false }),
+		]) {
+			answer(arrives, failure(409, 'name_conflict'), unsure);
+			expect(await failed()).toMatchObject({
+				status: 409,
+				message: expect.stringMatching(/may be left at \/corsair-upload-/),
+			});
+		}
 	});
 
 	it('asks the file where it is when the answer to the move is lost', async () => {
@@ -127,6 +129,18 @@ describe('files.upload', () => {
 			status: 401,
 			message: expect.stringContaining('did not accept the API key'),
 		});
+	});
+
+	it('waits as long as SciSpace says before it tries again', async () => {
+		const limited = (seconds: string) => {
+			const response = failure(429, 'rate_limit_exceeded');
+			response.headers.set('Retry-After', seconds);
+			return response;
+		};
+		answer(arrives, limited('61'), gone());
+		expect(await failed()).toMatchObject({ status: 429, retryAfter: 61_000 });
+		answer(arrives, limited('0'), gone(), arrives, Response.json(FILE));
+		expect(await api.files.upload(input)).toEqual(FILE);
 	});
 
 	it('writes a path the way SciSpace keeps it', async () => {

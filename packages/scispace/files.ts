@@ -145,12 +145,15 @@ export async function upload(key: string, args: Upload) {
 				);
 		}
 		const cleared = await json({ ...one, id, method: 'DELETE' }).then(
-			() => true,
+			(reply) => outputs['files.delete'].safeParse(reply).success,
 			() => false,
 		);
 		// A lost answer has no status and no reason to pass on: the file is still at the other name.
-		const { status = 424, body } =
-			error instanceof ApiError ? error : ({} as Partial<ApiError>);
+		const {
+			status = 424,
+			body,
+			retryAfter,
+		} = error instanceof ApiError ? error : ({} as Partial<ApiError>);
 		const words =
 			body?.code === 'name_conflict'
 				? 'that path already belongs to a file or a folder, so nothing was changed. Choose another path, or use files.replace.'
@@ -158,8 +161,8 @@ export async function upload(key: string, args: Upload) {
 		throw refusal(
 			id,
 			status,
-			cleared ? words : `${words} A copy is left at ${waiting}.`,
-			{ code: body?.code },
+			cleared ? words : `${words} A copy may be left at ${waiting}.`,
+			{ code: body?.code, wait: retryAfter },
 		);
 	}
 }
