@@ -909,6 +909,7 @@ export const BaseProviders = [
 	'temporal',
 	'tidio',
 	'trengo',
+	'trilium',
 	'typesense',
 	'unifi',
 	'hevy',
@@ -2918,6 +2919,7 @@ export const ProviderDisplayNames = {
 	temporal: 'Temporal',
 	tidio: 'Tidio',
 	trengo: 'Trengo',
+	trilium: 'Trilium Notes',
 	typesense: 'Typesense',
 	unifi: 'UniFi',
 	hevy: 'Hevy',
@@ -4934,6 +4936,7 @@ export type AllProviders =
 	| 'temporal'
 	| 'tidio'
 	| 'trengo'
+	| 'trilium'
 	| 'typesense'
 	| 'unifi'
 	| 'hevy'
