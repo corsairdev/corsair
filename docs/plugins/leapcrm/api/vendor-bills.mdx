@@ -1,0 +1,100 @@
+---
+title: "Leap CRM API: Vendor Bills"
+sidebarTitle: "Vendor Bills"
+description: "Leap CRM API reference for Vendor Bills: 1 `leapcrm.api.*` operation with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Leap CRM API reference](/plugins/leapcrm/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## list
+
+`vendorBills.list`
+
+List the bills of vendors for a job. Leap refuses it when the person behind the token may not see financials.
+
+**Risk:** `read`
+
+```ts
+await corsair.leapcrm.api.vendorBills.list({ job_id: 5451833, limit: 20, page: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `job_id` | `number \| string` | Yes | — |
+| `includes` | `string[]` | No | Related data to add: attachments, vendor, lines. |
+| `status` | `open \| closed \| overdue \| all` | No | Filter vendor bills by status |
+| `bill_date_from` | `string` | No | Filter vendor bills from this date (Y-M-D format) |
+| `bill_date_to` | `string` | No | Filter vendor bills to this date (Y-M-D format) |
+| `due_date_from` | `string` | No | Filter vendor bills with due date from this date (Y-M-D format) |
+| `due_date_to` | `string` | No | Filter vendor bills with due date to this date (Y-M-D format) |
+| `amount_min` | `number` | No | Filter vendor bills with minimum amount |
+| `amount_max` | `number` | No | Filter vendor bills with maximum amount |
+| `vendor_id` | `number \| string` | No | Filter vendor bills by specific vendor ID |
+| `bill_number` | `string` | No | Filter vendor bills by bill number (partial match) |
+| `origin` | `JobProgress \| Quickbooks` | No | Filter vendor bills by origin |
+| `limit` | `number` | No | How many on a page, up to 100. Leap takes 10 when you leave it out. |
+| `page` | `number` | No | Which page, from 1. |
+| `sort_by` | `id \| bill_date \| due_date \| total_amount \| created_at \| updated_at` | No | Field to sort by |
+| `sort_order` | `asc \| desc` | No | Sort order (ascending or descending) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `meta` | `object \| null` | No | — |
+| `status` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | string | null,
+  bill_date?: string | null,
+  due_date?: string | null,
+  address?: string | null,
+  file_path?: string | null,
+  bill_number?: number | string | null,
+  note?: string | null,
+  total_amount?: number | string | null,
+  created_at?: string | {
+    date: string
+  } | null,
+  updated_at?: string | {
+    date: string
+  } | null,
+  tax_amount?: number | string | null,
+  origin?: string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  pagination?: {
+    total?: number | string | null,
+    count?: number | string | null,
+    per_page?: number | string | null,
+    current_page?: number | string | null,
+    total_pages?: number | string | null,
+    links?: JsonValue | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

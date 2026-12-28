@@ -1,0 +1,385 @@
+---
+title: "Skilljar API: Promo Code Pools"
+sidebarTitle: "Promo Code Pools"
+description: "Skilljar API reference for Promo Code Pools: 8 `skilljar.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Skilljar API reference](/plugins/skilljar/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## addOffer
+
+`promoCodePools.addOffer`
+
+Let the promo codes of a pool work for an offer. They count for it at once.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.skilljar.api.promoCodePools.addOffer({ promo_code_pool_id: 'd1s6a9q4we8', id: 'f7g3h9j2kl5' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `promo_code_pool_id` | `string` | Yes | Pool ID, from promoCodePools.list |
+| `id` | `string` | Yes | The offer: an ID from offers.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `offers` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="offers full type">
+
+```text
+{
+  id?: string | number | null,
+  course_series_id?: string | number | null,
+  published_path_id?: string | number | null,
+  published_course_id?: string | number | null,
+  plan_id?: string | number | null,
+  domain_name?: string | number | null,
+  offer_type?: string | number | null,
+  price_cents?: number | string | null,
+  currency_code?: string | number | null,
+  price_credits?: number | string | null,
+  sku?: string | number | null,
+  max_quantity?: number | string | null,
+  active?: boolean | number | string | null,
+  starts_at?: string | number | null,
+  ends_at?: string | number | null,
+  linked_to_plan?: boolean | number | string | null,
+  registration_open?: boolean | number | string | null,
+  registration_url?: string | number | null,
+  price?: {
+    amount?: string | number | null,
+    currency_code?: string | number | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## create
+
+`promoCodePools.create`
+
+Make a pool for promo codes. Nothing gets cheaper until it has codes, see promoCodes.create, and offers, see promoCodePools.addOffer.
+
+**Risk:** `write`
+
+```ts
+await corsair.skilljar.api.promoCodePools.create({
+	name: 'Spring',
+	discount_type: 'PERCENT_OFF',
+	starts_at: '2027-03-01T00:00:00Z',
+	percent_off: 10,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Name of the pool |
+| `discount_type` | `PERCENT_OFF \| PRICE_OVERRIDE` | Yes | PERCENT_OFF takes a part off, PRICE_OVERRIDE sets a fixed price |
+| `percent_off` | `number` | No | For PERCENT_OFF: percent to take off |
+| `price_cents` | `number` | No | For PRICE_OVERRIDE: the price in cents |
+| `starts_at` | `string` | Yes | When the codes start to work |
+| `expires_at` | `string \| null` | No | When the codes stop working. null for never |
+| `expire_content` | `boolean` | No | true also ends the access people got with a code when the pool ends |
+| `active` | `boolean` | No | false makes the codes stop working |
+| `single_use_per_user` | `boolean` | No | true lets each student use one code of the pool once |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `name` | `string \| number \| null` | No | — |
+| `active` | `boolean \| number \| string \| null` | No | — |
+| `starts_at` | `string \| number \| null` | No | — |
+| `expires_at` | `string \| number \| null` | No | — |
+| `expire_content` | `boolean \| number \| string \| null` | No | — |
+| `discount_type` | `string \| number \| null` | No | — |
+| `price_cents` | `number \| string \| null` | No | — |
+| `percent_off` | `number \| string \| null` | No | — |
+| `single_use_per_user` | `boolean \| number \| string \| null` | No | — |
+
+
+
+---
+
+## delete
+
+`promoCodePools.delete`
+
+Delete a pool with all its promo codes for good. Purchases no longer show which of these codes they used.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.skilljar.api.promoCodePools.delete({ promo_code_pool_id: 'd1s6a9q4we8' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `promo_code_pool_id` | `string` | Yes | Pool ID, from promoCodePools.list |
+
+
+
+**Output:** `null`
+
+
+---
+
+## get
+
+`promoCodePools.get`
+
+Get one pool of promo codes with its discount and dates.
+
+**Risk:** `read`
+
+```ts
+await corsair.skilljar.api.promoCodePools.get({ promo_code_pool_id: 'd1s6a9q4we8' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `promo_code_pool_id` | `string` | Yes | Pool ID, from promoCodePools.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `name` | `string \| number \| null` | No | — |
+| `active` | `boolean \| number \| string \| null` | No | — |
+| `starts_at` | `string \| number \| null` | No | — |
+| `expires_at` | `string \| number \| null` | No | — |
+| `expire_content` | `boolean \| number \| string \| null` | No | — |
+| `discount_type` | `string \| number \| null` | No | — |
+| `price_cents` | `number \| string \| null` | No | — |
+| `percent_off` | `number \| string \| null` | No | — |
+| `single_use_per_user` | `boolean \| number \| string \| null` | No | — |
+
+
+
+---
+
+## list
+
+`promoCodePools.list`
+
+List the pools of promo codes. A pool says what its codes take off, and when.
+
+**Risk:** `read`
+
+```ts
+await corsair.skilljar.api.promoCodePools.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | No | Only the pool with this name |
+| `offer_id` | `string` | No | Only pools for this offer: an ID from offers.list |
+| `page` | `number` | No | Which page of the results. The first one if left out |
+| `page_size` | `number` | No | How many on one page. 100 or 250 if left out |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `count` | `number \| string \| null` | No | — |
+| `next` | `string \| number \| null` | No | — |
+| `previous` | `string \| number \| null` | No | — |
+| `results` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null,
+  active?: boolean | number | string | null,
+  starts_at?: string | number | null,
+  expires_at?: string | number | null,
+  expire_content?: boolean | number | string | null,
+  discount_type?: string | number | null,
+  price_cents?: number | string | null,
+  percent_off?: number | string | null,
+  single_use_per_user?: boolean | number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listOffers
+
+`promoCodePools.listOffers`
+
+List the offers a pool of promo codes works for.
+
+**Risk:** `read`
+
+```ts
+await corsair.skilljar.api.promoCodePools.listOffers({ promo_code_pool_id: 'd1s6a9q4we8' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `promo_code_pool_id` | `string` | Yes | Pool ID, from promoCodePools.list |
+| `page` | `number` | No | Which page of the results. The first one if left out |
+| `page_size` | `number` | No | How many on one page. 100 or 250 if left out |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `count` | `number \| string \| null` | No | — |
+| `next` | `string \| number \| null` | No | — |
+| `previous` | `string \| number \| null` | No | — |
+| `results` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  offers?: {
+    id?: string | number | null,
+    course_series_id?: string | number | null,
+    published_path_id?: string | number | null,
+    published_course_id?: string | number | null,
+    plan_id?: string | number | null,
+    domain_name?: string | number | null,
+    offer_type?: string | number | null,
+    price_cents?: number | string | null,
+    currency_code?: string | number | null,
+    price_credits?: number | string | null,
+    sku?: string | number | null,
+    max_quantity?: number | string | null,
+    active?: boolean | number | string | null,
+    starts_at?: string | number | null,
+    ends_at?: string | number | null,
+    linked_to_plan?: boolean | number | string | null,
+    registration_open?: boolean | number | string | null,
+    registration_url?: string | number | null,
+    price?: {
+      amount?: string | number | null,
+      currency_code?: string | number | null
+    } | null
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## removeOffer
+
+`promoCodePools.removeOffer`
+
+No longer let the promo codes of a pool work for an offer. Both stay.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.skilljar.api.promoCodePools.removeOffer({ promo_code_pool_id: 'd1s6a9q4we8', offer_id: 'f7g3h9j2kl5' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `promo_code_pool_id` | `string` | Yes | Pool ID, from promoCodePools.list |
+| `offer_id` | `string` | Yes | Offer ID, from offers.list |
+
+
+
+**Output:** `null`
+
+
+---
+
+## update
+
+`promoCodePools.update`
+
+Change name or dates of a pool of promo codes, or switch it off. It counts for all its codes at once. What you leave out stays.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.skilljar.api.promoCodePools.update({ promo_code_pool_id: 'd1s6a9q4we8', starts_at: '2027-03-01T00:00:00Z', expires_at: '2027-06-30T23:59:00Z' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `promo_code_pool_id` | `string` | Yes | Pool ID, from promoCodePools.list |
+| `name` | `string` | No | Name of the pool |
+| `starts_at` | `string` | No | When the codes start to work |
+| `expires_at` | `string \| null` | No | When the codes stop working. null for never |
+| `expire_content` | `boolean` | No | true also ends the access people got with a code when the pool ends |
+| `active` | `boolean` | No | false makes the codes stop working |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `name` | `string \| number \| null` | No | — |
+| `active` | `boolean \| number \| string \| null` | No | — |
+| `starts_at` | `string \| number \| null` | No | — |
+| `expires_at` | `string \| number \| null` | No | — |
+| `expire_content` | `boolean \| number \| string \| null` | No | — |
+| `discount_type` | `string \| number \| null` | No | — |
+| `price_cents` | `number \| string \| null` | No | — |
+| `percent_off` | `number \| string \| null` | No | — |
+| `single_use_per_user` | `boolean \| number \| string \| null` | No | — |
+
+
+
+---
+

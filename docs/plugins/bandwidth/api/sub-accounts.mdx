@@ -1,0 +1,257 @@
+---
+title: "Bandwidth API: Sub Accounts"
+sidebarTitle: "Sub Accounts"
+description: "Bandwidth API reference for Sub Accounts: 5 `bandwidth.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Bandwidth API reference](/plugins/bandwidth/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## countNumbers
+
+`subAccounts.countNumbers`
+
+Count the numbers of a sub-account.
+
+**Risk:** `read`
+
+```ts
+await corsair.bandwidth.api.subAccounts.countNumbers({ siteId: '487' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `siteId` | `number \| string` | Yes | ID of the Site to retrieve count of TNs |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `totalCount` | `number \| string \| null` | No | — |
+
+
+
+---
+
+## create
+
+`subAccounts.create`
+
+Create a sub-account to keep numbers and locations apart.
+
+**Risk:** `write`
+
+```ts
+await corsair.bandwidth.api.subAccounts.create({
+	body: { name: 'Raleigh', description: 'The Raleigh office' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name: string,
+  description?: string,
+  customerProvidedId?: string,
+  customerName?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+
+
+
+---
+
+## delete
+
+`subAccounts.delete`
+
+Delete a sub-account. It must not have locations any more. It cannot be undone.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.bandwidth.api.subAccounts.delete({ siteId: 'example-site-id' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `siteId` | `number \| string` | Yes | Sub-Account ID |
+
+
+
+**Output:** `null`
+
+
+---
+
+## get
+
+`subAccounts.get`
+
+Read one sub-account.
+
+**Risk:** `read`
+
+```ts
+await corsair.bandwidth.api.subAccounts.get({ siteId: '487' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `siteId` | `number \| string` | Yes | Sub-Account ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+| `address` | `object \| null` | No | — |
+| `ucTrunkingConfiguration` | `object \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `linkedAddresses` | `object[] \| null` | No | — |
+| `customerProvidedId` | `number \| string \| null` | No | — |
+| `customerName` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="address full type">
+
+```text
+{
+  addressLine1?: string | null,
+  addressLine2?: string | null,
+  addressType?: string | null,
+  city?: string | null,
+  country?: string | null,
+  county?: string | null,
+  houseNumber?: string | null,
+  housePrefix?: string | null,
+  houseSuffix?: string | null,
+  latitude?: string | null,
+  longitude?: string | null,
+  plusFour?: string | null,
+  postDirectional?: string | null,
+  preDirectional?: string | null,
+  stateCode?: string | null,
+  streetName?: string | null,
+  streetSuffix?: string | null,
+  zip?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="ucTrunkingConfiguration full type">
+
+```text
+{
+  type?: string | null,
+  usageCategory?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="linkedAddresses full type">
+
+```text
+{
+  addressId?: number | string | null,
+  addressType?: string | null,
+  link?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`subAccounts.list`
+
+List the sub-accounts, which Bandwidth also calls sites.
+
+**Risk:** `read`
+
+```ts
+await corsair.bandwidth.api.subAccounts.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `phoneNumberCounts` | `boolean` | No | Provides response payload with total phone number count for every Sub-Account on Account if specified as true. The default is false. |
+| `locationDetails` | `boolean` | No | Provides a response payload with a list of locations for every Sub-Account on Account with fields:  LocationId (PeerId); LocationName (PeerName); Description; IsDefaultLocation (IsDefaultPeer); Address; FinalDestinationUri; PremiseTrunks; CallingName; SsSendToCustomer  Also each Sub-Account will contain a count of locations on it: SipPeerCount  |
+| `summary` | `boolean` | No | Provides response payload with list of basic information about every Location for every Sub-Account on Account and overrides sipPeerDetails parameter if specified as true. The default is false. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `subAccounts` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="subAccounts full type">
+
+```text
+{
+  id?: number | string | null,
+  name?: string | null,
+  description?: string | null,
+  ucTrunkingConfiguration?: {
+    type?: string | null
+  } | null,
+  locations?: {
+    locationId?: number | string | null,
+    locationName?: string | null,
+    description?: string | null,
+    phoneNumberCount?: number | string | null,
+    isDefaultLocation?: boolean | null
+  }[] | null,
+  totalPhoneNumberCount?: number | string | null,
+  locationCount?: number | string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

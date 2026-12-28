@@ -1,0 +1,283 @@
+---
+title: "Bandwidth API: Lookups"
+sidebarTitle: "Lookups"
+description: "Bandwidth API reference for Lookups: 3 `bandwidth.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Bandwidth API reference](/plugins/bandwidth/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## getBulk
+
+`lookups.getBulk`
+
+Read the result of lookups.startBulk.
+
+**Risk:** `read`
+
+```ts
+await corsair.bandwidth.api.lookups.getBulk({ requestId: '004223a0-8b17-41b1-bf81-20732adf5590' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `requestId` | `number \| string` | Yes | The phone number lookup request ID from Bandwidth. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `links` | `object[] \| null` | No | — |
+| `data` | `object \| null` | No | — |
+| `errors` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="links full type">
+
+```text
+{
+  href?: string | null,
+  rel?: string | null,
+  method?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  requestId?: number | string | null,
+  status?: string | null,
+  results?: {
+    phoneNumber?: string | null,
+    lineType?: string | null,
+    messagingProvider?: string | null,
+    voiceProvider?: string | null,
+    countryCodeA3?: string | null,
+    deactivationReporter?: string | null,
+    deactivationDate?: string | null,
+    deactivationEvent?: string | null,
+    latestMessageDeliveryStatus?: string | null,
+    initialMessageDeliveryStatusDate?: string | null,
+    latestMessageDeliveryStatusDate?: string | null,
+    rcsEnabled?: boolean | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="errors full type">
+
+```text
+{
+  code?: string | null,
+  description?: string | null,
+  type?: string | null,
+  meta?: {
+    phoneNumbers?: string[] | null,
+    message?: string | null,
+    code?: number | string | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## lookUp
+
+`lookups.lookUp`
+
+Look up the carrier, the line type and whether a number works, for up to 100 numbers. Bandwidth charges for it.
+
+**Risk:** `read`
+
+```ts
+await corsair.bandwidth.api.lookups.lookUp({
+	body: {
+		phoneNumbers: ['+19196104423'],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  phoneNumbers: string[],
+  rcsAgent?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `links` | `object[] \| null` | No | — |
+| `data` | `object \| null` | No | — |
+| `errors` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="links full type">
+
+```text
+{
+  href?: string | null,
+  rel?: string | null,
+  method?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  requestId?: number | string | null,
+  status?: string | null,
+  results?: {
+    phoneNumber?: string | null,
+    lineType?: string | null,
+    messagingProvider?: string | null,
+    voiceProvider?: string | null,
+    countryCodeA3?: string | null,
+    deactivationReporter?: string | null,
+    deactivationDate?: string | null,
+    deactivationEvent?: string | null,
+    latestMessageDeliveryStatus?: string | null,
+    initialMessageDeliveryStatusDate?: string | null,
+    latestMessageDeliveryStatusDate?: string | null,
+    rcsEnabled?: boolean | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="errors full type">
+
+```text
+{
+  code?: string | null,
+  description?: string | null,
+  type?: string | null,
+  meta?: {
+    phoneNumbers?: string[] | null,
+    message?: string | null,
+    code?: number | string | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## startBulk
+
+`lookups.startBulk`
+
+Start a lookup of up to 15,000 numbers, each of which is charged. lookups.getBulk has the result.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.bandwidth.api.lookups.startBulk({
+	body: {
+		phoneNumbers: ['+19196104423', '+19196104424'],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  phoneNumbers: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `links` | `object[] \| null` | No | — |
+| `data` | `object \| null` | No | — |
+| `errors` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="links full type">
+
+```text
+{
+  href?: string | null,
+  rel?: string | null,
+  method?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  requestId?: number | string | null,
+  status?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="errors full type">
+
+```text
+{
+  code?: string | null,
+  description?: string | null,
+  type?: string | null,
+  meta?: {
+    phoneNumbers?: string[] | null,
+    message?: string | null,
+    code?: number | string | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

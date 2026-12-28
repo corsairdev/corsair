@@ -1,0 +1,496 @@
+---
+title: "Qonto API: Payment Links"
+sidebarTitle: "Payment Links"
+description: "Qonto API reference for Payment Links: 7 `qonto.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Qonto API reference](/plugins/qonto/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`paymentLinks.create`
+
+Create a link that anyone can pay with, for items or for one invoice. Amounts are in EUR.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.qonto.api.paymentLinks.create({
+	body: {
+		payment_link: {
+			potential_payment_methods: ['credit_card'],
+			reusable: true,
+			items: [{
+				title: 'Item 1',
+				quantity: 1,
+				unit_price: { value: '10.99', currency: 'EUR' },
+				vat_rate: '0.21',
+			}],
+		},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  payment_link: {
+    potential_payment_methods: (credit_card | apple_pay)[],
+    reusable: boolean,
+    items: {
+      title: string,
+      type?: good | service,
+      description?: string,
+      quantity: number,
+      measure_unit?: string,
+      unit_price: {
+        value: string,
+        currency: EUR
+      },
+      vat_rate: string
+    }[]
+  }
+} | {
+  payment_link: {
+    invoice_id: number | string,
+    invoice_number: string,
+    debitor_name: string,
+    amount: {
+      currency: EUR,
+      value: string
+    },
+    potential_payment_methods: (credit_card | apple_pay | bank_transfer)[]
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `payment_link` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="payment_link full type">
+
+```text
+{
+  id?: number | string | null,
+  status?: string | null,
+  expiration_date?: string | null,
+  potential_payment_methods?: string[] | null,
+  amount?: {
+    value?: string | null,
+    currency?: string | null
+  } | null,
+  resource_type?: string | null,
+  items?: {
+    title?: string | null,
+    type?: string | null,
+    description?: string | null,
+    quantity?: number | string | null,
+    measure_unit?: string | null,
+    unit_price?: {
+      value?: string | null,
+      currency?: string | null
+    } | null,
+    vat_rate?: string | null
+  }[] | null,
+  reusable?: boolean | null,
+  invoice_id?: number | string | null,
+  invoice_number?: string | null,
+  debitor_name?: string | null,
+  created_at?: string | null,
+  url?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## deactivate
+
+`paymentLinks.deactivate`
+
+Switch a payment link off. Nobody can pay with it any more.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.qonto.api.paymentLinks.deactivate({ id: 'a1b2c3' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | Payment link ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `expiration_date` | `string \| null` | No | — |
+| `potential_payment_methods` | `string[]` | Yes | — |
+| `amount` | `object \| null` | No | — |
+| `resource_type` | `string \| null` | No | — |
+| `items` | `object[] \| null` | No | — |
+| `reusable` | `boolean \| null` | No | — |
+| `invoice_id` | `number \| string \| null` | No | — |
+| `invoice_number` | `string \| null` | No | — |
+| `debitor_name` | `string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `url` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="amount full type">
+
+```text
+{
+  value?: string | null,
+  currency?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="items full type">
+
+```text
+{
+  title?: string | null,
+  type?: string | null,
+  description?: string | null,
+  quantity?: number | string | null,
+  measure_unit?: string | null,
+  unit_price?: {
+    value?: string | null,
+    currency?: string | null
+  } | null,
+  vat_rate?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`paymentLinks.get`
+
+Read one payment link.
+
+**Risk:** `read`
+
+```ts
+await corsair.qonto.api.paymentLinks.get({ id: 'a1b2c3' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | Payment link ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `expiration_date` | `string \| null` | No | — |
+| `potential_payment_methods` | `string[]` | Yes | — |
+| `amount` | `object \| null` | No | — |
+| `resource_type` | `string \| null` | No | — |
+| `items` | `object[] \| null` | No | — |
+| `reusable` | `boolean \| null` | No | — |
+| `invoice_id` | `number \| string \| null` | No | — |
+| `invoice_number` | `string \| null` | No | — |
+| `debitor_name` | `string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `url` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="amount full type">
+
+```text
+{
+  value?: string | null,
+  currency?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="items full type">
+
+```text
+{
+  title?: string | null,
+  type?: string | null,
+  description?: string | null,
+  quantity?: number | string | null,
+  measure_unit?: string | null,
+  unit_price?: {
+    value?: string | null,
+    currency?: string | null
+  } | null,
+  vat_rate?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getStatus
+
+`paymentLinks.getStatus`
+
+Read whether the company can use payment links.
+
+**Risk:** `read`
+
+```ts
+await corsair.qonto.api.paymentLinks.getStatus({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string \| null` | No | — |
+| `bank_account_id` | `number \| string \| null` | No | — |
+
+
+
+---
+
+## list
+
+`paymentLinks.list`
+
+List the payment links with their status.
+
+**Risk:** `read`
+
+```ts
+await corsair.qonto.api.paymentLinks.list({ page: 1, per_page: 20 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | Page number for pagination. Must be greater than 0. The default is 1. |
+| `per_page` | `number` | No | Number of records per page. Must be between 1 and 100. The default is 100. |
+| `status` | `(open \| expired \| canceled \| paid \| processing)[]` | No | Filter payments by status. |
+| `sort_by` | `amount:asc \| amount:desc \| expiration_date:asc \| expiration_date:desc` | No | Sort payments by a field. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `payment_links` | `object[]` | Yes | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="payment_links full type">
+
+```text
+{
+  id?: number | string | null,
+  status?: string | null,
+  expiration_date?: string | null,
+  potential_payment_methods?: string[] | null,
+  amount?: {
+    value?: string | null,
+    currency?: string | null
+  } | null,
+  resource_type?: string | null,
+  items?: {
+    title?: string | null,
+    type?: string | null,
+    description?: string | null,
+    quantity?: number | string | null,
+    measure_unit?: string | null,
+    unit_price?: {
+      value?: string | null,
+      currency?: string | null
+    } | null,
+    vat_rate?: string | null
+  }[] | null,
+  reusable?: boolean | null,
+  invoice_id?: number | string | null,
+  invoice_number?: string | null,
+  debitor_name?: string | null,
+  created_at?: string | null,
+  url?: string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  current_page?: number | string | null,
+  next_page?: number | string | null,
+  prev_page?: number | string | null,
+  total_pages?: number | string | null,
+  total_count?: number | string | null,
+  per_page?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listMethods
+
+`paymentLinks.listMethods`
+
+List the payment methods a payment link can offer for an amount.
+
+**Risk:** `read`
+
+```ts
+await corsair.qonto.api.paymentLinks.listMethods({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `amount` | `string` | No | The amount of the payment link. Must be provided along with the currency. |
+| `currency` | `string` | No | The currency of the payment link. Must be provided along with the amount. |
+| `locale` | `string` | No | The locale of the payment link. Can be provided instead of the amount and currency. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `payment_link_payment_methods` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="payment_link_payment_methods full type">
+
+```text
+{
+  name?: string | null,
+  enabled?: boolean | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listPayments
+
+`paymentLinks.listPayments`
+
+List the payments made with a payment link.
+
+**Risk:** `read`
+
+```ts
+await corsair.qonto.api.paymentLinks.listPayments({ id: 'a1b2c3', page: 1, per_page: 20 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | Payment link ID |
+| `page` | `number` | No | Page number for pagination. Must be greater than 0. The default is 1. |
+| `per_page` | `number` | No | Number of records per page. Must be between 1 and 100. The default is 100. |
+| `status` | `(open \| pending \| authorized \| paid \| canceled \| expired \| failed)[]` | No | Filter payments by status. |
+| `sort_by` | `creation_date:asc \| creation_date:desc` | No | Sort payments by a field. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `payments` | `object[]` | Yes | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="payments full type">
+
+```text
+{
+  id?: number | string | null,
+  amount?: {
+    value?: string | null,
+    currency?: string | null
+  } | null,
+  status?: string | null,
+  created_at?: string | null,
+  payment_method?: string | null,
+  paid_at?: string | null,
+  debitor_email?: string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  current_page?: number | string | null,
+  next_page?: number | string | null,
+  prev_page?: number | string | null,
+  total_pages?: number | string | null,
+  total_count?: number | string | null,
+  per_page?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

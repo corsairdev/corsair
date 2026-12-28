@@ -1,0 +1,293 @@
+---
+title: "Practice Better API: Webhooks"
+sidebarTitle: "Webhooks"
+description: "Practice Better API reference for Webhooks: 6 `practicebetter.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Practice Better API reference](/plugins/practicebetter/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`webhooks.create`
+
+Send events about clients, sessions, invoices and more to an address. Practice Better first asks the address with a GET, and it has to repeat challenge and give a timestamp. plaintextSigningSecret signs the events and is shown only here. The same address with the same events gives back the webhook that is there, without a secret.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.practicebetter.api.webhooks.create({
+	endpointUrl: 'https://example.org/hooks/practicebetter',
+	eventTypes: ['client.record.created'],
+	verificationToken: 'use-a-long-random-text',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `description` | `string` | No | The description of this webhook subscription, used for identification purposes. |
+| `endpointUrl` | `string` | Yes | Public https address on port 443 that takes the events. |
+| `eventTypes` | `string[]` | Yes | Events to send: names from webhooks.listEventTypes. |
+| `verificationToken` | `string` | Yes | A long random text you make up. Practice Better sends it once to the address, which can check it. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `apiVersion` | `string \| number \| null` | No | — |
+| `companyId` | `string \| number \| null` | No | — |
+| `dateCreated` | `string \| number \| null` | No | — |
+| `dateModified` | `string \| number \| null` | No | — |
+| `description` | `string \| number \| null` | No | — |
+| `endpointUrl` | `string \| number \| null` | No | — |
+| `events` | `(string \| number)[] \| null` | No | — |
+| `id` | `string \| number` | Yes | — |
+| `isActive` | `boolean \| number \| string \| null` | No | — |
+| `lastSuccessfulDeliveryAtUtc` | `string \| number \| null` | No | — |
+| `plaintextSigningSecret` | `string \| number \| null` | No | — |
+| `properties` | `Record<string, string \| number> \| null` | No | — |
+| `status` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## delete
+
+`webhooks.delete`
+
+Delete a webhook with its secret. Its address gets no more events.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.practicebetter.api.webhooks.delete({ subscriptionId: 'abc123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `subscriptionId` | `string \| number` | Yes | The unique identifier of the webhook subscription. |
+
+
+
+**Output:** `null`
+
+
+---
+
+## get
+
+`webhooks.get`
+
+Get one webhook. Of its address only the server is shown.
+
+**Risk:** `read`
+
+```ts
+await corsair.practicebetter.api.webhooks.get({ subscriptionId: 'abc123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `subscriptionId` | `string \| number` | Yes | The unique identifier of the webhook subscription. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `apiVersion` | `string \| number \| null` | No | — |
+| `companyId` | `string \| number \| null` | No | — |
+| `dateCreated` | `string \| number \| null` | No | — |
+| `dateModified` | `string \| number \| null` | No | — |
+| `description` | `string \| number \| null` | No | — |
+| `endpointUrl` | `string \| number \| null` | No | — |
+| `events` | `(string \| number)[] \| null` | No | — |
+| `id` | `string \| number` | Yes | — |
+| `isActive` | `boolean \| number \| string \| null` | No | — |
+| `lastSuccessfulDeliveryAtUtc` | `string \| number \| null` | No | — |
+| `plaintextSigningSecret` | `string \| number \| null` | No | — |
+| `properties` | `Record<string, string \| number> \| null` | No | — |
+| `status` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## list
+
+`webhooks.list`
+
+List webhooks with their events and state. Of each address only the server is shown.
+
+**Risk:** `read`
+
+```ts
+await corsair.practicebetter.api.webhooks.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `eventType` | `string` | No | Filter to subscriptions subscribed to this event type. An unrecognized value is ignored and subscriptions for all event types are returned. Omit to return subscriptions of any event type. |
+| `isActive` | `boolean` | No | true for active ones, false for the others. status is more exact. |
+| `status` | `PendingVerification \| Active \| Disabled \| VerificationFailed \| EndpointGone` | No | Filter by subscription status. Possible values are PendingVerification Active disabled VerificationFailed EndpointGone. Omit to return subscriptions in any status. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `count` | `number \| string \| null` | No | — |
+| `hasMore` | `boolean \| number \| string \| null` | No | — |
+| `items` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  apiVersion?: string | number | null,
+  companyId?: string | number | null,
+  dateCreated?: string | number | null,
+  dateModified?: string | number | null,
+  description?: string | number | null,
+  endpointUrl?: string | number | null,
+  events?: (string | number)[] | null,
+  id?: string | number | null,
+  isActive?: boolean | number | string | null,
+  lastSuccessfulDeliveryAtUtc?: string | number | null,
+  plaintextSigningSecret?: string | number | null,
+  properties?: Record<string, string | number> | null,
+  status?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listDeliveries
+
+`webhooks.listDeliveries`
+
+List what was sent to webhooks, the newest first, with the status and what went wrong.
+
+**Risk:** `read`
+
+```ts
+await corsair.practicebetter.api.webhooks.listDeliveries({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `endDate` | `string` | No | Filter deliveries by the date attempted, on or before this UTC date/time. If omitted, there is no upper bound. |
+| `eventType` | `string` | No | Filter to deliveries for this event type. Omit to return deliveries of any event type. |
+| `maxAttempts` | `number` | No | Filter deliveries by the maximum number of delivery attempts, inclusive. If omitted, there is no maximum. |
+| `minAttempts` | `number` | No | Filter deliveries by the minimum number of delivery attempts, inclusive. If omitted, there is no minimum. |
+| `page` | `number` | No | Page, from 1. |
+| `pageSize` | `number` | No | How many on a page. Left out, it is 25. |
+| `startDate` | `string` | No | Filter deliveries by the date attempted, on or after this UTC date/time. If omitted, there is no lower bound. |
+| `status` | `Pending \| InProgress \| Succeeded \| Failed \| DeadLetterQueue \| Cancelled` | No | Filter by delivery status. Possible values are Pending InProgress succeeded Failed DeadLetterQueue cancelled. Omit to return deliveries in any status. |
+| `subscriptionId` | `string \| number` | No | Filter to deliveries for this webhook subscription. Omit to return deliveries across all of the company's subscriptions. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `count` | `number \| string \| null` | No | — |
+| `hasMore` | `boolean \| number \| string \| null` | No | — |
+| `items` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  attempt?: number | string | null,
+  attemptedAtUtc?: string | number | null,
+  companyId?: string | number | null,
+  completedAtUtc?: string | number | null,
+  consultantId?: string | number | null,
+  dateCreated?: string | number | null,
+  dateModified?: string | number | null,
+  durationMs?: number | string | null,
+  endpointUrl?: string | number | null,
+  errorMessage?: string | number | null,
+  eventId?: string | number | null,
+  eventType?: string | number | null,
+  id?: string | number | null,
+  isFailed?: boolean | number | string | null,
+  isReplay?: boolean | number | string | null,
+  isSuccessful?: boolean | number | string | null,
+  nextAttemptAtUtc?: string | number | null,
+  properties?: Record<string, string | number> | null,
+  resourceId?: string | number | null,
+  resourceType?: string | number | null,
+  responseBodyTrunc?: string | number | null,
+  responseCode?: number | string | null,
+  status?: string | number | null,
+  subscriptionId?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listEventTypes
+
+`webhooks.listEventTypes`
+
+List the event names webhooks.create takes, by group.
+
+**Risk:** `read`
+
+```ts
+await corsair.practicebetter.api.webhooks.listEventTypes({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  eventTypes?: {
+    label?: string | number | null,
+    value?: string | number | null
+  }[] | null,
+  name?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

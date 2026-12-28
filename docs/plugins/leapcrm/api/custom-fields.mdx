@@ -1,0 +1,193 @@
+---
+title: "Leap CRM API: Custom Fields"
+sidebarTitle: "Custom Fields"
+description: "Leap CRM API reference for Custom Fields: 2 `leapcrm.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Leap CRM API reference](/plugins/leapcrm/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## list
+
+`customFields.list`
+
+List the custom fields of customers or jobs with their options. includes with options.sub_options shows the values that can be picked.
+
+**Risk:** `read`
+
+```ts
+await corsair.leapcrm.api.customFields.list({ limit: 20, page: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `model_type` | `customer \| job` | No | Filter custom fields by the entity type they apply to |
+| `active` | `boolean` | No | true for active fields only, false for inactive ones. |
+| `includes` | `string[]` | No | Related data to add: options, options.sub_options, options.sub_options.linked_options, options.sub_options.linked_parent_options. |
+| `limit` | `number` | No | How many on a page, up to 200. |
+| `page` | `number` | No | Which page, from 1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `meta` | `object \| null` | No | — |
+| `status` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | string | null,
+  model_type?: string | null,
+  type?: string | null,
+  required?: string | number | boolean | null,
+  name?: string | null,
+  description?: string | null,
+  default_value?: JsonValue | null,
+  active?: string | number | boolean | null,
+  order?: number | string | null,
+  value?: JsonValue | null,
+  options?: {
+    data?: {
+      id?: number | string | null,
+      name?: string | null,
+      sub_options?: {
+        data?: {
+          id?: number | string | null,
+          name?: string | null,
+          active?: string | number | boolean | null,
+          order?: number | string | null,
+          total_linked_jobs?: number | string | null,
+          total_linked_customers?: number | string | null,
+          parent_id?: number | string | null,
+          linked_options?: {
+            data?: {
+              id?: number | string | null,
+              name?: string | null,
+              active?: string | number | boolean | null,
+              order?: number | string | null,
+              total_linked_jobs?: number | string | null,
+              total_linked_customers?: number | string | null,
+              parent_id?: number | string | null
+            }[] | null
+          } | null,
+          linked_parent_options?: {
+            data?: {
+              id?: number | string | null,
+              name?: string | null
+            }[] | null
+          } | null
+        }[] | null
+      } | null
+    }[] | null
+  } | null
+}[]
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  pagination?: {
+    total?: number | string | null,
+    count?: number | string | null,
+    per_page?: number | string | null,
+    current_page?: number | string | null,
+    total_pages?: number | string | null,
+    links?: JsonValue | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listSubOptions
+
+`customFields.listSubOptions`
+
+List what can be picked under one option of a custom field.
+
+**Risk:** `read`
+
+```ts
+await corsair.leapcrm.api.customFields.listSubOptions({
+	custom_field_id: 2482,
+	option_id: 1300,
+	limit: 20,
+	page: 1,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `custom_field_id` | `number \| string` | Yes | Parent custom_field id (e.g. `2482` for the `Service Location` cascade) |
+| `option_id` | `number \| string` | Yes | Parent option id — typically the next level's group header (e.g. `1300` for `City`). Ignored when linked_options[] is supplied. |
+| `linked_options` | `(number \| string)[]` | No | Picked options one level up. Only what fits them comes back, and option_id is ignored. |
+| `active` | `boolean` | No | true for active options only, false for inactive ones. |
+| `includes` | `string[]` | No | Related data to add: linked_options, linked_parent_options. |
+| `limit` | `number` | No | How many on a page, up to 200. |
+| `page` | `number` | No | Which page, from 1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `meta` | `object \| null` | No | — |
+| `status` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | string | null,
+  name?: string | null,
+  active?: string | number | boolean | null,
+  order?: number | string | null,
+  total_linked_jobs?: number | string | null,
+  total_linked_customers?: number | string | null,
+  parent_id?: number | string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  pagination?: {
+    total?: number | string | null,
+    count?: number | string | null,
+    per_page?: number | string | null,
+    current_page?: number | string | null,
+    total_pages?: number | string | null,
+    links?: JsonValue | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

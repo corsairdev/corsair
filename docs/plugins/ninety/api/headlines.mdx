@@ -1,0 +1,182 @@
+---
+title: "Ninety API: Headlines"
+sidebarTitle: "Headlines"
+description: "Ninety API reference for Headlines: 3 `ninety.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Ninety API reference](/plugins/ninety/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`headlines.create`
+
+Post a Headline to a team, or with isCascadedMessage a Cascading Message. The team sees it at once, its followers are notified, and it comes up in the next meeting. There is no call that takes it back: in Ninety it can be deleted.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.ninety.api.headlines.create({ title: 'Acme renewed for another year', teamId: '507f1f77bcf86cd799439011', isCascadedMessage: false });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `title` | `string` | Yes | The Headline itself, as one line of plain text |
+| `teamId` | `string \| number` | Yes | id of the Team the Headline is for. Discoverable via teams.listAvailable. |
+| `description` | `string` | No | HTML body of the Headline |
+| `userId` | `string \| number` | No | id of the User the Headline is about or owned by. Defaults to the person who made the token, who is recorded as the creator either way. Must be in the same company - anyone else is rejected with a 403. |
+| `isCascadedMessage` | `boolean` | No | Create a Cascading Message rather than a Headline. Left out, Ninety uses false. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `teamId` | `string \| number \| null` | No | — |
+| `companyId` | `string \| number \| null` | No | — |
+| `title` | `string \| number \| null` | No | — |
+| `description` | `string \| number \| null` | No | — |
+| `userId` | `string \| number \| null` | No | — |
+| `createdByUserId` | `string \| number \| null` | No | — |
+| `createdDate` | `string \| number \| null` | No | — |
+| `completed` | `boolean \| number \| string \| null` | No | — |
+| `completedDate` | `string \| number \| null` | No | — |
+| `archived` | `boolean \| number \| string \| null` | No | — |
+| `isCascadedMessage` | `boolean \| number \| string \| null` | No | — |
+| `cascadedFromTeamId` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## list
+
+`headlines.list`
+
+List the Headlines of one team. Discussed and archived ones, and Cascading Messages, come only when you ask for them.
+
+**Risk:** `read`
+
+```ts
+await corsair.ninety.api.headlines.list({ teamId: '507f1f77bcf86cd799439011' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `teamId` | `string \| number` | Yes | The id of the Team whose Headlines to return. Discoverable via teams.listAvailable. |
+| `isCascadedMessage` | `boolean` | No | Return Cascading Messages instead of Headlines. The two share one collection and are never mixed in a response: this selects which kind you get. Left out, Ninety uses false. |
+| `includeDiscussed` | `boolean` | No | Also return Headlines that have already been discussed. Discussed Headlines are left out by default, which is what the app shows. |
+| `archived` | `boolean` | No | Return archived Headlines instead of active ones. Archiving is separate from being discussed, so this is a different list rather than a wider one. Left out, Ninety uses false. |
+| `searchText` | `string` | No | Free-text search across the title and body |
+| `pageIndex` | `number` | No | Which page to return, counting from 0. Left out, Ninety uses 0. |
+| `pageSize` | `number` | No | How many Headlines to return per page. Left out, Ninety uses 25. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | — |
+| `totalCount` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id?: string | number | null,
+  teamId?: string | number | null,
+  companyId?: string | number | null,
+  title?: string | number | null,
+  description?: string | number | null,
+  userId?: string | number | null,
+  createdByUserId?: string | number | null,
+  createdDate?: string | number | null,
+  completed?: boolean | number | string | null,
+  completedDate?: string | number | null,
+  archived?: boolean | number | string | null,
+  isCascadedMessage?: boolean | number | string | null,
+  cascadedFromTeamId?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listCompany
+
+`headlines.listCompany`
+
+List the Headlines of all teams. Owners and Admins only.
+
+**Risk:** `read`
+
+```ts
+await corsair.ninety.api.headlines.listCompany({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `teamId` | `string \| number` | No | Only Headlines on this Team. Narrows the company-wide list; it never widens it. |
+| `isCascadedMessage` | `boolean` | No | Return Cascading Messages instead of Headlines. The two share one collection and are never mixed in a response: this selects which kind you get. Left out, Ninety uses false. |
+| `includeDiscussed` | `boolean` | No | Also return Headlines that have already been discussed. Discussed Headlines are left out by default, which is what the app shows. |
+| `archived` | `boolean` | No | Return archived Headlines instead of active ones. Archiving is separate from being discussed, so this is a different list rather than a wider one. Left out, Ninety uses false. |
+| `searchText` | `string` | No | Free-text search across the title and body |
+| `sortBy` | `createdDate \| title \| owner` | No | Field to sort by. Defaults to createdDate. owner sorts by the owner’s name. |
+| `sortOrder` | `asc \| desc` | No | Sort direction. Left out, Ninety uses desc. |
+| `pageIndex` | `number` | No | Which page to return, counting from 0. Left out, Ninety uses 0. |
+| `pageSize` | `number` | No | How many Headlines to return per page. Left out, Ninety uses 25. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | — |
+| `totalCount` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id?: string | number | null,
+  companyId?: string | number | null,
+  teamId?: string | number | null,
+  teamName?: string | number | null,
+  title?: string | number | null,
+  description?: string | number | null,
+  userId?: string | number | null,
+  ownerFirstName?: string | number | null,
+  ownerLastName?: string | number | null,
+  createdByUserId?: string | number | null,
+  createdDate?: string | number | null,
+  completed?: boolean | number | string | null,
+  completedDate?: string | number | null,
+  archived?: boolean | number | string | null,
+  isCascadedMessage?: boolean | number | string | null,
+  cascadedFromTeamId?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -1,0 +1,434 @@
+---
+title: "Cvent API: Segments"
+sidebarTitle: "Segments"
+description: "Cvent API reference for Segments: 8 `cvent.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Cvent API reference](/plugins/cvent/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## addAttendee
+
+`segments.addAttendee`
+
+Put an attendee into an audience segment. It can change what they see of the event.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.cvent.api.segments.addAttendee({ audienceSegmentId: 'abc123', attendeeId: '8d9f2b14-6c1e-4b0a-9f55-0a5c1d2e3f40' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `audienceSegmentId` | `string \| number` | Yes | — |
+| `attendeeId` | `string \| number` | Yes | — |
+
+
+
+**Output:** `null`
+
+
+---
+
+## create
+
+`segments.create`
+
+Add an empty audience segment to an event.
+
+**Risk:** `write`
+
+```ts
+await corsair.cvent.api.segments.create({
+	event: { id: 'f8a930fa-1f3e-4d75-93d3-597aa6a321ea' },
+	name: 'VIP Attendees',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `object` | Yes | Represents an event by its ID. |
+| `name` | `string` | Yes | Name of the audience segment. Must be unique in the event where the segment exists. |
+| `description` | `string` | No | Additional text about the audience segment. |
+
+<AccordionGroup>
+<Accordion title="event full type">
+
+```text
+{
+  id: string | number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `created` | `string \| number \| null` | No | — |
+| `createdBy` | `string \| number \| null` | No | — |
+| `lastModified` | `string \| number \| null` | No | — |
+| `lastModifiedBy` | `string \| number \| null` | No | — |
+| `event` | `object \| null` | No | — |
+| `name` | `string \| number \| null` | No | — |
+| `description` | `string \| number \| null` | No | — |
+| `id` | `string \| number` | Yes | — |
+| `creationType` | `string \| number \| null` | No | — |
+| `deleted` | `boolean \| number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="event full type">
+
+```text
+{
+  id?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`segments.delete`
+
+Delete an audience segment. The reference does not say what happens to content that is only for it, so look at that first.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.cvent.api.segments.delete({ audienceSegmentId: 'abc123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `audienceSegmentId` | `string \| number` | Yes | — |
+
+
+
+**Output:** `null`
+
+
+---
+
+## get
+
+`segments.get`
+
+Get one audience segment.
+
+**Risk:** `read`
+
+```ts
+await corsair.cvent.api.segments.get({ audienceSegmentId: 'abc123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `audienceSegmentId` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `created` | `string \| number \| null` | No | — |
+| `createdBy` | `string \| number \| null` | No | — |
+| `lastModified` | `string \| number \| null` | No | — |
+| `lastModifiedBy` | `string \| number \| null` | No | — |
+| `event` | `object \| null` | No | — |
+| `name` | `string \| number \| null` | No | — |
+| `description` | `string \| number \| null` | No | — |
+| `id` | `string \| number` | Yes | — |
+| `creationType` | `string \| number \| null` | No | — |
+| `deleted` | `boolean \| number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="event full type">
+
+```text
+{
+  id?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`segments.list`
+
+List the audience segments of an event. The filter has to name event.id.
+
+**Risk:** `read`
+
+```ts
+await corsair.cvent.api.segments.list({ filter: 'event.id eq \'3fa85f64-5717-4562-b3fc-2c963f66afa6\'' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | How many to give on a page. Left out, Cvent uses 100. |
+| `token` | `string` | No | Next page: paging.nextToken of the page before. Leave the filter as it was. |
+| `sort` | `string` | No | Order of the results, such as lastModifiedBy:DESC. |
+| `filter` | `string` | Yes | Filter, such as event.id eq 'f8a930fa-1f3e-4d75-93d3-597aa6a321ea' and id in ('313097a4-143d-11e5-9f99-d0a637ee0897','423097a4-143d-11e5-9f99-d0a637ee0897') and deleted eq 'false' and creationType eq 'MANUAL'. Fields: event.id, id, deleted, creationType. |
+| `before` | `string` | No | Only what was made or changed up to this time. |
+| `after` | `string` | No | Only what was made or changed from this time on. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `paging` | `object \| null` | No | — |
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="paging full type">
+
+```text
+{
+  previousToken?: string | number | null,
+  nextToken?: string | number | null,
+  currentToken?: string | number | null,
+  limit?: number | string | null,
+  totalCount?: number | string | null,
+  _links?: {
+    next?: {
+      href?: string | number | null
+    } | null,
+    self?: {
+      href?: string | number | null
+    } | null,
+    prev?: {
+      href?: string | number | null
+    } | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  created?: string | number | null,
+  createdBy?: string | number | null,
+  lastModified?: string | number | null,
+  lastModifiedBy?: string | number | null,
+  event?: {
+    id?: string | number | null
+  } | null,
+  name?: string | number | null,
+  description?: string | number | null,
+  id?: string | number | null,
+  creationType?: string | number | null,
+  deleted?: boolean | number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listAttendees
+
+`segments.listAttendees`
+
+List the attendees in an audience segment.
+
+**Risk:** `read`
+
+```ts
+await corsair.cvent.api.segments.listAttendees({ audienceSegmentId: 'abc123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `audienceSegmentId` | `string \| number` | Yes | — |
+| `limit` | `number` | No | How many to give on a page. Left out, Cvent uses 100. |
+| `token` | `string` | No | Next page: paging.nextToken of the page before. Leave the filter as it was. |
+| `before` | `string` | No | Only what was made or changed up to this time. |
+| `after` | `string` | No | Only what was made or changed from this time on. |
+| `filter` | `string` | No | Filter, such as disassociated eq 'false'. Fields: disassociated. |
+| `includeDisassociated` | `boolean` | No | Use the includeDisassociated query parameter to include disassociated attendees in the result. Note: Disassociated attendees older than 30 days will not be returned in result. Left out, Cvent uses false. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `paging` | `object \| null` | No | — |
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="paging full type">
+
+```text
+{
+  previousToken?: string | number | null,
+  nextToken?: string | number | null,
+  currentToken?: string | number | null,
+  limit?: number | string | null,
+  totalCount?: number | string | null,
+  _links?: {
+    next?: {
+      href?: string | number | null
+    } | null,
+    self?: {
+      href?: string | number | null
+    } | null,
+    prev?: {
+      href?: string | number | null
+    } | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  created?: string | number | null,
+  createdBy?: string | number | null,
+  lastModified?: string | number | null,
+  lastModifiedBy?: string | number | null,
+  segment?: {
+    id?: string | number | null
+  } | null,
+  id?: string | number | null,
+  disassociated?: boolean | number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## removeAttendee
+
+`segments.removeAttendee`
+
+Take an attendee out of an audience segment. It can change what they see of the event.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.cvent.api.segments.removeAttendee({ audienceSegmentId: 'abc123', attendeeId: '8d9f2b14-6c1e-4b0a-9f55-0a5c1d2e3f40' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `audienceSegmentId` | `string \| number` | Yes | — |
+| `attendeeId` | `string \| number` | Yes | — |
+
+
+
+**Output:** `null`
+
+
+---
+
+## update
+
+`segments.update`
+
+Rename an audience segment, or change its description. Without a description the one there can be lost.
+
+**Risk:** `write`
+
+```ts
+await corsair.cvent.api.segments.update({
+	audienceSegmentId: 'abc123',
+	event: { id: 'f8a930fa-1f3e-4d75-93d3-597aa6a321ea' },
+	name: 'VIP Attendees',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `audienceSegmentId` | `string \| number` | Yes | — |
+| `event` | `object` | Yes | Represents an event by its ID. |
+| `name` | `string` | Yes | Name of the audience segment. Must be unique in the event where the segment exists. |
+| `description` | `string` | No | Additional text about the audience segment. |
+
+<AccordionGroup>
+<Accordion title="event full type">
+
+```text
+{
+  id: string | number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `created` | `string \| number \| null` | No | — |
+| `createdBy` | `string \| number \| null` | No | — |
+| `lastModified` | `string \| number \| null` | No | — |
+| `lastModifiedBy` | `string \| number \| null` | No | — |
+| `event` | `object \| null` | No | — |
+| `name` | `string \| number \| null` | No | — |
+| `description` | `string \| number \| null` | No | — |
+| `id` | `string \| number` | Yes | — |
+| `creationType` | `string \| number \| null` | No | — |
+| `deleted` | `boolean \| number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="event full type">
+
+```text
+{
+  id?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

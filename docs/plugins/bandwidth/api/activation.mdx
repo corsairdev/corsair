@@ -1,0 +1,466 @@
+---
+title: "Bandwidth API: Activation"
+sidebarTitle: "Activation"
+description: "Bandwidth API reference for Activation: 4 `bandwidth.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Bandwidth API reference](/plugins/bandwidth/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## check
+
+`activation.check`
+
+See whether calls, texts and emergency calls work on numbers, and what is missing.
+
+**Risk:** `read`
+
+```ts
+await corsair.bandwidth.api.activation.check({
+	body: {
+		phoneNumbers: ['+19195551212', '+19195551313'],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  phoneNumbers: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `errors` | `object[] \| null` | Yes | — |
+| `links` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  phoneNumbers?: {
+    phoneNumber?: string | null,
+    services?: {
+      voice?: {
+        status?: string | null,
+        inbound?: {
+          reasons?: JsonValue[] | null,
+          status?: string | null
+        } | null,
+        outboundNational?: {
+          reasons?: JsonValue[] | null,
+          status?: string | null
+        } | null,
+        outboundInternational?: {
+          reasons?: JsonValue[] | null,
+          status?: string | null
+        } | null
+      } | null,
+      messaging?: {
+        status?: string | null,
+        reasons?: {
+          code?: JsonValue | null,
+          description?: JsonValue | null
+        }[] | null
+      } | null,
+      emergency?: {
+        status?: string | null,
+        reasons?: {
+          code?: JsonValue | null,
+          description?: JsonValue | null
+        }[] | null
+      } | null
+    } | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="errors full type">
+
+```text
+{
+  id?: number | string | null,
+  type?: string | null,
+  description?: string | null,
+  code?: number | string | null,
+  meta?: Record<string, JsonValue> | null,
+  source?: {
+    parameter?: string | null,
+    field?: string | null,
+    header?: string | null,
+    reference?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  href?: string | null,
+  rel?: string | null,
+  method?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createOrder
+
+`activation.createOrder`
+
+Switch calls, texts or emergency calls on or off for numbers. DEACTIVATE stops them, 911 too. This only places the order. Read activation.getOrder before you say that it worked.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.bandwidth.api.activation.createOrder({
+	body: {
+		customerOrderId: 'example-customer-order-id',
+		phoneNumbers: ['+19195551234'],
+		services: {
+			voice: ['INBOUND'],
+		},
+		action: 'ACTIVATE',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  customerOrderId?: number | string,
+  phoneNumbers: string[],
+  services: {
+    voice?: (ALL | INBOUND | OUTBOUND_NATIONAL | OUTBOUND_INTERNATIONAL)[],
+    messaging?: ALL[],
+    emergency?: ALL[]
+  },
+  action: ACTIVATE | DEACTIVATE
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `links` | `object[]` | Yes | — |
+| `data` | `object \| null` | No | — |
+| `errors` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="links full type">
+
+```text
+{
+  href?: string | null,
+  rel?: string | null,
+  method?: string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  customerOrderId?: number | string | null,
+  userId?: number | string | null,
+  orderDate?: string | null,
+  lastModifiedDate?: string | null,
+  orderId?: number | string | null,
+  orderStatus?: string | null,
+  action?: string | null,
+  completedPhoneNumbers?: string[] | null,
+  failedPhoneNumbers?: string[] | null,
+  partialPhoneNumbers?: string[] | null,
+  missingRequirementsPhoneNumbers?: string[] | null,
+  requestedPhoneNumbers?: string[] | null,
+  services?: {
+    voice?: string[] | null,
+    messaging?: string[] | null,
+    emergency?: string[] | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="errors full type">
+
+```text
+{
+  code?: number | string | null,
+  description?: string | null,
+  meta?: {
+    phoneNumbers?: string[] | null,
+    service?: string | null,
+    serviceType?: string | null
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getOrder
+
+`activation.getOrder`
+
+Read an order that switched service on or off.
+
+**Risk:** `read`
+
+```ts
+await corsair.bandwidth.api.activation.getOrder({ orderId: '4bf48140-59ba-45d0-8d52-661574781ab0' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `orderId` | `number \| string` | Yes | ID of order to retrieve |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `links` | `object[]` | Yes | — |
+| `data` | `object \| null` | No | — |
+| `errors` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="links full type">
+
+```text
+{
+  href?: string | null,
+  rel?: string | null,
+  method?: string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  customerOrderId?: number | string | null,
+  userId?: number | string | null,
+  orderDate?: string | null,
+  lastModifiedDate?: string | null,
+  orderId?: number | string | null,
+  orderStatus?: string | null,
+  action?: string | null,
+  completedPhoneNumbers?: string[] | null,
+  failedPhoneNumbers?: string[] | null,
+  partialPhoneNumbers?: string[] | null,
+  missingRequirementsPhoneNumbers?: string[] | null,
+  requestedPhoneNumbers?: string[] | null,
+  services?: {
+    voice?: string[] | null,
+    messaging?: string[] | null,
+    emergency?: string[] | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="errors full type">
+
+```text
+{
+  code?: number | string | null,
+  description?: string | null,
+  meta?: {
+    phoneNumbers?: string[] | null,
+    service?: string | null,
+    serviceType?: string | null
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listOrders
+
+`activation.listOrders`
+
+List the orders that switched service on or off.
+
+**Risk:** `read`
+
+```ts
+await corsair.bandwidth.api.activation.listOrders({ pageSize: 50 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `customerOrderId` | `object` | No | Query by customer order ID. |
+| `pageNumber` | `number` | No | The number of the page to return. If not specified, the default page is 0. |
+| `pageSize` | `number` | No | The number of records to return. If not specified, the default size is 500. |
+| `verbose` | `boolean` | No | A flag to get detailed lists of the completed, failed, partial and missing requirements numbers of the orders returned in the response. The default is false. |
+
+<AccordionGroup>
+<Accordion title="customerOrderId full type">
+
+```text
+{
+  eq?: string,
+  startsWith?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data?: {
+    serviceActivationOrders?: {
+      requestedPhoneNumbers?: string[] | null,
+      services?: {
+        voice?: string[] | null,
+        messaging?: string[] | null,
+        emergency?: string[] | null
+      } | null,
+      action?: string | null,
+      customerOrderId?: number | string | null,
+      orderId?: number | string | null,
+      orderStatus?: string | null,
+      orderDate?: string | null,
+      lastModifiedDate?: string | null,
+      userId?: number | string | null
+    }[] | null
+  } | null,
+  errors?: {
+    id?: number | string | null,
+    type?: string | null,
+    description?: string | null,
+    code?: number | string | null,
+    meta?: Record<string, JsonValue> | null,
+    source?: {
+      parameter?: string | null,
+      field?: string | null,
+      header?: string | null,
+      reference?: string | null
+    } | null
+  }[] | null,
+  links?: {
+    href?: string | null,
+    rel?: string | null,
+    method?: string | null
+  }[] | null,
+  page?: {
+    pageSize?: number | string | null,
+    totalElements?: number | string | null,
+    totalPages?: number | string | null,
+    pageNumber?: number | string | null
+  } | null
+} | {
+  data?: {
+    serviceActivationOrders?: {
+      requestedPhoneNumbers?: string[] | null,
+      services?: {
+        voice?: string[] | null,
+        messaging?: string[] | null,
+        emergency?: string[] | null
+      } | null,
+      action?: string | null,
+      customerOrderId?: number | string | null,
+      orderId?: number | string | null,
+      orderStatus?: string | null,
+      orderDate?: string | null,
+      lastModifiedDate?: string | null,
+      userId?: number | string | null,
+      completedPhoneNumbers?: string[] | null,
+      failedPhoneNumbers?: string[] | null,
+      partialPhoneNumbers?: string[] | null,
+      missingRequirementsPhoneNumbers?: string[] | null
+    }[] | null
+  } | null,
+  errors?: {
+    id?: number | string | null,
+    type?: string | null,
+    description?: string | null,
+    code?: number | string | null,
+    meta?: Record<string, JsonValue> | null,
+    source?: {
+      parameter?: string | null,
+      field?: string | null,
+      header?: string | null,
+      reference?: string | null
+    } | null
+  }[] | null,
+  links?: {
+    href?: string | null,
+    rel?: string | null,
+    method?: string | null
+  }[] | null,
+  page?: {
+    pageSize?: number | string | null,
+    totalElements?: number | string | null,
+    totalPages?: number | string | null,
+    pageNumber?: number | string | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

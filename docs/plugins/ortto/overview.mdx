@@ -1,0 +1,161 @@
+---
+title: "Ortto plugin"
+sidebarTitle: "Overview"
+description: "Manage people, accounts, tags, audiences and activities in Ortto, send emails and SMS, and read campaigns, reports and knowledge base articles."
+---
+
+Use **Ortto** through Corsair: one client, typed API calls.
+
+In Ortto, add a data source of the kind Custom API, finish its setup and copy the private API key. If your account is kept in Europe or Australia, set the region to eu or au: Settings, Privacy, Security & GDPR, Data Hosting shows it. A key works only in its own region.
+
+Ortto names each field by type and source: str::email, phn::phone, str:cm:job-title for a custom one. personFields.list and accountFields.list show yours. A decimal or currency field takes its value times 1000, so 15.30 is 15300. A plain number field takes the number itself, such as 60 employees.
+
+Ortto subscribes new people to email by itself. The field bol::p sets that permission, also for people who exist: "bol::p": false unsubscribes them, and true subscribes someone again who opted out. To add new people as not subscribed, send "bol::p": false together with merge_strategy 3, which leaves people who exist as they are. people.update never creates anyone and refuses the permission fields.
+
+Transactional emails also go to people who unsubscribed. For transactional SMS the pages of Ortto disagree: one says the same, the other that an SMS to someone who is not subscribed is accepted and not sent. So text only people who agreed. Ortto deletes archived people for good after 29 days.
+
+A multi_select field keeps its old choices beside the new ones. To replace them, send null for it first, then the new choices.
+
+Ortto sends journeys and playbooks by itself when someone changes, gets a tag or does something. A change here can start one. An account journey messages everyone in the account.
+
+Replies about several people have one line for each, in your order. Read its status: invalid and suppressed mean that this person was not saved. With async true Ortto can answer only that the change is queued, without a status for anyone. Leave async out when you need to know.
+
+People count towards the contact limit of the plan. With auto-upgrade on, Ortto moves an account that is over it for 7 days to the next plan and bills it.
+
+Lists go on with next_offset or cursor_id while has_more is true. No call lists archived accounts, so keep the ids of the ones you archive.
+
+[Ortto API reference](https://help.ortto.com/a-250-api-reference)
+
+**What you get:**
+
+- 45 typed API operations
+
+## Setup
+
+<Steps>
+
+<Step title="Install">
+<CodeGroup>
+```bash npm
+npm install corsair @corsair-dev/ortto better-sqlite3
+npm install --save-dev @types/better-sqlite3
+```
+```bash yarn
+yarn add corsair @corsair-dev/ortto better-sqlite3
+yarn add --dev @types/better-sqlite3
+```
+```bash pnpm
+pnpm install corsair @corsair-dev/ortto better-sqlite3
+pnpm install --save-dev @types/better-sqlite3
+```
+```bash bun
+bun add corsair @corsair-dev/ortto better-sqlite3
+bun add --dev @types/better-sqlite3
+```
+</CodeGroup>
+
+</Step>
+
+<Step title="Add the plugin">
+```ts corsair.ts
+import Database from 'better-sqlite3';
+import { createCorsair } from 'corsair';
+import { ortto } from '@corsair-dev/ortto';
+
+export const corsair = createCorsair({
+	plugins: [
+		ortto({
+			authType: 'api_key',
+		}),
+	],
+	database: new Database('corsair.db'),
+	kek: process.env.CORSAIR_KEK!,
+	multiTenancy: true,
+	hub: {
+		projectApiKey: process.env.CORSAIR_API_KEY!,
+		signingSecret: process.env.CORSAIR_SIGNING_SECRET!,
+	},
+});
+```
+
+With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick start](/quick-start) for KEK + Hub keys, and [Multi-tenancy](/concepts/multi-tenancy) for account isolation.
+
+</Step>
+
+<Step title="Choose authentication">
+<Tabs>
+<Tab title="API Key (Recommended)">
+
+Before the first authenticated call, store the Ortto credentials for the selected tenant and account. Supply `api_key`. With Hub, enter the values together on the connect page. Keep secrets out of shell arguments. See [API key auth](/concepts/api-key).
+
+```ts
+ortto({
+	authType: 'api_key',
+})
+```
+
+More: [API Key](/concepts/api-key)
+
+</Tab>
+</Tabs>
+
+</Step>
+
+<Step title="Connect a tenant">
+Mint a connect link and send the tenant to it. Hub hosts the page and delivers the result to your app — see [Connect / OAuth](/management/connect).
+
+```ts
+const { connectUrl } = await corsair.manage.connect.createLink({
+	plugin: 'ortto',
+	tenantId: 'acme',
+});
+// redirect the user's browser to connectUrl
+```
+
+</Step>
+
+</Steps>
+
+## Example API calls
+
+**Find a person by email**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.ortto.api.people.list({
+	fields: ['str::first', 'str::last', 'str::email'],
+	filter: {
+		'$str::is': { field_id: 'str::email', value: 'ana@example.com' },
+	},
+});
+```
+
+
+**Set the job title of a person**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.ortto.api.people.update({
+	people: [{
+		fields: { 'str::email': 'ana@example.com', 'str:cm:job-title': 'Engineer' },
+	}],
+	merge_by: ['str::email'],
+});
+```
+
+
+See the full list on the [API](/plugins/ortto/api) page.
+
+## What's next
+
+<CardGroup cols={2}>
+  <Card title="API reference" href="/plugins/ortto/api">
+    Every `ortto.api.*` operation with input and output types.
+  </Card>
+  <Card title="Connect / OAuth" href="/management/connect">
+    createLink, Hub delivery, and tenant connect flows.
+  </Card>
+  <Card title="Use with agents" href="/mcp-adapters/mcp-adapters">
+    Expose this plugin's operations as MCP tools.
+  </Card>
+</CardGroup>

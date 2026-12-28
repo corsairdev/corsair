@@ -1,0 +1,1597 @@
+---
+title: "awork API: Projects"
+sidebarTitle: "Projects"
+description: "awork API reference for Projects: 24 `awork.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [awork API reference](/plugins/awork/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## addComment
+
+`projects.addComment`
+
+Write a comment on a project. The people who follow it can get a notification, and so do those it mentions. ~[project] and ~[workspace] in the text notify everyone there. Automations of the project can start, and they can email people or assign tasks.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.awork.api.projects.addComment({ projectId: '5f0c2f6e-3f0b-4d57-9f0e-000000000001', message: '<p>The client likes the new design</p>' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `string` | Yes | Project ID, from projects.list |
+| `message` | `string` | Yes | The comment. Simple HTML is fine. ~[userId:...] with an ID from users.list mentions a person |
+| `inReplyToCommentId` | `string` | No | The comment it answers |
+| `isHiddenForConnectUsers` | `boolean` | No | true hides it from people of other workspaces who work on this through awork Connect |
+| `previews` | `string[]` | No | Links to show a preview of |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `message` | `string \| number \| null` | No | — |
+| `plainFormattedMessage` | `string \| number \| null` | No | — |
+| `entityId` | `string \| number \| null` | No | — |
+| `entityType` | `string \| number \| null` | No | — |
+| `userId` | `string \| number \| null` | No | — |
+| `inReplyToCommentId` | `string \| number \| null` | No | — |
+| `isHiddenForConnectUsers` | `boolean \| number \| string \| null` | No | — |
+| `createdOn` | `string \| number \| null` | No | — |
+| `updatedOn` | `string \| number \| null` | No | — |
+| `previews` | `(string \| number)[] \| null` | No | — |
+
+
+
+---
+
+## addMember
+
+`projects.addMember`
+
+Add a person to a project with a role, which gives them access to it. Automations of the project can start, and they can email people or assign tasks.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.awork.api.projects.addMember({ projectId: '5f0c2f6e-3f0b-4d57-9f0e-000000000001', userId: '5f0c2f6e-3f0b-4d57-9f0e-000000000003', projectRoleId: '5f0c2f6e-3f0b-4d57-9f0e-000000000014' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `string` | Yes | Project ID, from projects.list |
+| `userId` | `string` | Yes | User ID, from users.list |
+| `projectRoleId` | `string` | Yes | Role ID, from projectRoles.list |
+| `isResponsible` | `boolean` | No | true makes this person responsible for the project. Only one can be |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `userId` | `string \| number` | Yes | — |
+| `firstName` | `string \| number \| null` | No | — |
+| `lastName` | `string \| number \| null` | No | — |
+| `projectRoleId` | `string \| number \| null` | No | — |
+| `projectRoleName` | `string \| number \| null` | No | — |
+| `isResponsible` | `boolean \| number \| string \| null` | No | — |
+| `isDeactivated` | `boolean \| number \| string \| null` | No | — |
+| `isExternal` | `boolean \| number \| string \| null` | No | — |
+
+
+
+---
+
+## addTags
+
+`projects.addTags`
+
+Add tags to a project. A tag that does not exist yet is made. The other tags stay. Automations of the project can start, and they can email people or assign tasks.
+
+**Risk:** `write`
+
+```ts
+await corsair.awork.api.projects.addTags({
+	projectId: '5f0c2f6e-3f0b-4d57-9f0e-000000000001',
+	tags: [{ name: 'Design', color: 'purple' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `string` | Yes | Project ID, from projects.list |
+| `tags` | `object[]` | Yes | The tags, each with a name and if you like a color: red, coral, yellow, green, teal, arctic, blue, azure, purple or violet |
+
+<AccordionGroup>
+<Accordion title="tags full type">
+
+```text
+{
+  name: string,
+  color?: red | coral | yellow | green | teal | arctic | blue | azure | purple | violet
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id: string | number,
+  name?: string | number | null,
+  color?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## create
+
+`projects.create`
+
+Make a project without tasks. You become its creator, others are added with projects.addMember.
+
+**Risk:** `write`
+
+```ts
+await corsair.awork.api.projects.create({ name: 'Website Design', dueDate: '2027-02-01T00:00:00Z' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Name of the project |
+| `description` | `string \| null` | No | What the project is about. Simple HTML is fine |
+| `startDate` | `string \| null` | No | First day |
+| `dueDate` | `string \| null` | No | Last day |
+| `companyId` | `string` | No | The client: an ID from companies.list |
+| `timeBudget` | `number \| null` | No | Time budget in seconds |
+| `isBillableByDefault` | `boolean` | No | Whether new time entries count as billable |
+| `projectTypeId` | `string \| null` | No | Project type ID, from projectTypes.list |
+| `color` | `string \| null` | No | Color of the project |
+| `deductNonBillableHours` | `boolean` | No | Whether hours that are not billable use up the budget too |
+| `isProjectKeyVisible` | `boolean \| null` | No | Whether the key shows in the app. null takes the setting of the workspace |
+| `isPrivate` | `boolean` | No | true shows the project only to its members and its creator |
+| `projectKey` | `string` | No | Short key for task numbers, new in the workspace. awork makes one from the name if left out |
+| `projectStatusId` | `string` | No | Status to begin with. With a workflow it has to be one of the workflow |
+| `workflowId` | `string` | No | Workflow to follow, which gives the project its statuses and rules |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `name` | `string \| number \| null` | No | — |
+| `projectKey` | `string \| number \| null` | No | — |
+| `description` | `string \| number \| null` | No | — |
+| `isPrivate` | `boolean \| number \| string \| null` | No | — |
+| `startDate` | `string \| number \| null` | No | — |
+| `dueDate` | `string \| number \| null` | No | — |
+| `companyId` | `string \| number \| null` | No | — |
+| `projectTypeId` | `string \| number \| null` | No | — |
+| `projectStatusId` | `string \| number \| null` | No | — |
+| `color` | `string \| number \| null` | No | — |
+| `timeBudget` | `number \| string \| null` | No | — |
+| `plannedDuration` | `number \| string \| null` | No | — |
+| `trackedDuration` | `number \| string \| null` | No | — |
+| `isBillableByDefault` | `boolean \| number \| string \| null` | No | — |
+| `deductNonBillableHours` | `boolean \| number \| string \| null` | No | — |
+| `isRetainer` | `boolean \| number \| string \| null` | No | — |
+| `isExternal` | `boolean \| number \| string \| null` | No | — |
+| `tasksCount` | `number \| string \| null` | No | — |
+| `tasksDoneCount` | `number \| string \| null` | No | — |
+| `createdOn` | `string \| number \| null` | No | — |
+| `createdBy` | `string \| number \| null` | No | — |
+| `updatedOn` | `string \| number \| null` | No | — |
+| `closedOn` | `string \| number \| null` | No | — |
+| `projectStatus` | `object \| null` | No | — |
+| `projectType` | `object \| null` | No | — |
+| `company` | `object \| null` | No | — |
+| `members` | `object[] \| null` | No | — |
+| `teams` | `object[] \| null` | No | — |
+| `tags` | `object[] \| null` | No | — |
+| `customFields` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="projectStatus full type">
+
+```text
+{
+  id: string | number,
+  name?: string | number | null,
+  icon?: string | number | null,
+  color?: string | number | null,
+  type?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="projectType full type">
+
+```text
+{
+  id: string | number,
+  name?: string | number | null,
+  icon?: string | number | null,
+  color?: string | number | null,
+  type?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="company full type">
+
+```text
+{
+  id: string | number,
+  name?: string | number | null,
+  icon?: string | number | null,
+  color?: string | number | null,
+  type?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="members full type">
+
+```text
+{
+  id: string | number,
+  userId: string | number,
+  firstName?: string | number | null,
+  lastName?: string | number | null,
+  projectRoleId?: string | number | null,
+  projectRoleName?: string | number | null,
+  isResponsible?: boolean | number | string | null,
+  isDeactivated?: boolean | number | string | null,
+  isExternal?: boolean | number | string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="teams full type">
+
+```text
+{
+  id: string | number,
+  name?: string | number | null,
+  icon?: string | number | null,
+  color?: string | number | null,
+  userIds?: (string | number)[] | null,
+  projectIds?: (string | number)[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="tags full type">
+
+```text
+{
+  id: string | number,
+  name?: string | number | null,
+  color?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="customFields full type">
+
+```text
+{
+  customFieldDefinitionId: string | number,
+  textValue?: string | number | null,
+  numberValue?: number | string | null,
+  booleanValue?: boolean | number | string | null,
+  dateValue?: string | number | null,
+  selectionOptionIdValue?: string | number | null,
+  userIdValue?: string | number | null,
+  clientIdValue?: string | number | null,
+  selectionOptionIdsValue?: (string | number)[] | null,
+  userIdsValue?: (string | number)[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createFromTemplate
+
+`projects.createFromTemplate`
+
+Make a project from a template, with its tasks. A template can put people on tasks, and they can get a notification. It can also bring automations, which can email people.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.awork.api.projects.createFromTemplate({
+	name: 'Website Design',
+	projectTemplateId: '5f0c2f6e-3f0b-4d57-9f0e-000000000016',
+	referenceDateType: 'start',
+	startDate: '2026-12-01T00:00:00Z',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Name of the project |
+| `description` | `string \| null` | No | What the project is about. Simple HTML is fine |
+| `startDate` | `string \| null` | No | First day |
+| `dueDate` | `string \| null` | No | Last day |
+| `companyId` | `string` | No | The client: an ID from companies.list |
+| `timeBudget` | `number \| null` | No | Time budget in seconds |
+| `isBillableByDefault` | `boolean` | No | Whether new time entries count as billable |
+| `projectTypeId` | `string \| null` | No | Project type ID, from projectTypes.list |
+| `color` | `string \| null` | No | Color of the project |
+| `deductNonBillableHours` | `boolean` | No | Whether hours that are not billable use up the budget too |
+| `isProjectKeyVisible` | `boolean \| null` | No | Whether the key shows in the app. null takes the setting of the workspace |
+| `isPrivate` | `boolean` | No | true shows the project only to its members and its creator |
+| `projectKey` | `string` | No | Short key for task numbers, new in the workspace. awork makes one from the name if left out |
+| `projectTemplateId` | `string` | Yes | Template to start from: an ID from projectTemplates.list |
+| `projectStatusId` | `string` | No | Status to begin with. It has to be one of the template |
+| `referenceDateType` | `today \| start \| end \| custom` | No | What the dates of the template count from. The day it is made if left out |
+| `referenceDateAnchor` | `starts_on_reference_date \| ends_on_reference_date` | No | Whether the template starts or ends on that date |
+| `customReferenceDate` | `string` | No | The date for custom |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `name` | `string \| number \| null` | No | — |
+| `projectKey` | `string \| number \| null` | No | — |
+| `description` | `string \| number \| null` | No | — |
+| `isPrivate` | `boolean \| number \| string \| null` | No | — |
+| `startDate` | `string \| number \| null` | No | — |
+| `dueDate` | `string \| number \| null` | No | — |
+| `companyId` | `string \| number \| null` | No | — |
+| `projectTypeId` | `string \| number \| null` | No | — |
+| `projectStatusId` | `string \| number \| null` | No | — |
+| `color` | `string \| number \| null` | No | — |
+| `timeBudget` | `number \| string \| null` | No | — |
+| `plannedDuration` | `number \| string \| null` | No | — |
+| `trackedDuration` | `number \| string \| null` | No | — |
+| `isBillableByDefault` | `boolean \| number \| string \| null` | No | — |
+| `deductNonBillableHours` | `boolean \| number \| string \| null` | No | — |
+| `isRetainer` | `boolean \| number \| string \| null` | No | — |
+| `isExternal` | `boolean \| number \| string \| null` | No | — |
+| `tasksCount` | `number \| string \| null` | No | — |
+| `tasksDoneCount` | `number \| string \| null` | No | — |
+| `createdOn` | `string \| number \| null` | No | — |
+| `createdBy` | `string \| number \| null` | No | — |
+| `updatedOn` | `string \| number \| null` | No | — |
+| `closedOn` | `string \| number \| null` | No | — |
+| `projectStatus` | `object \| null` | No | — |
+| `projectType` | `object \| null` | No | — |
+| `company` | `object \| null` | No | — |
+| `members` | `object[] \| null` | No | — |
+| `teams` | `object[] \| null` | No | — |
+| `tags` | `object[] \| null` | No | — |
+| `customFields` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="projectStatus full type">
+
+```text
+{
+  id: string | number,
+  name?: string | number | null,
+  icon?: string | number | null,
+  color?: string | number | null,
+  type?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="projectType full type">
+
+```text
+{
+  id: string | number,
+  name?: string | number | null,
+  icon?: string | number | null,
+  color?: string | number | null,
+  type?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="company full type">
+
+```text
+{
+  id: string | number,
+  name?: string | number | null,
+  icon?: string | number | null,
+  color?: string | number | null,
+  type?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="members full type">
+
+```text
+{
+  id: string | number,
+  userId: string | number,
+  firstName?: string | number | null,
+  lastName?: string | number | null,
+  projectRoleId?: string | number | null,
+  projectRoleName?: string | number | null,
+  isResponsible?: boolean | number | string | null,
+  isDeactivated?: boolean | number | string | null,
+  isExternal?: boolean | number | string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="teams full type">
+
+```text
+{
+  id: string | number,
+  name?: string | number | null,
+  icon?: string | number | null,
+  color?: string | number | null,
+  userIds?: (string | number)[] | null,
+  projectIds?: (string | number)[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="tags full type">
+
+```text
+{
+  id: string | number,
+  name?: string | number | null,
+  color?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="customFields full type">
+
+```text
+{
+  customFieldDefinitionId: string | number,
+  textValue?: string | number | null,
+  numberValue?: number | string | null,
+  booleanValue?: boolean | number | string | null,
+  dateValue?: string | number | null,
+  selectionOptionIdValue?: string | number | null,
+  userIdValue?: string | number | null,
+  clientIdValue?: string | number | null,
+  selectionOptionIdsValue?: (string | number)[] | null,
+  userIdsValue?: (string | number)[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`projects.delete`
+
+Delete a project with its tasks. Tracked time stays without a project, or is deleted too.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.awork.api.projects.delete({ projectId: '5f0c2f6e-3f0b-4d57-9f0e-000000000001', deleteTimeTrackings: false });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `string` | Yes | Project ID, from projects.list |
+| `deleteTimeTrackings` | `boolean` | Yes | true deletes the tracked time too, also what was invoiced. false keeps it, without its project and task |
+
+
+
+**Output:** `null`
+
+
+---
+
+## deleteComment
+
+`projects.deleteComment`
+
+Delete a comment on a project, with the answers to it.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.awork.api.projects.deleteComment({ projectId: '5f0c2f6e-3f0b-4d57-9f0e-000000000001', commentId: '5f0c2f6e-3f0b-4d57-9f0e-000000000007' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `string` | Yes | Project ID, from projects.list |
+| `commentId` | `string` | Yes | Comment ID, from the list of comments |
+
+
+
+**Output:** `null`
+
+
+---
+
+## deleteFile
+
+`projects.deleteFile`
+
+Delete a file of a project with all its versions.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.awork.api.projects.deleteFile({ projectId: '5f0c2f6e-3f0b-4d57-9f0e-000000000001', fileId: '5f0c2f6e-3f0b-4d57-9f0e-000000000008' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `string` | Yes | Project ID, from projects.list |
+| `fileId` | `string` | Yes | File ID, from projects.listFiles or tasks.listFiles |
+
+
+
+**Output:** `null`
+
+
+---
+
+## get
+
+`projects.get`
+
+Get one project with client, status, members, budget and progress. Times are in seconds.
+
+**Risk:** `read`
+
+```ts
+await corsair.awork.api.projects.get({ projectId: '5f0c2f6e-3f0b-4d57-9f0e-000000000001' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `string` | Yes | Project ID, from projects.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `name` | `string \| number \| null` | No | — |
+| `projectKey` | `string \| number \| null` | No | — |
+| `description` | `string \| number \| null` | No | — |
+| `isPrivate` | `boolean \| number \| string \| null` | No | — |
+| `startDate` | `string \| number \| null` | No | — |
+| `dueDate` | `string \| number \| null` | No | — |
+| `companyId` | `string \| number \| null` | No | — |
+| `projectTypeId` | `string \| number \| null` | No | — |
+| `projectStatusId` | `string \| number \| null` | No | — |
+| `color` | `string \| number \| null` | No | — |
+| `timeBudget` | `number \| string \| null` | No | — |
+| `plannedDuration` | `number \| string \| null` | No | — |
+| `trackedDuration` | `number \| string \| null` | No | — |
+| `isBillableByDefault` | `boolean \| number \| string \| null` | No | — |
+| `deductNonBillableHours` | `boolean \| number \| string \| null` | No | — |
+| `isRetainer` | `boolean \| number \| string \| null` | No | — |
+| `isExternal` | `boolean \| number \| string \| null` | No | — |
+| `tasksCount` | `number \| string \| null` | No | — |
+| `tasksDoneCount` | `number \| string \| null` | No | — |
+| `createdOn` | `string \| number \| null` | No | — |
+| `createdBy` | `string \| number \| null` | No | — |
+| `updatedOn` | `string \| number \| null` | No | — |
+| `closedOn` | `string \| number \| null` | No | — |
+| `projectStatus` | `object \| null` | No | — |
+| `projectType` | `object \| null` | No | — |
+| `company` | `object \| null` | No | — |
+| `members` | `object[] \| null` | No | — |
+| `teams` | `object[] \| null` | No | — |
+| `tags` | `object[] \| null` | No | — |
+| `customFields` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="projectStatus full type">
+
+```text
+{
+  id: string | number,
+  name?: string | number | null,
+  icon?: string | number | null,
+  color?: string | number | null,
+  type?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="projectType full type">
+
+```text
+{
+  id: string | number,
+  name?: string | number | null,
+  icon?: string | number | null,
+  color?: string | number | null,
+  type?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="company full type">
+
+```text
+{
+  id: string | number,
+  name?: string | number | null,
+  icon?: string | number | null,
+  color?: string | number | null,
+  type?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="members full type">
+
+```text
+{
+  id: string | number,
+  userId: string | number,
+  firstName?: string | number | null,
+  lastName?: string | number | null,
+  projectRoleId?: string | number | null,
+  projectRoleName?: string | number | null,
+  isResponsible?: boolean | number | string | null,
+  isDeactivated?: boolean | number | string | null,
+  isExternal?: boolean | number | string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="teams full type">
+
+```text
+{
+  id: string | number,
+  name?: string | number | null,
+  icon?: string | number | null,
+  color?: string | number | null,
+  userIds?: (string | number)[] | null,
+  projectIds?: (string | number)[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="tags full type">
+
+```text
+{
+  id: string | number,
+  name?: string | number | null,
+  color?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="customFields full type">
+
+```text
+{
+  customFieldDefinitionId: string | number,
+  textValue?: string | number | null,
+  numberValue?: number | string | null,
+  booleanValue?: boolean | number | string | null,
+  dateValue?: string | number | null,
+  selectionOptionIdValue?: string | number | null,
+  userIdValue?: string | number | null,
+  clientIdValue?: string | number | null,
+  selectionOptionIdsValue?: (string | number)[] | null,
+  userIdsValue?: (string | number)[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`projects.list`
+
+List the projects you can see, with client, status, members, budget and progress. Times are in seconds.
+
+**Risk:** `read`
+
+```ts
+await corsair.awork.api.projects.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | Which page of the results. The first one if left out |
+| `pageSize` | `number` | No | How many on one page. 100 if left out |
+| `filterby` | `string` | No | Which records, as a filter of awork. Texts stand in single quotes, IDs as guid'...' and dates as datetime'...' |
+| `orderby` | `string` | No | A field and asc or desc. Several with a comma and no space |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id: string | number,
+  name?: string | number | null,
+  projectKey?: string | number | null,
+  description?: string | number | null,
+  isPrivate?: boolean | number | string | null,
+  startDate?: string | number | null,
+  dueDate?: string | number | null,
+  companyId?: string | number | null,
+  projectTypeId?: string | number | null,
+  projectStatusId?: string | number | null,
+  color?: string | number | null,
+  timeBudget?: number | string | null,
+  plannedDuration?: number | string | null,
+  trackedDuration?: number | string | null,
+  isBillableByDefault?: boolean | number | string | null,
+  deductNonBillableHours?: boolean | number | string | null,
+  isRetainer?: boolean | number | string | null,
+  isExternal?: boolean | number | string | null,
+  tasksCount?: number | string | null,
+  tasksDoneCount?: number | string | null,
+  createdOn?: string | number | null,
+  createdBy?: string | number | null,
+  updatedOn?: string | number | null,
+  closedOn?: string | number | null,
+  projectStatus?: {
+    id: string | number,
+    name?: string | number | null,
+    icon?: string | number | null,
+    color?: string | number | null,
+    type?: string | number | null
+  } | null,
+  projectType?: {
+    id: string | number,
+    name?: string | number | null,
+    icon?: string | number | null,
+    color?: string | number | null,
+    type?: string | number | null
+  } | null,
+  company?: {
+    id: string | number,
+    name?: string | number | null,
+    icon?: string | number | null,
+    color?: string | number | null,
+    type?: string | number | null
+  } | null,
+  members?: {
+    id: string | number,
+    userId: string | number,
+    firstName?: string | number | null,
+    lastName?: string | number | null,
+    projectRoleId?: string | number | null,
+    projectRoleName?: string | number | null,
+    isResponsible?: boolean | number | string | null,
+    isDeactivated?: boolean | number | string | null,
+    isExternal?: boolean | number | string | null
+  }[] | null,
+  teams?: {
+    id: string | number,
+    name?: string | number | null,
+    icon?: string | number | null,
+    color?: string | number | null,
+    userIds?: (string | number)[] | null,
+    projectIds?: (string | number)[] | null
+  }[] | null,
+  tags?: {
+    id: string | number,
+    name?: string | number | null,
+    color?: string | number | null
+  }[] | null,
+  customFields?: {
+    customFieldDefinitionId: string | number,
+    textValue?: string | number | null,
+    numberValue?: number | string | null,
+    booleanValue?: boolean | number | string | null,
+    dateValue?: string | number | null,
+    selectionOptionIdValue?: string | number | null,
+    userIdValue?: string | number | null,
+    clientIdValue?: string | number | null,
+    selectionOptionIdsValue?: (string | number)[] | null,
+    userIdsValue?: (string | number)[] | null
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listComments
+
+`projects.listComments`
+
+List the comments on a project.
+
+**Risk:** `read`
+
+```ts
+await corsair.awork.api.projects.listComments({ projectId: '5f0c2f6e-3f0b-4d57-9f0e-000000000001' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `string` | Yes | Project ID, from projects.list |
+| `page` | `number` | No | Which page of the results. The first one if left out |
+| `pageSize` | `number` | No | How many on one page. 100 if left out |
+| `filterby` | `string` | No | Which records, as a filter of awork. Texts stand in single quotes, IDs as guid'...' and dates as datetime'...' |
+| `orderby` | `string` | No | A field and asc or desc. Several with a comma and no space |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id: string | number,
+  message?: string | number | null,
+  plainFormattedMessage?: string | number | null,
+  entityId?: string | number | null,
+  entityType?: string | number | null,
+  userId?: string | number | null,
+  inReplyToCommentId?: string | number | null,
+  isHiddenForConnectUsers?: boolean | number | string | null,
+  createdOn?: string | number | null,
+  updatedOn?: string | number | null,
+  previews?: (string | number)[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listFiles
+
+`projects.listFiles`
+
+List the files of a project. Get the content with files.download.
+
+**Risk:** `read`
+
+```ts
+await corsair.awork.api.projects.listFiles({ projectId: '5f0c2f6e-3f0b-4d57-9f0e-000000000001' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `string` | Yes | Project ID, from projects.list |
+| `page` | `number` | No | Which page of the results. The first one if left out |
+| `pageSize` | `number` | No | How many on one page. 100 if left out |
+| `filterby` | `string` | No | Which records, as a filter of awork. Texts stand in single quotes, IDs as guid'...' and dates as datetime'...' |
+| `orderby` | `string` | No | A field and asc or desc. Several with a comma and no space |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id: string | number,
+  name?: string | number | null,
+  fileName?: string | number | null,
+  description?: string | number | null,
+  mimeType?: string | number | null,
+  projectId?: string | number | null,
+  taskId?: string | number | null,
+  isCommentFile?: boolean | number | string | null,
+  externalProvider?: string | number | null,
+  externalFileUrl?: string | number | null,
+  createdOn?: string | number | null,
+  createdBy?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listMembers
+
+`projects.listMembers`
+
+List the people in a project with their role and who is responsible.
+
+**Risk:** `read`
+
+```ts
+await corsair.awork.api.projects.listMembers({ projectId: '5f0c2f6e-3f0b-4d57-9f0e-000000000001' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `string` | Yes | Project ID, from projects.list |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id: string | number,
+  userId: string | number,
+  firstName?: string | number | null,
+  lastName?: string | number | null,
+  projectRoleId?: string | number | null,
+  projectRoleName?: string | number | null,
+  isResponsible?: boolean | number | string | null,
+  isDeactivated?: boolean | number | string | null,
+  isExternal?: boolean | number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listStatuses
+
+`projects.listStatuses`
+
+List the statuses a project can have.
+
+**Risk:** `read`
+
+```ts
+await corsair.awork.api.projects.listStatuses({ projectId: '5f0c2f6e-3f0b-4d57-9f0e-000000000001' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `string` | Yes | Project ID, from projects.list |
+| `page` | `number` | No | Which page of the results. The first one if left out |
+| `pageSize` | `number` | No | How many on one page. 100 if left out |
+| `filterby` | `string` | No | Which records, as a filter of awork. Texts stand in single quotes, IDs as guid'...' and dates as datetime'...' |
+| `orderby` | `string` | No | A field and asc or desc. Several with a comma and no space |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id: string | number,
+  name?: string | number | null,
+  type?: string | number | null,
+  order?: number | string | null,
+  isArchived?: boolean | number | string | null,
+  icon?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listTags
+
+`projects.listTags`
+
+List the tags of a project.
+
+**Risk:** `read`
+
+```ts
+await corsair.awork.api.projects.listTags({ projectId: '5f0c2f6e-3f0b-4d57-9f0e-000000000001' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `string` | Yes | Project ID, from projects.list |
+| `page` | `number` | No | Which page of the results. The first one if left out |
+| `pageSize` | `number` | No | How many on one page. 100 if left out |
+| `filterby` | `string` | No | Which records, as a filter of awork. Texts stand in single quotes, IDs as guid'...' and dates as datetime'...' |
+| `orderby` | `string` | No | A field and asc or desc. Several with a comma and no space |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id: string | number,
+  name?: string | number | null,
+  color?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listTaskStatuses
+
+`projects.listTaskStatuses`
+
+List the statuses the tasks of a project can have, which are the columns of its board.
+
+**Risk:** `read`
+
+```ts
+await corsair.awork.api.projects.listTaskStatuses({ projectId: '5f0c2f6e-3f0b-4d57-9f0e-000000000001' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `string` | Yes | Project ID, from projects.list |
+| `page` | `number` | No | Which page of the results. The first one if left out |
+| `pageSize` | `number` | No | How many on one page. 100 if left out |
+| `filterby` | `string` | No | Which records, as a filter of awork. Texts stand in single quotes, IDs as guid'...' and dates as datetime'...' |
+| `orderby` | `string` | No | A field and asc or desc. Several with a comma and no space |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id: string | number,
+  name?: string | number | null,
+  type?: string | number | null,
+  order?: number | string | null,
+  isArchived?: boolean | number | string | null,
+  icon?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## removeMember
+
+`projects.removeMember`
+
+Take a person out of a project. They can lose access to it.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.awork.api.projects.removeMember({ projectId: '5f0c2f6e-3f0b-4d57-9f0e-000000000001', userId: '5f0c2f6e-3f0b-4d57-9f0e-000000000003' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `string` | Yes | Project ID, from projects.list |
+| `userId` | `string` | Yes | User ID, from projects.listMembers |
+
+
+
+**Output:** `null`
+
+
+---
+
+## removeTags
+
+`projects.removeTags`
+
+Take tags off a project. Automations of the project can start, and they can email people or assign tasks.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.awork.api.projects.removeTags({
+	projectId: '5f0c2f6e-3f0b-4d57-9f0e-000000000001',
+	names: ['Design'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `string` | Yes | Project ID, from projects.list |
+| `names` | `string[]` | Yes | Names of the tags |
+
+
+
+**Output:** `null`
+
+
+---
+
+## setCustomFields
+
+`projects.setCustomFields`
+
+Set custom fields of a project. The earlier value of each field you give is replaced, other fields stay. customFields.list shows the fields with their kind and choices.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.awork.api.projects.setCustomFields({
+	projectId: '5f0c2f6e-3f0b-4d57-9f0e-000000000001',
+	values: [{ customFieldDefinitionId: '5f0c2f6e-3f0b-4d57-9f0e-000000000017', textValue: 'Business critical' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `string` | Yes | Project ID, from projects.list |
+| `values` | `object[]` | Yes | One entry for each field: customFieldDefinitionId and one value that fits the kind of the field. An empty selectionOptionIdsValue clears a field with several choices |
+
+<AccordionGroup>
+<Accordion title="values full type">
+
+```text
+{
+  customFieldDefinitionId: string,
+  textValue?: string,
+  numberValue?: number,
+  booleanValue?: boolean,
+  dateValue?: string,
+  selectionOptionIdValue?: string,
+  selectionOptionIdsValue?: string[],
+  userIdValue?: string,
+  userIdsValue?: string[],
+  clientIdValue?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `null`
+
+
+---
+
+## setStatus
+
+`projects.setStatus`
+
+Give a project another status. When it goes from not started to in progress, awork tells everybody who has a task in it, all at once. A new status can also add tasks and notify the members, as the workspace is set up. Automations of the project can start, and they can email people or assign tasks.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.awork.api.projects.setStatus({ projectId: '5f0c2f6e-3f0b-4d57-9f0e-000000000001', projectStatusId: '5f0c2f6e-3f0b-4d57-9f0e-000000000009' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `string` | Yes | Project ID, from projects.list |
+| `projectStatusId` | `string` | Yes | Status ID, from projects.listStatuses of this project |
+
+
+
+**Output:** `null`
+
+
+---
+
+## update
+
+`projects.update`
+
+Change details of a project. What you leave out stays. null clears a value. The time budget of a retainer project comes from its retainers and cannot be set here. A new description can clear the document that people write together. A change made in awork at the same moment can be lost, such as who may see the project. Automations of the project can start, and they can email people or assign tasks.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.awork.api.projects.update({ projectId: '5f0c2f6e-3f0b-4d57-9f0e-000000000001', description: 'New online shop', dueDate: '2027-02-01T00:00:00Z' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `string` | Yes | Project ID, from projects.list |
+| `name` | `string` | No | The new name |
+| `description` | `string \| null` | No | What the project is about. Simple HTML is fine |
+| `startDate` | `string \| null` | No | First day |
+| `dueDate` | `string \| null` | No | Last day |
+| `companyId` | `string \| null` | No | The client: an ID from companies.list. null takes the client off the project |
+| `timeBudget` | `number \| null` | No | Time budget in seconds |
+| `isBillableByDefault` | `boolean` | No | Whether new time entries count as billable |
+| `projectTypeId` | `string \| null` | No | Project type ID, from projectTypes.list |
+| `color` | `string \| null` | No | Color of the project |
+| `deductNonBillableHours` | `boolean` | No | Whether hours that are not billable use up the budget too |
+| `isProjectKeyVisible` | `boolean \| null` | No | Whether the key shows in the app. null takes the setting of the workspace |
+| `isPrivate` | `boolean` | No | true shows the project only to its members and its creator. awork can delete the time tracked on a public project when it becomes private, so this is refused while the project shows tracked time. Time the connection may not see is not noticed, nor time that someone records at the same moment: nobody should track time on it until this is done |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `name` | `string \| number \| null` | No | — |
+| `projectKey` | `string \| number \| null` | No | — |
+| `description` | `string \| number \| null` | No | — |
+| `isPrivate` | `boolean \| number \| string \| null` | No | — |
+| `startDate` | `string \| number \| null` | No | — |
+| `dueDate` | `string \| number \| null` | No | — |
+| `companyId` | `string \| number \| null` | No | — |
+| `projectTypeId` | `string \| number \| null` | No | — |
+| `projectStatusId` | `string \| number \| null` | No | — |
+| `color` | `string \| number \| null` | No | — |
+| `timeBudget` | `number \| string \| null` | No | — |
+| `plannedDuration` | `number \| string \| null` | No | — |
+| `trackedDuration` | `number \| string \| null` | No | — |
+| `isBillableByDefault` | `boolean \| number \| string \| null` | No | — |
+| `deductNonBillableHours` | `boolean \| number \| string \| null` | No | — |
+| `isRetainer` | `boolean \| number \| string \| null` | No | — |
+| `isExternal` | `boolean \| number \| string \| null` | No | — |
+| `tasksCount` | `number \| string \| null` | No | — |
+| `tasksDoneCount` | `number \| string \| null` | No | — |
+| `createdOn` | `string \| number \| null` | No | — |
+| `createdBy` | `string \| number \| null` | No | — |
+| `updatedOn` | `string \| number \| null` | No | — |
+| `closedOn` | `string \| number \| null` | No | — |
+| `projectStatus` | `object \| null` | No | — |
+| `projectType` | `object \| null` | No | — |
+| `company` | `object \| null` | No | — |
+| `members` | `object[] \| null` | No | — |
+| `teams` | `object[] \| null` | No | — |
+| `tags` | `object[] \| null` | No | — |
+| `customFields` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="projectStatus full type">
+
+```text
+{
+  id: string | number,
+  name?: string | number | null,
+  icon?: string | number | null,
+  color?: string | number | null,
+  type?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="projectType full type">
+
+```text
+{
+  id: string | number,
+  name?: string | number | null,
+  icon?: string | number | null,
+  color?: string | number | null,
+  type?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="company full type">
+
+```text
+{
+  id: string | number,
+  name?: string | number | null,
+  icon?: string | number | null,
+  color?: string | number | null,
+  type?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="members full type">
+
+```text
+{
+  id: string | number,
+  userId: string | number,
+  firstName?: string | number | null,
+  lastName?: string | number | null,
+  projectRoleId?: string | number | null,
+  projectRoleName?: string | number | null,
+  isResponsible?: boolean | number | string | null,
+  isDeactivated?: boolean | number | string | null,
+  isExternal?: boolean | number | string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="teams full type">
+
+```text
+{
+  id: string | number,
+  name?: string | number | null,
+  icon?: string | number | null,
+  color?: string | number | null,
+  userIds?: (string | number)[] | null,
+  projectIds?: (string | number)[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="tags full type">
+
+```text
+{
+  id: string | number,
+  name?: string | number | null,
+  color?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="customFields full type">
+
+```text
+{
+  customFieldDefinitionId: string | number,
+  textValue?: string | number | null,
+  numberValue?: number | string | null,
+  booleanValue?: boolean | number | string | null,
+  dateValue?: string | number | null,
+  selectionOptionIdValue?: string | number | null,
+  userIdValue?: string | number | null,
+  clientIdValue?: string | number | null,
+  selectionOptionIdsValue?: (string | number)[] | null,
+  userIdsValue?: (string | number)[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateComment
+
+`projects.updateComment`
+
+Change the text of a comment on a project. New mentions can notify people. What you leave out stays.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.awork.api.projects.updateComment({ projectId: '5f0c2f6e-3f0b-4d57-9f0e-000000000001', commentId: '5f0c2f6e-3f0b-4d57-9f0e-000000000007', message: '<p>The client likes the new design</p>' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `string` | Yes | Project ID, from projects.list |
+| `commentId` | `string` | Yes | Comment ID, from the list of comments |
+| `message` | `string` | No | The new text. Simple HTML is fine. ~[userId:...] with an ID from users.list mentions a person |
+| `isHiddenForConnectUsers` | `boolean` | No | true hides it from people of other workspaces who work on this through awork Connect |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `message` | `string \| number \| null` | No | — |
+| `plainFormattedMessage` | `string \| number \| null` | No | — |
+| `entityId` | `string \| number \| null` | No | — |
+| `entityType` | `string \| number \| null` | No | — |
+| `userId` | `string \| number \| null` | No | — |
+| `inReplyToCommentId` | `string \| number \| null` | No | — |
+| `isHiddenForConnectUsers` | `boolean \| number \| string \| null` | No | — |
+| `createdOn` | `string \| number \| null` | No | — |
+| `updatedOn` | `string \| number \| null` | No | — |
+| `previews` | `(string \| number)[] \| null` | No | — |
+
+
+
+---
+
+## updateMember
+
+`projects.updateMember`
+
+Change the role of a person in a project, or who is responsible for it. The role decides what they may do.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.awork.api.projects.updateMember({
+	projectId: '5f0c2f6e-3f0b-4d57-9f0e-000000000001',
+	userId: '5f0c2f6e-3f0b-4d57-9f0e-000000000003',
+	projectRoleId: '5f0c2f6e-3f0b-4d57-9f0e-000000000014',
+	isResponsible: true,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `string` | Yes | Project ID, from projects.list |
+| `userId` | `string` | Yes | User ID, from users.list |
+| `projectRoleId` | `string` | Yes | Role ID, from projectRoles.list |
+| `isResponsible` | `boolean` | Yes | Whether this person is responsible for the project. Give the current value to keep it, from projects.listMembers |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `userId` | `string \| number` | Yes | — |
+| `firstName` | `string \| number \| null` | No | — |
+| `lastName` | `string \| number \| null` | No | — |
+| `projectRoleId` | `string \| number \| null` | No | — |
+| `projectRoleName` | `string \| number \| null` | No | — |
+| `isResponsible` | `boolean \| number \| string \| null` | No | — |
+| `isDeactivated` | `boolean \| number \| string \| null` | No | — |
+| `isExternal` | `boolean \| number \| string \| null` | No | — |
+
+
+
+---
+
+## uploadFile
+
+`projects.uploadFile`
+
+Add a file to a project. Everyone who can see the project can open it.
+
+**Risk:** `write`
+
+```ts
+await corsair.awork.api.projects.uploadFile({
+	projectId: '5f0c2f6e-3f0b-4d57-9f0e-000000000001',
+	file: { base64: 'SGVsbG8=', filename: 'note.txt', contentType: 'text/plain' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `string` | Yes | Project ID, from projects.list |
+| `file` | `string \| object` | Yes | The file |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `name` | `string \| number \| null` | No | — |
+| `fileName` | `string \| number \| null` | No | — |
+| `description` | `string \| number \| null` | No | — |
+| `mimeType` | `string \| number \| null` | No | — |
+| `projectId` | `string \| number \| null` | No | — |
+| `taskId` | `string \| number \| null` | No | — |
+| `isCommentFile` | `boolean \| number \| string \| null` | No | — |
+| `externalProvider` | `string \| number \| null` | No | — |
+| `externalFileUrl` | `string \| number \| null` | No | — |
+| `createdOn` | `string \| number \| null` | No | — |
+| `createdBy` | `string \| number \| null` | No | — |
+
+
+
+---
+

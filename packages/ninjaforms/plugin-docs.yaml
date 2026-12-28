@@ -1,0 +1,229 @@
+displayName: Ninja Forms
+domain: ninjaforms.com
+description: Build Ninja Forms forms on your WordPress site, set up their emails, put them on a page and read what
+  people send in.
+category: forms
+readmeAuthLine: In WordPress, open Users > Profile, find Application Passwords, add one and copy it. Spaces in it
+  are fine. Give the username of that user and the address of the site, exactly as the site opens, with or without
+  www. The user has to be an administrator.
+recommendedAuth: api_key
+connect:
+  fields:
+    site_url:
+      required: true
+      label: Site address
+      placeholder: https://bakery.example.org
+    username:
+      required: true
+      label: WordPress username
+      placeholder: robin
+    api_key:
+      required: true
+      label: Application password
+      placeholder: From Users > Profile > Application Passwords
+  check:
+    op: forms.list
+    args:
+      limit: 1
+overviewNote: 'In WordPress, open Users > Profile, find Application Passwords, add one and copy it. Spaces in it
+  are fine. Give the username of that user and the address of the site, exactly as the site opens, with or without
+  www. The user has to be an administrator.
+
+
+  Needs WordPress 6.9 and Ninja Forms 3.14 or later. The free plugin is enough.
+
+
+  Ninja Forms keeps three things off for AI assistants until an administrator allows them: deleting a form, changing
+  a submission, and deleting or trashing one. Corsair asks the site before each change and before it reads submissions,
+  and stops when the site says no. The [Ninja Forms page about its abilities](https://ninjaforms.com/docs/abilities-api/)
+  shows how to allow them.
+
+
+  Forms, fields, actions and submissions go by their id. Formulas and emails name a field by its key, which ends
+  in a number. forms.get shows both.
+
+
+  Two changes to one form at the same moment undo each other in Ninja Forms. Send changes to one form one after
+  another, wait for each answer, and leave the form builder closed meanwhile.
+
+
+  Emails set up here go out as HTML. Conditional logic, file uploads, payments and other add-ons are set in WordPress.
+
+
+  An answer with several choices comes back the way WordPress stores it, such as a:1:{i:0;s:3:"rye";}. submissions.export
+  writes the choices out. Dates are in the time zone of the site.
+
+
+  Ninja Forms has no signed webhooks, so this plugin has no events.
+
+
+  [Ninja Forms API reference](https://ninjaforms.com/docs/abilities-api/)'
+examples:
+  read:
+    path: forms.list
+    title: List your forms
+    args:
+      limit: 20
+  write:
+    path: forms.create
+    title: Create a contact form
+    args:
+      title: Contact
+      fields:
+      - type: firstname
+        label: First name
+        required: true
+        personally_identifiable: true
+      - type: email
+        label: Email
+        required: true
+        personally_identifiable: true
+      - type: textarea
+        label: Message
+        required: true
+apiExamples:
+  forms.list:
+    args: {}
+  forms.get:
+    args:
+      form_id: 12
+  forms.create:
+    args:
+      title: Bread order
+      fields:
+      - type: firstname
+        label: First name
+        required: true
+        personally_identifiable: true
+      - type: listselect
+        label: Which bread?
+        options:
+        - label: Rye
+          value: rye
+        - label: Wheat
+          value: wheat
+      submit_label: Send order
+  forms.update:
+    args:
+      form_id: 900012
+      show_title: true
+      default_label_pos: left
+  forms.duplicate:
+    args:
+      form_id: 900012
+  forms.delete:
+    args:
+      form_id: 900012
+  forms.setPublicLink:
+    args:
+      form_id: 900012
+      enable: false
+  forms.export:
+    args:
+      form_id: 12
+  forms.import:
+    args:
+      content: '{"settings":{"title":"Bread order"},"fields":[{"type":"textbox","label":"Name","key":"name"}],"actions":[{"type":"save","label":"Record
+        Submission","active":"1"}]}'
+  fields.listTypes:
+    args: {}
+  fields.add:
+    args:
+      form_id: 900012
+      type: textarea
+      label: Notes
+      placeholder: Sliced, please
+  fields.update:
+    args:
+      form_id: 900012
+      field_id: 900005
+      label: Which bread?
+      help_text: We bake it on Fridays.
+  fields.reorder:
+    args:
+      form_id: 900012
+      field_ids:
+      - 900007
+      - 900005
+      - 900006
+      - 900008
+  fields.remove:
+    args:
+      form_id: 900012
+      field_id: 900005
+  actions.list:
+    args:
+      form_id: 12
+  actions.add:
+    args:
+      form_id: 900012
+      type: successmessage
+      success_msg: <p>Thank you, we start baking.</p>
+  actions.update:
+    args:
+      form_id: 900012
+      action_id: 900007
+      label: Email to the bakery
+  actions.delete:
+    args:
+      form_id: 900012
+      action_id: 900007
+  calculations.list:
+    args:
+      form_id: 12
+  calculations.add:
+    args:
+      form_id: 900012
+      name: total
+      formula: '{field:how_many_1798408569193} * 3'
+  calculations.update:
+    args:
+      form_id: 900012
+      name: total
+      formula: '{field:how_many_1798408569193} * 3'
+      decimal_places: 2
+  calculations.delete:
+    args:
+      form_id: 900012
+      name: total
+  submissions.list:
+    args:
+      form_id: 12
+  submissions.get:
+    args:
+      submission_id: 4812
+  submissions.getAnswers:
+    args:
+      submission_id: 4812
+  submissions.export:
+    args:
+      form_id: 12
+  submissions.update:
+    args:
+      submission_id: 904812
+      field_values:
+        '5': Robin
+  submissions.trash:
+    args:
+      submission_id: 904812
+  submissions.delete:
+    args:
+      submission_id: 904812
+  pages.find:
+    args:
+      form_id: 12
+      post_id: 35
+  pages.embedForm:
+    args:
+      form_id: 900012
+      post_id: 900035
+  pages.create:
+    args:
+      form_id: 900012
+      post_title: Order bread
+      post_status: draft
+  settings.get:
+    args: {}
+  settings.update:
+    args:
+      date_format: d/m/Y

@@ -1,0 +1,123 @@
+---
+title: "Qonto API: Attachments"
+sidebarTitle: "Attachments"
+description: "Qonto API reference for Attachments: 2 `qonto.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Qonto API reference](/plugins/qonto/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`attachments.get`
+
+Read an attachment with a link to its file. Each link opens the file for anyone for 30 minutes, so pass it on with care.
+
+**Risk:** `read`
+
+```ts
+await corsair.qonto.api.attachments.get({ id: 'e72f6e43-0f27-4415-8781-ad648a89b47f' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `attachment` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="attachment full type">
+
+```text
+{
+  id?: number | string | null,
+  created_at?: string | null,
+  file_name?: string | null,
+  file_size?: string | null,
+  file_content_type?: string | null,
+  url?: string | null,
+  probative_attachment?: {
+    status?: string | null,
+    file_name?: string | null,
+    file_content_type?: string | null,
+    file_size?: string | null,
+    url?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## upload
+
+`attachments.upload`
+
+Upload a PDF, JPEG or PNG. Transfers, requests and supplier invoices take the ID this returns. With an idempotency_key of the last 30 minutes Qonto answers with the ID of the earlier file. The plugin cannot notice that, because the reply is only an ID: attachments.get shows its file. A lost reply leaves no ID to look at. Uploading the file again then stores it twice, and nothing uses the one whose ID nobody has.
+
+**Risk:** `write`
+
+```ts
+await corsair.qonto.api.attachments.upload({ file: 'https://example.org/invoice.pdf', idempotency_key: 'example-attachments-upload-put-your-own-here' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `file` | `string \| object` | Yes | A file: a public URL to it, or &#123;url, filename?, contentType?&#125;, or &#123;base64, filename?, contentType?&#125; for a small one. |
+| `idempotency_key` | `string` | Yes | A new unique text for each upload, such as a UUID, and the same one to repeat an upload whose answer was lost. The same text within 30 minutes returns the first answer and uploads nothing. After that it uploads the file again. |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `attachment` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="attachment full type">
+
+```text
+{
+  id: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

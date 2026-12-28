@@ -1,0 +1,146 @@
+---
+title: "LeadSimple plugin"
+sidebarTitle: "Overview"
+description: "Work with leads, owners, properties, processes, conversations and tasks in LeadSimple, the CRM for property managers."
+---
+
+Use **LeadSimple** through Corsair: one client, typed API calls.
+
+An account admin makes the key in LeadSimple under Settings, Integrations, REST API: turn on REST API access, press Create API key and give it a name. New keys can only read. Uncheck Read-only access if an agent should create or change records: a key can't be changed later, so you would need a new one. The key stops working when the person who made it is no longer an admin.
+
+Start with `pipelines.list` for deals, which LeadSimple also calls leads, or with `processTypes.list` for processes. `contacts.list`, `deals.list`, `processes.list` and `properties.list` can search.
+
+**Workflows send messages by themselves.** Every stage can have a workflow with emails and texts. It starts when a deal or process enters the stage, and again when it comes back. Creating and moving deals and processes is therefore destructive. `pipelines.listSteps` and `processTypes.listSteps` show what a workflow does.
+
+Texts need consent. `deals.createWithTextConsent` records it for each number, and only when LeadSimple support has switched that on for the account. A lead source can also be set up to mean that the person agreed, so `deals.create` with such a source records it too.
+
+When LeadSimple is connected to accounting software such as Rentvine, changes to contacts, properties and units can be written there as well.
+
+LeadSimple counts requests and records for the whole account in periods of one minute. A read that hits the limit is tried again after the wait that LeadSimple asks for.
+
+Lists hold 25 records unless you ask for more, up to 200. Files up to 25 MB can be added to a deal or process, and only signed-in users can open them.
+
+LeadSimple can send events to an address of yours. It documents no signature for them, so this plugin manages the subscriptions but doesn't receive the events.
+
+**What you get:**
+
+- 74 typed API operations
+
+## Setup
+
+<Steps>
+
+<Step title="Install">
+<CodeGroup>
+```bash npm
+npm install corsair @corsair-dev/leadsimple better-sqlite3
+npm install --save-dev @types/better-sqlite3
+```
+```bash yarn
+yarn add corsair @corsair-dev/leadsimple better-sqlite3
+yarn add --dev @types/better-sqlite3
+```
+```bash pnpm
+pnpm install corsair @corsair-dev/leadsimple better-sqlite3
+pnpm install --save-dev @types/better-sqlite3
+```
+```bash bun
+bun add corsair @corsair-dev/leadsimple better-sqlite3
+bun add --dev @types/better-sqlite3
+```
+</CodeGroup>
+
+</Step>
+
+<Step title="Add the plugin">
+```ts corsair.ts
+import Database from 'better-sqlite3';
+import { createCorsair } from 'corsair';
+import { leadsimple } from '@corsair-dev/leadsimple';
+
+export const corsair = createCorsair({
+	plugins: [
+		leadsimple(),
+	],
+	database: new Database('corsair.db'),
+	kek: process.env.CORSAIR_KEK!,
+	multiTenancy: true,
+	hub: {
+		projectApiKey: process.env.CORSAIR_API_KEY!,
+		signingSecret: process.env.CORSAIR_SIGNING_SECRET!,
+	},
+});
+```
+
+With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick start](/quick-start) for KEK + Hub keys, and [Multi-tenancy](/concepts/multi-tenancy) for account isolation.
+
+</Step>
+
+<Step title="Choose authentication">
+<Tabs>
+<Tab title="API Key (Recommended)">
+
+Before the first authenticated call, store the LeadSimple credentials for the selected tenant and account. Supply `api_key`. With Hub, enter the values together on the connect page. Keep secrets out of shell arguments. See [API key auth](/concepts/api-key).
+
+```ts
+leadsimple()
+```
+
+More: [API Key](/concepts/api-key)
+
+</Tab>
+</Tabs>
+
+</Step>
+
+<Step title="Connect a tenant">
+Mint a connect link and send the tenant to it. Hub hosts the page and delivers the result to your app — see [Connect / OAuth](/management/connect).
+
+```ts
+const { connectUrl } = await corsair.manage.connect.createLink({
+	plugin: 'leadsimple',
+	tenantId: 'acme',
+});
+// redirect the user's browser to connectUrl
+```
+
+</Step>
+
+</Steps>
+
+## Example API calls
+
+**Read which LeadSimple account this key belongs to**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.leadsimple.api.account.get({});
+```
+
+
+**Change the details, assigned user, tags or linked records of a deal**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.leadsimple.api.deals.update({
+	deal_id: 'Xq3vK9',
+	body: { comments: 'Wants to start in May', value: '1200' },
+});
+```
+
+
+See the full list on the [API](/plugins/leadsimple/api) page.
+
+## What's next
+
+<CardGroup cols={2}>
+  <Card title="API reference" href="/plugins/leadsimple/api">
+    Every `leadsimple.api.*` operation with input and output types.
+  </Card>
+  <Card title="Connect / OAuth" href="/management/connect">
+    createLink, Hub delivery, and tenant connect flows.
+  </Card>
+  <Card title="Use with agents" href="/mcp-adapters/mcp-adapters">
+    Expose this plugin's operations as MCP tools.
+  </Card>
+</CardGroup>
