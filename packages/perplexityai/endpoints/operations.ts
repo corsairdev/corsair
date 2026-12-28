@@ -5,10 +5,12 @@ import type {
 	BinaryResponse,
 	FileInput,
 } from 'corsair/http';
-import { resolveFileInput, toFileOutput } from 'corsair/http';
+import { ApiError, resolveFileInput, toFileOutput } from 'corsair/http';
 import {
 	DEFAULT_TIMEOUT_MS,
+	isSpentQuota,
 	LONG_TIMEOUT_MS,
+	needsApiKey,
 	sendPerplexityAiRequest,
 } from '../client';
 import type { PerplexityAiContext } from '../index';
@@ -46,6 +48,26 @@ const MAX_DOWNLOAD_BYTES = 25 * 1024 * 1024;
  * managed pricing never runs them, whatever Hub has a price for.
  */
 const STORED = /^(?:agent|monitors|skills|batches|files)\./;
+
+/**
+ * Operations Perplexity runs for an API key only. With a sign-in it answers
+ * "add credits", whatever the balance is (tested on every route, 2026-12-28).
+ */
+const KEY_ONLY = /^(?:monitors|skills|files|batches|models|orchestrator)\./;
+
+/** What really stops a sign-in there. The call is still made, so it works on the day Perplexity allows it. */
+function explained(
+	id: string,
+	authType: string | undefined,
+	error: Error,
+): Error {
+	const keyOnly =
+		authType === 'managed' &&
+		KEY_ONLY.test(id) &&
+		error instanceof ApiError &&
+		isSpentQuota(error);
+	return keyOnly ? needsApiKey(error, id.split('.')[0] ?? id) : error;
+}
 
 /** Answers and files can take minutes. Cut off early, an answer is lost and still billed. */
 const LONG_CALL = new Set([
@@ -296,9 +318,11 @@ export function createPerplexityAiOperation<Id extends PerplexityAiOperationId>(
 		const operation = perplexityAiOperation(id);
 		const options = await requestOptions(operation, fields);
 		// `unknown` until outputSchema(id) has checked it, just below.
-		const sent = await sendPerplexityAiRequest<unknown>(ctx.key, options, {
+		const sent = await sendPerplexityAiRequest<unknown>(ctx, options, {
 			secrets: carriedSecrets(fields),
 			timeoutMs: timeoutFor(id, fields),
+		}).catch((error: Error) => {
+			throw explained(id, ctx.options?.authType, error);
 		});
 		const result = answerOf(operation, sent, fields);
 		const parsed = outputSchema(id).safeParse(result);

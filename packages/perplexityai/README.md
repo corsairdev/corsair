@@ -15,6 +15,8 @@ export const corsair = createCorsair({
 });
 ```
 
+People can also sign in with Perplexity through Corsair Hub: `perplexityai({ authType: 'managed' })`.
+
 ## Usage
 
 ```typescript

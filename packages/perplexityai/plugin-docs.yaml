@@ -1,7 +1,11 @@
 displayName: Perplexity
 description: Search the web, read pages, ask research questions with sources, watch topics and pages for changes, and make embeddings and decisions with Perplexity's API.
-recommendedAuth: api_key
+readmeAuthLine: "A Perplexity API key by default. Use `perplexityai({ authType: 'managed' })` to let people sign in with Perplexity through Corsair Hub."
+recommendedAuth: managed
+authInstructions:
+  managed: People sign in with Perplexity through Corsair Hub. There is no app to register, and Hub renews the token.
 connect:
+  sign_in_note: "You choose which Perplexity API organization pays. You need to be an admin of it, and it needs API credits: a Perplexity subscription doesn't include them. Monitors, skills, files and batches need an API key instead."
   key_help:
     url: https://console.perplexity.ai/project/keys
     label: "Create a key in Perplexity's API Console"
@@ -9,7 +13,14 @@ connect:
   check:
     op: models.list
 overviewNote: |
-  Create a key at https://console.perplexity.ai/project/keys and pass it as `key`. It is sent as a Bearer token.
+  Two ways to connect:
+
+  - **`managed`**: people sign in with Perplexity through Corsair Hub. There is no app to register.
+  - **`api_key`** (the default): a key from [Perplexity's API Console](https://console.perplexity.ai/project/keys), passed as `key`.
+
+  Both spend the API credits of a Perplexity API organization. With a sign-in, the person has to be an admin of it and picks it on Perplexity's page. An access token lasts a day and is renewed for you.
+
+  A sign-in covers search, reading pages, `agent`, embeddings, decisions and `chat.completions`. Perplexity runs `monitors`, `skills`, `files`, `batches`, `models` and `orchestrator` only with an API key.
 
   Which call to use:
 
@@ -32,12 +43,9 @@ examples:
     title: Search the web
     args: { query: "latest TypeScript release", max_results: 5 }
   write:
-    path: monitors.create
-    title: Watch a topic once a day
-    args:
-      name: TypeScript releases
-      targets: [{ type: search, query: new TypeScript release }]
-      schedule: { type: interval, interval: 1d }
+    path: agent.research
+    title: Start deep research
+    args: { input: "Compare the five most used vector databases: speed, price and limits." }
 apiExamples:
   search.web:
     args: { query: "latest TypeScript release", max_results: 5 }
