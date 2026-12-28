@@ -1,0 +1,77 @@
+displayName: SupaBird
+domain: supabird.io
+description: Save drafts and schedule social media posts with SupaBird, and read scheduled, published and draft posts.
+category: social
+recommendedAuth: api_key
+readmeAuthLine: In SupaBird, open Profile > API & Apps and create an API key. API calls need a Pro or trial account.
+connect:
+  key_help:
+    url: https://x.supabird.io
+    label: Open SupaBird
+    steps: Open Profile, then API & Apps, create a key and paste it here. SupaBird is a paid app with a free trial.
+  fields:
+    api_key:
+      label: API key
+      required: true
+      placeholder: sb_live_...
+  check:
+    op: account.get
+overviewNote: |
+  SupaBird drafts and schedules posts on X, LinkedIn, Threads, Bluesky, Instagram, TikTok and Facebook Pages. It is a paid app with a free trial, and API calls need a Pro or trial account. Create a key under Profile > API & Apps.
+
+  - **Drafts first.** `drafts.create` publishes nothing. `posts.schedule` and `drafts.schedule` publish publicly, so they are marked destructive.
+  - **No post-now.** Scheduling takes exactly one of `scheduled_at` or `next_slot`.
+  - **Social sets.** An account with several sets has to name one with `social_set` when writing. `socialSets.list` shows them.
+  - **Long calls.** A scheduling call that takes long returns a `job_id`. Check `jobs.get` instead of sending the call again.
+  - **No idempotency key.** After a timeout or server error on a write, check the list before repeating it.
+  - **Rate limit.** 60 requests and 20 writes a minute for each key.
+references:
+  - title: SupaBird API
+    url: https://api.supabird.io/v1/docs
+examples:
+  read:
+    path: account.get
+    title: Check the connection
+    args: {}
+  write:
+    path: drafts.create
+    title: Save a draft
+    args:
+      text: Shipping something new this week.
+apiExamples:
+  account.get:
+    args: {}
+  socialSets.list:
+    args: {}
+  posts.listScheduled:
+    args:
+      limit: 10
+  posts.listPublished:
+    args:
+      limit: 10
+  posts.get:
+    args:
+      id: 6b32624a88cf3a0002e7e898
+  posts.schedule:
+    args:
+      text: Shipping something new this week.
+      scheduled_at: '2027-05-15T14:30:00Z'
+  posts.unschedule:
+    args:
+      id: 6b32624a88cf3a0002e7e898
+  drafts.list:
+    args:
+      limit: 10
+  drafts.create:
+    args:
+      text: Shipping something new this week.
+      networks:
+        - x
+        - linkedin
+  drafts.schedule:
+    args:
+      id: 6b32624a88cf3a0002e7e898
+      next_slot: true
+  jobs.get:
+    args:
+      job_id: job_123

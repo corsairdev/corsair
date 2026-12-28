@@ -1,0 +1,183 @@
+import { createCorsair } from 'corsair/core';
+import { supabird, supabirdEndpointSchemas } from './index';
+
+const app = createCorsair({
+	plugins: [
+		supabird({ key: 'sb_test', permissions: { mode: 'open' as const } }),
+	],
+});
+const api = app.supabird.api;
+const BASE = 'https://api.supabird.io/v1';
+const list = { data: [], has_more: false, next_cursor: null };
+
+let calls: {
+	method: string;
+	url: string;
+	body: unknown;
+	auth: string | null;
+}[];
+
+function answer(body: unknown, status = 200, headers?: Record<string, string>) {
+	jest.spyOn(globalThis, 'fetch').mockImplementation(async (url, init) => {
+		calls.push({
+			method: init?.method ?? 'GET',
+			url: String(url),
+			body: init?.body ? JSON.parse(String(init.body)) : undefined,
+			auth: new Headers(init?.headers).get('authorization'),
+		});
+		return Response.json(body, { status, headers });
+	});
+}
+
+beforeEach(() => {
+	calls = [];
+	answer({});
+});
+afterEach(() => jest.restoreAllMocks());
+
+const post = { id: 'p1', status: 'scheduled', social_set: null };
+const draft = { id: 'd1', content: 'Hello', status: 'unscheduled' };
+
+const operations: [string, () => Promise<unknown>, unknown, unknown[]][] = [
+	[
+		'account.get',
+		() => api.account.get({}),
+		{ social_sets_count: 1 },
+		['GET', '/me', undefined],
+	],
+	[
+		'socialSets.list',
+		() => api.socialSets.list({}),
+		{ data: [{ id: 's1', name: 'Main' }] },
+		['GET', '/social-sets', undefined],
+	],
+	[
+		'posts.listScheduled',
+		() => api.posts.listScheduled({ limit: 100 }),
+		list,
+		['GET', '/posts/scheduled?limit=100', undefined],
+	],
+	[
+		'posts.listPublished',
+		() => api.posts.listPublished({ social_set: 'Main', cursor: 'c1' }),
+		list,
+		['GET', '/posts/published?social_set=Main&cursor=c1', undefined],
+	],
+	[
+		'posts.get',
+		() => api.posts.get({ id: 'p1' }),
+		post,
+		['GET', '/posts/p1', undefined],
+	],
+	[
+		'posts.schedule',
+		() =>
+			api.posts.schedule({
+				thread: ['One', 'Two'],
+				scheduled_at: '2030-01-01T09:00:00Z',
+			}),
+		post,
+		[
+			'POST',
+			'/posts',
+			{ thread: ['One', 'Two'], scheduled_at: '2030-01-01T09:00:00Z' },
+		],
+	],
+	[
+		'posts.unschedule',
+		() => api.posts.unschedule({ id: 'p1' }),
+		{ id: 'p1' },
+		['DELETE', '/posts/p1', undefined],
+	],
+	[
+		'drafts.list',
+		() => api.drafts.list({ limit: 50 }),
+		list,
+		['GET', '/drafts?limit=50', undefined],
+	],
+	[
+		'drafts.create',
+		() => api.drafts.create({ text: 'Hello', networks: ['x'] }),
+		draft,
+		['POST', '/drafts', { text: 'Hello', networks: ['x'] }],
+	],
+	[
+		'drafts.schedule',
+		() => api.drafts.schedule({ id: 'd1', next_slot: true }),
+		post,
+		['POST', '/posts/d1/schedule', { next_slot: true }],
+	],
+	[
+		'jobs.get',
+		() => api.jobs.get({ job_id: 'job_1' }),
+		{ id: 'job_1', status: 'running' },
+		['GET', '/jobs/job_1', undefined],
+	],
+];
+
+it('covers every registered operation', () => {
+	expect(operations.map(([name]) => name).sort()).toEqual(
+		Object.keys(supabirdEndpointSchemas).sort(),
+	);
+});
+
+it.each(operations)(
+	'%s sends the documented request',
+	async (_name, run, reply, [method, path, body]) => {
+		answer(reply);
+		await expect(run()).resolves.toMatchObject(reply as object);
+		expect(calls).toEqual([
+			{ method, url: BASE + path, body, auth: 'Bearer sb_test' },
+		]);
+	},
+);
+
+it('returns the job of a long call', async () => {
+	answer({ job_id: 'job_1', status: 'running' }, 202);
+	await expect(
+		api.posts.schedule({ text: 'Hi', next_slot: true }),
+	).resolves.toEqual({ job_id: 'job_1', status: 'running' });
+});
+
+it('sends nothing without exactly one time and one kind of content', async () => {
+	await expect(api.posts.schedule({ text: 'Hi' })).rejects.toThrow();
+	await expect(
+		api.posts.schedule({
+			text: 'Hi',
+			next_slot: true,
+			scheduled_at: '2030-01-01T09:00:00Z',
+		}),
+	).rejects.toThrow();
+	await expect(api.drafts.schedule({ id: 'd1' })).rejects.toThrow();
+	await expect(
+		api.drafts.create({ text: 'Hi', thread: ['Hi'] }),
+	).rejects.toThrow();
+	await expect(api.posts.get({ id: '../me' })).rejects.toThrow();
+	expect(calls).toHaveLength(0);
+});
+
+it.each([
+	[401, 'invalid_api_key', 'SupaBird 401 invalid_api_key'],
+	[402, 'plan_required', 'Pro or trial account'],
+	[409, 'social_set_required', 'socialSets.list'],
+])('explains a %i', async (status, error, expected) => {
+	answer({ error, message: 'No.' }, status);
+	await expect(api.drafts.create({ text: 'Hi' })).rejects.toThrow(expected);
+	expect(calls).toHaveLength(1);
+});
+
+it('retries a 429 after Retry-After, then gives up', async () => {
+	answer({ error: 'rate_limited', message: 'Slow down.' }, 429, {
+		'retry-after': '0',
+	});
+	await expect(api.account.get({})).rejects.toMatchObject({ status: 429 });
+	expect(calls.length).toBeGreaterThan(1);
+}, 60_000);
+
+it('says where to look when a write may have gone through', async () => {
+	answer({ error: 'unavailable', message: 'Later.' }, 503);
+	await expect(
+		api.posts.schedule({ text: 'Hi', next_slot: true }),
+	).rejects.toThrow('check posts.listScheduled');
+	expect(calls).toHaveLength(1);
+});
