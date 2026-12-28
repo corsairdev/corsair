@@ -12,17 +12,18 @@ import { APP_URL, GITHUB_URL } from '@/lib/site-links';
 import { socialMetadata } from '@/lib/social-metadata';
 
 const TITLE = 'Security';
+const META_TITLE = 'Security: how we protect your keys and app data';
 const DESCRIPTION =
 	'How Corsair keeps API keys, tokens and app data safe: envelope encryption per account, keys in AWS KMS, no cross-tenant access, sandboxed scripts, approvals.';
 
 export const metadata: Metadata = {
-	title: TITLE,
+	title: META_TITLE,
 	description: DESCRIPTION,
 	alternates: {
 		canonical: '/security',
 	},
 	...socialMetadata({
-		title: TITLE,
+		title: META_TITLE,
 		description: DESCRIPTION,
 		path: '/security',
 	}),
