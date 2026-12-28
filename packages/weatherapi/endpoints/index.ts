@@ -151,7 +151,7 @@ const operations = {
 			pollen: flag,
 		}),
 		forecast,
-		'Read daily and hourly forecasts for up to 14 days. The plan decides how many: a free one gives 3, and the reply is shorter without saying so. Show the notice in the reply, if there is one, with the forecast.',
+		'Read daily and hourly forecasts for up to 14 days. For a daily forecast pass hour, such as 12: each day keeps its summary and one hour, a tenth of the size. A free plan gives 3 days, so check how many came back. Show the notice in the reply, if there is one, with the forecast.',
 	),
 	'history.get': operation(
 		'history.get',

@@ -15,7 +15,7 @@ pnpm add @corsair-dev/weatherapi
 | `alerts.list` | `weatherapi.api.alerts.list` | `read` | List active government weather warnings. |
 | `astronomy.get` | `weatherapi.api.astronomy.get` | `read` | Get solar and lunar events in local time. |
 | `current.get` | `weatherapi.api.current.get` | `read` | Read current conditions and optional air quality or pollen data. Show the notice in the reply, if there is one, with the weather. |
-| `forecast.get` | `weatherapi.api.forecast.get` | `read` | Read daily and hourly forecasts for up to 14 days. The plan decides how many: a free one gives 3, and the reply is shorter without saying so. Show the notice in the reply, if there is one, with the forecast. |
+| `forecast.get` | `weatherapi.api.forecast.get` | `read` | Read daily and hourly forecasts for up to 14 days. For a daily forecast pass hour, such as 12: each day keeps its summary and one hour, a tenth of the size. A free plan gives 3 days, so check how many came back. Show the notice in the reply, if there is one, with the forecast. |
 | `future.get` | `weatherapi.api.future.get` | `read` | Read a three-hourly outlook for a date 14 to 300 days ahead. |
 | `history.get` | `weatherapi.api.history.get` | `read` | Get historical conditions by date. A free plan reaches back one day, and a date range requires Pro+ or higher. |
 | `locations.list` | `weatherapi.api.locations.list` | `read` | Find cities and towns and their location IDs. |
