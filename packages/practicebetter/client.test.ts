@@ -322,6 +322,19 @@ test('settings of a consultant start from what is saved', async () => {
 		asConsultantId: 'p2',
 		webAnalyticsSettings: { facebookPixelId: '1' },
 	});
+	// Without the list of designations nobody knows what a save would clear. null is an empty list.
+	mock.mockClear();
+	await expect(
+		connect().consultants.updateProfile({ bio: 'x' }),
+	).rejects.toThrow('Nothing was changed.');
+	expect(changes()).toEqual([]);
+	serve({ id: 'p1', profile: { ...profile, professionalDesignations: null } });
+	await connect().consultants.updateProfile({ bio: 'x' });
+	expect(body()).toMatchObject({
+		firstName: 'Mia',
+		bio: 'x',
+		professionalDesignations: [],
+	});
 });
 
 test('a message to a client is always a choice', () => {
@@ -472,6 +485,13 @@ test('reads a file from where it is kept, without the token', async () => {
 		bytes: refusal,
 		filename: 'a.pdf',
 		contentType: 'application/json',
+		file: new File([refusal], 'a.pdf'),
+	});
+	await expect(get()).rejects.toThrow('the answer reports an error');
+	fetched.mockResolvedValueOnce({
+		bytes: refusal,
+		filename: 'a.pdf',
+		contentType: 'Application/JSON',
 		file: new File([refusal], 'a.pdf'),
 	});
 	await expect(get()).rejects.toThrow('the answer reports an error');

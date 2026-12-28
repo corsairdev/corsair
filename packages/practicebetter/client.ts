@@ -223,9 +223,15 @@ async function whole(resolved: string, id: Id, args: Loose): Promise<Loose> {
 	if (!group) {
 		const { asConsultantId: _, ...names } =
 			inputs[id as 'consultants.updateProfile'].shape;
+		// null is a list that is empty. Left out, nobody knows what is in it, and a save would clear it.
+		if (
+			profile.professionalDesignations === undefined &&
+			!args.professionalDesignations
+		)
+			throw unread();
 		return {
-			professionalDesignations: [],
 			...pick(profile, Object.keys(names)),
+			professionalDesignations: profile.professionalDesignations ?? [],
 			...given(args),
 		};
 	}
