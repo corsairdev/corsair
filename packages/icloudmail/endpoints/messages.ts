@@ -316,10 +316,12 @@ export const messages = {
 				const boxes = await mailboxes(client);
 				const known = await identity(client, pathFor(boxes, 'sent'));
 				const original = await fetchMessage(client, op, ref);
+				const quoted =
+					input.quote === false ? null : await body(client, original);
 				const answer = replyTo(
 					original,
 					{ text: input.text, html: input.html },
-					input.quote === false ? null : await body(client, original),
+					quoted,
 					{
 						own: ownOf(key, known, who.from),
 						all: input.replyAll ?? false,

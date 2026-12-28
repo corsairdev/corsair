@@ -96,6 +96,8 @@ jest.setTimeout(120_000);
 		const today = new Date(Date.now() - 86_400_000).toISOString().slice(0, 10);
 		for (const query of [
 			{ text: tag },
+			// All the words, in any order: iCloud has no search for a phrase.
+			{ text: 'världen hej', from: email as string },
 			{ subject: tag, from: email as string },
 			{ subject: tag, since: today },
 			{ subject: tag, unread: true },

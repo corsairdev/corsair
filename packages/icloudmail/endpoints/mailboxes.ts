@@ -17,7 +17,12 @@ async function ownMailbox(client: ImapFlow, name: string): Promise<string> {
 	return path;
 }
 
-const parts = (path: string) => path.split('/').filter(Boolean);
+/** The names in a path. iCloud refuses one with spaces at its ends or two in a row. */
+const parts = (path: string) =>
+	path
+		.split('/')
+		.map((name) => name.trim().replace(/\s+/g, ' '))
+		.filter(Boolean);
 
 export const mailboxes = {
 	list: operation({

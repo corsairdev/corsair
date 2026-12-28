@@ -242,7 +242,9 @@ export const schemas = {
 				.min(1)
 				.max(500)
 				.optional()
-				.describe('Words anywhere in the message, as one phrase.'),
+				.describe(
+					'Words the message has, all of them, in any order. iCloud matches whole words only ("invoice" does not find "invoices"), and skips words like "the" and numbers of one or two digits.',
+				),
 			from: z
 				.string()
 				.min(1)
@@ -255,7 +257,12 @@ export const schemas = {
 				.max(320)
 				.optional()
 				.describe("Part of a recipient's name or address."),
-			subject: z.string().min(1).max(500).optional(),
+			subject: z
+				.string()
+				.min(1)
+				.max(500)
+				.optional()
+				.describe('Words of the subject, or parts of them.'),
 			since: z
 				.string()
 				.date()

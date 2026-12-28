@@ -1,6 +1,7 @@
 // A small IMAP and SMTP server in memory for the tests. It speaks the real
 // protocols over local sockets, so the mail libraries run as they do against
-// iCloud. Capabilities and mailbox names are the ones iCloud Mail answers with.
+// iCloud. It does what iCloud Mail was seen to do: no MOVE, a role in LIST for two
+// mailboxes only, a text search by whole words, "*" for a header's unmarked bytes.
 import type { AddressInfo, Server, Socket } from 'node:net';
 import { createServer } from 'node:net';
 
@@ -105,20 +106,22 @@ const people = (value: string | undefined) => {
 };
 
 function envelope(mime: Mime): string {
-	const from = people(header(mime, 'from'));
+	const read = (name: string) =>
+		header(mime, name)?.replace(/[^\x20-\x7e]/g, '*');
+	const from = people(read('from'));
 	const other = (name: string) => {
-		const value = header(mime, name);
+		const value = read(name);
 		return value ? people(value) : from;
 	};
 	return `(${[
 		quoted(header(mime, 'date')),
-		quoted(header(mime, 'subject')),
+		quoted(read('subject')),
 		from,
 		other('sender'),
 		other('reply-to'),
-		people(header(mime, 'to')),
-		people(header(mime, 'cc')),
-		people(header(mime, 'bcc')),
+		people(read('to')),
+		people(read('cc')),
+		people(read('bcc')),
 		quoted(header(mime, 'in-reply-to')),
 		quoted(header(mime, 'message-id')),
 	].join(' ')})`;
@@ -232,7 +235,7 @@ export class FakeICloud {
 	delivered: Delivered[] = [];
 	/** Every IMAP command after the sign-in as sent, without its tag. */
 	commands: string[] = [];
-	capabilities = 'IMAP4 IMAP4rev1 SASL-IR AUTH=PLAIN UIDPLUS MOVE';
+	capabilities = 'IMAP4 IMAP4rev1 SASL-IR AUTH=PLAIN UIDPLUS';
 	/** Addresses SMTP refuses, and what it says to a sender or a message it won't take. */
 	refuse = new Set<string>();
 	refuseMessage: string | null = null;
@@ -240,8 +243,8 @@ export class FakeICloud {
 	hangUpAt: 'MAIL' | 'RCPT' | 'end' | null = null;
 	/** Answers for IMAP commands by name, such as { SEARCH: 'NO [UNAVAILABLE] later' }. */
 	answers: Record<string, string> = {};
-	/** Whether LIST says what each mailbox is for. */
-	saysRoles = true;
+	/** Mailboxes LIST gives a role; the others are known by their names. */
+	saysRoles = ['Sent Messages', 'Deleted Messages'];
 	/** Drops the IMAP line at a command, once it was carried out, or goes quiet there. */
 	dropAt: string | null = null;
 	quietAt: string | null = null;
@@ -431,7 +434,7 @@ export class FakeICloud {
 					for (const path of this.boxes.keys())
 						if (pattern === '*' || pattern === path || pattern === '%')
 							send(
-								`* ${name} (${(this.saysRoles && ROLES[path]) || '\\HasNoChildren'}) "/" ${quoted(path)}`,
+								`* ${name} (${(this.saysRoles.includes(path) && ROLES[path]) || '\\HasNoChildren'}) "/" ${quoted(path)}`,
 							);
 				return ok();
 			}
@@ -518,6 +521,8 @@ export class FakeICloud {
 				return ok(`[APPENDUID ${box.uidValidity} ${uid}] saved`);
 			}
 			case 'CREATE':
+				if (/^\s|\s$|\s\s|\s\/|\/\s/.test(target))
+					return no('[CANNOT] Folder name contains excess whitespace');
 				if (this.boxes.has(target)) return no('[ALREADYEXISTS] it is there');
 				this.addBox(target);
 				return ok();
@@ -575,8 +580,15 @@ export class FakeICloud {
 				case 'TO':
 				case 'SUBJECT':
 					return has(header(mime, String(key).toLowerCase()));
-				case 'TEXT':
-					return has(message.raw.toString());
+				case 'TEXT': {
+					const words = (text: string) =>
+						text.toLowerCase().match(/[\p{L}\p{N}]+/gu) ?? [];
+					const asked = words(utf8(q.shift())).filter(
+						(w) => !/^(the|\d{1,2})$/.test(w),
+					);
+					const there = new Set(words(message.raw.toString()));
+					return asked.length > 0 && asked.every((w) => there.has(w));
+				}
 				case 'HEADER':
 					return has(header(mime, String(q.shift()).toLowerCase()));
 				case 'SINCE':

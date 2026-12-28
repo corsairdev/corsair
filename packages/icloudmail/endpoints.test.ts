@@ -134,7 +134,7 @@ describe('account and mailboxes', () => {
 	});
 
 	it('knows the built-in ones by name when the server does not say', async () => {
-		cloud.saysRoles = false;
+		cloud.saysRoles = [];
 		cloud.addBox('Sent');
 		cloud.addBox('Bin');
 		const { mailboxes } = await api().mailboxes.list({});
@@ -143,6 +143,18 @@ describe('account and mailboxes', () => {
 		expect(role('Deleted Messages')).toBe('trash');
 		expect(role('Sent')).toBeUndefined();
 		expect(role('Bin')).toBeUndefined();
+	});
+
+	it('takes the stray spaces iCloud refuses out of a name', async () => {
+		await expect(
+			api().mailboxes.create({ path: ' Trips  abroad / 2027 ' }),
+		).resolves.toEqual({ path: 'Trips abroad/2027' });
+		await expect(
+			api().mailboxes.rename({
+				mailbox: 'Trips abroad/2027',
+				newPath: 'Trips abroad/ 2028',
+			}),
+		).resolves.toEqual({ path: 'Trips abroad/2028' });
 	});
 
 	it('never deletes or renames a built-in one', async () => {
@@ -256,7 +268,7 @@ describe('messages.search', () => {
 		expect(await subjects({ subject: 'invoice', mailbox: 'junk' })).toEqual([
 			'Invoice 4',
 		]);
-		expect(await subjects({ text: 'due in may' })).toEqual(['Invoice 1']);
+		expect(await subjects({ text: 'due may' })).toEqual(['Invoice 1']);
 		expect(await subjects({ from: 'cy@' })).toEqual(['Invoice 2']);
 		expect(
 			await subjects({ since: '2026-12-02', before: '2026-12-03' }),
@@ -270,7 +282,7 @@ describe('messages.search', () => {
 
 	it('finds words with accents', async () => {
 		cloud.add('INBOX', mail({ subject: 'X', text: 'Smörgåsbord' }));
-		expect(await subjects({ text: 'smörgås' })).toEqual(['X']);
+		expect(await subjects({ text: 'smörgåsbord' })).toEqual(['X']);
 	});
 
 	it('goes by the date mail came, not by when it was filed', async () => {
@@ -333,6 +345,56 @@ describe('reading', () => {
 		);
 		const read = await api().messages.get({ messageId: await only() });
 		expect(read.text).toBe('Hi\nthere\nGo (https://x.example/a)');
+	});
+
+	it('reads names and a subject that were sent as bare UTF-8', async () => {
+		cloud.add(
+			'INBOX',
+			`From: Åsa <asa@example.com>
+To: ${EMAIL}
+Cc: "Bö, C" <c@example.com>, d@example.com
+Subject: Räkning 🌞
+Content-Type: multipart/mixed; boundary="mix"
+
+--mix
+Content-Type: text/plain
+
+x
+--mix
+Content-Type: application/pdf; name="räkning.pdf"
+Content-Disposition: attachment; filename="räkning.pdf"
+Content-Transfer-Encoding: base64
+
+JVBERi0xLjQK
+--mix--
+`,
+		);
+		const { messages } = await api().messages.list({});
+		expect(messages[0]).toMatchObject({
+			subject: 'Räkning 🌞',
+			from: { name: 'Åsa', email: 'asa@example.com' },
+			cc: [
+				{ name: 'Bö, C', email: 'c@example.com' },
+				{ email: 'd@example.com' },
+			],
+		});
+		const read = await api().messages.get({
+			messageId: messages[0]?.id as string,
+		});
+		expect(read).toMatchObject({
+			subject: 'Räkning 🌞',
+			attachments: [{ filename: 'räkning.pdf' }],
+		});
+		await api().messages.reply({ messageId: read.id, text: 'Tack' });
+		expect(cloud.delivered[0]?.raw).toContain(
+			'Subject: =?UTF-8?Q?Re=3A_R=C3=A4kning_=F0=9F=8C=9E?=',
+		);
+	});
+
+	it('leaves a star that belongs to the subject', async () => {
+		cloud.add('INBOX', mail({ subject: '*** Sale ***' }));
+		const { messages } = await api().messages.list({});
+		expect(messages[0]?.subject).toBe('*** Sale ***');
 	});
 
 	it('exports a message as it is', async () => {
@@ -508,7 +570,13 @@ describe('sending', () => {
 	});
 
 	it('refuses what is not an address, and a header smuggled in', async () => {
-		for (const to of ['Bo', 'bo@example.com\r\nBcc: x@y.z', '@'])
+		for (const to of [
+			'Bo',
+			'bo@example.com\r\nBcc: x@y.z',
+			'@',
+			// Not a message to smith@example.com.
+			'john smith@example.com',
+		])
 			await expect(
 				api().messages.send({ to, subject: 'Hi', text: 'x' }),
 			).rejects.toThrow('not an email address');
@@ -744,7 +812,7 @@ describe('filing', () => {
 	it('says a change may be in when the line drops during it', async () => {
 		cloud.add('INBOX', mail());
 		const messageIds = await ids();
-		cloud.dropAt = 'MOVE';
+		cloud.dropAt = 'COPY';
 		await expect(api().messages.trash({ messageIds })).rejects.toThrow(
 			'It may have gone through',
 		);
@@ -967,10 +1035,12 @@ describe('signing in', () => {
 		});
 	});
 
-	it('opens three connections at most and closes each', async () => {
+	it('opens five connections at most and closes each', async () => {
 		cloud.add('INBOX', mail());
-		await Promise.all(Array.from({ length: 8 }, () => api().messages.list({})));
-		expect(cloud.mostOpen).toBeLessThanOrEqual(3);
+		await Promise.all(
+			Array.from({ length: 12 }, () => api().messages.list({})),
+		);
+		expect(cloud.mostOpen).toBeLessThanOrEqual(5);
 		// The server hears of the last goodbye a moment later.
 		for (let i = 0; i < 100 && cloud.open > 0; i++)
 			await new Promise((done) => setTimeout(done, 20));

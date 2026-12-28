@@ -42,7 +42,9 @@ export async function parseAddresses(
 		const found = addressParser(typed, { flatten: true });
 		const ok = found.length > 0 && !/[\r\n]/.test(typed);
 		return found.map(({ name, address }) => {
-			if (!ok || !address || !/^[^\s@<>,;]+@[^\s@<>,;]+$/.test(address))
+			// "john smith@x.com" would read as smith@x.com, somebody else.
+			const bare = name && !typed.includes(`<${address}>`);
+			if (!ok || bare || !address || !/^[^\s@<>,;]+@[^\s@<>,;]+$/.test(address))
 				throw new ICloudMailError(
 					`${field} has something that is not an email address. Write ana@example.com or Ana Silva <ana@example.com>.`,
 					'invalid',
@@ -209,7 +211,7 @@ export function replyTo(
 			return true;
 		});
 	const toList = others(mine ? to : sender);
-	const ccList = all
+	const ccList: Address[] = all
 		? others([...(mine ? [] : to), ...addresses(envelope?.cc)])
 		: [];
 	const parent = envelope?.messageId;

@@ -134,8 +134,19 @@ export type Part = MessageStructureObject & { part: string };
 type Segment = { plain: Part[]; html: Part[] };
 type Contents = { segments: Segment[]; attachments: Part[] };
 
-const nameOf = (node: MessageStructureObject) =>
-	node.dispositionParameters?.filename ?? node.parameters?.name;
+/** A file's name. Some senders put UTF-8 there unmarked, and the library reads its bytes one by one. */
+function nameOf(node: MessageStructureObject): string | undefined {
+	const name = node.dispositionParameters?.filename ?? node.parameters?.name;
+	if (!name || !/[\x80-\xff]/.test(name) || /[^\0-\xff]/.test(name))
+		return name;
+	try {
+		return new TextDecoder('utf-8', { fatal: true }).decode(
+			Buffer.from(name, 'latin1'),
+		);
+	} catch {
+		return name;
+	}
+}
 
 /** Sorts a message's parts into what to read and what is attached. */
 export function contents(root: MessageStructureObject | undefined): Contents {
@@ -229,6 +240,44 @@ export const SUMMARY = {
 	bodyStructure: true,
 } as const;
 
+const PEOPLE = ['from', 'to', 'cc', 'replyTo'] as const;
+
+/**
+ * iCloud's summary of a message has "*" for every byte that a sender put in a
+ * header unmarked: "r**ksm**rg**s". The header itself is whole, so read that.
+ */
+async function mendHeaders(client: ImapFlow, messages: FetchMessageObject[]) {
+	const broken = messages.filter(({ envelope }) =>
+		[
+			envelope?.subject,
+			...PEOPLE.flatMap((field) => envelope?.[field]?.map((p) => p.name)),
+		].some((value) => value?.includes('*')),
+	);
+	if (broken.length === 0) return;
+	const { default: PostalMime } = await import('postal-mime');
+	const fetched = await client.fetchAll(
+		broken.map((m) => m.uid),
+		{ uid: true, headers: ['subject', 'from', 'to', 'cc', 'reply-to'] },
+		{ uid: true },
+	);
+	for (const { uid, headers } of fetched) {
+		const envelope = broken.find((m) => m.uid === uid)?.envelope;
+		if (!envelope || !headers) continue;
+		const { subject, from, to, cc, replyTo } = await PostalMime.parse(headers);
+		if (subject) envelope.subject = subject;
+		const names = new Map(
+			[from ?? [], to ?? [], cc ?? [], replyTo ?? []]
+				.flat()
+				.flatMap((one) => one.group ?? one)
+				.map(({ address, name }) => [address, name]),
+		);
+		for (const field of PEOPLE)
+			for (const person of envelope[field] ?? [])
+				if (person.name?.includes('*'))
+					person.name = names.get(person.address ?? '') || person.name;
+	}
+}
+
 const isoDate = (value: Date | string | undefined) => {
 	const date = value ? new Date(value) : undefined;
 	return date && !Number.isNaN(date.getTime()) ? date.toISOString() : undefined;
@@ -286,6 +335,7 @@ export async function summaries(
 ): Promise<Summary[]> {
 	if (uids.length === 0) return [];
 	const messages = await client.fetchAll(uids, SUMMARY, { uid: true });
+	await mendHeaders(client, messages);
 	const previews = new Map<number, string>();
 	// The text sits in the same part of most messages, so a few fetches cover a page.
 	const groups = new Map<string, { part: Map<number, Part>; html: boolean }>();
@@ -371,6 +421,7 @@ export async function fetchMessage(
 		{ uid: true },
 	);
 	if (!message) throw gone(op);
+	await mendHeaders(client, [message]);
 	return message;
 }
 

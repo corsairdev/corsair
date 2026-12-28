@@ -17,9 +17,12 @@ const SILENCE_MS = 12_000;
 const CALL_MS = 23_000;
 /** Later than this no message is handed over: its sender may not hear how it went. */
 const LAST_SEND_MS = 13_000;
-const MAX_WAIT_MS = 6_000;
-/** Connections one mailbox gets at a time from this process; more calls wait their turn. */
-const MAX_CONNECTIONS = 3;
+const MAX_WAIT_MS = 10_000;
+/**
+ * Connections one mailbox gets at a time from this process; more calls wait
+ * their turn. iCloud took 50 at once, but several processes can serve one mailbox.
+ */
+const MAX_CONNECTIONS = 5;
 
 /** A request the plugin refuses itself, or a server it could not reach. */
 export class ICloudMailError extends Error {
