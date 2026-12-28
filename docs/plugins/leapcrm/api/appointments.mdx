@@ -1,0 +1,604 @@
+---
+title: "Leap CRM API: Appointments"
+sidebarTitle: "Appointments"
+description: "Leap CRM API reference for Appointments: 7 `leapcrm.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Leap CRM API reference](/plugins/leapcrm/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`appointments.create`
+
+Create an appointment that nobody else is invited to. appointments.createWithGuests adds people and reminders. Accounts can be set to move the job to a later stage when this happens. Leap does not say in which time zone it reads the times, so check the reply.
+
+**Risk:** `write`
+
+```ts
+await corsair.leapcrm.api.appointments.create({
+	body: {
+		title: 'Site visit',
+		start_date_time: '2027-02-01 16:30:00',
+		end_date_time: '2027-02-01 17:30:00',
+		customer_id: 7538662,
+		job_ids: [6697460],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  title: string,
+  start_date_time?: string,
+  end_date_time?: string,
+  full_day?: boolean,
+  date?: string,
+  location?: string,
+  location_type?: job | customer | other | company,
+  customer_id?: number | string,
+  job_ids?: (number | string)[],
+  user_id?: number | string,
+  is_recurring?: true,
+  occurence?: never_end | never_repeat | until_date,
+  until_date?: string,
+  repeat?: daily | weekly | monthly | yearly,
+  interval?: number,
+  by_day?: (MO | TU | WE | TH | FR | SA | SU)[],
+  description?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | — |
+| `appointment` | `object` | Yes | — |
+| `status` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="appointment full type">
+
+```text
+{
+  id?: number | string | null,
+  title?: string | null,
+  description?: string | null,
+  start_date_time?: string | null,
+  end_date_time?: string | null,
+  location?: string | null,
+  customer_id?: number | string | null,
+  user_id?: number | string | null,
+  lat?: number | string | null,
+  long?: number | string | null,
+  attendees_ids?: JsonValue[] | null,
+  full_day?: string | number | boolean | null,
+  location_type?: string | null,
+  invites?: JsonValue[] | null,
+  repeat?: JsonValue | null,
+  occurence?: JsonValue | null,
+  by_day?: JsonValue[] | null,
+  until_date?: string | null,
+  series_id?: number | string | null,
+  is_recurring?: string | number | boolean | null,
+  interval?: number | string | null,
+  is_completed?: string | number | boolean | null,
+  result?: JsonValue[] | null,
+  result_option_id?: number | string | null,
+  created_at?: string | {
+    date: string
+  } | null,
+  updated_at?: string | {
+    date: string
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createWithGuests
+
+`appointments.createWithGuests`
+
+Create an appointment with other users, people from outside or reminders. They can get emails about it. Accounts can be set to move the job to a later stage when this happens. Leap does not say in which time zone it reads the times, so check the reply.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.leapcrm.api.appointments.createWithGuests({
+	body: {
+		title: 'Site visit',
+		start_date_time: '2027-02-01 16:30:00',
+		end_date_time: '2027-02-01 17:30:00',
+		customer_id: 7538662,
+		job_ids: [6697460],
+		invites: ['guest@example.org'],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  title: string,
+  start_date_time?: string,
+  end_date_time?: string,
+  full_day?: boolean,
+  date?: string,
+  location?: string,
+  location_type?: job | customer | other | company,
+  customer_id?: number | string,
+  job_ids?: (number | string)[],
+  user_id?: number | string,
+  is_recurring?: true,
+  occurence?: never_end | never_repeat | until_date,
+  until_date?: string,
+  repeat?: daily | weekly | monthly | yearly,
+  interval?: number,
+  by_day?: (MO | TU | WE | TH | FR | SA | SU)[],
+  description?: string,
+  attendees?: (number | string)[],
+  invites?: string[],
+  reminders?: {
+    type: string,
+    minutes: number,
+    time_type?: minutes | hours | days
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | — |
+| `appointment` | `object` | Yes | — |
+| `status` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="appointment full type">
+
+```text
+{
+  id?: number | string | null,
+  title?: string | null,
+  description?: string | null,
+  start_date_time?: string | null,
+  end_date_time?: string | null,
+  location?: string | null,
+  customer_id?: number | string | null,
+  user_id?: number | string | null,
+  lat?: number | string | null,
+  long?: number | string | null,
+  attendees_ids?: JsonValue[] | null,
+  full_day?: string | number | boolean | null,
+  location_type?: string | null,
+  invites?: JsonValue[] | null,
+  repeat?: JsonValue | null,
+  occurence?: JsonValue | null,
+  by_day?: JsonValue[] | null,
+  until_date?: string | null,
+  series_id?: number | string | null,
+  is_recurring?: string | number | boolean | null,
+  interval?: number | string | null,
+  is_completed?: string | number | boolean | null,
+  result?: JsonValue[] | null,
+  result_option_id?: number | string | null,
+  created_at?: string | {
+    date: string
+  } | null,
+  updated_at?: string | {
+    date: string
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getResult
+
+`appointments.getResult`
+
+Read the result of an appointment.
+
+**Risk:** `read`
+
+```ts
+await corsair.leapcrm.api.appointments.getResult({ appointment_id: 25809957 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `appointment_id` | `number \| string` | Yes | — |
+
+
+
+**Output:** `JsonValue`
+
+
+---
+
+## list
+
+`appointments.list`
+
+List the appointments, and search or filter them. Some users only get their own.
+
+**Risk:** `read`
+
+```ts
+await corsair.leapcrm.api.appointments.list({ limit: 20, page: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `includes` | `string[]` | No | Related data to add: user, attendees, jobs, result_option, reminders, customer, created_by, attachments. |
+| `sort_by` | `id \| start_date_time \| end_date_time \| created_at \| title \| customer_id \| user_id` | No | Field to sort by |
+| `sort_order` | `asc \| desc` | No | Sort order (ascending or descending) |
+| `limit` | `number` | No | How many on a page, up to 100. Leap takes 10 when you leave it out. |
+| `page` | `number` | No | Which page, from 1. |
+| `duration` | `date \| upcoming \| today` | No | Duration type filter |
+| `date_range_type` | `appointment_created_date \| appointment_updated_date` | No | Which date start_date and end_date look at. The default is appointment_created_date. |
+| `start_date` | `string` | No | Start date for filtering (YYYY-MM-DD HH:MM:SS) |
+| `end_date` | `string` | No | End date for filtering (YYYY-MM-DD HH:MM:SS) |
+| `for` | `unassigned` | No | Filter for unassigned appointments |
+| `users` | `(number \| string)[]` | No | Array of user IDs to filter appointments |
+| `customer_id` | `number \| string` | No | Filter appointments by specific customer ID |
+| `job_ids` | `(number \| string)[]` | No | Array of job IDs to filter appointments |
+| `ids` | `(number \| string)[]` | No | Only these appointments. |
+| `created_by` | `number` | No | Filter appointments by user who created them |
+| `with_job` | `boolean` | No | Filter appointments by whether they have associated jobs (true) or not (false) |
+| `division_ids` | `(number \| string)[]` | No | Array of division IDs to filter appointments by job divisions |
+| `category_ids` | `(number \| string)[]` | No | Array of category IDs to filter appointments by job categories |
+| `trades` | `(number \| string)[]` | No | Array of trade IDs to filter appointments by job trades |
+| `work_types` | `(number \| string)[]` | No | Array of work type IDs to filter appointments by job work types |
+| `job_flag_ids` | `(number \| string)[]` | No | Array of flag IDs to filter appointments by job flags |
+| `cities` | `string[]` | No | Array of cities to filter appointments by job location |
+| `repeat` | `boolean` | No | Filter appointments by recurring status (true) or single occurrence (false) |
+| `title` | `string` | No | Filter appointments by title (partial match) |
+| `description` | `string` | No | Filter appointments by description (partial match) |
+| `location` | `string` | No | Filter appointments by location (partial match) |
+| `location_type` | `job \| customer \| other \| company` | No | Filter appointments by location type |
+| `full_day` | `boolean` | No | Filter appointments by full day status (true) or time-specific (false) |
+| `is_recurring` | `boolean` | No | Filter appointments by recurring status (true) or single occurrence (false) |
+| `is_completed` | `boolean` | No | Filter appointments by completion status (true) or incomplete (false) |
+| `result_option_id` | `number \| string` | No | Filter appointments by specific result option ID |
+| `has_reminders` | `boolean` | No | Filter appointments by whether they have reminders (true) or not (false) |
+| `has_attendees` | `boolean` | No | Filter appointments by whether they have attendees (true) or not (false) |
+| `has_invites` | `boolean` | No | Filter appointments by whether they have external invites (true) or not (false) |
+| `lat` | `number` | No | Goes with long and distance. |
+| `long` | `number` | No | Goes with lat and distance. |
+| `distance` | `number` | No | In miles, with lat and long. |
+| `states` | `(number \| string)[]` | No | Array of state IDs to filter appointments by location |
+| `zip_code` | `string` | No | Filter appointments by ZIP code |
+| `country_id` | `number \| string` | No | Filter appointments by country ID |
+| `keyword` | `string` | No | Search appointments by title, description, or location |
+| `query` | `string` | No | Search appointments by title and description |
+| `not_required` | `number` | No | Exclude specific appointment ID from results |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `meta` | `object \| null` | No | — |
+| `status` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | string | null,
+  title?: string | null,
+  description?: string | null,
+  start_date_time?: string | null,
+  end_date_time?: string | null,
+  location?: string | null,
+  customer_id?: number | string | null,
+  user_id?: number | string | null,
+  lat?: JsonValue | null,
+  long?: JsonValue | null,
+  attendees_ids?: (number | string)[] | null,
+  full_day?: string | number | boolean | null,
+  location_type?: string | null,
+  invites?: string[] | null,
+  repeat?: JsonValue | null,
+  occurence?: JsonValue | null,
+  by_day?: JsonValue[] | null,
+  until_date?: string | null,
+  series_id?: number | string | null,
+  is_recurring?: string | number | boolean | null,
+  interval?: number | string | null,
+  is_completed?: string | number | boolean | null,
+  result?: JsonValue[] | null,
+  result_option_ids?: number | string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  pagination?: {
+    total?: number | string | null,
+    count?: number | string | null,
+    per_page?: number | string | null,
+    current_page?: number | string | null,
+    total_pages?: number | string | null,
+    links?: JsonValue | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listResultOptions
+
+`appointments.listResultOptions`
+
+List the results that an appointment can get, such as a sale, with the fields to fill in.
+
+**Risk:** `read`
+
+```ts
+await corsair.leapcrm.api.appointments.listResultOptions({ appointment_id: 25809957 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `appointment_id` | `number \| string` | Yes | The ID of the appointment |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `status` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | string | null,
+  name?: string | null,
+  fields?: {
+    name?: string | null,
+    type?: string | null
+  }[] | null,
+  active?: string | number | boolean | null,
+  appointment_result_group_id?: number | string | null,
+  group?: {
+    data?: {
+      id?: number | string | null,
+      name?: string | null,
+      color?: string | null
+    } | JsonValue[] | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## setResult
+
+`appointments.setResult`
+
+Set the result of an appointment, such as a sale. The account can have automations that start with it. Accounts can be set to move the job to a later stage when this happens.
+
+**Risk:** `write`
+
+```ts
+await corsair.leapcrm.api.appointments.setResult({
+	appointment_id: 25809957,
+	body: {
+		result_option_id: 13,
+		result: [{ name: 'Product', type: 'text', value: 'Roof' }],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `appointment_id` | `number \| string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  result_option_id: number | string,
+  result: {
+    name: string,
+    type: string,
+    value: string
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `JsonValue`
+
+
+---
+
+## update
+
+`appointments.update`
+
+Save an appointment again. Leap does not say what happens to fields that you leave out. So read it first with appointments.list, its ID in ids, and attendees, jobs and reminders in includes, and send all of it back. A full-day one needs date, which the read does not show: it is the day of start_date_time in the time zone of the company. People on it can get emails. An empty list is not sent, because a form cannot hold one, so it takes nothing off. Leap does not say in which time zone it reads the times, so check the reply.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.leapcrm.api.appointments.update({
+	appointment_id: 25809957,
+	body: {
+		title: 'Site visit',
+		start_date_time: '2027-02-01 16:30:00',
+		end_date_time: '2027-02-01 17:30:00',
+		customer_id: 7538662,
+		job_ids: [6697460],
+		impact_type: 'only_this',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `appointment_id` | `number \| string` | Yes | The ID of the appointment to update |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  title: string,
+  start_date_time?: string,
+  end_date_time?: string,
+  full_day?: boolean | 0 | 1,
+  date: string | null | 0 | false,
+  location?: string | null,
+  location_type: job | customer | other | company | null | 0 | false,
+  customer_id?: number | string | null,
+  job_ids: (number | string)[] | null,
+  user_id?: number | string | null,
+  is_recurring: true | true | null | 0 | false,
+  occurence: never_end | never_repeat | until_date | null | 0 | false,
+  until_date: string | null | 0 | false,
+  repeat: daily | weekly | monthly | yearly | null | 0 | false,
+  interval: number | null | 0 | false,
+  by_day: (MO | TU | WE | TH | FR | SA | SU)[] | null,
+  description?: string | null,
+  attendees: (number | string)[] | null,
+  invites: string[] | null,
+  reminders?: {
+    type: string,
+    minutes: number | string,
+    time_type?: minutes | hours | days
+  }[],
+  impact_type?: all | only_this | this_and_following_event
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | — |
+| `appointment` | `object` | Yes | — |
+| `status` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="appointment full type">
+
+```text
+{
+  id?: number | string | null,
+  title?: string | null,
+  description?: string | null,
+  start_date_time?: string | null,
+  end_date_time?: string | null,
+  location?: string | null,
+  customer_id?: number | string | null,
+  user_id?: number | string | null,
+  lat?: number | string | null,
+  long?: number | string | null,
+  attendees_ids?: JsonValue[] | null,
+  full_day?: string | number | boolean | null,
+  location_type?: string | null,
+  invites?: JsonValue[] | null,
+  repeat?: JsonValue | null,
+  occurence?: JsonValue | null,
+  by_day?: JsonValue[] | null,
+  until_date?: string | null,
+  series_id?: number | string | null,
+  is_recurring?: string | number | boolean | null,
+  interval?: number | string | null,
+  is_completed?: string | number | boolean | null,
+  result?: JsonValue[] | null,
+  result_option_id?: number | string | null,
+  created_at?: string | {
+    date: string
+  } | null,
+  updated_at?: string | {
+    date: string
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -1,0 +1,670 @@
+---
+title: "DoorLoop API: Leases"
+sidebarTitle: "Leases"
+description: "DoorLoop API reference for Leases: 6 `doorloop.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [DoorLoop API reference](/plugins/doorloop/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`leases.create`
+
+Create a lease and move the tenants in, with rent, deposits and charges. They owe these amounts from then on. New tenants are created too, unless the email is known. If anything is wrong, DoorLoop saves nothing.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.doorloop.api.leases.create({
+	body: {
+		property: '64a1f0c2e4b0a1b2c3d4e5ab',
+		units: ['64a1f0c2e4b0a1b2c3d4e5ac'],
+		term: 'Fixed',
+		start: '2027-09-01',
+		end: '2028-08-31',
+		tenants: [{ firstName: 'Ada', lastName: 'Lovelace', email: 'ada@example.org' }],
+		rent: {
+			frequency: 'Monthly',
+			lines: [{ account: '64a1f0c2e4b0a1b2c3d4e5a1', amount: 1500 }],
+		},
+		residentPortalAccess: false,
+		sendWelcomeSms: false,
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name?: string,
+  property: string,
+  units: (number | string)[],
+  term: Fixed | AtWill,
+  start: string,
+  end?: string,
+  rolloverToAtWill?: boolean,
+  tenants: (number | string | {
+    firstName: string,
+    lastName: string,
+    email?: string,
+    phone?: string
+  })[],
+  rent?: {
+    frequency: Daily | Weekly | Every2Weeks | Monthly | Every2Months | Quarterly | Every6Months | Annually,
+    start?: string,
+    end?: string,
+    lines: {
+      account: number | string,
+      amount: number,
+      memo?: string
+    }[]
+  },
+  securityDeposits?: {
+    date: string,
+    chargeTiming?: byDate | uponSigning,
+    lines: {
+      account: number | string,
+      amount: number,
+      memo?: string
+    }[]
+  }[],
+  oneTimeCharges?: {
+    date: string,
+    lines: {
+      account: number | string,
+      amount: number,
+      memo?: string
+    }[]
+  }[],
+  oneTimeCredits?: {
+    date: string,
+    chargeTiming?: byDate | uponSigning,
+    lines: {
+      account: number | string,
+      amount: number,
+      memo?: string
+    }[]
+  }[],
+  recurringCharges?: {
+    frequency: Daily | Weekly | Every2Weeks | Monthly | Every2Months | Quarterly | Every6Months | Annually,
+    start: string,
+    end?: string,
+    lines: {
+      account: number | string,
+      amount: number,
+      memo?: string
+    }[]
+  }[],
+  recurringCredits?: {
+    frequency: Daily | Weekly | Every2Weeks | Monthly | Every2Months | Quarterly | Every6Months | Annually,
+    start: string,
+    end?: string,
+    lines: {
+      account: number | string,
+      amount: number,
+      memo?: string
+    }[]
+  }[],
+  residentPortalAccess: boolean,
+  requireRentersInsurance?: boolean,
+  automaticLateFees?: boolean,
+  sendWelcomeSms: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `lease` | `object \| null` | No | — |
+| `createdTenantIds` | `string[] \| null` | No | — |
+| `createdChargeIds` | `string[] \| null` | No | — |
+| `createdCreditIds` | `string[] \| null` | No | — |
+| `createdRecurringTransactionIds` | `string[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="lease full type">
+
+```text
+{
+  id?: number | string | null,
+  property?: string | null,
+  name?: string | null,
+  notes?: string | null,
+  reference?: string | null,
+  start?: string | null,
+  end?: string | null,
+  term?: string | null,
+  rolloverToAtWill?: boolean | null,
+  units?: string[] | null,
+  status?: string | null,
+  evictionPending?: boolean | null,
+  proofOfInsuranceRequired?: boolean | null,
+  totalBalanceDue?: number | string | null,
+  totalDepositsHeld?: number | string | null,
+  totalRecurringRent?: number | string | null,
+  totalRecurringPayments?: number | string | null,
+  totalRecurringCredits?: number | string | null,
+  totalRecurringCharges?: number | string | null,
+  outstandingBalance?: number | string | null,
+  currentBalance?: number | string | null,
+  overdueBalance?: number | string | null,
+  pastDueBalance?: number | string | null,
+  upcomingBalance?: number | string | null,
+  recurringRentFrequency?: string | null,
+  calculatedStatus?: string | null,
+  calculatedCollectionStatus?: string | null,
+  expiresInDays?: number | string | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  createdBy?: string | null,
+  updatedBy?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`leases.get`
+
+Read one lease with its dates and balances.
+
+**Risk:** `read`
+
+```ts
+await corsair.doorloop.api.leases.get({ lease_id: '64a1f0c2e4b0a1b2c3d4e5b4' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `lease_id` | `number \| string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+| `property` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `notes` | `string \| null` | No | — |
+| `reference` | `string \| null` | No | — |
+| `start` | `string \| null` | No | — |
+| `end` | `string \| null` | No | — |
+| `term` | `string \| null` | No | — |
+| `rolloverToAtWill` | `boolean \| null` | No | — |
+| `units` | `string[]` | Yes | — |
+| `status` | `string \| null` | No | — |
+| `evictionPending` | `boolean \| null` | No | — |
+| `proofOfInsuranceRequired` | `boolean \| null` | No | — |
+| `totalBalanceDue` | `number \| string \| null` | No | — |
+| `totalDepositsHeld` | `number \| string \| null` | No | — |
+| `totalRecurringRent` | `number \| string \| null` | No | — |
+| `totalRecurringPayments` | `number \| string \| null` | No | — |
+| `totalRecurringCredits` | `number \| string \| null` | No | — |
+| `totalRecurringCharges` | `number \| string \| null` | No | — |
+| `outstandingBalance` | `number \| string \| null` | No | — |
+| `currentBalance` | `number \| string \| null` | No | — |
+| `overdueBalance` | `number \| string \| null` | No | — |
+| `pastDueBalance` | `number \| string \| null` | No | — |
+| `upcomingBalance` | `number \| string \| null` | No | — |
+| `recurringRentFrequency` | `string \| null` | No | — |
+| `calculatedStatus` | `string \| null` | No | — |
+| `calculatedCollectionStatus` | `string \| null` | No | — |
+| `expiresInDays` | `number \| string \| null` | No | — |
+| `createdAt` | `string \| null` | No | — |
+| `updatedAt` | `string \| null` | No | — |
+| `createdBy` | `string \| null` | No | — |
+| `updatedBy` | `string \| null` | No | — |
+
+
+
+---
+
+## list
+
+`leases.list`
+
+List the leases, and search or filter them. It has no order of its own, so send sort_by when you read more than one page.
+
+**Risk:** `read`
+
+```ts
+await corsair.doorloop.api.leases.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `filter_group` | `string` | No | Filters by Portfolio Id |
+| `filter_property` | `string` | No | Filter by Property Id |
+| `filter_owner` | `string` | No | Filter by Owner Id |
+| `filter_text` | `string` | No | Search text. |
+| `filter_start_date_from` | `string \| string` | No | Filter by Start Date (YYYY-MM-DD) |
+| `filter_start_date_to` | `string \| string` | No | Filter by Start Date (YYYY-MM-DD) |
+| `filter_end_date_from` | `string \| string` | No | Filter by End Date (YYYY-MM-DD) |
+| `filter_end_date_to` | `string \| string` | No | Filter by End Date (YYYY-MM-DD) |
+| `filter_propertyClass` | `RESIDENTIAL \| COMMERCIAL` | No | Filter by Property Class |
+| `filter_unit` | `string` | No | Filter by Unit Id |
+| `filter_tenant` | `string` | No | Filter by Tenant Id |
+| `filter_outstandingBalanceGreaterThan` | `number` | No | Filter by Min Outstanding Balance |
+| `filter_status` | `ACTIVE \| INACTIVE \| COLLECTING_FEES` | No | Filter by Status |
+| `filter_term` | `Fixed \| AtWill` | No | Filter by Term |
+| `filter_calculatedStatus` | `ENDED \| ON_NOTICE \| IN_EVICTION \| PAY_OR_QUIT_EXPIRED \| PAY_OR_QUIT_SENT \| EXPIRED \| PRE_MOVE_IN \| ACTIVE` | No | Collections stage, resolved by priority. NOTE: ACTIVE means active AND not in any collections state - it excludes pay-or-quit, holdover, on-notice and eviction leases, all of which are still occupied and paying. To list current occupants use leases.listTenants instead. |
+| `filter_situation` | `BALANCE_DUE \| CREDIT_AVAILABLE \| ZERO_BALANCE \| EXPIRED \| EVICTION` | No | Filter by lease situation, derived from balance and lifecycle |
+| `filter_evictionPending` | `boolean` | No | Return only leases with a pending eviction |
+| `page_number` | `number` | No | Which page, from 1. |
+| `page_size` | `number` | No | How many on a page, up to 1000. DoorLoop takes 50 when you leave it out. |
+| `sort_by` | `string` | No | Name of a field in the reply, such as createdAt. |
+| `sort_descending` | `boolean` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `total` | `number \| string \| null` | No | — |
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | string | null,
+  property?: string | null,
+  name?: string | null,
+  notes?: string | null,
+  reference?: string | null,
+  start?: string | null,
+  end?: string | null,
+  term?: string | null,
+  rolloverToAtWill?: boolean | null,
+  units?: string[] | null,
+  status?: string | null,
+  evictionPending?: boolean | null,
+  proofOfInsuranceRequired?: boolean | null,
+  totalBalanceDue?: number | string | null,
+  totalDepositsHeld?: number | string | null,
+  totalRecurringRent?: number | string | null,
+  totalRecurringPayments?: number | string | null,
+  totalRecurringCredits?: number | string | null,
+  totalRecurringCharges?: number | string | null,
+  outstandingBalance?: number | string | null,
+  currentBalance?: number | string | null,
+  overdueBalance?: number | string | null,
+  pastDueBalance?: number | string | null,
+  upcomingBalance?: number | string | null,
+  recurringRentFrequency?: string | null,
+  calculatedStatus?: string | null,
+  calculatedCollectionStatus?: string | null,
+  expiresInDays?: number | string | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  createdBy?: string | null,
+  updatedBy?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listTenants
+
+`leases.listTenants`
+
+List who lives where: each tenant of a lease with the lease, the units and the dates of moving in and out.
+
+**Risk:** `read`
+
+```ts
+await corsair.doorloop.api.leases.listTenants({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `filter_group` | `string` | No | Filter by Portfolio Id |
+| `filter_property` | `string` | No | Filter by Property Id |
+| `filter_lease` | `string` | No | Filter by Lease Id |
+| `filter_status` | `PAST \| CURRENT \| FUTURE` | No | Occupancy status, derived from move-in and move-out dates rather than lease status - so CURRENT includes tenants in eviction, on notice, holdover and pay-or-quit. This is the recommended way to list current occupants. |
+| `filter_text` | `string` | No | Search text. |
+| `filter_movedInAt_from` | `string \| string` | No | Filter by Move In Date (YYYY-MM-DD) |
+| `filter_movedInAt_to` | `string \| string` | No | Filter by Move In Date (YYYY-MM-DD) |
+| `filter_movedOutAt_from` | `string \| string` | No | Filter by Move Out Date (YYYY-MM-DD) |
+| `filter_movedOutAt_to` | `string \| string` | No | Filter by Move Out Date (YYYY-MM-DD) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `total` | `number \| string \| null` | No | — |
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | string | null,
+  name?: string | null,
+  lease?: string | null,
+  property?: string | null,
+  units?: string[] | null,
+  status?: string | null,
+  moveInAt?: string | null,
+  moveOutAt?: string | null,
+  moveOutNoticeAt?: string | null,
+  portalEnabled?: boolean | null,
+  tenant?: {
+    id?: number | string | null,
+    name?: string | null,
+    firstName?: string | null,
+    middleName?: string | null,
+    lastName?: string | null,
+    gender?: string | null,
+    fullName?: string | null,
+    dateOfBirth?: string | null,
+    timezone?: string | null,
+    company?: boolean | null,
+    companyName?: string | null,
+    jobTitle?: string | null,
+    notes?: string | null,
+    phones?: {
+      type?: string | null,
+      number?: string | null
+    }[] | null,
+    emails?: {
+      type?: string | null,
+      address?: string | null
+    }[] | null,
+    primaryAddress?: {
+      street1?: string | null,
+      street2?: string | null,
+      city?: string | null,
+      zip?: string | null,
+      country?: string | null,
+      state?: string | null,
+      timezone?: string | null,
+      lat?: number | string | null,
+      lng?: number | string | null
+    } | null,
+    pictureUrl?: string | null,
+    createdAt?: string | null,
+    updatedAt?: string | null,
+    dependants?: {
+      firstName?: string | null,
+      middleName?: string | null,
+      lastName?: string | null,
+      dateOfBirth?: string | null,
+      relationship?: string | null
+    }[] | null,
+    pets?: {
+      petType?: string | null,
+      weight?: number | string | null,
+      age?: number | string | null,
+      color?: string | null,
+      breed?: string | null,
+      name?: string | null,
+      gender?: string | null,
+      isSpayedOrNeutered?: boolean | null,
+      isServiceAnimal?: boolean | null,
+      notes?: string | null
+    }[] | null,
+    vehicles?: {
+      make?: string | null,
+      model?: string | null,
+      year?: number | string | null,
+      color?: string | null,
+      licensePlate?: string | null,
+      state?: string | null,
+      notes?: string | null
+    }[] | null,
+    emergencyContacts?: {
+      name?: string | null,
+      relationship?: string | null,
+      email?: string | null,
+      phone?: string | null
+    }[] | null,
+    prospectInfo?: {
+      assignedToUser?: string | null,
+      status?: string | null,
+      interests?: {
+        property?: string | null,
+        unit?: string | null
+      }[] | null,
+      leadSource?: string | null,
+      minBathrooms?: number | string | null,
+      minBedrooms?: number | string | null,
+      maxRent?: number | string | null,
+      expectedMoveInDate?: string | null,
+      creditScore?: number | string | null,
+      monthlyIncome?: number | string | null,
+      campaignSource?: string | null,
+      campaignMedium?: string | null,
+      campaignName?: string | null,
+      campaignContent?: string | null,
+      campaignTerm?: string | null,
+      nextTaskDate?: string | null
+    } | null,
+    portalInfo?: {
+      allowAccess?: boolean | null,
+      lastSeenAt?: string | null,
+      loginEmail?: string | null,
+      status?: string | null,
+      invitationLastSentAt?: string | null
+    } | null,
+    type?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## moveIn
+
+`leases.moveIn`
+
+Move tenants into a lease, and choose whether they get into the tenant portal and a text message.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.doorloop.api.leases.moveIn({
+	body: {
+		leaseId: '64a1f0c2e4b0a1b2c3d4e5b4',
+		movedInAt: '2027-09-01',
+		tenants: [{ tenant: '64a1f0c2e4b0a1b2c3d4e5ae', tenantPortalAccess: false }],
+		portalEnabled: false,
+		sendWelcomeSms: false,
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  leaseId: number | string,
+  movedInAt: string,
+  tenants: {
+    tenant: number | string,
+    tenantPortalAccess?: boolean,
+    email?: string,
+    phone?: string
+  }[],
+  portalEnabled: boolean,
+  sendWelcomeSms: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+| `property` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `notes` | `string \| null` | No | — |
+| `reference` | `string \| null` | No | — |
+| `start` | `string \| null` | No | — |
+| `end` | `string \| null` | No | — |
+| `term` | `string \| null` | No | — |
+| `rolloverToAtWill` | `boolean \| null` | No | — |
+| `units` | `string[]` | Yes | — |
+| `status` | `string \| null` | No | — |
+| `evictionPending` | `boolean \| null` | No | — |
+| `proofOfInsuranceRequired` | `boolean \| null` | No | — |
+| `totalBalanceDue` | `number \| string \| null` | No | — |
+| `totalDepositsHeld` | `number \| string \| null` | No | — |
+| `totalRecurringRent` | `number \| string \| null` | No | — |
+| `totalRecurringPayments` | `number \| string \| null` | No | — |
+| `totalRecurringCredits` | `number \| string \| null` | No | — |
+| `totalRecurringCharges` | `number \| string \| null` | No | — |
+| `outstandingBalance` | `number \| string \| null` | No | — |
+| `currentBalance` | `number \| string \| null` | No | — |
+| `overdueBalance` | `number \| string \| null` | No | — |
+| `pastDueBalance` | `number \| string \| null` | No | — |
+| `upcomingBalance` | `number \| string \| null` | No | — |
+| `recurringRentFrequency` | `string \| null` | No | — |
+| `calculatedStatus` | `string \| null` | No | — |
+| `calculatedCollectionStatus` | `string \| null` | No | — |
+| `expiresInDays` | `number \| string \| null` | No | — |
+| `createdAt` | `string \| null` | No | — |
+| `updatedAt` | `string \| null` | No | — |
+| `createdBy` | `string \| null` | No | — |
+| `updatedBy` | `string \| null` | No | — |
+
+
+
+---
+
+## moveOut
+
+`leases.moveOut`
+
+Move tenants out of a lease. In the DoorLoop app this does not work for the only tenant of an active lease: there you end the lease, and the API has no call for that.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.doorloop.api.leases.moveOut({
+	body: {
+		leaseId: '64a1f0c2e4b0a1b2c3d4e5f8',
+		movedOutAt: '2027-08-31',
+		tenants: ['64a1f0c2e4b0a1b2c3d4e5fb'],
+		moveOutReason: 'Lease ended',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  leaseId: number | string,
+  movedOutAt: string,
+  tenants: (number | string)[],
+  moveOutNoticeAt?: string,
+  moveOutReason?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+| `property` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `notes` | `string \| null` | No | — |
+| `reference` | `string \| null` | No | — |
+| `start` | `string \| null` | No | — |
+| `end` | `string \| null` | No | — |
+| `term` | `string \| null` | No | — |
+| `rolloverToAtWill` | `boolean \| null` | No | — |
+| `units` | `string[] \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `evictionPending` | `boolean \| null` | No | — |
+| `proofOfInsuranceRequired` | `boolean \| null` | No | — |
+| `totalBalanceDue` | `number \| string \| null` | No | — |
+| `totalDepositsHeld` | `number \| string \| null` | No | — |
+| `totalRecurringRent` | `number \| string \| null` | No | — |
+| `totalRecurringPayments` | `number \| string \| null` | No | — |
+| `totalRecurringCredits` | `number \| string \| null` | No | — |
+| `totalRecurringCharges` | `number \| string \| null` | No | — |
+| `outstandingBalance` | `number \| string \| null` | No | — |
+| `currentBalance` | `number \| string \| null` | No | — |
+| `overdueBalance` | `number \| string \| null` | No | — |
+| `pastDueBalance` | `number \| string \| null` | No | — |
+| `upcomingBalance` | `number \| string \| null` | No | — |
+| `recurringRentFrequency` | `string \| null` | No | — |
+| `calculatedStatus` | `string \| null` | No | — |
+| `calculatedCollectionStatus` | `string \| null` | No | — |
+| `expiresInDays` | `number \| string \| null` | No | — |
+| `createdAt` | `string \| null` | No | — |
+| `updatedAt` | `string \| null` | No | — |
+| `createdBy` | `string \| null` | No | — |
+| `updatedBy` | `string \| null` | No | — |
+
+
+
+---
+

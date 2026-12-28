@@ -641,6 +641,43 @@ it('reads a reply the reference does not show', async () => {
 		);
 	}
 });
+it('takes a record for done whatever its own status says, except a plain failure', async () => {
+	const change = cases.find((c) => c.id === 'transactions.create')!;
+	for (const record of [
+		{ id: 7, status: 'Offer rejected' },
+		{ id: 7, status: 'Declined' },
+		{ id: 7, status: 'Not started' },
+		{ id: 7, status: 'Not completed' },
+		{ id: 7, status: 'Not sent' },
+		{ id: 7, status: 'Agent changed' },
+		{ transaction_id: 7, status: 'No offers' },
+		{ data: { id: 7, status: 'Rejected' } },
+	]) {
+		mock().mockResolvedValueOnce(Response.json(record));
+		expect(await call(change.id, change.args)).toEqual(record);
+	}
+	for (const refused of [
+		{ id: 7, status: 'error' },
+		{ id: 7, status: 'Failed' },
+		{ id: 7, status: 'denied' },
+		{ id: 7, status: 'refused' },
+		{ id: 7, status: 'not deleted' },
+		{ id: 7, status: 'Not removed' },
+		{ id: 7, status: "wasn't saved" },
+		{ id: 7, status: 'Listing wasn’t updated' },
+		{ id: 7, status: 'not created' },
+		{ id: 7, status: 'Not added' },
+		{ contact_id: 7, status: "hasn't changed" },
+		{ id: 7, status: 'Closed', message: 'Not saved' },
+		{ id: 0, status: 'Not saved' },
+		{ reason: 'private', status: 'rejected' },
+	]) {
+		mock().mockResolvedValueOnce(Response.json(refused));
+		expect((await refusal(change)).message).toContain(
+			'Check the outcome before retrying',
+		);
+	}
+});
 it('takes only the documented yes for done', async () => {
 	const some = cases.filter(
 		(c) => byId[c.id]!.open && byId[c.id]!.tells && !c.before,

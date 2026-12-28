@@ -1,0 +1,1173 @@
+---
+title: "LeadSquared API: Tasks"
+sidebarTitle: "Tasks"
+description: "LeadSquared API reference for Tasks: 12 `leadsquared.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [LeadSquared API reference](/plugins/leadsquared/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## cancelAppointments
+
+`tasks.cancelAppointments`
+
+Cancel appointments.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.leadsquared.api.tasks.cancelAppointments({
+	body: {
+		TaskIds: ['1545aa40-c7e7-11e8-aa1a-02742c1c8abe'],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  TaskIds: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Status` | `Success` | Yes | — |
+| `Message` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="Message full type">
+
+```text
+{
+  Id?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## complete
+
+`tasks.complete`
+
+Mark a task as done. The automations and webhooks of the account can start on it and message people.
+
+**Risk:** `write`
+
+```ts
+await corsair.leadsquared.api.tasks.complete({ task_id: '1c12e3d1-5153-11e5-981b-22000a9700b4' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `task_id` | `string` | Yes | ID in LeadSquared, such as 5492ac10-3fc9-4114-8d07-04a5e8917b3e. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Status` | `Success` | Yes | — |
+| `Message` | `JsonValue \| null` | No | — |
+
+
+
+---
+
+## create
+
+`tasks.create`
+
+Create a task or an appointment for a user, on its own, for a lead or for an opportunity. LeadSquared sends its owner no reminder: tasks.createWithReminder does. An automation of the account can start on a new task of a lead and message people.
+
+**Risk:** `write`
+
+```ts
+await corsair.leadsquared.api.tasks.create({
+	body: {
+		Name: 'Meeting: Subject',
+		Description: 'Describing the task',
+		RelatedEntity: 0,
+		DueDate: '2020-11-11 10:30:00',
+		EndDate: '2020-11-11 10:45:00',
+		OwnerEmailAddress: 'taskowner@example.com',
+		TaskType: { Name: 'Meeting' },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  Name: string,
+  Description?: string,
+  RelatedEntity: 0 | 1 | 5,
+  RelatedEntityId?: string | "",
+  DueDate?: string,
+  EndDate?: string,
+  OwnerId?: string,
+  OwnerEmailAddress?: string,
+  TaskType: {
+    Name: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Status` | `Success` | Yes | — |
+| `Message` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="Message full type">
+
+```text
+{
+  Id?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createWithReminder
+
+`tasks.createWithReminder`
+
+Create a task or an appointment, and let LeadSquared email its owner before it is due: Reminder minutes before, or on a day and time before it. An automation of the account can start on a new task of a lead and message people.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.leadsquared.api.tasks.createWithReminder({
+	body: {
+		Name: 'Meeting: Subject',
+		Description: 'Describing the task',
+		RelatedEntity: 0,
+		RelatedEntityId: '',
+		DueDate: '2020-11-11 10:30:00',
+		EndDate: '2020-11-11 10:45:00',
+		Reminder: 30,
+		NotifyBy: '1100',
+		OwnerEmailAddress: 'taskowner@example.com',
+		TaskType: { Name: 'Meeting' },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  Name: string,
+  Description?: string,
+  RelatedEntity: 0 | 1 | 5,
+  RelatedEntityId?: string | "",
+  DueDate?: string,
+  EndDate?: string,
+  OwnerId?: string,
+  OwnerEmailAddress?: string,
+  TaskType: {
+    Name: string
+  },
+  NotifyBy: 1100,
+  Reminder?: number,
+  ReminderBeforeDays?: string,
+  ReminderTime?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Status` | `Success` | Yes | — |
+| `Message` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="Message full type">
+
+```text
+{
+  Id?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`tasks.delete`
+
+Delete a task.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.leadsquared.api.tasks.delete({ task_id: '1c12e3d1-5153-11e5-981b-22000a9700b4' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `task_id` | `string` | Yes | ID in LeadSquared, such as 5492ac10-3fc9-4114-8d07-04a5e8917b3e. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Status` | `Success` | Yes | — |
+| `Message` | `JsonValue \| null` | No | — |
+
+
+
+---
+
+## get
+
+`tasks.get`
+
+Read one task.
+
+**Risk:** `read`
+
+```ts
+await corsair.leadsquared.api.tasks.get({ task_id: '1c12e3d1-5153-11e5-981b-22000a9700b4' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `task_id` | `string` | Yes | ID in LeadSquared, such as 5492ac10-3fc9-4114-8d07-04a5e8917b3e. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  UserTaskId?: number | string | null,
+  Name?: string | null,
+  Description?: string | null,
+  RelatedEntity?: number | string | null,
+  RelatedEntityId?: number | string | null,
+  DueDate?: string | null,
+  Reminder?: number | string | null,
+  NotifyBy?: number | string | null,
+  StatusCode?: number | string | null,
+  StatusReason?: number | string | null,
+  OwnerId?: number | string | null,
+  OwnerName?: string | null,
+  CreatedBy?: string | null,
+  CreatedByName?: string | null,
+  CreatedOn?: string | null,
+  ModifiedBy?: string | null,
+  ModifiedByName?: string | null,
+  ModifiedOn?: string | null,
+  RelatedEntityIdName?: string | null,
+  CompletedOn?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`tasks.list`
+
+List the tasks of a user. StatusCode 0 returns the open ones and 1 the completed ones.
+
+**Risk:** `read`
+
+```ts
+await corsair.leadsquared.api.tasks.list({
+	body: {
+		Parameter: {
+			LookupName: 'OwnerEmailAddress',
+			LookupValue: 'virkdsingh@gmail.com',
+			FromDate: '2017-05-09 18:30:00',
+			ToDate: '2022-05-10 18:29:59',
+			StatusCode: 0,
+			TypeName: '0500cfd9-4cf5-11ec-993a-06f221480cd8',
+		},
+		Columns: { Exclude_CSV: 'ProspectID,FirstName' },
+		Sorting: { ColumnName: 'Duedate', Direction: '1' },
+		Paging: { Offset: 0, RowCount: 200 },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  Parameter: {
+    LookupName: OwnerId | OwnerEmailAddress,
+    LookupValue: string,
+    FromDate?: string,
+    ToDate?: string,
+    StatusCode?: 0 | 1,
+    TypeName?: string
+  },
+  Columns?: {
+    Exclude_CSV: string
+  },
+  Sorting?: {
+    ColumnName: string,
+    Direction?: 0 | 1 | 0 | 1
+  },
+  Paging?: {
+    Offset: number,
+    RowCount: number
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `RecordCount` | `number \| string \| null` | No | — |
+| `List` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="List full type">
+
+```text
+{
+  UserTaskId?: number | string | null,
+  Name?: string | null,
+  Category?: number | string | null,
+  Description?: string | null,
+  RelatedEntity?: number | string | null,
+  DueDate?: string | null,
+  Reminder?: number | string | null,
+  ReminderBeforeDays?: number | string | null,
+  ReminderTime?: string | null,
+  NotifyBy?: number | string | null,
+  StatusCode?: number | string | null,
+  OwnerId?: number | string | null,
+  OwnerName?: string | null,
+  CreatedBy?: string | null,
+  CreatedByName?: string | null,
+  CreatedOn?: string | null,
+  ModifiedBy?: string | null,
+  ModifiedByName?: string | null,
+  ModifiedOn?: string | null,
+  RelatedEntityIdName?: string | null,
+  CompletedOn?: string | null,
+  TaskType?: {
+    Category?: number | string | null,
+    Color?: string | null,
+    ColumnConfiguration?: JsonValue[] | null,
+    CreatedBy?: string | null,
+    CreatedOn?: string | null,
+    FormLayout?: string | null,
+    Id?: number | string | null,
+    IsDefault?: boolean | null,
+    IsDeleteable?: boolean | null,
+    IsEditable?: boolean | null,
+    ModifiedBy?: string | null,
+    ModifiedOn?: string | null,
+    Name?: string | null,
+    OpenCompletedTasks?: boolean | null,
+    PreventConflict?: boolean | null,
+    ReminderConfiguration?: {
+      IsEnable?: boolean | null
+    } | null,
+    Sequence?: number | string | null,
+    ShowLeadCalendarInvite?: JsonValue | null,
+    ShowOrganiserCalendarInvite?: JsonValue | null,
+    ShowOwnerCalendarInvite?: JsonValue | null,
+    ShowParticipantCalendarInvite?: JsonValue | null,
+    Status?: number | string | null,
+    TaskTypeConfiguration?: {
+      BusinessWorkFlow?: {
+        IsEnabled?: boolean | null,
+        Status?: {
+          Label?: JsonValue | null,
+          Values?: JsonValue[] | null
+        } | null
+      } | null,
+      CalenderInvite?: {
+        Lead?: {
+          IsEnabled?: boolean | null,
+          IsSent?: boolean | null,
+          Subject?: JsonValue | null,
+          TemplateContent?: JsonValue | null
+        } | null,
+        Organiser?: {
+          IsEnabled?: boolean | null,
+          IsSent?: boolean | null,
+          Subject?: JsonValue | null,
+          TemplateContent?: JsonValue | null
+        } | null,
+        Owner?: {
+          IsEnabled?: boolean | null,
+          IsSent?: boolean | null,
+          Subject?: JsonValue | null,
+          TemplateContent?: JsonValue | null
+        } | null,
+        ParticipantUsers?: {
+          IsEnabled?: boolean | null,
+          IsSent?: JsonValue | null,
+          Subject?: JsonValue | null,
+          TemplateContent?: JsonValue | null
+        } | null
+      } | null,
+      Duration?: {
+        IsEnabled?: boolean | null,
+        Value?: string | null,
+        Values?: JsonValue | null
+      } | null,
+      EffortEstimate?: {
+        IsEnabled?: boolean | null,
+        Value?: number | string | null,
+        ValueUnit?: string | null,
+        Values?: JsonValue | null
+      } | null,
+      Location?: {
+        GeofenceLocation?: boolean | null,
+        GeofenceRange?: number | string | null,
+        IsEnabled?: boolean | null,
+        IsMandatory?: boolean | null,
+        LocationValue?: JsonValue | null
+      } | null,
+      Priority?: {
+        IsEnabled?: boolean | null,
+        Value?: JsonValue | null,
+        Values?: JsonValue | null
+      } | null,
+      TaskCompleted?: {
+        IsEnabled?: boolean | null
+      } | null
+    } | null
+  } | null,
+  OwnerEmailAddress?: string | null,
+  EndDate?: string | null,
+  PercentCompleted?: number | string | null,
+  Priority?: string | null,
+  Location?: string | null,
+  CustomFields?: {
+    mx_Custom_1?: string | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listAppointments
+
+`tasks.listAppointments`
+
+List the appointments of users in a period of up to 100 days.
+
+**Risk:** `read`
+
+```ts
+await corsair.leadsquared.api.tasks.listAppointments({
+	body: {
+		FromDate: '2018-08-25',
+		ToDate: '2018-09-25',
+		Users: ['8fce0bee-a46a-11e8-a43f-02742c1c8abe', '3b1041fb-8374-11e7-8758-0a106ee76b21'],
+		Paging: { PageIndex: 1, PageSize: 200 },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  FromDate: string,
+  ToDate: string,
+  Users: string[],
+  Paging?: {
+    PageIndex: number | string,
+    PageSize: number | string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `RecordCount` | `number \| string \| null` | No | — |
+| `List` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="List full type">
+
+```text
+{
+  UserTaskId?: number | string | null,
+  Name?: string | null,
+  Description?: string | null,
+  RelatedEntity?: number | string | null,
+  DueDate?: string | null,
+  Reminder?: number | string | null,
+  ReminderBeforeDays?: number | string | null,
+  NotifyBy?: number | string | null,
+  StatusCode?: number | string | null,
+  OwnerId?: number | string | null,
+  OwnerName?: string | null,
+  CreatedBy?: string | null,
+  CreatedByName?: string | null,
+  CreatedOn?: string | null,
+  ModifiedBy?: string | null,
+  ModifiedByName?: string | null,
+  ModifiedOn?: string | null,
+  RelatedEntityIdName?: string | null,
+  CompletedOn?: string | null,
+  TaskType?: {
+    Category?: number | string | null,
+    Color?: string | null,
+    ColumnConfiguration?: JsonValue[] | null,
+    CreatedBy?: string | null,
+    CreatedOn?: string | null,
+    FormLayout?: string | null,
+    Id?: number | string | null,
+    IsDefault?: boolean | null,
+    IsDeleteable?: boolean | null,
+    IsEditable?: boolean | null,
+    ModifiedBy?: string | null,
+    ModifiedOn?: string | null,
+    Name?: string | null,
+    OpenCompletedTasks?: boolean | null,
+    PreventConflict?: boolean | null,
+    ReminderConfiguration?: {
+      IsEnable?: boolean | null
+    } | null,
+    Sequence?: number | string | null,
+    ShowLeadCalendarInvite?: boolean | null,
+    ShowOrganiserCalendarInvite?: boolean | null,
+    ShowOwnerCalendarInvite?: boolean | null,
+    ShowParticipantCalendarInvite?: JsonValue | null,
+    Status?: number | string | null,
+    TaskTypeConfiguration?: {
+      BusinessWorkFlow?: {
+        IsEnabled?: boolean | null,
+        Status?: {
+          Label?: string | null,
+          Values?: JsonValue[] | null
+        } | null
+      } | null,
+      CalenderInvite?: {
+        Lead?: {
+          IsEnabled?: boolean | null,
+          IsSent?: boolean | null,
+          Subject?: JsonValue | null,
+          TemplateContent?: JsonValue | null
+        } | null,
+        Organiser?: {
+          IsEnabled?: boolean | null,
+          IsSent?: boolean | null,
+          Subject?: JsonValue | null,
+          TemplateContent?: JsonValue | null
+        } | null,
+        Owner?: {
+          IsEnabled?: boolean | null,
+          IsSent?: boolean | null,
+          Subject?: JsonValue | null,
+          TemplateContent?: JsonValue | null
+        } | null,
+        ParticipantUsers?: {
+          IsEnabled?: boolean | null,
+          IsSent?: JsonValue | null,
+          Subject?: JsonValue | null,
+          TemplateContent?: JsonValue | null
+        } | null
+      } | null,
+      Duration?: {
+        IsEnabled?: boolean | null,
+        Value?: number | string | null,
+        Values?: JsonValue | null
+      } | null,
+      EffortEstimate?: {
+        IsEnabled?: boolean | null,
+        Value?: JsonValue | null,
+        ValueUnit?: JsonValue | null,
+        Values?: JsonValue | null
+      } | null,
+      Location?: {
+        GeofenceLocation?: boolean | null,
+        GeofenceRange?: number | string | null,
+        IsEnabled?: boolean | null,
+        IsMandatory?: boolean | null,
+        LocationValue?: string | null
+      } | null,
+      Priority?: {
+        IsEnabled?: boolean | null,
+        Value?: JsonValue | null,
+        Values?: JsonValue | null
+      } | null,
+      TaskCompleted?: {
+        IsEnabled?: boolean | null
+      } | null
+    } | null
+  } | null,
+  OwnerEmailAddress?: string | null,
+  EndDate?: string | null,
+  EffortEstimateUnit?: string | null,
+  PercentCompleted?: number | string | null,
+  Priority?: string | null,
+  Location?: string | null,
+  CustomFields?: Record<string, JsonValue> | null,
+  RelatedEntityId?: number | string | null,
+  ReminderTime?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listFreeSlots
+
+`tasks.listFreeSlots`
+
+List when users are free in a period of up to 100 days. The times are in the zone of each user.
+
+**Risk:** `read`
+
+```ts
+await corsair.leadsquared.api.tasks.listFreeSlots({
+	body: {
+		FromDate: '2018-08-25',
+		ToDate: '2018-09-25',
+		Users: ['477aec30-bfee-11e8-a43f-02742c1c8abe', '8371b49f-a465-11e8-aa96-0258598489d8'],
+		IncludeAllowedConflictSlots: true,
+		Paging: { PageIndex: 1, PageSize: 2 },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  FromDate: string,
+  ToDate: string,
+  Users: string[],
+  IncludeAllowedConflictSlots?: boolean,
+  Paging?: {
+    PageIndex: number | string,
+    PageSize: number | string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `RecordCount` | `number \| string \| null` | No | — |
+| `List` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="List full type">
+
+```text
+{
+  Date?: string | null,
+  UserSlots?: {
+    UserId?: number | string | null,
+    EmailAddress?: string | null,
+    UserTimeZone?: string | null,
+    AvailableSlots?: {
+      StartTime?: string | null,
+      EndTime?: string | null
+    }[] | null,
+    Breaks?: {
+      StartTime?: string | null,
+      EndTime?: string | null
+    }[] | null,
+    BusySlots?: {
+      StartTime?: string | null,
+      EndTime?: string | null
+    }[] | null,
+    WorkDayTemplateTimeZone?: string | null,
+    NoSlotsReason?: string | null
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listTodos
+
+`tasks.listTodos`
+
+List the to-dos of users in a period of up to 100 days.
+
+**Risk:** `read`
+
+```ts
+await corsair.leadsquared.api.tasks.listTodos({
+	body: {
+		FromDate: '2018-09-25',
+		ToDate: '2018-09-25',
+		Users: ['8fce0bee-a46a-11e8-a43f-02742c1c8abe'],
+		Paging: { PageIndex: 1, PageSize: 200 },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  FromDate: string,
+  ToDate: string,
+  Users: string[],
+  Paging?: {
+    PageIndex: number | string,
+    PageSize: number | string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `RecordCount` | `number \| string \| null` | No | — |
+| `List` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="List full type">
+
+```text
+{
+  UserTaskId?: number | string | null,
+  Name?: string | null,
+  Category?: number | string | null,
+  Description?: string | null,
+  RelatedEntity?: number | string | null,
+  DueDate?: string | null,
+  Reminder?: number | string | null,
+  ReminderBeforeDays?: number | string | null,
+  NotifyBy?: number | string | null,
+  StatusCode?: number | string | null,
+  OwnerId?: number | string | null,
+  OwnerName?: string | null,
+  CreatedBy?: string | null,
+  CreatedByName?: string | null,
+  CreatedOn?: string | null,
+  ModifiedBy?: string | null,
+  ModifiedByName?: string | null,
+  ModifiedOn?: string | null,
+  RelatedEntityIdName?: string | null,
+  CompletedOn?: string | null,
+  TaskType?: {
+    Category?: number | string | null,
+    Color?: string | null,
+    ColumnConfiguration?: JsonValue[] | null,
+    CreatedBy?: string | null,
+    CreatedOn?: string | null,
+    FormLayout?: string | null,
+    Id?: number | string | null,
+    IsDefault?: boolean | null,
+    IsDeleteable?: boolean | null,
+    IsEditable?: boolean | null,
+    ModifiedBy?: string | null,
+    ModifiedOn?: string | null,
+    Name?: string | null,
+    OpenCompletedTasks?: boolean | null,
+    PreventConflict?: boolean | null,
+    ReminderConfiguration?: {
+      IsEnable?: boolean | null
+    } | null,
+    Sequence?: number | string | null,
+    ShowLeadCalendarInvite?: boolean | null,
+    ShowOrganiserCalendarInvite?: boolean | null,
+    ShowOwnerCalendarInvite?: boolean | null,
+    ShowParticipantCalendarInvite?: JsonValue | null,
+    Status?: number | string | null,
+    TaskTypeConfiguration?: {
+      BusinessWorkFlow?: {
+        IsEnabled?: boolean | null,
+        Status?: {
+          Label?: JsonValue | null,
+          Values?: JsonValue[] | null
+        } | null
+      } | null,
+      CalenderInvite?: {
+        Lead?: {
+          IsEnabled?: boolean | null,
+          IsSent?: boolean | null,
+          Subject?: JsonValue | null,
+          TemplateContent?: JsonValue | null
+        } | null,
+        Organiser?: {
+          IsEnabled?: boolean | null,
+          IsSent?: boolean | null,
+          Subject?: JsonValue | null,
+          TemplateContent?: JsonValue | null
+        } | null,
+        Owner?: {
+          IsEnabled?: boolean | null,
+          IsSent?: boolean | null,
+          Subject?: JsonValue | null,
+          TemplateContent?: JsonValue | null
+        } | null,
+        ParticipantUsers?: {
+          IsEnabled?: boolean | null,
+          IsSent?: JsonValue | null,
+          Subject?: JsonValue | null,
+          TemplateContent?: JsonValue | null
+        } | null
+      } | null,
+      Duration?: {
+        IsEnabled?: boolean | null,
+        Value?: string | null,
+        Values?: JsonValue | null
+      } | null,
+      EffortEstimate?: {
+        IsEnabled?: boolean | null,
+        Value?: number | string | null,
+        ValueUnit?: string | null,
+        Values?: JsonValue | null
+      } | null,
+      Location?: {
+        GeofenceLocation?: boolean | null,
+        GeofenceRange?: number | string | null,
+        IsEnabled?: boolean | null,
+        IsMandatory?: boolean | null,
+        LocationValue?: JsonValue | null
+      } | null,
+      Priority?: {
+        IsEnabled?: boolean | null,
+        Value?: JsonValue | null,
+        Values?: JsonValue | null
+      } | null,
+      TaskCompleted?: {
+        IsEnabled?: boolean | null
+      } | null
+    } | null
+  } | null,
+  OwnerEmailAddress?: string | null,
+  EndDate?: string | null,
+  EffortEstimateUnit?: string | null,
+  PercentCompleted?: number | string | null,
+  Priority?: string | null,
+  Location?: string | null,
+  CustomFields?: Record<string, JsonValue> | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listTypes
+
+`tasks.listTypes`
+
+List the task types.
+
+**Risk:** `read`
+
+```ts
+await corsair.leadsquared.api.tasks.listTypes({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  Category?: number | string | null,
+  Color?: string | null,
+  ColumnConfiguration?: {
+    DataType?: number | string | null,
+    DisplayName?: string | null,
+    InternalSchemaName?: string | null,
+    IsDefault?: boolean | null,
+    IsMandatoryConfigurable?: boolean | null,
+    Mandatory?: boolean | null,
+    Options?: JsonValue | null,
+    RenderType?: number | string | null,
+    SchemaName?: string | null
+  }[] | null,
+  CreatedBy?: string | null,
+  CreatedOn?: string | null,
+  FormLayout?: string | null,
+  Id?: number | string | null,
+  IsDefault?: boolean | null,
+  IsDeleteable?: boolean | null,
+  IsEditable?: boolean | null,
+  ModifiedBy?: string | null,
+  ModifiedOn?: string | null,
+  Name?: string | null,
+  OpenCompletedTasks?: boolean | null,
+  PreventConflict?: boolean | null,
+  ReminderConfiguration?: {
+    IsEnable?: boolean | null
+  } | null,
+  Sequence?: number | string | null,
+  ShowLeadCalendarInvite?: JsonValue | null,
+  ShowOrganiserCalendarInvite?: JsonValue | null,
+  ShowOwnerCalendarInvite?: JsonValue | null,
+  ShowParticipantCalendarInvite?: JsonValue | null,
+  Status?: number | string | null,
+  TaskTypeConfiguration?: {
+    BusinessWorkFlow?: {
+      IsEnabled?: boolean | null,
+      Status?: {
+        Label?: JsonValue | null,
+        Values?: JsonValue[] | null
+      } | null
+    } | null,
+    CalenderInvite?: {
+      Lead?: {
+        IsEnabled?: boolean | null,
+        IsSent?: JsonValue | null,
+        Subject?: JsonValue | null,
+        TemplateContent?: string | null
+      } | null,
+      Organiser?: {
+        IsEnabled?: boolean | null,
+        IsSent?: JsonValue | null,
+        Subject?: JsonValue | null,
+        TemplateContent?: string | null
+      } | null,
+      Owner?: {
+        IsEnabled?: boolean | null,
+        IsSent?: JsonValue | null,
+        Subject?: JsonValue | null,
+        TemplateContent?: string | null
+      } | null,
+      ParticipantUsers?: {
+        IsEnabled?: boolean | null,
+        IsSent?: JsonValue | null,
+        Subject?: JsonValue | null,
+        TemplateContent?: JsonValue | null
+      } | null
+    } | null,
+    Duration?: {
+      IsEnabled?: boolean | null,
+      Value?: number | string | null,
+      Values?: JsonValue | null
+    } | null,
+    EffortEstimate?: {
+      IsEnabled?: boolean | null,
+      Value?: JsonValue | null,
+      ValueUnit?: JsonValue | null,
+      Values?: JsonValue | null
+    } | null,
+    Location?: {
+      GeofenceLocation?: boolean | null,
+      GeofenceRange?: number | string | null,
+      IsEnabled?: boolean | null,
+      IsMandatory?: boolean | null,
+      LocationValue?: JsonValue | null
+    } | null,
+    Priority?: {
+      IsEnabled?: boolean | null,
+      Value?: JsonValue | null,
+      Values?: JsonValue | null
+    } | null,
+    TaskCompleted?: {
+      IsEnabled?: boolean | null
+    } | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`tasks.update`
+
+Change a task. NotifyBy 1100 lets LeadSquared email its owner before it is due, 1000 sends nothing. LeadSquared does not say whether fields you leave out stay, so read it first and send all of them.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.leadsquared.api.tasks.update({
+	body: {
+		UserTaskId: '04901f02-4d0c-11ec-993a-06f221480cd8',
+		Name: 'Document Collection',
+		Description: 'I\'m assigning a new task',
+		RelatedEntity: 1,
+		RelatedEntityId: '6f75b09d-0187-45d6-86dd-f848bd5a0aca',
+		DueDate: '2022-10-10 10:11:23',
+		Reminder: 30,
+		NotifyBy: '1100',
+		OwnerId: '1a50c565-8525-11ea-a93b-0aa4c559f4ca',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  UserTaskId: string,
+  Name: string,
+  Description?: string,
+  RelatedEntity: 0 | 1 | 5,
+  RelatedEntityId?: string | "",
+  DueDate: string,
+  EndDate?: string,
+  Reminder?: number,
+  NotifyBy: 1000 | 1100,
+  OwnerId?: string,
+  OwnerEmailAddress?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Status` | `Success` | Yes | — |
+| `Message` | `JsonValue \| null` | No | — |
+
+
+
+---
+

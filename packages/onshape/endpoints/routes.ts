@@ -577,7 +577,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'write',
 		description:
-			'Let a tab use other parts, or another version of a document that it links to already. For another document use elements.updateReferencesToDocument.',
+			'Let a tab use other parts, or another version or tab of a document that it links to already. Everyone who can open this document can then see that content too. For another document, a part number or a revision use elements.updateReferencesToDocument.',
 		mayBeEmpty: true,
 	},
 	'elements.updateToLatest': {
@@ -586,7 +586,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'write',
 		description:
-			'Let tabs use the latest version of every document they link to. The reply lists the tabs that changed.',
+			'Let tabs use the latest version of every document they link to. Everyone who can open this document can then see what is new in those. The reply lists the tabs that changed.',
 		noneIsDone: true,
 		tells: ['changedElements'],
 	},
@@ -809,7 +809,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'write',
 		description:
-			'Add a mate or another feature to an assembly. Only the featureStatus OK in the reply means that it works. With ERROR it is saved but broken.',
+			'Add a mate or another feature to an assembly. Only the code of a custom feature may come from another document here: the namespace of the feature names it. Parts of another document come in with assemblies.insertInstanceFromDocument. Only the featureStatus OK in the reply means that it works. With ERROR it is saved but broken.',
 		fixed: { btType: 'BTFeatureDefinitionCall-1406' },
 		tells: ['feature'],
 	},
@@ -819,7 +819,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'write',
 		description:
-			'Replace a mate or another feature of an assembly. Read it first and send all of it. Only the featureStatus OK in the reply means that it works. With ERROR it is saved but broken.',
+			'Replace a mate or another feature of an assembly. Read it first and send all of it. Only the code of a custom feature may come from another document here: the namespace of the feature names it. Parts of another document come in with assemblies.insertInstanceFromDocument. Only the featureStatus OK in the reply means that it works. With ERROR it is saved but broken.',
 		fixed: { btType: 'BTFeatureDefinitionCall-1406' },
 		tells: ['feature'],
 	},
@@ -842,7 +842,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'write',
 		description:
-			'Insert a part, a sketch, a whole Part Studio or an assembly into an assembly. For something from another document use assemblies.insertInstanceFromDocument.',
+			'Insert a part, a sketch, a whole Part Studio or an assembly into an assembly. For something from another document or a released part by its revision use assemblies.insertInstanceFromDocument.',
 		mayBeEmpty: true,
 	},
 	'assemblies.insertInstances': {
@@ -851,7 +851,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'write',
 		description:
-			'Insert several instances of this document at once, each at its place. For another document use assemblies.insertInstancesFromDocument.',
+			'Insert several instances of this document at once, each at its place. For another document or a released part by its revision use assemblies.insertInstancesFromDocument.',
 		tells: ['insertInstanceResponses', 'insertResponses'],
 	},
 	'assemblies.deleteInstance': {
@@ -1001,7 +1001,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'write',
 		description:
-			'Add a feature to a Part Studio, such as a sketch or an extrude. It goes before the rollback bar. For something from another document, such as a derived part, use partStudios.addFeatureFromDocument. Only the featureStatus OK in the reply means that it works. With ERROR it is saved but broken.',
+			'Add a feature to a Part Studio, such as a sketch or an extrude. It goes before the rollback bar. For something from another document, such as a derived part, use partStudios.addFeatureFromDocument. Only the code of a custom feature may come from another document here: the namespace of the feature names it. Only the featureStatus OK in the reply means that it works. With ERROR it is saved but broken.',
 		fixed: { btType: 'BTFeatureDefinitionCall-1406' },
 		tells: ['feature'],
 	},
@@ -1011,7 +1011,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'write',
 		description:
-			'Replace a feature of a Part Studio. Read it first and send all of it. For something from another document, such as a derived part, use partStudios.updateFeatureFromDocument. Only the featureStatus OK in the reply means that it works. With ERROR it is saved but broken.',
+			'Replace a feature of a Part Studio. Read it first and send all of it. For something from another document, such as a derived part, use partStudios.updateFeatureFromDocument. Only the code of a custom feature may come from another document here: the namespace of the feature names it. Only the featureStatus OK in the reply means that it works. With ERROR it is saved but broken.',
 		fixed: { btType: 'BTFeatureDefinitionCall-1406' },
 		tells: ['feature'],
 	},
@@ -1455,7 +1455,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'write',
 		description:
-			'Create a drawing as a new tab, empty or of a part or an assembly of this document. For another document use drawings.createFromDocument.',
+			'Create a drawing as a new tab, empty or of a part or an assembly of this document. For another document or a released part by its revision use drawings.createFromDocument. A template of another document brings its logo and title block along, for everyone who can open this one.',
 		tells: ['id'],
 	},
 	'drawings.modify': {
@@ -1477,7 +1477,8 @@ export const routes = {
 		path: '/drawings/modify/status/{mrid}',
 		query: [],
 		riskLevel: 'read',
-		description: 'See if a change of a drawing is done.',
+		description:
+			'See if a change of a drawing is done. DONE does not mean that each part of it worked: output has a status for each.',
 	},
 	'drawings.listViews': {
 		method: 'GET',
@@ -1839,7 +1840,7 @@ export const routes = {
 		query: ['companyId'],
 		riskLevel: 'destructive',
 		description:
-			'Set the part number and the description of standard parts for the whole company.',
+			'Set the part number and the description of standard parts for the whole company. The reply has a row for each part: NONE in error means that it worked, and errorMessage says what is wrong with another one.',
 		tells: ['responses'],
 	},
 	'partNumbers.next': {
@@ -2084,7 +2085,7 @@ export const routes = {
 		query: ['wfaction'],
 		riskLevel: 'destructive',
 		description:
-			'Take the next step with a release candidate: submit, release, reject, make obsolete or discard. Approvers can be notified. A release cannot be taken back, and it makes the revision before it obsolete, which then can not be inserted any more. A company can have changed that. CREATE_AND_RELEASE skips the approval where the company allows it. workflow.state in the reply shows where the candidate ended.',
+			'Take the next step with a release candidate: submit, release, reject, make obsolete or discard. Approvers can be notified. A release cannot be taken back, and it makes the revision before it obsolete, which then can not be inserted any more. A company can have changed that. CREATE_AND_RELEASE skips the approval where the company allows it. workflow.state in the reply shows where the candidate ended. While transitionStatus says IN_PROGRESS the step still runs, so look again with releases.get.',
 		fault: {
 			field: 'workflowError',
 			say: 'Onshape did not take this step. releases.get shows where the candidate is and what is wrong with its items',
@@ -2306,6 +2307,10 @@ export const routes = {
 		riskLevel: 'write',
 		description:
 			'Create a task as a draft. tasks.transition takes it to the next step.',
+		fault: {
+			field: 'workflowInfo.workflowError',
+			say: 'The task {id} was created, but Onshape reports an error in its workflow. Look at it with tasks.get, and do not create it again',
+		},
 		tells: ['id'],
 	},
 	'tasks.update': {
@@ -2315,6 +2320,10 @@ export const routes = {
 		riskLevel: 'write',
 		description:
 			'Change a task: its text, its properties and what it refers to.',
+		fault: {
+			field: 'workflowInfo.workflowError',
+			say: 'Onshape reports an error in the workflow of this task, so the change may not be saved. Look at it with tasks.get',
+		},
 		tells: ['id'],
 	},
 	'tasks.transition': {
@@ -2324,6 +2333,10 @@ export const routes = {
 		riskLevel: 'destructive',
 		description:
 			'Take the next step with a task, such as to submit, approve or reject it. The people on it can be notified.',
+		fault: {
+			field: 'workflowInfo.workflowError',
+			say: 'Onshape reports an error in the workflow of this task, so the step may not be taken. Look with tasks.get before you try again',
+		},
 		tells: ['id'],
 	},
 	'workflows.getActive': {
@@ -2431,7 +2444,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description:
-			'Insert a part, a sketch, a whole Part Studio or an assembly of another document into an assembly. It needs a version of that document. Everyone who can open this document can then see it, also people who cannot open the other one. documents.getAccess lists who can open a document.',
+			'Insert a part, a sketch, a whole Part Studio or an assembly of another document into an assembly, or a released part by its part number and revision. Another document needs its version too. Everyone who can open this document can then see it, also people who cannot open the other one. documents.getAccess lists who can open a document.',
 		mayBeEmpty: true,
 	},
 	'assemblies.insertInstancesFromDocument': {
@@ -2440,7 +2453,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description:
-			'Insert several instances of other documents at once, each at its place. They need a version of their document. Everyone who can open this document can then see it, also people who cannot open the other one. documents.getAccess lists who can open a document.',
+			'Insert several instances of other documents at once, or a released part by its part number and revision, each at its place. Another document needs its version too. Everyone who can open this document can then see it, also people who cannot open the other one. documents.getAccess lists who can open a document.',
 		tells: ['insertInstanceResponses', 'insertResponses'],
 	},
 	'drawings.createFromDocument': {
@@ -2449,7 +2462,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description:
-			'Create a drawing as a new tab, of a part or an assembly of another document. Everyone who can open this document can then see it, also people who cannot open the other one. documents.getAccess lists who can open a document.',
+			'Create a drawing as a new tab, of a part or an assembly of another document, or of a released part by its part number and revision. Everyone who can open this document can then see it, also people who cannot open the other one. documents.getAccess lists who can open a document.',
 		tells: ['id'],
 	},
 	'elements.updateReferencesToDocument': {
@@ -2458,7 +2471,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description:
-			'Let a tab use another document in place of the one it links to. Everyone who can open this document can then see it, also people who cannot open the other one. documents.getAccess lists who can open a document.',
+			'Let a tab use another document in place of the one it links to, or a released part by its part number and revision. Everyone who can open this document can then see it, also people who cannot open the other one. documents.getAccess lists who can open a document.',
 		mayBeEmpty: true,
 	},
 	'partStudios.addFeatureFromDocument': {

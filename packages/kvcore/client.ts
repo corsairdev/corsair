@@ -101,6 +101,10 @@ const WORKED =
 // "wasn't deleted", "nothing deleted" and "rejected" name the same change and deny it.
 const FAILED =
 	/\b(not|no|none|nothing|nobody|never|neither|nor|zero|0|without|unable|un(success|chang|sav|sent|deliver)\w*|fail\w*|error\w*|invalid|denied|reject\w*|refus\w*|declined|forbidden|cannot|skipped|ignored|partial\w*|except|but|however)\b|\b(is|was|are|were|do|does|did|has|have|had|ca|wo|could|would|should)n(['’ʼ`]|&#0*39;|&apos;|&rsquo;)?t\b/i;
+// A record has a status of its own, such as "Offer rejected" or "Not started", so beside
+// one only these words mean the request, or a "not" right before the change itself.
+const DENIED =
+	/^(error|fail(ed|ure)?|denied|refused)$|\b(not|(is|was|are|were|do|does|did|has|have|had|ca|wo|could|would|should)n(['’ʼ`]|&#0*39;|&apos;|&rsquo;)?t)\s+(deleted|removed|saved|updated|created|added|changed)\b/i;
 // Nothing in it: {}, [], {"id":0} or {"data":{}}.
 const blank = (value: Unchecked): boolean =>
 	value && typeof value === 'object'
@@ -132,10 +136,12 @@ function saysItWorked(value: Unchecked): boolean {
 		[status, code].some((n) => Number(n) >= 400)
 	)
 		return false;
+	const isRecord = Object.entries(record).some(
+		([name, id]) => /(^|_)id$/.test(name) && !blank(id),
+	);
 	if (
-		[status, message].some(
-			(item) => typeof item === 'string' && FAILED.test(item),
-		)
+		(typeof status === 'string' && (isRecord ? DENIED : FAILED).test(status)) ||
+		(typeof message === 'string' && FAILED.test(message))
 	)
 		return false;
 	// Django puts its errors there.
@@ -458,6 +464,21 @@ const savedContact = z.object({
 	tcpa_optin_date: z.string().nullish(),
 	assigned_agent_id: z.union([z.number(), z.string()]).nullish(),
 });
+/** The same error with one more sentence. It keeps its status and its wait. */
+function withAdvice(error: unknown, advice: string) {
+	if (!(error instanceof Error)) return error;
+	const message = error.message + advice;
+	// A missing token has a class of its own, which asks the user to connect.
+	if (error.name === 'Error') return new Error(message);
+	if (!(error instanceof ApiError)) return error;
+	const { request, url, status, statusText, retryAfter } = error;
+	return new ApiError(
+		request,
+		{ url, ok: false, status, statusText, body: { message } },
+		message,
+		{ retryAfter },
+	);
+}
 // BoldTrail switches automated texts on when an update says nothing about them, so
 // the saved permissions go along with every change.
 async function withPermissions(
@@ -467,17 +488,32 @@ async function withPermissions(
 ): Promise<Fields> {
 	const stop = (why: string) =>
 		new Error('BoldTrail (kvCORE) ' + id + ' stopped: ' + why);
-	const found = savedContact.safeParse(
-		await send(ctx.key, 'contacts.get', args, routes['contacts.get']),
-	);
-	// Whoever names all three needs none of the saved ones: an opt-out has to get through.
-	const named = ['text_on', 'email_optin', 'phone_on'].every(
-		(name) => at(args.body, name) !== undefined,
-	);
-	if (!found.success && named && id === 'contacts.updateSettings') return args;
+	const named = ['text_on', 'email_optin', 'phone_on']
+		.map((name) => at(args.body, name))
+		.filter((on) => on !== undefined);
+	// Whoever switches all three off needs none of the saved ones: an opt-out has to get
+	// through, also when the contact can't be read. With one of them on it stops.
+	const optsOut = named.length === 3 && !named.some(Number);
+	const anyway =
+		' Nothing was changed.' +
+		(named.some((on) => !Number(on))
+			? ' Set text_on, email_optin and phone_on to 0 to opt out anyway.'
+			: '');
+	const reply = await send(
+		ctx.key,
+		'contacts.get',
+		args,
+		routes['contacts.get'],
+	).catch((error: unknown) => {
+		if (optsOut) return undefined;
+		throw withAdvice(error, anyway);
+	});
+	const found = savedContact.safeParse(reply);
+	if (!found.success && optsOut) return args;
 	if (!found.success)
 		throw stop(
-			"the contact's saved permissions for texts, emails and calls could not be read. Nothing was changed.",
+			"the contact's saved permissions for texts, emails and calls could not be read." +
+				anyway,
 		);
 	const {
 		tcpa_optin_date: agreed,
@@ -560,19 +596,21 @@ const vacation = z.object({
 	vacation_start_date: z.string().nullish(),
 	vacation_end_date: z.string().nullish(),
 });
-// BoldTrail's times are UTC. A day alone starts at midnight.
+const DAY = 86_400_000;
+// Read as UTC. A day alone starts at midnight.
 const timeOf = (v: string) =>
 	Date.parse(v.slice(0, 10) + 'T' + (v.slice(11) || '00:00:00') + 'Z');
 // A vacation that starts later answers with 0 until then, so its dates are compared, and
-// the switch only while the vacation runs.
+// the switch only while the vacation runs. The reference names no time zone for it, so
+// within a day of its start or end this can't be known.
 function checkVacation(reply: Unchecked, args: Fields) {
 	const asked = vacation.parse(args.body);
 	const saved = vacation.safeParse(reply).data;
 	const date = (v?: string | null) => v?.slice(0, 10);
 	const { vacation_start_date: start, vacation_end_date: end } = asked;
 	const running =
-		(!start || timeOf(start) <= Date.now()) &&
-		(!end || timeOf(end) > Date.now());
+		(!start || timeOf(start) <= Date.now() - DAY) &&
+		(!end || timeOf(end) > Date.now() + DAY);
 	const wrong =
 		!saved ||
 		(start && date(saved.vacation_start_date) !== date(start)) ||

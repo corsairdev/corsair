@@ -115,6 +115,7 @@ export const BaseProviders = [
 	'arizephoenix',
 	'artificialanalysis',
 	'arxiv',
+	'aryeo',
 	'aryn',
 	'asana',
 	'ascora',
@@ -138,6 +139,7 @@ export const BaseProviders = [
 	'aviato',
 	'avoma',
 	'aweber',
+	'awork',
 	'aws',
 	'axiom',
 	'axonaut',
@@ -147,6 +149,7 @@ export const BaseProviders = [
 	'backblaze',
 	'backendless',
 	'bamboohr',
+	'bandwidth',
 	'bannerbear',
 	'bart',
 	'base44',
@@ -319,6 +322,7 @@ export const BaseProviders = [
 	'clicksend',
 	'clickup',
 	'clientary',
+	'clientify',
 	'climatiq',
 	'clio',
 	'clockify',
@@ -417,6 +421,7 @@ export const BaseProviders = [
 	'customgpt',
 	'customjs',
 	'cuttly',
+	'cvent',
 	'd2lbrightspace',
 	'dadataru',
 	'daffy',
@@ -499,6 +504,7 @@ export const BaseProviders = [
 	'dolibarr',
 	'domo',
 	'donately',
+	'doorloop',
 	'doppler',
 	'dopplermarketingautomation',
 	'dotdigital',
@@ -807,6 +813,7 @@ export const BaseProviders = [
 	'hyros',
 	'immich',
 	'inngest',
+	'instapage',
 	'invoiceninja',
 	'jellyfin',
 	'jobtread',
@@ -836,6 +843,7 @@ export const BaseProviders = [
 	'mindee',
 	'nifty',
 	'ninety',
+	'ninjaforms',
 	'officernd',
 	'novu',
 	'onepagecrm',
@@ -856,6 +864,7 @@ export const BaseProviders = [
 	'pocketbase',
 	'portainer',
 	'proxmox',
+	'pushpress',
 	'repairdesk',
 	'prefect',
 	'productive',
@@ -872,6 +881,7 @@ export const BaseProviders = [
 	'sierrainteractive',
 	'signoz',
 	'simplybook',
+	'skilljar',
 	'smallestai',
 	'snovio',
 	'slicktext',
@@ -884,6 +894,7 @@ export const BaseProviders = [
 	'tavus',
 	'tawkto',
 	'teamupcalendar',
+	'teamworkdesk',
 	'temporal',
 	'tidio',
 	'trengo',
@@ -946,6 +957,7 @@ export const BaseProviders = [
 	'imejisio',
 	'imgbb',
 	'imgix',
+	'impact',
 	'importly',
 	'inboxkit',
 	'incidentio',
@@ -1056,6 +1068,8 @@ export const BaseProviders = [
 	'leadocean',
 	'leadsforge',
 	'leadsimple',
+	'leadsquared',
+	'leapcrm',
 	'leapsome',
 	'learnworlds',
 	'leewou',
@@ -1282,6 +1296,7 @@ export const BaseProviders = [
 	'onedesk',
 	'onedrive',
 	'oneflow',
+	'onelogin',
 	'onenote',
 	'onepassword',
 	'onesignal',
@@ -1923,12 +1938,14 @@ export const BaseProviders = [
 	'workday',
 	'workdayadaptiveplanning',
 	'workflowy',
+	'workfront',
 	'workiom',
 	'workiz',
 	'workos',
 	'worksnaps',
 	'worldbank',
 	'worldnewsapi',
+	'wpforms',
 	'wrike',
 	'writer',
 	'wufoo',
@@ -2096,6 +2113,7 @@ export const ProviderDisplayNames = {
 	arizephoenix: 'Arize Phoenix',
 	artificialanalysis: 'Artificial Analysis',
 	arxiv: 'arXiv',
+	aryeo: 'Aryeo',
 	aryn: 'Aryn',
 	asana: 'Asana',
 	ascora: 'Ascora',
@@ -2119,6 +2137,7 @@ export const ProviderDisplayNames = {
 	aviato: 'Aviato',
 	avoma: 'Avoma',
 	aweber: 'AWeber',
+	awork: 'awork',
 	aws: 'AWS',
 	axiom: 'Axiom',
 	axonaut: 'Axonaut',
@@ -2128,6 +2147,7 @@ export const ProviderDisplayNames = {
 	backblaze: 'Backblaze B2',
 	backendless: 'Backendless',
 	bamboohr: 'BambooHR',
+	bandwidth: 'Bandwidth',
 	bannerbear: 'Bannerbear',
 	bart: 'BART',
 	base44: 'Base44',
@@ -2300,6 +2320,7 @@ export const ProviderDisplayNames = {
 	clicksend: 'ClickSend',
 	clickup: 'ClickUp',
 	clientary: 'Clientary',
+	clientify: 'Clientify',
 	climatiq: 'Climatiq',
 	clio: 'Clio',
 	clockify: 'Clockify',
@@ -2398,6 +2419,7 @@ export const ProviderDisplayNames = {
 	customgpt: 'CustomGPT',
 	customjs: 'CustomJS',
 	cuttly: 'Cutt.ly',
+	cvent: 'Cvent',
 	d2lbrightspace: 'D2L Brightspace',
 	dadataru: 'Dadataru',
 	daffy: 'Daffy',
@@ -2480,6 +2502,7 @@ export const ProviderDisplayNames = {
 	dolibarr: 'Dolibarr',
 	domo: 'Domo',
 	donately: 'Donately',
+	doorloop: 'DoorLoop',
 	doppler: 'Doppler',
 	dopplermarketingautomation: 'Doppler Marketing Automation',
 	dotdigital: 'Dotdigital',
@@ -2788,6 +2811,7 @@ export const ProviderDisplayNames = {
 	hyros: 'HYROS',
 	immich: 'Immich',
 	inngest: 'Inngest',
+	instapage: 'Instapage',
 	invoiceninja: 'Invoice Ninja',
 	jellyfin: 'Jellyfin',
 	jobtread: 'JobTread',
@@ -2817,6 +2841,7 @@ export const ProviderDisplayNames = {
 	mindee: 'Mindee',
 	nifty: 'Nifty',
 	ninety: 'Ninety',
+	ninjaforms: 'Ninja Forms',
 	officernd: 'OfficeRnD Flex',
 	novu: 'Novu',
 	onepagecrm: 'OnePageCRM',
@@ -2837,6 +2862,7 @@ export const ProviderDisplayNames = {
 	pocketbase: 'PocketBase',
 	portainer: 'Portainer',
 	proxmox: 'Proxmox VE',
+	pushpress: 'PushPress',
 	repairdesk: 'RepairDesk',
 	prefect: 'Prefect',
 	productive: 'Productive',
@@ -2853,6 +2879,7 @@ export const ProviderDisplayNames = {
 	sierrainteractive: 'Sierra Interactive',
 	signoz: 'SigNoz',
 	simplybook: 'SimplyBook.me',
+	skilljar: 'Skilljar',
 	smallestai: 'Smallest AI',
 	snovio: 'Snov.io',
 	slicktext: 'SlickText',
@@ -2865,6 +2892,7 @@ export const ProviderDisplayNames = {
 	tavus: 'Tavus',
 	tawkto: 'tawk.to',
 	teamupcalendar: 'Teamup Calendar',
+	teamworkdesk: 'Teamwork Desk',
 	temporal: 'Temporal',
 	tidio: 'Tidio',
 	trengo: 'Trengo',
@@ -2927,6 +2955,7 @@ export const ProviderDisplayNames = {
 	imejisio: 'Imejis.io',
 	imgbb: 'ImgBB',
 	imgix: 'Imgix',
+	impact: 'impact.com',
 	importly: 'Importly',
 	inboxkit: 'InboxKit',
 	incidentio: 'incident.io',
@@ -3037,6 +3066,8 @@ export const ProviderDisplayNames = {
 	leadocean: 'LeadOcean',
 	leadsforge: 'LeadsForge',
 	leadsimple: 'LeadSimple',
+	leadsquared: 'LeadSquared',
+	leapcrm: 'Leap CRM',
 	leapsome: 'Leapsome',
 	learnworlds: 'LearnWorlds',
 	leewou: 'Leewou',
@@ -3263,6 +3294,7 @@ export const ProviderDisplayNames = {
 	onedesk: 'OneDesk',
 	onedrive: 'OneDrive',
 	oneflow: 'Oneflow',
+	onelogin: 'OneLogin',
 	onenote: 'OneNote',
 	onepassword: '1Password',
 	onesignal: 'OneSignal',
@@ -3904,12 +3936,14 @@ export const ProviderDisplayNames = {
 	workday: 'Workday',
 	workdayadaptiveplanning: 'Workday Adaptive Planning',
 	workflowy: 'Workflowy',
+	workfront: 'Adobe Workfront',
 	workiom: 'Workiom',
 	workiz: 'Workiz',
 	workos: 'WorkOS',
 	worksnaps: 'Worksnaps',
 	worldbank: 'World Bank',
 	worldnewsapi: 'World News API',
+	wpforms: 'WPForms',
 	wrike: 'Wrike',
 	writer: 'Writer',
 	wufoo: 'Wufoo',
@@ -4084,6 +4118,7 @@ export type AllProviders =
 	| 'arizephoenix'
 	| 'artificialanalysis'
 	| 'arxiv'
+	| 'aryeo'
 	| 'aryn'
 	| 'asana'
 	| 'ascora'
@@ -4107,6 +4142,7 @@ export type AllProviders =
 	| 'aviato'
 	| 'avoma'
 	| 'aweber'
+	| 'awork'
 	| 'aws'
 	| 'axiom'
 	| 'axonaut'
@@ -4116,6 +4152,7 @@ export type AllProviders =
 	| 'backblaze'
 	| 'backendless'
 	| 'bamboohr'
+	| 'bandwidth'
 	| 'bannerbear'
 	| 'bart'
 	| 'base44'
@@ -4288,6 +4325,7 @@ export type AllProviders =
 	| 'clicksend'
 	| 'clickup'
 	| 'clientary'
+	| 'clientify'
 	| 'climatiq'
 	| 'clio'
 	| 'clockify'
@@ -4386,6 +4424,7 @@ export type AllProviders =
 	| 'customgpt'
 	| 'customjs'
 	| 'cuttly'
+	| 'cvent'
 	| 'd2lbrightspace'
 	| 'dadataru'
 	| 'daffy'
@@ -4468,6 +4507,7 @@ export type AllProviders =
 	| 'dolibarr'
 	| 'domo'
 	| 'donately'
+	| 'doorloop'
 	| 'doppler'
 	| 'dopplermarketingautomation'
 	| 'dotdigital'
@@ -4776,6 +4816,7 @@ export type AllProviders =
 	| 'hyros'
 	| 'immich'
 	| 'inngest'
+	| 'instapage'
 	| 'invoiceninja'
 	| 'jellyfin'
 	| 'jobtread'
@@ -4805,6 +4846,7 @@ export type AllProviders =
 	| 'mindee'
 	| 'nifty'
 	| 'ninety'
+	| 'ninjaforms'
 	| 'officernd'
 	| 'novu'
 	| 'onepagecrm'
@@ -4825,6 +4867,7 @@ export type AllProviders =
 	| 'pocketbase'
 	| 'portainer'
 	| 'proxmox'
+	| 'pushpress'
 	| 'repairdesk'
 	| 'prefect'
 	| 'productive'
@@ -4841,6 +4884,7 @@ export type AllProviders =
 	| 'sierrainteractive'
 	| 'signoz'
 	| 'simplybook'
+	| 'skilljar'
 	| 'smallestai'
 	| 'snovio'
 	| 'slicktext'
@@ -4853,6 +4897,7 @@ export type AllProviders =
 	| 'tavus'
 	| 'tawkto'
 	| 'teamupcalendar'
+	| 'teamworkdesk'
 	| 'temporal'
 	| 'tidio'
 	| 'trengo'
@@ -4915,6 +4960,7 @@ export type AllProviders =
 	| 'imejisio'
 	| 'imgbb'
 	| 'imgix'
+	| 'impact'
 	| 'importly'
 	| 'inboxkit'
 	| 'incidentio'
@@ -5025,6 +5071,8 @@ export type AllProviders =
 	| 'leadocean'
 	| 'leadsforge'
 	| 'leadsimple'
+	| 'leadsquared'
+	| 'leapcrm'
 	| 'leapsome'
 	| 'learnworlds'
 	| 'leewou'
@@ -5251,6 +5299,7 @@ export type AllProviders =
 	| 'onedesk'
 	| 'onedrive'
 	| 'oneflow'
+	| 'onelogin'
 	| 'onenote'
 	| 'onepassword'
 	| 'onesignal'
@@ -5892,12 +5941,14 @@ export type AllProviders =
 	| 'workday'
 	| 'workdayadaptiveplanning'
 	| 'workflowy'
+	| 'workfront'
 	| 'workiom'
 	| 'workiz'
 	| 'workos'
 	| 'worksnaps'
 	| 'worldbank'
 	| 'worldnewsapi'
+	| 'wpforms'
 	| 'wrike'
 	| 'writer'
 	| 'wufoo'

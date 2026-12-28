@@ -1,0 +1,387 @@
+---
+title: "impact.com API: Brand Deals"
+sidebarTitle: "Brand Deals"
+description: "impact.com API reference for Brand Deals: 5 `impact.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [impact.com API reference](/plugins/impact/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`brandDeals.create`
+
+Create a deal, such as 20 % off, that partners can promote from StartDate on. Without RestrictedMediaPartners or RestrictedMediaPartnerGroups every partner sees it. Ads and promo codes of a deal start and end with it when SynchAdsPromoCodes is true. DiscountPercent is in percent, amounts are in whole currency units.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.impact.api.brandDeals.create({
+	body: {
+		CampaignId: 999999999,
+		Name: 'Name',
+		Scope: 'PRODUCT',
+		Type: 'BOGO',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+| `BrandId` | `number \| string` | No | Only for an agency: the ID of the brand to work for, from agencyBrands.list. |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  CampaignId: number | string,
+  Name: string,
+  Scope: PRODUCT | CATEGORY | ENTIRE_STORE,
+  Type: BOGO | GENERAL_SALE | FREE_SHIPPING | GIFT_WITH_PURCHASE | REBATE,
+  Description?: string,
+  StartDate?: string,
+  EndDate?: string,
+  SynchAdsPromoCodes?: boolean,
+  ProductName?: string,
+  Categories?: string,
+  RestrictedMediaPartners?: string,
+  RestrictedMediaPartnerGroups?: string,
+  DefaultPromoCode?: string,
+  DiscountType?: FIXED | PERCENT | PERCENT_RANGE | PERCENT_MAXIMUM,
+  DiscountAmount?: number,
+  DiscountCurrency?: string,
+  DiscountPercent?: number,
+  Gift?: string,
+  RebateAmount?: number,
+  RebateCurrency?: string,
+  BogoBuyName?: string,
+  BogoBuyQuantity?: number,
+  BogoBuyScope?: PRODUCT | CATEGORY,
+  BogoGetName?: string,
+  BogoGetQuantity?: number,
+  BogoGetScope?: PRODUCT | CATEGORY,
+  BogoGetDiscountType?: FREE | AMOUNT | PERCENT,
+  BogoGetDiscountAmount?: number,
+  BogoGetDiscountPercent?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Status` | `string \| null` | No | — |
+| `Uri` | `string \| null` | No | — |
+
+
+
+---
+
+## delete
+
+`brandDeals.delete`
+
+Delete a deal. Ads and codes that are tied to it can end. It cannot be undone.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.impact.api.brandDeals.delete({ DealId: 'example-deal-id' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `DealId` | `number \| string` | Yes | The unique identifier for the deal to delete. |
+| `BrandId` | `number \| string` | No | Only for an agency: the ID of the brand to work for, from agencyBrands.list. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Status` | `string \| null` | No | — |
+
+
+
+---
+
+## get
+
+`brandDeals.get`
+
+Read one deal.
+
+**Risk:** `read`
+
+```ts
+await corsair.impact.api.brandDeals.get({ DealId: '7001' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `DealId` | `number \| string` | Yes | The unique identifier for the deal. |
+| `BrandId` | `number \| string` | No | Only for an agency: the ID of the brand to work for, from agencyBrands.list. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Id` | `number \| string \| null` | No | — |
+| `Name` | `string \| null` | No | — |
+| `Description` | `string \| null` | No | — |
+| `CampaignId` | `number \| string \| null` | No | — |
+| `State` | `string \| null` | No | — |
+| `Type` | `string \| null` | No | — |
+| `Scope` | `string \| null` | No | — |
+| `Products` | `object[] \| null` | No | — |
+| `Categories` | `string \| null` | No | — |
+| `DiscountType` | `string \| null` | No | — |
+| `DiscountAmount` | `number \| string \| null` | No | — |
+| `DiscountCurrency` | `string \| null` | No | — |
+| `MinimumPurchaseAmount` | `number \| string \| null` | No | — |
+| `MinimumPurchaseAmountCurrency` | `string \| null` | No | — |
+| `MaximumSavingsAmount` | `number \| string \| null` | No | — |
+| `MaximumSavingsCurrency` | `string \| null` | No | — |
+| `DiscountPercent` | `number \| string \| null` | No | — |
+| `DiscountMaximumPercent` | `number \| string \| null` | No | — |
+| `DiscountPercentRangeStart` | `number \| string \| null` | No | — |
+| `DiscountPercentRangeEnd` | `number \| string \| null` | No | — |
+| `Gift` | `string \| null` | No | — |
+| `RebateAmount` | `number \| string \| null` | No | — |
+| `RebateCurrency` | `string \| null` | No | — |
+| `DefaultPromoCode` | `string \| null` | No | — |
+| `StartDate` | `string \| null` | No | — |
+| `EndDate` | `string \| null` | No | — |
+| `SynchAdsPromoCodes` | `boolean \| null` | No | — |
+| `RestrictedMediaPartners` | `string[] \| null` | No | — |
+| `RestrictedMediaPartnerGroups` | `string[] \| null` | No | — |
+| `Uri` | `string \| null` | No | — |
+| `BogoBuyQuantity` | `number \| string \| null` | No | — |
+| `BogoBuyScope` | `string \| null` | No | — |
+| `BogoBuyName` | `string \| null` | No | — |
+| `BogoBuyImageUrl` | `string \| null` | No | — |
+| `BogoGetQuantity` | `number \| string \| null` | No | — |
+| `BogoGetScope` | `string \| null` | No | — |
+| `BogoGetName` | `string \| null` | No | — |
+| `BogoGetImageUrl` | `string \| null` | No | — |
+| `BogoGetDiscountType` | `string \| null` | No | — |
+| `BogoGetDiscountAmount` | `number \| string \| null` | No | — |
+| `BogoGetDiscountCurrency` | `string \| null` | No | — |
+| `BogoGetDiscountPercent` | `number \| string \| null` | No | — |
+| `PurchaseLimitQuantity` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="Products full type">
+
+```text
+{
+  ProductName?: string | null,
+  ProductImageUrl?: string | null,
+  ProductBeforePriceAmount?: number | string | null,
+  ProductBeforePriceCurrency?: string | null,
+  ProductAfterPriceAmount?: number | string | null,
+  ProductAfterPriceCurrency?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`brandDeals.list`
+
+List the deals that partners can promote.
+
+**Risk:** `read`
+
+```ts
+await corsair.impact.api.brandDeals.list({ Page: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `CampaignId` | `number \| string` | No | Filter deals by the ID of the associated campaign. |
+| `Scope` | `PRODUCT \| CATEGORY \| ENTIRE_STORE` | No | Filter deals by the extent to which they apply. |
+| `State` | `ACTIVE \| EXPIRED \| PENDING` | No | Filter deals by their current state. |
+| `Type` | `GENERAL_SALE \| FREE_SHIPPING \| GIFT_WITH_PURCHASE \| REBATE \| BOGO` | No | Filter deals by what they do. |
+| `Page` | `number` | No | The first page is 1. |
+| `PageSize` | `number` | No | Records on a page. The usual size is 1000. |
+| `BrandId` | `number \| string` | No | Only for an agency: the ID of the brand to work for, from agencyBrands.list. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Deals` | `object[]` | Yes | — |
+| `@page` | `string \| null` | No | — |
+| `@numpages` | `string \| null` | No | — |
+| `@pagesize` | `string \| null` | No | — |
+| `@total` | `string \| null` | No | — |
+| `@nextpageuri` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="Deals full type">
+
+```text
+{
+  Id?: number | string | null,
+  Name?: string | null,
+  Description?: string | null,
+  CampaignId?: number | string | null,
+  State?: string | null,
+  Type?: string | null,
+  Scope?: string | null,
+  Products?: {
+    ProductName?: string | null,
+    ProductImageUrl?: string | null,
+    ProductBeforePriceAmount?: number | string | null,
+    ProductBeforePriceCurrency?: string | null,
+    ProductAfterPriceAmount?: number | string | null,
+    ProductAfterPriceCurrency?: string | null
+  }[] | null,
+  Categories?: string | null,
+  DiscountType?: string | null,
+  DiscountAmount?: number | string | null,
+  DiscountCurrency?: string | null,
+  MinimumPurchaseAmount?: number | string | null,
+  MinimumPurchaseAmountCurrency?: string | null,
+  MaximumSavingsAmount?: number | string | null,
+  MaximumSavingsCurrency?: string | null,
+  DiscountPercent?: number | string | null,
+  DiscountMaximumPercent?: number | string | null,
+  DiscountPercentRangeStart?: number | string | null,
+  DiscountPercentRangeEnd?: number | string | null,
+  Gift?: string | null,
+  RebateAmount?: number | string | null,
+  RebateCurrency?: string | null,
+  DefaultPromoCode?: string | null,
+  StartDate?: string | null,
+  EndDate?: string | null,
+  SynchAdsPromoCodes?: boolean | null,
+  RestrictedMediaPartners?: string[] | null,
+  RestrictedMediaPartnerGroups?: string[] | null,
+  Uri?: string | null,
+  BogoBuyQuantity?: number | string | null,
+  BogoBuyScope?: string | null,
+  BogoBuyName?: string | null,
+  BogoBuyImageUrl?: string | null,
+  BogoGetQuantity?: number | string | null,
+  BogoGetScope?: string | null,
+  BogoGetName?: string | null,
+  BogoGetImageUrl?: string | null,
+  BogoGetDiscountType?: string | null,
+  BogoGetDiscountAmount?: number | string | null,
+  BogoGetDiscountCurrency?: string | null,
+  BogoGetDiscountPercent?: number | string | null,
+  PurchaseLimitQuantity?: number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`brandDeals.update`
+
+Change a deal that partners promote. Fields you leave out stay. DiscountPercent is in percent, amounts are in whole currency units.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.impact.api.brandDeals.update({
+	DealId: 'example-deal-id',
+	body: { EndDate: '2027-06-30T23:59:59Z' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `DealId` | `number \| string` | Yes | The unique identifier for the deal to update. |
+| `body` | `object` | Yes | — |
+| `BrandId` | `number \| string` | No | Only for an agency: the ID of the brand to work for, from agencyBrands.list. |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  Description?: string,
+  StartDate?: string,
+  EndDate?: string,
+  Name?: string,
+  SynchAdsPromoCodes?: boolean,
+  DealScope?: string,
+  DiscountType?: string,
+  DiscountAmount?: number,
+  DiscountPercent?: number,
+  DiscountPercentRangeStart?: number,
+  DiscountPercentRangeEnd?: number,
+  DiscountMaximumPercent?: number,
+  Gift?: string,
+  RebateAmount?: number,
+  BogoBuyName?: string,
+  BogoBuyQuantity?: number,
+  BogoBuyScope?: string,
+  BogoBuyImageFileName?: string,
+  BogoGetName?: string,
+  BogoGetQuantity?: number,
+  BogoGetScope?: string,
+  BogoGetDiscountType?: string,
+  BogoGetDiscountAmount?: number,
+  BogoGetDiscountPercent?: number,
+  BogoGetImageFileName?: string,
+  ProductName?: string,
+  ProductFileName?: string,
+  RegularPrice?: number,
+  DealPrice?: number,
+  PurchaseLimitQuantity?: number,
+  Categories?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Status` | `string \| null` | No | — |
+| `Uri` | `string \| null` | No | — |
+
+
+
+---
+

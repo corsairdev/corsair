@@ -1,0 +1,449 @@
+---
+title: "Cvent API: Emails"
+sidebarTitle: "Emails"
+description: "Cvent API reference for Emails: 5 `cvent.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Cvent API reference](/plugins/cvent/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## getSendStatus
+
+`emails.getSendStatus`
+
+See for each attendee whether an email went out.
+
+**Risk:** `read`
+
+```ts
+await corsair.cvent.api.emails.getSendStatus({ emailRequestId: '2A941E55-3367-4C50-B21B-B6A7613DFB23' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `emailRequestId` | `string \| number` | Yes | Used to get status of emails which were sent with this email request ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `created` | `string \| number \| null` | No | — |
+| `createdBy` | `string \| number \| null` | No | — |
+| `lastModified` | `string \| number \| null` | No | — |
+| `lastModifiedBy` | `string \| number \| null` | No | — |
+| `requestId` | `string \| number \| null` | No | — |
+| `status` | `string \| number` | Yes | — |
+| `description` | `string \| number \| null` | No | — |
+| `event` | `object \| null` | No | — |
+| `email` | `object \| null` | No | — |
+| `resendToPreviousRecipients` | `boolean \| number \| string \| null` | No | — |
+| `attendeeResponses` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="event full type">
+
+```text
+{
+  id?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="email full type">
+
+```text
+{
+  id?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="attendeeResponses full type">
+
+```text
+{
+  id?: string | number | null,
+  status?: string | number | null,
+  errorMessage?: string | number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`emails.list`
+
+List emails that were sent, with whether they were opened or clicked.
+
+**Risk:** `read`
+
+```ts
+await corsair.cvent.api.emails.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `before` | `string` | No | Only what was made or changed up to this time. |
+| `after` | `string` | No | Only what was made or changed from this time on. |
+| `limit` | `number` | No | How many to give on a page. Left out, Cvent uses 100. |
+| `token` | `string` | No | Next page: paging.nextToken of the page before. Leave the filter as it was. |
+| `filter` | `string` | No | Filter, such as event.id eq '04ca6ae2-0dc3-487b-953e-86d6abbdf7d3'. Fields: event.id, attendee.id, contact.id, status, lastModified, le. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `paging` | `object \| null` | No | — |
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="paging full type">
+
+```text
+{
+  previousToken?: string | number | null,
+  nextToken?: string | number | null,
+  currentToken?: string | number | null,
+  limit?: number | string | null,
+  totalCount?: number | string | null,
+  _links?: {
+    next?: {
+      href?: string | number | null
+    } | null,
+    self?: {
+      href?: string | number | null
+    } | null,
+    prev?: {
+      href?: string | number | null
+    } | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  created?: string | number | null,
+  createdBy?: string | number | null,
+  lastModified?: string | number | null,
+  lastModifiedBy?: string | number | null,
+  id?: string | number | null,
+  event?: {
+    id?: string | number | null
+  } | null,
+  contact?: {
+    id?: string | number | null
+  } | null,
+  attendee?: {
+    id?: string | number | null
+  } | null,
+  subject?: string | number | null,
+  from?: string | number | null,
+  to?: string | number | null,
+  type?: string | number | null,
+  sent?: string | number | null,
+  status?: string | number | null,
+  undeliverable?: boolean | number | string | null,
+  opened?: boolean | number | string | null,
+  firstOpened?: string | number | null,
+  clicked?: boolean | number | string | null,
+  firstClicked?: string | number | null,
+  bounced?: boolean | number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listBounces
+
+`emails.listBounces`
+
+List emails that bounced.
+
+**Risk:** `read`
+
+```ts
+await corsair.cvent.api.emails.listBounces({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `before` | `string` | No | Only what was made or changed up to this time. |
+| `after` | `string` | No | Only what was made or changed from this time on. |
+| `limit` | `number` | No | How many to give on a page. Left out, Cvent uses 100. |
+| `token` | `string` | No | Next page: paging.nextToken of the page before. Leave the filter as it was. |
+| `filter` | `string` | No | Filter, such as productLine eq 'EVENT'. Fields: created, le, productLine, emailType, recipient.id, productId, emailId. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `paging` | `object \| null` | No | — |
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="paging full type">
+
+```text
+{
+  previousToken?: string | number | null,
+  nextToken?: string | number | null,
+  currentToken?: string | number | null,
+  limit?: number | string | null,
+  _links?: {
+    next?: {
+      href?: string | number | null
+    } | null,
+    self?: {
+      href?: string | number | null
+    } | null,
+    prev?: {
+      href?: string | number | null
+    } | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  recipient?: {
+    id?: string | number | null,
+    firstName?: string | number | null,
+    lastName?: string | number | null,
+    emailAddress?: string | number | null
+  } | null,
+  bounceReason?: string | number | null,
+  bounceDateTime?: string | number | null,
+  smtpCode?: number | string | null,
+  dsnDiagnostics?: string | number | null,
+  optOut?: boolean | number | string | null,
+  subject?: string | number | null,
+  productLine?: string | number | null,
+  productId?: string | number | null,
+  emailType?: string | number | null,
+  emailId?: string | number | null,
+  created?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listForEvent
+
+`emails.listForEvent`
+
+List the emails set up for an event. emails.send needs the id of one.
+
+**Risk:** `read`
+
+```ts
+await corsair.cvent.api.emails.listForEvent({ eventId: '3fa85f64-5717-4562-b3fc-2c963f66afa6' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `eventId` | `string \| number` | Yes | Unique ID of an event |
+| `before` | `string` | No | Only what was made or changed up to this time. |
+| `after` | `string` | No | Only what was made or changed from this time on. |
+| `limit` | `number` | No | How many to give on a page. Left out, Cvent uses 100. |
+| `token` | `string` | No | Next page: paging.nextToken of the page before. Leave the filter as it was. |
+| `filter` | `string` | No | Filter, such as id eq 'a150f1ee-6c54-4b01-90e6-d701748f0851'. Fields: id, name, ne, active, created, le, createdBy, lastModified, lastModifiedBy, invitationList.id. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `paging` | `object \| null` | No | — |
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="paging full type">
+
+```text
+{
+  nextToken?: string | number | null,
+  currentToken?: string | number | null,
+  limit?: number | string | null,
+  totalCount?: number | string | null,
+  _links?: {
+    next?: {
+      href?: string | number | null
+    } | null,
+    self?: {
+      href?: string | number | null
+    } | null,
+    prev?: {
+      href?: string | number | null
+    } | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  created?: string | number | null,
+  createdBy?: string | number | null,
+  lastModified?: string | number | null,
+  lastModifiedBy?: string | number | null,
+  name?: string | number | null,
+  subject?: string | number | null,
+  fromName?: string | number | null,
+  fromEmail?: string | number | null,
+  plaintextBody?: string | number | null,
+  htmlBody?: string | number | null,
+  locale?: string | number | null,
+  clickTrackingEnabled?: boolean | number | string | null,
+  replyToName?: string | number | null,
+  replyToEmail?: string | number | null,
+  id?: string | number | null,
+  active?: boolean | number | string | null,
+  invitationList?: {
+    id?: string | number | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## send
+
+`emails.send`
+
+Send an email of an event to attendees who are on its invitation list, at once. resendToPreviousRecipients decides about people who got it before. The reply is about the request: emails.getSendStatus shows whether each one went out.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.cvent.api.emails.send({
+	event: { id: '3fa85f64-5717-4562-b3fc-2c963f66afa6' },
+	email: { id: 'a150f1ee-6c54-4b01-90e6-d701748f0851' },
+	resendToPreviousRecipients: false,
+	attendees: ['8d9f2b14-6c1e-4b0a-9f55-0a5c1d2e3f40'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `object` | Yes | Details of the event. |
+| `email` | `object` | Yes | Details of an email to be send. |
+| `resendToPreviousRecipients` | `boolean` | Yes | true to send it again to people who got it before, false to leave them out. |
+| `attendees` | `string[]` | Yes | Attendees who get it: their attendee ids. |
+
+<AccordionGroup>
+<Accordion title="event full type">
+
+```text
+{
+  id: string | number
+}
+```
+</Accordion>
+
+<Accordion title="email full type">
+
+```text
+{
+  id: string | number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `created` | `string \| number \| null` | No | — |
+| `createdBy` | `string \| number \| null` | No | — |
+| `lastModified` | `string \| number \| null` | No | — |
+| `lastModifiedBy` | `string \| number \| null` | No | — |
+| `requestId` | `string \| number` | Yes | — |
+| `status` | `string \| number \| null` | No | — |
+| `description` | `string \| number \| null` | No | — |
+| `event` | `object \| null` | No | — |
+| `email` | `object \| null` | No | — |
+| `resendToPreviousRecipients` | `boolean \| number \| string \| null` | No | — |
+| `attendeeResponses` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="event full type">
+
+```text
+{
+  id?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="email full type">
+
+```text
+{
+  id?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="attendeeResponses full type">
+
+```text
+{
+  id?: string | number | null,
+  status?: string | number | null,
+  errorMessage?: string | number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

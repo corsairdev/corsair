@@ -1,0 +1,136 @@
+---
+title: "Adobe Workfront API: Baselines"
+sidebarTitle: "Baselines"
+description: "Adobe Workfront API reference for Baselines: 2 `workfront.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Adobe Workfront API reference](/plugins/workfront/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`baselines.create`
+
+Create a baseline. It keeps the dates, work and costs of a project as they are now, to compare later.
+
+**Risk:** `write`
+
+```ts
+await corsair.workfront.api.baselines.create({
+	body: { projectID: '4c78821c0000d6fa8d5e52f07a1d54d0', name: 'Before the change' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  projectID: string,
+  name: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  ID: string,
+  name?: string | null,
+  objCode?: string | null
+} | {
+  ID: string,
+  name?: string | null,
+  objCode?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`baselines.list`
+
+Find baselines: snapshots of a project.
+
+**Risk:** `read`
+
+```ts
+await corsair.workfront.api.baselines.list({
+	filters: { name: 'launch', name_Mod: 'cicontains' },
+	fields: ['name', 'status'],
+	sort: [{ field: 'ID' }],
+	limit: 50,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `filters` | `Record<string, string \| number \| boolean \| (string \| number)[]>` | No | What to look for, such as &#123;"status":"CUR","name":"launch","name_Mod":"cicontains"&#125;. A name with _Mod says how: eq, ne, gte, lte, lt, in, notin, contains, cicontains (any case), isnull, notnull, or between with _Range for the end. owner:name looks into a linked record, DE:Region into a custom field, and OR:1:status starts another way to match. $$USER.ID is the connected account, which is not a person with a server-to-server credential, and $$TODAY today, as in $$TODAY-7d. Names and values are case-sensitive. |
+| `fields` | `string[]` | No | More fields for each record, such as plannedCompletionDate, owner:name for a linked record, tasks:* for a list in it, or DE:Region for a custom field. |
+| `sort` | `object[]` | No | Needed with first, so that no record is missed or comes twice. ID works for every kind of record. |
+| `limit` | `number` | No | How many to return. Workfront returns 100 when it is left out. |
+| `first` | `number` | No | How many to skip, for the next page. |
+
+<AccordionGroup>
+<Accordion title="sort full type">
+
+```text
+{
+  field: string,
+  direction?: asc | desc
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  ID: string,
+  name?: string | null,
+  objCode?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

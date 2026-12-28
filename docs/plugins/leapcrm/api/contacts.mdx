@@ -1,0 +1,118 @@
+---
+title: "Leap CRM API: Contacts"
+sidebarTitle: "Contacts"
+description: "Leap CRM API reference for Contacts: 1 `leapcrm.api.*` operation with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Leap CRM API reference](/plugins/leapcrm/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## list
+
+`contacts.list`
+
+List the contacts, who can belong to several jobs, with phones, emails and jobs. phone finds a number however it is written.
+
+**Risk:** `read`
+
+```ts
+await corsair.leapcrm.api.contacts.list({ limit: 20, page: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `phone` | `string` | No | — |
+| `email` | `string` | No | — |
+| `name` | `string` | No | — |
+| `job_id` | `number \| string` | No | — |
+| `limit` | `number` | No | How many on a page, up to 100. Leap takes 10 when you leave it out. |
+| `page` | `number` | No | Which page, from 1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `meta` | `object \| null` | No | — |
+| `status` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | string | null,
+  first_name?: string | null,
+  last_name?: string | null,
+  full_name?: string | null,
+  company_name?: string | null,
+  type?: string | null,
+  is_primary?: string | number | boolean | null,
+  created_at?: string | {
+    date: string
+  } | null,
+  updated_at?: string | {
+    date: string
+  } | null,
+  address?: {
+    data?: {
+      id?: number | string | null,
+      address?: string | null,
+      city?: string | null,
+      state_id?: number | string | null,
+      country_id?: number | string | null,
+      zip?: number | string | null
+    } | JsonValue[] | null
+  } | null,
+  phones?: {
+    data?: {
+      id?: number | string | null,
+      label?: string | null,
+      number?: number | string | null,
+      ext?: JsonValue | null,
+      is_primary?: string | number | boolean | null
+    }[] | null
+  } | null,
+  emails?: {
+    data?: {
+      id?: number | string | null,
+      email?: string | null,
+      is_primary?: string | number | boolean | null
+    }[] | null
+  } | null,
+  jobs?: {
+    data?: {
+      id?: number | string | null
+    }[] | null
+  } | null
+}[]
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  pagination?: {
+    total?: number | string | null,
+    count?: number | string | null,
+    per_page?: number | string | null,
+    current_page?: number | string | null,
+    total_pages?: number | string | null,
+    links?: JsonValue | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

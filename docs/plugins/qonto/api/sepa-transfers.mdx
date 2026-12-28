@@ -38,7 +38,7 @@ await corsair.qonto.api.sepaTransfers.cancel({ id: 'a1b2c3' });
 
 `sepaTransfers.create`
 
-Send money by SEPA transfer. Run payees.verify first. It goes out at once as an instant transfer unless you set scheduled_date. Above EUR 5,000, or 10,000 to a trusted payee, and above the limits of 24 hours it goes as a normal one. A transfer of more than EUR 30,000 needs attachment_ids. Qonto may ask the person to confirm it first: the reply then says sca_required and what to do next. When the beneficiary is trusted, Qonto asks nobody, and this approval is the only check. Only settled means paid. Read it again with sepaTransfers.get. Qonto answers a used idempotency_key with its first reply. The plugin compares what that reply shows with your request, but not the attachments, which it does not show.
+Send money by SEPA transfer. Run payees.verify first. It goes out at once as an instant transfer unless you set scheduled_date. Above EUR 5,000, or 10,000 to a trusted payee, and above the limits of 24 hours it goes as a normal one. A transfer of more than EUR 30,000 needs attachment_ids. Qonto may ask the person to confirm it first: the reply then says sca_required and what to do next. When the beneficiary is trusted, Qonto asks nobody, and this approval is the only check. Only settled means paid. Read it again with sepaTransfers.get. Qonto answers a used idempotency_key with its first reply for 30 minutes. After that the same key pays again, so look at sepaTransfers.list first. The plugin compares what that reply shows with your request, but not the attachments, which it does not show.
 
 **Risk:** `destructive`
 
@@ -69,7 +69,7 @@ await corsair.qonto.api.sepaTransfers.create({
 | `payee_name` | `string` | Yes | The name of who gets the money. For a saved beneficiary it has to be the saved name: the plugin reads it and sends nothing when it differs. |
 | `match_result` | `MATCH_RESULT_MATCH \| MATCH_RESULT_CLOSE_MATCH \| MATCH_RESULT_NO_MATCH \| MATCH_RESULT_NOT_POSSIBLE \| MATCH_RESULT_UNSPECIFIED \| NAME_NOT_CHECKED` | Yes | What the check of this name answered, copied as it was. Anything but MATCH_RESULT_MATCH can mean that the money goes to someone else, so tell the user first. |
 | `body` | `object` | Yes | — |
-| `idempotency_key` | `string` | Yes | A unique text, such as a UUID: a new one for each new request, and the same one to repeat a request whose answer was lost or that had to be confirmed. A new one there can do it twice. Qonto keeps it for 30 minutes: the same text returns the first answer, even if the request differs, and nothing new is made. |
+| `idempotency_key` | `string` | Yes | A unique text, such as a UUID: a new one for each new request, and the same one to repeat a request whose answer was lost or that had to be confirmed. A new one there can do it twice. Qonto keeps it for 30 minutes: the same text returns the first answer, even if the request differs, and nothing new is made. After that the same text does it again, so look at the list first. |
 | `sca_session_token` | `string` | No | Leave it out at first. When the reply says sca_required, wait until scaSessions.get answers allow, then send the same request again, with the same idempotency_key when it has one, and the token of that reply. |
 | `sca_method` | `paired-device \| passkey` | No | How the person confirms: in the Qonto app on their phone (paired-device, the default) or with a passkey. Send the same value both times. |
 

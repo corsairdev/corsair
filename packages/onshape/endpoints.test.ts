@@ -533,28 +533,267 @@ it('brings in things from this document as a write, and from another one only wi
 		const own = JSON.parse(JSON.stringify(c.args).replaceAll(other, did));
 		expect(endpointSchemas[near].input.safeParse(own).success).toBe(true);
 	}
-	const { input } = endpointSchemas['partStudios.addFeature'];
-	const { did: _, ...tab } = cases.find(
-		(x) => x.id === 'partStudios.addFeature',
-	)!.args;
-	const takes = (feature: object) =>
-		input.safeParse({ did, ...tab, body: { feature } }).success;
-	const named = (namespace: string) => ({
-		featureType: 'a',
-		parameters: [{ value: [{ namespace }] }],
-	});
-	for (const own of ['', 'e6bed::m1', 'd' + did + '::v1::e2::m3'])
-		expect([own, takes(named(own))]).toEqual([own, true]);
-	for (const far of ['d' + other + '::v1::e2::m3', 'x::d' + other + '::e2'])
-		expect([far, takes(named(far))]).toEqual([far, false]);
-	// The code of a custom feature lives in another document and shows nothing of a model.
-	expect(
-		takes({
-			featureType: 'a',
-			namespace: 'd' + other + '::v1::e2::m3',
-			parameters: [],
+});
+it('wants an approval when a part number or a revision picks the part', async () => {
+	const did = 'e60c4803eaf2ac8be492c18e';
+	const tab = {
+		did,
+		wid: 'd2558da712764516cc9fec62',
+		eid: '6bed6b43463f6a46a37b4a22',
+	};
+	const { eid: elementId, ...workspace } = tab;
+	const own = { documentId: did, elementId };
+	const transform = [1, 0, 0, 0, 1, 0, 0, 0, 1];
+	for (const [near, far, args] of [
+		[
+			'assemblies.insertInstance',
+			'assemblies.insertInstanceFromDocument',
+			(x: Json) => ({ ...tab, body: { ...own, ...x } }),
+		],
+		[
+			'assemblies.insertInstances',
+			'assemblies.insertInstancesFromDocument',
+			(x: Json) => ({
+				...tab,
+				body: {
+					transformGroups: [{ transform, instances: [own, { ...own, ...x }] }],
+				},
+			}),
+		],
+		[
+			'drawings.create',
+			'drawings.createFromDocument',
+			(x: Json) => ({ ...workspace, body: { drawingName: 'a', ...x } }),
+		],
+		[
+			'elements.updateReferences',
+			'elements.updateReferencesToDocument',
+			(x: Json) => ({
+				...tab,
+				body: {
+					referenceUpdates: [
+						{
+							fromReference: { partNumber: 'PN-1', revision: 'A' },
+							toReference: { elementId, ...x },
+						},
+					],
+				},
+			}),
+		],
+	] as [
+		keyof typeof endpointSchemas,
+		keyof typeof endpointSchemas,
+		(x: Json) => Json,
+	][]) {
+		const spy = mock().mockClear();
+		expect([
+			near,
+			endpointSchemas[near].input.safeParse(args({})).success,
+		]).toEqual([near, true]);
+		for (const x of [
+			{ partNumber: 'PN-9' },
+			{ revision: 'C' },
+			{ partNumber: 'PN-9', revision: 'C' },
+		] as Json[]) {
+			await expect(call(near, args(x))).rejects.toThrow(
+				'Use ' + far + ' for that, which asks for approval',
+			);
+			expect(endpointSchemas[far].input.safeParse(args(x)).success).toBe(true);
+		}
+		expect(spy).not.toHaveBeenCalled();
+	}
+});
+it('wants the document of a version, a microversion or a workspace, or an approval', async () => {
+	const did = 'e60c4803eaf2ac8be492c18e';
+	const wid = 'd2558da712764516cc9fec62';
+	const eid = '6bed6b43463f6a46a37b4a22';
+	const id = '405ba186c3a70e0227ab2941';
+	for (const [near, far, args, fields, field] of [
+		[
+			'elements.updateReferences',
+			'elements.updateReferencesToDocument',
+			(x: Json) => ({
+				did,
+				wid,
+				eid,
+				body: {
+					referenceUpdates: [
+						{
+							fromReference: { documentId: did },
+							toReference: { elementId: eid, ...x },
+						},
+					],
+				},
+			}),
+			['versionId', 'workspaceId'],
+			'documentId',
+		],
+		[
+			'drawings.create',
+			'drawings.createFromDocument',
+			(x: Json) => ({
+				did,
+				wid,
+				body: { drawingName: 'a', elementId: eid, ...x },
+			}),
+			[
+				'externalDocumentVersionId',
+				'documentMicroversionId',
+				'elementMicroversionId',
+				'workspaceId',
+			],
+			'externalDocumentId',
+		],
+	] as [
+		keyof typeof endpointSchemas,
+		keyof typeof endpointSchemas,
+		(x: Json) => Json,
+		string[],
+		string,
+	][]) {
+		const spy = mock().mockClear();
+		const takes = (name: keyof typeof endpointSchemas, x: Json) =>
+			endpointSchemas[name].input.safeParse(args(x)).success;
+		for (const name of fields) {
+			const error = call(near, args({ [name]: id }));
+			await expect(error).rejects.toThrow(
+				'Give the ' + field + ' of this version',
+			);
+			await expect(error).rejects.toThrow(
+				'Use ' + far + ' for that, which asks for approval',
+			);
+			expect([
+				name,
+				takes(near, { [name]: id, [field]: did }),
+				takes(far, { [name]: id }),
+			]).toEqual([name, true, true]);
+		}
+		// This workspace is in the address already.
+		expect(takes(near, { workspaceId: wid })).toBe(true);
+		expect(spy).not.toHaveBeenCalled();
+	}
+	// An instance always names its document.
+	for (const name of ['versionId', 'microversionId']) {
+		const instance = { elementId: eid, [name]: id };
+		const transform = [1, 0, 0, 0, 1, 0, 0, 0, 1];
+		await expect(
+			call('assemblies.insertInstance', { did, wid, eid, body: instance }),
+		).rejects.toThrow('body.documentId');
+		await expect(
+			call('assemblies.insertInstances', {
+				did,
+				wid,
+				eid,
+				body: { transformGroups: [{ transform, instances: [instance] }] },
+			}),
+		).rejects.toThrow('documentId');
+	}
+});
+it('finds another document in every field of a feature', async () => {
+	const did = 'e60c4803eaf2ac8be492c18e';
+	const other = 'a1b2c3d4e5f6a7b8c9d0e1f2';
+	const eid = '6bed6b43463f6a46a37b4a22';
+	const tab = { did, wid: 'd2558da712764516cc9fec62', eid };
+	const namespace = 'd' + other + '::v' + eid + '::e' + eid + '::m' + eid;
+	const path = other + '/' + eid + '/' + eid;
+	const one = (parameter: Json) => ({ parameters: [parameter] });
+	const far: Json[] = [
+		one({ namespace }),
+		one({ namespace: 'd' + did + '::v1::' + namespace }),
+		one({ value: [{ namespace }] }),
+		one({ documentId: other, documentVersionId: eid, elementId: eid }),
+		one({ imports: [{ importedExternalDocumentId: other }] }),
+		one({ imports: [{ path }] }),
+		one({ blobImport: { path } }),
+		{ documentId: other, versionId: eid, elementId: eid },
+		{ referenceNamespace: namespace },
+		{ referenceParameter: { namespace } },
+		{ parameterLibraries: [{ namespace }] },
+		{ entities: [{ namespace }] },
+		{ subFeatures: [{ namespace }] },
+	];
+	const near: Json[] = [
+		{},
+		one({ namespace: '' }),
+		one({ namespace: 'e' + eid + '::m' + eid }),
+		one({ namespace: 'd' + did + '::v1::e2::m3', documentId: did }),
+		one({ documentId: '', path: eid }),
+		one({
+			imports: [
+				{ path: did + '/' + eid + '/' + eid },
+				{ path: 'onshape/std/geometry.fs' },
+			],
 		}),
-	).toBe(true);
+		one({ queries: [{ path: ['MKhFHSrTd3p9Kn3aC'] }] }),
+		// Only the code of a custom feature lives there.
+		{ namespace },
+	];
+	const whole = { featureId: 'A', featureType: 'a', name: 'a' };
+	const single = (feature: Json) => ({
+		...tab,
+		body: { feature: { ...whole, ...feature } },
+	});
+	for (const [id, args, text] of [
+		[
+			'partStudios.addFeature',
+			single,
+			'Use partStudios.addFeatureFromDocument for that',
+		],
+		[
+			'partStudios.updateFeature',
+			(f) => ({ ...single(f), fid: 'A' }),
+			'Use partStudios.updateFeatureFromDocument for that',
+		],
+		[
+			'partStudios.updateFeatures',
+			(f) => ({ ...tab, body: { features: [whole, { ...whole, ...f }] } }),
+			'Use partStudios.updateFeatureFromDocument for that',
+		],
+		[
+			'assemblies.addFeature',
+			single,
+			'This feature names another document, which is not possible here',
+		],
+		[
+			'assemblies.updateFeature',
+			(f) => ({ ...single(f), fid: 'A' }),
+			'This feature names another document, which is not possible here',
+		],
+	] as [keyof typeof endpointSchemas, (feature: Json) => Json, string][]) {
+		const spy = mock().mockClear();
+		for (const f of far) await expect(call(id, args(f))).rejects.toThrow(text);
+		expect(spy).not.toHaveBeenCalled();
+		for (const f of near)
+			expect([
+				id,
+				f,
+				endpointSchemas[id].input.safeParse(args(f)).success,
+			]).toEqual([id, f, true]);
+	}
+});
+it('shows a derived part with the parameters of the Derived feature', () => {
+	const derived = cases
+		.map((c) => (c.args.body as Json | undefined)?.feature as Json | undefined)
+		.filter((f) => f?.featureType === 'importDerived');
+	expect(derived.length).toBe(2);
+	for (const f of derived) {
+		expect(f).toMatchObject({
+			btType: 'BTMFeature-134',
+			parameters: expect.arrayContaining([
+				expect.objectContaining({
+					parameterId: 'partStudio',
+					partQuery: {
+						btType: 'BTMParameterQueryList-148',
+						queries: [
+							{ btType: 'BTMIndividualQuery-138', deterministicIds: ['JHD'] },
+						],
+					},
+				}),
+			]),
+		});
+		expect(f).not.toHaveProperty('entities');
+		expect(f).not.toHaveProperty('constraints');
+	}
 });
 it('takes a plain comment for a posted one', async () => {
 	const plain = {
@@ -600,6 +839,130 @@ it('says where a refused release ended', async () => {
 		'Onshape did not take this step. releases.get shows',
 	);
 	expect(error.message).not.toContain('private');
+});
+it('says when the last attempt to take a release step failed', async () => {
+	const c = cases.find((x) => x.id === 'releases.transition')!;
+	const entry = (
+		sequenceNumber: number | null,
+		summaryState: string | null,
+		errorMessage: string | null = null,
+	) => ({
+		sequenceNumber,
+		summaryState,
+		errorMessage,
+		lastStage: 'VERSION_CREATED',
+	});
+	const release = (...transitionStatus: Json[]) => ({
+		id: 'a',
+		workflow: { state: { name: 'PENDING' } },
+		transitionStatus,
+	});
+	for (const [list, reported] of [
+		[[entry(1, 'FAILED', 'private')], 'FAILED'],
+		[[entry(1, 'FAILED_PRECOMMIT')], 'FAILED_PRECOMMIT'],
+		[
+			[
+				entry(-2, 'HEALTHY'),
+				entry(3, 'FAILED_POSTCOMMIT', 'private'),
+				entry(1, 'HEALTHY'),
+			],
+			'FAILED_POSTCOMMIT',
+		],
+		[[entry(null, null, 'private')], 'an error'],
+	] as [Json[], string][]) {
+		// The older field for a refusal can stand beside it, and says less.
+		for (const extra of [{}, { workflowError: 'private' }]) {
+			answer(c, Response.json({ ...release(...list), ...extra }));
+			const error = await refusal(c);
+			// With a 4xx the core would take it for a call that never ran.
+			expect(error).not.toHaveProperty('status');
+			expect(error.message).toContain(
+				'Onshape releases.transition: Onshape reports ' +
+					reported +
+					' for the last attempt. The step may have taken effect or not: look at workflow.state with releases.get before you try again.',
+			);
+			expect(error.message).not.toContain('private');
+		}
+	}
+	for (const list of [
+		[],
+		[entry(4, 'HEALTHY'), entry(3, 'FAILED', 'private')],
+		[entry(3, 'FAILED', 'private'), entry(4, 'IN_PROGRESS')],
+		[entry(1, 'DEGRADED_POSTCOMMIT', 'private')],
+	]) {
+		answer(c, Response.json(release(...list)));
+		expect(await call(c.id, c.args)).toEqual(release(...list));
+	}
+	// Another change of the candidate is no attempt, so an old failure in the list is not its own.
+	for (const id of [
+		'releases.update',
+		'releases.addItems',
+		'releases.removeItems',
+	]) {
+		const other = cases.find((x) => x.id === id)!;
+		answer(other, Response.json(release(entry(1, 'FAILED', 'private'))));
+		expect(await call(id, other.args)).toEqual(
+			release(entry(1, 'FAILED', 'private')),
+		);
+	}
+});
+it('says when no part number was set, and gives all rows back when some were', async () => {
+	const c = cases.find((x) => x.id === 'standardContent.setPartNumbers')!;
+	const good = { error: 'NONE', errorMessage: null };
+	const bad = { error: 'INVALID_PARAMETER_ID', errorMessage: 'private' };
+	for (const [responses, text] of [
+		[[bad], 'Onshape reports INVALID_PARAMETER_ID, so nothing was set.'],
+		[
+			[bad, { ...bad, error: 'INVALID_PARAMETER_VALUE' }],
+			'Onshape reports INVALID_PARAMETER_ID for the first part and an error for every other one, so nothing was set.',
+		],
+		[
+			[{ errorMessage: 'private' }],
+			'Onshape reports an error, so nothing was set.',
+		],
+	] as [Json[], string][]) {
+		answer(c, Response.json({ responses }));
+		const error = await refusal(c);
+		expect(error).not.toHaveProperty('status');
+		expect(error.message).toContain(text);
+		expect(error.message).not.toContain('private');
+	}
+	for (const responses of [
+		[good],
+		[bad, good],
+		[good, bad, bad],
+		[{ error: null, errorMessage: null }],
+	]) {
+		answer(c, Response.json({ responses }));
+		expect(await call(c.id, c.args)).toEqual({ responses });
+	}
+});
+it('says when the workflow of a task reports an error', async () => {
+	for (const [id, text] of [
+		[
+			'tasks.create',
+			'The task a1 was created, but Onshape reports an error in its workflow.',
+		],
+		['tasks.update', 'so the change may not be saved'],
+		['tasks.transition', 'so the step may not be taken'],
+	] as const) {
+		const c = cases.find((x) => x.id === id)!;
+		const task = {
+			id: 'a1',
+			name: 'Check the housing',
+			workflowInfo: { workflowError: null },
+		};
+		answer(c, Response.json(task));
+		expect(await call(id, c.args)).toEqual(task);
+		answer(
+			c,
+			Response.json({ ...task, workflowInfo: { workflowError: 'private' } }),
+		);
+		const error = await refusal(c);
+		expect(error).not.toHaveProperty('status');
+		expect(error.message).toContain(text);
+		expect(error.message).not.toContain('private');
+	}
 });
 it('always says if an export stays out of the document and if events are collapsed', async () => {
 	const starts = cases.filter((c) => /\.export/.test(c.id));
@@ -995,34 +1358,57 @@ it.each<[string, Json, string]>([
 			eid: '6bed6b43463f6a46a37b4a22',
 			body: {
 				feature: {
-					btType: 'BTMSketch-151',
+					btType: 'BTMFeature-134',
 					featureType: 'importDerived',
 					name: 'Derived 1',
 					parameters: [
 						{
-							btType: 'BTMParameterReferencePartStudio-3302',
-							namespace:
-								'da1b2c3d4e5f6a7b8c9d0e1f2::v405ba186c3a70e0227ab2941::e6bed6b43463f6a46a37b4a22::md2558da712764516cc9fec62',
-							parameterId: 'partStudio',
+							btType: 'BTMParameterBoolean-144',
+							parameterId: 'newUI',
+							value: true,
 						},
-					],
-					entities: [
 						{
-							btType: 'BTMSketchCurve-4',
-							geometry: {
-								btType: 'BTCurveGeometryCircle-115',
-								radius: 0.025,
-								xCenter: 0.05,
-								yCenter: 0.05,
-								xDir: 1,
-								yDir: 0,
-								clockwise: false,
+							btType: 'BTMParameterReferencePartStudio-3302',
+							parameterId: 'partStudio',
+							namespace:
+								'da1b2c3d4e5f6a7b8c9d0e1f2::v405ba186c3a70e0227ab2941::e6bed6b43463f6a46a37b4a22::m5f0c3b2a9d1e4c7788aa1122',
+							partQuery: {
+								btType: 'BTMParameterQueryList-148',
+								queries: [
+									{
+										btType: 'BTMIndividualQuery-138',
+										deterministicIds: ['JHD'],
+									},
+								],
 							},
-							centerId: 'circle-entity.center',
-							entityId: 'circle-entity',
+						},
+						{
+							btType: 'BTMParameterBoolean-144',
+							parameterId: 'preserveActiveSheetMetal',
+							value: false,
+						},
+						{
+							btType: 'BTMParameterQueryList-148',
+							parameterId: 'location',
+							queries: [],
+						},
+						{
+							btType: 'BTMParameterEnum-145',
+							parameterId: 'placement',
+							enumName: 'DerivedPlacementType',
+							value: 'AT_ORIGIN',
+						},
+						{
+							btType: 'BTMParameterBoolean-144',
+							parameterId: 'includeMateConnectors',
+							value: true,
+						},
+						{
+							btType: 'BTMParameterBoolean-144',
+							parameterId: 'includeProperties',
+							value: true,
 						},
 					],
-					constraints: [],
 				},
 			},
 		},
@@ -1037,15 +1423,56 @@ it.each<[string, Json, string]>([
 			fid: 'FcQbS4mVHkgAWcm_0',
 			body: {
 				feature: {
+					btType: 'BTMFeature-134',
 					featureId: 'FcQbS4mVHkgAWcm_0',
 					featureType: 'importDerived',
 					name: 'Derived 1',
 					parameters: [
 						{
+							btType: 'BTMParameterBoolean-144',
+							parameterId: 'newUI',
+							value: true,
+						},
+						{
 							btType: 'BTMParameterReferencePartStudio-3302',
-							namespace:
-								'da1b2c3d4e5f6a7b8c9d0e1f2::v405ba186c3a70e0227ab2941::e6bed6b43463f6a46a37b4a22::md2558da712764516cc9fec62',
 							parameterId: 'partStudio',
+							namespace:
+								'da1b2c3d4e5f6a7b8c9d0e1f2::v405ba186c3a70e0227ab2941::e6bed6b43463f6a46a37b4a22::m5f0c3b2a9d1e4c7788aa1122',
+							partQuery: {
+								btType: 'BTMParameterQueryList-148',
+								queries: [
+									{
+										btType: 'BTMIndividualQuery-138',
+										deterministicIds: ['JHD'],
+									},
+								],
+							},
+						},
+						{
+							btType: 'BTMParameterBoolean-144',
+							parameterId: 'preserveActiveSheetMetal',
+							value: false,
+						},
+						{
+							btType: 'BTMParameterQueryList-148',
+							parameterId: 'location',
+							queries: [],
+						},
+						{
+							btType: 'BTMParameterEnum-145',
+							parameterId: 'placement',
+							enumName: 'DerivedPlacementType',
+							value: 'AT_ORIGIN',
+						},
+						{
+							btType: 'BTMParameterBoolean-144',
+							parameterId: 'includeMateConnectors',
+							value: true,
+						},
+						{
+							btType: 'BTMParameterBoolean-144',
+							parameterId: 'includeProperties',
+							value: true,
 						},
 					],
 				},
@@ -1065,10 +1492,50 @@ it.each<[string, Json, string]>([
 						featureId: 'a',
 						parameters: [
 							{
+								btType: 'BTMParameterBoolean-144',
+								parameterId: 'newUI',
+								value: true,
+							},
+							{
 								btType: 'BTMParameterReferencePartStudio-3302',
-								namespace:
-									'da1b2c3d4e5f6a7b8c9d0e1f2::v405ba186c3a70e0227ab2941::e6bed6b43463f6a46a37b4a22::md2558da712764516cc9fec62',
 								parameterId: 'partStudio',
+								namespace:
+									'da1b2c3d4e5f6a7b8c9d0e1f2::v405ba186c3a70e0227ab2941::e6bed6b43463f6a46a37b4a22::m5f0c3b2a9d1e4c7788aa1122',
+								partQuery: {
+									btType: 'BTMParameterQueryList-148',
+									queries: [
+										{
+											btType: 'BTMIndividualQuery-138',
+											deterministicIds: ['JHD'],
+										},
+									],
+								},
+							},
+							{
+								btType: 'BTMParameterBoolean-144',
+								parameterId: 'preserveActiveSheetMetal',
+								value: false,
+							},
+							{
+								btType: 'BTMParameterQueryList-148',
+								parameterId: 'location',
+								queries: [],
+							},
+							{
+								btType: 'BTMParameterEnum-145',
+								parameterId: 'placement',
+								enumName: 'DerivedPlacementType',
+								value: 'AT_ORIGIN',
+							},
+							{
+								btType: 'BTMParameterBoolean-144',
+								parameterId: 'includeMateConnectors',
+								value: true,
+							},
+							{
+								btType: 'BTMParameterBoolean-144',
+								parameterId: 'includeProperties',
+								value: true,
 							},
 						],
 					},
