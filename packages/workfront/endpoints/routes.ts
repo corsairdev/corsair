@@ -41,7 +41,7 @@ export type Route = {
 	says?: Readonly<Record<string, string>>;
 	/** What a refusal looks like in a reply that seems fine, by path and value, and what it means. */
 	fails?: Readonly<{ when: Readonly<Record<string, string>>; say: string }>;
-	/** The list a finished delete answers with, empty or not, by path. */
+	/** The list that can come back empty from a finished change, by path. */
 	emptied?: string;
 	/** JSON:API: the type of the record, the path field with its ID, and the input
 	 * fields that name other records, each with its relationship and type. */
@@ -1790,6 +1790,7 @@ export const routes = {
 		says: { 'data.success': 'true' },
 		tells: ['data'],
 		mayBeEmpty: true,
+		emptied: 'data',
 	},
 	'history.list': {
 		method: 'GET',

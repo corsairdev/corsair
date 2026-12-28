@@ -274,6 +274,7 @@ export const routes = {
 		method: 'POST',
 		path: '/v1/scorecard/scores/batch',
 		body: 'json',
+		rows: { list: 'results', done: 'written' },
 		riskLevel: 'destructive',
 		description:
 			'Enter up to 100 scores in one call. Each one replaces the score and note there are for its period, and the earlier values are not kept. Take each periodStartDate from scores.get, because a day at the edge of a period can land in the one beside it. They succeed or fail one by one: read summary.failed and the error of each result, and send only the failed ones again.',

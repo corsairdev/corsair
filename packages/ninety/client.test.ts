@@ -356,3 +356,64 @@ test('handing a To-Do to somebody is its own decision, and the reply has to show
 		api.milestones.update({ id: 'm1', title: 'x' }),
 	).resolves.toMatchObject({ _id: 'm1' });
 });
+
+test('scores that all failed are not done, and the codes say why', async () => {
+	const item = { kpiId: 'k1', periodStartDate: '2026-12-01', value: 1 };
+	const failed = (code: string, index = 0) => ({
+		index,
+		kpiId: 'k1',
+		status: 'failed',
+		error: { code, message: 'private' },
+	});
+	for (const [results, why] of [
+		[[failed('future_period')], 'written (future_period).'],
+		[
+			[failed('forbidden'), failed('forbidden', 1), failed('not_found', 2)],
+			'written (forbidden, not_found).',
+		],
+		[[failed('A private text')], 'written.'],
+		[[{ index: 0, kpiId: 'k1', status: 'failed' }], 'written.'],
+		[[], 'written.'],
+	] as const) {
+		mock.mockResolvedValueOnce(
+			Response.json({
+				results,
+				summary: { written: 0, failed: results.length },
+			}),
+		);
+		const error: Error = await api.scores.enterMany({ items: [item] }).then(
+			() => new Error('no failure'),
+			(e) => e,
+		);
+		expect(error.message).toContain('shows nothing that was ' + why);
+		expect(error.message).toContain('Check the outcome before retrying.');
+		expect(error.message).not.toContain('private');
+		// Without a status, so nobody takes it for a call that never ran.
+		expect(error).not.toHaveProperty('status');
+	}
+});
+
+test('a new Rock or comment is done only when the list has it', async () => {
+	for (const run of [
+		() =>
+			api.rocks.create({
+				rock: {
+					teamId: 't1',
+					title: 'Launch',
+					dueDate: '2026-12-31',
+					statusCode: 'ON_TRACK',
+					levelCode: 'USER',
+					quarter: 'Q4',
+				},
+			}),
+		() => api.issues.addComment({ issueId: 'i1', text: 'Agreed' }),
+		() => api.todos.addComment({ id: 'd1', text: 'Agreed' }),
+	]) {
+		mock.mockResolvedValueOnce(Response.json([]));
+		await expect(run()).rejects.toThrow('Check the outcome before retrying.');
+		mock.mockResolvedValueOnce(
+			Response.json([{ _id: 'r1', userId: 'u1', text: 'Agreed' }]),
+		);
+		await expect(run()).resolves.toHaveLength(1);
+	}
+});

@@ -823,6 +823,25 @@ it('takes an emptied glossary for done, and an export with a number for its ID',
 		}),
 	).toMatchObject({ data: { id: 12 } });
 });
+it('takes the public address of a new image for done, when the uri is null', async () => {
+	// The reference lets uri be null, for a legacy image.
+	const upload = (data: object) => {
+		mock().mockResolvedValueOnce(Response.json({ data }, { status: 201 }));
+		const file = {
+			base64: 'aGVsbG8=',
+			filename: 'logo.png',
+			contentType: 'image/png',
+		};
+		return call('images.upload', { body: { file } });
+	};
+	const url = 'https://files.readme.io/logo.png';
+	expect(await upload({ name: 'logo.png', uri: null, url })).toMatchObject({
+		data: { url },
+	});
+	await expect(
+		upload({ name: 'logo.png', uri: null, url: null }),
+	).rejects.toThrow('images.upload');
+});
 it('names the fields ReadMe refuses, and nothing else of its answer', async () => {
 	mock().mockResolvedValueOnce(
 		Response.json(

@@ -68,9 +68,17 @@ function doubt(route: Route, args: Record<string, unknown>, raw: unknown) {
 		return (route.queue ? args[route.queue] === true : route.empty)
 			? undefined
 			: `its reply does not say what happened to the ${route.lines}`;
-	return back.length === sent.length
-		? undefined
-		: `its reply is about ${back.length} of ${sent.length} ${route.lines}`;
+	if (back.length !== sent.length)
+		return `its reply is about ${back.length} of ${sent.length} ${route.lines}`;
+	// Ortto takes the call and leaves out each event whose person it cannot find or save.
+	return back.length &&
+		back.every(
+			(line) =>
+				Object(line).person_status === 'invalid' &&
+				Object(line).status !== 'ingested',
+		)
+		? `person_status is invalid for each of the ${route.lines}, so nothing was recorded`
+		: undefined;
 }
 
 function operation<K extends Id>(

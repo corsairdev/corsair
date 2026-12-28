@@ -159,6 +159,63 @@ test('the refill link is confirmed with a message, and only there', async () => 
 	}
 });
 
+test('the refill link is done only when the reply fits what was asked', async () => {
+	// Youform documents "a confirmation message" and not its words.
+	const both = [
+		{ success: true },
+		{ success: true, message: 'ok' },
+		{ message: 'Refill link updated successfully.' },
+		{ message: 'Refill link enabled/disabled successfully.' },
+		{ data: { id: 761506 } },
+		{ status: 'success', message: 'ok' },
+	];
+	const neither = [
+		{ message: 'Refill link could not be enabled.' },
+		{ message: 'Refill link wasn’t disabled.' },
+		{ message: 'Refill link was not updated.' },
+		{ message: 'It can be enabled on the Pro plan.' },
+		{ message: 'Upgrade to Pro to have it disabled.' },
+		{ message: 'Submission found.' },
+		{ id: 761506, message: 'Nothing was changed' },
+		{ success: true, message: 'Refill link could not be enabled.' },
+		{ status: 'success', message: 'Refill link wasn’t disabled.' },
+		{ data: { id: 761506 }, message: 'Nothing was changed' },
+	];
+	const on = [
+		{ message: 'Refill link enabled.' },
+		{ message: 'The refill link is now active' },
+		{ success: true, message: 'Refill link turned on' },
+		{ data: { id: 761506, refill_link_enabled: 1 } },
+		{ message: 'ok', data: { refill_link_enabled: true } },
+	];
+	const off = [
+		{ message: 'Refill link disabled.' },
+		{ message: 'Refill link has been deactivated' },
+		{ success: true, message: 'Refill link turned off' },
+		{ data: { id: 761506, refill_link_enabled: 0 } },
+		{ data: { id: 761506, refill_link_enabled: null } },
+		{ message: 'ok', data: { refill_link_enabled: false } },
+	];
+	for (const [enable, good, bad] of [
+		[true, [...both, ...on], [...neither, ...off]],
+		[false, [...both, ...off], [...neither, ...on]],
+	] as const) {
+		const switched = () =>
+			api.submissions.setRefillLink({ id: 761506, enable });
+		for (const reply of good) {
+			mock.mockResolvedValueOnce(Response.json(reply));
+			await expect(switched()).resolves.toEqual(reply);
+		}
+		for (const reply of bad) {
+			mock.mockResolvedValueOnce(Response.json(reply));
+			expect([reply, await words(switched())]).toEqual([
+				reply,
+				`Youform accepted submissions.setRefillLink, but its reply does not say that the link is ${enable ? 'on' : 'off'}. refill_link_enabled in submissions.list shows it. Check the outcome before retrying.`,
+			]);
+		}
+	}
+});
+
 test('takes a yes or the changed record, and not a bare message', async () => {
 	for (const reply of [
 		{ success: true, message: 'ok' },

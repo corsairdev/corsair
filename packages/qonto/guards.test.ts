@@ -909,6 +909,46 @@ it('says when every transfer of a bulk transfer failed', async () => {
 	);
 	expect(message).toContain('every transfer in it failed. Nothing was paid.');
 });
+it('says when no card of an order was made, and gives back every row otherwise', async () => {
+	const c = find('cards.createMany');
+	const row = (code: string) => ({ errors: [{ code, detail: 'private' }] });
+	for (const [cards, text] of [
+		[
+			[row('missing_key'), row('forbidden'), row('missing_key')],
+			'the reply shows no card that was ordered (missing_key, forbidden). Look at cards.list before you order again.',
+		],
+		[[row('a private text')], 'no card that was ordered. Look at cards.list'],
+		[[{}, { card: {} }], 'no card that was ordered. Look at cards.list'],
+	] as const) {
+		const error = await failed(run(c.id, c.args, [{ cards }]));
+		expect(error.message).toContain('Qonto cards.createMany: ');
+		expect(error.message).toContain(text);
+		expect(error.message).not.toContain('private');
+		expect(error).not.toHaveProperty('status');
+	}
+	const some = { cards: [row('missing_key'), at(c.response, 'cards.0')] };
+	expect(await run(c.id, c.args, [some])).toEqual(some);
+});
+it('says where the reply can still show the old state', () => {
+	const told = Object.entries(endpointMeta)
+		.filter(([, { description }]) =>
+			description.endsWith(
+				' The reply can still show the old state: read it again.',
+			),
+		)
+		.map(([id]) => id);
+	expect(told.sort()).toEqual([
+		'bankAccounts.close',
+		'clientInvoices.cancel',
+		'clientInvoices.markAsPaid',
+		'directDebitMandates.cancel',
+		'directDebitSubscriptions.cancel',
+		'paymentLinks.deactivate',
+		'recurringInvoices.cancel',
+		'recurringInvoices.suspend',
+		'supplierInvoices.markAsPaid',
+	]);
+});
 it('takes no transfer without an ID for a payment', async () => {
 	const c = find('sepaTransfers.create');
 	for (const body of [

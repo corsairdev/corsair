@@ -475,7 +475,7 @@ export const routes = {
 		description:
 			'Upload an image. It gets a public address, and nobody sees it in the docs before a page uses it.',
 		files: ['file'],
-		tells: ['data.uri'],
+		tells: ['data.uri', 'data.url'],
 	},
 	'fonts.upload': {
 		method: 'POST',

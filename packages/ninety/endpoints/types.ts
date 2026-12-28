@@ -1900,7 +1900,7 @@ export const ninetyEndpointOutputSchemas = {
 		createdDate: text.nullish(),
 		comments: z.array(commentResponseReply).nullish(),
 	}),
-	'issues.addComment': z.array(commentResponseReply),
+	'issues.addComment': z.array(commentResponseReply).min(1),
 	'issues.link': z.looseObject({
 		id: text,
 		issueId: text.nullish(),
@@ -1998,7 +1998,7 @@ export const ninetyEndpointOutputSchemas = {
 		comments: z.array(commentResponseReply).nullish(),
 	}),
 	'todos.delete': z.null(),
-	'todos.addComment': z.array(commentResponseReply),
+	'todos.addComment': z.array(commentResponseReply).min(1),
 	'todos.link': z.looseObject({
 		id: text,
 		todoId: text.nullish(),
@@ -2245,7 +2245,7 @@ export const ninetyEndpointOutputSchemas = {
 		updatedAt: text.nullish(),
 		toDoId: text.nullish(),
 	}),
-	'rocks.create': z.array(rockResponseReply),
+	'rocks.create': z.array(rockResponseReply).min(1),
 	'rocks.link': z.looseObject({
 		id: text,
 		rockId: text.nullish(),

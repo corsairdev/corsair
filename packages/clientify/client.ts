@@ -124,6 +124,12 @@ const WORKED =
 // "wasn't deleted", "nothing deleted" and "rejected" name the same change and deny it.
 const FAILED =
 	/\b(not|no|none|nothing|nobody|never|neither|nor|zero|0|without|unable|un(success|chang|sav|sent|deliver)\w*|fail\w*|error\w*|invalid|denied|reject\w*|refus\w*|declined|forbidden|cannot|skipped|ignored|partial\w*|except|but|however)\b|\b(is|was|are|were|do|does|did|has|have|had|ca|wo|could|would|should)n(['’ʼ`]|&#0*39;|&apos;|&rsquo;)?t\b/i;
+// {"result":"error"} holds a word for how it went and no record. An ID beside it doesn't
+// excuse it.
+const wentWrong = (value: Unchecked, words: RegExp) =>
+	['result', 'state', 'outcome'].some((name) =>
+		words.test(String(at(value, name))),
+	);
 // Nothing in it: {}, [], {"id":0} or {"data":{}}.
 const blank = (value: Unchecked): boolean =>
 	value && typeof value === 'object'
@@ -176,13 +182,10 @@ function saysItWorked(value: Unchecked, ids: readonly string[] = []): boolean {
 	)
 		return true;
 	if (data !== undefined) return false;
-	// {"result":"error"} holds a word and no record.
 	if (Object.keys(record).length)
 		return (
 			!blank(record) &&
-			!['result', 'state', 'outcome'].some((name) =>
-				/^(error|fail\w*|denied|rejected|refused)$/i.test(String(record[name])),
-			)
+			!wentWrong(record, /^(error|fail\w*|denied|rejected|refused)$/i)
 		);
 	const words = [status, message, detail]
 		.filter((item) => typeof item === 'string' && item)
@@ -217,6 +220,8 @@ function saysDone(
 	if (route.anyAnswer)
 		return (
 			!['error', 'errors', 'detail'].some((name) => at(value, name)) &&
+			// "rejected" can be the new status of the quote.
+			!wentWrong(value, /^(error|fail\w*|denied|refused)$/i) &&
 			at(value, 'success') !== false &&
 			!(Number(at(value, 'code')) >= 400) &&
 			(ids.includes(String(at(value, 'id'))) ||

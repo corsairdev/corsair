@@ -620,3 +620,42 @@ test('a suppressed person shows in the reply of a change that worked', async () 
 		api.people.merge({ people: [ana, ana], merge_by: by }),
 	).resolves.toEqual(mixed);
 });
+
+test('events are not done when Ortto took none of the people', async () => {
+	const event = { activity_id: 'act:cm:logged-in' };
+	const invalid = { person_status: 'invalid' };
+	const kept = {
+		person_id: 'p1',
+		status: 'ingested',
+		person_status: 'by-id',
+		activity_id: 'a1',
+	};
+	for (const run of [
+		() =>
+			api.activities.create({
+				activities: [
+					{ ...event, person_id: 'p1' },
+					{ ...event, person_id: 'p2' },
+				],
+			}),
+		() =>
+			api.activities.createWithPerson({
+				activities: [
+					{ ...event, ...ana },
+					{ ...event, ...ana },
+				],
+				merge_by: by,
+			}),
+	]) {
+		mock.mockResolvedValueOnce(
+			Response.json({ activities: [invalid, invalid] }),
+		);
+		const said = await words(run());
+		expect(said).toContain('invalid for each of the activities');
+		expect(said).toContain('Check the outcome before retrying.');
+		// One that was recorded gives every line back.
+		const mixed = { activities: [invalid, kept] };
+		mock.mockResolvedValueOnce(Response.json(mixed));
+		await expect(run()).resolves.toEqual(mixed);
+	}
+});

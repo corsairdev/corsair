@@ -541,6 +541,23 @@ function notDone(id: Id, reply: Unchecked): string | undefined {
 		total === at(reply, 'bulk_transfer.failed_count')
 	)
 		return 'every transfer in it failed. Nothing was paid. bulkTransfers.get has the error of each';
+	const cards = at(reply, 'cards');
+	if (
+		id === 'cards.createMany' &&
+		Array.isArray(cards) &&
+		!cards.some((one) => Object.keys(Object(at(one, 'card'))).length)
+	) {
+		// The rows are not handed on, so their codes say why.
+		const codes = cards
+			.flatMap((one) => at(one, 'errors') ?? [])
+			.map((one) => word(at(one, 'code')));
+		const why = [...new Set(codes)].filter(Boolean).slice(0, 3).join(', ');
+		return (
+			'the reply shows no card that was ordered' +
+			(why ? ' (' + why + ')' : '') +
+			'. Look at cards.list before you order again'
+		);
+	}
 	if (
 		status === 'live' &&
 		/^cards\.(lock|discard|reportLost|reportStolen)$/.test(id)
