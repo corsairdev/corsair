@@ -152,11 +152,13 @@ describe('generated catalog', () => {
 		]);
 		for (const id of [
 			'agent.ask',
-			'agent.research',
+			'agent.getAnswer',
 			'search.web',
 			'context.fetch',
 		])
 			expect([id, meta[id]?.riskLevel]).toEqual([id, 'read']);
+		// It only reads the web, but starts a paid job that Perplexity keeps.
+		expect(meta['agent.research']?.riskLevel).toBe('write');
 	});
 });
 
