@@ -525,23 +525,29 @@ const placeholder = (value: Unchecked): boolean => {
 // A read before a change that fails leaves the change undone. A refusal says so by its
 // status. Any other error has to say it, or the change would count as sent.
 async function readFirst(id: Id, reply: Promise<Unchecked>) {
-	try {
-		return await reply;
-	} catch (error) {
+	const unread = notSent(
+		id,
+		'EngageBay ' +
+			id +
+			' changed nothing: the saved record could not be read. Try again later.',
+	);
+	const value = await reply.catch((error: Unchecked) => {
+		// Under the name of the change, so that this is not tried again like a read. The
+		// waits could outlast the approval, and the change would go out without it.
 		if (
 			error instanceof ApiError &&
 			error.status >= 400 &&
 			error.status < 500 &&
 			error.status !== 408
 		)
-			throw error;
-		throw notSent(
-			id,
-			'EngageBay ' +
-				id +
-				' changed nothing: the saved record could not be read. Try again later.',
-		);
-	}
+			throw say(id, error.status, error.message, {
+				statusText: 'Not sent',
+				retryAfter: error.retryAfter,
+			});
+		throw unread;
+	});
+	if (denies(value)) throw unread;
+	return value;
 }
 const savedRecord = z.looseObject({ id: z.union([z.number(), z.string()]) });
 // Some replies name the owner only as a record of its own.
@@ -573,17 +579,17 @@ function otherRow(asked: Unchecked, row: Unchecked) {
 		contradicted(value === undefined ? asked : { value }, row).length > 0
 	);
 }
-/** What a list of milestones or properties shows other than it was asked for. */
-function otherRows(asked: Unchecked, result: Unchecked) {
+/** What a list of milestones or properties shows other than it went out. Its name can be a
+ * customer's own word, so only its position is told. */
+function otherRows(sent: Unchecked, result: Unchecked) {
 	return ['milestones', 'properties'].flatMap((name) => {
-		const [wanted, got] = [fieldOf(asked, name), fieldOf(result, name)];
+		const [wanted, got] = [fieldOf(sent, name), fieldOf(result, name)];
 		if (!Array.isArray(wanted) || !Array.isArray(got)) return [];
-		const other = wanted.find((row) => {
+		const other = wanted.findIndex((row) => {
 			const twins = got.filter((one) => sameRow(row, one));
 			return twins.length > 0 && twins.every((one) => otherRow(row, one));
 		});
-		if (other !== undefined)
-			return ['value for ' + keyOf(other) + ' in ' + name];
+		if (other >= 0) return ['value at ' + name + '.' + other];
 		// Milestones have no position of their own: the list is their order.
 		const [before, after] = [wanted, got].map((rows, i) =>
 			rows
@@ -599,7 +605,6 @@ function otherRows(asked: Unchecked, result: Unchecked) {
 // caller gave can be a field that EngageBay never shows, so it only counts when it does.
 function checkKept(
 	id: Id,
-	args: Fields,
 	body: Unchecked,
 	result: Unchecked,
 	route: Route,
@@ -613,7 +618,7 @@ function checkKept(
 			(got !== undefined || wasShown) && text(got) !== text(shown(body, name))
 		);
 	});
-	lost.push(...otherRows(args.body, result));
+	lost.push(...otherRows(body, result));
 	if (lost.length) throw changedOther(id, route, lost);
 }
 // EngageBay does not say what an update does to the fields it leaves out. So the saved
@@ -701,6 +706,6 @@ export async function sendAuthorized(
 		{ ...args, body, asked: args.body },
 		route,
 	);
-	checkKept(id, args, body, result, route, saved);
+	checkKept(id, body, result, route, saved);
 	return result;
 }

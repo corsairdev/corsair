@@ -424,10 +424,10 @@ it('compares the milestones and properties that were asked for', async () => {
 		return call(track.id, { body }).catch((e) => e);
 	};
 	for (const [reply, other] of [
-		[[stage('New'), stage('Won')], 'value for New_Actual in milestones'],
+		[[stage('New'), stage('Won')], 'value at milestones.0'],
 		[
 			[stage('New', { probability: 0.5, isWon: true }), stage('Won')],
-			'value for New_Actual in milestones',
+			'value at milestones.0',
 		],
 		[[stage('Won'), stage('New', { probability: 0.5 })], 'order of milestones'],
 	] as [Json[], string][])
@@ -440,6 +440,32 @@ it('compares the milestones and properties that were asked for', async () => {
 			stage('Won'),
 		]),
 	).toMatchObject({ name: body.name });
+
+	// A new name alone sends the saved milestones back, and they have to stay as well.
+	const kept = [stage('New'), stage('Won', { isWon: true })];
+	const rename = (reply: Json[]) => {
+		const before = [
+			{
+				...track.before![0]!,
+				response: { id: body.id!, name: 'Old', milestones: kept },
+			},
+		];
+		answer(
+			{ ...track, before },
+			Response.json({ id: body.id!, name: 'New', milestones: reply }),
+		);
+		return call(track.id, { body: { id: body.id!, name: 'New' } });
+	};
+	for (const [reply, other] of [
+		[[stage('New'), stage('Won', { isWon: false })], 'value at milestones.1'],
+		[[stage('New', { labelName: 'Fresh' }), kept[1]!], 'value at milestones.0'],
+		[[...kept].reverse(), 'order of milestones'],
+		[[kept[0]!], 'milestones'],
+	] as [Json[], string][])
+		await expect(rename(reply)).rejects.toThrow(
+			'now shows another ' + other + '. Look',
+		);
+	await expect(rename(kept)).resolves.toMatchObject({ name: 'New' });
 
 	const contact = (asked: Json[], shown: Json[]) => {
 		mock().mockResolvedValueOnce(Response.json({ id: 5, properties: shown }));
@@ -463,9 +489,9 @@ it('compares the milestones and properties that were asked for', async () => {
 	] as [Json, Json][]) {
 		const error = await contact([asked], [row]);
 		expect(error).not.toHaveProperty('status');
-		expect(error.message).toContain(
-			'another value for ' + asked.name + ' in properties',
-		);
+		expect(error.message).toContain('another value at properties.0.');
+		// A custom field can be named after a customer.
+		expect(error.message).not.toContain(asked.name);
 	}
 	// The same value in another form, a second row of that name, or no row at all.
 	for (const [asked, shown] of [
@@ -697,6 +723,11 @@ describe('a record that goes back whole', () => {
 			expect(error).toMatchObject({ status });
 			if (status === 400) expect(error.message).toContain('changed nothing');
 			expect(spy).toHaveBeenCalledTimes(1);
+			// Trying it again could take longer than an approval lasts.
+			if (status === 429)
+				expect(await errorHandlers.RATE_LIMIT.handler(error)).toEqual({
+					maxRetries: 0,
+				});
 		}
 	});
 	// 3.2 and 6.2 of the reference show no links at all.
@@ -1552,6 +1583,13 @@ it.each([
 	mock().mockResolvedValueOnce(Response.json(body, { status: 403 }));
 	const { message } = await refusal(byRisk('destructive'));
 	expect(message).toContain(text);
+});
+it('repeats no name that this plugin does not know', async () => {
+	const c = cases.find((x) => x.args.body && !Array.isArray(x.args.body))!;
+	const wrong = { ...(c.args.body as Json), 'jo@acme.test': 1, Sam_Doe: 1 };
+	const error = await call(c.id, { ...c.args, body: wrong }).catch((e) => e);
+	expect(error.message).toContain('has a field that this does not know');
+	expect(error.message).not.toMatch(/acme|Sam/);
 });
 it('never retries a throttled write and warns after an uncertain one', async () => {
 	const c = byRisk('destructive');
