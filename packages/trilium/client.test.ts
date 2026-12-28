@@ -1334,19 +1334,38 @@ describe('an older version of a note', () => {
 			);
 		},
 	);
-	test.each([[[]], [[{ ...old, description: 'Before the big change' }]]])(
-		'no new text on a server that keeps no older versions (%j)',
+	test('no new text on a server that keeps no older versions', async () => {
+		answers = { ...saves, 'GET /notes/a/revisions': [[]] };
+		const reason = await thrown('notes.setContent', {
+			noteId: 'a',
+			content: 'x',
+		});
+		expect(reason).toMatchObject({
+			status: 400,
+			message: expect.stringContaining('Nothing was changed'),
+		});
+		expect(changes()).toEqual(['POST /notes/a/revision']);
+	});
+	test.each([
+		[[{ ...old, description: 'Before the big change' }]],
+		[{ revisions: [] }],
+	])(
+		'no new text when it is not sure that the old one was saved (%j)',
 		async (versions) => {
 			answers = { ...saves, 'GET /notes/a/revisions': [versions] };
-			const reason = await thrown('notes.setContent', {
-				noteId: 'a',
-				content: 'x',
-			});
-			expect(reason).toMatchObject({
-				status: 400,
-				message: expect.stringContaining('Nothing was changed'),
-			});
-			expect(changes()).toEqual(['POST /notes/a/revision']);
+			await unclear(
+				'notes.setContent',
+				{ noteId: 'a', content: 'x' },
+				'the text is as it was, but a revision of it may have been saved',
+			);
+			expect(
+				(await thrown('notes.setContent', { noteId: 'a', content: 'x' }))
+					.message,
+			).not.toContain('Nothing was changed');
+			expect(changes()).toEqual([
+				'POST /notes/a/revision',
+				'POST /notes/a/revision',
+			]);
 		},
 	);
 });
@@ -1440,6 +1459,42 @@ describe('notes hidden from AI', () => {
 			answers = { ...parts, 'GET /notes/a': [error(404, 'NOTE_NOT_FOUND')] };
 			if (JSON.stringify(args).includes('"a"'))
 				expect(await thrown(id, args)).toMatchObject({ status, message });
+		},
+	);
+	test.each([
+		['branches.delete', { branchId: 'p_a' }],
+		['branches.update', { branchId: 'p_a', prefix: 'x' }],
+		['revisions.restore', { revisionId: 'r' }],
+	] as const)(
+		'%s leaves a note alone that was hidden while it waited for its turn',
+		async (id, args) => {
+			answers = {
+				...parts,
+				'GET /notes/a': [note('a', { parentNoteIds: ['p', 'q'] })],
+				'GET /revisions/r/content': [text('<p>old</p>')],
+				'POST /notes/a/revision': [none()],
+				'PUT /notes/a/content': [none()],
+				'DELETE /branches/p_a': [none()],
+				'PATCH /branches/p_a': [branch('p', 'a', { prefix: 'x' })],
+			};
+			const before = jest.mocked(globalThis.fetch).getMockImplementation()!;
+			jest.spyOn(globalThis, 'fetch').mockImplementation(async (url, init) => {
+				if (init?.method !== 'POST' || !String(url).endsWith('/attributes'))
+					return before(url, init);
+				// The other change has looked at the note by the time this is through.
+				await new Promise((resolve) => setTimeout(resolve, 20));
+				answers['GET /notes/a'] = [hidden];
+				return Response.json(
+					tag('a', 'excludeFromLlm', '', { attributeId: 't' }),
+				);
+			});
+			const hides = run('attributes.create', {
+				noteId: 'a',
+				type: 'label',
+				name: 'excludeFromLlm',
+			});
+			await refused(id, args, 'there is no such note, or it is hidden from AI');
+			await hides;
 		},
 	);
 	test('a note can be taken out of a hidden part again', async () => {

@@ -168,16 +168,17 @@ export async function send(resolved: string, id: Id, args: Loose) {
 		headers: { Authorization: key },
 		secrets: [key],
 	};
-	const tools = new Tools(id, base, (route, sent) =>
-		run(id, route, target, sent, problem),
-	);
-	const names = routes[id].riskLevel === 'read' ? [] : await about(args, tools);
+	const tools = () =>
+		new Tools(id, base, (route, sent) => run(id, route, target, sent, problem));
+	const names =
+		routes[id].riskLevel === 'read' ? [] : await about(args, tools());
 	const turn = (name: string) => JSON.stringify([base, name]);
 	// No note is put into a place while that place, or one above it, is being shared.
 	if (id === 'sharing.publish') names.push('places');
+	// The note can be hidden from AI while this waits for its turn, so it is looked at once more then.
 	return inTurn(
 		names.map(turn),
-		async () => tidy(await perform(id, args, tools)),
+		async () => tidy(await perform(id, args, tools())),
 		PLACING.has(id) ? [turn('places')] : [],
 	);
 }
@@ -447,9 +448,13 @@ class Tools {
 			{ noteId, description },
 			{ method: 'POST', path: routes['revisions.create'].path, body: 'json' },
 		);
-		const [newest] = list(await this.read('revisions.list', { noteId }));
-		if (newest?.description === description) return;
-		// Nothing of the note is different yet.
+		const found = await this.read('revisions.list', { noteId });
+		if (list(found)[0]?.description === description) return;
+		if (!Array.isArray(found) || found.length)
+			this.unsure(
+				'the text is as it was, but a revision of it may have been saved. The newest one is not it: look at revisions.list, and at the Note Revision Snapshot Limit in Trilium',
+			);
+		// No revision is there, so nothing of the note is different yet.
 		this.changed = false;
 		this.stop(
 			'Trilium is set to keep no older versions of this note, so its present content would be lost. Raise its Note Revision Snapshot Limit, or change the note in Trilium itself',
