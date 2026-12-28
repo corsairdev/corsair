@@ -985,10 +985,11 @@ async function many(call: Call, id: Id, args: Loose) {
 		if (!now) throw unclear();
 		undone = said.filter((one) => {
 			const id = String(one.id);
+			// Missing means deleted only when it was there before: a key can delete what it may not read.
 			if (
 				changes
 					? !isEmpty(one.updatedAt) && now.get(id) === one.updatedAt
-					: !now.has(id)
+					: before?.has(id) && !now.has(id)
 			)
 				return false;
 			// It is as it was before. Any other date can also come from someone who saved it since.

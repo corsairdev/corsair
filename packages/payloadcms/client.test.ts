@@ -683,6 +683,16 @@ it('changes and deletes exactly the documents that were named', async () => {
 		deleted: [1],
 		failed: [{ id: 'b' }],
 	});
+	// A key can delete what it may not read. Then nobody sees whether the site took it back.
+	for (const first of [
+		json({ docs: [{ id: 'b', updatedAt: before }] }),
+		json({ docs: [] }),
+	]) {
+		replies = [...live(), first, partly(slug), json({ docs: [] })];
+		const error = await failure(run('documents.deleteMany', args));
+		expect('status' in error).toBe(false);
+		expect(error.message).toContain('may be deleted');
+	}
 	// Without an answer or a date, nobody knows. A third date can come from someone who saved it since.
 	const later = json({
 		docs: [{ id: 1, updatedAt: '2026-12-01T10:00:01.000Z' }],
