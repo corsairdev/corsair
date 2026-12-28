@@ -413,7 +413,10 @@ export async function send(
 				bytes,
 				response.headers.get('content-type')?.split(';')[0]?.trim() ||
 					'application/octet-stream',
-				{ filename: nameOf(response.headers, route.filename) },
+				{
+					filename: nameOf(response.headers, route.filename),
+					maxBytes: MAX_REPLY,
+				},
 			);
 		} else if (route.accept && response.ok) value = text;
 		else if (text.trim()) value = JSON.parse(text);

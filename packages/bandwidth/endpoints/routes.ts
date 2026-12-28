@@ -129,7 +129,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description:
-			'Replace what a running call does with a BXML document, such as a sentence to speak, a transfer or a hang-up. A transfer calls another phone. Bandwidth charges for it. Recording a call or streaming it to another address needs the consent of everybody on it in many places.',
+			'Replace what a running call does with a BXML document, such as a sentence to speak, a transfer or a hang-up. A transfer or a forward calls another phone. Bandwidth charges for it. Recording a call or streaming it to another address needs the consent of everybody on it in many places.',
 		xml: 'bxml',
 		host: 'https://voice.bandwidth.com',
 		empty: true,
@@ -661,6 +661,7 @@ export const routes = {
 		description:
 			'Find numbers you can order, by area code, city, state, ZIP or a word in the digits. Use one kind of place at a time.',
 		csv: ['capabilities', 'excludeCapabilities'],
+		full: true,
 	},
 	'availableNumbers.listExchanges': {
 		method: 'GET',
@@ -668,6 +669,7 @@ export const routes = {
 		query: ['areaCode', 'state', 'quantity'],
 		riskLevel: 'read',
 		description: 'List the area codes and exchanges that have free numbers.',
+		full: true,
 	},
 	'reservations.create': {
 		method: 'POST',
@@ -677,6 +679,7 @@ export const routes = {
 		description:
 			'Hold an available number for 4 hours, so that nobody else orders it. The ID that comes back is for reservations.get, reservations.delete and reservationIds in numberOrders.create.',
 		made: 'reservation_id',
+		full: true,
 	},
 	'reservations.get': {
 		method: 'GET',
@@ -684,6 +687,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'read',
 		description: 'Read a held number and when the hold ends.',
+		full: true,
 	},
 	'reservations.delete': {
 		method: 'DELETE',
@@ -692,6 +696,7 @@ export const routes = {
 		riskLevel: 'destructive',
 		description: 'Let go of a held number. Somebody else can order it at once.',
 		empty: true,
+		full: true,
 	},
 	'numberOrders.list': {
 		method: 'GET',
@@ -708,6 +713,7 @@ export const routes = {
 		riskLevel: 'read',
 		description:
 			'List the orders for new numbers. page is the ID of the first order of a page, 1 for the start.',
+		full: true,
 	},
 	'numberOrders.get': {
 		method: 'GET',
@@ -716,6 +722,7 @@ export const routes = {
 		riskLevel: 'read',
 		description:
 			'Read an order: how many numbers came, and which failed and why.',
+		full: true,
 	},
 	'numberOrders.getHistory': {
 		method: 'GET',
@@ -723,6 +730,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'read',
 		description: 'List what happened to an order.',
+		full: true,
 	},
 	'numberOrders.listNumbers': {
 		method: 'GET',
@@ -730,6 +738,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'read',
 		description: 'List the numbers an order brought.',
+		full: true,
 	},
 	'numberOrders.create': {
 		method: 'POST',
@@ -753,6 +762,7 @@ export const routes = {
 		description:
 			'Rename an order that waits for numbers, or end the wait with closeOrder true.',
 		empty: true,
+		full: true,
 	},
 	'disconnects.list': {
 		method: 'GET',
@@ -760,6 +770,7 @@ export const routes = {
 		query: ['page', 'size', 'startDate', 'endDate', 'userid', 'status'],
 		riskLevel: 'read',
 		description: 'List the orders that gave numbers back.',
+		full: true,
 	},
 	'disconnects.get': {
 		method: 'GET',
@@ -767,6 +778,7 @@ export const routes = {
 		query: ['tndetail'],
 		riskLevel: 'read',
 		description: 'Read an order that gave numbers back.',
+		full: true,
 	},
 	'disconnects.create': {
 		method: 'POST',
@@ -915,7 +927,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description:
-			'Move numbers to another sub-account and location. They take the settings of the new place, so calls can go elsewhere. With sourceAccountId the numbers leave another account that this credential reaches, and e911ServiceAction DELETE then also removes the emergency address. Try moves.check first. This only places the order. Read moves.get before you say that it worked.',
+			'Move numbers to another sub-account and location. They take the settings of the new place, so calls can go elsewhere. One call takes up to 5,000. With sourceAccountId the numbers leave another account that this credential reaches, and e911ServiceAction DELETE then also removes the emergency address. Try moves.check first. This only places the order. Read moves.get before you say that it worked.',
 		tells: ['orderId'],
 		full: true,
 		fails: {
@@ -1110,6 +1122,7 @@ export const routes = {
 		query: ['phoneNumberCounts', 'locationDetails', 'summary'],
 		riskLevel: 'read',
 		description: 'List the sub-accounts, which Bandwidth also calls sites.',
+		full: true,
 	},
 	'subAccounts.get': {
 		method: 'GET',
@@ -1117,6 +1130,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'read',
 		description: 'Read one sub-account.',
+		full: true,
 	},
 	'subAccounts.create': {
 		method: 'POST',
@@ -1125,6 +1139,7 @@ export const routes = {
 		riskLevel: 'write',
 		description: 'Create a sub-account to keep numbers and locations apart.',
 		tells: ['id'],
+		full: true,
 	},
 	'subAccounts.delete': {
 		method: 'DELETE',
@@ -1134,6 +1149,7 @@ export const routes = {
 		description:
 			'Delete a sub-account. It must not have locations any more. It cannot be undone.',
 		empty: true,
+		full: true,
 	},
 	'subAccounts.countNumbers': {
 		method: 'GET',
@@ -1141,6 +1157,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'read',
 		description: 'Count the numbers of a sub-account.',
+		full: true,
 	},
 	'locations.list': {
 		method: 'GET',
@@ -1149,6 +1166,7 @@ export const routes = {
 		riskLevel: 'read',
 		description:
 			'List the locations of a sub-account, which Bandwidth also calls SIP peers. A location decides where calls go.',
+		full: true,
 	},
 	'locations.get': {
 		method: 'GET',
@@ -1156,6 +1174,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'read',
 		description: 'Read one location with its hosts and routes.',
+		full: true,
 	},
 	'locations.listNumbers': {
 		method: 'GET',
@@ -1163,6 +1182,7 @@ export const routes = {
 		query: ['page', 'size', 'includeAttributes'],
 		riskLevel: 'read',
 		description: 'List the numbers of a location.',
+		full: true,
 	},
 	'locations.countNumbers': {
 		method: 'GET',
@@ -1170,6 +1190,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'read',
 		description: 'Count the numbers of a location.',
+		full: true,
 	},
 	'locations.getNumber': {
 		method: 'GET',
@@ -1178,6 +1199,7 @@ export const routes = {
 		riskLevel: 'read',
 		description:
 			'Read forwarding, caller name and messaging settings of a number. lineOptions.create changes them.',
+		full: true,
 	},
 	'applications.list': {
 		method: 'GET',
@@ -1425,6 +1447,7 @@ export const routes = {
 		riskLevel: 'read',
 		description: 'Read whether a toll-free number may send texts, and why not.',
 		hide: ['cvToken', 'submission.cvToken'],
+		full: true,
 	},
 	'tollFree.listUseCases': {
 		method: 'GET',
@@ -1432,6 +1455,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'read',
 		description: 'List the uses you can name for a toll-free number.',
+		full: true,
 	},
 	'tollFree.requestVerification': {
 		method: 'POST',
@@ -1451,6 +1475,7 @@ export const routes = {
 		description:
 			'Send a refused request again with better details. It replaces the one before, so send all of it. tollFree.getVerification says in resubmitAllowed whether you can.',
 		empty: true,
+		full: true,
 	},
 	'tollFree.deleteVerification': {
 		method: 'DELETE',
@@ -1460,6 +1485,7 @@ export const routes = {
 		description:
 			'Delete the request of a toll-free number. Without a verified one its texts are blocked. It cannot be undone.',
 		empty: true,
+		full: true,
 	},
 	'shortCodes.list': {
 		method: 'GET',

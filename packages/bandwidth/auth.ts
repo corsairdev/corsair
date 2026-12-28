@@ -20,6 +20,14 @@ const nameOf = (credentials: Credentials) =>
 		.update(JSON.stringify([credentials.clientId, credentials.clientSecret]))
 		.digest('hex');
 
+/** Only a refused credential is a reason to check it. */
+const signInAdvice = (status: number, check: string) =>
+	status === 401 || status === 403
+		? check
+		: status === 429 || status >= 500
+			? 'The sign-in service is busy or not available. Nothing was sent. Try again later.'
+			: 'The sign-in was refused. Nothing was sent.';
+
 async function exchange(credentials: Credentials): Promise<Token> {
 	let response: Response;
 	try {
@@ -52,7 +60,10 @@ async function exchange(credentials: Credentials): Promise<Token> {
 		)
 			? 401
 			: response.status;
-		const message = `Check the client ID and client secret.`;
+		const message = signInAdvice(
+			status,
+			'Check the client ID and client secret.',
+		);
 		throw new ApiError(
 			{ method: 'POST', url: 'sign-in' },
 			{

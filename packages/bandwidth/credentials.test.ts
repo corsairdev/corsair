@@ -135,6 +135,18 @@ it.each([
 	expect(refused.message).toContain('Check the client ID and client secret');
 	expect(refused.message).not.toMatch(/private|client-bad/);
 });
+it.each([429, 503])(
+	'says to try later when the sign-in answers %d',
+	async (status) => {
+		mock().mockImplementation(async () => new Response('private', { status }));
+		const busy = await client('client-busy' + status, 'secret')
+			.account.get({})
+			.catch((e) => e);
+		expect(busy).toMatchObject({ status });
+		expect(busy.body.message).toContain('Try again later');
+		expect(busy.message).not.toMatch(/Check the|private/);
+	},
+);
 it('names what is missing or malformed before a request, without repeating it', async () => {
 	const spy = mock();
 	await expect(client('client').account.get({})).rejects.toThrow('api_key');

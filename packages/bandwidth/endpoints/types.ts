@@ -1,5 +1,6 @@
 import { FileInputSchema, FileOutputSchema } from 'corsair/http';
 import { z } from 'zod';
+import { callable, callsOnlyReachable, reachable } from '../reach';
 
 // z.json() stands where the reference gives no shape, or where people choose the
 // names of the fields themselves.
@@ -53,35 +54,16 @@ const tel = z
 		'Write the number with + and the country code, such as +19195551234',
 	);
 const tels = z.array(tel).min(1);
-// A number to ring or to text. Bandwidth does not say where a call to an emergency
-// number ends, and no agent should place one. Short service numbers and US premium
-// numbers are left out with them.
-const reachable = (v: string) =>
-	/^\+[1-9]\d{7,14}$/.test(v) &&
-	(!v.startsWith('+1') ||
-		(/^\+1[2-9]\d{2}[2-9]\d{6}$/.test(v) && !/^\+1(900|976|.11)/.test(v)));
 const NOT_REACHABLE =
 	'Write a whole number with + and the country code, such as +19195551234. Emergency, short and premium numbers are not taken';
 const person = z.string().refine(reachable, NOT_REACHABLE);
-const EMERGENCY = /^sips?:\+?(1?911|933|988|112|999|000|110|118|119|995)(@|$)/i;
 const callee = z
 	.string()
 	.max(1024)
 	.refine(
-		(v) =>
-			/^sips?:/i.test(v)
-				? /^sips?:[^\s@]+@[^\s@]+$/i.test(v) && !EMERGENCY.test(v)
-				: reachable(v),
+		callable,
 		'Write a whole number with + and the country code, or a SIP address. Emergency, short and premium numbers are not taken',
 	);
-/** Whom a BXML document calls: every PhoneNumber and SipUri of a transfer. */
-const calledIn = (document: string) =>
-	[
-		...document.matchAll(/<(PhoneNumber|SipUri)\b[^>]*>([\s\S]*?)<\/\1\s*>/gi),
-	].map(([, kind, inside]) => ({
-		kind: kind!.toLowerCase(),
-		to: inside!.trim(),
-	}));
 // An address that came back with its path hidden can't be saved.
 const hook = z
 	.url({ protocol: /^https?$/ })
@@ -103,13 +85,8 @@ const bxml = z
 		'Use a whole BXML document, from <Bxml> to </Bxml>',
 	)
 	.refine(
-		(v) =>
-			calledIn(v).every(({ kind, to }) =>
-				kind === 'sipuri'
-					? /^sips?:/i.test(to) && !EMERGENCY.test(to)
-					: reachable(to),
-			),
-		'A transfer needs a whole number with + and the country code. Emergency, short and premium numbers are not taken',
+		callsOnlyReachable,
+		'A transfer or a forward needs a whole number with + and the country code. Emergency, short and premium numbers are not taken',
 	);
 // Six fields. One of day-of-month and day-of-week is ?, and the year is *.
 const cron = z.string().refine((v) => {
@@ -2161,7 +2138,7 @@ const movesCheckInput = z.strictObject({
 const movesCreateInput = z.strictObject({
 	body: z.strictObject({
 		phoneNumbers: tels
-			.max(1000)
+			.max(5000)
 			.describe(
 				'List of phone numbers to be moved. Maximum of 5,000 allowed per POST.',
 			),
