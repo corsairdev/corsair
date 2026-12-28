@@ -634,18 +634,27 @@ function asSent(field: string, value: Unchecked): Unchecked {
 // A read before a change that fails leaves the change undone. A refusal says so by its
 // status. Any other error has to say it, or the change would count as sent.
 async function readFirst(id: Id, reply: Promise<Unchecked>) {
-	try {
-		return await reply;
-	} catch (error) {
+	const unread = nothing(
+		id,
+		'the saved record could not be read. Try again later',
+	);
+	const value = await reply.catch((error: Unchecked) => {
+		// Under the name of the change, so that this is not tried again like a read. The
+		// waits could outlast the approval, and the change would go out without it.
 		if (
 			error instanceof ApiError &&
 			error.status >= 400 &&
 			error.status < 500 &&
 			error.status !== 408
 		)
-			throw error;
-		throw nothing(id, 'the saved record could not be read. Try again later');
-	}
+			throw say(id, error.status, error.message, {
+				statusText: 'Not sent',
+				retryAfter: error.retryAfter,
+			});
+		throw unread;
+	});
+	if (denies(value)) throw unread;
+	return value;
 }
 async function withSaved(
 	credential: string,

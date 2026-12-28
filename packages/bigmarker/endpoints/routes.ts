@@ -699,8 +699,9 @@ export const routes = {
 		query: [],
 		riskLevel: 'read',
 		description:
-			'List the emails on the block list or the allow list of a webinar.',
-		form: ['list_type'],
+			'List the emails on the block list or the allow list of a webinar, 500 to a page. BigMarker returns one page at a time: total_pages says how many there are.',
+		matches: { page: 'current_page' },
+		form: ['list_type', 'page', 'per_page'],
 	},
 	'registrationLists.add': {
 		method: 'POST',

@@ -1846,6 +1846,8 @@ export const bigmarkerEndpointInputSchemas = {
 			.describe(
 				'block_except_list and allow_except_list are the exceptions to the other two.',
 			),
+		page: page,
+		per_page: page,
 	}),
 	'registrationLists.add': z.strictObject({
 		conference_id: conferenceId,

@@ -461,6 +461,7 @@ it('sends back only settings that the update takes', async () => {
 	const saved = look.response as Json;
 	const spy = mock();
 	const change = (settings: Json, body: Json = { title: 'New' }) => {
+		const args = { ...c.args, body };
 		// Also drops the reply that a change which never went out has left over.
 		spy.mockReset();
 		const before = [{ ...look, response: { ...saved, ...settings } }];
@@ -468,15 +469,16 @@ it('sends back only settings that the update takes', async () => {
 			{ ...c, before },
 			Response.json({ id: c.args.conference_id!, webcast_mode: 'require' }),
 		);
-		return refusal({ ...c, args: { ...c.args, body } }).catch(() => undefined);
+		return {
+			done: () => call(c.id, args),
+			refused: () => refusal({ ...c, args }),
+		};
 	};
 	// The two ways the reference writes a value.
-	expect(
-		await change({
-			webcast_mode: 'require',
-			send_reminder_emails_to_presenters: 'false',
-		}),
-	).toBeUndefined();
+	await change({
+		webcast_mode: 'require',
+		send_reminder_emails_to_presenters: 'false',
+	}).done();
 	expect(JSON.parse(lastBody(spy))).toMatchObject({
 		webcast_mode: 'required',
 		send_reminder_emails_to_presenters: false,
@@ -488,19 +490,28 @@ it('sends back only settings that the update takes', async () => {
 		['webcast_mode', 'other'],
 		['registration_required_to_view_recording', 'sometimes'],
 	] as [string, Value][]) {
-		const error = await change({ [name]: value });
+		const error = await change({ [name]: value }).refused();
 		expect(error).toMatchObject({ status: 400, statusText: 'Not sent' });
-		expect(error!.message).toMatch(
+		expect(error.message).toMatch(
 			typeof value === 'object'
 				? /could not be read/
 				: new RegExp('the saved ' + name),
 		);
 		expect(spy.mock.calls.map(([, init]) => init?.method)).toEqual(['GET']);
 	}
+	// A record beside a refusal is not what is saved.
+	for (const no of [
+		{ errors: ['private'] },
+		{ success: 'false' },
+		{ error: 'private' },
+	] as Json[]) {
+		const error = await change(no).refused();
+		expect(error).toMatchObject({ status: 400, statusText: 'Not sent' });
+		expect(spy.mock.calls.map(([, init]) => init?.method)).toEqual(['GET']);
+	}
+	await change({ errors: [], success: 'true' }).done();
 	// What the person gives takes the place of the odd value.
-	expect(
-		await change({ privacy: 'unlisted' }, { privacy: 'private' }),
-	).toBeUndefined();
+	await change({ privacy: 'unlisted' }, { privacy: 'private' }).done();
 	expect(JSON.parse(lastBody(spy)).privacy).toBe('private');
 });
 it('says that nothing was sent when the read before a change fails', async () => {
@@ -515,12 +526,19 @@ it('says that nothing was sent when the read before a change fails', async () =>
 			[Response.json({}, { status: 503 }), 400],
 			[new Response('<html>'), 400],
 			[Response.json({}, { status: 404 }), 404],
+			[Response.json({}, { status: 429 }), 429],
 		] as const) {
 			const spy = mock();
 			spy.mockClear();
 			spy.mockResolvedValueOnce(response);
-			expect(await refusal(c)).toMatchObject({ status });
+			const error = await refusal(c);
+			expect(error).toMatchObject({ status });
 			expect(spy).toHaveBeenCalledTimes(1);
+			// Trying it again could take longer than an approval lasts.
+			if (status === 429)
+				expect(await errorHandlers.RATE_LIMIT.handler(error)).toEqual({
+					maxRetries: 0,
+				});
 		}
 	}
 });
@@ -796,6 +814,35 @@ it('hides what lets someone in as a presenter, and where webhooks go', async () 
 			},
 			{ webhook_url: 'https://hooks.acme.test/***' },
 		],
+	});
+});
+it('takes a page wherever the reply shows pages', async () => {
+	const paged = cases.filter(
+		(c) =>
+			c.response &&
+			/"(current_page|total_pages|page_count)":/.test(
+				JSON.stringify(c.response),
+			),
+	);
+	expect(paged.length).toBeGreaterThan(14);
+	for (const c of paged)
+		expect(
+			Object.keys(
+				endpointSchemas[c.id as keyof typeof endpointSchemas].input.shape,
+			),
+		).toEqual(
+			expect.arrayContaining([expect.stringMatching(/^(current_)?page$/)]),
+		);
+	const list = find('registrationLists.list');
+	const spy = mock();
+	spy.mockResolvedValueOnce(
+		Response.json({ ...(list.response as Json), current_page: 2 }),
+	);
+	await call(list.id, { ...list.args, page: 2, per_page: 50 });
+	expect(Object.fromEntries(new URLSearchParams(lastBody(spy)))).toEqual({
+		list_type: 'allow_list',
+		page: '2',
+		per_page: '50',
 	});
 });
 it('does not pass on another page than the one that was asked for', async () => {
@@ -1356,6 +1403,13 @@ it('takes a blank answer where the reply says nothing', async () => {
 	expect(message).not.toContain('private');
 });
 
+it('repeats no name that this plugin does not know', async () => {
+	const c = cases.find((x) => x.args.body && !Array.isArray(x.args.body))!;
+	const wrong = { ...(c.args.body as Json), 'jo@acme.test': 1, Sam_Doe: 1 };
+	const error = await call(c.id, { ...c.args, body: wrong }).catch((e) => e);
+	expect(error.message).toContain('has a field that this does not know');
+	expect(error.message).not.toMatch(/acme|Sam/);
+});
 it('never retries a throttled write and warns after an uncertain one', async () => {
 	const c = byRisk('destructive');
 	mock()

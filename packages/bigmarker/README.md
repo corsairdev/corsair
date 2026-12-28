@@ -82,7 +82,7 @@ pnpm add @corsair-dev/bigmarker
 | `recordings.unpublish` | `bigmarker.api.recordings.unpublish` | `destructive` | Take the recording of a webinar offline. |
 | `registrationLists.add` | `bigmarker.api.registrationLists.add` | `destructive` | Put emails on the block list or the allow list of a webinar. Once the list is on, blocked people cannot register, and with an allow list only the people on it can. |
 | `registrationLists.enable` | `bigmarker.api.registrationLists.enable` | `destructive` | Turn on the block list or the allow list of a webinar, which turns the other one off. With the allow list on, only people on it can register: an empty one locks everybody out. |
-| `registrationLists.list` | `bigmarker.api.registrationLists.list` | `read` | List the emails on the block list or the allow list of a webinar. |
+| `registrationLists.list` | `bigmarker.api.registrationLists.list` | `read` | List the emails on the block list or the allow list of a webinar, 500 to a page. BigMarker returns one page at a time: total_pages says how many there are. |
 | `registrationLists.remove` | `bigmarker.api.registrationLists.remove` | `destructive` | Take emails off the block list or the allow list of a webinar. On an allow list, those people can then no longer register. |
 | `registrations.cancel` | `bigmarker.api.registrations.cancel` | `destructive` | Cancel the registration of someone. Their data stays, and their link no longer lets them in. BigMarker can email them a cancellation. |
 | `registrations.checkIn` | `bigmarker.api.registrations.checkIn` | `write` | Check someone in to a webinar in person. registrations.undoCheckIn takes it back. |
