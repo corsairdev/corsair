@@ -52,7 +52,11 @@ const MODES = [
 		mode: 'Strict',
 		allows: 'Every write needs your approval. Destructive actions are refused.',
 	},
-	{ mode: 'Open (default)', allows: 'Everything, without asking.' },
+	{
+		mode: 'Open (default)',
+		allows:
+			'Everything, without asking. A few apps, such as YouTube, still ask.',
+	},
 ] as const;
 
 const strong = 'font-medium text-foreground';

@@ -23,6 +23,7 @@ const CLAIMS = [
 	/default[^.;{}<>|]{0,30}cautious/i,
 	/start(s|ing)? (in|on) cautious/i,
 	/\bdefault mode\b/i,
+	/new (link|URL)s? asks?\b/i,
 ];
 // An account an agent made, and a link made with the API, do start in Cautious.
 const STARTS_IN_CAUTIOUS = new Set([
@@ -50,6 +51,7 @@ describe('what a page says about a new link', () => {
 			"{ mode: 'Cautious', isDefault: true }",
 			'A new link starts in Cautious.',
 			'Orders wait for you in the default mode.',
+			'A new link asks before each delete.',
 		])
 			assert.notDeepEqual(claims(text), [], text);
 		assert.deepEqual(

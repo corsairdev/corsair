@@ -63,7 +63,7 @@ const CORSAIR = {
 	skills:
 		'Skills kept in your own GitHub repo, which agents load on any path not in Read mode; routines that run on a schedule or when something happens.',
 	approvals:
-		'A mode per path: Read, Cautious (deletes wait for your approval), Strict (every write waits) or Open (nothing waits), where a new link starts.',
+		'A mode per path: Read, Cautious (deletes wait for your approval), Strict (every write waits) or Open (only a few apps, such as YouTube, ask), where a new link starts.',
 	open: "Runs on the Corsair SDK, open source under Apache 2.0; the hosted service is Corsair's.",
 };
 

@@ -99,7 +99,11 @@ const MODES = [
 		name: 'Strict',
 		rule: 'Every write waits for approval. Deletes are refused.',
 	},
-	{ name: 'Open', tag: 'Default', rule: 'Everything runs without asking.' },
+	{
+		name: 'Open',
+		tag: 'Default',
+		rule: 'Everything runs without asking, except in a few apps, such as YouTube.',
+	},
 ] as const;
 
 const COMPARE = [
