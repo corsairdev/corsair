@@ -839,6 +839,24 @@ BEGIN:VCALENDAR
 		expect(cloud.delivered[1]?.raw).not.toContain('map1');
 	});
 
+	it('knows a picture by a link written with %40', async () => {
+		cloud.add(
+			'INBOX',
+			RICH.replace('<map1>', '<map1@example.com>').replace(
+				'cid:map1',
+				'cid:map1%40example.com',
+			),
+		);
+		const [mailed] = (await api().messages.list({})).messages;
+		await api().messages.reply({
+			messageId: mailed?.id as string,
+			text: 'Yes',
+		});
+		expect(cloud.delivered[0]?.raw).toMatch(
+			/Content-I[dD]: <map1@example\.com>/,
+		);
+	});
+
 	it('forwards with the files, or without', async () => {
 		cloud.add('INBOX', RICH);
 		const messageId = await first();
@@ -1218,6 +1236,20 @@ describe('drafts', () => {
 		const results = await Promise.allSettled(sends.map((send) => send()));
 		expect(results.filter((r) => r.status === 'fulfilled')).toHaveLength(1);
 		expect(cloud.delivered).toHaveLength(1);
+	});
+
+	it('sends no draft that another machine sent since it was read', async () => {
+		const { messageId } = await api().drafts.create({
+			to: 'bo@example.com',
+			text: 'Once',
+		});
+		cloud.before = (command) => {
+			if (command === 'STORE') cloud.box('Drafts').messages.length = 0;
+		};
+		await expect(api().drafts.send({ messageId })).rejects.toMatchObject({
+			status: 404,
+		});
+		expect(cloud.delivered).toHaveLength(0);
 	});
 
 	it('sends no draft on a server where two could go out', async () => {

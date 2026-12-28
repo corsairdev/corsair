@@ -255,6 +255,8 @@ export class FakeICloud {
 	dropAt: string | null = null;
 	quietAt: string | null = null;
 	authAnswer: string | null = null;
+	/** Runs before each command, for what another device does in between. */
+	before: ((command: string) => void) | null = null;
 	open = 0;
 	mostOpen = 0;
 	private modseq = 1;
@@ -388,6 +390,7 @@ export class FakeICloud {
 		const name = String(rest.shift()).toUpperCase();
 		if (name !== 'AUTHENTICATE' && name !== 'LOGIN')
 			this.commands.push(line.slice(String(tag).length + 1));
+		this.before?.(name);
 		if (name === this.quietAt) return;
 		const ok = (text = 'done') =>
 			name === this.dropAt ? socket.destroy() : send(`${tag} OK ${text}`);

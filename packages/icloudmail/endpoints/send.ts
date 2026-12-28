@@ -138,6 +138,18 @@ export async function filesOf(
 	});
 }
 
+/** The Content-IDs that HTML shows pictures by. As links, they may be written with %40 for an @. */
+export const picturesOf = (html = '') =>
+	new Set(
+		[...html.matchAll(/\bcid:([^"'\s<>)]+)/gi)].map(([, id = '']) => {
+			try {
+				return decodeURIComponent(id);
+			} catch {
+				return id;
+			}
+		}),
+	);
+
 const cidOf = (part: Part) => part.id?.replace(/^<|>$/g, '');
 
 /**
@@ -151,8 +163,9 @@ export async function picturesIn(
 	html: string | undefined,
 	given: Attachment[],
 ): Promise<Attachment[]> {
+	const wanted = picturesOf(html);
 	const shown = contents(quoted.bodyStructure).attachments.filter(
-		(part) => isInline(part) && html?.includes(`cid:${cidOf(part)}`),
+		(part) => isInline(part) && wanted.has(cidOf(part) ?? ''),
 	);
 	const size =
 		shown.reduce((sum, part) => sum + attachmentView(part).size, 0) +
