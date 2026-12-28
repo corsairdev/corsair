@@ -542,6 +542,16 @@ it('says that nothing was sent when the read before a change fails', async () =>
 		}
 	}
 });
+it('asks for the key when the saved one can not be used', async () => {
+	const spy = mock();
+	spy.mockClear();
+	await expect(
+		call('conferences.update', find('conferences.update').args, {
+			key: credential('a b'),
+		}),
+	).rejects.toThrow('auth-missing:bigmarker');
+	expect(spy).not.toHaveBeenCalled();
+});
 it.each<[string, Json, Json, string]>([
 	['conferences.update', { title: 'New' }, { title: 'Old' }, 'title'],
 	[

@@ -664,6 +664,8 @@ async function readFirst(id: Id, reply: Promise<Unchecked>) {
 		'the saved record could not be read. Try again later',
 	);
 	const value = await reply.catch((error: Unchecked) => {
+		// Asks for the key, and says by itself that nothing went out.
+		if (error instanceof AuthMissingError) throw error;
 		// Under the name of the change, so that this is not tried again like a read. The
 		// waits could outlast the approval, and the change would go out without it.
 		if (
