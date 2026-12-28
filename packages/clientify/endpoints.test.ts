@@ -240,6 +240,7 @@ it('takes any answer to a new quote status for done, unless it names an error', 
 			'{"status":"rejected"}',
 			'{"status":"payed"}',
 			'Estado cambiado.',
+			'"Estado cambiado."',
 			'{"id":1}',
 		]) {
 			mock().mockResolvedValueOnce(new Response(body));
@@ -254,6 +255,8 @@ it('takes any answer to a new quote status for done, unless it names an error', 
 			'{"code":403,"message":"x"}',
 			'{"data":{"message":"Not saved"}}',
 			'Error: permission denied',
+			'"Error: permission denied"',
+			'"Not saved"',
 			'<html>',
 		]) {
 			mock().mockResolvedValueOnce(new Response(body));
@@ -277,6 +280,17 @@ it('returns a failed status that somebody asked for', async () => {
 	expect(
 		await call('campaigns.get', { campaign_id: 1, fields: ['status'] }),
 	).toEqual({ status: 'failed' });
+	// An explicit refusal stays one, whatever was asked for.
+	for (const [fields, body] of [
+		[['success'], { success: false }],
+		[['error', 'status'], { error: 'private', status: 'failed' }],
+		[['errors'], { errors: ['private'] }],
+	] as const) {
+		mock().mockResolvedValueOnce(Response.json(body));
+		await expect(
+			call('campaigns.get', { campaign_id: 1, fields: [...fields] }),
+		).rejects.toThrow('campaigns.get failed with 400');
+	}
 	// Nobody asked for these fields, so this is no campaign.
 	for (const body of [
 		{ status: 'error', message: 'private' },
@@ -381,9 +395,7 @@ it('never reports a finished change as failed', async () => {
 	const change = cases.find(
 		(c) => byId[c.id]!.riskLevel !== 'read' && !byId[c.id]!.empty && !c.before,
 	)!;
-	// One reply is not what the reference shows, the others can't be read at all.
 	const replies: [string, string][] = [
-		['"text"', 'but its reply was unexpected'],
 		['{"id":', "but its reply couldn't be read"],
 		['<html>', "but its reply couldn't be read"],
 	];
@@ -445,12 +457,15 @@ it('takes only the documented answer to a change for done', async () => {
 		];
 		if (empty) words.push('false', '0', '"Failed"', '["x"]');
 		else if (!mayBeEmpty && (!open || tells)) words.push('{}');
+		// Without the fields that prove it, nobody says that the change was accepted.
+		if (tells && !empty) words.push('', 'null', 'true', '7', '"text"');
 		for (const body of words) {
 			answer(c, new Response(body));
 			const { message } = await refusal(c);
 			expect(message).toContain(c.id);
 			expect(message).toContain('Check the outcome before retrying');
 			expect(message).not.toContain('private');
+			if (!body.startsWith('{')) expect(message).not.toContain('accepted');
 		}
 	}
 });
@@ -786,9 +801,15 @@ it('reads a reply the reference does not show', async () => {
 		expect(await call(own.id, own.args)).toEqual(body);
 	}
 	for (const body of [
-		{ ...failed, id: 'x9' },
-		{ ...failed, success: false },
-		{ ...failed, error: 'private' },
+		...[
+			{ ...failed, id: 'x9' },
+			{ ...failed, success: false },
+			{ ...failed, error: 'private' },
+		],
+		...['result', 'state', 'outcome'].map((name) => ({
+			...failed,
+			[name]: 'rejected',
+		})),
 	]) {
 		mock().mockResolvedValueOnce(Response.json(body));
 		await expect(call(own.id, own.args)).rejects.toThrow(own.id);

@@ -91,13 +91,15 @@ function saysNo(
 ) {
 	if (!value || typeof value !== 'object' || Array.isArray(value)) return false;
 	const names = Object.keys(value);
-	// Nothing but fields that were asked for, such as the status alone, is a record.
-	if (names.length && names.every((name) => asked.includes(name))) return false;
+	// With nothing but fields that were asked for, the status is the one of the record. An
+	// error or success: false still refuses.
+	const own = names.every((name) => asked.includes(name));
 	const bare = names.every((k) => REFUSAL.includes(k));
 	// {"status":"error","message":"..."} refuses, also beside success: true. A record can
 	// have a status of its own.
 	if (
 		bare &&
+		!own &&
 		'status' in value &&
 		/^(error|fail\w*|denied|refused)$/i.test(String(value.status))
 	)
@@ -174,13 +176,10 @@ function saysItWorked(value: Unchecked, ids: readonly string[] = []): boolean {
 	// {"result":"error"} holds a word and no record.
 	if (Object.keys(record).length)
 		return (
-			own ||
-			(!blank(record) &&
-				!['result', 'state', 'outcome'].some((name) =>
-					/^(error|fail\w*|denied|rejected|refused)$/i.test(
-						String(record[name]),
-					),
-				))
+			!blank(record) &&
+			!['result', 'state', 'outcome'].some((name) =>
+				/^(error|fail\w*|denied|rejected|refused)$/i.test(String(record[name])),
+			)
 		);
 	const words = [status, message, detail]
 		.filter((item) => typeof item === 'string' && item)
@@ -220,7 +219,9 @@ function saysDone(
 			(ids.includes(String(at(value, 'id'))) ||
 				(!/^(error|fail\w*)$/i.test(String(at(value, 'status'))) &&
 					!/\b(not?|unable|fail\w*|error\w*|invalid|denied|forbidden|cannot)\b|n['’]t\b/i.test(
-						String(at(value, 'message') ?? ''),
+						String(
+							(typeof value === 'string' ? value : at(value, 'message')) ?? '',
+						),
 					))) &&
 			(!at(value, 'data') || saysDone(at(value, 'data'), route, ids))
 		);
@@ -239,7 +240,9 @@ function saysDone(
 			value.length > 0 && value.every((item) => saysDone(item, route, ids))
 		);
 	if (value === null || typeof value !== 'object' || Array.isArray(value))
-		return !route.empty || value === null || value === true;
+		// Nothing at all is only an answer where the reference shows no body. A change that is
+		// proven by a field of its reply isn't done without it.
+		return route.empty ? value === null || value === true : !route.tells;
 	const names = Object.entries(value)
 		.filter(([, item]) => item !== null && item !== false && item !== '')
 		.map(([name]) => name);
