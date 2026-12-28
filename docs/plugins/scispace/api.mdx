@@ -1,0 +1,999 @@
+---
+title: "SciSpace API reference"
+sidebarTitle: "API"
+description: "API reference for the SciSpace plugin in Corsair: every `scispace.api.*` operation with its input and output types, taken from the plugin's Zod schemas."
+---
+
+<Info>
+**New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## Files
+
+### delete
+
+`files.delete`
+
+Delete one of your files for good. Give its path as well, so that the right file goes. Tasks that have started keep the copy they made.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.scispace.api.files.delete({ file_id: 'file_4r8n2k6w1q9z', path: '/Trials/2025/results.csv' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `file_id` | `string` | Yes | The ID of one of your own files, file_…, from files.list. Files the agent made are read-only. |
+| `path` | `string` | Yes | The path of that file now, as files.list shows it. It has to match, so that the right file goes. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `path` | `string \| null` | No | — |
+| `deleted` | `true` | Yes | — |
+
+
+
+---
+
+### download
+
+`files.download`
+
+Download a file: one of yours, or a report, table or slide deck the agent made. Files of a task are kept for at least 30 days after its last run.
+
+**Risk:** `read`
+
+```ts
+await corsair.scispace.api.files.download({ file_id: 'file_4r8n2k6w1q9z' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `file_id` | `string` | Yes | A file ID, file_…: one of yours, or one from the artifacts of a task. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a file id (fil_…): pass it to another app wherever that app takes a file URL, or read its text a page at a time with corsair.files.api files.text. |
+| `sourceUrl` | `string` | No | The app's own short-lived link to this file, when it gives one. Anyone holding it can download the file until sourceUrlExpiresAt. |
+| `sourceUrlExpiresAt` | `string` | No | When sourceUrl stops working (ISO 8601), when the app says. Missing when the app gives no time. |
+
+
+
+---
+
+### get
+
+`files.get`
+
+Get the path, type, size and date of one file.
+
+**Risk:** `read`
+
+```ts
+await corsair.scispace.api.files.get({ file_id: 'file_4r8n2k6w1q9z' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `file_id` | `string` | Yes | A file ID, file_…: one of yours, or one the agent made. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `scope_id` | `string \| null` | No | null for your own file, the ID of the task for one the agent made. |
+| `path` | `string` | Yes | — |
+| `name` | `string \| null` | No | — |
+| `mime_type` | `string \| null` | No | — |
+| `size_bytes` | `number \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `version` | `string \| null` | No | Changes with the content. |
+
+
+
+---
+
+### list
+
+`files.list`
+
+List your files in SciSpace, or with scope_id every file the agent made in a task. A folder that does not exist is an error, not an empty list.
+
+**Risk:** `read`
+
+```ts
+await corsair.scispace.api.files.list({ path: '/Trials', sort_by: 'updated_at', sort_order: 'desc' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `scope_id` | `string` | No | A task ID, for the files the agent made in that task. Left out, your own files. |
+| `path` | `string` | No | The folder. / is the top and the default. |
+| `recursive` | `boolean` | No | true is the default and lists everything below the folder. false lists only what is directly in it. |
+| `sort_by` | `name \| updated_at \| size_bytes` | No | — |
+| `sort_order` | `asc \| desc` | No | — |
+| `page` | `number` | No | The page, counting from 1. |
+| `page_size` | `number` | No | How many files, 1 to 100. 20 is the default. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `total` | `number` | Yes | How many files there are on all pages. |
+| `run_in_progress` | `boolean \| null` | No | For a task: true while the agent can still change its files. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  scope_id?: string | null,
+  path: string,
+  name?: string | null,
+  mime_type?: string | null,
+  size_bytes?: number | null,
+  updated_at?: string | null,
+  version?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### move
+
+`files.move`
+
+Rename or move one of your files. Its ID and content stay, and a taken path is refused. A folder moves when its files do.
+
+**Risk:** `write`
+
+```ts
+await corsair.scispace.api.files.move({ file_id: 'file_4r8n2k6w1q9z', new_path: '/Archive/2025/results.csv' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `file_id` | `string` | Yes | The ID of one of your own files, file_…, from files.list. Files the agent made are read-only. |
+| `new_path` | `string` | Yes | The whole new path with the name, such as /Archive/report.pdf. It has to be free. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `scope_id` | `string \| null` | No | null for your own file, the ID of the task for one the agent made. |
+| `path` | `string` | Yes | — |
+| `name` | `string \| null` | No | — |
+| `mime_type` | `string \| null` | No | — |
+| `size_bytes` | `number \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `version` | `string \| null` | No | Changes with the content. |
+
+
+
+---
+
+### replace
+
+`files.replace`
+
+Put new content in a file that is there. The old content is gone for good, and the ID stays. Tasks that have started keep the copy they made.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.scispace.api.files.replace({
+	path: '/Trials/2025/results.csv',
+	file: { base64: 'YXJtLG1lYW4KYSwxLjMKYiwxLjkK', filename: 'results.csv' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `path` | `string` | Yes | The path of the file to replace, as files.list shows it. |
+| `file` | `string \| object` | Yes | A file: a public URL to it, or &#123;url, filename?, contentType?&#125;, or &#123;base64, filename?, contentType?&#125; for a small one. |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `scope_id` | `string \| null` | No | null for your own file, the ID of the task for one the agent made. |
+| `path` | `string` | Yes | — |
+| `name` | `string \| null` | No | — |
+| `mime_type` | `string \| null` | No | — |
+| `size_bytes` | `number \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `version` | `string \| null` | No | Changes with the content. |
+| `replaced` | `boolean` | Yes | Whether a file was at this path and lost its content. |
+
+
+
+---
+
+### upload
+
+`files.upload`
+
+Upload a file of up to 100 MB, so that tasks can read it. A path that already has a file is refused: files.replace is for that. Everybody with an API key of the organisation can read it.
+
+**Risk:** `write`
+
+```ts
+await corsair.scispace.api.files.upload({
+	path: '/Trials/2025/results.csv',
+	file: { base64: 'YXJtLG1lYW4KYSwxLjIKYiwxLjkK', filename: 'results.csv' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `path` | `string` | Yes | Where it goes, with the name of the file, such as /Trials/report.pdf. Folders are made as needed. SciSpace reads the type from the ending. |
+| `file` | `string \| object` | Yes | A file: a public URL to it, or &#123;url, filename?, contentType?&#125;, or &#123;base64, filename?, contentType?&#125; for a small one. |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `scope_id` | `string \| null` | No | null for your own file, the ID of the task for one the agent made. |
+| `path` | `string` | Yes | — |
+| `name` | `string \| null` | No | — |
+| `mime_type` | `string \| null` | No | — |
+| `size_bytes` | `number \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `version` | `string \| null` | No | Changes with the content. |
+| `replaced` | `boolean` | Yes | Whether a file was at this path and lost its content. |
+
+
+
+---
+
+## Papers
+
+### search
+
+`papers.search`
+
+Search research papers in plain words, best match first, with abstract, summary, DOI, authors, journal and citation count. Filter by year, type, open access, journal or conference. A search reaches 100 papers at most and costs $0.015, each page again.
+
+**Risk:** `read`
+
+```ts
+await corsair.scispace.api.papers.search({
+	query: 'effects of microplastics on human health',
+	filters: {
+		year: { gte: 2022 },
+		is_open_access: true,
+	},
+	page_size: 10,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `query` | `string` | Yes | What to look for, in plain words and in any language. |
+| `entity_type` | `paper` | No | SciSpace only searches papers, so this can be left out. |
+| `filters` | `object` | No | — |
+| `page` | `number` | No | The page, counting from 1. |
+| `page_size` | `number` | No | How many papers, 1 to 100. 20 is the default. Every search costs the same, so one large page is cheaper than several small ones. |
+
+<AccordionGroup>
+<Accordion title="filters full type">
+
+```text
+{
+  year?: {
+    eq?: number,
+    gte?: number,
+    lte?: number
+  },
+  publication_type?: journal_article | book_chapter | book | patent | proceedings_article,
+  is_open_access?: true,
+  journal?: string,
+  conference?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | Best match first. |
+| `total` | `number` | Yes | How many papers this search can page through, 100 at most. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  title?: string | null,
+  abstract?: string | null,
+  tldr?: string | null,
+  doi?: string | null,
+  publication_type?: string | null,
+  year?: number | null,
+  published_at?: string | null,
+  citation_count?: number | null,
+  is_open_access?: boolean | null,
+  open_access_url?: string | null,
+  fulltext_url?: string | null,
+  journal?: {
+    id?: string | null,
+    name?: string | null,
+    paper_count?: number | null,
+    citation_count?: number | null,
+    issn?: string[] | null,
+    publisher?: string | null,
+    is_open_access?: boolean | null
+  } | null,
+  conference?: {
+    id?: string | null,
+    name?: string | null,
+    paper_count?: number | null,
+    citation_count?: number | null
+  } | null,
+  authors?: {
+    data?: {
+      name?: string | null,
+      paper_count?: number | null,
+      citation_count?: number | null
+    }[] | null,
+    total?: number | null
+  } | null,
+  affiliations?: {
+    data?: {
+      name?: string | null,
+      paper_count?: number | null,
+      citation_count?: number | null
+    }[] | null,
+    total?: number | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Tasks
+
+### create
+
+`tasks.create`
+
+Start the SciSpace agent on a research question, a literature review or a table of facts from papers or your own files. It answers at once with a task ID and works for minutes: read tasks.get until the status is completed. A run costs $0.001 to $1, rarely more, and more papers cost more.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.scispace.api.tasks.create({
+	input: {
+		query: 'Does vitamin D lower depression scores in adults? Compare five randomised trials in a table.',
+		parameters: {
+			extraction_fields: [{ name: 'Sample size', description: 'How many people were randomised.' }],
+			citation_style: 'apa',
+		},
+	},
+	sources: [{
+		type: 'papers',
+		databases: ['scispace', 'pubmed'],
+		filters: {
+			year: { gte: 2015 },
+		},
+		paper_count: 20,
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `input` | `object` | Yes | — |
+| `sources` | `object[]` | No | Where the agent looks. With a files source alone it searches no paper databases, so add a papers source for both. The web stays open. Left out, the agent decides and reads none of your files. |
+| `metadata` | `Record<string, string>` | No | Your own labels, given back by tasks.get. |
+
+<AccordionGroup>
+<Accordion title="input full type">
+
+```text
+{
+  query: string,
+  parameters?: {
+    research_questions?: string[],
+    criteria?: {
+      include?: {
+        name: string,
+        description: string
+      }[],
+      exclude?: {
+        name: string,
+        description: string
+      }[],
+      prefer?: {
+        name: string,
+        description: string
+      }[]
+    },
+    extraction_fields?: {
+      name: string,
+      description: string
+    }[],
+    report_format?: markdown | latex,
+    citation_style?: ieee | apa,
+    audience?: string
+  }
+}
+```
+</Accordion>
+
+<Accordion title="sources full type">
+
+```text
+(
+  {
+    type: files,
+    paths?: string[],
+    ids?: string[]
+  } | {
+    type: papers,
+    databases?: (scispace | google_scholar | pubmed | arxiv)[],
+    filters?: {
+      year?: {
+        eq?: number,
+        gte?: number,
+        lte?: number
+      },
+      publication_type?: journal_article | book_chapter | book | patent | proceedings_article,
+      is_open_access?: true
+    },
+    queries?: string[],
+    paper_count?: number
+  }
+)[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The task ID, for tasks.get. |
+| `index` | `number \| null` | No | 1 for the first run, 2 for the first follow-up. |
+| `status` | `string` | Yes | queued or running, then completed, incomplete, failed or cancelled. Only completed means the answer is whole. |
+| `created_at` | `string \| null` | No | — |
+
+
+
+---
+
+### followUp
+
+`tasks.followUp`
+
+Ask a task to go on. The new run sees everything the task said and made before, and costs like a task of its own. The run before has to be over.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.scispace.api.tasks.followUp({
+	task_id: 'task_8f3c1a5d2b7e4c9a8d6f0e1b3a5c7d9e',
+	input: { query: 'Which of these trials reported side effects?' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `task_id` | `string` | Yes | The ID of the task, task_…, from tasks.create. |
+| `input` | `object` | Yes | — |
+| `sources` | `object[]` | No | More of your files, or paper databases, for this run. What was copied before is still there. |
+| `metadata` | `Record<string, string>` | No | Left out, the task keeps its labels. Given, these replace all of them. |
+
+<AccordionGroup>
+<Accordion title="input full type">
+
+```text
+{
+  query: string,
+  parameters?: {
+    research_questions?: string[],
+    criteria?: {
+      include?: {
+        name: string,
+        description: string
+      }[],
+      exclude?: {
+        name: string,
+        description: string
+      }[],
+      prefer?: {
+        name: string,
+        description: string
+      }[]
+    },
+    extraction_fields?: {
+      name: string,
+      description: string
+    }[],
+    report_format?: markdown | latex,
+    citation_style?: ieee | apa,
+    audience?: string
+  }
+}
+```
+</Accordion>
+
+<Accordion title="sources full type">
+
+```text
+(
+  {
+    type: files,
+    paths?: string[],
+    ids?: string[]
+  } | {
+    type: papers,
+    databases?: (scispace | google_scholar | pubmed | arxiv)[],
+    filters?: {
+      year?: {
+        eq?: number,
+        gte?: number,
+        lte?: number
+      },
+      publication_type?: journal_article | book_chapter | book | patent | proceedings_article,
+      is_open_access?: true
+    },
+    queries?: string[],
+    paper_count?: number
+  }
+)[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The task ID, for tasks.get. |
+| `index` | `number \| null` | No | 1 for the first run, 2 for the first follow-up. |
+| `status` | `string` | Yes | queued or running, then completed, incomplete, failed or cancelled. Only completed means the answer is whole. |
+| `created_at` | `string \| null` | No | — |
+
+
+
+---
+
+### get
+
+`tasks.get`
+
+Get a task with its status, its cost, and the answer, citations and files of its latest runs. While it is queued or running, wait 5 seconds or more between two reads.
+
+**Risk:** `read`
+
+```ts
+await corsair.scispace.api.tasks.get({ task_id: 'task_8f3c1a5d2b7e4c9a8d6f0e1b3a5c7d9e' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `task_id` | `string` | Yes | The ID of the task, task_…, from tasks.create. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `status` | `string` | Yes | queued or running, then completed, incomplete, failed or cancelled. Only completed means the answer is whole. |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `usage` | `object \| null` | No | — |
+| `metadata` | `Record<string, string> \| null` | No | — |
+| `runs` | `object` | Yes | The latest 10 runs, newest first. The first has the answer. |
+
+<AccordionGroup>
+<Accordion title="usage full type">
+
+```text
+{
+  input_tokens?: number | null,
+  output_tokens?: number | null,
+  total_tokens?: number | null,
+  cost?: number | null,
+  unit?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="runs full type">
+
+```text
+{
+  data: {
+    id: string,
+    task_id?: string | null,
+    index?: number | null,
+    status: string,
+    stop_reason?: string | null,
+    error?: {
+      code?: string | null,
+      message?: string | null
+    } | null,
+    warnings?: {
+      code?: string | null,
+      message?: string | null,
+      source?: Record<string, JsonValue> | null,
+      path?: string | null,
+      file_id?: string | null
+    }[] | null,
+    created_at?: string | null,
+    completed_at?: string | null,
+    output?: {
+      text?: string | null,
+      artifacts?: {
+        id: string,
+        scope_id?: string | null,
+        path: string,
+        name?: string | null,
+        mime_type?: string | null,
+        size_bytes?: number | null,
+        updated_at?: string | null,
+        version?: string | null
+      }[] | null,
+      citations?: {
+        index?: number | null,
+        label?: string | null,
+        type?: string | null,
+        paper_id?: string | null,
+        title?: string | null,
+        doi?: string | null,
+        url?: string | null,
+        file_id?: string | null,
+        path?: string | null,
+        page?: number | null,
+        text?: string | null
+      }[] | null
+    } | null,
+    usage?: {
+      input_tokens?: number | null,
+      output_tokens?: number | null,
+      total_tokens?: number | null,
+      cost?: number | null,
+      unit?: string | null
+    } | null
+  }[],
+  total?: number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### listEvents
+
+`tasks.listEvents`
+
+See what the agent is doing in the latest run of a task: what it writes and the tools it uses, up to the wait you give and 100 events at a time. Single words and its reasoning are left out. The events are kept until 30 minutes after the run ended.
+
+**Risk:** `read`
+
+```ts
+await corsair.scispace.api.tasks.listEvents({ task_id: 'task_8f3c1a5d2b7e4c9a8d6f0e1b3a5c7d9e', wait_seconds: 10 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `task_id` | `string` | Yes | The ID of the task, task_…, from tasks.create. |
+| `last_event_id` | `number` | No | The last_event_id of the call before, to go on from there. Leave it out for the start of the latest run, also after a follow-up: the numbers start again with each run. |
+| `wait_seconds` | `number` | No | How long to listen while the task is running, 1 to 20 seconds. 10 is the default. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `events` | `object[]` | Yes | — |
+| `last_event_id` | `number` | No | Give it back to go on from here. |
+| `finished` | `boolean` | Yes | Whether the run has ended. |
+| `run` | `object` | No | The run with its answer, once it has ended. |
+
+<AccordionGroup>
+<Accordion title="events full type">
+
+```text
+{
+  id: number,
+  at?: string,
+  type: text | tool_started | tool_finished | tool_failed | subagent_started | subagent_finished | subagent_failed,
+  tool?: string,
+  text?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="run full type">
+
+```text
+{
+  id: string,
+  task_id?: string | null,
+  index?: number | null,
+  status: string,
+  stop_reason?: string | null,
+  error?: {
+    code?: string | null,
+    message?: string | null
+  } | null,
+  warnings?: {
+    code?: string | null,
+    message?: string | null,
+    source?: Record<string, JsonValue> | null,
+    path?: string | null,
+    file_id?: string | null
+  }[] | null,
+  created_at?: string | null,
+  completed_at?: string | null,
+  output?: {
+    text?: string | null,
+    artifacts?: {
+      id: string,
+      scope_id?: string | null,
+      path: string,
+      name?: string | null,
+      mime_type?: string | null,
+      size_bytes?: number | null,
+      updated_at?: string | null,
+      version?: string | null
+    }[] | null,
+    citations?: {
+      index?: number | null,
+      label?: string | null,
+      type?: string | null,
+      paper_id?: string | null,
+      title?: string | null,
+      doi?: string | null,
+      url?: string | null,
+      file_id?: string | null,
+      path?: string | null,
+      page?: number | null,
+      text?: string | null
+    }[] | null
+  } | null,
+  usage?: {
+    input_tokens?: number | null,
+    output_tokens?: number | null,
+    total_tokens?: number | null,
+    cost?: number | null,
+    unit?: string | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### stop
+
+`tasks.stop`
+
+Stop the run of a task that is queued or running. The work up to then is charged, and what it wrote stays. The run cannot go on, but tasks.followUp can start another. A task that has ended stays as it is.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.scispace.api.tasks.stop({ task_id: 'task_8f3c1a5d2b7e4c9a8d6f0e1b3a5c7d9e' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `task_id` | `string` | Yes | The ID of the task, task_…, from tasks.create. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `status` | `string` | Yes | queued or running, then completed, incomplete, failed or cancelled. Only completed means the answer is whole. |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `usage` | `object \| null` | No | — |
+| `metadata` | `Record<string, string> \| null` | No | — |
+| `runs` | `object` | Yes | The latest 10 runs, newest first. The first has the answer. |
+
+<AccordionGroup>
+<Accordion title="usage full type">
+
+```text
+{
+  input_tokens?: number | null,
+  output_tokens?: number | null,
+  total_tokens?: number | null,
+  cost?: number | null,
+  unit?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="runs full type">
+
+```text
+{
+  data: {
+    id: string,
+    task_id?: string | null,
+    index?: number | null,
+    status: string,
+    stop_reason?: string | null,
+    error?: {
+      code?: string | null,
+      message?: string | null
+    } | null,
+    warnings?: {
+      code?: string | null,
+      message?: string | null,
+      source?: Record<string, JsonValue> | null,
+      path?: string | null,
+      file_id?: string | null
+    }[] | null,
+    created_at?: string | null,
+    completed_at?: string | null,
+    output?: {
+      text?: string | null,
+      artifacts?: {
+        id: string,
+        scope_id?: string | null,
+        path: string,
+        name?: string | null,
+        mime_type?: string | null,
+        size_bytes?: number | null,
+        updated_at?: string | null,
+        version?: string | null
+      }[] | null,
+      citations?: {
+        index?: number | null,
+        label?: string | null,
+        type?: string | null,
+        paper_id?: string | null,
+        title?: string | null,
+        doi?: string | null,
+        url?: string | null,
+        file_id?: string | null,
+        path?: string | null,
+        page?: number | null,
+        text?: string | null
+      }[] | null
+    } | null,
+    usage?: {
+      input_tokens?: number | null,
+      output_tokens?: number | null,
+      total_tokens?: number | null,
+      cost?: number | null,
+      unit?: string | null
+    } | null
+  }[],
+  total?: number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
