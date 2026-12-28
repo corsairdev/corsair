@@ -264,6 +264,16 @@ export function readingRefusal(
 	return `perplexityai: ${id} only searches and reads the web, so it doesn't take ${acting.join(', ')}. Use agent.create for that: it can act on websites and connected services.`;
 }
 
+/** A background run that isn't stored is billed, and reading it answers 404. */
+export function unreadableRun(
+	id: string,
+	{ background, store }: Record<string, unknown>,
+): string | undefined {
+	if (id !== 'agent.create' || background !== true || store !== false)
+		return undefined;
+	return "perplexityai: agent.create can't run in the background with store false: Perplexity would bill the run and never show its answer. Leave out background to wait for the answer, or leave out store.";
+}
+
 export function createPerplexityAiOperation<Id extends PerplexityAiOperationId>(
 	id: Id,
 ): PerplexityAiOperationEndpoint<Id> {
@@ -273,7 +283,8 @@ export function createPerplexityAiOperation<Id extends PerplexityAiOperationId>(
 				`perplexityai: ${id} isn't available on authType 'managed_pricing'. Use authType 'api_key' with your own Perplexity key.`,
 			);
 		}
-		const refusal = readingRefusal(id, asRecord(input) ?? {});
+		const asked = asRecord(input) ?? {};
+		const refusal = readingRefusal(id, asked) ?? unreadableRun(id, asked);
 		if (refusal) throw new Error(refusal);
 		const validated = inputSchema(id).safeParse(input ?? {});
 		if (!validated.success) {
@@ -321,8 +332,11 @@ function answerOf(
 ): unknown {
 	if (operation.response === 'empty') return { deleted: true };
 	if (operation.response === 'answer') {
-		// Anything but a run is returned as it came, and the output check says so.
-		return asRecord(sent) ? agentAnswer(sent as AgentRun) : sent;
+		// Anything but a run is returned as it came.
+		const run = asRecord(sent);
+		return typeof run?.id === 'string' && typeof run.status === 'string'
+			? agentAnswer(run as AgentRun)
+			: sent;
 	}
 	if (operation.response !== 'file') return sent;
 	const file = sent as BinaryResponse;

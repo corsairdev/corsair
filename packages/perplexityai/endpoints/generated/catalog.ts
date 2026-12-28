@@ -152,7 +152,7 @@ export const perplexityAiGeneratedEndpointMeta = {
 	},
 	'agent.create': {
 		description:
-			'Run a Perplexity agent with any tool. Unlike agent.ask and agent.research it can open a browser and click or submit on websites, call your Perplexity connectors (such as Slack or GitHub) and outside MCP servers, and run code with internet access; calls to connectors and MCP servers run without asking unless require_approval is "always". effort high, xhigh and ultra bring the browser and the sandbox by themselves. Runs can take many minutes and cost dollars, so it comes back at once as a job: wait for the job, or read agent.getAnswer. background false waits for the answer instead. If a call fails without an id, the run may still be going, and Perplexity has no list to find it: don\'t start it again without asking.',
+			'Run a Perplexity agent with any tool. Unlike agent.ask and agent.research it can open a browser and click or submit on websites, call your Perplexity connectors (such as Slack or GitHub) and outside MCP servers, and run code with internet access; calls to connectors and MCP servers run without asking unless require_approval is "always". effort high, xhigh and ultra bring the browser and the sandbox by themselves. Runs can take many minutes and cost dollars, so it comes back at once as a job: wait for the job, or read agent.getAnswer again while status is queued or in_progress. With background false or store false it waits for the answer instead. If a call fails without an id, the run may still be going, and Perplexity has no list to find it: don\'t start it again without asking.',
 		riskLevel: 'destructive',
 		job: {
 			idPath: 'id',
@@ -197,7 +197,7 @@ export const perplexityAiGeneratedEndpointMeta = {
 	},
 	'agent.research': {
 		description:
-			"Do deep research on a question: many searches, reading the pages, then a report with sources. It takes one to several minutes, so it comes back at once as a job: wait for the job, or read agent.getAnswer until status is completed. Don't start it twice. It searches and reads the web and can't act on it. A report usually costs 2 to 30 cents, more with a large model or more steps.",
+			"Do deep research on a question: many searches, reading the pages, then a report with sources. It takes one to several minutes, so it comes back at once as a job: wait for the job, or read agent.getAnswer again while status is queued or in_progress. Don't start it twice. It searches and reads the web and can't act on it. A report usually costs 2 to 30 cents, more with a large model or more steps.",
 		riskLevel: 'read',
 		job: {
 			idPath: 'id',

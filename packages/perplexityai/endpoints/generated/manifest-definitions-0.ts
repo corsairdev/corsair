@@ -20,7 +20,7 @@ export const definitionData0: Record<string, () => unknown> = {
 			},
 			sources: {
 				description:
-					'The pages the answer cites; every page found when it cites none.',
+					'The pages the answer cites, or the first 50 found when it cites none.',
 				type: 'array',
 				items: {
 					required: ['url'],

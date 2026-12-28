@@ -21,7 +21,7 @@ type Hit = Page & {
 /** The parts of a run's output read here. */
 type Item = {
 	type?: string | null;
-	content?: { text?: string | null }[] | null;
+	content?: { text?: string | null; annotations?: Page[] | null }[] | null;
 	results?: Hit[] | null;
 	contents?: Page[] | null;
 };
@@ -47,18 +47,22 @@ const MAX_UNCITED = 50;
 export function agentAnswer(run: AgentRun): AgentAnswer {
 	const items = (run.output ?? []) as Item[];
 	const running = run.status === 'queued' || run.status === 'in_progress';
-	const text = running
-		? ''
+	const parts = running
+		? []
 		: items
 				.filter(({ type }) => type === 'message')
-				.flatMap(({ content }) => content ?? [])
-				.map((part) => part.text ?? '')
-				.join('');
+				.flatMap(({ content }) => content ?? []);
+	const text = parts.map((part) => part.text ?? '').join('');
+	const noted = new Set(
+		parts.flatMap(({ annotations }) => annotations ?? []).map(({ url }) => url),
+	);
 	const found = items.flatMap(foundBy);
 	const pages = oncePerAddress(found);
 	const ids = new Set(text.match(CITED));
 	const cited = found.filter(({ id }) => id && ids.has(id));
-	const linked = pages.filter(({ url }) => text.includes(`](${url})`));
+	const linked = pages.filter(
+		({ url }) => noted.has(url) || text.includes(`](${url})`),
+	);
 	const last = items.findLastIndex(({ type }) => type === 'message');
 	const calls = running
 		? []
@@ -121,14 +125,18 @@ export function withDefaults(
 	id: string,
 	input: Record<string, unknown>,
 ): Record<string, unknown> {
+	if (id !== 'agent.create' && id !== 'agent.research') return input;
+	// A field set to undefined is one the caller left out.
+	const given = Object.fromEntries(
+		Object.entries(input).filter(([, value]) => value !== undefined),
+	);
 	// An answer that isn't stored can't be read later, so its caller waits for it.
 	if (id === 'agent.create')
-		return { background: input.store !== false, ...input };
-	if (id !== 'agent.research') return input;
+		return { background: given.store !== false, ...given };
 	return {
 		max_steps: 30,
-		...(input.model ? { tools: READING_TOOLS } : { effort: 'medium' }),
-		...input,
+		...(given.model ? { tools: READING_TOOLS } : { effort: 'medium' }),
+		...given,
 		background: true,
 		store: true,
 	};

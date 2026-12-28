@@ -38,6 +38,6 @@ const report = await corsair.perplexityai.api.agent.getAnswer({ id });
 // report.status: 'in_progress', then 'completed' with report.answer and report.sources
 ```
 
-`agent.create` takes every tool, a browser, connectors and outside MCP servers included, so it's marked destructive. It runs in the background too, unless you pass `background: false`.
+`agent.create` takes every tool, a browser, connectors and outside MCP servers included, so it's marked destructive. It runs in the background too, unless you pass `background: false` or `store: false`.
 
 `chat.completions` is Perplexity's older Sonar API. Perplexity ended support for it on September 27, 2026 and still answers the calls. Its `presence_penalty` and `frequency_penalty` can't be sent together, and `max_tokens` is at least 16.

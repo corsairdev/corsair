@@ -105,6 +105,33 @@ describe('an answer in short', () => {
 		]);
 	});
 
+	it('takes the citations Perplexity attaches to the text', () => {
+		const noted = message('Zig has no borrow checker.');
+		const [part] = noted.content;
+		const short = agentAnswer(
+			run([
+				{ type: 'search_results', results: [page(1), page(2)] },
+				{
+					...noted,
+					content: [
+						{
+							...part,
+							annotations: [{ type: 'url_citation', url: page(2).url }],
+						},
+					],
+				},
+			]),
+		);
+		expect(short.sources?.map(({ id }) => id)).toEqual(['web:2']);
+	});
+
+	it('returns something that is not a run as it came', async () => {
+		transport.mockResolvedValue({ detail: 'moved' });
+		await expect(agent.getAnswer(ctx, { id: 'resp_1' })).resolves.toEqual({
+			detail: 'moved',
+		});
+	});
+
 	it('keeps the sources of the other searches, and people apart from pages', () => {
 		const short = agentAnswer(
 			run([
@@ -247,6 +274,29 @@ describe('long runs', () => {
 		expect(sent().background).toBe(false);
 		await agent.create(ctx, { input: 'x', effort: 'high', store: false });
 		expect(sent().background).toBe(false);
+	});
+
+	it('refuses a background run nobody could read', async () => {
+		await expect(
+			agent.create(ctx, {
+				input: 'x',
+				effort: 'high',
+				background: true,
+				store: false,
+			}),
+		).rejects.toThrow(/never show its answer/);
+		expect(transport).not.toHaveBeenCalled();
+	});
+
+	it('keeps its defaults when a field is set to undefined', async () => {
+		await agent.research(ctx, { input: 'x', effort: undefined });
+		expect(sent()).toMatchObject({ effort: 'medium', max_steps: 30 });
+		await agent.create(ctx, {
+			input: 'x',
+			effort: 'high',
+			background: undefined,
+		});
+		expect(sent().background).toBe(true);
 	});
 
 	it('names operations, arguments and states that exist', () => {
