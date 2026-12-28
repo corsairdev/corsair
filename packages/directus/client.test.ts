@@ -295,8 +295,156 @@ it('looks as a visitor without the token', async () => {
 		calls.filter(({ url }) => url.startsWith('VISITOR')).map(({ url }) => url),
 	).toEqual(['VISITOR /items/articles?limit=0']);
 	expect(changes()).toEqual([
-		{ method: 'POST', url: '/items/articles?fields=*', body: { title: 'x' } },
+		{
+			method: 'POST',
+			url: '/items/articles?fields=*',
+			body: { status: 'draft', title: 'x' },
+		},
 	]);
+});
+
+describe('presets of a policy', () => {
+	const may = (fields: string[], presets: object | null) => ({
+		'GET /permissions/me': {
+			...sees,
+			articles: { create: { fields, presets }, update: { fields, presets } },
+		},
+	});
+	const list = {
+		...link('teasers', 'article', 'articles', { one_field: 'teasers' }),
+	};
+	const teasers = {
+		'GET /collections/teasers': {
+			...(cms()['GET /collections/articles'] as object),
+			collection: 'teasers',
+		},
+		'GET /fields/teasers': [
+			field('id', 'integer'),
+			field('text'),
+			field('article', 'integer'),
+			field('status', 'string', null, { default_value: 'draft' }),
+		],
+		'GET /relations': [...(cms()['GET /relations'] as Raw[]), list],
+		'GET /fields/articles': [
+			...(cms()['GET /fields/articles'] as Raw[]),
+			field('teasers', 'alias', ['o2m']),
+		],
+		'VISITOR GET /items/articles': undefined,
+		'VISITOR GET /items/teasers': undefined,
+	};
+	const draft = 'draft';
+	it.each<[Id, object, Raw]>([
+		['items.create', { data: { title: 'x' } }, { status: draft, title: 'x' }],
+		[
+			'items.createMany',
+			{ items: [{ title: 'x' }, { title: 'y', status: draft }] },
+			[
+				{ status: draft, title: 'x' },
+				{ status: draft, title: 'y' },
+			],
+		],
+		[
+			'items.update',
+			{ id: 5, data: { title: 'x' } },
+			{ status: draft, title: 'x' },
+		],
+		[
+			'items.create',
+			{ data: { teasers: [{ text: 'a' }, { text: 'b' }] } },
+			{
+				status: draft,
+				teasers: [
+					{ status: draft, text: 'a' },
+					{ status: draft, text: 'b' },
+				],
+			},
+		],
+		[
+			'items.update',
+			{ id: 5, data: { teasers: { create: [{ text: 'a' }] } } },
+			{
+				status: draft,
+				teasers: {
+					create: [{ status: draft, text: 'a' }],
+					update: [],
+					delete: [],
+				},
+			},
+		],
+		['items.createLive', { items: [{ title: 'x' }] }, [{ title: 'x' }]],
+		['items.updateLive', { id: 5, data: { title: 'x' } }, { title: 'x' }],
+	])('%s sends the status of a draft along: %j', async (id, args, body) => {
+		serve({ ...teasers, ...may(['*'], { status: 'published' }) });
+		await run(id, { ...A, ...args });
+		expect(changes().map((one) => one.body)).toEqual([body]);
+	});
+	it.each<[Id, object]>([
+		['items.create', { data: { title: 'x' } }],
+		['items.createMany', { items: [{ title: 'x' }] }],
+		['items.update', { id: 5, data: { title: 'x' } }],
+	])(
+		'%s only leaves the status out where no preset sets it',
+		async (id, args) => {
+			for (const presets of [null, {}, { title: 'y' }, { status: draft }]) {
+				calls = [];
+				serve(may(['title'], presets));
+				await run(id, { ...A, ...args });
+				expect(JSON.stringify(changes())).not.toContain('status');
+			}
+			for (const status of ['published', null]) {
+				calls = [];
+				serve(may(['title'], { status }));
+				expect(await says(id, { ...A, ...args })).toMatch(
+					/may not set status in articles, and its policy fills in another value than draft.*Live/,
+				);
+				expect(changes()).toEqual([]);
+			}
+		},
+	);
+});
+
+it('reads a list to its end where the server gives a part at a time', async () => {
+	const part = (
+		from: number,
+		to: number,
+		total: number,
+		record: (n: number) => object,
+	) =>
+		json({
+			data: Array.from({ length: to - from }, (_, i) => record(from + i)),
+			meta: { filter_count: total },
+		});
+	const one = (n: number) => ({ id: `r${n}`, name: `Role ${n}` });
+	serve({
+		'GET /roles': [
+			part(0, 5, 12, one),
+			part(5, 10, 12, one),
+			part(10, 12, 12, one),
+		],
+	});
+	expect(await run('roles.list', { limit: 5, page: 3 })).toMatchObject({
+		roles: [{ id: 'r10' }, { id: 'r11' }],
+		total: 12,
+	});
+	expect(calls.map(({ url }) => /offset=(\d+)/.exec(url)?.[1])).toEqual([
+		undefined,
+		'5',
+		'10',
+	]);
+	serve({ 'GET /roles': [part(0, 5, 12, one), part(5, 5, 12, one)] });
+	expect(await says('roles.list', {})).toContain('only a part of a list');
+	// A folder far down would make a ring.
+	const folder = (n: number) => ({
+		id: `f${n}`,
+		parent: n ? `f${n - 1}` : null,
+	});
+	serve({
+		'GET /folders/f0': folder(0),
+		'GET /folders': [part(0, 2, 4, folder), part(2, 4, 4, folder)],
+	});
+	expect(await says('folders.update', { id: 'f0', parent: 'f3' })).toContain(
+		'a folder below it',
+	);
 });
 
 it.each([

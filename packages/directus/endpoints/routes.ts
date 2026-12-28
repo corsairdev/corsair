@@ -40,7 +40,7 @@ export const routes = {
 		empty: true,
 		riskLevel: 'write',
 		description:
-			'Adds an item. In a collection with a status field only drafts are saved this way, so Directus has to know a value of it for drafts, which is unarchive_value in collections.get. Where visitors may read the collection, it needs such a field, and the token has to see the rules for visitors. A site that reads Directus with its own token can show drafts too, and has to leave them out itself. items.createLive takes the rest. Automations set up in Directus can run on this and send emails. The reply is null where the token may not read what it saved, and notInReply names fields that did not come back: they do not exist, or the token may not use them.',
+			'Adds an item. In a collection with a status field only drafts are saved this way, so Directus has to know a value of it for drafts, which is unarchive_value in collections.get. That value is sent along, so a policy cannot fill in another one. Where visitors may read the collection, it needs such a field, and the token has to see the rules for visitors. A site that reads Directus with its own token can show drafts too, and has to leave them out itself. items.createLive takes the rest. Automations set up in Directus can run on this and send emails. The reply is null where the token may not read what it saved, and notInReply names fields that did not come back: they do not exist, or the token may not use them.',
 	},
 	'items.createMany': {
 		method: 'POST',
@@ -50,7 +50,7 @@ export const routes = {
 		empty: true,
 		riskLevel: 'write',
 		description:
-			'Adds up to 100 items, all or none. In a collection with a status field only drafts are saved this way, so Directus has to know a value of it for drafts, which is unarchive_value in collections.get. Where visitors may read the collection, it needs such a field, and the token has to see the rules for visitors. A site that reads Directus with its own token can show drafts too, and has to leave them out itself. items.createLive takes the rest. Automations set up in Directus can run on this and send emails. The reply is null where the token may not read what it saved, and notInReply names fields that did not come back: they do not exist, or the token may not use them.',
+			'Adds up to 100 items, all or none. In a collection with a status field only drafts are saved this way, so Directus has to know a value of it for drafts, which is unarchive_value in collections.get. That value is sent along, so a policy cannot fill in another one. Where visitors may read the collection, it needs such a field, and the token has to see the rules for visitors. A site that reads Directus with its own token can show drafts too, and has to leave them out itself. items.createLive takes the rest. Automations set up in Directus can run on this and send emails. The reply is null where the token may not read what it saved, and notInReply names fields that did not come back: they do not exist, or the token may not use them.',
 	},
 	'items.createLive': {
 		method: 'POST',
@@ -107,7 +107,7 @@ export const routes = {
 		empty: true,
 		riskLevel: 'write',
 		description:
-			'Changes an item. Fields you leave out stay. JSON and a list of plain values are replaced whole; a list of linked records only takes additions. In a collection with a status field only drafts are saved this way, so Directus has to know a value of it for drafts, which is unarchive_value in collections.get. Where visitors may read the collection, it needs such a field, and the token has to see the rules for visitors. A site that reads Directus with its own token can show drafts too, and has to leave them out itself. items.updateLive changes and publishes the rest. Automations set up in Directus can run on this and send emails.',
+			'Changes an item. Fields you leave out stay. JSON and a list of plain values are replaced whole; a list of linked records only takes additions. In a collection with a status field only drafts are saved this way, so Directus has to know a value of it for drafts, which is unarchive_value in collections.get. That value is sent along, so a policy cannot fill in another one. Where visitors may read the collection, it needs such a field, and the token has to see the rules for visitors. A site that reads Directus with its own token can show drafts too, and has to leave them out itself. An item that somebody publishes at the same moment is a draft again afterwards. items.updateLive changes and publishes the rest. Automations set up in Directus can run on this and send emails.',
 	},
 	'items.updateLive': {
 		method: 'PATCH',

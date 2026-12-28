@@ -251,13 +251,50 @@ class Call {
 		return Object(await run(this.id, route, target, args, problem)).data;
 	}
 
-	/** The same, or nothing where the token may not look. */
-	async glance(path: string, args: Loose, query: Query = {}, visitor = false) {
+	/** Nothing where the token may not look. */
+	async may<T>(asked: Promise<T>): Promise<T | undefined> {
 		try {
-			return await this.look(path, args, query, visitor);
+			return await asked;
 		} catch (error) {
 			if (error instanceof ApiError && error.status === 403) return undefined;
 			throw error;
+		}
+	}
+	glance(path: string, args: Loose, query: Query = {}, visitor = false) {
+		return this.may(this.look(path, args, query, visitor));
+	}
+
+	/**
+	 * A whole list. A server can have a highest number of records for each answer (QUERY_LIMIT_MAX),
+	 * which also holds for a limit of -1.
+	 */
+	async all(path: string, query: Record<string, Raw>): Promise<Loose[]> {
+		const route: Route = {
+			method: 'GET',
+			path,
+			riskLevel: 'read',
+			description: '',
+		};
+		const found: Loose[] = [];
+		for (;;) {
+			const more = plain({
+				sort: 'id',
+				...query,
+				limit: -1,
+				offset: found.length || undefined,
+				meta: 'filter_count',
+			});
+			const { data, meta } = Object(
+				await run(this.id, route, { ...this.target, query: more }, {}, problem),
+			);
+			const next = list(data).map(Object);
+			found.push(...next);
+			if (!(Number(Object(meta).filter_count) > found.length)) return found;
+			if (!next.length)
+				this.refuse(
+					'Directus gave only a part of a list that is needed whole, so nothing was changed. Try again',
+					502,
+				);
 		}
 	}
 
@@ -612,7 +649,7 @@ class Call {
 			?.name;
 	}
 
-	/** Everything that has to hold before an item is saved. */
+	/** Everything that has to hold before an item is saved. Gives what to send. */
 	async check(
 		collection: Raw,
 		setup: Setup,
@@ -624,7 +661,7 @@ class Call {
 			this.refuse(
 				'this collection holds a single item, so use singletons.get and singletons.update',
 			);
-		await this.values(collection, setup, data, changes, live);
+		return this.values(collection, setup, data, changes, live);
 	}
 
 	/**
@@ -638,7 +675,8 @@ class Call {
 		data: Raw,
 		changes: boolean,
 		live?: string,
-	): Promise<void> {
+	): Promise<Loose> {
+		const sent: Loose = { ...Object(data) };
 		const { fields, relations } = setup;
 		const blind = () => this.blind('lists and objects are refused');
 		if (this.open && !fields) this.blind('a hidden value cannot be told');
@@ -702,6 +740,7 @@ class Call {
 			const inner = { ...(await this.setup(many.from)), relations };
 			const key = inner.fields?.find((one) => one.primary)?.name;
 			if (!key) blind();
+			const records: Loose[] = [];
 			for (const record of added as Raw[]) {
 				if (key! in Object(record))
 					this.refuse(
@@ -709,16 +748,22 @@ class Call {
 					);
 				if (many.field in Object(record))
 					this.refuse(`${many.field} in ${name} is filled in by itself`);
-				await this.values(many.from, inner, record, false, live);
+				records.push(await this.values(many.from, inner, record, false, live));
 			}
-			if (live && !many.junction)
-				await this.quiet(many.from, inner, added as Raw[], live);
+			const draft =
+				live && !many.junction
+					? await this.quiet(many.from, inner, records, live)
+					: {};
+			const whole = records.map((record) => ({ ...draft, ...record }));
+			sent[name] = changes ? { create: whole } : whole;
 		}
+		return sent;
 	}
 
 	/**
 	 * Refuses a save that a site could show. Many sites read Directus with a token of their own, so
-	 * the status field decides, also where visitors may not read the collection.
+	 * the status field decides, also where visitors may not read the collection. Gives the status to
+	 * send along: a policy can have presets, and Directus puts those into whatever is left out.
 	 */
 	async quiet(
 		collection: Raw,
@@ -726,7 +771,7 @@ class Call {
 		items: readonly Raw[],
 		live: string,
 		saved = false,
-	) {
+	): Promise<Loose> {
 		if (!setup.meta)
 			this.refuse(
 				`there is no such collection, or the token may not see how it is built and whether a site shows this. Use ${live}, or give its policy app access`,
@@ -762,7 +807,16 @@ class Call {
 			this.refuse(
 				`${name} can decide what a site shows, and Directus knows no value in it for drafts of ${collection}. Use ${live}`,
 			);
-		if (!(await this.public(collection))) return;
+		const stays = drafts
+			? await this.stays(
+					collection,
+					saved ? 'update' : 'create',
+					name,
+					draft,
+					live,
+				)
+			: {};
+		if (!(await this.public(collection))) return stays;
 		if (!drafts)
 			this.refuse(
 				`visitors may read ${collection}, and it has no status field with a value for drafts, so this would show at once. Use ${live}`,
@@ -774,6 +828,29 @@ class Call {
 					? `visitors may read ${collection} with its drafts, so this would show at once. Use ${live}`
 					: `the token may not see the rules for visitors of ${collection}. Use ${live}, or give it full read access to directus_access, directus_policies and directus_permissions`,
 			);
+		return stays;
+	}
+
+	/** The status of a draft, as it goes along with a save. A token that may not set it only gets by where no preset does. */
+	private async stays(
+		collection: Raw,
+		action: string,
+		name: string,
+		draft: Raw,
+		live: string,
+	): Promise<Loose> {
+		const mine = Object(await this.glance('/permissions/me', {}));
+		const { fields, presets } = Object(
+			Object(mine[String(collection)])[action],
+		);
+		if (!Array.isArray(fields) || fields.includes('*') || fields.includes(name))
+			return { [name]: draft };
+		const preset = Object(presets)[name];
+		if (preset !== undefined && preset !== draft)
+			this.refuse(
+				`the token may not set ${name} in ${collection}, and its policy fills in another value than ${draft}, so this could show at once. Use ${live}`,
+			);
+		return {};
 	}
 }
 
@@ -1102,11 +1179,15 @@ async function items(call: Call, id: Id, args: Loose): Promise<Raw> {
 			const added = id === 'items.create' ? [data] : list(args.items);
 			const setup = await call.setup(collection);
 			const live = id === 'items.createLive' ? undefined : 'items.createLive';
+			const checked: Loose[] = [];
 			for (const one of added)
-				await call.check(collection, setup, one, false, live);
-			if (live) await call.quiet(collection, setup, added, live);
+				checked.push(await call.check(collection, setup, one, false, live));
+			const draft = live
+				? await call.quiet(collection, setup, added, live)
+				: {};
+			const whole = checked.map((one) => ({ ...draft, ...one }));
 			const { data: saved } = await call.main(
-				{ collection, body: id === 'items.create' ? data : added },
+				{ collection, body: id === 'items.create' ? whole[0] : whole },
 				{ fields: '*' },
 			);
 			return {
@@ -1121,18 +1202,19 @@ async function items(call: Call, id: Id, args: Loose): Promise<Raw> {
 		case 'items.updateLive': {
 			const setup = await call.setup(collection);
 			const live = id === 'items.updateLive' ? undefined : 'items.updateLive';
-			await call.check(collection, setup, data, true, live);
+			const checked = await call.check(collection, setup, data, true, live);
 			const now = await call.item(collection, item);
-			if (live)
-				await call.quiet(
-					collection,
-					setup,
-					[now, { ...now, ...Object(data) }],
-					live,
-					true,
-				);
+			const draft = live
+				? await call.quiet(
+						collection,
+						setup,
+						[now, { ...now, ...Object(data) }],
+						live,
+						true,
+					)
+				: {};
 			const { data: saved } = await call.main(
-				{ ...own, body: whole(collection, setup, data) },
+				{ ...own, body: whole(collection, setup, { ...draft, ...checked }) },
 				{ fields: '*' },
 			);
 			return {
@@ -1409,9 +1491,10 @@ async function folders(call: Call, id: Id, args: Loose): Promise<Raw> {
 	if (id === 'folders.update') {
 		if (parent) {
 			const above = new Map(
-				list(
-					await call.look('/folders', {}, { fields: FOLDER, limit: '-1' }),
-				).map((one) => [Object(one).id, Object(one).parent]),
+				(await call.all('/folders', { fields: FOLDER })).map((one) => [
+					one.id,
+					one.parent,
+				]),
 			);
 			const seen = new Set<Raw>();
 			for (
@@ -1969,18 +2052,11 @@ async function roles(call: Call): Promise<Loose[]> {
 	const rights = ['id', 'name', 'admin_access']
 		.map((name) => `policies.policy.${name}`)
 		.join();
-	const more = {
-		sort: 'name',
-		limit: '-1',
-		deep: JSON.stringify({ policies: { _limit: -1 } }),
-	};
-	const found = list(
-		(await call.glance(
-			'/roles',
-			{},
-			{ fields: `${basic},${rights}`, ...more },
-		)) ?? (await call.look('/roles', {}, { fields: basic, ...more })),
-	).map(Object);
+	const more = { sort: 'name,id', deep: { policies: { _limit: -1 } } };
+	const found =
+		(await call.may(
+			call.all('/roles', { fields: `${basic},${rights}`, ...more }),
+		)) ?? (await call.all('/roles', { fields: basic, ...more }));
 	// A role has the rights of the roles above it as well.
 	const admin = async (
 		role: Loose,
