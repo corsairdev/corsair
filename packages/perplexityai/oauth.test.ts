@@ -246,7 +246,11 @@ describe('signed in through Hub', () => {
 			() => api.files.list({}),
 			() => api.orchestrator.listModels({}),
 		])
-			await expect(list()).rejects.toThrow(/only with an API key/);
+			await expect(list()).rejects.toMatchObject({
+				name: 'ApiError',
+				status: 403,
+				message: expect.stringContaining('only with an API key'),
+			});
 		expect(calls).toHaveLength(5);
 		expect(renew.spent).toEqual([]);
 	});

@@ -5,11 +5,12 @@ import type {
 	BinaryResponse,
 	FileInput,
 } from 'corsair/http';
-import { resolveFileInput, toFileOutput } from 'corsair/http';
+import { ApiError, resolveFileInput, toFileOutput } from 'corsair/http';
 import {
 	DEFAULT_TIMEOUT_MS,
 	isSpentQuota,
 	LONG_TIMEOUT_MS,
+	needsApiKey,
 	sendPerplexityAiRequest,
 } from '../client';
 import type { PerplexityAiContext } from '../index';
@@ -55,16 +56,17 @@ const STORED = /^(?:agent|monitors|skills|batches|files)\./;
 const KEY_ONLY = /^(?:monitors|skills|files|batches|models|orchestrator)\./;
 
 /** What really stops a sign-in there. The call is still made, so it works on the day Perplexity allows it. */
-function keyOnlyRefusal(
+function explained(
 	id: string,
 	authType: string | undefined,
-	error: unknown,
-) {
-	if (authType !== 'managed' || !KEY_ONLY.test(id)) return undefined;
-	if (!(error instanceof Error) || !isSpentQuota(error)) return undefined;
-	return new Error(
-		`perplexityai: Perplexity runs ${id} only with an API key, not with a sign-in. To use it, connect Perplexity with a key from https://console.perplexity.ai/project/keys. Adding credits doesn't help.`,
-	);
+	error: Error,
+): Error {
+	const keyOnly =
+		authType === 'managed' &&
+		KEY_ONLY.test(id) &&
+		error instanceof ApiError &&
+		isSpentQuota(error);
+	return keyOnly ? needsApiKey(error, id.split('.')[0] ?? id) : error;
 }
 
 /** Answers and files can take minutes. Cut off early, an answer is lost and still billed. */
@@ -319,8 +321,8 @@ export function createPerplexityAiOperation<Id extends PerplexityAiOperationId>(
 		const sent = await sendPerplexityAiRequest<unknown>(ctx, options, {
 			secrets: carriedSecrets(fields),
 			timeoutMs: timeoutFor(id, fields),
-		}).catch((error: unknown) => {
-			throw keyOnlyRefusal(id, ctx.options?.authType, error) ?? error;
+		}).catch((error: Error) => {
+			throw explained(id, ctx.options?.authType, error);
 		});
 		const result = answerOf(operation, sent, fields);
 		const parsed = outputSchema(id).safeParse(result);

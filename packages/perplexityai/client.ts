@@ -294,6 +294,31 @@ function withoutRequestData(
 	);
 }
 
+/**
+ * For a sign-in on a route that takes only a key: a 403 in place of the "add
+ * credits" Perplexity answers, which sends people to pay for nothing.
+ */
+export function needsApiKey(error: ApiError, group: string): ApiError {
+	const message = `Perplexity runs ${group} operations only with an API key, not with a sign-in. Connect Perplexity with an API key to use them. Adding credits doesn't help.`;
+	return new ApiError(
+		{ method: error.request.method, url: error.request.url },
+		{
+			url: error.url,
+			ok: false,
+			status: 403,
+			statusText: 'Forbidden',
+			body: { error: { message, type: 'api_key_required' } },
+		},
+		`Perplexity HTTP 403: ${message}`,
+		{
+			retryAfter: error.retryAfter,
+			rateLimitReset: error.rateLimitReset,
+			rateLimitRemaining: error.rateLimitRemaining,
+			rateLimitLimit: error.rateLimitLimit,
+		},
+	);
+}
+
 // Matches only core's "no DEK on this account" error
 // (core/auth/key-manager.ts: `No DEK found for account ...`). An account that
 // was never given a stored key has no DEK, which means "no stored key"; any
