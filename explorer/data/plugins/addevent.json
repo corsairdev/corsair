@@ -1,0 +1,2171 @@
+{
+  "id": "addevent",
+  "displayName": "AddEvent",
+  "description": "Create and share events and calendars with AddEvent, manage RSVP attendees and calendar subscribers, and look up RSVP forms, page templates and time zones.",
+  "npmPackageName": "@corsair-dev/addevent",
+  "authTypes": ["api_key"],
+  "recommendedAuth": "api_key",
+  "counts": {
+    "api": 24,
+    "webhooks": 0,
+    "db": 0
+  },
+  "category": "calendar",
+  "auth": [
+    {
+      "authType": "api_key",
+      "integrationFields": [],
+      "accountFields": ["api_key", "webhook_signature"]
+    }
+  ],
+  "connect": {
+    "fields": {
+      "api_key": {
+        "required": true,
+        "label": "API key",
+        "placeholder": "api1234567890"
+      }
+    },
+    "check": {
+      "op": "calendars.list",
+      "args": {
+        "page_size": 1
+      }
+    }
+  },
+  "api": [
+    {
+      "path": "addevent.api.calendars.create",
+      "shortPath": "calendars.create",
+      "description": "Create a calendar that people can follow.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "title",
+            "optional": false,
+            "type": "string",
+            "description": "One line of text."
+          },
+          {
+            "key": "timezone",
+            "optional": true,
+            "type": "string",
+            "description": "A name from timezones.list, such as Europe/Amsterdam. Left out, AddEvent uses America/Los_Angeles."
+          },
+          {
+            "key": "weekday_begin",
+            "optional": true,
+            "type": "sunday | monday",
+            "description": "First day of the week. Left out, AddEvent uses sunday."
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string",
+            "description": "Text for the page, plain or with simple HTML."
+          },
+          {
+            "key": "internal_name",
+            "optional": true,
+            "type": "string",
+            "description": "A name or an id of your own that is not shown in public."
+          },
+          {
+            "key": "calendar_color",
+            "optional": true,
+            "type": "number",
+            "description": "A color of the palette, 1 to 20. Left out, AddEvent uses 1."
+          },
+          {
+            "key": "landing_page_template_id",
+            "optional": true,
+            "type": "string | number",
+            "description": "Page design: default, or an id from templates.listForCalendars."
+          },
+          {
+            "key": "embeddable_calendar_template_id",
+            "optional": true,
+            "type": "string | number",
+            "description": "Design for embedding: default, or an id from templates.listForCalendars with the type calendar-embed."
+          },
+          {
+            "key": "custom_data",
+            "optional": true,
+            "type": "Record<string, JsonValue>",
+            "description": "Values of your own, with names_like_this."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "unique_key",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "title",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "timezone",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "weekday_begin",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "is_default_calendar",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "internal_name",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "calendar_color",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "palette_id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "landing_page_template_id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "embeddable_calendar_template_id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "stats",
+            "optional": true,
+            "type": "{ subscribers_all_count?: number | string | null, events_count?: number | string | null, subscribers_active_count?: number | string | null } | null"
+          },
+          {
+            "key": "custom_data",
+            "optional": true,
+            "type": "Record<string, JsonValue> | null"
+          },
+          {
+            "key": "link_long",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "link_short",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "created",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "modified",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "addevent.api.calendars.delete",
+      "shortPath": "calendars.delete",
+      "description": "Delete a calendar for good, with all its events, all RSVP answers to them and all its subscribers. The last calendar of an account cannot be deleted.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "calendar_id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Unique identifier for the calendar."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "addevent.api.calendars.get",
+      "shortPath": "calendars.get",
+      "description": "Get one calendar with its links and counts.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "calendar_id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Unique identifier for the calendar."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "unique_key",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "title",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "timezone",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "weekday_begin",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "is_default_calendar",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "internal_name",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "calendar_color",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "palette_id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "landing_page_template_id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "embeddable_calendar_template_id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "stats",
+            "optional": true,
+            "type": "{ subscribers_all_count?: number | string | null, events_count?: number | string | null, subscribers_active_count?: number | string | null } | null"
+          },
+          {
+            "key": "custom_data",
+            "optional": true,
+            "type": "Record<string, JsonValue> | null"
+          },
+          {
+            "key": "link_long",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "link_short",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "created",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "modified",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "addevent.api.calendars.list",
+      "shortPath": "calendars.list",
+      "description": "List calendars with their links and how many people follow each.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "calendar_ids",
+            "optional": true,
+            "type": "(string | number)[]",
+            "description": "Only these calendars."
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number",
+            "description": "Page number, from 1. Left out, AddEvent uses 1."
+          },
+          {
+            "key": "page_size",
+            "optional": true,
+            "type": "number",
+            "description": "Results per page, up to 20. Left out, AddEvent uses 10."
+          },
+          {
+            "key": "sort_by",
+            "optional": true,
+            "type": "created | title",
+            "description": "What to sort by. Left out, the newest come first."
+          },
+          {
+            "key": "sort_order",
+            "optional": true,
+            "type": "asc | desc",
+            "description": "asc or desc. Needs sort_by."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "pagination",
+            "optional": true,
+            "type": "{ current_page?: number | string | null, next_page?: number | string | null, previous_page?: number | string | null, total_items?: number | string | null, total_pages?: number | string | null, page_size?: number | string | null } | null"
+          },
+          {
+            "key": "links",
+            "optional": true,
+            "type": "{ next_page_url?: string | number | null, previous_page_url?: string | number | null } | null"
+          },
+          {
+            "key": "calendars",
+            "optional": false,
+            "type": "{ id?: string | number | null, unique_key?: string | number | null, title?: string | number | null, timezone?: string | number | null, weekday_begin?: string | number | null, is_default_calendar?: boolean | number | string | null, description?: string | number | null, internal_name?: string | number | null, calendar_color?: number | string | null, palette_id?: string | number | null, landing_page_template_id?: string | number | null, embeddable_calendar_template_id?: string | number | null, stats?: { subscribers_all_count?: number | string | null, events_count?: number | string | null, subscribers_active_count?: number | string | null } | null, custom_data?: Record<string, JsonValue> | null, link_long?: string | number | null, link_short?: string | number | null, created?: string | number | null, modified?: string | number | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "addevent.api.calendars.update",
+      "shortPath": "calendars.update",
+      "description": "Change the title, texts, time zone or look of a calendar. Title and description stand on its public page, so everyone sees the change at once. What you leave out stays.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "calendar_id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Unique identifier for the calendar."
+          },
+          {
+            "key": "title",
+            "optional": true,
+            "type": "string",
+            "description": "One line of text."
+          },
+          {
+            "key": "timezone",
+            "optional": true,
+            "type": "string",
+            "description": "A name from timezones.list, such as Europe/Amsterdam."
+          },
+          {
+            "key": "weekday_begin",
+            "optional": true,
+            "type": "sunday | monday",
+            "description": "First day of the week."
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string",
+            "description": "Text for the page, plain or with simple HTML."
+          },
+          {
+            "key": "internal_name",
+            "optional": true,
+            "type": "string",
+            "description": "A name or an id of your own that is not shown in public."
+          },
+          {
+            "key": "calendar_color",
+            "optional": true,
+            "type": "number",
+            "description": "A color of the palette, 1 to 20."
+          },
+          {
+            "key": "landing_page_template_id",
+            "optional": true,
+            "type": "string | number",
+            "description": "Page design: default, or an id from templates.listForCalendars."
+          },
+          {
+            "key": "embeddable_calendar_template_id",
+            "optional": true,
+            "type": "string | number",
+            "description": "Design for embedding: default, or an id from templates.listForCalendars with the type calendar-embed."
+          },
+          {
+            "key": "custom_data",
+            "optional": true,
+            "type": "Record<string, JsonValue>",
+            "description": "Values of your own, with names_like_this. AddEvent does not say whether a change keeps the names you leave out, so send all of them."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "unique_key",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "title",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "timezone",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "weekday_begin",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "is_default_calendar",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "internal_name",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "calendar_color",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "palette_id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "landing_page_template_id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "embeddable_calendar_template_id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "stats",
+            "optional": true,
+            "type": "{ subscribers_all_count?: number | string | null, events_count?: number | string | null, subscribers_active_count?: number | string | null } | null"
+          },
+          {
+            "key": "custom_data",
+            "optional": true,
+            "type": "Record<string, JsonValue> | null"
+          },
+          {
+            "key": "link_long",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "link_short",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "created",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "modified",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "addevent.api.events.create",
+      "shortPath": "events.create",
+      "description": "Create an event with a page to share. Everyone who follows the calendar gets it in their own calendar, and it shows up on the pages the calendar is embedded in.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "title",
+            "optional": false,
+            "type": "string",
+            "description": "One line of text."
+          },
+          {
+            "key": "calendar_id",
+            "optional": true,
+            "type": "string | number",
+            "description": "The calendar the event is on. Left out, it is the default calendar of the account."
+          },
+          {
+            "key": "datetime_start",
+            "optional": false,
+            "type": "string",
+            "description": "Start, such as 2026-11-28 10:00, in the time zone of the event."
+          },
+          {
+            "key": "datetime_end",
+            "optional": true,
+            "type": "string",
+            "description": "End, such as 2026-11-28 11:00. Left out, it is one hour after the start."
+          },
+          {
+            "key": "all_day_event",
+            "optional": true,
+            "type": "boolean",
+            "description": "Only the days count, not the times. Left out, AddEvent uses false."
+          },
+          {
+            "key": "timezone",
+            "optional": true,
+            "type": "string",
+            "description": "A name from timezones.list, such as Europe/Amsterdam. floating keeps the same time of the clock for everyone, wherever they are."
+          },
+          {
+            "key": "recurring_rule",
+            "optional": true,
+            "type": "string",
+            "description": "How the event repeats, as an iCalendar rule such as FREQ=WEEKLY;COUNT=4. datetime_start has to fit the rule. Yahoo Calendar does not show repeats."
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string",
+            "description": "Text for the page, plain or with simple HTML. AddEvent advises at most 500 characters."
+          },
+          {
+            "key": "internal_name",
+            "optional": true,
+            "type": "string",
+            "description": "A name or an id of your own that is not shown in public."
+          },
+          {
+            "key": "location",
+            "optional": true,
+            "type": "string",
+            "description": "An address or a link, such as that of an online meeting. Not together with location_id."
+          },
+          {
+            "key": "location_id",
+            "optional": true,
+            "type": "number",
+            "description": "Id of a saved location. 0 is none. Not together with location."
+          },
+          {
+            "key": "organizer_name",
+            "optional": true,
+            "type": "string",
+            "description": "Name shown on the page. Give organizer_email too."
+          },
+          {
+            "key": "organizer_email",
+            "optional": true,
+            "type": "string",
+            "description": "Address shown on the page. Give organizer_name too."
+          },
+          {
+            "key": "reminder",
+            "optional": true,
+            "type": "number",
+            "description": "Minutes before the start at which the calendar app of a person reminds them. Not every app does. Left out, AddEvent uses 30."
+          },
+          {
+            "key": "color",
+            "optional": true,
+            "type": "number",
+            "description": "A color of the palette, 1 to 20. Left out, AddEvent uses 1."
+          },
+          {
+            "key": "free_busy",
+            "optional": true,
+            "type": "free | busy | default",
+            "description": "Whether the event blocks the calendar of a person. default leaves it to their app."
+          },
+          {
+            "key": "landing_page_template_id",
+            "optional": true,
+            "type": "string | number",
+            "description": "Page design: default, or an id from templates.listForEvents."
+          },
+          {
+            "key": "rsvp_enabled",
+            "optional": true,
+            "type": "boolean",
+            "description": "People have to answer before they can add the event to their calendar. Left out, AddEvent uses false."
+          },
+          {
+            "key": "rsvp_form_id",
+            "optional": true,
+            "type": "string | number",
+            "description": "RSVP form: default, or an id from rsvpForms.list."
+          },
+          {
+            "key": "custom_data",
+            "optional": true,
+            "type": "Record<string, JsonValue>",
+            "description": "Values of your own, with names_like_this. events.list can search them."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "unique_key",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "title",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "calendar_id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "datetime_start",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "datetime_end",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "all_day_event",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "timezone",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "recurring_rule",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "internal_name",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "location",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "location_id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "organizer_name",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "organizer_email",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "reminder",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "color",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "free_busy",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "landing_page_template_id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "rsvp_enabled",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "rsvp",
+            "optional": true,
+            "type": "{ settings?: { rsvp_form_id?: string | number | null, seats_limited?: boolean | number | string | null, seats_limit?: number | string | null, inactive?: boolean | number | string | null, notify_emails?: string | number | null, notify_frequency?: string | number | null } | null, stats?: { seats_left?: number | string | null, count_total?: number | string | null, count_going?: number | string | null, count_maybe?: number | string | null, count_cantgo?: number | string | null } | null } | null"
+          },
+          {
+            "key": "custom_data",
+            "optional": true,
+            "type": "Record<string, JsonValue> | null"
+          },
+          {
+            "key": "link_long",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "link_short",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "created",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "modified",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "addevent.api.events.delete",
+      "shortPath": "events.delete",
+      "description": "Delete an event for good, with the answers of its RSVP attendees. It disappears from the calendars of everyone who follows this calendar, and stays with people who added it by itself.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "event_id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Unique identifier for the event."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "addevent.api.events.disableRsvp",
+      "shortPath": "events.disableRsvp",
+      "description": "Turn RSVP off for an event. AddEvent: \"you will lose all attendee information collected\", and it \"is not recoverable\". Attendees also get no more emails about the event. Read rsvps.list first if the answers are still needed. To only stop new answers and keep the attendees, use Pause RSVPs now in the RSVP settings in AddEvent.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "event_id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Unique identifier for the event."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "unique_key",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "title",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "calendar_id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "datetime_start",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "datetime_end",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "all_day_event",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "timezone",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "recurring_rule",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "internal_name",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "location",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "location_id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "organizer_name",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "organizer_email",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "reminder",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "color",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "free_busy",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "landing_page_template_id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "rsvp_enabled",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "rsvp",
+            "optional": true,
+            "type": "{ settings?: { rsvp_form_id?: string | number | null, seats_limited?: boolean | number | string | null, seats_limit?: number | string | null, inactive?: boolean | number | string | null, notify_emails?: string | number | null, notify_frequency?: string | number | null } | null, stats?: { seats_left?: number | string | null, count_total?: number | string | null, count_going?: number | string | null, count_maybe?: number | string | null, count_cantgo?: number | string | null } | null } | null"
+          },
+          {
+            "key": "custom_data",
+            "optional": true,
+            "type": "Record<string, JsonValue> | null"
+          },
+          {
+            "key": "link_long",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "link_short",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "created",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "modified",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "addevent.api.events.get",
+      "shortPath": "events.get",
+      "description": "Get one event with its links, RSVP settings and counts.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "event_id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Unique identifier for the event."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "unique_key",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "title",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "calendar_id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "datetime_start",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "datetime_end",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "all_day_event",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "timezone",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "recurring_rule",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "internal_name",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "location",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "location_id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "organizer_name",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "organizer_email",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "reminder",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "color",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "free_busy",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "landing_page_template_id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "rsvp_enabled",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "rsvp",
+            "optional": true,
+            "type": "{ settings?: { rsvp_form_id?: string | number | null, seats_limited?: boolean | number | string | null, seats_limit?: number | string | null, inactive?: boolean | number | string | null, notify_emails?: string | number | null, notify_frequency?: string | number | null } | null, stats?: { seats_left?: number | string | null, count_total?: number | string | null, count_going?: number | string | null, count_maybe?: number | string | null, count_cantgo?: number | string | null } | null } | null"
+          },
+          {
+            "key": "custom_data",
+            "optional": true,
+            "type": "Record<string, JsonValue> | null"
+          },
+          {
+            "key": "link_long",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "link_short",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "created",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "modified",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "addevent.api.events.list",
+      "shortPath": "events.list",
+      "description": "List events, or find them by words, calendar, time or a value in custom_data.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "calendar_ids",
+            "optional": true,
+            "type": "(string | number)[]",
+            "description": "Only these calendars."
+          },
+          {
+            "key": "event_ids",
+            "optional": true,
+            "type": "(string | number)[]",
+            "description": "Only these events."
+          },
+          {
+            "key": "datetime_min",
+            "optional": true,
+            "type": "string",
+            "description": "Only events that end at or after this time. Zones are not looked at: the times are compared as they are written."
+          },
+          {
+            "key": "datetime_max",
+            "optional": true,
+            "type": "string",
+            "description": "Only events that start at or before this time. Zones are not looked at: the times are compared as they are written. A day on its own probably leaves out what starts later that day, so give its last minute: 2026-11-28 23:59."
+          },
+          {
+            "key": "search",
+            "optional": true,
+            "type": "string",
+            "description": "Search term that searches across an event's title, internal_name, description, and location. Searches are case-insensitive."
+          },
+          {
+            "key": "custom_data_key",
+            "optional": true,
+            "type": "string",
+            "description": "Limits search results to objects with a given key-value pair in the custom_data field. If custom_data_key is provided, then custom_data_value must also be provided."
+          },
+          {
+            "key": "custom_data_value",
+            "optional": true,
+            "type": "string",
+            "description": "Limits search results to objects with a given key-value pair in the custom_data field. If custom_data_value is provided, then custom_data_key must also be provided."
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number",
+            "description": "Page number, from 1. Left out, AddEvent uses 1."
+          },
+          {
+            "key": "page_size",
+            "optional": true,
+            "type": "number",
+            "description": "Results per page, up to 20. Left out, AddEvent uses 10."
+          },
+          {
+            "key": "sort_by",
+            "optional": true,
+            "type": "created | title | calendar_id | datetime_start",
+            "description": "What to sort by. Left out, the newest come first, or the earliest when you search by time."
+          },
+          {
+            "key": "sort_order",
+            "optional": true,
+            "type": "asc | desc",
+            "description": "asc or desc. Needs sort_by."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "pagination",
+            "optional": true,
+            "type": "{ current_page?: number | string | null, next_page?: number | string | null, previous_page?: number | string | null, total_items?: number | string | null, total_pages?: number | string | null, page_size?: number | string | null } | null"
+          },
+          {
+            "key": "links",
+            "optional": true,
+            "type": "{ next_page_url?: string | number | null, previous_page_url?: string | number | null } | null"
+          },
+          {
+            "key": "events",
+            "optional": false,
+            "type": "{ id?: string | number | null, unique_key?: string | number | null, title?: string | number | null, calendar_id?: string | number | null, datetime_start?: string | number | null, datetime_end?: string | number | null, all_day_event?: boolean | number | string | null, timezone?: string | number | null, recurring_rule?: string | number | null, description?: string | number | null, internal_name?: string | number | null, location?: string | number | null, location_id?: string | number | null, organizer_name?: string | number | null, organizer_email?: string | number | null, reminder?: number | string | null, color?: number | string | null, free_busy?: string | number | null, landing_page_template_id?: string | number | null, rsvp_enabled?: boolean | number | string | null, rsvp?: { settings?: { rsvp_form_id?: string | number | null, seats_limited?: boolean | number | string | null, seats_limit?: number | string | null, inactive?: boolean | number | string | null, notify_emails?: string | number | null, notify_frequency?: string | number | null } | null, stats?: { seats_left?: number | string | null, count_total?: number | string | null, count_going?: number | string | null, count_maybe?: number | string | null, count_cantgo?: number | string | null } | null } | null, custom_data?: Record<string, JsonValue> | null, link_long?: string | number | null, link_short?: string | number | null, created?: string | number | null, modified?: string | number | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "addevent.api.events.update",
+      "shortPath": "events.update",
+      "description": "Change an event. What you leave out stays. The change also reaches the calendars of everyone who follows this calendar, and not those of people who added the event by itself. AddEvent emails nobody about the change itself, but the reminders to attendees follow the new time. RSVP can be turned on here and not off: see events.disableRsvp.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "event_id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Unique identifier for the event."
+          },
+          {
+            "key": "title",
+            "optional": true,
+            "type": "string",
+            "description": "One line of text."
+          },
+          {
+            "key": "calendar_id",
+            "optional": true,
+            "type": "string | number",
+            "description": "Moves the event to this calendar. An event is on one calendar at a time, so it should go away for everyone who follows the present one and appear for those who follow the new one."
+          },
+          {
+            "key": "datetime_start",
+            "optional": true,
+            "type": "string",
+            "description": "Start, such as 2026-11-28 10:00, in the time zone of the event."
+          },
+          {
+            "key": "datetime_end",
+            "optional": true,
+            "type": "string",
+            "description": "End, such as 2026-11-28 11:00."
+          },
+          {
+            "key": "all_day_event",
+            "optional": true,
+            "type": "boolean",
+            "description": "Only the days count, not the times."
+          },
+          {
+            "key": "timezone",
+            "optional": true,
+            "type": "string",
+            "description": "A name from timezones.list, such as Europe/Amsterdam. floating keeps the same time of the clock for everyone, wherever they are."
+          },
+          {
+            "key": "recurring_rule",
+            "optional": true,
+            "type": "string",
+            "description": "How the event repeats, as an iCalendar rule such as FREQ=WEEKLY;COUNT=4. datetime_start has to fit the rule. Yahoo Calendar does not show repeats."
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string",
+            "description": "Text for the page, plain or with simple HTML. AddEvent advises at most 500 characters."
+          },
+          {
+            "key": "internal_name",
+            "optional": true,
+            "type": "string",
+            "description": "A name or an id of your own that is not shown in public."
+          },
+          {
+            "key": "location",
+            "optional": true,
+            "type": "string",
+            "description": "An address or a link, such as that of an online meeting. Not together with location_id."
+          },
+          {
+            "key": "location_id",
+            "optional": true,
+            "type": "number",
+            "description": "Id of a saved location. 0 is none. Not together with location."
+          },
+          {
+            "key": "organizer_name",
+            "optional": true,
+            "type": "string",
+            "description": "Name shown on the page. Give organizer_email too."
+          },
+          {
+            "key": "organizer_email",
+            "optional": true,
+            "type": "\"\" | string",
+            "description": "Address shown on the page. Give organizer_name too. The reference allows an empty text, which clears it. Then empty organizer_name too."
+          },
+          {
+            "key": "reminder",
+            "optional": true,
+            "type": "number",
+            "description": "Minutes before the start at which the calendar app of a person reminds them. Not every app does."
+          },
+          {
+            "key": "color",
+            "optional": true,
+            "type": "number",
+            "description": "A color of the palette, 1 to 20."
+          },
+          {
+            "key": "free_busy",
+            "optional": true,
+            "type": "free | busy | default",
+            "description": "Whether the event blocks the calendar of a person. default leaves it to their app."
+          },
+          {
+            "key": "landing_page_template_id",
+            "optional": true,
+            "type": "string | number",
+            "description": "Page design: default, or an id from templates.listForEvents."
+          },
+          {
+            "key": "rsvp_enabled",
+            "optional": true,
+            "type": "true",
+            "description": "People have to answer before they can add the event to their calendar. Only true: turning it off deletes all attendees and is events.disableRsvp."
+          },
+          {
+            "key": "rsvp_form_id",
+            "optional": true,
+            "type": "string | number",
+            "description": "RSVP form: default, or an id from rsvpForms.list."
+          },
+          {
+            "key": "custom_data",
+            "optional": true,
+            "type": "Record<string, JsonValue>",
+            "description": "Values of your own, with names_like_this. AddEvent does not say whether a change keeps the names you leave out, so send all of them."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "unique_key",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "title",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "calendar_id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "datetime_start",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "datetime_end",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "all_day_event",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "timezone",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "recurring_rule",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "internal_name",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "location",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "location_id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "organizer_name",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "organizer_email",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "reminder",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "color",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "free_busy",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "landing_page_template_id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "rsvp_enabled",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "rsvp",
+            "optional": true,
+            "type": "{ settings?: { rsvp_form_id?: string | number | null, seats_limited?: boolean | number | string | null, seats_limit?: number | string | null, inactive?: boolean | number | string | null, notify_emails?: string | number | null, notify_frequency?: string | number | null } | null, stats?: { seats_left?: number | string | null, count_total?: number | string | null, count_going?: number | string | null, count_maybe?: number | string | null, count_cantgo?: number | string | null } | null } | null"
+          },
+          {
+            "key": "custom_data",
+            "optional": true,
+            "type": "Record<string, JsonValue> | null"
+          },
+          {
+            "key": "link_long",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "link_short",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "created",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "modified",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "addevent.api.rsvpForms.list",
+      "shortPath": "rsvpForms.list",
+      "description": "List the RSVP forms you made.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id?: string | number | null, name?: string | number | null, created?: string | number | null, modified?: string | number | null }[]"
+      }
+    },
+    {
+      "path": "addevent.api.rsvps.create",
+      "shortPath": "rsvps.create",
+      "description": "Add an attendee to an event without a confirmation email. Reminders and follow-ups the event is set up to send still go to this address. A new notification flow has two of them, 1 day and 1 hour before the start.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "event_id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Unique identifier for the event."
+          },
+          {
+            "key": "email",
+            "optional": false,
+            "type": "string",
+            "description": "Address of the attendee. Emails about the event go there. Each address can be on an event once."
+          },
+          {
+            "key": "attending",
+            "optional": true,
+            "type": "going | maybe | not-going",
+            "description": "Their answer. Left out, AddEvent uses going."
+          },
+          {
+            "key": "rsvp_form_data",
+            "optional": false,
+            "type": "Record<string, JsonValue>",
+            "description": "Answers to the RSVP form. The default form has one field, name, and it is needed."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "event_id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "email",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "attending",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "rsvp_form_data",
+            "optional": true,
+            "type": "Record<string, JsonValue> | null"
+          },
+          {
+            "key": "rsvp_form_labels",
+            "optional": true,
+            "type": "Record<string, JsonValue> | null"
+          },
+          {
+            "key": "geo_location",
+            "optional": true,
+            "type": "{ ip?: string | number | null, city?: string | number | null, region?: string | number | null, country?: string | number | null, location?: string | number | null, postal?: string | number | null } | null"
+          },
+          {
+            "key": "created",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "modified",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "addevent.api.rsvps.createAndNotify",
+      "shortPath": "rsvps.createAndNotify",
+      "description": "Add an attendee to an event and email them the confirmation, if the event has one. The organizers can get an email too.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "event_id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Unique identifier for the event."
+          },
+          {
+            "key": "email",
+            "optional": false,
+            "type": "string",
+            "description": "Address of the attendee. Emails about the event go there. Each address can be on an event once."
+          },
+          {
+            "key": "attending",
+            "optional": true,
+            "type": "going | maybe | not-going",
+            "description": "Their answer. Left out, AddEvent uses going."
+          },
+          {
+            "key": "rsvp_form_data",
+            "optional": false,
+            "type": "Record<string, JsonValue>",
+            "description": "Answers to the RSVP form. The default form has one field, name, and it is needed."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "event_id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "email",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "attending",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "rsvp_form_data",
+            "optional": true,
+            "type": "Record<string, JsonValue> | null"
+          },
+          {
+            "key": "rsvp_form_labels",
+            "optional": true,
+            "type": "Record<string, JsonValue> | null"
+          },
+          {
+            "key": "geo_location",
+            "optional": true,
+            "type": "{ ip?: string | number | null, city?: string | number | null, region?: string | number | null, country?: string | number | null, location?: string | number | null, postal?: string | number | null } | null"
+          },
+          {
+            "key": "created",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "modified",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "addevent.api.rsvps.delete",
+      "shortPath": "rsvps.delete",
+      "description": "Delete an attendee for good. They get no more emails about the event.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "attendee_id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Unique identifier for the RSVP attendee."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "addevent.api.rsvps.get",
+      "shortPath": "rsvps.get",
+      "description": "Get one attendee with their answers.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "attendee_id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Unique identifier for the RSVP attendee."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "event_id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "email",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "attending",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "rsvp_form_data",
+            "optional": true,
+            "type": "Record<string, JsonValue> | null"
+          },
+          {
+            "key": "rsvp_form_labels",
+            "optional": true,
+            "type": "Record<string, JsonValue> | null"
+          },
+          {
+            "key": "geo_location",
+            "optional": true,
+            "type": "{ ip?: string | number | null, city?: string | number | null, region?: string | number | null, country?: string | number | null, location?: string | number | null, postal?: string | number | null } | null"
+          },
+          {
+            "key": "created",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "modified",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "addevent.api.rsvps.list",
+      "shortPath": "rsvps.list",
+      "description": "List attendees, or find them by event, calendar or answer.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "calendar_ids",
+            "optional": true,
+            "type": "(string | number)[]",
+            "description": "Only these calendars."
+          },
+          {
+            "key": "event_ids",
+            "optional": true,
+            "type": "(string | number)[]",
+            "description": "Only these events."
+          },
+          {
+            "key": "attending",
+            "optional": true,
+            "type": "going | maybe | not-going",
+            "description": "Only people who gave this answer."
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number",
+            "description": "Page number, from 1. Left out, AddEvent uses 1."
+          },
+          {
+            "key": "page_size",
+            "optional": true,
+            "type": "number",
+            "description": "Results per page, up to 20. Left out, AddEvent uses 10."
+          },
+          {
+            "key": "sort_by",
+            "optional": true,
+            "type": "created | event_id | attending | email",
+            "description": "What to sort by. Left out, the newest come first."
+          },
+          {
+            "key": "sort_order",
+            "optional": true,
+            "type": "asc | desc",
+            "description": "asc or desc. Needs sort_by."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "pagination",
+            "optional": true,
+            "type": "{ current_page?: number | string | null, next_page?: number | string | null, previous_page?: number | string | null, total_items?: number | string | null, total_pages?: number | string | null, page_size?: number | string | null } | null"
+          },
+          {
+            "key": "links",
+            "optional": true,
+            "type": "{ next_page_url?: string | number | null, previous_page_url?: string | number | null } | null"
+          },
+          {
+            "key": "rsvps",
+            "optional": false,
+            "type": "{ id?: string | number | null, event_id?: string | number | null, email?: string | number | null, attending?: string | number | null, rsvp_form_data?: Record<string, JsonValue> | null, rsvp_form_labels?: Record<string, JsonValue> | null, geo_location?: { ip?: string | number | null, city?: string | number | null, region?: string | number | null, country?: string | number | null, location?: string | number | null, postal?: string | number | null } | null, created?: string | number | null, modified?: string | number | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "addevent.api.rsvps.update",
+      "shortPath": "rsvps.update",
+      "description": "Change the email, the answer or the form values of an attendee. What you leave out stays. If the event has a notification flow for changed answers, AddEvent emails the attendee at once. A new email address gets the reminders from then on.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "attendee_id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Unique identifier for the RSVP attendee."
+          },
+          {
+            "key": "email",
+            "optional": true,
+            "type": "string",
+            "description": "Address of the attendee. Emails about the event go there. Each address can be on an event once."
+          },
+          {
+            "key": "attending",
+            "optional": true,
+            "type": "going | maybe | not-going",
+            "description": "Their answer."
+          },
+          {
+            "key": "rsvp_form_data",
+            "optional": true,
+            "type": "Record<string, JsonValue>",
+            "description": "AddEvent does not say whether a change keeps the fields you leave out, so send all of them."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "event_id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "email",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "attending",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "rsvp_form_data",
+            "optional": true,
+            "type": "Record<string, JsonValue> | null"
+          },
+          {
+            "key": "rsvp_form_labels",
+            "optional": true,
+            "type": "Record<string, JsonValue> | null"
+          },
+          {
+            "key": "geo_location",
+            "optional": true,
+            "type": "{ ip?: string | number | null, city?: string | number | null, region?: string | number | null, country?: string | number | null, location?: string | number | null, postal?: string | number | null } | null"
+          },
+          {
+            "key": "created",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "modified",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "addevent.api.subscribers.delete",
+      "shortPath": "subscribers.delete",
+      "description": "Cut off someone who follows a calendar, for good. At the next sync all its events disappear from their calendar.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "subscriber_id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Unique identifier for the calendar subscriber."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "addevent.api.subscribers.get",
+      "shortPath": "subscribers.get",
+      "description": "Get one person who follows a calendar.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "subscriber_id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Unique identifier for the calendar subscriber."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "calendar_id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "subscriber_status",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "calendar_type",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "sync_count",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "synced",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "subscriber_form_data",
+            "optional": true,
+            "type": "Record<string, JsonValue> | null"
+          },
+          {
+            "key": "subscriber_form_labels",
+            "optional": true,
+            "type": "Record<string, JsonValue> | null"
+          },
+          {
+            "key": "geo_location",
+            "optional": true,
+            "type": "{ ip?: string | number | null, city?: string | number | null, region?: string | number | null, country?: string | number | null, location?: string | number | null, postal?: string | number | null } | null"
+          },
+          {
+            "key": "created",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "addevent.api.subscribers.list",
+      "shortPath": "subscribers.list",
+      "description": "List the people who follow your calendars, by calendar or status.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "calendar_ids",
+            "optional": true,
+            "type": "(string | number)[]",
+            "description": "Only these calendars."
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "active | inactive | blocked",
+            "description": "active synced in the last 30 days, inactive did not, and blocked sees no events. Left out, AddEvent uses active."
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number",
+            "description": "Page number, from 1. Left out, AddEvent uses 1."
+          },
+          {
+            "key": "page_size",
+            "optional": true,
+            "type": "number",
+            "description": "Results per page, up to 20. Left out, AddEvent uses 10."
+          },
+          {
+            "key": "sort_by",
+            "optional": true,
+            "type": "created | synced | calendar_id",
+            "description": "What to sort by. Left out, the newest come first."
+          },
+          {
+            "key": "sort_order",
+            "optional": true,
+            "type": "asc | desc",
+            "description": "asc or desc. Needs sort_by."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "pagination",
+            "optional": true,
+            "type": "{ current_page?: number | string | null, next_page?: number | string | null, previous_page?: number | string | null, total_items?: number | string | null, total_pages?: number | string | null, page_size?: number | string | null } | null"
+          },
+          {
+            "key": "links",
+            "optional": true,
+            "type": "{ next_page_url?: string | number | null, previous_page_url?: string | number | null } | null"
+          },
+          {
+            "key": "subscribers",
+            "optional": false,
+            "type": "{ id?: string | number | null, calendar_id?: string | number | null, subscriber_status?: string | number | null, calendar_type?: string | number | null, sync_count?: number | string | null, synced?: string | number | null, subscriber_form_data?: Record<string, JsonValue> | null, subscriber_form_labels?: Record<string, JsonValue> | null, geo_location?: { ip?: string | number | null, city?: string | number | null, region?: string | number | null, country?: string | number | null, location?: string | number | null, postal?: string | number | null } | null, created?: string | number | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "addevent.api.templates.listForCalendars",
+      "shortPath": "templates.listForCalendars",
+      "description": "List the page designs for calendars: their own page, or the one for embedding.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "type",
+            "optional": true,
+            "type": "calendar-landing | calendar-embed",
+            "description": "The type of calendar template to return. Allowed values are calendar-landing or calendar-embed. Left out, AddEvent uses calendar-landing."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id?: string | number | null, name?: string | number | null, template_type?: string | number | null, created?: string | number | null, modified?: string | number | null }[]"
+      }
+    },
+    {
+      "path": "addevent.api.templates.listForEvents",
+      "shortPath": "templates.listForEvents",
+      "description": "List the page designs for events.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "type",
+            "optional": true,
+            "type": "event-landing",
+            "description": "The type of event template to return. The only allowed value is event-landing. Left out, AddEvent uses event-landing."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id?: string | number | null, name?: string | number | null, template_type?: string | number | null, created?: string | number | null, modified?: string | number | null }[]"
+      }
+    },
+    {
+      "path": "addevent.api.timezones.list",
+      "shortPath": "timezones.list",
+      "description": "List the time zones AddEvent knows, with the time there now.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ name?: string | number | null, local_time?: string | number | null, is_dst?: boolean | number | string | null, utc_offset?: number | string | null, utc_offset_hours?: string | number | null, tzid_abbr?: string | number | null }[]"
+      }
+    }
+  ],
+  "webhooks": [],
+  "db": []
+}
