@@ -7,6 +7,12 @@ import type { WeatherAPIContext } from '../index';
 // disclaimer beside it: https://www.weatherapi.com/terms.aspx ("End-user disclaimer obligation").
 const NOTICE =
 	'Weather data from WeatherAPI.com. Weather information displayed here is provided for general informational purposes only. Forecasts and conditions are probabilistic and may not be accurate for your specific location or time. This data should not be used as the sole basis for decisions involving personal safety, aviation, marine navigation, emergency planning, or other safety-critical activities. Always consult official meteorological services and relevant authorities for decisions where accuracy is critical.';
+const notice = z
+	.string()
+	.optional()
+	.describe(
+		"WeatherAPI.com as the source, and its disclaimer. Only on Corsair's key. Show it with the weather.",
+	);
 const WEATHER = new Set([
 	'current.get',
 	'forecast.get',
@@ -82,6 +88,7 @@ const current = z.looseObject({
 	condition: z.looseObject({ text: z.string(), code: z.int() }).optional(),
 });
 const forecast = z.looseObject({
+	notice,
 	location,
 	forecast: z.looseObject({
 		forecastday: z.array(
@@ -119,7 +126,7 @@ const operations = {
 		'GET',
 		'/v1/current.json',
 		query.extend({ aqi: flag, pollen: flag, lang }),
-		z.looseObject({ location, current }),
+		z.looseObject({ notice, location, current }),
 		'Read current conditions and optional air quality or pollen data. Show the notice in the reply, if there is one, with the weather.',
 	),
 	'locations.list': operation(
@@ -203,6 +210,7 @@ const operations = {
 		'/v1/alerts.json',
 		query,
 		z.object({
+			notice,
 			location,
 			alerts: z.object({
 				alert: z.array(

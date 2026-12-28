@@ -82,7 +82,7 @@ it("puts WeatherAPI.com's name and disclaimer beside the weather", async () => {
 	const api = await client();
 	const reply = await api.current.get({ q: 'London' });
 	expect(reply).toMatchObject({ current: { temp_c: 8 } });
-	expect(String(reply.notice)).toMatch(
+	expect(reply.notice).toMatch(
 		/^Weather data from WeatherAPI\.com\. .*general informational purposes only.*Always consult official meteorological services/,
 	);
 });
