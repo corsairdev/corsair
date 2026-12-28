@@ -834,6 +834,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'read',
 		description: 'List the factors a person has enrolled in.',
+		hide: ['*.factor_data', 'factor_data'],
 		scopes: 'Manage Users or Manage All',
 	},
 	'mfa.enroll': {
@@ -866,6 +867,7 @@ export const routes = {
 			'Finish an enrolment with the code the person got. The factor works from then on. A code is good for 2 minutes unless mfa.enroll said more in expires_in.',
 		tells: ['id'],
 		code: 'mfa.enroll',
+		hide: ['*.factor_data', 'factor_data'],
 		scopes: 'Manage All',
 	},
 	'mfa.getEnrollment': {
@@ -875,6 +877,7 @@ export const routes = {
 		riskLevel: 'read',
 		description:
 			'See whether a person has confirmed an enrolment by phone call or app. The status goes from pending to accepted.',
+		hide: ['*.factor_data', 'factor_data'],
 		scopes: 'Manage All',
 	},
 	'mfa.removeDevice': {
@@ -916,6 +919,7 @@ export const routes = {
 		riskLevel: 'read',
 		description:
 			'See whether a person has answered a prompt or call after mfa.sendChallenge.',
+		hide: ['*.factor_data', 'factor_data'],
 		scopes: 'Manage All',
 	},
 	'hardwareTokens.list': {
@@ -925,6 +929,7 @@ export const routes = {
 		riskLevel: 'read',
 		description:
 			'List the hardware tokens of the account. Their seeds are never shown.',
+		hide: ['*.seed'],
 		paged: true,
 		scopes: 'Manage Users or Manage All',
 	},
@@ -934,6 +939,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'read',
 		description: 'Read one hardware token.',
+		hide: ['seed'],
 		scopes: 'Manage All',
 	},
 	'hardwareTokens.delete': {
@@ -1540,8 +1546,8 @@ export const routes = {
 		query: ['limit', 'page', 'cursor'],
 		riskLevel: 'read',
 		description: 'List the forms where people can register themselves.',
-		paged: true,
 		scopes: 'Read Users, Manage Users, Read All or Manage All',
+		paged: true,
 	},
 	'signUpForms.get': {
 		method: 'GET',

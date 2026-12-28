@@ -218,6 +218,18 @@ it('does not send again when nobody can tell whether the token works', async () 
 		expect(signIns(spy)).toHaveLength(1);
 	}
 });
+it.each([429, 503])(
+	'says to try later when the sign-in answers %d',
+	async (status) => {
+		mock().mockImplementation(async () => new Response('private', { status }));
+		const error = await client('client-busy' + status, 'secret')
+			.users.list({ limit: 1 })
+			.catch((e) => e);
+		expect(error).toMatchObject({ status });
+		expect(error.body.message).toContain('Try again later');
+		expect(error.message).not.toMatch(/Check the|private/);
+	},
+);
 it('reports a refused new sign-in as that, not as a missing scope', async () => {
 	let made = 0;
 	mock().mockImplementation(async (url) =>

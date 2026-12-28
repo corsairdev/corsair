@@ -47,8 +47,13 @@ async function exchange(credentials: Credentials): Promise<Token> {
 		// A wrong ID or secret is a 401. The request always has the documented form, so a
 		// 400 or 404 is about the account too, such as a wrong subdomain.
 		const status = [400, 404].includes(response.status) ? 401 : response.status;
+		// Only a refused credential is a reason to check it.
 		const message =
-			'Check the subdomain, the client ID and the client secret. Nothing was changed.';
+			status === 401 || status === 403
+				? 'Check the subdomain, the client ID and the client secret. Nothing was changed.'
+				: status === 429 || status >= 500
+					? 'The sign-in service is busy or not available. Nothing was changed. Try again later.'
+					: 'The sign-in was refused. Nothing was changed.';
 		throw new ApiError(
 			{ method: 'POST', url: 'sign-in' },
 			{

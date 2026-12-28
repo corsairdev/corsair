@@ -165,12 +165,13 @@ it('keeps path values inside their segment', async () => {
 	expect(checked).toBeGreaterThan(0);
 	expect(spy).not.toHaveBeenCalled();
 });
-it('names an unknown field without sending it', async () => {
+it('refuses an unknown field without repeating its name', async () => {
 	const spy = mock();
 	const c = byRisk('read');
-	await expect(call(c.id, { ...c.args, unknownField: 1 })).rejects.toThrow(
-		'Invalid OneLogin',
-	);
+	const error = await call(c.id, { ...c.args, AliceSmith: 1 }).catch((e) => e);
+	expect(error.message).toContain('Invalid OneLogin ' + c.id);
+	expect(error.message).toContain('a field that this does not know');
+	expect(error.message).not.toContain('AliceSmith');
 	expect(spy).not.toHaveBeenCalled();
 });
 it('reports the status, code and wait of a throttled read', async () => {
@@ -813,6 +814,55 @@ it('leaves codes and authenticator seeds out of MFA replies', async () => {
 	expect(await call('mfa.sendChallenge', challenge)).toEqual([rest]);
 	expect(await call('mfa.sendChallenge', challenge)).toEqual(rest);
 });
+it('leaves seeds and codes out of every read', async () => {
+	const token = { id: 1, identifier: 'OATH1', otp_digits: 6, seed: 'private' };
+	const factor = {
+		id: 'a1',
+		status: 'accepted',
+		device_id: '9',
+		factor_data: {
+			verification_token: 'private',
+			totp_url: 'otpauth://totp/private',
+		},
+	};
+	const at = { user_id: 1, registration_id: 'r1' };
+	const reads: [string, Json, Value][] = [
+		['hardwareTokens.list', {}, [token]],
+		['hardwareTokens.get', { token_id: 1 }, token],
+		['mfa.getEnrollment', at, [factor]],
+		['mfa.getEnrollment', at, factor],
+		['mfa.confirmEnrollment', { ...at, body: { otp: '123456' } }, factor],
+		['mfa.getChallenge', { user_id: 1, challenge_id: 'c1' }, [factor]],
+		['mfa.listDevices', { user_id: 1 }, [factor]],
+	];
+	for (const [id, args, saved] of reads) {
+		mock().mockResolvedValueOnce(Response.json(saved));
+		const seen = JSON.stringify(await call(id, args));
+		expect([id, seen.includes('private')]).toEqual([id, false]);
+		expect(seen).toMatch(/OATH1|"9"/);
+	}
+});
+it('reads the settings of a registration form', async () => {
+	const form = {
+		id: 55,
+		name: 'Partners',
+		url: 'partners',
+		enabled: true,
+		moderated: false,
+		default_role_id: 7,
+	};
+	mock().mockResolvedValueOnce(Response.json([form]));
+	const { items } = endpointSchemas['signUpForms.list'].output.parse(
+		await call('signUpForms.list', {}),
+	);
+	// Typed: the fields of a form, not of a person.
+	expect([
+		items[0]!.name,
+		items[0]!.url,
+		items[0]!.enabled,
+		items[0]!.moderated,
+	]).toEqual(['Partners', 'partners', true, false]);
+});
 it('finds a refusal inside a 200', async () => {
 	const roles = { user_id: 1, body: { role_id_array: [1] } };
 	mock()
@@ -841,6 +891,6 @@ it('takes no password', async () => {
 	])
 		await expect(
 			call('users.update', { user_id: 1, body: { [field]: 'x' } }),
-		).rejects.toThrow('It does not take ' + field);
+		).rejects.toThrow('input at body. It has a field that this does not know');
 	expect(spy).not.toHaveBeenCalled();
 });
