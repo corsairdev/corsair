@@ -1,0 +1,333 @@
+---
+title: "Clientify API: Calls"
+sidebarTitle: "Calls"
+description: "Clientify API reference for Calls: 5 `clientify.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Clientify API reference](/plugins/clientify/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## delete
+
+`calls.delete`
+
+Delete a recorded call.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.clientify.api.calls.delete({ call_id: 101 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `call_id` | `number \| string` | Yes | A unique integer value identifying this call. |
+| `time_zone` | `string` | No | Zone of the times in the request and the reply, such as Europe/Madrid. Without it Clientify uses the zone of the user. It ignores a name it does not know. |
+
+
+
+**Output:** `null`
+
+
+---
+
+## get
+
+`calls.get`
+
+Read one call.
+
+**Risk:** `read`
+
+```ts
+await corsair.clientify.api.calls.get({ call_id: 101 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `call_id` | `number \| string` | Yes | A unique integer value identifying this call. |
+| `fields` | `string[]` | No | Only these fields, such as id and name. |
+| `time_zone` | `string` | No | Zone of the times in the request and the reply, such as Europe/Madrid. Without it Clientify uses the zone of the user. It ignores a name it does not know. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `url` | `string \| null` | No | — |
+| `id` | `number \| string \| null` | No | — |
+| `owner` | `string \| null` | No | — |
+| `content_object` | `string \| null` | No | — |
+| `contact_phone` | `string \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `comment` | `string \| null` | No | — |
+| `outcome` | `string \| null` | No | — |
+| `audio_url` | `string \| null` | No | — |
+| `created` | `string \| null` | No | — |
+| `call_date` | `string \| null` | No | — |
+| `call_time` | `string \| null` | No | — |
+| `call_datetime` | `string \| null` | No | — |
+| `user_phone` | `string \| null` | No | — |
+| `duration` | `string \| null` | No | — |
+| `register_date` | `string \| null` | No | — |
+| `content_type_model` | `string \| null` | No | — |
+| `content_object_id` | `number \| string \| null` | No | — |
+| `integration_id` | `number \| string \| null` | No | — |
+| `transcription_status` | `string \| null` | No | — |
+| `transcription_assemblyai_id` | `number \| string \| null` | No | — |
+| `transcription_completed_at` | `string \| null` | No | — |
+| `transcription_summary` | `string \| null` | No | — |
+| `transcription_error` | `string \| null` | No | — |
+
+
+
+---
+
+## list
+
+`calls.list`
+
+List the calls.
+
+**Risk:** `read`
+
+```ts
+await corsair.clientify.api.calls.list({ contact_phone: '+34600111222', page: 1, page_size: 25 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contact_phone` | `string` | No | — |
+| `created_gte` | `string \| string` | No | At or after this day or time. A day alone means the whole day. |
+| `created_lte` | `string \| string` | No | At or before this day or time. A day alone means the whole day. |
+| `modified_gte` | `string \| string` | No | At or after this day or time. A day alone means the whole day. |
+| `modified_lte` | `string \| string` | No | At or before this day or time. A day alone means the whole day. |
+| `order_by` | `string` | No | — |
+| `page` | `number` | No | A page number within the paginated result set. |
+| `page_size` | `number` | No | Number of results to return per page. |
+| `type` | `string` | No | — |
+| `fields` | `string[]` | No | Only these fields, such as id and name. |
+| `time_zone` | `string` | No | Zone of the times in the request and the reply, such as Europe/Madrid. Without it Clientify uses the zone of the user. It ignores a name it does not know. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `count` | `number \| string \| null` | No | — |
+| `next` | `string \| null` | No | — |
+| `previous` | `string \| null` | No | — |
+| `results` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  url?: string | null,
+  id?: number | string | null,
+  owner?: string | null,
+  content_object?: string | null,
+  contact_phone?: string | null,
+  type?: string | null,
+  comment?: string | null,
+  outcome?: string | null,
+  audio_url?: string | null,
+  created?: string | null,
+  call_date?: string | null,
+  call_time?: string | null,
+  call_datetime?: string | null,
+  user_phone?: string | null,
+  duration?: string | null,
+  register_date?: string | null,
+  content_type_model?: string | null,
+  content_object_id?: number | string | null,
+  integration_id?: number | string | null,
+  transcription_status?: string | null,
+  transcription_assemblyai_id?: number | string | null,
+  transcription_completed_at?: string | null,
+  transcription_summary?: string | null,
+  transcription_error?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## log
+
+`calls.log`
+
+Record a call that already took place, by the phone number of the contact. It does not call anybody. The account's own automations may then message the customer.
+
+**Risk:** `write`
+
+```ts
+await corsair.clientify.api.calls.log({
+	body: {
+		contact_phone: '+34600111222',
+		type: 'incoming',
+		outcome: 'connected',
+		comment: 'Asked for a quote',
+		call_datetime: '2027-01-04T10:00:00Z',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+| `time_zone` | `string` | No | Zone of the times in the request and the reply, such as Europe/Madrid. Without it Clientify uses the zone of the user. It ignores a name it does not know. |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  contact_phone: string,
+  type: incoming | outgoing,
+  comment?: string,
+  outcome?: no_answer | busy | left_voicemail | call_later | wrong_number | connected | not_interested | no_money | rejected | failed,
+  audio_url?: string,
+  call_date?: string,
+  call_time?: string,
+  call_datetime?: string,
+  user_phone?: string,
+  duration?: string,
+  register_date?: string,
+  integration_id?: number | string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `url` | `string \| null` | No | — |
+| `id` | `number \| string \| null` | No | — |
+| `owner` | `string \| null` | No | — |
+| `content_object` | `string \| null` | No | — |
+| `contact_phone` | `string \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `comment` | `string \| null` | No | — |
+| `outcome` | `string \| null` | No | — |
+| `audio_url` | `string \| null` | No | — |
+| `created` | `string \| null` | No | — |
+| `call_date` | `string \| null` | No | — |
+| `call_time` | `string \| null` | No | — |
+| `call_datetime` | `string \| null` | No | — |
+| `user_phone` | `string \| null` | No | — |
+| `duration` | `string \| null` | No | — |
+| `register_date` | `string \| null` | No | — |
+| `content_type_model` | `string \| null` | No | — |
+| `content_object_id` | `number \| string \| null` | No | — |
+| `integration_id` | `number \| string \| null` | No | — |
+| `transcription_status` | `string \| null` | No | — |
+| `transcription_assemblyai_id` | `number \| string \| null` | No | — |
+| `transcription_completed_at` | `string \| null` | No | — |
+| `transcription_summary` | `string \| null` | No | — |
+| `transcription_error` | `string \| null` | No | — |
+
+
+
+---
+
+## update
+
+`calls.update`
+
+Change a recorded call.
+
+**Risk:** `write`
+
+```ts
+await corsair.clientify.api.calls.update({
+	call_id: 101,
+	body: { comment: 'Asked for two quotes' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `call_id` | `number \| string` | Yes | A unique integer value identifying this call. |
+| `body` | `object` | Yes | — |
+| `time_zone` | `string` | No | Zone of the times in the request and the reply, such as Europe/Madrid. Without it Clientify uses the zone of the user. It ignores a name it does not know. |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  contact_phone?: string,
+  type?: incoming | outgoing,
+  comment?: string,
+  outcome?: no_answer | busy | left_voicemail | call_later | wrong_number | connected | not_interested | no_money | rejected | failed,
+  audio_url?: string,
+  call_date?: string,
+  call_time?: string,
+  call_datetime?: string,
+  user_phone?: string,
+  duration?: string,
+  register_date?: string,
+  integration_id?: number | string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `url` | `string \| null` | No | — |
+| `id` | `number \| string \| null` | No | — |
+| `owner` | `string \| null` | No | — |
+| `content_object` | `string \| null` | No | — |
+| `contact_phone` | `string \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `comment` | `string \| null` | No | — |
+| `outcome` | `string \| null` | No | — |
+| `audio_url` | `string \| null` | No | — |
+| `created` | `string \| null` | No | — |
+| `call_date` | `string \| null` | No | — |
+| `call_time` | `string \| null` | No | — |
+| `call_datetime` | `string \| null` | No | — |
+| `user_phone` | `string \| null` | No | — |
+| `duration` | `string \| null` | No | — |
+| `register_date` | `string \| null` | No | — |
+| `content_type_model` | `string \| null` | No | — |
+| `content_object_id` | `number \| string \| null` | No | — |
+| `integration_id` | `number \| string \| null` | No | — |
+| `transcription_status` | `string \| null` | No | — |
+| `transcription_assemblyai_id` | `number \| string \| null` | No | — |
+| `transcription_completed_at` | `string \| null` | No | — |
+| `transcription_summary` | `string \| null` | No | — |
+| `transcription_error` | `string \| null` | No | — |
+
+
+
+---
+

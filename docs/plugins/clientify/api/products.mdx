@@ -1,0 +1,470 @@
+---
+title: "Clientify API: Products"
+sidebarTitle: "Products"
+description: "Clientify API reference for Products: 6 `clientify.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Clientify API reference](/plugins/clientify/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`products.create`
+
+Create a product or service.
+
+**Risk:** `write`
+
+```ts
+await corsair.clientify.api.products.create({
+	body: {
+		name: 'Pro licence',
+		price: '49.00',
+		currency: 'EUR',
+		type: 'service',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+| `time_zone` | `string` | No | Zone of the times in the request and the reply, such as Europe/Madrid. Without it Clientify uses the zone of the user. It ignores a name it does not know. |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name: string,
+  description?: string,
+  price: string,
+  currency?: string,
+  sku?: string,
+  categories?: string[],
+  sub_categories?: string[],
+  term_length?: unlimited | 1_year | 6_months | 3_months | 30_days,
+  payment?: one_payment | recurring_payment,
+  payment_period?: weekly | monthly | quarterly | biannual | annual,
+  custom_fields?: {
+    field: string,
+    value: string
+  }[],
+  picture_url?: string,
+  product_url_external?: string,
+  product_url?: string,
+  tax?: string,
+  taxes?: string,
+  discount_amount?: string | null,
+  discount_type?: percentage | fixed | null,
+  active?: boolean | null,
+  type?: product | service
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `created` | `string \| null` | No | — |
+| `price` | `string \| null` | No | — |
+| `currency` | `string \| null` | No | — |
+| `currency_format` | `string \| null` | No | — |
+| `owner` | `number \| string \| null` | No | — |
+| `sku` | `string \| null` | No | — |
+| `modified` | `string \| null` | No | — |
+| `categories` | `JsonValue[] \| null` | No | — |
+| `sub_categories` | `JsonValue[] \| null` | No | — |
+| `product_picture_url` | `string \| null` | No | — |
+| `term_length` | `string \| null` | No | — |
+| `source` | `string \| null` | No | — |
+| `payment` | `string \| null` | No | — |
+| `payment_period` | `string \| null` | No | — |
+| `custom_fields` | `object[] \| null` | No | — |
+| `all_categories` | `Record<string, JsonValue>[]` | Yes | — |
+| `all_subcategories` | `Record<string, JsonValue>[]` | Yes | — |
+| `logo` | `string \| null` | No | — |
+| `picture_url` | `string \| null` | No | — |
+| `owner_name` | `string \| null` | No | — |
+| `product_url_external` | `string \| null` | No | — |
+| `product_url` | `string \| null` | No | — |
+| `tax` | `string \| null` | No | — |
+| `taxes` | `string \| null` | No | — |
+| `discount_amount` | `string \| null` | No | — |
+| `discount_type` | `string \| null` | No | — |
+| `active` | `boolean \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `owner_picture` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="custom_fields full type">
+
+```text
+{
+  id?: number | string | null,
+  field?: string | null,
+  field_type_display?: string | null,
+  value?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`products.delete`
+
+Delete a product. Clientify refuses it while a quote or a deal uses the product.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.clientify.api.products.delete({ product_id: 101 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `product_id` | `number \| string` | Yes | — |
+| `time_zone` | `string` | No | Zone of the times in the request and the reply, such as Europe/Madrid. Without it Clientify uses the zone of the user. It ignores a name it does not know. |
+
+
+
+**Output:** `null`
+
+
+---
+
+## get
+
+`products.get`
+
+Read one product.
+
+**Risk:** `read`
+
+```ts
+await corsair.clientify.api.products.get({
+	product_id: 101,
+	fields: ['id', 'name', 'description', 'sku', 'price', 'currency', 'type', 'active', 'categories'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `product_id` | `number \| string` | Yes | — |
+| `fields` | `string[]` | No | Which fields to return. Clientify needs this list. It names id, name, description, sku, price, currency, type, active, categories and more. |
+| `time_zone` | `string` | No | Zone of the times in the request and the reply, such as Europe/Madrid. Without it Clientify uses the zone of the user. It ignores a name it does not know. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `created` | `string \| null` | No | — |
+| `price` | `string \| null` | No | — |
+| `currency` | `string \| null` | No | — |
+| `owner` | `number \| string \| null` | No | — |
+| `sku` | `string \| null` | No | — |
+| `modified` | `string \| null` | No | — |
+| `categories` | `JsonValue[] \| null` | No | — |
+| `sub_categories` | `JsonValue[] \| null` | No | — |
+| `term_length` | `string \| null` | No | — |
+| `source` | `string \| null` | No | — |
+| `payment` | `string \| null` | No | — |
+| `payment_period` | `string \| null` | No | — |
+| `custom_fields` | `string \| null` | No | — |
+| `picture_url` | `string \| null` | No | — |
+| `owner_name` | `string \| null` | No | — |
+| `product_url` | `string \| null` | No | — |
+| `tax` | `string \| null` | No | — |
+| `taxes` | `string \| null` | No | — |
+| `discount_amount` | `string \| null` | No | — |
+| `discount_type` | `string \| null` | No | — |
+| `active` | `boolean \| null` | No | — |
+| `type` | `string \| null` | No | — |
+
+
+
+---
+
+## list
+
+`products.list`
+
+List the products and services, and search them. Clientify returns an empty list for a filter it does not know.
+
+**Risk:** `read`
+
+```ts
+await corsair.clientify.api.products.list({
+	page: 1,
+	page_size: 25,
+	search: 'licence',
+	fields: ['id', 'name', 'description', 'sku', 'price', 'currency', 'type', 'active', 'categories'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `active` | `0 \| 1 \| false \| true` | No | — |
+| `amount` | `string` | No | — |
+| `currency` | `string` | No | — |
+| `name` | `string` | No | — |
+| `order_by` | `string` | No | — |
+| `owner` | `string` | No | — |
+| `page` | `number` | No | A page number within the paginated result set. |
+| `page_size` | `number` | No | Number of results to return per page. |
+| `search` | `string` | No | A search term. |
+| `source` | `string` | No | — |
+| `taxes` | `string` | No | — |
+| `type` | `product \| service` | No | — |
+| `fields` | `string[]` | No | Which fields to return. Clientify needs this list. It names id, name, description, sku, price, currency, type, active, categories and more. |
+| `time_zone` | `string` | No | Zone of the times in the request and the reply, such as Europe/Madrid. Without it Clientify uses the zone of the user. It ignores a name it does not know. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `count` | `number \| string \| null` | No | — |
+| `next` | `string \| null` | No | — |
+| `previous` | `string \| null` | No | — |
+| `results` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  id?: number | string | null,
+  name?: string | null,
+  description?: string | null,
+  created?: string | null,
+  price?: string | null,
+  currency?: string | null,
+  owner?: number | string | null,
+  sku?: string | null,
+  modified?: string | null,
+  categories?: JsonValue[] | null,
+  sub_categories?: JsonValue[] | null,
+  term_length?: string | null,
+  source?: string | null,
+  payment?: string | null,
+  payment_period?: string | null,
+  custom_fields?: string | null,
+  picture_url?: string | null,
+  owner_name?: string | null,
+  product_url?: string | null,
+  tax?: string | null,
+  taxes?: string | null,
+  discount_amount?: string | null,
+  discount_type?: string | null,
+  active?: boolean | null,
+  type?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listCategories
+
+`products.listCategories`
+
+List the product categories. A subcategory names its category in parent.
+
+**Risk:** `read`
+
+```ts
+await corsair.clientify.api.products.listCategories({
+	page: 1,
+	page_size: 25,
+	fields: ['id', 'name', 'parent'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ids_in` | `string` | No | Comma-separated parent category ids (together with `parent_not_null`). |
+| `ordering` | `string` | No | — |
+| `page` | `number` | No | Which page, from 1. |
+| `page_size` | `number` | No | How many on a page. Clientify takes 25 when you leave it out and 250 at most. |
+| `parent` | `string` | No | With any value, only top-level categories (no parent). |
+| `parent_id` | `number \| string` | No | Comma-separated parent category ids: only their subcategories. |
+| `parent_not_null` | `string` | No | With any value, only subcategories. Together with `ids[in]`, only those of those parents. |
+| `search` | `string` | No | — |
+| `fields` | `string[]` | No | Which fields to return. Clientify needs this list. It names id, name, parent and more. Defaults to ["id","name","parent"]. |
+| `time_zone` | `string` | No | Zone of the times in the request and the reply, such as Europe/Madrid. Without it Clientify uses the zone of the user. It ignores a name it does not know. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `count` | `number \| string \| null` | No | — |
+| `next` | `string \| null` | No | — |
+| `previous` | `string \| null` | No | — |
+| `results` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  id?: number | string | null,
+  name?: string | null,
+  parent?: number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`products.update`
+
+Change a product, also its price. Quotes and deals that exist keep what they say, as far as Clientify documents it.
+
+**Risk:** `write`
+
+```ts
+await corsair.clientify.api.products.update({
+	product_id: 101,
+	body: { description: 'For up to 10 people' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `product_id` | `number \| string` | Yes | — |
+| `body` | `object` | Yes | — |
+| `time_zone` | `string` | No | Zone of the times in the request and the reply, such as Europe/Madrid. Without it Clientify uses the zone of the user. It ignores a name it does not know. |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name?: string,
+  description?: string,
+  price?: string,
+  currency?: string,
+  sku?: string,
+  categories?: string[],
+  sub_categories?: string[],
+  term_length?: unlimited | 1_year | 6_months | 3_months | 30_days,
+  payment?: one_payment | recurring_payment,
+  payment_period?: weekly | monthly | quarterly | biannual | annual,
+  custom_fields?: {
+    field: string,
+    value: string
+  }[],
+  picture_url?: string,
+  product_url_external?: string,
+  product_url?: string,
+  tax?: string,
+  taxes?: string,
+  discount_amount?: string | null,
+  discount_type?: percentage | fixed | null,
+  active?: boolean | null,
+  type?: product | service
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `created` | `string \| null` | No | — |
+| `price` | `string \| null` | No | — |
+| `currency` | `string \| null` | No | — |
+| `currency_format` | `string \| null` | No | — |
+| `owner` | `number \| string \| null` | No | — |
+| `sku` | `string \| null` | No | — |
+| `modified` | `string \| null` | No | — |
+| `categories` | `JsonValue[] \| null` | No | — |
+| `sub_categories` | `JsonValue[] \| null` | No | — |
+| `product_picture_url` | `string \| null` | No | — |
+| `term_length` | `string \| null` | No | — |
+| `source` | `string \| null` | No | — |
+| `payment` | `string \| null` | No | — |
+| `payment_period` | `string \| null` | No | — |
+| `custom_fields` | `object[] \| null` | No | — |
+| `all_categories` | `Record<string, JsonValue>[]` | Yes | — |
+| `all_subcategories` | `Record<string, JsonValue>[]` | Yes | — |
+| `logo` | `string \| null` | No | — |
+| `picture_url` | `string \| null` | No | — |
+| `owner_name` | `string \| null` | No | — |
+| `product_url_external` | `string \| null` | No | — |
+| `product_url` | `string \| null` | No | — |
+| `tax` | `string \| null` | No | — |
+| `taxes` | `string \| null` | No | — |
+| `discount_amount` | `string \| null` | No | — |
+| `discount_type` | `string \| null` | No | — |
+| `active` | `boolean \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `owner_picture` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="custom_fields full type">
+
+```text
+{
+  id?: number | string | null,
+  field?: string | null,
+  field_type_display?: string | null,
+  value?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

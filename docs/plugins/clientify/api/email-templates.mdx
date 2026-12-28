@@ -1,0 +1,523 @@
+---
+title: "Clientify API: Email Templates"
+sidebarTitle: "Email Templates"
+description: "Clientify API reference for Email Templates: 9 `clientify.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Clientify API reference](/plugins/clientify/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`emailTemplates.create`
+
+Create an email template. It sends nothing.
+
+**Risk:** `write`
+
+```ts
+await corsair.clientify.api.emailTemplates.create({
+	body: {
+		name: 'Welcome',
+		subject: 'Welcome',
+		body: '<p>Hello</p>',
+		body_type: 'text/html',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+| `time_zone` | `string` | No | Zone of the times in the request and the reply, such as Europe/Madrid. Without it Clientify uses the zone of the user. It ignores a name it does not know. |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name: string,
+  body_type?: text/html | text/plain | text/whatsapp | html/raw,
+  body?: string,
+  folder?: number | null,
+  category?: number | null,
+  description?: string,
+  subject?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+| `owner` | `number \| string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `body_type` | `string \| null` | No | — |
+| `body` | `string \| null` | No | — |
+| `folder` | `number \| string \| null` | No | — |
+| `category` | `number \| string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `body_json` | `string \| null` | No | — |
+| `subject` | `string \| null` | No | — |
+| `who_can_view` | `number \| string \| null` | No | — |
+| `authorized_users` | `(number \| string)[] \| null` | No | — |
+| `authorized_roles` | `(number \| string)[] \| null` | No | — |
+
+
+
+---
+
+## createCategory
+
+`emailTemplates.createCategory`
+
+Create a category for templates, or get the one that has this name.
+
+**Risk:** `write`
+
+```ts
+await corsair.clientify.api.emailTemplates.createCategory({
+	body: { name: 'Sales' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+| `time_zone` | `string` | No | Zone of the times in the request and the reply, such as Europe/Madrid. Without it Clientify uses the zone of the user. It ignores a name it does not know. |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+
+
+
+---
+
+## createFolder
+
+`emailTemplates.createFolder`
+
+Create a folder for templates.
+
+**Risk:** `write`
+
+```ts
+await corsair.clientify.api.emailTemplates.createFolder({
+	body: { name: 'Onboarding' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+| `time_zone` | `string` | No | Zone of the times in the request and the reply, such as Europe/Madrid. Without it Clientify uses the zone of the user. It ignores a name it does not know. |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name: string,
+  description?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+| `owner` | `number \| string \| null` | No | — |
+| `owner_name` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `resource_type` | `string \| null` | No | — |
+| `folder_type` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `parent_name` | `string \| null` | No | — |
+| `who_can_view` | `number \| string \| null` | No | — |
+| `who_can_view_display` | `string \| null` | No | — |
+| `restricted_by_ancestor` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="restricted_by_ancestor full type">
+
+```text
+{
+  id?: number | string | null,
+  name?: string | null,
+  who_can_view?: number | string | null,
+  who_can_view_display?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`emailTemplates.delete`
+
+Delete an email template. Clientify does not say what happens to automations that use it.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.clientify.api.emailTemplates.delete({ template_id: 101 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `template_id` | `number \| string` | Yes | A unique integer value identifying this template. |
+| `time_zone` | `string` | No | Zone of the times in the request and the reply, such as Europe/Madrid. Without it Clientify uses the zone of the user. It ignores a name it does not know. |
+
+
+
+**Output:** `null`
+
+
+---
+
+## get
+
+`emailTemplates.get`
+
+Read one template with its text.
+
+**Risk:** `read`
+
+```ts
+await corsair.clientify.api.emailTemplates.get({ template_id: 101 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `template_id` | `number \| string` | Yes | A unique integer value identifying this template. |
+| `fields` | `string[]` | No | Only these fields, such as id and name. |
+| `time_zone` | `string` | No | Zone of the times in the request and the reply, such as Europe/Madrid. Without it Clientify uses the zone of the user. It ignores a name it does not know. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+| `owner` | `string \| null` | No | — |
+| `owner_name` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `category` | `number \| string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `body_type` | `string \| null` | No | — |
+| `body` | `string \| null` | No | — |
+| `body_json` | `string \| null` | No | — |
+| `subject` | `string \| null` | No | — |
+| `report` | `string \| null` | No | — |
+| `legacy` | `boolean \| null` | No | — |
+| `folder` | `number \| string \| null` | No | — |
+| `created` | `string \| null` | No | — |
+| `modified` | `string \| null` | No | — |
+| `body_url` | `string \| null` | No | — |
+| `category_name` | `string \| null` | No | — |
+| `picture_url` | `string \| null` | No | — |
+| `who_can_view` | `number \| string \| null` | No | — |
+| `authorized_users` | `(number \| string)[] \| null` | No | — |
+| `authorized_roles` | `(number \| string)[] \| null` | No | — |
+
+
+
+---
+
+## list
+
+`emailTemplates.list`
+
+List the email and WhatsApp templates. The ID of one is what automations and quotes.send take.
+
+**Risk:** `read`
+
+```ts
+await corsair.clientify.api.emailTemplates.list({ page: 1, page_size: 25 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body_type` | `html/raw \| text/html \| text/plain \| text/whatsapp` | No | text/html html, text/plain text, text/whatsapp whatsapp, html/raw raw html. |
+| `category_id` | `number \| string` | No | — |
+| `category_name` | `string` | No | — |
+| `folder` | `string` | No | — |
+| `name` | `string` | No | — |
+| `ordering` | `string` | No | — |
+| `page` | `number` | No | A page number within the paginated result set. |
+| `page_size` | `number` | No | Number of results to return per page. |
+| `search` | `string` | No | A search term. |
+| `fields` | `string[]` | No | Only these fields, such as id and name. |
+| `time_zone` | `string` | No | Zone of the times in the request and the reply, such as Europe/Madrid. Without it Clientify uses the zone of the user. It ignores a name it does not know. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `count` | `number \| string \| null` | No | — |
+| `next` | `string \| null` | No | — |
+| `previous` | `string \| null` | No | — |
+| `results` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  id?: number | string | null,
+  owner?: string | null,
+  owner_name?: string | null,
+  name?: string | null,
+  category?: number | string | null,
+  description?: string | null,
+  body_type?: string | null,
+  body?: string | null,
+  body_json?: string | null,
+  subject?: string | null,
+  report?: string | null,
+  legacy?: boolean | null,
+  folder?: number | string | null,
+  created?: string | null,
+  modified?: string | null,
+  body_url?: string | null,
+  category_name?: string | null,
+  picture_url?: string | null,
+  who_can_view?: number | string | null,
+  authorized_users?: (number | string)[] | null,
+  authorized_roles?: (number | string)[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listCategories
+
+`emailTemplates.listCategories`
+
+List the categories for templates.
+
+**Risk:** `read`
+
+```ts
+await corsair.clientify.api.emailTemplates.listCategories({ page: 1, page_size: 25 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | No | — |
+| `ordering` | `string` | No | Which field to use when ordering the results. |
+| `page` | `number` | No | A page number within the paginated result set. |
+| `page_size` | `number` | No | Number of results to return per page. |
+| `search` | `string` | No | A search term. |
+| `fields` | `string[]` | No | Only these fields, such as id and name. |
+| `time_zone` | `string` | No | Zone of the times in the request and the reply, such as Europe/Madrid. Without it Clientify uses the zone of the user. It ignores a name it does not know. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `count` | `number \| string \| null` | No | — |
+| `next` | `string \| null` | No | — |
+| `previous` | `string \| null` | No | — |
+| `results` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  id?: number | string | null,
+  name?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listFolders
+
+`emailTemplates.listFolders`
+
+List the folders for templates.
+
+**Risk:** `read`
+
+```ts
+await corsair.clientify.api.emailTemplates.listFolders({ page: 1, page_size: 25 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ordering` | `string` | No | Which field to use when ordering the results. |
+| `page` | `number` | No | A page number within the paginated result set. |
+| `page_size` | `number` | No | Number of results to return per page. |
+| `search` | `string` | No | A search term. |
+| `fields` | `string[]` | No | Only these fields, such as id and name. |
+| `time_zone` | `string` | No | Zone of the times in the request and the reply, such as Europe/Madrid. Without it Clientify uses the zone of the user. It ignores a name it does not know. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `count` | `number \| string \| null` | No | — |
+| `next` | `string \| null` | No | — |
+| `previous` | `string \| null` | No | — |
+| `results` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  id?: number | string | null,
+  owner?: number | string | null,
+  owner_name?: string | null,
+  name?: string | null,
+  resource_type?: string | null,
+  folder_type?: string | null,
+  description?: string | null,
+  parent_name?: string | null,
+  who_can_view?: number | string | null,
+  who_can_view_display?: string | null,
+  restricted_by_ancestor?: {
+    id?: number | string | null,
+    name?: string | null,
+    who_can_view?: number | string | null,
+    who_can_view_display?: string | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`emailTemplates.update`
+
+Change an email template. Automations that use it send the new text from then on.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.clientify.api.emailTemplates.update({
+	template_id: 101,
+	body: { subject: 'Welcome to Acme' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `template_id` | `number \| string` | Yes | A unique integer value identifying this template. |
+| `body` | `object` | Yes | — |
+| `time_zone` | `string` | No | Zone of the times in the request and the reply, such as Europe/Madrid. Without it Clientify uses the zone of the user. It ignores a name it does not know. |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name?: string,
+  body_type?: text/html | text/plain | text/whatsapp | html/raw,
+  body?: string,
+  folder?: number | null,
+  category?: number | null,
+  description?: string,
+  subject?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+| `owner` | `number \| string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `body_type` | `string \| null` | No | — |
+| `body` | `string \| null` | No | — |
+| `folder` | `number \| string \| null` | No | — |
+| `category` | `number \| string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `body_json` | `string \| null` | No | — |
+| `subject` | `string \| null` | No | — |
+| `who_can_view` | `number \| string \| null` | No | — |
+| `authorized_users` | `(number \| string)[] \| null` | No | — |
+| `authorized_roles` | `(number \| string)[] \| null` | No | — |
+
+
+
+---
+

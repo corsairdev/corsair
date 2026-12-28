@@ -321,6 +321,7 @@ export const BaseProviders = [
 	'clicksend',
 	'clickup',
 	'clientary',
+	'clientify',
 	'climatiq',
 	'clio',
 	'clockify',
@@ -2307,6 +2308,7 @@ export const ProviderDisplayNames = {
 	clicksend: 'ClickSend',
 	clickup: 'ClickUp',
 	clientary: 'Clientary',
+	clientify: 'Clientify',
 	climatiq: 'Climatiq',
 	clio: 'Clio',
 	clockify: 'Clockify',
@@ -4300,6 +4302,7 @@ export type AllProviders =
 	| 'clicksend'
 	| 'clickup'
 	| 'clientary'
+	| 'clientify'
 	| 'climatiq'
 	| 'clio'
 	| 'clockify'
