@@ -828,6 +828,7 @@ export const BaseProviders = [
 	'learndash',
 	'lessannoyingcrm',
 	'litellm',
+	'littlegreenlight',
 	'lofty',
 	'manus',
 	'matomo',
@@ -2826,6 +2827,7 @@ export const ProviderDisplayNames = {
 	learndash: 'LearnDash',
 	lessannoyingcrm: 'Less Annoying CRM',
 	litellm: 'LiteLLM',
+	littlegreenlight: 'Little Green Light',
 	lofty: 'Lofty',
 	manus: 'Manus',
 	matomo: 'Matomo',
@@ -4831,6 +4833,7 @@ export type AllProviders =
 	| 'learndash'
 	| 'lessannoyingcrm'
 	| 'litellm'
+	| 'littlegreenlight'
 	| 'lofty'
 	| 'manus'
 	| 'matomo'
