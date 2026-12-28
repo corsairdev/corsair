@@ -39,12 +39,12 @@ const ALLOWED = new Set([
 
 type Word = { text: string; quoted: boolean };
 
-/** Splits directives into words, as nginx does. Gives undefined for what it cannot take apart. */
+/** Splits directives into words, as nginx does: only a space, a tab or the end of a line stands between them. Gives undefined for what it cannot take apart. */
 export function directives(text: string) {
 	const found: Word[][] = [];
 	let words: Word[] = [];
 	const PART =
-		/\s+|#[^\n]*|(;)|([{}])|"((?:[^"\\]|\\[^])*)"|'((?:[^'\\]|\\[^])*)'|((?:[^\s;{}"'#\\]|\\[^])(?:[^\s;{}\\]|\\[^])*)/y;
+		/[ \t\r\n]+|#[^\n]*|(;)|([{}])|"((?:[^"\\]|\\[^])*)"|'((?:[^'\\]|\\[^])*)'|((?:[^ \t\r\n;{}"'#\\]|\\[^])(?:[^ \t\r\n;{}\\]|\\[^])*)/y;
 	while (PART.lastIndex < text.length) {
 		const part = PART.exec(text);
 		if (!part) return undefined;
@@ -61,7 +61,7 @@ export function directives(text: string) {
 		if (word !== undefined)
 			words.push({ text: word, quoted: quoted !== undefined });
 		// nginx wants a space or an end after a quoted word.
-		if (quoted !== undefined && !/[\s;]/.test(text[PART.lastIndex] ?? ' '))
+		if (quoted !== undefined && !/[ \t\r\n;]/.test(text[PART.lastIndex] ?? ' '))
 			return undefined;
 	}
 	return words.length ? undefined : found;
@@ -71,8 +71,9 @@ export function directives(text: string) {
 export function refused(text: string) {
 	if (text.includes(HIDDEN))
 		return `advanced_config still holds ${HIDDEN}. Give the real value there, or change it on the page of Nginx Proxy Manager`;
-	if (/[^\P{Cc}\n\r\t]/u.test(text))
-		return 'advanced_config holds a control character';
+	// nginx takes them for letters, so what looks like a comment behind one is none.
+	if (/[^\P{C}\n\r\t]|[^\P{Z} ]/u.test(text))
+		return 'advanced_config holds a control character, or a space that is none for nginx, such as a no-break space. Write it with usual spaces';
 	const found = directives(text);
 	if (!found)
 		return 'advanced_config has to be simple directives, each with ; at its end. Blocks with { } can be set on the page of Nginx Proxy Manager only';
@@ -111,7 +112,7 @@ function* pieces(text: string) {
 	for (let at = 0; at < text.length; at++) {
 		const one = text[at] ?? '';
 		// nginx takes a quote or a # for one only where a word starts.
-		const starts = at === from || /[\s;{}]/.test(text[at - 1] ?? '');
+		const starts = at === from || /[ \t\r\n;{}]/.test(text[at - 1] ?? '');
 		if (one === '\\') at++;
 		else if (quote) quote = one === quote ? '' : quote;
 		else if (starts && (one === '"' || one === "'")) quote = one;
@@ -153,7 +154,7 @@ function hidden(piece: string) {
 
 /** Such as: location ~* "\.php$" { */
 const LOCATION =
-	/^\s*["']?location["']?\s+(?:(=|~\*?|\^~)\s*)?("(?:[^"\\]|\\[^])*"|'(?:[^'\\]|\\[^])*'|[^\s{]+)\s*\{$/;
+	/^\s*["']?location["']?\s+(?:(=|~\*?|\^~)\s*)?("(?:[^"\\]|\\[^])*"|'(?:[^'\\]|\\[^])*'|[^ \t\r\n{]+)\s*\{$/;
 
 /** The paths that have a location of their own in the directives. The access list of the host does not hold there. */
 export function ownPaths(text: string) {

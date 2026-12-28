@@ -1,5 +1,5 @@
 import { directives, ownPaths, refused, shown } from './directives';
-import { lets, ranges } from './rules';
+import { everybody, lets, local, ranges } from './rules';
 import { line, log, uncovered, why } from './shapes';
 import { fit } from './tools';
 
@@ -14,6 +14,15 @@ describe('directives of nginx', () => {
 			['gzip_types', 'text/css', 'a;b', 'c d'],
 		]);
 		expect(directives('')).toEqual([]);
+		// A no-break space is a letter for nginx, and so is a # behind one.
+		expect(
+			directives('gzip on;\u00a0# a\ninclude /x;')?.map((words) =>
+				words.map(({ text }) => text),
+			),
+		).toEqual([
+			['gzip', 'on'],
+			['\u00a0#', 'a', 'include', '/x'],
+		]);
 		for (const text of [
 			'gzip on',
 			'gzip on;;',
@@ -43,6 +52,19 @@ describe('directives of nginx', () => {
 		['location / { return 200; }', 'simple directives'],
 		['gzip;', 'has no value'],
 		['gzip on;\u0000', 'control character'],
+		...[
+			'\u00a0',
+			'\u2003',
+			'\ufeff',
+			'\u0085',
+			'\u2028',
+			'\u200b',
+			'\f',
+			'\v',
+		].map((space) => [
+			`gzip on;\n${space}# proxy_buffering on;`,
+			'a space that is none for nginx',
+		]),
 		['proxy_set_header X-A b;', 'do nothing for a whole host'],
 		['add_header X-A b;', 'do nothing for a whole host'],
 		['client_max_body_size [hidden];', 'still holds [hidden]'],
@@ -226,6 +248,56 @@ describe('rules for addresses', () => {
 	] as [string[], boolean][])('%j lets somebody in: %s', (all, expected) =>
 		expect(lets(rules(...all))).toBe(expected),
 	);
+
+	it.each([
+		[['+0.0.0.0/1', '+128.0.0.0/1'], true],
+		[['+0.0.0.0/2', '+64.0.0.0/2', '-10.0.0.1', '+128.0.0.0/1'], true],
+		[
+			[
+				'+1.0.0.0/8',
+				'+2.0.0.0/7',
+				'+4.0.0.0/6',
+				'+8.0.0.0/5',
+				'+16.0.0.0/4',
+				'+32.0.0.0/3',
+				'+64.0.0.0/2',
+				'+128.0.0.0/1',
+			],
+			true,
+		],
+		[['+::/1', '+8000::/1'], true],
+		[['+2000::/3'], true],
+		[['+0.0.0.0/1', '-128.0.0.0/1'], false],
+		[['+0.0.0.0/1'], false],
+		[['+10.0.0.0/8', '+172.16.0.0/12', '+192.168.0.0/16', '+fd00::/8'], false],
+		[[], false],
+	] as [string[], boolean][])('%j is everybody: %s', (all, expected) =>
+		expect(everybody(rules(...all))).toBe(expected),
+	);
+
+	it('knows the server itself', () => {
+		for (const host of [
+			'127.0.0.1',
+			'127.9.9.9',
+			'0.0.0.0',
+			'[::1]',
+			'::',
+			'[::ffff:127.0.0.1]',
+			'localhost',
+			'App.localhost',
+			'ip6-localhost',
+		])
+			expect([host, local(host)]).toEqual([host, true]);
+		for (const host of [
+			'10.0.0.1',
+			'128.0.0.1',
+			'[fd00::1]',
+			'localhost.example.org',
+			'notlocalhost',
+			'npm',
+		])
+			expect([host, local(host)]).toEqual([host, false]);
+	});
 
 	it('gives the first and the last address', () => {
 		expect(ranges('10.0.0.77/24')).toEqual([

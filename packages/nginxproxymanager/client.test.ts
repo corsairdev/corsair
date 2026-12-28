@@ -755,9 +755,18 @@ describe('hosts', () => {
 			at === `POST ${PROXY}` ? no(500, 'Internal Error') : undefined;
 		await unclear('proxyHosts.create', NEW, 'The list shows no new one');
 		expect(
-			(await failure('proxyHosts.disable', { host_id: 2 })).message,
+			(
+				await failure('proxyHosts.disable', {
+					host_id: 2,
+					domain_name: 'app.example.org',
+				})
+			).message,
 		).toContain('It was switched on again');
-		await unclear('proxyHosts.delete', { host_id: 2 }, 'can go on working');
+		await unclear(
+			'proxyHosts.delete',
+			{ host_id: 2, domain_name: 'app.example.org' },
+			'can go on working',
+		);
 	});
 
 	it('says so when the old values cannot be put back', async () => {
@@ -897,7 +906,7 @@ describe('hosts', () => {
 					? { forward_port: 82 }
 					: id.endsWith('Location')
 						? { path: '/', forward_port: 82 }
-						: {}),
+						: { domain_name: 'npm.example.org' }),
 			},
 			'Corsair itself comes through it',
 		),
@@ -905,14 +914,24 @@ describe('hosts', () => {
 
 	it('knows its own way through a name with *', async () => {
 		lists[PROXY]![0].domain_names = ['*.example.org'];
-		await refused('proxyHosts.disable', { host_id: 1 }, 'Corsair itself');
+		await refused(
+			'proxyHosts.disable',
+			{ host_id: 1, domain_name: '*.example.org' },
+			'Corsair itself',
+		);
 		// A dot at the end of a name changes nothing.
 		const dotted = JSON.stringify({
 			...JSON.parse(options),
 			baseUrl: `${ORIGIN}.`,
 		});
 		expect(
-			(await failure('proxyHosts.disable', { host_id: 1 }, dotted)).message,
+			(
+				await failure(
+					'proxyHosts.disable',
+					{ host_id: 1, domain_name: '*.example.org' },
+					dotted,
+				)
+			).message,
 		).toContain('Corsair itself');
 		expect(
 			(
@@ -940,7 +959,7 @@ describe('hosts', () => {
 		lists[DEAD]![0] = proxy(1, 'npm.example.org', { enabled: false });
 		await refused(
 			'notFoundHosts.enable',
-			{ host_id: 1 },
+			{ host_id: 1, domain_name: 'npm.example.org' },
 			'the address that Corsair uses',
 		);
 		expect(
@@ -1022,17 +1041,19 @@ describe('hosts', () => {
 	});
 
 	it('switches off and on once', async () => {
-		expect(await run('redirectionHosts.enable', { host_id: 1 })).toMatchObject({
+		const OLD = { host_id: 1, domain_name: 'Old.example.org.' };
+		expect(await run('redirectionHosts.enable', OLD)).toMatchObject({
 			changed: false,
 		});
 		expect(wrote()).toEqual([]);
-		expect(await run('redirectionHosts.disable', { host_id: 1 })).toMatchObject(
-			{ changed: true, enabled: false },
-		);
+		expect(await run('redirectionHosts.disable', OLD)).toMatchObject({
+			changed: true,
+			enabled: false,
+		});
 		bad = () => 'nginx: [emerg] no';
-		expect(
-			(await failure('redirectionHosts.enable', { host_id: 1 })).message,
-		).toContain('It was switched off again');
+		expect((await failure('redirectionHosts.enable', OLD)).message).toContain(
+			'It was switched off again',
+		);
 		expect(lists[REDIRECTIONS]![0].enabled).toBe(false);
 	});
 
@@ -1040,10 +1061,20 @@ describe('hosts', () => {
 		first = (at) =>
 			at === `DELETE ${DEAD}/1` ? Response.json(true) : undefined;
 		expect(
-			(await failure('notFoundHosts.delete', { host_id: 1 })).message,
+			(
+				await failure('notFoundHosts.delete', {
+					host_id: 1,
+					domain_name: 'none.example.org',
+				})
+			).message,
 		).toContain('it is still there');
 		first = () => undefined;
-		expect(await run('notFoundHosts.delete', { host_id: 1 })).toBeNull();
+		expect(
+			await run('notFoundHosts.delete', {
+				host_id: 1,
+				domain_name: 'none.example.org',
+			}),
+		).toBeNull();
 	});
 
 	it('refuses values that would end a directive', () => {
@@ -1106,6 +1137,247 @@ describe('hosts', () => {
 	});
 });
 
+describe('what everybody may get to', () => {
+	const PATH = {
+		host_id: 2,
+		path: '/admin',
+		forward_scheme: 'http',
+		forward_host: '10.0.0.8',
+		forward_port: 2,
+	};
+
+	it('takes no caching together with an access list, because the copies have no lock', async () => {
+		await refused(
+			'proxyHosts.update',
+			{ host_id: 2, caching_enabled: true },
+			'to EVERYBODY',
+		);
+		await refused(
+			'proxyHosts.create',
+			{ ...NEW, access_list_id: 3, caching_enabled: true },
+			'to EVERYBODY',
+		);
+		Object.assign(lists[PROXY]![1], {
+			access_list_id: 0,
+			caching_enabled: true,
+		});
+		await refused(
+			'proxyHosts.update',
+			{ host_id: 2, access_list_id: 3 },
+			'to EVERYBODY',
+		);
+		await refused(
+			'proxyHosts.saveLocation',
+			{ ...PATH, path: '~ ^/admin', access_list_id: 3 },
+			'to EVERYBODY',
+		);
+		// Below a usual path the copies follow the list of the path.
+		expect(
+			await run('proxyHosts.saveLocation', { ...PATH, access_list_id: 3 }),
+		).toMatchObject({ changed: true });
+	});
+
+	it('shows a host that has both already, and lets caching go', async () => {
+		lists[PROXY]![1].caching_enabled = true;
+		expect(
+			(await run('proxyHosts.get', { host_id: 2 })).access_list_open_paths,
+		).toEqual([expect.stringContaining('css|js|jpe?g')]);
+		const host = await run('proxyHosts.update', {
+			host_id: 2,
+			caching_enabled: false,
+		});
+		expect([host.changed, host.access_list_open_paths]).toEqual([
+			true,
+			undefined,
+		]);
+	});
+
+	it('opens a path only when that is said', async () => {
+		lists[PROXY]![1].access_list_id = 0;
+		await refused('proxyHosts.saveLocation', PATH, 'EVERYBODY');
+		expect(
+			await run('proxyHosts.saveLocation', { ...PATH, access_list_id: null }),
+		).toMatchObject({ changed: true });
+		calls = [];
+		await refused(
+			'proxyHosts.saveLocation',
+			{ ...PATH, forward_port: 3 },
+			'EVERYBODY',
+		);
+		expect(
+			await run('proxyHosts.saveLocation', { ...PATH, access_list_id: 3 }),
+		).toMatchObject({ changed: true });
+		calls = [];
+		await refused(
+			'proxyHosts.deleteLocation',
+			{ host_id: 2, path: '/admin' },
+			'EVERYBODY',
+		);
+		expect(
+			await run('proxyHosts.deleteLocation', {
+				host_id: 2,
+				path: '/admin',
+				everybody: true,
+			}),
+		).toMatchObject({ changed: true });
+	});
+
+	it('switches an open host on only when that is said', async () => {
+		const APP = { host_id: 2, domain_name: 'app.example.org' };
+		Object.assign(lists[PROXY]![1], { access_list_id: 0, enabled: false });
+		await refused(
+			'proxyHosts.enable',
+			APP,
+			'no access list holds for / of this host',
+		);
+		Object.assign(lists[PROXY]![1], {
+			access_list_id: 3,
+			advanced_config: 'location /open { return 200; }',
+		});
+		await refused(
+			'proxyHosts.enable',
+			APP,
+			'no access list holds for /open of this host',
+		);
+		expect(
+			await run('proxyHosts.enable', { ...APP, everybody: true }),
+		).toMatchObject({ changed: true, enabled: true });
+		Object.assign(lists[PROXY]![1], { advanced_config: '', enabled: false });
+		expect(await run('proxyHosts.enable', APP)).toMatchObject({
+			changed: true,
+			enabled: true,
+		});
+	});
+
+	it.each([
+		['127.0.0.1', 81],
+		['127.9.9.9', 3000],
+		['0.0.0.0', 81],
+		['[::1]', 81],
+		['LocalHost', 3000],
+	])('makes no second way to its own page over %s:%s', async (host, port) => {
+		const why = 'is the page of Nginx Proxy Manager itself';
+		await refused(
+			'proxyHosts.create',
+			{ ...NEW, forward_host: host, forward_port: port },
+			why,
+		);
+		await refused(
+			'proxyHosts.saveLocation',
+			{ ...PATH, forward_host: host, forward_port: port },
+			why,
+		);
+		const forwarding_host = host.replace(/[[\]]/g, '');
+		await refused(
+			'streams.create',
+			{
+				incoming_port: 6000,
+				forwarding_host,
+				forwarding_port: port,
+				tcp_forwarding: true,
+				udp_forwarding: false,
+			},
+			why,
+		);
+		await refused(
+			'streams.update',
+			{ stream_id: 1, forwarding_host, forwarding_port: port },
+			why,
+		);
+		lists[PROXY]![1].forward_host = host;
+		await refused('proxyHosts.update', { host_id: 2, forward_port: port }, why);
+		expect(
+			await run('proxyHosts.update', { host_id: 2, forward_port: 8123 }),
+		).toMatchObject({ changed: true });
+	});
+
+	it('does not delete a list that the path of a host out of sight could use', async () => {
+		lists[LISTS]!.push(people(7));
+		me.roles = [];
+		me.permissions.visibility = 'user';
+		await refused(
+			'accessLists.delete',
+			{ list_id: 7, name: 'Family' },
+			'does not see the proxy hosts of others',
+		);
+		me.permissions.visibility = 'all';
+		expect(
+			await run('accessLists.delete', { list_id: 7, name: 'Family' }),
+		).toBeNull();
+	});
+
+	it('takes no rules that let every address in together', async () => {
+		const halves = ['0.0.0.0/1', '128.0.0.0/1'].map((address) => ({
+			directive: 'allow',
+			address,
+		}));
+		const why = 'let every address in';
+		await refused('accessLists.setRules', { list_id: 3, rules: halves }, why);
+		await refused(
+			'accessLists.create',
+			{ name: 'New', satisfy_any: false, rules: halves },
+			why,
+		);
+		lists[LISTS]!.push(
+			people(7, { clients: halves, satisfy_any: true }),
+			people(8, { clients: halves }),
+			people(9, { clients: halves, items: [] }),
+		);
+		await refused('proxyHosts.update', { host_id: 2, access_list_id: 7 }, why);
+		await refused('proxyHosts.update', { host_id: 2, access_list_id: 9 }, why);
+		await refused('accessLists.update', { list_id: 8, satisfy_any: true }, why);
+		// Here a password is needed all the same.
+		expect(
+			await run('proxyHosts.update', { host_id: 2, access_list_id: 8 }),
+		).toMatchObject({ changed: true });
+	});
+});
+
+describe('the name beside the number', () => {
+	it.each([
+		...(['proxyHosts', 'redirectionHosts', 'notFoundHosts'] as const).flatMap(
+			(group) =>
+				(['enable', 'disable', 'delete'] as const).map(
+					(verb) =>
+						[
+							`${group}.${verb}`,
+							{ host_id: group === 'proxyHosts' ? 2 : 1 },
+							{ domain_name: 'other.example.org' },
+						] as const,
+				),
+		),
+		...(['enable', 'disable', 'delete'] as const).map(
+			(verb) =>
+				[`streams.${verb}`, { stream_id: 1 }, { incoming_port: 22 }] as const,
+		),
+		['accessLists.delete', { list_id: 3 }, { name: 'Friends' }],
+		['certificates.delete', { certificate_id: 5 }, { name: 'Shop' }],
+		['users.delete', { user_id: 2 }, { email: 'sam@example.org' }],
+	] as [Id, object, object][])('has to fit in %s', async (id, key, other) => {
+		expect(taken(id, key)).toBe(false);
+		await refused(id, { ...key, ...other }, `not ${Object.values(other)[0]}`);
+	});
+
+	it('may be any name of a certificate', async () => {
+		lists[CERTS]!.push(
+			cert(6, {
+				nice_name: 'Both',
+				domain_names: ['a.example.org', 'b.example.org'],
+			}),
+			cert(7, { nice_name: 'Both', domain_names: ['a.example.org'] }),
+		);
+		expect(
+			await run('certificates.delete', {
+				certificate_id: 6,
+				name: 'B.example.org',
+			}),
+		).toBeNull();
+		expect(
+			await run('certificates.delete', { certificate_id: 7, name: 'Both' }),
+		).toBeNull();
+	});
+});
+
 describe('streams', () => {
 	const ADD = {
 		incoming_port: 6000,
@@ -1138,10 +1410,11 @@ describe('streams', () => {
 		expect(
 			await run('streams.update', { stream_id: 2, forwarding_port: 53 }),
 		).toMatchObject({ changed: true, udp_forwarding: true });
-		await run('streams.disable', { stream_id: 1 });
+		await run('streams.disable', { stream_id: 1, incoming_port: 5432 });
 		await run('streams.update', { stream_id: 2, tcp_forwarding: true });
 		expect(
-			(await failure('streams.enable', { stream_id: 1 })).message,
+			(await failure('streams.enable', { stream_id: 1, incoming_port: 5432 }))
+				.message,
 		).toContain('stream 2 uses port 5432');
 	});
 
@@ -1152,9 +1425,9 @@ describe('streams', () => {
 			key: 'x',
 		});
 		for (const id of ['streams.disable', 'streams.delete'] as const)
-			expect((await failure(id, { stream_id: 1 }, as)).message).toContain(
-				'Corsair itself',
-			);
+			expect(
+				(await failure(id, { stream_id: 1, incoming_port: 5432 }, as)).message,
+			).toContain('Corsair itself');
 		expect(
 			(
 				await failure(
@@ -1339,7 +1612,7 @@ describe('access lists', () => {
 	it('is not deleted while a host or a path uses it', async () => {
 		await refused(
 			'accessLists.delete',
-			{ list_id: 3 },
+			{ list_id: 3, name: 'Family' },
 			'proxy host 2 uses this access list',
 		);
 		Object.assign(lists[PROXY]![1], {
@@ -1348,11 +1621,13 @@ describe('access lists', () => {
 		});
 		await refused(
 			'accessLists.delete',
-			{ list_id: 3 },
+			{ list_id: 3, name: 'Family' },
 			'proxy host 2 uses this access list',
 		);
 		lists[PROXY]![1].locations = [];
-		expect(await run('accessLists.delete', { list_id: 3 })).toBeNull();
+		expect(
+			await run('accessLists.delete', { list_id: 3, name: 'Family' }),
+		).toBeNull();
 	});
 
 	it('says that a saved change does not hold yet', async () => {
@@ -1543,11 +1818,16 @@ describe('certificates', () => {
 		lists[STREAMS]![0].certificate_id = 4;
 		await refused(
 			'certificates.delete',
-			{ certificate_id: 4 },
+			{ certificate_id: 4, name: 'app.example.org' },
 			'still uses this certificate',
 		);
 		lists[STREAMS]![0].certificate_id = 0;
-		expect(await run('certificates.delete', { certificate_id: 4 })).toBeNull();
+		expect(
+			await run('certificates.delete', {
+				certificate_id: 4,
+				name: 'app.example.org',
+			}),
+		).toBeNull();
 	});
 
 	it('finds those that end soon', async () => {
@@ -1626,7 +1906,11 @@ describe('users', () => {
 				{ user_id: 1, ...more },
 				'Corsair signs in with',
 			);
-		await refused('users.delete', { user_id: 1 }, 'Corsair signs in with');
+		await refused(
+			'users.delete',
+			{ user_id: 1, email: 'robin@example.org' },
+			'Corsair signs in with',
+		);
 		await refused(
 			'users.setPermissions',
 			{ user_id: 1, streams: 'view' },
@@ -1653,6 +1937,7 @@ describe('users', () => {
 			email: 'kim.lee@example.org',
 			roles: ['admin'],
 		});
+		lists['/users']!.push({ ...lists['/users']![1], id: 3 });
 		await run('users.update', { user_id: 2, admin: false });
 		expect(wrote()[1]!.body).toEqual({ roles: [] });
 		expect(await run('users.get', { user_id: 2 })).toMatchObject({
@@ -1697,8 +1982,29 @@ describe('users', () => {
 		);
 	});
 
+	it('does not become the only admin', async () => {
+		const [, kim] = lists['/users']!;
+		kim.roles = ['admin'];
+		const why = 'would be the only admin left';
+		for (const more of [{ admin: false }, { is_disabled: true }])
+			await refused('users.update', { user_id: 2, ...more }, why);
+		await refused(
+			'users.delete',
+			{ user_id: 2, email: 'kim@example.org' },
+			why,
+		);
+		lists['/users']!.push({ ...kim, id: 3, is_disabled: true });
+		await refused('users.update', { user_id: 2, admin: false }, why);
+		lists['/users']![2].is_disabled = false;
+		expect(
+			await run('users.update', { user_id: 2, admin: false }),
+		).toMatchObject({ changed: true, admin: false });
+	});
+
 	it('deletes a user', async () =>
-		expect(await run('users.delete', { user_id: 2 })).toBeNull());
+		expect(
+			await run('users.delete', { user_id: 2, email: 'Kim@example.org' }),
+		).toBeNull());
 });
 
 it('knows a record by its own id, also when the id is given as text', async () => {
@@ -1707,18 +2013,18 @@ it('knows a record by its own id, also when the id is given as text', async () =
 			() => 'done',
 			({ message }: Error) => message,
 		);
-	expect(await as('users.delete', { user_id: '1' })).toContain(
-		'Corsair signs in with',
-	);
+	expect(
+		await as('users.delete', { user_id: '1', email: 'robin@example.org' }),
+	).toContain('Corsair signs in with');
 	expect(await as('users.update', { user_id: '1', admin: false })).toContain(
 		'Corsair signs in with',
 	);
 	expect(
 		await as('users.setPermissions', { user_id: '1', streams: 'view' }),
 	).toContain('Corsair signs in with');
-	expect(await as('accessLists.delete', { list_id: '3' })).toContain(
-		'proxy host 2 uses this access list',
-	);
+	expect(
+		await as('accessLists.delete', { list_id: '3', name: 'Family' }),
+	).toContain('proxy host 2 uses this access list');
 	lists[PROXY]![0].locations = [{ path: '/api', access_list_id: '3' }];
 	expect(
 		await as('accessLists.setRules', { list_id: '3', rules: [RULE] }),
@@ -1727,10 +2033,10 @@ it('knows a record by its own id, also when the id is given as text', async () =
 	lists[LISTS]!.push(people(7));
 	first = (at) => (at.startsWith('DELETE') ? Response.json(true) : undefined);
 	for (const [id, args] of [
-		['certificates.delete', { certificate_id: '4' }],
-		['accessLists.delete', { list_id: '7' }],
-		['users.delete', { user_id: '2' }],
-		['notFoundHosts.delete', { host_id: '1' }],
+		['certificates.delete', { certificate_id: '4', name: 'app.example.org' }],
+		['accessLists.delete', { list_id: '7', name: 'Family' }],
+		['users.delete', { user_id: '2', email: 'kim@example.org' }],
+		['notFoundHosts.delete', { host_id: '1', domain_name: 'none.example.org' }],
 	] as const)
 		expect(await as(id, args)).toContain('still there');
 });

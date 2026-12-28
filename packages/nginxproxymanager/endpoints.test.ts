@@ -257,18 +257,22 @@ it.each(every.filter((c) => c.risk !== 'read' && c.steps?.some(writes)))(
 						(e) => e,
 					);
 					// A status from 400 to 499 would say that nothing was done.
-					if (error)
-						expect({
-							at,
-							refuses,
-							status: error.status,
-							message: error.message,
-						}).toEqual({
-							at,
-							refuses,
-							status: undefined,
-							message: expect.stringContaining('Nginx Proxy Manager'),
-						});
+					expect({ at, refuses, error: !!error }).toEqual({
+						at,
+						refuses,
+						error: true,
+					});
+					expect({
+						at,
+						refuses,
+						status: error.status,
+						message: error.message,
+					}).toEqual({
+						at,
+						refuses,
+						status: undefined,
+						message: expect.stringContaining('Nginx Proxy Manager'),
+					});
 					if (at === first) expect(error?.message).toContain('Check');
 				}
 		} finally {

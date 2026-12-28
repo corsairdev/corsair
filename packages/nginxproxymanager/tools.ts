@@ -94,6 +94,14 @@ export class Tools {
 		);
 	}
 
+	/** Whoever approves a change sees only what was sent, and there an id is a bare number. So a name goes along, and has to fit. */
+	named(given: Raw, ...has: Raw[]) {
+		if (!has.some((one) => bare(String(one)) === bare(String(given))))
+			this.stop(
+				`the record with this id is ${has.join(', ')}, not ${given}. Look at it again, and send what belongs together`,
+			);
+	}
+
 	/** For a change that was made and taken back. */
 	undone(reason: string, how: string): never {
 		this.before = '';

@@ -1,12 +1,16 @@
 import { refused } from './directives';
+import { everybody, local } from './rules';
 import type { Group, Loose } from './shapes';
 import {
 	brief,
+	copiesOpen,
 	host,
 	KINDS,
 	list,
+	openPaths,
 	ownRoot,
 	record,
+	rootOpen,
 	state,
 	strings,
 } from './shapes';
@@ -22,6 +26,8 @@ const HTTPS = [
 ] as const;
 /** Ports of Nginx Proxy Manager itself. nginx takes a stream on one of them, and then fails at its next start. */
 const TAKEN = [80, 81, 443, 3000];
+/** Its page, and what is behind it. */
+const PAGE = [81, 3000];
 
 const names = (value: Raw) =>
 	[...new Set(strings(value).map((name) => name.toLowerCase()))].sort();
@@ -79,6 +85,25 @@ function cleaned(wanted: Loose, now: Loose): Loose {
 	};
 }
 
+/** The page of Nginx Proxy Manager gets no second way in. */
+function notPage(host: Raw, port: Raw, tools: Tools) {
+	if (PAGE.includes(Number(port)) && local(String(host)))
+		tools.stop(
+			`port ${port} of this server is the page of Nginx Proxy Manager itself. A host for it can be made on that page only`,
+		);
+}
+
+/** Refuses an access list that would not hold because of caching. */
+function locked(args: Loose, next: Loose, now: Loose, tools: Tools) {
+	if (
+		copiesOpen(next) &&
+		(args.caching_enabled || args.access_list_id || !copiesOpen(now))
+	)
+		tools.stop(
+			'with caching_enabled, nginx gives pictures, scripts and styles to EVERYBODY, also behind an access list. Set caching_enabled to false, or do without the access list',
+		);
+}
+
 /** Changes the values into those of the server, and refuses those that would do something else than they say. */
 async function checked(group: Group, args: Loose, now: Loose, tools: Tools) {
 	const wanted: Loose = { ...args };
@@ -124,6 +149,11 @@ async function checked(group: Group, args: Loose, now: Loose, tools: Tools) {
 				`certificate ${wanted.certificate_id} has no files yet. Save it anew with certificates.addCustom`,
 			);
 	}
+	if (args.forward_host || args.forward_port)
+		notPage(all.forward_host, all.forward_port, tools);
+	if (args.forwarding_host || args.forwarding_port)
+		notPage(all.forwarding_host, all.forwarding_port, tools);
+	if (group === 'proxyHosts') locked(args, all, now, tools);
 	if (wanted.access_list_id) await usable(wanted.access_list_id, tools);
 	if (all.access_list_id && ownRoot(all) && args.access_list_id)
 		tools.stop(
@@ -146,6 +176,13 @@ async function usable(list_id: Raw, tools: Tools) {
 	if (!found.items.length && !found.clients.length)
 		tools.stop(
 			`access list ${list_id} is empty, so it lets everybody in. Add a user or a rule first`,
+		);
+	if (
+		everybody(list(found.clients)) &&
+		(!found.items.length || found.satisfy_any)
+	)
+		tools.stop(
+			`the rules of access list ${list_id} let every address in. Change them first`,
 		);
 }
 
@@ -359,7 +396,17 @@ function locations(args: Loose, now: Loose, tools: Tools) {
 			return tools.stop(
 				'this host has no rule for this path. proxyHosts.get shows the paths',
 			);
-		return all.filter((_, index) => index !== at);
+		const rest = { ...now, locations: all.filter((_, index) => index !== at) };
+		if (
+			Number(all[at]!.access_list_id) > 0 &&
+			rootOpen(rest) &&
+			!args.everybody
+		)
+			tools.stop(
+				'this path has an access list, and the rest of the host has none, so EVERYBODY would get to it. Give everybody true if that is meant',
+			);
+		locked({}, rest, now, tools);
+		return rest.locations;
 	}
 	if (at < 0 && !(forward_scheme && forward_host && forward_port))
 		return tools.stop(
@@ -381,9 +428,22 @@ function locations(args: Loose, now: Loose, tools: Tools) {
 		next.forward_path = args.forward_path ?? '';
 	if (args.access_list_id !== undefined)
 		next.access_list_id = args.access_list_id ?? 0;
-	return at < 0
-		? [...all, next]
-		: all.map((one, index) => (index === at ? next : one));
+	if (forward_host || forward_port)
+		notPage(next.forward_host, next.forward_port, tools);
+	if (
+		!Number(next.access_list_id) &&
+		!Number(now.access_list_id) &&
+		args.access_list_id !== null
+	)
+		tools.stop(
+			'neither this path nor its host has an access list, so EVERYBODY who reaches this server would get there. Give access_list_id, or null if that is meant',
+		);
+	const after =
+		at < 0
+			? [...all, next]
+			: all.map((one, index) => (index === at ? next : one));
+	locked(args, { ...now, locations: after }, now, tools);
+	return after;
 }
 
 export async function hosts(
@@ -429,6 +489,10 @@ export async function hosts(
 	const { [key]: id, ...rest } = args;
 	const now = await readHost(group, id, tools);
 	if (verb === 'get') return host(group, now);
+	if (['delete', 'disable', 'enable'].includes(String(verb))) {
+		if (group === 'streams') tools.named(rest.incoming_port, now.incoming_port);
+		else tools.named(rest.domain_name, ...strings(now.domain_names));
+	}
 	const rank = await notMine(group, now, tools);
 	if (verb === 'delete') return remove(group, now, tools);
 	if (verb === 'disable') return toggle(group, now, false, tools);
@@ -436,6 +500,11 @@ export async function hosts(
 		if (!now.enabled) {
 			if (group === 'streams') await freePort(now, tools);
 			else tools.keepWay(strings(now.domain_names), rank);
+			const open = group === 'proxyHosts' ? openPaths(now) : [];
+			if (open.length && !rest.everybody)
+				tools.stop(
+					`no access list holds for ${open.join(' and ')} of this host, so EVERYBODY who reaches this server would get there. Give everybody true if that is meant, or an access list first`,
+				);
 		}
 		return toggle(group, now, true, tools);
 	}

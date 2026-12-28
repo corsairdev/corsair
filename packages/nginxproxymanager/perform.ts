@@ -1,6 +1,6 @@
 import { certificates } from './certificates';
 import { hosts } from './hosts';
-import { lets } from './rules';
+import { everybody, lets } from './rules';
 import type { Loose } from './shapes';
 import {
 	accessList,
@@ -49,10 +49,15 @@ function sound(
 		satisfy_any,
 	}: { users: number; rules: Loose[]; satisfy_any: Raw },
 	tools: Tools,
+	opens = true,
 ) {
 	if (!users && !rules.length)
 		tools.stop(
 			'without a user and without a rule, the access list lets everybody in. Add another one first, or take the list away from its hosts',
+		);
+	if (opens && everybody(rules))
+		tools.stop(
+			'these rules together let every address in. Leave them out, and give users a password',
 		);
 	if (rules.length && !lets(rules) && !(satisfy_any && users))
 		tools.stop(
@@ -106,6 +111,7 @@ async function accessLists(id: Id, args: Loose, tools: Tools): Promise<Raw> {
 			: tools.unsure('it shows other values than those sent');
 	}
 	const now = await readList(list_id, tools);
+	if (id === 'accessLists.delete') tools.named(args.name, now.name);
 	const { host, all } = await tools.mine();
 	const uses = usedBy(now, all ?? []);
 	const hidden =
@@ -126,6 +132,12 @@ async function accessLists(id: Id, args: Loose, tools: Tools): Promise<Raw> {
 			'proxy hosts that this user may not see use this access list, and Corsair could come through one of them. Use an admin, or change it on the page of Nginx Proxy Manager',
 		);
 	if (id === 'accessLists.delete') {
+		// The server counts the hosts that use a list for all, and not those that use it for a path.
+		const me = await tools.one('/users/me', { expand: 'permissions' });
+		if (!isAdmin(me) && record(me.permissions).visibility !== 'all')
+			tools.stop(
+				'this user does not see the proxy hosts of others, and one of their paths could use this access list and would be open then. Use an admin, or delete it on the page of Nginx Proxy Manager',
+			);
 		if (uses.length)
 			tools.stop(
 				`proxy host ${uses[0]!.id} uses this access list and would be open to everybody. Give it another one first, or null`,
@@ -147,6 +159,7 @@ async function accessLists(id: Id, args: Loose, tools: Tools): Promise<Raw> {
 				satisfy_any: args.satisfy_any ?? satisfy_any,
 			},
 			tools,
+			args.satisfy_any === true,
 		);
 		// Without a name, the server leaves out the rest.
 		return tools.settle<Loose>(
@@ -179,7 +192,7 @@ async function accessLists(id: Id, args: Loose, tools: Tools): Promise<Raw> {
 			tools.stop(
 				'there is no such user in this access list. accessLists.get shows them',
 			);
-		sound({ users: others.length, rules, satisfy_any }, tools);
+		sound({ users: others.length, rules, satisfy_any }, tools, !others.length);
 		return tools.settle<Loose>(
 			look,
 			(one) => !strings(one.users).includes(String(args.username)),
@@ -262,11 +275,30 @@ async function users(id: Id, args: Loose, tools: Tools): Promise<Raw> {
 			two_factor: typeof enabled === 'boolean' ? enabled : undefined,
 		};
 	}
-	const own = (await tools.one('/users/me')).id === now.id;
+	if (id === 'users.delete') tools.named(args.email, now.email);
+	const me = (await tools.one('/users/me')).id;
+	const own = me === now.id;
 	const OWN =
 		'this is the user that Corsair signs in with, so it could be shut out. Change it on the page of Nginx Proxy Manager';
+	const keepAdmin = async () => {
+		if (
+			isAdmin(now) &&
+			!now.is_disabled &&
+			!(await tools.rows('/users')).some(
+				(one) =>
+					one.id !== now.id &&
+					one.id !== me &&
+					isAdmin(one) &&
+					!one.is_disabled,
+			)
+		)
+			tools.stop(
+				'the user that Corsair signs in with would be the only admin left. Make another user an admin first, or do this on the page of Nginx Proxy Manager',
+			);
+	};
 	if (id === 'users.delete') {
 		if (own) tools.stop(OWN);
+		await keepAdmin();
 		await tools.change('DELETE', `/users/${user_id}`);
 		if ((await tools.rows('/users')).some((one) => one.id === now.id))
 			return tools.unsure('the user is still there');
@@ -329,6 +361,7 @@ async function users(id: Id, args: Loose, tools: Tools): Promise<Raw> {
 			rest.is_disabled !== undefined)
 	)
 		tools.stop(OWN);
+	if (admin === false || rest.is_disabled === true) await keepAdmin();
 	// The server cannot find a user with a capital letter in the email.
 	const wanted = given({
 		...rest,

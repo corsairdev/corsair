@@ -137,7 +137,7 @@ const dns = z
 			.max(3600)
 			.optional()
 			.describe(
-				'How long to wait until the record is known everywhere. The usual time of the provider if left out',
+				'How long to wait until the record is known everywhere. Hosts with these names are offline for so long. The usual time of the provider if left out',
 			),
 	})
 	.strict();
@@ -337,6 +337,13 @@ export const nginxproxymanagerEndpointInputSchemas = {
 	}),
 	'accessLists.delete': z.strictObject({
 		list_id: segment.describe('Id of the access list'),
+		name: z
+			.string()
+			.min(1)
+			.max(255)
+			.describe(
+				'Its name, as accessLists.list shows it. It is refused when it does not belong to the id',
+			),
 	}),
 	'certificates.list': z.strictObject({
 		contains: z
@@ -412,6 +419,13 @@ export const nginxproxymanagerEndpointInputSchemas = {
 	}),
 	'certificates.delete': z.strictObject({
 		certificate_id: segment.describe('Id of the certificate'),
+		name: z
+			.string()
+			.min(1)
+			.max(5000)
+			.describe(
+				'Its name, or one of its domain names, as certificates.list shows them. It is refused when it does not belong to the id',
+			),
 	}),
 	'certificates.renew': z.strictObject({
 		certificate_id: segment.describe('Id of the certificate'),
@@ -529,7 +543,9 @@ export const nginxproxymanagerEndpointInputSchemas = {
 		caching_enabled: z
 			.boolean()
 			.optional()
-			.describe('Whether nginx keeps copies of pictures, scripts and styles'),
+			.describe(
+				'true keeps copies of pictures, scripts and styles for 30 minutes and gives them to EVERYBODY who asks, also those that your app shows only after a sign-in. Refused together with an access list, which does not hold for them',
+			),
 		trust_forwarded_proto: z
 			.boolean()
 			.optional()
@@ -541,7 +557,7 @@ export const nginxproxymanagerEndpointInputSchemas = {
 			.max(10_000)
 			.optional()
 			.describe(
-				'Extra nginx directives for this host, one on each line, each with ; at its end, in the place of the present ones. Only those for sizes, times, buffers and compression are taken. An empty text takes them away',
+				'Extra nginx directives for this host, one on each line, each with ; at its end, in the place of the present ones. Only those for sizes, times, buffers and compression are taken, and a few such as proxy_hide_header. An empty text takes them away',
 			),
 	}),
 	'proxyHosts.get': z.strictObject({
@@ -623,7 +639,9 @@ export const nginxproxymanagerEndpointInputSchemas = {
 			caching_enabled: z
 				.boolean()
 				.optional()
-				.describe('Whether nginx keeps copies of pictures, scripts and styles'),
+				.describe(
+					'true keeps copies of pictures, scripts and styles for 30 minutes and gives them to EVERYBODY who asks, also those that your app shows only after a sign-in. Refused together with an access list, which does not hold for them',
+				),
 			trust_forwarded_proto: z
 				.boolean()
 				.optional()
@@ -635,7 +653,7 @@ export const nginxproxymanagerEndpointInputSchemas = {
 				.max(10_000)
 				.optional()
 				.describe(
-					'Extra nginx directives for this host, one on each line, each with ; at its end, in the place of the present ones. Only those for sizes, times, buffers and compression are taken. An empty text takes them away',
+					'Extra nginx directives for this host, one on each line, each with ; at its end, in the place of the present ones. Only those for sizes, times, buffers and compression are taken, and a few such as proxy_hide_header. An empty text takes them away',
 				),
 		})
 		.refine(
@@ -676,7 +694,7 @@ export const nginxproxymanagerEndpointInputSchemas = {
 				.nullable()
 				.optional()
 				.describe(
-					'Access list that decides who gets in, from accessLists.list. It holds for this path in the place of that of the host. null goes back to that of the host',
+					'Access list that decides who gets in, from accessLists.list. It holds for this path in the place of that of the host. null goes back to that of the host, and lets EVERYBODY in when the host has none',
 				),
 		})
 		.refine(
@@ -686,18 +704,51 @@ export const nginxproxymanagerEndpointInputSchemas = {
 		),
 	'proxyHosts.deleteLocation': z.strictObject({
 		host_id: segment.describe('Id of the host'),
+		everybody: z
+			.literal(true)
+			.optional()
+			.describe(
+				'true says that everybody may get to this path afterwards. Needed when it has an access list and the rest of the host has none',
+			),
 		path: path.describe(
 			'The path, letter by letter as proxyHosts.get shows it',
 		),
 	}),
 	'proxyHosts.delete': z.strictObject({
 		host_id: segment.describe('Id of the host'),
+		domain_name: z
+			.string()
+			.min(1)
+			.max(253)
+			.describe(
+				'One of its names, as the list shows it. It is refused when it does not belong to the id',
+			),
 	}),
 	'proxyHosts.enable': z.strictObject({
 		host_id: segment.describe('Id of the host'),
+		domain_name: z
+			.string()
+			.min(1)
+			.max(253)
+			.describe(
+				'One of its names, as the list shows it. It is refused when it does not belong to the id',
+			),
+		everybody: z
+			.literal(true)
+			.optional()
+			.describe(
+				'true says that everybody who reaches this server may get in. Needed when the host, or a part of it, has no access list',
+			),
 	}),
 	'proxyHosts.disable': z.strictObject({
 		host_id: segment.describe('Id of the host'),
+		domain_name: z
+			.string()
+			.min(1)
+			.max(253)
+			.describe(
+				'One of its names, as the list shows it. It is refused when it does not belong to the id',
+			),
 	}),
 	'redirectionHosts.list': z.strictObject({
 		contains: z
@@ -867,12 +918,33 @@ export const nginxproxymanagerEndpointInputSchemas = {
 		),
 	'redirectionHosts.delete': z.strictObject({
 		host_id: segment.describe('Id of the host'),
+		domain_name: z
+			.string()
+			.min(1)
+			.max(253)
+			.describe(
+				'One of its names, as the list shows it. It is refused when it does not belong to the id',
+			),
 	}),
 	'redirectionHosts.enable': z.strictObject({
 		host_id: segment.describe('Id of the host'),
+		domain_name: z
+			.string()
+			.min(1)
+			.max(253)
+			.describe(
+				'One of its names, as the list shows it. It is refused when it does not belong to the id',
+			),
 	}),
 	'redirectionHosts.disable': z.strictObject({
 		host_id: segment.describe('Id of the host'),
+		domain_name: z
+			.string()
+			.min(1)
+			.max(253)
+			.describe(
+				'One of its names, as the list shows it. It is refused when it does not belong to the id',
+			),
 	}),
 	'notFoundHosts.list': z.strictObject({
 		contains: z
@@ -989,12 +1061,33 @@ export const nginxproxymanagerEndpointInputSchemas = {
 		),
 	'notFoundHosts.delete': z.strictObject({
 		host_id: segment.describe('Id of the host'),
+		domain_name: z
+			.string()
+			.min(1)
+			.max(253)
+			.describe(
+				'One of its names, as the list shows it. It is refused when it does not belong to the id',
+			),
 	}),
 	'notFoundHosts.enable': z.strictObject({
 		host_id: segment.describe('Id of the host'),
+		domain_name: z
+			.string()
+			.min(1)
+			.max(253)
+			.describe(
+				'One of its names, as the list shows it. It is refused when it does not belong to the id',
+			),
 	}),
 	'notFoundHosts.disable': z.strictObject({
 		host_id: segment.describe('Id of the host'),
+		domain_name: z
+			.string()
+			.min(1)
+			.max(253)
+			.describe(
+				'One of its names, as the list shows it. It is refused when it does not belong to the id',
+			),
 	}),
 	'streams.list': z.strictObject({
 		contains: z
@@ -1082,12 +1175,21 @@ export const nginxproxymanagerEndpointInputSchemas = {
 		),
 	'streams.delete': z.strictObject({
 		stream_id: segment.describe('Id of the stream'),
+		incoming_port: port.describe(
+			'Its port, as streams.list shows it. It is refused when it does not belong to the id',
+		),
 	}),
 	'streams.enable': z.strictObject({
 		stream_id: segment.describe('Id of the stream'),
+		incoming_port: port.describe(
+			'Its port, as streams.list shows it. It is refused when it does not belong to the id',
+		),
 	}),
 	'streams.disable': z.strictObject({
 		stream_id: segment.describe('Id of the stream'),
+		incoming_port: port.describe(
+			'Its port, as streams.list shows it. It is refused when it does not belong to the id',
+		),
 	}),
 	'server.getCounts': z.strictObject({}),
 	'server.getVersion': z.strictObject({}),
@@ -1141,6 +1243,13 @@ export const nginxproxymanagerEndpointInputSchemas = {
 		),
 	'users.delete': z.strictObject({
 		user_id: segment.describe('Id of the user'),
+		email: z
+			.string()
+			.min(1)
+			.max(255)
+			.describe(
+				'Email of the user, as users.list shows it. It is refused when it does not belong to the id',
+			),
 	}),
 	'users.setPermissions': z
 		.strictObject({
@@ -1674,10 +1783,6 @@ export const nginxproxymanagerEndpointOutputSchemas = {
 		created_on: text.nullish(),
 		modified_on: text.nullish(),
 		changed: flag,
-		access_list_id: count.nullish(),
-		access_list: text.nullish(),
-		access_list_open_paths: z.array(text).nullish(),
-		access_list_skipped: flag.nullish(),
 		certificate_id: count.nullish(),
 		certificate: z
 			.looseObject({
@@ -1688,6 +1793,10 @@ export const nginxproxymanagerEndpointOutputSchemas = {
 			})
 			.nullish(),
 		uncovered_names: z.array(text).nullish(),
+		access_list_id: count.nullish(),
+		access_list: text.nullish(),
+		access_list_open_paths: z.array(text).nullish(),
+		access_list_skipped: flag.nullish(),
 	}),
 	'proxyHosts.saveLocation': z.looseObject({
 		host_id: count.nullish(),

@@ -59,6 +59,35 @@ function covered({ six, from, to }: Range, by: Range[]) {
 	return next > to;
 }
 
+/** The addresses that a visitor can have. */
+const VISITORS: Range[] = [
+	{ six: false, from: 1n << 24n, to: (224n << 24n) - 1n },
+	{ six: true, from: 1n << 125n, to: (1n << 126n) - 1n },
+];
+/** Whether the allowed addresses together are all there are, as 0.0.0.0/1 and 128.0.0.0/1 are. */
+export function everybody(rules: Loose[]) {
+	const allowed = rules
+		.filter(({ directive }) => directive === 'allow')
+		.flatMap(({ address }) => ranges(String(address)));
+	return VISITORS.some((all) => covered(all, allowed));
+}
+
+const HERE = [
+	'127.0.0.0/8',
+	'0.0.0.0',
+	'::1',
+	'::',
+	'::ffff:127.0.0.0/104',
+].flatMap(ranges);
+/** Whether this name or address leads back to the server itself. */
+export function local(host: string) {
+	const name = host.toLowerCase().replace(/^\[|\]$/g, '');
+	return (
+		/^(?:(?:.*\.)?localhost|ip6-l(?:ocalhost|oopback))$/.test(name) ||
+		ranges(name).some((one) => covered(one, HERE))
+	);
+}
+
 /** Whether these rules let anybody in. The first one that fits an address counts. */
 export function lets(rules: Loose[]) {
 	const denied: Range[] = [];

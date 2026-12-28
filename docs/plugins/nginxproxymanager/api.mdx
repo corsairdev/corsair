@@ -101,7 +101,7 @@ Deletes an access list. It is refused while a proxy host uses it, because that h
 **Risk:** `destructive` · **Irreversible**
 
 ```ts
-await corsair.nginxproxymanager.api.accessLists.delete({ list_id: 900003 });
+await corsair.nginxproxymanager.api.accessLists.delete({ list_id: 900003, name: 'Family' });
 ```
 
 **Input**
@@ -109,6 +109,7 @@ await corsair.nginxproxymanager.api.accessLists.delete({ list_id: 900003 });
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `list_id` | `string \| number` | Yes | Id of the access list |
+| `name` | `string` | Yes | Its name, as accessLists.list shows it. It is refused when it does not belong to the id |
 
 
 
@@ -696,7 +697,7 @@ Deletes a certificate, and REVOKES it if it is from Let's Encrypt. It is refused
 **Risk:** `destructive` · **Irreversible**
 
 ```ts
-await corsair.nginxproxymanager.api.certificates.delete({ certificate_id: 900004 });
+await corsair.nginxproxymanager.api.certificates.delete({ certificate_id: 900004, name: 'app.example.org' });
 ```
 
 **Input**
@@ -704,6 +705,7 @@ await corsair.nginxproxymanager.api.certificates.delete({ certificate_id: 900004
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `certificate_id` | `string \| number` | Yes | Id of the certificate |
+| `name` | `string` | Yes | Its name, or one of its domain names, as certificates.list shows them. It is refused when it does not belong to the id |
 
 
 
@@ -977,7 +979,7 @@ await corsair.nginxproxymanager.api.certificates.replaceCustom({ certificate_id:
 
 `certificates.request`
 
-Gets a certificate from Let's Encrypt for one or more names, which accepts its terms and gives it the email of the connected user. It takes seconds to minutes, and hosts with these names are OFFLINE meanwhile. The names become public. Let's Encrypt limits how many you get in a week.
+Gets a certificate from Let's Encrypt for one or more names, which accepts its terms and gives it the email of the connected user. It takes seconds to minutes, and with dns as long as propagation_seconds says, up to an hour. Hosts with these names are OFFLINE meanwhile. The names become public. Let's Encrypt limits how many you get in a week.
 
 **Risk:** `destructive`
 
@@ -1249,7 +1251,7 @@ Deletes a 404 host. notFoundHosts.disable only switches it off.
 **Risk:** `destructive` · **Irreversible**
 
 ```ts
-await corsair.nginxproxymanager.api.notFoundHosts.delete({ host_id: 900005 });
+await corsair.nginxproxymanager.api.notFoundHosts.delete({ host_id: 900005, domain_name: 'app.example.org' });
 ```
 
 **Input**
@@ -1257,6 +1259,7 @@ await corsair.nginxproxymanager.api.notFoundHosts.delete({ host_id: 900005 });
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `host_id` | `string \| number` | Yes | Id of the host |
+| `domain_name` | `string` | Yes | One of its names, as the list shows it. It is refused when it does not belong to the id |
 
 
 
@@ -1274,7 +1277,7 @@ Switches a 404 host off and keeps its settings. Its names then lead to the defau
 **Risk:** `destructive`
 
 ```ts
-await corsair.nginxproxymanager.api.notFoundHosts.disable({ host_id: 900005 });
+await corsair.nginxproxymanager.api.notFoundHosts.disable({ host_id: 900005, domain_name: 'app.example.org' });
 ```
 
 **Input**
@@ -1282,6 +1285,7 @@ await corsair.nginxproxymanager.api.notFoundHosts.disable({ host_id: 900005 });
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `host_id` | `string \| number` | Yes | Id of the host |
+| `domain_name` | `string` | Yes | One of its names, as the list shows it. It is refused when it does not belong to the id |
 
 
 
@@ -1315,7 +1319,7 @@ Switches a 404 host on again.
 **Risk:** `destructive`
 
 ```ts
-await corsair.nginxproxymanager.api.notFoundHosts.enable({ host_id: 900005 });
+await corsair.nginxproxymanager.api.notFoundHosts.enable({ host_id: 900005, domain_name: 'app.example.org' });
 ```
 
 **Input**
@@ -1323,6 +1327,7 @@ await corsair.nginxproxymanager.api.notFoundHosts.enable({ host_id: 900005 });
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `host_id` | `string \| number` | Yes | Id of the host |
+| `domain_name` | `string` | Yes | One of its names, as the list shows it. It is refused when it does not belong to the id |
 
 
 
@@ -1525,9 +1530,9 @@ await corsair.nginxproxymanager.api.proxyHosts.create({
 | `hsts_subdomains` | `boolean` | No | The same for all names below it, also those on other servers. It needs hsts_enabled |
 | `allow_websocket_upgrade` | `boolean` | No | Whether WebSockets work, which many apps need, such as Home Assistant. true if left out |
 | `block_exploits` | `boolean` | No | Whether some usual attacks in addresses are blocked. true if left out |
-| `caching_enabled` | `boolean` | No | Whether nginx keeps copies of pictures, scripts and styles |
+| `caching_enabled` | `boolean` | No | true keeps copies of pictures, scripts and styles for 30 minutes and gives them to EVERYBODY who asks, also those that your app shows only after a sign-in. Refused together with an access list, which does not hold for them |
 | `trust_forwarded_proto` | `boolean` | No | true believes another proxy in front of this server that says whether a visitor used HTTPS |
-| `advanced_config` | `string` | No | Extra nginx directives for this host, one on each line, each with ; at its end, in the place of the present ones. Only those for sizes, times, buffers and compression are taken. An empty text takes them away |
+| `advanced_config` | `string` | No | Extra nginx directives for this host, one on each line, each with ; at its end, in the place of the present ones. Only those for sizes, times, buffers and compression are taken, and a few such as proxy_hide_header. An empty text takes them away |
 
 
 
@@ -1573,7 +1578,7 @@ Deletes a proxy host with all its settings, so its names stop working. proxyHost
 **Risk:** `destructive` · **Irreversible**
 
 ```ts
-await corsair.nginxproxymanager.api.proxyHosts.delete({ host_id: 900005 });
+await corsair.nginxproxymanager.api.proxyHosts.delete({ host_id: 900005, domain_name: 'app.example.org' });
 ```
 
 **Input**
@@ -1581,6 +1586,7 @@ await corsair.nginxproxymanager.api.proxyHosts.delete({ host_id: 900005 });
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `host_id` | `string \| number` | Yes | Id of the host |
+| `domain_name` | `string` | Yes | One of its names, as the list shows it. It is refused when it does not belong to the id |
 
 
 
@@ -1593,7 +1599,7 @@ await corsair.nginxproxymanager.api.proxyHosts.delete({ host_id: 900005 });
 
 `proxyHosts.deleteLocation`
 
-Takes the special rule for one path away, with its own access list and directives. The path then goes where the rest of the host goes.
+Takes the special rule for one path away, with its own access list and directives. The path then goes where the rest of the host goes, and EVERYBODY gets to it when that has no access list.
 
 **Risk:** `destructive`
 
@@ -1606,6 +1612,7 @@ await corsair.nginxproxymanager.api.proxyHosts.deleteLocation({ host_id: 900005,
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `host_id` | `string \| number` | Yes | Id of the host |
+| `everybody` | `true` | No | true says that everybody may get to this path afterwards. Needed when it has an access list and the rest of the host has none |
 | `path` | `string` | Yes | The path, letter by letter as proxyHosts.get shows it |
 
 
@@ -1645,7 +1652,7 @@ Takes a proxy host offline and keeps its settings. Its names then lead to the de
 **Risk:** `destructive`
 
 ```ts
-await corsair.nginxproxymanager.api.proxyHosts.disable({ host_id: 900005 });
+await corsair.nginxproxymanager.api.proxyHosts.disable({ host_id: 900005, domain_name: 'app.example.org' });
 ```
 
 **Input**
@@ -1653,6 +1660,7 @@ await corsair.nginxproxymanager.api.proxyHosts.disable({ host_id: 900005 });
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `host_id` | `string \| number` | Yes | Id of the host |
+| `domain_name` | `string` | Yes | One of its names, as the list shows it. It is refused when it does not belong to the id |
 
 
 
@@ -1705,12 +1713,12 @@ await corsair.nginxproxymanager.api.proxyHosts.disable({ host_id: 900005 });
 
 `proxyHosts.enable`
 
-Puts a proxy host that was switched off online again.
+Puts a proxy host that was switched off online again. Without an access list, EVERYBODY WHO REACHES THIS SERVER GETS TO IT, which needs everybody true.
 
 **Risk:** `destructive`
 
 ```ts
-await corsair.nginxproxymanager.api.proxyHosts.enable({ host_id: 900005 });
+await corsair.nginxproxymanager.api.proxyHosts.enable({ host_id: 900005, domain_name: 'app.example.org' });
 ```
 
 **Input**
@@ -1718,6 +1726,8 @@ await corsair.nginxproxymanager.api.proxyHosts.enable({ host_id: 900005 });
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `host_id` | `string \| number` | Yes | Id of the host |
+| `domain_name` | `string` | Yes | One of its names, as the list shows it. It is refused when it does not belong to the id |
+| `everybody` | `true` | No | true says that everybody who reaches this server may get in. Needed when the host, or a part of it, has no access list |
 
 
 
@@ -1889,7 +1899,7 @@ await corsair.nginxproxymanager.api.proxyHosts.list({ online: false });
 
 `proxyHosts.saveLocation`
 
-Sends one path of a proxy host to another server, or changes where it goes. Other paths stay. When nginx refuses it, such as for a server name that it cannot find, the old values are put back.
+Sends one path of a proxy host to another server, or changes where it goes. Other paths stay. When neither the path nor the host has an access list, EVERYBODY WHO REACHES THIS SERVER GETS THERE, which needs access_list_id null. When nginx refuses it, such as for a server name that it cannot find, the old values are put back.
 
 **Risk:** `destructive`
 
@@ -1914,7 +1924,7 @@ await corsair.nginxproxymanager.api.proxyHosts.saveLocation({
 | `forward_host` | `string` | No | Your server: IP address, or a name that this server can find, such as the name of a container. A new path needs it |
 | `forward_port` | `number` | No | Port of your server. A new path needs it |
 | `forward_path` | `string \| null` | No | Path on your server that takes the place of this one. null keeps the path as it is |
-| `access_list_id` | `number \| null` | No | Access list that decides who gets in, from accessLists.list. It holds for this path in the place of that of the host. null goes back to that of the host |
+| `access_list_id` | `number \| null` | No | Access list that decides who gets in, from accessLists.list. It holds for this path in the place of that of the host. null goes back to that of the host, and lets EVERYBODY in when the host has none |
 
 
 
@@ -1981,9 +1991,9 @@ await corsair.nginxproxymanager.api.proxyHosts.update({
 | `hsts_subdomains` | `boolean` | No | The same for all names below it, also those on other servers. It needs hsts_enabled |
 | `allow_websocket_upgrade` | `boolean` | No | Whether WebSockets work, which many apps need, such as Home Assistant |
 | `block_exploits` | `boolean` | No | Whether some usual attacks in addresses are blocked |
-| `caching_enabled` | `boolean` | No | Whether nginx keeps copies of pictures, scripts and styles |
+| `caching_enabled` | `boolean` | No | true keeps copies of pictures, scripts and styles for 30 minutes and gives them to EVERYBODY who asks, also those that your app shows only after a sign-in. Refused together with an access list, which does not hold for them |
 | `trust_forwarded_proto` | `boolean` | No | true believes another proxy in front of this server that says whether a visitor used HTTPS |
-| `advanced_config` | `string` | No | Extra nginx directives for this host, one on each line, each with ; at its end, in the place of the present ones. Only those for sizes, times, buffers and compression are taken. An empty text takes them away |
+| `advanced_config` | `string` | No | Extra nginx directives for this host, one on each line, each with ; at its end, in the place of the present ones. Only those for sizes, times, buffers and compression are taken, and a few such as proxy_hide_header. An empty text takes them away |
 
 
 
@@ -2013,13 +2023,13 @@ await corsair.nginxproxymanager.api.proxyHosts.update({
 | `created_on` | `string \| number \| null` | No | — |
 | `modified_on` | `string \| number \| null` | No | — |
 | `changed` | `boolean \| number \| string` | Yes | — |
+| `certificate_id` | `number \| string \| null` | No | — |
+| `certificate` | `object \| null` | No | — |
+| `uncovered_names` | `(string \| number)[] \| null` | No | — |
 | `access_list_id` | `number \| string \| null` | No | — |
 | `access_list` | `string \| number \| null` | No | — |
 | `access_list_open_paths` | `(string \| number)[] \| null` | No | — |
 | `access_list_skipped` | `boolean \| number \| string \| null` | No | — |
-| `certificate_id` | `number \| string \| null` | No | — |
-| `certificate` | `object \| null` | No | — |
-| `uncovered_names` | `(string \| number)[] \| null` | No | — |
 
 <AccordionGroup>
 <Accordion title="locations full type">
@@ -2140,7 +2150,7 @@ Deletes a redirection. redirectionHosts.disable only switches it off.
 **Risk:** `destructive` · **Irreversible**
 
 ```ts
-await corsair.nginxproxymanager.api.redirectionHosts.delete({ host_id: 900005 });
+await corsair.nginxproxymanager.api.redirectionHosts.delete({ host_id: 900005, domain_name: 'app.example.org' });
 ```
 
 **Input**
@@ -2148,6 +2158,7 @@ await corsair.nginxproxymanager.api.redirectionHosts.delete({ host_id: 900005 })
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `host_id` | `string \| number` | Yes | Id of the host |
+| `domain_name` | `string` | Yes | One of its names, as the list shows it. It is refused when it does not belong to the id |
 
 
 
@@ -2165,7 +2176,7 @@ Switches a redirection off and keeps its settings.
 **Risk:** `destructive`
 
 ```ts
-await corsair.nginxproxymanager.api.redirectionHosts.disable({ host_id: 900005 });
+await corsair.nginxproxymanager.api.redirectionHosts.disable({ host_id: 900005, domain_name: 'app.example.org' });
 ```
 
 **Input**
@@ -2173,6 +2184,7 @@ await corsair.nginxproxymanager.api.redirectionHosts.disable({ host_id: 900005 }
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `host_id` | `string \| number` | Yes | Id of the host |
+| `domain_name` | `string` | Yes | One of its names, as the list shows it. It is refused when it does not belong to the id |
 
 
 
@@ -2211,7 +2223,7 @@ Switches a redirection on again.
 **Risk:** `destructive`
 
 ```ts
-await corsair.nginxproxymanager.api.redirectionHosts.enable({ host_id: 900005 });
+await corsair.nginxproxymanager.api.redirectionHosts.enable({ host_id: 900005, domain_name: 'app.example.org' });
 ```
 
 **Input**
@@ -2219,6 +2231,7 @@ await corsair.nginxproxymanager.api.redirectionHosts.enable({ host_id: 900005 })
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `host_id` | `string \| number` | Yes | Id of the host |
+| `domain_name` | `string` | Yes | One of its names, as the list shows it. It is refused when it does not belong to the id |
 
 
 
@@ -2535,7 +2548,7 @@ Deletes a stream, so its port closes. streams.disable only closes it.
 **Risk:** `destructive` · **Irreversible**
 
 ```ts
-await corsair.nginxproxymanager.api.streams.delete({ stream_id: 900005 });
+await corsair.nginxproxymanager.api.streams.delete({ stream_id: 900005, incoming_port: 5432 });
 ```
 
 **Input**
@@ -2543,6 +2556,7 @@ await corsair.nginxproxymanager.api.streams.delete({ stream_id: 900005 });
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `stream_id` | `string \| number` | Yes | Id of the stream |
+| `incoming_port` | `number` | Yes | Its port, as streams.list shows it. It is refused when it does not belong to the id |
 
 
 
@@ -2560,7 +2574,7 @@ Closes the port of a stream and keeps its settings.
 **Risk:** `destructive`
 
 ```ts
-await corsair.nginxproxymanager.api.streams.disable({ stream_id: 900005 });
+await corsair.nginxproxymanager.api.streams.disable({ stream_id: 900005, incoming_port: 5432 });
 ```
 
 **Input**
@@ -2568,6 +2582,7 @@ await corsair.nginxproxymanager.api.streams.disable({ stream_id: 900005 });
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `stream_id` | `string \| number` | Yes | Id of the stream |
+| `incoming_port` | `number` | Yes | Its port, as streams.list shows it. It is refused when it does not belong to the id |
 
 
 
@@ -2596,12 +2611,12 @@ await corsair.nginxproxymanager.api.streams.disable({ stream_id: 900005 });
 
 `streams.enable`
 
-Opens the port of a stream again.
+Opens the port of a stream again, for everybody who reaches this server and WITHOUT A PASSWORD.
 
 **Risk:** `destructive`
 
 ```ts
-await corsair.nginxproxymanager.api.streams.enable({ stream_id: 900005 });
+await corsair.nginxproxymanager.api.streams.enable({ stream_id: 900005, incoming_port: 5432 });
 ```
 
 **Input**
@@ -2609,6 +2624,7 @@ await corsair.nginxproxymanager.api.streams.enable({ stream_id: 900005 });
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `stream_id` | `string \| number` | Yes | Id of the stream |
+| `incoming_port` | `number` | Yes | Its port, as streams.list shows it. It is refused when it does not belong to the id |
 
 
 
@@ -2797,12 +2813,12 @@ await corsair.nginxproxymanager.api.streams.update({ stream_id: 900005, forwardi
 
 `users.delete`
 
-Deletes a user, who is out at once. The hosts and certificates of this user stay and go on working.
+Deletes a user, who is out at once. The last admin besides the user of Corsair stays. The hosts and certificates of this user stay and go on working.
 
 **Risk:** `destructive` · **Irreversible**
 
 ```ts
-await corsair.nginxproxymanager.api.users.delete({ user_id: 900002 });
+await corsair.nginxproxymanager.api.users.delete({ user_id: 900002, email: 'kim@example.org' });
 ```
 
 **Input**
@@ -2810,6 +2826,7 @@ await corsair.nginxproxymanager.api.users.delete({ user_id: 900002 });
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `user_id` | `string \| number` | Yes | Id of the user |
+| `email` | `string` | Yes | Email of the user, as users.list shows it. It is refused when it does not belong to the id |
 
 
 

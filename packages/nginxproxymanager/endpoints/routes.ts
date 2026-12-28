@@ -89,6 +89,7 @@ export const routes = {
 	'accessLists.delete': {
 		method: 'DELETE',
 		path: '/api/nginx/access-lists/{list_id}',
+		query: ['name'],
 		empty: true,
 		riskLevel: 'destructive',
 		irreversible: true,
@@ -109,7 +110,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'destructive',
 		description:
-			"Gets a certificate from Let's Encrypt for one or more names, which accepts its terms and gives it the email of the connected user. It takes seconds to minutes, and hosts with these names are OFFLINE meanwhile. The names become public. Let's Encrypt limits how many you get in a week.",
+			"Gets a certificate from Let's Encrypt for one or more names, which accepts its terms and gives it the email of the connected user. It takes seconds to minutes, and with dns as long as propagation_seconds says, up to an hour. Hosts with these names are OFFLINE meanwhile. The names become public. Let's Encrypt limits how many you get in a week.",
 	},
 	'certificates.addCustom': {
 		method: 'POST',
@@ -136,6 +137,7 @@ export const routes = {
 	'certificates.delete': {
 		method: 'DELETE',
 		path: '/api/nginx/certificates/{certificate_id}',
+		query: ['name'],
 		empty: true,
 		riskLevel: 'destructive',
 		irreversible: true,
@@ -194,19 +196,21 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'destructive',
 		description:
-			'Sends one path of a proxy host to another server, or changes where it goes. Other paths stay. When nginx refuses it, such as for a server name that it cannot find, the old values are put back.',
+			'Sends one path of a proxy host to another server, or changes where it goes. Other paths stay. When neither the path nor the host has an access list, EVERYBODY WHO REACHES THIS SERVER GETS THERE, which needs access_list_id null. When nginx refuses it, such as for a server name that it cannot find, the old values are put back.',
 	},
 	'proxyHosts.deleteLocation': {
 		method: 'PUT',
 		path: '/api/nginx/proxy-hosts/{host_id}',
+		query: ['everybody'],
 		body: 'json',
 		riskLevel: 'destructive',
 		description:
-			'Takes the special rule for one path away, with its own access list and directives. The path then goes where the rest of the host goes.',
+			'Takes the special rule for one path away, with its own access list and directives. The path then goes where the rest of the host goes, and EVERYBODY gets to it when that has no access list.',
 	},
 	'proxyHosts.delete': {
 		method: 'DELETE',
 		path: '/api/nginx/proxy-hosts/{host_id}',
+		query: ['domain_name'],
 		empty: true,
 		riskLevel: 'destructive',
 		irreversible: true,
@@ -216,12 +220,15 @@ export const routes = {
 	'proxyHosts.enable': {
 		method: 'POST',
 		path: '/api/nginx/proxy-hosts/{host_id}/enable',
+		query: ['domain_name', 'everybody'],
 		riskLevel: 'destructive',
-		description: 'Puts a proxy host that was switched off online again.',
+		description:
+			'Puts a proxy host that was switched off online again. Without an access list, EVERYBODY WHO REACHES THIS SERVER GETS TO IT, which needs everybody true.',
 	},
 	'proxyHosts.disable': {
 		method: 'POST',
 		path: '/api/nginx/proxy-hosts/{host_id}/disable',
+		query: ['domain_name'],
 		riskLevel: 'destructive',
 		description:
 			'Takes a proxy host offline and keeps its settings. Its names then lead to the default page.',
@@ -259,6 +266,7 @@ export const routes = {
 	'redirectionHosts.delete': {
 		method: 'DELETE',
 		path: '/api/nginx/redirection-hosts/{host_id}',
+		query: ['domain_name'],
 		empty: true,
 		riskLevel: 'destructive',
 		irreversible: true,
@@ -268,12 +276,14 @@ export const routes = {
 	'redirectionHosts.enable': {
 		method: 'POST',
 		path: '/api/nginx/redirection-hosts/{host_id}/enable',
+		query: ['domain_name'],
 		riskLevel: 'destructive',
 		description: 'Switches a redirection on again.',
 	},
 	'redirectionHosts.disable': {
 		method: 'POST',
 		path: '/api/nginx/redirection-hosts/{host_id}/disable',
+		query: ['domain_name'],
 		riskLevel: 'destructive',
 		description: 'Switches a redirection off and keeps its settings.',
 	},
@@ -310,6 +320,7 @@ export const routes = {
 	'notFoundHosts.delete': {
 		method: 'DELETE',
 		path: '/api/nginx/dead-hosts/{host_id}',
+		query: ['domain_name'],
 		empty: true,
 		riskLevel: 'destructive',
 		irreversible: true,
@@ -319,12 +330,14 @@ export const routes = {
 	'notFoundHosts.enable': {
 		method: 'POST',
 		path: '/api/nginx/dead-hosts/{host_id}/enable',
+		query: ['domain_name'],
 		riskLevel: 'destructive',
 		description: 'Switches a 404 host on again.',
 	},
 	'notFoundHosts.disable': {
 		method: 'POST',
 		path: '/api/nginx/dead-hosts/{host_id}/disable',
+		query: ['domain_name'],
 		riskLevel: 'destructive',
 		description:
 			'Switches a 404 host off and keeps its settings. Its names then lead to the default page.',
@@ -362,6 +375,7 @@ export const routes = {
 	'streams.delete': {
 		method: 'DELETE',
 		path: '/api/nginx/streams/{stream_id}',
+		query: ['incoming_port'],
 		empty: true,
 		riskLevel: 'destructive',
 		irreversible: true,
@@ -371,12 +385,15 @@ export const routes = {
 	'streams.enable': {
 		method: 'POST',
 		path: '/api/nginx/streams/{stream_id}/enable',
+		query: ['incoming_port'],
 		riskLevel: 'destructive',
-		description: 'Opens the port of a stream again.',
+		description:
+			'Opens the port of a stream again, for everybody who reaches this server and WITHOUT A PASSWORD.',
 	},
 	'streams.disable': {
 		method: 'POST',
 		path: '/api/nginx/streams/{stream_id}/disable',
+		query: ['incoming_port'],
 		riskLevel: 'destructive',
 		description: 'Closes the port of a stream and keeps its settings.',
 	},
@@ -419,11 +436,12 @@ export const routes = {
 	'users.delete': {
 		method: 'DELETE',
 		path: '/api/users/{user_id}',
+		query: ['email'],
 		empty: true,
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
-			'Deletes a user, who is out at once. The hosts and certificates of this user stay and go on working.',
+			'Deletes a user, who is out at once. The last admin besides the user of Corsair stays. The hosts and certificates of this user stay and go on working.',
 	},
 	'users.setPermissions': {
 		method: 'PUT',

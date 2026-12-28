@@ -248,6 +248,41 @@ const own = (value: Loose) => ownPaths(String(value.advanced_config ?? ''));
 /** Whether the directives have a location of their own for /, in the place of the usual one, which has the access list. */
 export const ownRoot = (value: Loose) => own(value).some(({ root }) => root);
 
+/** The location that caching adds to a host. It knows no access list, and nginx takes it before the usual one and before regular expressions. */
+const COPIES =
+	'~* ^.*\\.(css|js|jpe?g|gif|png|webp|woff|woff2|eot|ttf|svg|ico|css\\.map|js\\.map)$';
+/** Whether everybody gets pictures, scripts and styles although an access list stands there. Below a usual path they follow the list of that path. */
+export function copiesOpen(value: Loose) {
+	const paths = list(value.locations);
+	return (
+		Boolean(value.caching_enabled) &&
+		!paths.some(({ path }) => path === '/') &&
+		(Number(value.access_list_id) > 0 ||
+			paths.some(
+				({ path, access_list_id }) =>
+					String(path).startsWith('~') && Number(access_list_id) > 0,
+			))
+	);
+}
+/** Whether everybody gets to what has no path of its own. */
+export const rootOpen = (value: Loose) =>
+	ownRoot(value) ||
+	(!some(value.access_list_id) &&
+		!(
+			Number(
+				list(value.locations).find(({ path }) => path === '/')?.access_list_id,
+			) > 0
+		));
+/** The paths that the access list of a host does not hold for. */
+const freePaths = (value: Loose) => [
+	...(some(value.access_list_id) ? own(value).map(({ path }) => path) : []),
+	...(copiesOpen(value) ? [COPIES] : []),
+];
+/** Everything of a host that is open to everybody. */
+export const openPaths = (value: Loose) => [
+	...new Set([...(rootOpen(value) ? ['/'] : []), ...freePaths(value)]),
+];
+
 /** A host or a stream as the operations give it. */
 export function host(group: Group, value: Loose): Loose {
 	const kind = KINDS[group];
@@ -308,6 +343,7 @@ export function host(group: Group, value: Loose): Loose {
 			...end,
 		};
 	const access = record(value.access_list);
+	const free = freePaths(value);
 	return {
 		...start,
 		forward_scheme: value.forward_scheme,
@@ -317,10 +353,7 @@ export function host(group: Group, value: Loose): Loose {
 		access_list: access.name,
 		access_list_skipped:
 			some(value.access_list_id) && ownRoot(value) ? true : undefined,
-		access_list_open_paths:
-			some(value.access_list_id) && own(value).length
-				? own(value).map(({ path }) => path)
-				: undefined,
+		access_list_open_paths: free.length ? free : undefined,
 		allow_websocket_upgrade: Boolean(value.allow_websocket_upgrade),
 		block_exploits: Boolean(value.block_exploits),
 		caching_enabled: Boolean(value.caching_enabled),

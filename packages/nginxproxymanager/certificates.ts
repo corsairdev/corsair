@@ -311,6 +311,7 @@ export async function certificates(
 			return replace(args, tools);
 		default: {
 			const now = certificate(await readOne(certificate_id, tools));
+			tools.named(args.name, now.name, ...now.domain_names);
 			if (now.in_use)
 				tools.stop(
 					'a host still uses this certificate. Give it another one first, or null. certificates.get shows them',
