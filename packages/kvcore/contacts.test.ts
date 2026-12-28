@@ -140,12 +140,20 @@ it.each([
 		const spy = mock().mockClear().mockImplementation(read);
 		const error = await change({ text_on: 0 });
 		expect(error.message).toMatch(
-			/ Nothing was changed\. Name text_on, email_optin and phone_on to opt out anyway\.$/,
+			/ Nothing was changed\. Set text_on, email_optin and phone_on to 0 to opt out anyway\.$/,
 		);
 		expect(error.message).not.toContain('private');
 		expect(error.status ?? null).toBe(status);
 		if (status) expect(error.body).toEqual({ message: error.message });
 		if (status === 429) expect(error.retryAfter).toBeGreaterThan(0);
+		// Naming all three is not enough: with one of them on it is no opt-out.
+		for (const on of ['text_on', 'email_optin', 'phone_on'])
+			expect((await change({ ...opted, [on]: 1 })).message).toContain(
+				'Nothing was changed. Set text_on',
+			);
+		expect(
+			(await change({ text_on: 1, email_optin: 1, phone_on: true })).message,
+		).toMatch(/ Nothing was changed\.$/);
 		// A change that is no opt-out gets no such advice.
 		expect((await change({ status: 4 })).message).toMatch(
 			/ Nothing was changed\.$/,
@@ -155,6 +163,17 @@ it.each([
 		);
 	},
 );
+it('takes false for off in an opt-out', async () => {
+	const off = { text_on: false, email_optin: false, phone_on: false };
+	const spy = mock()
+		.mockResolvedValueOnce(Response.json({}, { status: 500 }))
+		.mockResolvedValueOnce(Response.json({ ...after, ...opted }));
+	await endpoints.contacts.updateSettings(ctx, {
+		contact_id: 123,
+		body: { ...off, skip_new_notification: true },
+	});
+	expect(spy).toHaveBeenCalledTimes(2);
+});
 it('works in the child account for the read and for the change', async () => {
 	const spy = mock()
 		.mockResolvedValueOnce(Response.json(saved))

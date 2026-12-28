@@ -491,13 +491,13 @@ async function withPermissions(
 	const named = ['text_on', 'email_optin', 'phone_on']
 		.map((name) => at(args.body, name))
 		.filter((on) => on !== undefined);
-	// Whoever names all three needs none of the saved ones: an opt-out has to get through,
-	// also when the contact can't be read at all.
-	const enough = named.length === 3;
+	// Whoever switches all three off needs none of the saved ones: an opt-out has to get
+	// through, also when the contact can't be read. With one of them on it stops.
+	const optsOut = named.length === 3 && !named.some(Number);
 	const anyway =
 		' Nothing was changed.' +
 		(named.some((on) => !Number(on))
-			? ' Name text_on, email_optin and phone_on to opt out anyway.'
+			? ' Set text_on, email_optin and phone_on to 0 to opt out anyway.'
 			: '');
 	const reply = await send(
 		ctx.key,
@@ -505,11 +505,11 @@ async function withPermissions(
 		args,
 		routes['contacts.get'],
 	).catch((error: unknown) => {
-		if (enough) return undefined;
+		if (optsOut) return undefined;
 		throw withAdvice(error, anyway);
 	});
 	const found = savedContact.safeParse(reply);
-	if (!found.success && enough) return args;
+	if (!found.success && optsOut) return args;
 	if (!found.success)
 		throw stop(
 			"the contact's saved permissions for texts, emails and calls could not be read." +
