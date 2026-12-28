@@ -295,7 +295,7 @@ describe('googlesheets sheets.getRows saving', () => {
 				encryptDataAtRest,
 			});
 		await setupCorsair(at(false), { silent: true });
-		const read = async (corsair: ReturnType<typeof at>, values: unknown) => {
+		const read = async (corsair: ReturnType<typeof at>, values: string[][]) => {
 			mockRequest.mockResolvedValueOnce({ values });
 			return corsair.googlesheets.api.sheets.getRows(input);
 		};
@@ -349,7 +349,7 @@ describe('googlesheets sheets.getRows saving', () => {
 		await read(corsair, tab(2));
 		await db
 			.updateTable('corsair_entities')
-			.set({ data: JSON.stringify({ _corsair_enc: 'broken' }) as never })
+			.set({ data: { _corsair_enc: 'broken' } })
 			.where('entity_id', '=', 's1_Tab_Tab!1:1')
 			.execute();
 
