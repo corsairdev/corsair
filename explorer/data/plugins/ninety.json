@@ -1,0 +1,5079 @@
+{
+  "id": "ninety",
+  "displayName": "Ninety",
+  "description": "Run a company on EOS in Ninety: Rocks and milestones, To-Dos, Issues, Scorecard KPIs and scores, Headlines, meetings, the Vision, the Org Chart, teams and people.",
+  "npmPackageName": "@corsair-dev/ninety",
+  "authTypes": ["api_key"],
+  "recommendedAuth": "api_key",
+  "counts": {
+    "api": 64,
+    "webhooks": 0,
+    "db": 0
+  },
+  "category": "projects",
+  "auth": [
+    {
+      "authType": "api_key",
+      "integrationFields": [],
+      "accountFields": ["api_key", "webhook_signature"]
+    }
+  ],
+  "connect": {
+    "fields": {
+      "api_key": {
+        "required": true,
+        "label": "Personal access token"
+      }
+    },
+    "check": {
+      "op": "teams.list"
+    }
+  },
+  "api": [
+    {
+      "path": "ninety.api.headlines.create",
+      "shortPath": "headlines.create",
+      "description": "Post a Headline to a team, or with isCascadedMessage a Cascading Message. The team sees it at once, its followers are notified, and it comes up in the next meeting. There is no call that takes it back: in Ninety it can be deleted.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "title",
+            "optional": false,
+            "type": "string",
+            "description": "The Headline itself, as one line of plain text"
+          },
+          {
+            "key": "teamId",
+            "optional": false,
+            "type": "string | number",
+            "description": "id of the Team the Headline is for. Discoverable via teams.listAvailable."
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string",
+            "description": "HTML body of the Headline"
+          },
+          {
+            "key": "userId",
+            "optional": true,
+            "type": "string | number",
+            "description": "id of the User the Headline is about or owned by. Defaults to the person who made the token, who is recorded as the creator either way. Must be in the same company - anyone else is rejected with a 403."
+          },
+          {
+            "key": "isCascadedMessage",
+            "optional": true,
+            "type": "boolean",
+            "description": "Create a Cascading Message rather than a Headline. Left out, Ninety uses false."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "teamId",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "companyId",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "title",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "userId",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "createdByUserId",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "createdDate",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "completed",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "completedDate",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "archived",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "isCascadedMessage",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "cascadedFromTeamId",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "ninety.api.headlines.list",
+      "shortPath": "headlines.list",
+      "description": "List the Headlines of one team. Discussed and archived ones, and Cascading Messages, come only when you ask for them.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "teamId",
+            "optional": false,
+            "type": "string | number",
+            "description": "The id of the Team whose Headlines to return. Discoverable via teams.listAvailable."
+          },
+          {
+            "key": "isCascadedMessage",
+            "optional": true,
+            "type": "boolean",
+            "description": "Return Cascading Messages instead of Headlines. The two share one collection and are never mixed in a response: this selects which kind you get. Left out, Ninety uses false."
+          },
+          {
+            "key": "includeDiscussed",
+            "optional": true,
+            "type": "boolean",
+            "description": "Also return Headlines that have already been discussed. Discussed Headlines are left out by default, which is what the app shows."
+          },
+          {
+            "key": "archived",
+            "optional": true,
+            "type": "boolean",
+            "description": "Return archived Headlines instead of active ones. Archiving is separate from being discussed, so this is a different list rather than a wider one. Left out, Ninety uses false."
+          },
+          {
+            "key": "searchText",
+            "optional": true,
+            "type": "string",
+            "description": "Free-text search across the title and body"
+          },
+          {
+            "key": "pageIndex",
+            "optional": true,
+            "type": "number",
+            "description": "Which page to return, counting from 0. Left out, Ninety uses 0."
+          },
+          {
+            "key": "pageSize",
+            "optional": true,
+            "type": "number",
+            "description": "How many Headlines to return per page. Left out, Ninety uses 25."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "items",
+            "optional": false,
+            "type": "{ id?: string | number | null, teamId?: string | number | null, companyId?: string | number | null, title?: string | number | null, description?: string | number | null, userId?: string | number | null, createdByUserId?: string | number | null, createdDate?: string | number | null, completed?: boolean | number | string | null, completedDate?: string | number | null, archived?: boolean | number | string | null, isCascadedMessage?: boolean | number | string | null, cascadedFromTeamId?: string | number | null }[]"
+          },
+          {
+            "key": "totalCount",
+            "optional": true,
+            "type": "number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "ninety.api.headlines.listCompany",
+      "shortPath": "headlines.listCompany",
+      "description": "List the Headlines of all teams. Owners and Admins only.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "teamId",
+            "optional": true,
+            "type": "string | number",
+            "description": "Only Headlines on this Team. Narrows the company-wide list; it never widens it."
+          },
+          {
+            "key": "isCascadedMessage",
+            "optional": true,
+            "type": "boolean",
+            "description": "Return Cascading Messages instead of Headlines. The two share one collection and are never mixed in a response: this selects which kind you get. Left out, Ninety uses false."
+          },
+          {
+            "key": "includeDiscussed",
+            "optional": true,
+            "type": "boolean",
+            "description": "Also return Headlines that have already been discussed. Discussed Headlines are left out by default, which is what the app shows."
+          },
+          {
+            "key": "archived",
+            "optional": true,
+            "type": "boolean",
+            "description": "Return archived Headlines instead of active ones. Archiving is separate from being discussed, so this is a different list rather than a wider one. Left out, Ninety uses false."
+          },
+          {
+            "key": "searchText",
+            "optional": true,
+            "type": "string",
+            "description": "Free-text search across the title and body"
+          },
+          {
+            "key": "sortBy",
+            "optional": true,
+            "type": "createdDate | title | owner",
+            "description": "Field to sort by. Defaults to createdDate. owner sorts by the owner’s name."
+          },
+          {
+            "key": "sortOrder",
+            "optional": true,
+            "type": "asc | desc",
+            "description": "Sort direction. Left out, Ninety uses desc."
+          },
+          {
+            "key": "pageIndex",
+            "optional": true,
+            "type": "number",
+            "description": "Which page to return, counting from 0. Left out, Ninety uses 0."
+          },
+          {
+            "key": "pageSize",
+            "optional": true,
+            "type": "number",
+            "description": "How many Headlines to return per page. Left out, Ninety uses 25."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "items",
+            "optional": false,
+            "type": "{ id?: string | number | null, companyId?: string | number | null, teamId?: string | number | null, teamName?: string | number | null, title?: string | number | null, description?: string | number | null, userId?: string | number | null, ownerFirstName?: string | number | null, ownerLastName?: string | number | null, createdByUserId?: string | number | null, createdDate?: string | number | null, completed?: boolean | number | string | null, completedDate?: string | number | null, archived?: boolean | number | string | null, isCascadedMessage?: boolean | number | string | null, cascadedFromTeamId?: string | number | null }[]"
+          },
+          {
+            "key": "totalCount",
+            "optional": true,
+            "type": "number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "ninety.api.issues.addComment",
+      "shortPath": "issues.addComment",
+      "description": "Comment on an Issue. It is posted under your name and notifies everyone who follows the item. Nobody can edit or delete it afterwards, so agree the words first.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "issueId",
+            "optional": false,
+            "type": "string | number",
+            "description": "Id of the Issue."
+          },
+          {
+            "key": "text",
+            "optional": false,
+            "type": "string",
+            "description": "The comment text. HTML is sanitized upstream, so send plain text unless you specifically need formatting."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ userId?: string | number | null, text?: string | number | null, createdDate?: string | number | null, editedDate?: string | number | null, mentionedUserIds?: (string | number)[] | null }[]"
+      }
+    },
+    {
+      "path": "ninety.api.issues.create",
+      "shortPath": "issues.create",
+      "description": "Add an Issue to a team. It is yours unless userId names somebody else.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "title",
+            "optional": false,
+            "type": "string",
+            "description": "Title of the Issue"
+          },
+          {
+            "key": "teamId",
+            "optional": false,
+            "type": "string | number",
+            "description": "Team the Issue is for: an id from teams.listAvailable."
+          },
+          {
+            "key": "interval",
+            "optional": true,
+            "type": "SHORT_TERM | LONG_TERM",
+            "description": "Issue classification. Defaults to SHORT_TERM if not provided."
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string",
+            "description": "HTML description of the Issue"
+          },
+          {
+            "key": "priority",
+            "optional": true,
+            "type": "number",
+            "description": "Priority of the Issue, from 0 to 5. For a company on priority labels, 5 is the top: 5 Now, 4 Next, 3 Later, 2 Parked. These are the default names. A company can rename them, and issues.listPriorities returns its names. 1 is deprecated: on labels it reads as the name of 2 and is saved as 2. A company that still uses numbers (its priorityNames is null) uses 1 to 5, and the company decides whether 1 or 5 is its top."
+          },
+          {
+            "key": "userId",
+            "optional": true,
+            "type": "string | number",
+            "description": "id of the user to assign the Issue to. Defaults to the person who made the token. Must be a user in the person who made the token's company - assigning outside it is rejected."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "userId",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "teamId",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "companyId",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "archived",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "archivedDate",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "completed",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "completedDate",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "createdBy",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "deleted",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "intervalCode",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "rating",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "priority",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "title",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "createdDate",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "comments",
+            "optional": true,
+            "type": "{ userId?: string | number | null, text?: string | number | null, createdDate?: string | number | null, editedDate?: string | number | null, mentionedUserIds?: (string | number)[] | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "ninety.api.issues.delete",
+      "shortPath": "issues.delete",
+      "description": "Delete an Issue. The API reference calls this permanent. The help center says it stays in the Trash of the team for 90 days. To close an Issue, set completed with issues.update.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "issueId",
+            "optional": false,
+            "type": "string | number",
+            "description": "Id of the Issue."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "ninety.api.issues.get",
+      "shortPath": "issues.get",
+      "description": "Get one Issue with its comments.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "issueId",
+            "optional": false,
+            "type": "string | number",
+            "description": "Id of the Issue."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "userId",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "teamId",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "companyId",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "archived",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "archivedDate",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "completed",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "completedDate",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "createdBy",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "deleted",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "intervalCode",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "rating",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "priority",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "title",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "createdDate",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "comments",
+            "optional": true,
+            "type": "{ userId?: string | number | null, text?: string | number | null, createdDate?: string | number | null, editedDate?: string | number | null, mentionedUserIds?: (string | number)[] | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "ninety.api.issues.link",
+      "shortPath": "issues.link",
+      "description": "Link an Issue to a To-Do, Rock or milestone. A link that is there already is refused.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "issueId",
+            "optional": false,
+            "type": "string | number",
+            "description": "Id of the Issue."
+          },
+          {
+            "key": "linkedItemId",
+            "optional": false,
+            "type": "string | number",
+            "description": "The id of the existing To-Do, Rock, or Milestone to link this Issue to. Must belong to the same company as the person who made the token."
+          },
+          {
+            "key": "linkedItemType",
+            "optional": false,
+            "type": "todo | rock | milestone",
+            "description": "The type of item linkedItemId refers to."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "issueId",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "linkedItemId",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "linkedItemType",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "createdDate",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "ninety.api.issues.list",
+      "shortPath": "issues.list",
+      "description": "List Issues, or find them by team, kind or text. pageIndex counts from 0.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "sortField",
+            "optional": true,
+            "type": "string",
+            "description": "The field to sort results by. One of title, priority, intervalCode, numOfLikes, createdDate, completedDate, archivedDate, dueDate, team or user. An unrecognised field is rejected . Left out, Ninety uses createdDate."
+          },
+          {
+            "key": "sortDirection",
+            "optional": true,
+            "type": "ASC | DESC",
+            "description": "The sort direction. Left out, Ninety uses DESC."
+          },
+          {
+            "key": "pageSize",
+            "optional": true,
+            "type": "number",
+            "description": "Number of items per page. Left out, Ninety uses 10."
+          },
+          {
+            "key": "pageIndex",
+            "optional": true,
+            "type": "number",
+            "description": "Zero-based page index. Left out, Ninety uses 0."
+          },
+          {
+            "key": "teamId",
+            "optional": true,
+            "type": "string",
+            "description": "A single team id or a comma-separated list of team ids to filter by. Omit to query all Teams."
+          },
+          {
+            "key": "intervalCode",
+            "optional": true,
+            "type": "SHORT_TERM | LONG_TERM",
+            "description": "Filter by Issue classification"
+          },
+          {
+            "key": "searchText",
+            "optional": true,
+            "type": "string",
+            "description": "Search text to match against Issue title, description, and comments"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "items",
+            "optional": false,
+            "type": "{ id?: string | number | null, userId?: string | number | null, teamId?: string | number | null, companyId?: string | number | null, archived?: boolean | number | string | null, archivedDate?: string | number | null, completed?: boolean | number | string | null, completedDate?: string | number | null, createdBy?: string | number | null, deleted?: boolean | number | string | null, description?: string | number | null, intervalCode?: string | number | null, rating?: number | string | null, priority?: number | string | null, title?: string | number | null, createdDate?: string | number | null, comments?: { userId?: string | number | null, text?: string | number | null, createdDate?: string | number | null, editedDate?: string | number | null, mentionedUserIds?: (string | number)[] | null }[] | null }[]"
+          },
+          {
+            "key": "totalCount",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "params",
+            "optional": true,
+            "type": "{ sortField?: string | number | null, sortDirection?: string | number | null, pageSize?: number | string | null, pageIndex?: number | string | null, intervalCode?: string | number | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "ninety.api.issues.listCompany",
+      "shortPath": "issues.listCompany",
+      "description": "List the open Issues of the whole company. Owners and Admins only.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Maximum number of items to return. Left out, Ninety uses 20."
+          },
+          {
+            "key": "nextToken",
+            "optional": true,
+            "type": "string",
+            "description": "Opaque cursor from a previous response's pagination.nextToken. Omit to fetch the first page."
+          },
+          {
+            "key": "completed",
+            "optional": true,
+            "type": "boolean",
+            "description": "Filter by completed status"
+          },
+          {
+            "key": "archived",
+            "optional": true,
+            "type": "boolean",
+            "description": "Include archived Issues (excluded by default)"
+          },
+          {
+            "key": "deleted",
+            "optional": true,
+            "type": "boolean",
+            "description": "Include deleted Issues (excluded by default)"
+          },
+          {
+            "key": "searchText",
+            "optional": true,
+            "type": "string",
+            "description": "Search text to match against title, description, and comments"
+          },
+          {
+            "key": "title",
+            "optional": true,
+            "type": "string",
+            "description": "Filter by title match"
+          },
+          {
+            "key": "sortBy",
+            "optional": true,
+            "type": "createdDate | completedDate | title | id",
+            "description": "Field to sort by. Left out, it is id, the order in which Issues were made."
+          },
+          {
+            "key": "sortOrder",
+            "optional": true,
+            "type": "asc | desc",
+            "description": "Sort direction. Left out, Ninety uses desc."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: string | number | null, companyId?: string | number | null, teamId?: string | number | null, userId?: string | number | null, title?: string | number | null, description?: string | number | null, ownerFirstName?: string | number | null, ownerLastName?: string | number | null, teamName?: string | number | null, intervalCode?: string | number | null, priority?: number | string | null, completed?: boolean | number | string | null, archived?: boolean | number | string | null, deleted?: boolean | number | string | null, createdDate?: string | number | null, updatedDate?: string | number | null, completedDate?: string | number | null, archivedDate?: string | number | null, createdByUserId?: string | number | null, completedByUserId?: string | number | null, archivedByUserId?: string | number | null, deletedDate?: string | number | null, deletedByUserId?: string | number | null, updatedByUserId?: string | number | null, who?: string | number | null, isPublic?: boolean | number | string | null, imported?: boolean | number | string | null }[]"
+          },
+          {
+            "key": "pagination",
+            "optional": true,
+            "type": "{ nextToken?: string | number | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "ninety.api.issues.listPriorities",
+      "shortPath": "issues.listPriorities",
+      "description": "Get the names the company uses for the priorities of Issues. null means that it uses the numbers 1 to 5.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "priorityNames",
+            "optional": false,
+            "type": "{ 2?: string | number | null, 3?: string | number | null, 4?: string | number | null, 5?: string | number | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "ninety.api.issues.moveToTeam",
+      "shortPath": "issues.moveToTeam",
+      "description": "Move an Issue to another team. That team then sees it, and people who are only in the old one may not see it any more.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "issueId",
+            "optional": false,
+            "type": "string | number",
+            "description": "Id of the Issue."
+          },
+          {
+            "key": "teamId",
+            "optional": false,
+            "type": "string | number",
+            "description": "Team it moves to: an id from teams.listAvailable."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "userId",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "teamId",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "companyId",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "archived",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "archivedDate",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "completed",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "completedDate",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "createdBy",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "deleted",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "intervalCode",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "rating",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "priority",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "title",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "createdDate",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "comments",
+            "optional": true,
+            "type": "{ userId?: string | number | null, text?: string | number | null, createdDate?: string | number | null, editedDate?: string | number | null, mentionedUserIds?: (string | number)[] | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "ninety.api.issues.unlink",
+      "shortPath": "issues.unlink",
+      "description": "Remove the link between an Issue and another item. Both items stay.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "issueId",
+            "optional": false,
+            "type": "string | number",
+            "description": "Id of the Issue."
+          },
+          {
+            "key": "linkedItemId",
+            "optional": false,
+            "type": "string | number",
+            "description": "Id of the linked item."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "ninety.api.issues.update",
+      "shortPath": "issues.update",
+      "description": "Change or solve an Issue. What you leave out stays. completed marks it as solved. issues.moveToTeam moves it.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "issueId",
+            "optional": false,
+            "type": "string | number",
+            "description": "Id of the Issue."
+          },
+          {
+            "key": "title",
+            "optional": true,
+            "type": "string",
+            "description": "Title of the Issue"
+          },
+          {
+            "key": "interval",
+            "optional": true,
+            "type": "SHORT_TERM | LONG_TERM",
+            "description": "Interval classification for the Issue"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string",
+            "description": "HTML description of the Issue"
+          },
+          {
+            "key": "priority",
+            "optional": true,
+            "type": "number",
+            "description": "Priority of the Issue, from 0 to 5. For a company on priority labels, 5 is the top: 5 Now, 4 Next, 3 Later, 2 Parked. These are the default names. A company can rename them, and issues.listPriorities returns its names. 1 is deprecated: on labels it reads as the name of 2 and is saved as 2. A company that still uses numbers (its priorityNames is null) uses 1 to 5, and the company decides whether 1 or 5 is its top."
+          },
+          {
+            "key": "completed",
+            "optional": true,
+            "type": "boolean",
+            "description": "true when it is done, false to open it again."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "userId",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "teamId",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "companyId",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "archived",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "archivedDate",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "completed",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "completedDate",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "createdBy",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "deleted",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "intervalCode",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "rating",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "priority",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "title",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "createdDate",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "comments",
+            "optional": true,
+            "type": "{ userId?: string | number | null, text?: string | number | null, createdDate?: string | number | null, editedDate?: string | number | null, mentionedUserIds?: (string | number)[] | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "ninety.api.kpis.list",
+      "shortPath": "kpis.list",
+      "description": "List KPIs with goal, owner and period, or find them by team, owner or text. Scores are not in it.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "excludeKpiIds",
+            "optional": true,
+            "type": "(string | number)[]",
+            "description": "Array of KPI ids to exclude from the response"
+          },
+          {
+            "key": "pageIndex",
+            "optional": true,
+            "type": "number",
+            "description": "Which page to give, from 0."
+          },
+          {
+            "key": "pageSize",
+            "optional": true,
+            "type": "number",
+            "description": "How many to give on a page."
+          },
+          {
+            "key": "periodInterval",
+            "optional": true,
+            "type": "weekly | monthly | quarterly | annual",
+            "description": "Limits results to KPIs with the specified period interval"
+          },
+          {
+            "key": "searchOwner",
+            "optional": true,
+            "type": "string",
+            "description": "The name, or part of the name, of the owner of the KPIs to retrieve"
+          },
+          {
+            "key": "searchText",
+            "optional": true,
+            "type": "string",
+            "description": "Text to search for in the KPI title or description"
+          },
+          {
+            "key": "searchTitle",
+            "optional": true,
+            "type": "string",
+            "description": "Text to search for in the KPI title only"
+          },
+          {
+            "key": "teamId",
+            "optional": true,
+            "type": "string | number",
+            "description": "Limits results to KPIs on the given Team's Scorecards. Omit to search every KPI the caller can see."
+          },
+          {
+            "key": "sortField",
+            "optional": true,
+            "type": "id | owner | title",
+            "description": "The field to sort KPIs by"
+          },
+          {
+            "key": "sortDirection",
+            "optional": true,
+            "type": "ASC | DESC",
+            "description": "The sort direction for the selected sort field"
+          },
+          {
+            "key": "unassignedOnly",
+            "optional": true,
+            "type": "boolean",
+            "description": "Only include KPIs that have no owner assigned"
+          },
+          {
+            "key": "userIds",
+            "optional": true,
+            "type": "(string | number)[]",
+            "description": "An array of user ids to filter KPIs by owner"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "currentPage",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "items",
+            "optional": false,
+            "type": "{ _id?: string | number | null, currency?: string | number | null, defaultGoal?: JsonValue | null, periodInterval?: string | number | null, title?: string | number | null, unit?: string | number | null, userId?: string | number | null, userFullName?: string | number | null, type?: string | number | null, attachmentCount?: number | string | null, isSmart?: boolean | number | string | null, isUsedInFormula?: boolean | number | string | null, lastScoreUpdatedAt?: string | number | null, teams?: { id?: string | number | null, name?: string | number | null }[] | null, scorecards?: { id?: string | number | null, name?: string | number | null, periodInterval?: string | number | null }[] | null }[]"
+          },
+          {
+            "key": "itemsCount",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "totalCount",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "totalPages",
+            "optional": true,
+            "type": "number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "ninety.api.kpis.listCompany",
+      "shortPath": "kpis.listCompany",
+      "description": "List the active KPIs of the whole company with their scores of up to 366 days, confidential ones too. Owners and Admins only.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Maximum number of items to return. Left out, Ninety uses 20."
+          },
+          {
+            "key": "nextToken",
+            "optional": true,
+            "type": "string",
+            "description": "Opaque cursor from a previous response's pagination.nextToken. Omit to fetch the first page."
+          },
+          {
+            "key": "scoresFrom",
+            "optional": true,
+            "type": "string",
+            "description": "The earliest periodDisplayDate of the scores returned with each KPI. Inclusive. Defaults to 365 days before scoresTo, and may be at most 366 days before it."
+          },
+          {
+            "key": "scoresTo",
+            "optional": true,
+            "type": "string",
+            "description": "The latest periodDisplayDate of the scores returned with each KPI. Inclusive. Defaults to today in UTC."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: string | number | null, title?: string | number | null, description?: string | number | null, unit?: string | number | null, currency?: string | number | null, periodInterval?: string | number | null, defaultGoal?: { orientation?: string | number | null, value?: number | string | null } | { orientation?: string | number | null, min?: number | string | null, max?: number | string | null } | null, isSmart?: boolean | number | string | null, userId?: string | number | null, userFullName?: string | number | null, lastScoreUpdatedAt?: string | number | null, teams?: { id?: string | number | null, name?: string | number | null }[] | null, scorecards?: { id?: string | number | null, name?: string | number | null, periodInterval?: string | number | null }[] | null, scores?: { periodStartDate?: string | number | null, periodDisplayDate?: string | number | null, value?: number | string | null, goal?: JsonValue | null, note?: string | number | null }[] | null }[]"
+          },
+          {
+            "key": "pagination",
+            "optional": true,
+            "type": "{ nextToken?: string | number | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "ninety.api.kpis.listGroups",
+      "shortPath": "kpis.listGroups",
+      "description": "List the KPI groups of all Scorecards with the ids of their KPIs. Owners and Admins only.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Maximum number of items to return. Left out, Ninety uses 20."
+          },
+          {
+            "key": "nextToken",
+            "optional": true,
+            "type": "string",
+            "description": "Opaque cursor from a previous response's pagination.nextToken. Omit to fetch the first page."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: string | number | null, companyId?: string | number | null, teamId?: string | number | null, scorecardId?: string | number | null, name?: string | number | null, description?: string | number | null, kpiIds?: (string | number)[] | null, updatedBy?: string | number | null, ordinal?: number | string | null }[]"
+          },
+          {
+            "key": "pagination",
+            "optional": true,
+            "type": "{ nextToken?: string | number | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "ninety.api.meetings.get",
+      "shortPath": "meetings.get",
+      "description": "Get one past meeting with its notes and the Issues, To-Dos, Rocks and Headlines it worked on.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "meetingId",
+            "optional": false,
+            "type": "string | number",
+            "description": "Id of the meeting, from meetings.list."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "teamId",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "date",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "endDate",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "meetingType",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "durationSeconds",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "averageRating",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "ratings",
+            "optional": true,
+            "type": "{ userId?: string | number | null, rating?: number | string | null }[] | null"
+          },
+          {
+            "key": "attendeeCount",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "issuesTracked",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "issuesSolved",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "issueSolveRatePercent",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "issueSolveRateTargetPercent",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "presenterId",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "agendaId",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "notes",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "presenter",
+            "optional": true,
+            "type": "{ id?: string | number | null, primaryEmail?: string | number | null, firstName?: string | number | null, lastName?: string | number | null } | null"
+          },
+          {
+            "key": "attendees",
+            "optional": true,
+            "type": "{ id?: string | number | null, primaryEmail?: string | number | null, firstName?: string | number | null, lastName?: string | number | null }[] | null"
+          },
+          {
+            "key": "doneHeadlines",
+            "optional": true,
+            "type": "{ id?: string | number | null, title?: string | number | null, ownerId?: string | number | null }[] | null"
+          },
+          {
+            "key": "cascadingMessages",
+            "optional": true,
+            "type": "{ id?: string | number | null, title?: string | number | null, ownerId?: string | number | null }[] | null"
+          },
+          {
+            "key": "workedIssues",
+            "optional": true,
+            "type": "{ id?: string | number | null, title?: string | number | null, ownerId?: string | number | null }[] | null"
+          },
+          {
+            "key": "newTodos",
+            "optional": true,
+            "type": "{ id?: string | number | null, title?: string | number | null, ownerId?: string | number | null }[] | null"
+          },
+          {
+            "key": "newRocks",
+            "optional": true,
+            "type": "{ id?: string | number | null, title?: string | number | null, ownerId?: string | number | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "ninety.api.meetings.getNext",
+      "shortPath": "meetings.getNext",
+      "description": "Get the next meeting of a team with its agenda and attendees. \"No such record\" means that nothing is planned for about a month.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "teamId",
+            "optional": false,
+            "type": "string | number",
+            "description": "The id of the Team whose next Meeting to return. Discoverable via teams.list."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "scheduleId",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "teamId",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "teamName",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "meetingType",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "cadence",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "scheduledDate",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "agendaId",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "agendaName",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "presenter",
+            "optional": true,
+            "type": "{ id?: string | number | null, primaryEmail?: string | number | null, firstName?: string | number | null, lastName?: string | number | null } | null"
+          },
+          {
+            "key": "scribe",
+            "optional": true,
+            "type": "{ id?: string | number | null, primaryEmail?: string | number | null, firstName?: string | number | null, lastName?: string | number | null } | null"
+          },
+          {
+            "key": "agenda",
+            "optional": false,
+            "type": "{ name?: string | number | null, durationSeconds?: number | string | null, ordinal?: number | string | null }[]"
+          },
+          {
+            "key": "attendees",
+            "optional": false,
+            "type": "{ id?: string | number | null, primaryEmail?: string | number | null, firstName?: string | number | null, lastName?: string | number | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "ninety.api.meetings.list",
+      "shortPath": "meetings.list",
+      "description": "List the past meetings of a team, one kind at a time, the newest first, with ratings and length. Left out, the kind is the Weekly Meeting (level10).",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "teamId",
+            "optional": false,
+            "type": "string | number",
+            "description": "The id of the Team whose past Meetings to return. Discoverable via teams.list."
+          },
+          {
+            "key": "meetingType",
+            "optional": true,
+            "type": "level10 | quarterly | annualDayOne | annualDayTwo | focusDay | visionBuildingDayOne | visionBuildingDayTwo | weeklyOneOnOne | custom | other",
+            "description": "Which kind of Meeting to return. Ninety filters to exactly one kind per call, so reading a Team's Weekly Meetings and its Quarterlies takes two calls. level10 is the Weekly Meeting. An annual session is stored as two chained documents, and a past read only ever returns the second: annualDayOne and annualDayTwo both select the same day-two rows, because Ninety rewrites the former to the latter for past Meetings. Left out, Ninety uses level10."
+          },
+          {
+            "key": "pageIndex",
+            "optional": true,
+            "type": "number",
+            "description": "Which page to return, counting from 0. Left out, Ninety uses 0."
+          },
+          {
+            "key": "pageSize",
+            "optional": true,
+            "type": "number",
+            "description": "How many Meetings to return per page. Left out, Ninety uses 25."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "items",
+            "optional": false,
+            "type": "{ id?: string | number | null, teamId?: string | number | null, date?: string | number | null, endDate?: string | number | null, meetingType?: string | number | null, name?: string | number | null, durationSeconds?: number | string | null, averageRating?: number | string | null, ratings?: { userId?: string | number | null, rating?: number | string | null }[] | null, attendeeCount?: number | string | null, issuesTracked?: number | string | null, issuesSolved?: number | string | null, issueSolveRatePercent?: number | string | null, issueSolveRateTargetPercent?: number | string | null, presenterId?: string | number | null, agendaId?: string | number | null }[]"
+          },
+          {
+            "key": "totalCount",
+            "optional": true,
+            "type": "number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "ninety.api.meetings.listCompany",
+      "shortPath": "meetings.listCompany",
+      "description": "List the past meetings of all teams, one kind at a time. Owners and Admins only.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "meetingType",
+            "optional": true,
+            "type": "level10 | quarterly | annualDayOne | annualDayTwo | focusDay | visionBuildingDayOne | visionBuildingDayTwo | weeklyOneOnOne | custom | other",
+            "description": "Which kind of Meeting to return, across every Team. One kind per call, so reading the company's Weekly Meetings and its Quarterlies takes two calls. level10 is the Weekly Meeting. Same rules as meetings.list: annualDayOne and annualDayTwo both return the second day of each annual session, and other returns every Meeting that is not a Weekly, Quarterly or Annual Meeting. Left out, Ninety uses level10."
+          },
+          {
+            "key": "pageIndex",
+            "optional": true,
+            "type": "number",
+            "description": "Which page to return, counting from 0. Left out, Ninety uses 0."
+          },
+          {
+            "key": "pageSize",
+            "optional": true,
+            "type": "number",
+            "description": "How many Meetings to return per page. Left out, Ninety uses 25."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "items",
+            "optional": false,
+            "type": "{ id?: string | number | null, teamId?: string | number | null, date?: string | number | null, endDate?: string | number | null, meetingType?: string | number | null, name?: string | number | null, durationSeconds?: number | string | null, averageRating?: number | string | null, ratings?: { userId?: string | number | null, rating?: number | string | null }[] | null, attendeeCount?: number | string | null, issuesTracked?: number | string | null, issuesSolved?: number | string | null, issueSolveRatePercent?: number | string | null, issueSolveRateTargetPercent?: number | string | null, presenterId?: string | number | null, agendaId?: string | number | null }[]"
+          },
+          {
+            "key": "totalCount",
+            "optional": true,
+            "type": "number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "ninety.api.milestones.create",
+      "shortPath": "milestones.create",
+      "description": "Add a milestone to a Rock. It is yours.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "rockId",
+            "optional": false,
+            "type": "string | number",
+            "description": "The id of the Rock this Milestone belongs to"
+          },
+          {
+            "key": "title",
+            "optional": false,
+            "type": "string",
+            "description": "The title of the Milestone"
+          },
+          {
+            "key": "dueDate",
+            "optional": false,
+            "type": "string | string",
+            "description": "The due date of the Milestone (ISO 8601)"
+          },
+          {
+            "key": "teamId",
+            "optional": false,
+            "type": "string | number",
+            "description": "Team of the milestone: the one of its Rock."
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string",
+            "description": "The description of the Milestone"
+          },
+          {
+            "key": "userOrdinal",
+            "optional": true,
+            "type": "number",
+            "description": "The ordinal position of this Milestone for the user (0-based)"
+          },
+          {
+            "key": "toDoId",
+            "optional": true,
+            "type": "string | number",
+            "description": "The id of a related To-Do item, if any"
+          },
+          {
+            "key": "isDone",
+            "optional": true,
+            "type": "boolean",
+            "description": "True if the Milestone is already done at creation time"
+          },
+          {
+            "key": "completedDate",
+            "optional": true,
+            "type": "string | string",
+            "description": "The date the Milestone was completed (ISO 8601). Required when isDone is true."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "_id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "companyId",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "rockId",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "teamId",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "ownedByUserId",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "title",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "dueDate",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "isDone",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "isDeleted",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "completedDate",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "userOrdinal",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "followers",
+            "optional": true,
+            "type": "(string | number)[] | null"
+          },
+          {
+            "key": "createdBy",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "createdDate",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "updatedAt",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "toDoId",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "ninety.api.milestones.get",
+      "shortPath": "milestones.get",
+      "description": "Get one milestone.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Its id."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "_id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "companyId",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "rockId",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "teamId",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "ownedByUserId",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "title",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "dueDate",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "isDone",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "isDeleted",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "completedDate",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "userOrdinal",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "followers",
+            "optional": true,
+            "type": "(string | number)[] | null"
+          },
+          {
+            "key": "createdBy",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "createdDate",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "updatedAt",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "toDoId",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "ninety.api.milestones.listCompany",
+      "shortPath": "milestones.listCompany",
+      "description": "List the milestones of the whole company. Owners and Admins only.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Maximum number of items to return. Left out, Ninety uses 20."
+          },
+          {
+            "key": "nextToken",
+            "optional": true,
+            "type": "string",
+            "description": "Opaque cursor from a previous response's pagination.nextToken. Omit to fetch the first page."
+          },
+          {
+            "key": "completed",
+            "optional": true,
+            "type": "boolean",
+            "description": "Filter by completed status"
+          },
+          {
+            "key": "archived",
+            "optional": true,
+            "type": "boolean",
+            "description": "Include Milestones whose parent Rock is archived (excluded by default)"
+          },
+          {
+            "key": "deleted",
+            "optional": true,
+            "type": "boolean",
+            "description": "Include deleted Milestones, or Milestones whose parent Rock is deleted (excluded by default)"
+          },
+          {
+            "key": "searchText",
+            "optional": true,
+            "type": "string",
+            "description": "Search text to match against title and description"
+          },
+          {
+            "key": "title",
+            "optional": true,
+            "type": "string",
+            "description": "Filter by title match"
+          },
+          {
+            "key": "sortBy",
+            "optional": true,
+            "type": "createdDate | completedDate | title | dueDate | id",
+            "description": "Field to sort results by. Defaults to dueDate."
+          },
+          {
+            "key": "sortOrder",
+            "optional": true,
+            "type": "asc | desc",
+            "description": "Sort direction. Left out, Ninety uses desc."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: string | number | null, companyId?: string | number | null, rockId?: string | number | null, teamId?: string | number | null, userId?: string | number | null, title?: string | number | null, description?: string | number | null, isDone?: boolean | number | string | null, dueDate?: string | number | null, completedDate?: string | number | null, rockTitle?: string | number | null, ownerFirstName?: string | number | null, ownerLastName?: string | number | null }[]"
+          },
+          {
+            "key": "pagination",
+            "optional": true,
+            "type": "{ nextToken?: string | number | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "ninety.api.milestones.update",
+      "shortPath": "milestones.update",
+      "description": "Change or complete a milestone. What you leave out stays. followers replaces the list of people who are told about it, and an empty list removes them all: read milestones.get first and send everybody who stays. There is no call that deletes a milestone.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Its id."
+          },
+          {
+            "key": "title",
+            "optional": true,
+            "type": "string",
+            "description": "The title of the Milestone"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string",
+            "description": "The description of the Milestone"
+          },
+          {
+            "key": "dueDate",
+            "optional": true,
+            "type": "string | string",
+            "description": "The due date of the Milestone (ISO 8601)"
+          },
+          {
+            "key": "isDone",
+            "optional": true,
+            "type": "boolean",
+            "description": "Set to true to mark the Milestone as done"
+          },
+          {
+            "key": "ownedByUserId",
+            "optional": true,
+            "type": "string | number",
+            "description": "The id of the user who owns this Milestone"
+          },
+          {
+            "key": "completedDate",
+            "optional": true,
+            "type": "string | string",
+            "description": "The date the Milestone was completed (ISO 8601). Provide when setting isDone to true."
+          },
+          {
+            "key": "followers",
+            "optional": true,
+            "type": "string[]",
+            "description": "Array of user ids who are following this Milestone"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "_id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "companyId",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "rockId",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "teamId",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "ownedByUserId",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "title",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "dueDate",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "isDone",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "isDeleted",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "completedDate",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "userOrdinal",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "followers",
+            "optional": true,
+            "type": "(string | number)[] | null"
+          },
+          {
+            "key": "createdBy",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "createdDate",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "updatedAt",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "toDoId",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "ninety.api.orgChart.get",
+      "shortPath": "orgChart.get",
+      "description": "Read the Org Chart (Accountability Chart) of the company: every seat, what it is accountable for and who holds it.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "seatIds",
+            "optional": true,
+            "type": "(string | number)[]",
+            "description": "Scopes the chart to these Seats plus each one's ancestor chain, instead of every Seat on the chart. Each named Seat's responsibilities carry full detail (id and description); an ancestor pulled in only for tree structure keeps the trimmed summary shape. Omit to list every Seat with the summary shape. An id not on the chart fails the call rather than being silently dropped."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "chartId",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "seats",
+            "optional": false,
+            "type": "{ id?: string | number | null, name?: string | number | null, parentSeatId?: string | number | null, visionary?: boolean | number | string | null, integrator?: boolean | number | string | null, isAssistant?: boolean | number | string | null, responsibilities?: { id?: string | number | null, name?: string | number | null, description?: string | number | null }[] | null, holders?: { userId?: string | number | null, firstName?: string | number | null, lastName?: string | number | null, primaryEmail?: string | number | null, active?: boolean | number | string | null }[] | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "ninety.api.orgChart.listHolders",
+      "shortPath": "orgChart.listHolders",
+      "description": "List who holds which seat on all charts. A seat that is missing here is vacant. Owners and Admins only.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "chartId",
+            "optional": true,
+            "type": "string | number",
+            "description": "Only the holders of Seats on this chart. Omit for every chart in the company. A chartId that is not a live chart in your company returns an empty page."
+          },
+          {
+            "key": "pageIndex",
+            "optional": true,
+            "type": "number",
+            "description": "Which page to return, counting from 0. Left out, Ninety uses 0."
+          },
+          {
+            "key": "pageSize",
+            "optional": true,
+            "type": "number",
+            "description": "How many Seat holders to return per page. Left out, Ninety uses 100."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "items",
+            "optional": false,
+            "type": "{ seatId?: string | number | null, chartId?: string | number | null, userId?: string | number | null, firstName?: string | number | null, lastName?: string | number | null, isPrimaryHolder?: boolean | number | string | null }[]"
+          },
+          {
+            "key": "totalCount",
+            "optional": true,
+            "type": "number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "ninety.api.orgChart.listSeats",
+      "shortPath": "orgChart.listSeats",
+      "description": "List the seats of all charts, personal and shared ones too, without their holders. Owners and Admins only.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "chartId",
+            "optional": true,
+            "type": "string | number",
+            "description": "Only the Seats on this chart. Omit for the Seats on every chart in the company. A chartId that is not a live chart in your company returns an empty page."
+          },
+          {
+            "key": "pageIndex",
+            "optional": true,
+            "type": "number",
+            "description": "Which page to return, counting from 0. Left out, Ninety uses 0."
+          },
+          {
+            "key": "pageSize",
+            "optional": true,
+            "type": "number",
+            "description": "How many Seats to return per page. Left out, Ninety uses 25."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "items",
+            "optional": false,
+            "type": "{ id?: string | number | null, chartId?: string | number | null, chartTitle?: string | number | null, isPrimaryChart?: boolean | number | string | null, name?: string | number | null, parentSeatId?: string | number | null, ordinal?: number | string | null, visionary?: boolean | number | string | null, integrator?: boolean | number | string | null, isAssistant?: boolean | number | string | null, responsibilities?: { id?: string | number | null, name?: string | number | null, description?: string | number | null }[] | null }[]"
+          },
+          {
+            "key": "totalCount",
+            "optional": true,
+            "type": "number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "ninety.api.reviews.listCompany",
+      "shortPath": "reviews.listCompany",
+      "description": "List the Quarterly or Annual Reviews of the company: who reviews whom, when they are due and how far they are. What people wrote is never in it. Owners and Admins only. The plan has to include Quarterly Reviews.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "type",
+            "optional": false,
+            "type": "quarterly | annual",
+            "description": "Which kind of Conversation to list. Each type is its own list, as in the app - read both with two calls."
+          },
+          {
+            "key": "userId",
+            "optional": true,
+            "type": "string | number",
+            "description": "Only Conversations with this User as the manager or the managee"
+          },
+          {
+            "key": "completed",
+            "optional": true,
+            "type": "boolean",
+            "description": "Filter by completion. Omit for both completed and open Conversations."
+          },
+          {
+            "key": "archived",
+            "optional": true,
+            "type": "boolean",
+            "description": "Return archived Conversations instead of active ones. Left out, Ninety uses false."
+          },
+          {
+            "key": "searchText",
+            "optional": true,
+            "type": "string",
+            "description": "Case-insensitive match against the title"
+          },
+          {
+            "key": "sortBy",
+            "optional": true,
+            "type": "dueDate | completedDate",
+            "description": "Field to sort by. Defaults to dueDate ascending, or completedDate descending when completed is true."
+          },
+          {
+            "key": "sortOrder",
+            "optional": true,
+            "type": "asc | desc",
+            "description": "Sort direction for sortBy, desc when omitted. Ignored without sortBy, whose own default carries its direction."
+          },
+          {
+            "key": "pageIndex",
+            "optional": true,
+            "type": "number",
+            "description": "Which page to return, counting from 0. Left out, Ninety uses 0."
+          },
+          {
+            "key": "pageSize",
+            "optional": true,
+            "type": "number",
+            "description": "How many Conversations to return per page. Left out, Ninety uses 25."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "items",
+            "optional": false,
+            "type": "{ id?: string | number | null, type?: string | number | null, title?: string | number | null, managerUserId?: string | number | null, managerFullName?: string | number | null, manageeUserId?: string | number | null, manageeFullName?: string | number | null, dueDate?: string | number | null, completedDate?: string | number | null, completed?: boolean | number | string | null, meetingCompleted?: boolean | number | string | null, managerStarted?: boolean | number | string | null, managerDone?: boolean | number | string | null, manageeStarted?: boolean | number | string | null, manageeDone?: boolean | number | string | null }[]"
+          },
+          {
+            "key": "totalCount",
+            "optional": true,
+            "type": "number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "ninety.api.rocks.create",
+      "shortPath": "rocks.create",
+      "description": "Add a Rock to a team. It is yours: rocks.update can hand it to somebody else afterwards. additionalTeamIds lets those teams see it too.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "rock",
+            "optional": false,
+            "type": "{ teamId: string | number, title: string, dueDate: string | string, statusCode: OFF_TRACK | ON_TRACK | DONE | CANCELED | DRAFT, levelCode: USER | COMPANY_AND_DEPARTMENT | COMPANY | DEPARTMENT, quarter: Q1 | Q2 | Q3 | Q4 | None, description?: string, additionalTeamIds?: (string | number)[], futureScope?: Current | Next | Later | Future, rockQuarterYearDueDate?: string | string }",
+            "description": "The Rock data"
+          },
+          {
+            "key": "addCreatorToFollowersList",
+            "optional": true,
+            "type": "boolean",
+            "description": "When true, the person who made the token is added to the Rock's followers list. Left out, Ninety uses false."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ _id?: string | number | null, userId?: string | number | null, teamId?: string | number | null, companyId?: string | number | null, title?: string | number | null, description?: string | number | null, archived?: boolean | number | string | null, deleted?: boolean | number | string | null, completed?: boolean | number | string | null, dueDate?: string | number | null, originalDueDate?: string | number | null, statusCode?: string | number | null, levelCode?: string | number | null, quarter?: string | number | null, futureScope?: string | number | null, createdBy?: string | number | null, createdDate?: string | number | null, updatedAt?: string | number | null, updatedBy?: string | number | null, archivedDate?: string | number | null, completedDate?: string | number | null, createdByUserId?: string | number | null, ordinal?: number | string | null, userOrdinal?: number | string | null, planningBoardOrdinal?: number | string | null, comments?: JsonValue[] | null, attachments?: JsonValue[] | null, followers?: (string | number)[] | null, additionalTeamIds?: (string | number)[] | null, rockQuarterYearDueDate?: string | number | null, dueDateQuarter?: string | number | null, milestones?: { _id?: string | number | null, companyId?: string | number | null, rockId?: string | number | null, teamId?: string | number | null, ownedByUserId?: string | number | null, title?: string | number | null, description?: string | number | null, dueDate?: string | number | null, isDone?: boolean | number | string | null, isDeleted?: boolean | number | string | null, completedDate?: string | number | null, userOrdinal?: number | string | null, followers?: (string | number)[] | null, createdBy?: string | number | null, createdDate?: string | number | null, updatedAt?: string | number | null, toDoId?: string | number | null }[] | null }[]"
+      }
+    },
+    {
+      "path": "ninety.api.rocks.delete",
+      "shortPath": "rocks.delete",
+      "description": "Delete a Rock with its milestones. It can be restored from the Trash in Ninety, but without the links to other items. To keep it, set archived with rocks.update.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Its id."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "_id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "userId",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "teamId",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "companyId",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "title",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "archived",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "deleted",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "completed",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "dueDate",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "originalDueDate",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "statusCode",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "levelCode",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "quarter",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "futureScope",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "createdBy",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "createdDate",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "updatedAt",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "updatedBy",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "archivedDate",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "completedDate",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "createdByUserId",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "ordinal",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "userOrdinal",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "planningBoardOrdinal",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "comments",
+            "optional": true,
+            "type": "JsonValue[] | null"
+          },
+          {
+            "key": "attachments",
+            "optional": true,
+            "type": "JsonValue[] | null"
+          },
+          {
+            "key": "followers",
+            "optional": true,
+            "type": "(string | number)[] | null"
+          },
+          {
+            "key": "additionalTeamIds",
+            "optional": true,
+            "type": "(string | number)[] | null"
+          },
+          {
+            "key": "rockQuarterYearDueDate",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "dueDateQuarter",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "milestones",
+            "optional": true,
+            "type": "{ _id?: string | number | null, companyId?: string | number | null, rockId?: string | number | null, teamId?: string | number | null, ownedByUserId?: string | number | null, title?: string | number | null, description?: string | number | null, dueDate?: string | number | null, isDone?: boolean | number | string | null, isDeleted?: boolean | number | string | null, completedDate?: string | number | null, userOrdinal?: number | string | null, followers?: (string | number)[] | null, createdBy?: string | number | null, createdDate?: string | number | null, updatedAt?: string | number | null, toDoId?: string | number | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "ninety.api.rocks.get",
+      "shortPath": "rocks.get",
+      "description": "Get one Rock.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Its id."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "_id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "userId",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "teamId",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "companyId",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "title",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "archived",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "deleted",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "completed",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "dueDate",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "originalDueDate",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "statusCode",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "levelCode",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "quarter",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "futureScope",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "createdBy",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "createdDate",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "updatedAt",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "updatedBy",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "archivedDate",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "completedDate",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "createdByUserId",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "ordinal",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "userOrdinal",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "planningBoardOrdinal",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "comments",
+            "optional": true,
+            "type": "JsonValue[] | null"
+          },
+          {
+            "key": "attachments",
+            "optional": true,
+            "type": "JsonValue[] | null"
+          },
+          {
+            "key": "followers",
+            "optional": true,
+            "type": "(string | number)[] | null"
+          },
+          {
+            "key": "additionalTeamIds",
+            "optional": true,
+            "type": "(string | number)[] | null"
+          },
+          {
+            "key": "rockQuarterYearDueDate",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "dueDateQuarter",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "milestones",
+            "optional": true,
+            "type": "{ _id?: string | number | null, companyId?: string | number | null, rockId?: string | number | null, teamId?: string | number | null, ownedByUserId?: string | number | null, title?: string | number | null, description?: string | number | null, dueDate?: string | number | null, isDone?: boolean | number | string | null, isDeleted?: boolean | number | string | null, completedDate?: string | number | null, userOrdinal?: number | string | null, followers?: (string | number)[] | null, createdBy?: string | number | null, createdDate?: string | number | null, updatedAt?: string | number | null, toDoId?: string | number | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "ninety.api.rocks.link",
+      "shortPath": "rocks.link",
+      "description": "Link a Rock to a To-Do, Issue or milestone. A link that is there already is refused.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "rockId",
+            "optional": false,
+            "type": "string | number",
+            "description": "Id of the Rock."
+          },
+          {
+            "key": "linkedItemId",
+            "optional": false,
+            "type": "string | number",
+            "description": "The id of the existing To-Do, Issue, or Milestone to link this Rock to. Must belong to the same company as the person who made the token."
+          },
+          {
+            "key": "linkedItemType",
+            "optional": false,
+            "type": "todo | issue | milestone",
+            "description": "The type of item linkedItemId refers to."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "rockId",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "linkedItemId",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "linkedItemType",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "createdDate",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "ninety.api.rocks.list",
+      "shortPath": "rocks.list",
+      "description": "List Rocks with the total, or find them by team, owner, status, level or text. pageIndex counts from 0. You get 10 unless you ask for more.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "sortField",
+            "optional": true,
+            "type": "title | statusCode | dueDate | completedDate | owner | team | dueDateQuarter",
+            "description": "Field to sort Rocks by. Defaults to dueDate."
+          },
+          {
+            "key": "sortDirection",
+            "optional": true,
+            "type": "ASC | DESC",
+            "description": "Sort direction. Defaults to DESC."
+          },
+          {
+            "key": "pageSize",
+            "optional": true,
+            "type": "number",
+            "description": "Number of items per page (max 200). Defaults to 10."
+          },
+          {
+            "key": "pageIndex",
+            "optional": true,
+            "type": "number",
+            "description": "Page index (0-based, max 1000). Defaults to 0."
+          },
+          {
+            "key": "teamId",
+            "optional": true,
+            "type": "string | number",
+            "description": "Filter Rocks by team id"
+          },
+          {
+            "key": "userId",
+            "optional": true,
+            "type": "string | number",
+            "description": "Filter Rocks by owner user id"
+          },
+          {
+            "key": "statusCode",
+            "optional": true,
+            "type": "OFF_TRACK | ON_TRACK | DONE | CANCELED | DRAFT",
+            "description": "Filter Rocks by status: OFF_TRACK, ON_TRACK, DONE, CANCELED, DRAFT"
+          },
+          {
+            "key": "levelCode",
+            "optional": true,
+            "type": "USER | COMPANY_AND_DEPARTMENT | COMPANY | DEPARTMENT",
+            "description": "Filter Rocks by level: USER, COMPANY_AND_DEPARTMENT, COMPANY, DEPARTMENT"
+          },
+          {
+            "key": "futureScope",
+            "optional": true,
+            "type": "Current | Next | Later | Future | all",
+            "description": "Filter by future scope: Current, Next, Later, Future, all (returns Rocks across all future scopes)"
+          },
+          {
+            "key": "archived",
+            "optional": true,
+            "type": "boolean",
+            "description": "True for archived Rocks only, false (default) for active Rocks only"
+          },
+          {
+            "key": "searchText",
+            "optional": true,
+            "type": "string",
+            "description": "Filter Rocks by title or description text"
+          },
+          {
+            "key": "includeRockGoals",
+            "optional": true,
+            "type": "boolean",
+            "description": "When true, linked goals are included in the response"
+          },
+          {
+            "key": "userIds",
+            "optional": true,
+            "type": "string",
+            "description": "Comma-separated list of user ids to filter Rocks by (alternative to userId for multiple users)"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "items",
+            "optional": false,
+            "type": "{ _id?: string | number | null, userId?: string | number | null, teamId?: string | number | null, companyId?: string | number | null, title?: string | number | null, description?: string | number | null, archived?: boolean | number | string | null, deleted?: boolean | number | string | null, completed?: boolean | number | string | null, dueDate?: string | number | null, originalDueDate?: string | number | null, statusCode?: string | number | null, levelCode?: string | number | null, quarter?: string | number | null, futureScope?: string | number | null, createdBy?: string | number | null, createdDate?: string | number | null, updatedAt?: string | number | null, updatedBy?: string | number | null, archivedDate?: string | number | null, completedDate?: string | number | null, createdByUserId?: string | number | null, ordinal?: number | string | null, userOrdinal?: number | string | null, planningBoardOrdinal?: number | string | null, comments?: JsonValue[] | null, attachments?: JsonValue[] | null, followers?: (string | number)[] | null, additionalTeamIds?: (string | number)[] | null, rockQuarterYearDueDate?: string | number | null, dueDateQuarter?: string | number | null, milestones?: { _id?: string | number | null, companyId?: string | number | null, rockId?: string | number | null, teamId?: string | number | null, ownedByUserId?: string | number | null, title?: string | number | null, description?: string | number | null, dueDate?: string | number | null, isDone?: boolean | number | string | null, isDeleted?: boolean | number | string | null, completedDate?: string | number | null, userOrdinal?: number | string | null, followers?: (string | number)[] | null, createdBy?: string | number | null, createdDate?: string | number | null, updatedAt?: string | number | null, toDoId?: string | number | null }[] | null }[]"
+          },
+          {
+            "key": "totalCount",
+            "optional": true,
+            "type": "number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "ninety.api.rocks.listCompany",
+      "shortPath": "rocks.listCompany",
+      "description": "List the Rocks of the whole company. Owners and Admins only.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Maximum number of items to return. Left out, Ninety uses 20."
+          },
+          {
+            "key": "nextToken",
+            "optional": true,
+            "type": "string",
+            "description": "Opaque cursor from a previous response's pagination.nextToken. Omit to fetch the first page."
+          },
+          {
+            "key": "completed",
+            "optional": true,
+            "type": "boolean",
+            "description": "Filter by completed status"
+          },
+          {
+            "key": "archived",
+            "optional": true,
+            "type": "boolean",
+            "description": "Include archived Rocks (excluded by default)"
+          },
+          {
+            "key": "deleted",
+            "optional": true,
+            "type": "boolean",
+            "description": "Include deleted Rocks (excluded by default)"
+          },
+          {
+            "key": "searchText",
+            "optional": true,
+            "type": "string",
+            "description": "Search text to match against title and description"
+          },
+          {
+            "key": "title",
+            "optional": true,
+            "type": "string",
+            "description": "Filter by title match"
+          },
+          {
+            "key": "sortBy",
+            "optional": true,
+            "type": "createdDate | completedDate | title | dueDate | id",
+            "description": "Field to sort results by. Defaults to dueDate."
+          },
+          {
+            "key": "sortOrder",
+            "optional": true,
+            "type": "asc | desc",
+            "description": "Sort direction. Left out, Ninety uses desc."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: string | number | null, companyId?: string | number | null, teamId?: string | number | null, userId?: string | number | null, title?: string | number | null, description?: string | number | null, statusCode?: string | number | null, dueDate?: string | number | null, quarter?: string | number | null, ownerFirstName?: string | number | null, ownerLastName?: string | number | null }[]"
+          },
+          {
+            "key": "pagination",
+            "optional": true,
+            "type": "{ nextToken?: string | number | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "ninety.api.rocks.listMilestones",
+      "shortPath": "rocks.listMilestones",
+      "description": "List the milestones of one Rock.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Its id."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "_id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "companyId",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "rockId",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "teamId",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "ownedByUserId",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "title",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "dueDate",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "isDone",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "isDeleted",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "completedDate",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "userOrdinal",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "followers",
+            "optional": true,
+            "type": "(string | number)[] | null"
+          },
+          {
+            "key": "createdBy",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "createdDate",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "updatedAt",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "toDoId",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "ninety.api.rocks.moveToTeam",
+      "shortPath": "rocks.moveToTeam",
+      "description": "Make another team the owner of a Rock. That team then sees it, and people of the old one may not see it any more. rocks.setTeams adds other teams without moving it.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Its id."
+          },
+          {
+            "key": "teamId",
+            "optional": false,
+            "type": "string | number",
+            "description": "Team it moves to: an id from teams.listAvailable."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "_id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "userId",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "teamId",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "companyId",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "title",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "archived",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "deleted",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "completed",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "dueDate",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "originalDueDate",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "statusCode",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "levelCode",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "quarter",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "futureScope",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "createdBy",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "createdDate",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "updatedAt",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "updatedBy",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "archivedDate",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "completedDate",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "createdByUserId",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "ordinal",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "userOrdinal",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "planningBoardOrdinal",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "comments",
+            "optional": true,
+            "type": "JsonValue[] | null"
+          },
+          {
+            "key": "attachments",
+            "optional": true,
+            "type": "JsonValue[] | null"
+          },
+          {
+            "key": "followers",
+            "optional": true,
+            "type": "(string | number)[] | null"
+          },
+          {
+            "key": "additionalTeamIds",
+            "optional": true,
+            "type": "(string | number)[] | null"
+          },
+          {
+            "key": "rockQuarterYearDueDate",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "dueDateQuarter",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "milestones",
+            "optional": true,
+            "type": "{ _id?: string | number | null, companyId?: string | number | null, rockId?: string | number | null, teamId?: string | number | null, ownedByUserId?: string | number | null, title?: string | number | null, description?: string | number | null, dueDate?: string | number | null, isDone?: boolean | number | string | null, isDeleted?: boolean | number | string | null, completedDate?: string | number | null, userOrdinal?: number | string | null, followers?: (string | number)[] | null, createdBy?: string | number | null, createdDate?: string | number | null, updatedAt?: string | number | null, toDoId?: string | number | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "ninety.api.rocks.setTeams",
+      "shortPath": "rocks.setTeams",
+      "description": "Set which other teams can see a Rock. The list replaces the one there, so read rocks.get first. An empty list leaves only its own team.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Its id."
+          },
+          {
+            "key": "additionalTeamIds",
+            "optional": false,
+            "type": "(string | number)[]",
+            "description": "All other teams that can see the Rock: ids from teams.listAvailable."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "_id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "userId",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "teamId",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "companyId",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "title",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "archived",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "deleted",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "completed",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "dueDate",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "originalDueDate",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "statusCode",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "levelCode",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "quarter",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "futureScope",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "createdBy",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "createdDate",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "updatedAt",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "updatedBy",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "archivedDate",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "completedDate",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "createdByUserId",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "ordinal",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "userOrdinal",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "planningBoardOrdinal",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "comments",
+            "optional": true,
+            "type": "JsonValue[] | null"
+          },
+          {
+            "key": "attachments",
+            "optional": true,
+            "type": "JsonValue[] | null"
+          },
+          {
+            "key": "followers",
+            "optional": true,
+            "type": "(string | number)[] | null"
+          },
+          {
+            "key": "additionalTeamIds",
+            "optional": true,
+            "type": "(string | number)[] | null"
+          },
+          {
+            "key": "rockQuarterYearDueDate",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "dueDateQuarter",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "milestones",
+            "optional": true,
+            "type": "{ _id?: string | number | null, companyId?: string | number | null, rockId?: string | number | null, teamId?: string | number | null, ownedByUserId?: string | number | null, title?: string | number | null, description?: string | number | null, dueDate?: string | number | null, isDone?: boolean | number | string | null, isDeleted?: boolean | number | string | null, completedDate?: string | number | null, userOrdinal?: number | string | null, followers?: (string | number)[] | null, createdBy?: string | number | null, createdDate?: string | number | null, updatedAt?: string | number | null, toDoId?: string | number | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "ninety.api.rocks.unlink",
+      "shortPath": "rocks.unlink",
+      "description": "Remove the link between a Rock and another item. Both items stay.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "rockId",
+            "optional": false,
+            "type": "string | number",
+            "description": "Id of the Rock."
+          },
+          {
+            "key": "linkedItemId",
+            "optional": false,
+            "type": "string | number",
+            "description": "Id of the linked item."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "ninety.api.rocks.update",
+      "shortPath": "rocks.update",
+      "description": "Change, complete or archive a Rock. What you leave out stays. The status DONE completes it. Another userId hands it to that person, who can get a notification.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Its id."
+          },
+          {
+            "key": "userId",
+            "optional": true,
+            "type": "string | number",
+            "description": "The id of the user who owns the Rock"
+          },
+          {
+            "key": "title",
+            "optional": true,
+            "type": "string",
+            "description": "The title of the Rock"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string",
+            "description": "The description of the Rock"
+          },
+          {
+            "key": "statusCode",
+            "optional": true,
+            "type": "OFF_TRACK | ON_TRACK | DONE | CANCELED | DRAFT",
+            "description": "The status of the Rock: OFF_TRACK, ON_TRACK, DONE, CANCELED, DRAFT"
+          },
+          {
+            "key": "levelCode",
+            "optional": true,
+            "type": "USER | COMPANY_AND_DEPARTMENT | COMPANY | DEPARTMENT",
+            "description": "The level of the Rock: USER, COMPANY_AND_DEPARTMENT, COMPANY, DEPARTMENT"
+          },
+          {
+            "key": "quarter",
+            "optional": true,
+            "type": "Q1 | Q2 | Q3 | Q4 | None",
+            "description": "The quarter associated with the Rock: Q1, Q2, Q3, Q4, None"
+          },
+          {
+            "key": "dueDate",
+            "optional": true,
+            "type": "string | string",
+            "description": "The due date of the Rock (ISO 8601)"
+          },
+          {
+            "key": "rockQuarterYearDueDate",
+            "optional": true,
+            "type": "string | string",
+            "description": "The quarter-aligned year due date of the Rock (ISO 8601)"
+          },
+          {
+            "key": "archived",
+            "optional": true,
+            "type": "boolean",
+            "description": "true to archive it, false to bring it back."
+          },
+          {
+            "key": "futureScope",
+            "optional": true,
+            "type": "Current | Next | Later | Future",
+            "description": "The future scope of the Rock: Current, Next, Later, Future"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "_id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "userId",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "teamId",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "companyId",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "title",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "archived",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "deleted",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "completed",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "dueDate",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "originalDueDate",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "statusCode",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "levelCode",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "quarter",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "futureScope",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "createdBy",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "createdDate",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "updatedAt",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "updatedBy",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "archivedDate",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "completedDate",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "createdByUserId",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "ordinal",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "userOrdinal",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "planningBoardOrdinal",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "comments",
+            "optional": true,
+            "type": "JsonValue[] | null"
+          },
+          {
+            "key": "attachments",
+            "optional": true,
+            "type": "JsonValue[] | null"
+          },
+          {
+            "key": "followers",
+            "optional": true,
+            "type": "(string | number)[] | null"
+          },
+          {
+            "key": "additionalTeamIds",
+            "optional": true,
+            "type": "(string | number)[] | null"
+          },
+          {
+            "key": "rockQuarterYearDueDate",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "dueDateQuarter",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "milestones",
+            "optional": true,
+            "type": "{ _id?: string | number | null, companyId?: string | number | null, rockId?: string | number | null, teamId?: string | number | null, ownedByUserId?: string | number | null, title?: string | number | null, description?: string | number | null, dueDate?: string | number | null, isDone?: boolean | number | string | null, isDeleted?: boolean | number | string | null, completedDate?: string | number | null, userOrdinal?: number | string | null, followers?: (string | number)[] | null, createdBy?: string | number | null, createdDate?: string | number | null, updatedAt?: string | number | null, toDoId?: string | number | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "ninety.api.scores.create",
+      "shortPath": "scores.create",
+      "description": "Enter the score of a KPI for a period that has none. Give a day in the middle of the period: one at its edge can land in the period beside it. Ninety would overwrite a score that is there, so the plugin looks first and refuses. A score that somebody else enters in the same moment can still be lost. To replace one use scores.update. A calculated KPI takes no score.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "kpiId",
+            "optional": false,
+            "type": "string | number",
+            "description": "Id of the KPI, from kpis.list."
+          },
+          {
+            "key": "value",
+            "optional": false,
+            "type": "number",
+            "description": "The score value"
+          },
+          {
+            "key": "periodStartDate",
+            "optional": false,
+            "type": "string | string",
+            "description": "A day in the middle of the period."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "value",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "periodStartDate",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "ninety.api.scores.delete",
+      "shortPath": "scores.delete",
+      "description": "Delete the score of a KPI for one period, for good. Take periodStartDate from scores.get: another day can delete the score of the period beside it.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "kpiId",
+            "optional": false,
+            "type": "string | number",
+            "description": "Id of the KPI, from kpis.list."
+          },
+          {
+            "key": "periodStartDate",
+            "optional": false,
+            "type": "string | string",
+            "description": "The periodStartDate that scores.get gives for the period."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "ninety.api.scores.deleteNote",
+      "shortPath": "scores.deleteNote",
+      "description": "Delete the note of a KPI for one period, for good. The score stays. Take periodStartDate from scores.get: another day can delete the note of the period beside it.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "kpiId",
+            "optional": false,
+            "type": "string | number",
+            "description": "Id of the KPI, from kpis.list."
+          },
+          {
+            "key": "periodStartDate",
+            "optional": false,
+            "type": "string | string",
+            "description": "The periodStartDate that scores.get gives for the period."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "ninety.api.scores.enterMany",
+      "shortPath": "scores.enterMany",
+      "description": "Enter up to 100 scores in one call. Each one replaces the score and note there are for its period, and the earlier values are not kept. Take each periodStartDate from scores.get, because a day at the edge of a period can land in the one beside it. They succeed or fail one by one: read summary.failed and the error of each result, and send only the failed ones again.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "items",
+            "optional": false,
+            "type": "{ kpiId: string | number, periodStartDate: string | string, value: number, note?: string }[]",
+            "description": "Between 1 and 100 scores to write. Each one names a KPI and a period; a KPI may appear more than once as long as each appearance targets a different period."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "results",
+            "optional": false,
+            "type": "{ index: number | string, kpiId: string | number, status: string | number, periodStartDate?: string | number | null, score?: JsonValue | null, error?: { code: string | number, message: string | number } | null }[]"
+          },
+          {
+            "key": "summary",
+            "optional": false,
+            "type": "{ written: number | string, failed: number | string }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "ninety.api.scores.get",
+      "shortPath": "scores.get",
+      "description": "Get the score of one KPI for the period with date in it. value null means that nobody entered one yet.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "kpiId",
+            "optional": false,
+            "type": "string | number",
+            "description": "Id of the KPI, from kpis.list."
+          },
+          {
+            "key": "date",
+            "optional": false,
+            "type": "string",
+            "description": "The score returned is the one for the period containing this calendar date. Any date inside the period works - Ninety moves it to the period boundary using the company's weekly start day and fiscal calendar, so for a weekly KPI every day of the same week returns that week's score. The period actually resolved is reported back as periodStartDate and label."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "kpiId",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "title",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "unit",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "currency",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "periodStartDate",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "periodDisplayDate",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "label",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "isFuture",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "value",
+            "optional": true,
+            "type": "number | string | string | number | null"
+          },
+          {
+            "key": "goal",
+            "optional": true,
+            "type": "JsonValue | null"
+          },
+          {
+            "key": "note",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "ninety.api.scores.getScorecard",
+      "shortPath": "scores.getScorecard",
+      "description": "Read the Scorecard of a team: its KPIs with their scores for the last 13 periods, or for the one with date in it. Match the label of a period, not its dates.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "teamId",
+            "optional": false,
+            "type": "string | number",
+            "description": "The id of the Team whose Scorecard should be read"
+          },
+          {
+            "key": "periodInterval",
+            "optional": true,
+            "type": "weekly | monthly | quarterly | annual",
+            "description": "Which of the Team's Scorecards to read. Every Team has one Scorecard per interval. Defaults to weekly."
+          },
+          {
+            "key": "window",
+            "optional": true,
+            "type": "default | qtd | ytd | currentQuarter | currentYear",
+            "description": "Which periods to give. Left out, it is the last 13. Leave it out when you give date: the two do not go together. Not every window fits every interval."
+          },
+          {
+            "key": "date",
+            "optional": true,
+            "type": "string",
+            "description": "Only the period this day is in. Leave out window then."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "periodInterval",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "teamId",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "periods",
+            "optional": true,
+            "type": "{ label?: string | number | null, periodStartDate?: string | number | null, isFuture?: boolean | number | string | null, partialInterval?: boolean | number | string | null }[] | null"
+          },
+          {
+            "key": "groups",
+            "optional": true,
+            "type": "{ id?: string | number | null, name?: string | number | null, kpis?: { id?: string | number | null, title?: string | number | null, unit?: string | number | null, currency?: string | number | null, ownerName?: string | number | null, defaultGoal?: JsonValue | null, average?: number | string | null, total?: number | string | null, scores?: { label?: string | number | null, periodStartDate?: string | number | null, isFuture?: boolean | number | string | null, partialInterval?: boolean | number | string | null, value?: number | string | null, goal?: JsonValue | null, note?: string | number | null }[] | null }[] | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "ninety.api.scores.update",
+      "shortPath": "scores.update",
+      "description": "Replace the score, note or goal of a KPI for one period. The earlier value is not kept, so read scores.get first, and give the periodStartDate from there: another day can land in the period beside it. What you leave out stays, and null clears it. The goal counts for this period only.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "kpiId",
+            "optional": false,
+            "type": "string | number",
+            "description": "Id of the KPI, from kpis.list."
+          },
+          {
+            "key": "periodStartDate",
+            "optional": false,
+            "type": "string | string",
+            "description": "The periodStartDate that scores.get gives for the period."
+          },
+          {
+            "key": "value",
+            "optional": true,
+            "type": "number | null",
+            "description": "The score value. Omit to leave unchanged; null clears it."
+          },
+          {
+            "key": "note",
+            "optional": true,
+            "type": "string | null",
+            "description": "The note. Omit to leave unchanged; null clears it."
+          },
+          {
+            "key": "goal",
+            "optional": true,
+            "type": "{ orientation: gt | gte | lt | lte | equal, value: number } | { orientation: inside | outside, min: number, max: number } | null",
+            "description": "Goal for this period only. null takes it away. The goal of the KPI itself stays."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "periodStartDate",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "value",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "note",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "goal",
+            "optional": true,
+            "type": "JsonValue | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "ninety.api.teams.getVision",
+      "shortPath": "teams.getVision",
+      "description": "Read the Vision (V/TO) of a team beside that of the leadership team: Core Values, Core Focus, 1-year and 3-year goals. Parts that were not shared come back empty.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "teamId",
+            "optional": false,
+            "type": "string | number",
+            "description": "The id of the Team whose V/TO to return. Discoverable via teams.list."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "teamVto",
+            "optional": true,
+            "type": "{ teamId?: string | number | null, coreValues?: { id?: string | number | null, name?: string | number | null, description?: string | number | null, ordinal?: number | string | null }[] | null, coreFocus?: { niche?: string | number | null, purpose?: string | number | null } | null, oneYear?: { futureDate?: string | number | null, goals?: { id?: string | number | null, description?: string | number | null, longDescription?: string | number | null, completed?: boolean | number | string | null, completedDate?: string | number | null, ordinal?: number | string | null }[] | null } | null, threeYear?: { futureDate?: string | number | null, goals?: { id?: string | number | null, description?: string | number | null, longDescription?: string | number | null, completed?: boolean | number | string | null, completedDate?: string | number | null, ordinal?: number | string | null }[] | null } | null } | null"
+          },
+          {
+            "key": "sltVto",
+            "optional": true,
+            "type": "{ teamId?: string | number | null, coreValues?: { id?: string | number | null, name?: string | number | null, description?: string | number | null, ordinal?: number | string | null }[] | null, coreFocus?: { niche?: string | number | null, purpose?: string | number | null } | null, oneYear?: { futureDate?: string | number | null, goals?: { id?: string | number | null, description?: string | number | null, longDescription?: string | number | null, completed?: boolean | number | string | null, completedDate?: string | number | null, ordinal?: number | string | null }[] | null } | null, threeYear?: { futureDate?: string | number | null, goals?: { id?: string | number | null, description?: string | number | null, longDescription?: string | number | null, completed?: boolean | number | string | null, completedDate?: string | number | null, ordinal?: number | string | null }[] | null } | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "ninety.api.teams.list",
+      "shortPath": "teams.list",
+      "description": "List the teams you are on.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ _id?: string | number | null, name?: string | number | null }[]"
+      }
+    },
+    {
+      "path": "ninety.api.teams.listAvailable",
+      "shortPath": "teams.listAvailable",
+      "description": "List the teams you can create work for or read, with whether you are a member.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ _id?: string | number | null, name?: string | number | null, isMember?: boolean | number | string | null }[]"
+      }
+    },
+    {
+      "path": "ninety.api.todos.addComment",
+      "shortPath": "todos.addComment",
+      "description": "Comment on a To-Do. It is posted under your name and notifies everyone who follows the item. Nobody can edit or delete it afterwards, so agree the words first.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Its id."
+          },
+          {
+            "key": "text",
+            "optional": false,
+            "type": "string",
+            "description": "The comment text. HTML is sanitized upstream, so send plain text unless you specifically need formatting."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ userId?: string | number | null, text?: string | number | null, createdDate?: string | number | null, editedDate?: string | number | null, mentionedUserIds?: (string | number)[] | null }[]"
+      }
+    },
+    {
+      "path": "ninety.api.todos.assign",
+      "shortPath": "todos.assign",
+      "description": "Hand a To-Do to somebody else, who can get a notification. A private one can then be read by that person, and no longer by you, so you cannot look at it to check: ask them when the answer is unclear.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Its id."
+          },
+          {
+            "key": "userId",
+            "optional": false,
+            "type": "string | number",
+            "description": "Who takes it: an id from users.list."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "title",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "dueDate",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "isPersonal",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "completed",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "archived",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "teamId",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "teamName",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "userId",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "companyId",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "createdDate",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "updatedDate",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "comments",
+            "optional": true,
+            "type": "{ userId?: string | number | null, text?: string | number | null, createdDate?: string | number | null, editedDate?: string | number | null, mentionedUserIds?: (string | number)[] | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "ninety.api.todos.create",
+      "shortPath": "todos.create",
+      "description": "Add a To-Do. Without teamId it is private to its owner. It is yours unless userId names somebody else, and that person can get a notification.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "title",
+            "optional": false,
+            "type": "string",
+            "description": "The title of the To-Do"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string",
+            "description": "The description of the To-Do"
+          },
+          {
+            "key": "dueDate",
+            "optional": true,
+            "type": "string",
+            "description": "Due date in YYYY-MM-DD format"
+          },
+          {
+            "key": "teamId",
+            "optional": true,
+            "type": "string | number",
+            "description": "Team that sees the To-Do: an id from teams.listAvailable. Left out, the To-Do is private."
+          },
+          {
+            "key": "repeat",
+            "optional": true,
+            "type": "string",
+            "description": "How often it comes back, such as weekly or monthly. Left out, it does not."
+          },
+          {
+            "key": "userId",
+            "optional": true,
+            "type": "string | number",
+            "description": "id of the user to assign the To-Do to. Defaults to the person who made the token."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "title",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "dueDate",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "isPersonal",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "completed",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "archived",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "teamId",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "teamName",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "userId",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "companyId",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "createdDate",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "updatedDate",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "comments",
+            "optional": true,
+            "type": "{ userId?: string | number | null, text?: string | number | null, createdDate?: string | number | null, editedDate?: string | number | null, mentionedUserIds?: (string | number)[] | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "ninety.api.todos.delete",
+      "shortPath": "todos.delete",
+      "description": "Delete a To-Do. A private one is gone for good. One on a team stays in the Trash for 90 days, by the help center. It no longer counts in the completion rate. To keep it, set archived with todos.update.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Its id."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "ninety.api.todos.get",
+      "shortPath": "todos.get",
+      "description": "Get one To-Do with its comments.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Its id."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "title",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "dueDate",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "isPersonal",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "completed",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "archived",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "teamId",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "teamName",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "userId",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "companyId",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "createdDate",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "updatedDate",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "comments",
+            "optional": true,
+            "type": "{ userId?: string | number | null, text?: string | number | null, createdDate?: string | number | null, editedDate?: string | number | null, mentionedUserIds?: (string | number)[] | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "ninety.api.todos.link",
+      "shortPath": "todos.link",
+      "description": "Link a To-Do to a Rock, Issue or milestone. A link that is there already is refused.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "todoId",
+            "optional": false,
+            "type": "string | number",
+            "description": "Id of the To-Do."
+          },
+          {
+            "key": "linkedItemId",
+            "optional": false,
+            "type": "string | number",
+            "description": "The id of the existing Rock, Issue, or Milestone to link this To-Do to. Must belong to the same company as the person who made the token."
+          },
+          {
+            "key": "linkedItemType",
+            "optional": false,
+            "type": "rock | issue | milestone",
+            "description": "The type of item linkedItemId refers to."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "todoId",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "linkedItemId",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "linkedItemType",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "createdDate",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "ninety.api.todos.list",
+      "shortPath": "todos.list",
+      "description": "List To-Dos with the total. Without teamId and userIds you get your own, and only those on a team: isPersonal true gives your private ones. page counts from 1. Give sort when you read more than one page.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "teamId",
+            "optional": true,
+            "type": "string | number",
+            "description": "Filter results to a specific team id. Returns the To-Dos of every assignee on that team, not only your own - add userIds to narrow it to specific people. Cannot be combined with isPersonal."
+          },
+          {
+            "key": "sort",
+            "optional": true,
+            "type": "string",
+            "description": "The field to sort results by"
+          },
+          {
+            "key": "order",
+            "optional": true,
+            "type": "asc | desc",
+            "description": "Sort direction"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number",
+            "description": "Page number (1-based)"
+          },
+          {
+            "key": "pageSize",
+            "optional": true,
+            "type": "number",
+            "description": "Number of results per page (max 100)"
+          },
+          {
+            "key": "isPersonal",
+            "optional": true,
+            "type": "boolean",
+            "description": "Selects which kind of To-Do to return. Personal and team To-Dos cannot be returned by the same call: pass true for personal To-Dos (no team), and omit or pass false for team To-Dos. Omitting it returns team To-Dos ONLY. Cannot be combined with teamId."
+          },
+          {
+            "key": "completed",
+            "optional": true,
+            "type": "boolean",
+            "description": "Filter by completed status"
+          },
+          {
+            "key": "archived",
+            "optional": true,
+            "type": "boolean",
+            "description": "Filter by archived status"
+          },
+          {
+            "key": "searchText",
+            "optional": true,
+            "type": "string",
+            "description": "Search text to match against To-Do title and description"
+          },
+          {
+            "key": "title",
+            "optional": true,
+            "type": "string",
+            "description": "Filter by exact title match"
+          },
+          {
+            "key": "userIds",
+            "optional": true,
+            "type": "(string | number)[]",
+            "description": "An array of user ids to filter To-Dos by assignee. Omit it alongside teamId to return the whole team; omit it with no teamId to return only the caller's own To-Dos. Personal To-Dos belonging to other people are never returned."
+          },
+          {
+            "key": "dueDateFrom",
+            "optional": true,
+            "type": "string",
+            "description": "Earliest due date to return, as YYYY-MM-DD (UTC). Inclusive."
+          },
+          {
+            "key": "dueDateTo",
+            "optional": true,
+            "type": "string",
+            "description": "Latest due date to return, as YYYY-MM-DD (UTC). Inclusive of the whole day, so a To-Do due at 17:00 on this date is returned."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "items",
+            "optional": false,
+            "type": "{ id?: string | number | null, title?: string | number | null, description?: string | number | null, dueDate?: string | number | null, isPersonal?: boolean | number | string | null, completed?: boolean | number | string | null, archived?: boolean | number | string | null, teamId?: string | number | null, teamName?: string | number | null, userId?: string | number | null, companyId?: string | number | null, createdDate?: string | number | null, updatedDate?: string | number | null, comments?: { userId?: string | number | null, text?: string | number | null, createdDate?: string | number | null, editedDate?: string | number | null, mentionedUserIds?: (string | number)[] | null }[] | null }[]"
+          },
+          {
+            "key": "totalCount",
+            "optional": true,
+            "type": "number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "ninety.api.todos.listCompany",
+      "shortPath": "todos.listCompany",
+      "description": "List the To-Dos of the whole company, without private ones. Owners and Admins only.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Maximum number of items to return. Left out, Ninety uses 20."
+          },
+          {
+            "key": "nextToken",
+            "optional": true,
+            "type": "string",
+            "description": "Opaque cursor from a previous response's pagination.nextToken. Omit to fetch the first page."
+          },
+          {
+            "key": "completed",
+            "optional": true,
+            "type": "boolean",
+            "description": "Filter by completed status"
+          },
+          {
+            "key": "archived",
+            "optional": true,
+            "type": "boolean",
+            "description": "Include archived To-Dos (excluded by default)"
+          },
+          {
+            "key": "deleted",
+            "optional": true,
+            "type": "boolean",
+            "description": "Include deleted To-Dos (excluded by default)"
+          },
+          {
+            "key": "searchText",
+            "optional": true,
+            "type": "string",
+            "description": "Search text to match against title, description, and comments"
+          },
+          {
+            "key": "title",
+            "optional": true,
+            "type": "string",
+            "description": "Filter by title match"
+          },
+          {
+            "key": "sortBy",
+            "optional": true,
+            "type": "createdDate | completedDate | title",
+            "description": "Field to sort results by. Defaults to insertion order when omitted."
+          },
+          {
+            "key": "sortOrder",
+            "optional": true,
+            "type": "asc | desc",
+            "description": "Sort direction. Left out, Ninety uses desc."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: string | number | null, companyId?: string | number | null, teamId?: string | number | null, userId?: string | number | null, title?: string | number | null, description?: string | number | null, dueDate?: string | number | null, ownerFirstName?: string | number | null, ownerLastName?: string | number | null, teamName?: string | number | null, originalDueDate?: string | number | null, dueDateChanged?: boolean | number | string | null, completed?: boolean | number | string | null, archived?: boolean | number | string | null, deleted?: boolean | number | string | null, createdDate?: string | number | null, completedDate?: string | number | null, archivedDate?: string | number | null, deletedDate?: string | number | null, repeat?: string | number | null, seriesId?: string | number | null, milestoneId?: string | number | null }[]"
+          },
+          {
+            "key": "pagination",
+            "optional": true,
+            "type": "{ nextToken?: string | number | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "ninety.api.todos.moveToTeam",
+      "shortPath": "todos.moveToTeam",
+      "description": "Move a To-Do to a team. Everyone in that team then sees it, also when it was private to its owner before.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Its id."
+          },
+          {
+            "key": "teamId",
+            "optional": false,
+            "type": "string | number",
+            "description": "Team it moves to: an id from teams.listAvailable."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "title",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "dueDate",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "isPersonal",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "completed",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "archived",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "teamId",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "teamName",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "userId",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "companyId",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "createdDate",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "updatedDate",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "comments",
+            "optional": true,
+            "type": "{ userId?: string | number | null, text?: string | number | null, createdDate?: string | number | null, editedDate?: string | number | null, mentionedUserIds?: (string | number)[] | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "ninety.api.todos.unlink",
+      "shortPath": "todos.unlink",
+      "description": "Remove the link between a To-Do and another item. Both items stay.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "todoId",
+            "optional": false,
+            "type": "string | number",
+            "description": "Id of the To-Do."
+          },
+          {
+            "key": "linkedItemId",
+            "optional": false,
+            "type": "string | number",
+            "description": "Id of the linked item."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "ninety.api.todos.update",
+      "shortPath": "todos.update",
+      "description": "Change, complete or archive a To-Do. What you leave out stays. todos.assign hands it to somebody else, and todos.moveToTeam puts it on a team.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Its id."
+          },
+          {
+            "key": "completed",
+            "optional": true,
+            "type": "boolean",
+            "description": "true when it is done, false to open it again."
+          },
+          {
+            "key": "archived",
+            "optional": true,
+            "type": "boolean",
+            "description": "true to archive it, false to bring it back."
+          },
+          {
+            "key": "dueDate",
+            "optional": true,
+            "type": "string | string",
+            "description": "Due date in ISO format"
+          },
+          {
+            "key": "title",
+            "optional": true,
+            "type": "string",
+            "description": "The title of the todo"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string",
+            "description": "The description of the todo"
+          },
+          {
+            "key": "repeat",
+            "optional": true,
+            "type": "string",
+            "description": "How often it comes back, such as weekly or monthly."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "title",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "dueDate",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "isPersonal",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "completed",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "archived",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "teamId",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "teamName",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "userId",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "companyId",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "createdDate",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "updatedDate",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "comments",
+            "optional": true,
+            "type": "{ userId?: string | number | null, text?: string | number | null, createdDate?: string | number | null, editedDate?: string | number | null, mentionedUserIds?: (string | number)[] | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "ninety.api.users.get",
+      "shortPath": "users.get",
+      "description": "Get one person.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Its id."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "primaryEmail",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "firstName",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "lastName",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "role",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "teamIds",
+            "optional": true,
+            "type": "(string | number)[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "ninety.api.users.list",
+      "shortPath": "users.list",
+      "description": "List the people of the company with role and teams, or look one up by email.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "includeInactive",
+            "optional": true,
+            "type": "boolean",
+            "description": "Include deactivated Users in the response. Defaults to false, so only active Users are returned."
+          },
+          {
+            "key": "email",
+            "optional": true,
+            "type": "string",
+            "description": "Return only the User at this email address, matched case-insensitively against the primaryEmail in the response. An address nobody in the company uses returns an empty array, not an error."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id?: string | number | null, primaryEmail?: string | number | null, firstName?: string | number | null, lastName?: string | number | null, role?: string | number | null, teamIds?: (string | number)[] | null, active?: boolean | number | string | null }[]"
+      }
+    },
+    {
+      "path": "ninety.api.users.listForTeam",
+      "shortPath": "users.listForTeam",
+      "description": "List the people of one team.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "teamId",
+            "optional": false,
+            "type": "string | number",
+            "description": "The Team id"
+          },
+          {
+            "key": "includeInactive",
+            "optional": true,
+            "type": "boolean",
+            "description": "Include deactivated Users in the response. Defaults to false, so only active Users are returned."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id?: string | number | null, primaryEmail?: string | number | null, firstName?: string | number | null, lastName?: string | number | null, role?: string | number | null, teamIds?: (string | number)[] | null, active?: boolean | number | string | null }[]"
+      }
+    }
+  ],
+  "webhooks": [],
+  "db": []
+}

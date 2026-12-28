@@ -1,0 +1,2043 @@
+---
+title: "Little Green Light API: Constituents"
+sidebarTitle: "Constituents"
+description: "Little Green Light API reference for Constituents: 10 `littlegreenlight.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Little Green Light API reference](/plugins/littlegreenlight/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## addKeyword
+
+`constituents.addKeyword`
+
+Give a constituent a keyword. If the account is linked to Mailchimp or Constant Contact, a linked category changes there too, and the category Mailchimp status decides who gets its emails: change that one only when the person asked for it. The keyword Do not email does not unsubscribe the person in Mailchimp: do that there.
+
+**Risk:** `write`
+
+```ts
+await corsair.littlegreenlight.api.constituents.addKeyword({ constituent_id: 959480, id: 12359 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `constituent_id` | `string \| number` | Yes | Id of the constituent, from constituents.search. |
+| `id` | `string \| number` | Yes | Id of the keyword, from keywords.list. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `success` | Yes | — |
+
+
+
+---
+
+## create
+
+`constituents.create`
+
+Add a person or organization, with contact details, relationships, keywords and groups if you have them. Look with constituents.search first, so that nobody is in the database twice.
+
+**Risk:** `write`
+
+```ts
+await corsair.littlegreenlight.api.constituents.create({
+	is_org: false,
+	external_constituent_id: '999',
+	first_name: 'Joe',
+	last_name: 'Doe',
+	class_affiliations: [{ class_affiliation_type_id: '515', year: '2021' }],
+	relationships: [{ related_constituent_id: '959463', name: 'Friend' }],
+	email_addresses: [{ address: 'joed@example.com' }],
+	categories: [{
+		key: 'tags',
+		keywords: [{ name: 'New Tag' }],
+	}],
+	groups: [{ group_name: 'Board Member' }],
+	custom_attrs: [{ key: 'background_info', value: 'Founding member' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `external_constituent_id` | `string \| number` | No | Your own id for the constituent. |
+| `is_org` | `boolean` | No | true for an organization. Give org_name then. |
+| `constituent_contact_type_id` | `string \| number` | No | Id from types.list. |
+| `constituent_contact_type_name` | `string` | No | Exact name from types.list. Give this or the id. |
+| `prefix` | `string` | No | Prefix. |
+| `first_name` | `string` | No | First name. |
+| `middle_name` | `string` | No | Middle name. |
+| `last_name` | `string` | No | Last name. |
+| `suffix` | `string` | No | Suffix. |
+| `spouse_name` | `string` | No | Spouse/Partner. |
+| `org_name` | `string` | No | Organization name. |
+| `job_title` | `string` | No | Job title. |
+| `addressee` | `string` | No | Addressee/Label name. |
+| `salutation` | `string` | No | Salutation. |
+| `is_deceased` | `boolean` | No | true when the person has died. |
+| `deceased_date` | `string` | No | Day of death. |
+| `annual_report_name` | `string` | No | Annual report name. |
+| `birthday` | `string` | No | Birthday, such as 1954-03-27. |
+| `gender` | `string` | No | Gender. |
+| `maiden_name` | `string` | No | Maiden name. |
+| `nick_name` | `string` | No | Nickname. |
+| `spouse_nick_name` | `string` | No | Spouse nickname. |
+| `date_added` | `string` | No | Date added. |
+| `alt_salutation` | `string` | No | Alt salutation. |
+| `alt_addressee` | `string` | No | Alt addressee. |
+| `honorary_name` | `string` | No | Honorary name. |
+| `assistant_name` | `string` | No | Assistant name. |
+| `marital_status_id` | `string \| number` | No | Id from types.list. |
+| `marital_status_name` | `string` | No | Exact name from types.list. Give this or the id. |
+| `is_anon` | `boolean` | No | true when the donor wants to stay anonymous. |
+| `class_affiliations` | `object[]` | No | Class affiliations. |
+| `relationships` | `object[]` | No | Relationships to other constituents. |
+| `email_addresses` | `object[]` | No | Email addresses. |
+| `phone_numbers` | `object[]` | No | Phone numbers. |
+| `street_addresses` | `object[]` | No | Street addresses. |
+| `web_addresses` | `object[]` | No | Web addresses. |
+| `categories` | `object[]` | No | Categories with keywords. If the account is linked to Mailchimp or Constant Contact, categories decide who gets its emails: set those only when the person asked for it. |
+| `groups` | `object[]` | No | Groups. |
+| `custom_attrs` | `object[]` | No | Custom attributes. |
+
+<AccordionGroup>
+<Accordion title="class_affiliations full type">
+
+```text
+{
+  class_affiliation_type_id: string | number,
+  year?: number | string,
+  note?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="relationships full type">
+
+```text
+{
+  related_constituent_id: string | number,
+  relationship_type_id?: string | number,
+  name?: string,
+  description?: string,
+  reciprocal_id?: string | number,
+  rec_name?: string,
+  reciprocal_description?: string,
+  share_address?: number | string,
+  share_phone?: number | string,
+  auto_soft_credit?: boolean,
+  also_acknowledge?: boolean
+}[]
+```
+</Accordion>
+
+<Accordion title="email_addresses full type">
+
+```text
+{
+  address: string,
+  email_address_type_id?: string | number,
+  email_type_name?: string,
+  is_preferred?: boolean,
+  not_current?: boolean
+}[]
+```
+</Accordion>
+
+<Accordion title="phone_numbers full type">
+
+```text
+{
+  number: string,
+  phone_number_type_id?: string | number,
+  phone_type_name?: string,
+  is_preferred?: boolean,
+  not_current?: boolean
+}[]
+```
+</Accordion>
+
+<Accordion title="street_addresses full type">
+
+```text
+{
+  street?: string,
+  street_address_type_id?: string | number,
+  street_type_name?: string,
+  city?: string,
+  state?: string,
+  postal_code?: string,
+  county?: string,
+  country?: string,
+  seasonal_from?: string,
+  seasonal_to?: string,
+  seasonal?: boolean,
+  is_preferred?: boolean,
+  not_current?: boolean
+}[]
+```
+</Accordion>
+
+<Accordion title="web_addresses full type">
+
+```text
+{
+  url: string,
+  web_address_type_id?: string | number,
+  web_address_type_name?: string,
+  is_preferred?: boolean
+}[]
+```
+</Accordion>
+
+<Accordion title="categories full type">
+
+```text
+{
+  name?: string,
+  key?: string,
+  keywords: {
+    name?: string,
+    short_code?: string
+  }[]
+}[]
+```
+</Accordion>
+
+<Accordion title="groups full type">
+
+```text
+{
+  group_id?: string | number,
+  group_name?: string,
+  date_start?: string,
+  date_end?: string,
+  is_current?: boolean
+}[]
+```
+</Accordion>
+
+<Accordion title="custom_attrs full type">
+
+```text
+{
+  key?: string,
+  value: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `api_version` | `number \| string \| null` | No | — |
+| `id` | `string \| number` | Yes | — |
+| `external_constituent_id` | `string \| number \| null` | No | — |
+| `is_org` | `boolean \| number \| string \| null` | No | — |
+| `constituent_contact_type_id` | `string \| number \| null` | No | — |
+| `constituent_contact_type_name` | `string \| number \| null` | No | — |
+| `prefix` | `string \| number \| null` | No | — |
+| `first_name` | `string \| number \| null` | No | — |
+| `middle_name` | `string \| number \| null` | No | — |
+| `last_name` | `string \| number \| null` | No | — |
+| `suffix` | `string \| number \| null` | No | — |
+| `spouse_name` | `string \| number \| null` | No | — |
+| `org_name` | `string \| number \| null` | No | — |
+| `job_title` | `string \| number \| null` | No | — |
+| `addressee` | `string \| number \| null` | No | — |
+| `salutation` | `string \| number \| null` | No | — |
+| `sort_name` | `string \| number \| null` | No | — |
+| `constituent_interest_level_id` | `string \| number \| null` | No | — |
+| `constituent_interest_level_name` | `string \| number \| null` | No | — |
+| `constituent_rating_id` | `string \| number \| null` | No | — |
+| `constituent_rating_name` | `string \| number \| null` | No | — |
+| `is_deceased` | `boolean \| number \| string \| null` | No | — |
+| `deceased_date` | `string \| number \| null` | No | — |
+| `annual_report_name` | `string \| number \| null` | No | — |
+| `birthday` | `string \| number \| null` | No | — |
+| `gender` | `string \| number \| null` | No | — |
+| `maiden_name` | `string \| number \| null` | No | — |
+| `nick_name` | `string \| number \| null` | No | — |
+| `spouse_nick_name` | `string \| number \| null` | No | — |
+| `date_added` | `string \| number \| null` | No | — |
+| `alt_salutation` | `string \| number \| null` | No | — |
+| `alt_addressee` | `string \| number \| null` | No | — |
+| `honorary_name` | `string \| number \| null` | No | — |
+| `assistant_name` | `string \| number \| null` | No | — |
+| `marital_status_id` | `string \| number \| null` | No | — |
+| `marital_status_name` | `string \| number \| null` | No | — |
+| `is_anon` | `boolean \| number \| string \| null` | No | — |
+| `created_at` | `string \| number \| null` | No | — |
+| `updated_at` | `string \| number \| null` | No | — |
+| `class_affiliations` | `object[] \| null` | No | — |
+| `relationships` | `object[] \| null` | No | — |
+| `email_addresses` | `object[] \| null` | No | — |
+| `phone_numbers` | `object[] \| null` | No | — |
+| `street_addresses` | `object[] \| null` | No | — |
+| `web_addresses` | `object[] \| null` | No | — |
+| `categories` | `object[] \| null` | No | — |
+| `groups` | `object[] \| null` | No | — |
+| `memberships` | `object[] \| null` | No | — |
+| `custom_attrs` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="class_affiliations full type">
+
+```text
+{
+  id?: string | number | null,
+  constituent_id?: string | number | null,
+  class_affiliation_type_id?: string | number | null,
+  year?: number | string | null,
+  note?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="relationships full type">
+
+```text
+{
+  id?: string | number | null,
+  relationship_type_id?: string | number | null,
+  constituent_id?: string | number | null,
+  related_constituent_id?: string | number | null,
+  name?: string | number | null,
+  description?: string | number | null,
+  auto_soft_credit?: boolean | number | string | null,
+  also_acknowledge?: boolean | number | string | null,
+  share_address?: number | string | null,
+  share_phone?: number | string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="email_addresses full type">
+
+```text
+{
+  id?: string | number | null,
+  address?: string | number | null,
+  email_address_type_id?: string | number | null,
+  email_type_name?: string | number | null,
+  is_preferred?: boolean | number | string | null,
+  not_current?: boolean | number | string | null,
+  created_at?: string | number | null,
+  updated_at?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="phone_numbers full type">
+
+```text
+{
+  id?: string | number | null,
+  number?: string | number | null,
+  phone_number_type_id?: string | number | null,
+  phone_type_name?: string | number | null,
+  is_preferred?: boolean | number | string | null,
+  not_current?: boolean | number | string | null,
+  created_at?: string | number | null,
+  updated_at?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="street_addresses full type">
+
+```text
+{
+  id?: string | number | null,
+  street?: string | number | null,
+  city?: string | number | null,
+  state?: string | number | null,
+  country?: string | number | null,
+  postal_code?: string | number | null,
+  county?: string | number | null,
+  street_address_type_id?: string | number | null,
+  street_type_name?: string | number | null,
+  is_preferred?: boolean | number | string | null,
+  not_current?: boolean | number | string | null,
+  seasonal_from?: string | number | null,
+  seasonal_to?: string | number | null,
+  seasonal?: boolean | number | string | null,
+  lat?: number | string | null,
+  lng?: number | string | null,
+  zip5?: string | number | null,
+  verified?: boolean | number | string | null,
+  verified_on?: string | number | null,
+  created_at?: string | number | null,
+  updated_at?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="web_addresses full type">
+
+```text
+{
+  id?: string | number | null,
+  url?: string | number | null,
+  web_address_type_id?: string | number | null,
+  web_address_type_name?: string | number | null,
+  is_preferred?: boolean | number | string | null,
+  created_at?: string | number | null,
+  updated_at?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="categories full type">
+
+```text
+{
+  id?: string | number | null,
+  item_type?: string | number | null,
+  name?: string | number | null,
+  key?: string | number | null,
+  facet_type?: string | number | null,
+  ordinal?: number | string | null,
+  removable?: boolean | number | string | null,
+  editable?: boolean | number | string | null,
+  display_format?: string | number | null,
+  keywords?: {
+    id?: string | number | null,
+    category_id?: string | number | null,
+    name?: string | number | null,
+    description?: string | number | null,
+    short_code?: string | number | null,
+    ordinal?: number | string | null,
+    removable?: boolean | number | string | null,
+    can_change?: boolean | number | string | null,
+    can_select?: boolean | number | string | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="groups full type">
+
+```text
+{
+  id?: string | number | null,
+  constituent_id?: string | number | null,
+  group_id?: string | number | null,
+  group_name?: string | number | null,
+  date_start?: string | number | null,
+  date_end?: string | number | null,
+  is_current?: boolean | number | string | null,
+  created_at?: string | number | null,
+  updated_at?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="memberships full type">
+
+```text
+{
+  id?: string | number | null,
+  constituent_id?: string | number | null,
+  membership_level_id?: string | number | null,
+  membership_level_name?: string | number | null,
+  date_start?: string | number | null,
+  finish_date?: string | number | null,
+  note?: string | number | null,
+  created_at?: string | number | null,
+  updated_at?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="custom_attrs full type">
+
+```text
+{
+  id?: string | number | null,
+  classification?: string | number | null,
+  name?: string | number | null,
+  key?: string | number | null,
+  ordinal?: number | string | null,
+  value?: string | number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`constituents.delete`
+
+Delete a constituent with everything that belongs to them: gifts, tasks, notes, event attendance and appeals. Little Green Light keeps bulk deletions for six months. Whether one made here can be brought back is not documented. The person stays in a linked Mailchimp audience and still gets its emails, so take them out there too.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.littlegreenlight.api.constituents.delete({ id: 959628 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Its id. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `success` | Yes | — |
+
+
+
+---
+
+## get
+
+`constituents.get`
+
+Get one constituent with contact details, relationships, keywords, groups and custom attributes.
+
+**Risk:** `read`
+
+```ts
+await corsair.littlegreenlight.api.constituents.get({ id: 959628 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Its id. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `api_version` | `number \| string \| null` | No | — |
+| `id` | `string \| number` | Yes | — |
+| `external_constituent_id` | `string \| number \| null` | No | — |
+| `is_org` | `boolean \| number \| string \| null` | No | — |
+| `constituent_contact_type_id` | `string \| number \| null` | No | — |
+| `constituent_contact_type_name` | `string \| number \| null` | No | — |
+| `prefix` | `string \| number \| null` | No | — |
+| `first_name` | `string \| number \| null` | No | — |
+| `middle_name` | `string \| number \| null` | No | — |
+| `last_name` | `string \| number \| null` | No | — |
+| `suffix` | `string \| number \| null` | No | — |
+| `spouse_name` | `string \| number \| null` | No | — |
+| `org_name` | `string \| number \| null` | No | — |
+| `job_title` | `string \| number \| null` | No | — |
+| `addressee` | `string \| number \| null` | No | — |
+| `salutation` | `string \| number \| null` | No | — |
+| `sort_name` | `string \| number \| null` | No | — |
+| `constituent_interest_level_id` | `string \| number \| null` | No | — |
+| `constituent_interest_level_name` | `string \| number \| null` | No | — |
+| `constituent_rating_id` | `string \| number \| null` | No | — |
+| `constituent_rating_name` | `string \| number \| null` | No | — |
+| `is_deceased` | `boolean \| number \| string \| null` | No | — |
+| `deceased_date` | `string \| number \| null` | No | — |
+| `annual_report_name` | `string \| number \| null` | No | — |
+| `birthday` | `string \| number \| null` | No | — |
+| `gender` | `string \| number \| null` | No | — |
+| `maiden_name` | `string \| number \| null` | No | — |
+| `nick_name` | `string \| number \| null` | No | — |
+| `spouse_nick_name` | `string \| number \| null` | No | — |
+| `date_added` | `string \| number \| null` | No | — |
+| `alt_salutation` | `string \| number \| null` | No | — |
+| `alt_addressee` | `string \| number \| null` | No | — |
+| `honorary_name` | `string \| number \| null` | No | — |
+| `assistant_name` | `string \| number \| null` | No | — |
+| `marital_status_id` | `string \| number \| null` | No | — |
+| `marital_status_name` | `string \| number \| null` | No | — |
+| `is_anon` | `boolean \| number \| string \| null` | No | — |
+| `created_at` | `string \| number \| null` | No | — |
+| `updated_at` | `string \| number \| null` | No | — |
+| `class_affiliations` | `object[] \| null` | No | — |
+| `relationships` | `object[] \| null` | No | — |
+| `email_addresses` | `object[] \| null` | No | — |
+| `phone_numbers` | `object[] \| null` | No | — |
+| `street_addresses` | `object[] \| null` | No | — |
+| `web_addresses` | `object[] \| null` | No | — |
+| `categories` | `object[] \| null` | No | — |
+| `groups` | `object[] \| null` | No | — |
+| `memberships` | `object[] \| null` | No | — |
+| `custom_attrs` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="class_affiliations full type">
+
+```text
+{
+  id?: string | number | null,
+  constituent_id?: string | number | null,
+  class_affiliation_type_id?: string | number | null,
+  year?: number | string | null,
+  note?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="relationships full type">
+
+```text
+{
+  id?: string | number | null,
+  relationship_type_id?: string | number | null,
+  constituent_id?: string | number | null,
+  related_constituent_id?: string | number | null,
+  name?: string | number | null,
+  description?: string | number | null,
+  auto_soft_credit?: boolean | number | string | null,
+  also_acknowledge?: boolean | number | string | null,
+  share_address?: number | string | null,
+  share_phone?: number | string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="email_addresses full type">
+
+```text
+{
+  id?: string | number | null,
+  address?: string | number | null,
+  email_address_type_id?: string | number | null,
+  email_type_name?: string | number | null,
+  is_preferred?: boolean | number | string | null,
+  not_current?: boolean | number | string | null,
+  created_at?: string | number | null,
+  updated_at?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="phone_numbers full type">
+
+```text
+{
+  id?: string | number | null,
+  number?: string | number | null,
+  phone_number_type_id?: string | number | null,
+  phone_type_name?: string | number | null,
+  is_preferred?: boolean | number | string | null,
+  not_current?: boolean | number | string | null,
+  created_at?: string | number | null,
+  updated_at?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="street_addresses full type">
+
+```text
+{
+  id?: string | number | null,
+  street?: string | number | null,
+  city?: string | number | null,
+  state?: string | number | null,
+  country?: string | number | null,
+  postal_code?: string | number | null,
+  county?: string | number | null,
+  street_address_type_id?: string | number | null,
+  street_type_name?: string | number | null,
+  is_preferred?: boolean | number | string | null,
+  not_current?: boolean | number | string | null,
+  seasonal_from?: string | number | null,
+  seasonal_to?: string | number | null,
+  seasonal?: boolean | number | string | null,
+  lat?: number | string | null,
+  lng?: number | string | null,
+  zip5?: string | number | null,
+  verified?: boolean | number | string | null,
+  verified_on?: string | number | null,
+  created_at?: string | number | null,
+  updated_at?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="web_addresses full type">
+
+```text
+{
+  id?: string | number | null,
+  url?: string | number | null,
+  web_address_type_id?: string | number | null,
+  web_address_type_name?: string | number | null,
+  is_preferred?: boolean | number | string | null,
+  created_at?: string | number | null,
+  updated_at?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="categories full type">
+
+```text
+{
+  id?: string | number | null,
+  item_type?: string | number | null,
+  name?: string | number | null,
+  key?: string | number | null,
+  facet_type?: string | number | null,
+  ordinal?: number | string | null,
+  removable?: boolean | number | string | null,
+  editable?: boolean | number | string | null,
+  display_format?: string | number | null,
+  keywords?: {
+    id?: string | number | null,
+    category_id?: string | number | null,
+    name?: string | number | null,
+    description?: string | number | null,
+    short_code?: string | number | null,
+    ordinal?: number | string | null,
+    removable?: boolean | number | string | null,
+    can_change?: boolean | number | string | null,
+    can_select?: boolean | number | string | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="groups full type">
+
+```text
+{
+  id?: string | number | null,
+  constituent_id?: string | number | null,
+  group_id?: string | number | null,
+  group_name?: string | number | null,
+  date_start?: string | number | null,
+  date_end?: string | number | null,
+  is_current?: boolean | number | string | null,
+  created_at?: string | number | null,
+  updated_at?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="memberships full type">
+
+```text
+{
+  id?: string | number | null,
+  constituent_id?: string | number | null,
+  membership_level_id?: string | number | null,
+  membership_level_name?: string | number | null,
+  date_start?: string | number | null,
+  finish_date?: string | number | null,
+  note?: string | number | null,
+  created_at?: string | number | null,
+  updated_at?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="custom_attrs full type">
+
+```text
+{
+  id?: string | number | null,
+  classification?: string | number | null,
+  name?: string | number | null,
+  key?: string | number | null,
+  ordinal?: number | string | null,
+  value?: string | number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`constituents.list`
+
+List all active constituents, without contact details. To find somebody use constituents.search.
+
+**Risk:** `read`
+
+```ts
+await corsair.littlegreenlight.api.constituents.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | How many to give. Left out, it is 25. |
+| `offset` | `number` | No | How many to skip: next_item of the page before. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `api_version` | `number \| string \| null` | No | — |
+| `items_count` | `number \| string \| null` | No | — |
+| `total_items` | `number \| string \| null` | No | — |
+| `limit` | `number \| string \| null` | No | — |
+| `offset` | `number \| string \| null` | No | — |
+| `next_item` | `number \| string \| null` | No | — |
+| `next_link` | `string \| number \| null` | No | — |
+| `item_type` | `string \| number \| null` | No | — |
+| `items` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id?: string | number | null,
+  external_constituent_id?: string | number | null,
+  is_org?: boolean | number | string | null,
+  constituent_contact_type_id?: string | number | null,
+  constituent_contact_type_name?: string | number | null,
+  prefix?: string | number | null,
+  first_name?: string | number | null,
+  middle_name?: string | number | null,
+  last_name?: string | number | null,
+  suffix?: string | number | null,
+  spouse_name?: string | number | null,
+  org_name?: string | number | null,
+  job_title?: string | number | null,
+  addressee?: string | number | null,
+  salutation?: string | number | null,
+  sort_name?: string | number | null,
+  constituent_interest_level_id?: string | number | null,
+  constituent_interest_level_name?: string | number | null,
+  constituent_rating_id?: string | number | null,
+  constituent_rating_name?: string | number | null,
+  is_deceased?: boolean | number | string | null,
+  deceased_date?: string | number | null,
+  annual_report_name?: string | number | null,
+  birthday?: string | number | null,
+  gender?: string | number | null,
+  maiden_name?: string | number | null,
+  nick_name?: string | number | null,
+  spouse_nick_name?: string | number | null,
+  date_added?: string | number | null,
+  alt_salutation?: string | number | null,
+  alt_addressee?: string | number | null,
+  honorary_name?: string | number | null,
+  assistant_name?: string | number | null,
+  marital_status_id?: string | number | null,
+  marital_status_name?: string | number | null,
+  is_anon?: boolean | number | string | null,
+  created_at?: string | number | null,
+  updated_at?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listCategories
+
+`constituents.listCategories`
+
+List the categories of one constituent with the keywords they have in each.
+
+**Risk:** `read`
+
+```ts
+await corsair.littlegreenlight.api.constituents.listCategories({ constituent_id: 959480 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `constituent_id` | `string \| number` | Yes | Id of the constituent, from constituents.search. |
+| `limit` | `number` | No | How many to give. Left out, it is 25. |
+| `offset` | `number` | No | How many to skip: next_item of the page before. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `api_version` | `number \| string \| null` | No | — |
+| `items_count` | `number \| string \| null` | No | — |
+| `total_items` | `number \| string \| null` | No | — |
+| `limit` | `number \| string \| null` | No | — |
+| `offset` | `number \| string \| null` | No | — |
+| `next_item` | `number \| string \| null` | No | — |
+| `next_link` | `string \| number \| null` | No | — |
+| `item_type` | `string \| number \| null` | No | — |
+| `items` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id?: string | number | null,
+  item_type?: string | number | null,
+  name?: string | number | null,
+  key?: string | number | null,
+  facet_type?: string | number | null,
+  ordinal?: number | string | null,
+  removable?: boolean | number | string | null,
+  editable?: boolean | number | string | null,
+  display_format?: string | number | null,
+  keywords?: {
+    id?: string | number | null,
+    category_id?: string | number | null,
+    name?: string | number | null,
+    description?: string | number | null,
+    short_code?: string | number | null,
+    ordinal?: number | string | null,
+    removable?: boolean | number | string | null,
+    can_change?: boolean | number | string | null,
+    can_select?: boolean | number | string | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## removeKeyword
+
+`constituents.removeKeyword`
+
+Take a keyword off a constituent. The keyword itself stays. Marks such as Do not email are keywords too: take one off only when the person asked for it. If the account is linked to Mailchimp or Constant Contact, a linked category changes there too.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.littlegreenlight.api.constituents.removeKeyword({ id: 12359, constituent_id: 959480 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Id of the keyword. |
+| `constituent_id` | `string \| number` | Yes | Id of the constituent, from constituents.search. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `success` | Yes | — |
+
+
+
+---
+
+## replaceDetails
+
+`constituents.replaceDetails`
+
+Remove all email addresses, phone numbers, addresses, web addresses, relationships, class affiliations or groups of a constituent, and put new ones in their place. Each remove_previous value takes away every earlier entry of its kind. Read constituents.get first.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.littlegreenlight.api.constituents.replaceDetails({
+	id: 959628,
+	remove_previous_email_addresses: true,
+	email_addresses: [{ address: 'joe.new@example.org' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Its id. |
+| `remove_previous_email_addresses` | `boolean` | No | true removes all email addresses there now. |
+| `email_addresses` | `object[]` | No | Email addresses to put in their place. |
+| `remove_previous_phone_numbers` | `boolean` | No | true removes all phone numbers there now. |
+| `phone_numbers` | `object[]` | No | Phone numbers to put in their place. |
+| `remove_previous_street_addresses` | `boolean` | No | true removes all street addresses there now. |
+| `street_addresses` | `object[]` | No | Street addresses to put in their place. |
+| `remove_previous_web_addresses` | `boolean` | No | true removes all web addresses there now. |
+| `web_addresses` | `object[]` | No | Web addresses to put in their place. |
+| `remove_previous_relationships` | `boolean` | No | true removes all relationships there now. |
+| `relationships` | `object[]` | No | Relationships to other constituents to put in their place. |
+| `remove_previous_class_affiliations` | `boolean` | No | true removes all class affiliations there now. |
+| `class_affiliations` | `object[]` | No | Class affiliations to put in their place. |
+| `remove_previous_groups` | `boolean` | No | true removes all groups there now. |
+| `groups` | `object[]` | No | Groups to put in their place. |
+
+<AccordionGroup>
+<Accordion title="email_addresses full type">
+
+```text
+{
+  address: string,
+  email_address_type_id?: string | number,
+  email_type_name?: string,
+  is_preferred?: boolean,
+  not_current?: boolean
+}[]
+```
+</Accordion>
+
+<Accordion title="phone_numbers full type">
+
+```text
+{
+  number: string,
+  phone_number_type_id?: string | number,
+  phone_type_name?: string,
+  is_preferred?: boolean,
+  not_current?: boolean
+}[]
+```
+</Accordion>
+
+<Accordion title="street_addresses full type">
+
+```text
+{
+  street?: string,
+  street_address_type_id?: string | number,
+  street_type_name?: string,
+  city?: string,
+  state?: string,
+  postal_code?: string,
+  county?: string,
+  country?: string,
+  seasonal_from?: string,
+  seasonal_to?: string,
+  seasonal?: boolean,
+  is_preferred?: boolean,
+  not_current?: boolean
+}[]
+```
+</Accordion>
+
+<Accordion title="web_addresses full type">
+
+```text
+{
+  url: string,
+  web_address_type_id?: string | number,
+  web_address_type_name?: string,
+  is_preferred?: boolean
+}[]
+```
+</Accordion>
+
+<Accordion title="relationships full type">
+
+```text
+{
+  related_constituent_id: string | number,
+  relationship_type_id?: string | number,
+  name?: string,
+  description?: string,
+  reciprocal_id?: string | number,
+  rec_name?: string,
+  reciprocal_description?: string,
+  share_address?: number | string,
+  share_phone?: number | string,
+  auto_soft_credit?: boolean,
+  also_acknowledge?: boolean
+}[]
+```
+</Accordion>
+
+<Accordion title="class_affiliations full type">
+
+```text
+{
+  class_affiliation_type_id: string | number,
+  year?: number | string,
+  note?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="groups full type">
+
+```text
+{
+  group_id?: string | number,
+  group_name?: string,
+  date_start?: string,
+  date_end?: string,
+  is_current?: boolean
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `api_version` | `number \| string \| null` | No | — |
+| `id` | `string \| number` | Yes | — |
+| `external_constituent_id` | `string \| number \| null` | No | — |
+| `is_org` | `boolean \| number \| string \| null` | No | — |
+| `constituent_contact_type_id` | `string \| number \| null` | No | — |
+| `constituent_contact_type_name` | `string \| number \| null` | No | — |
+| `prefix` | `string \| number \| null` | No | — |
+| `first_name` | `string \| number \| null` | No | — |
+| `middle_name` | `string \| number \| null` | No | — |
+| `last_name` | `string \| number \| null` | No | — |
+| `suffix` | `string \| number \| null` | No | — |
+| `spouse_name` | `string \| number \| null` | No | — |
+| `org_name` | `string \| number \| null` | No | — |
+| `job_title` | `string \| number \| null` | No | — |
+| `addressee` | `string \| number \| null` | No | — |
+| `salutation` | `string \| number \| null` | No | — |
+| `sort_name` | `string \| number \| null` | No | — |
+| `constituent_interest_level_id` | `string \| number \| null` | No | — |
+| `constituent_interest_level_name` | `string \| number \| null` | No | — |
+| `constituent_rating_id` | `string \| number \| null` | No | — |
+| `constituent_rating_name` | `string \| number \| null` | No | — |
+| `is_deceased` | `boolean \| number \| string \| null` | No | — |
+| `deceased_date` | `string \| number \| null` | No | — |
+| `annual_report_name` | `string \| number \| null` | No | — |
+| `birthday` | `string \| number \| null` | No | — |
+| `gender` | `string \| number \| null` | No | — |
+| `maiden_name` | `string \| number \| null` | No | — |
+| `nick_name` | `string \| number \| null` | No | — |
+| `spouse_nick_name` | `string \| number \| null` | No | — |
+| `date_added` | `string \| number \| null` | No | — |
+| `alt_salutation` | `string \| number \| null` | No | — |
+| `alt_addressee` | `string \| number \| null` | No | — |
+| `honorary_name` | `string \| number \| null` | No | — |
+| `assistant_name` | `string \| number \| null` | No | — |
+| `marital_status_id` | `string \| number \| null` | No | — |
+| `marital_status_name` | `string \| number \| null` | No | — |
+| `is_anon` | `boolean \| number \| string \| null` | No | — |
+| `created_at` | `string \| number \| null` | No | — |
+| `updated_at` | `string \| number \| null` | No | — |
+| `class_affiliations` | `object[] \| null` | No | — |
+| `relationships` | `object[] \| null` | No | — |
+| `email_addresses` | `object[] \| null` | No | — |
+| `phone_numbers` | `object[] \| null` | No | — |
+| `street_addresses` | `object[] \| null` | No | — |
+| `web_addresses` | `object[] \| null` | No | — |
+| `categories` | `object[] \| null` | No | — |
+| `groups` | `object[] \| null` | No | — |
+| `memberships` | `object[] \| null` | No | — |
+| `custom_attrs` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="class_affiliations full type">
+
+```text
+{
+  id?: string | number | null,
+  constituent_id?: string | number | null,
+  class_affiliation_type_id?: string | number | null,
+  year?: number | string | null,
+  note?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="relationships full type">
+
+```text
+{
+  id?: string | number | null,
+  relationship_type_id?: string | number | null,
+  constituent_id?: string | number | null,
+  related_constituent_id?: string | number | null,
+  name?: string | number | null,
+  description?: string | number | null,
+  auto_soft_credit?: boolean | number | string | null,
+  also_acknowledge?: boolean | number | string | null,
+  share_address?: number | string | null,
+  share_phone?: number | string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="email_addresses full type">
+
+```text
+{
+  id?: string | number | null,
+  address?: string | number | null,
+  email_address_type_id?: string | number | null,
+  email_type_name?: string | number | null,
+  is_preferred?: boolean | number | string | null,
+  not_current?: boolean | number | string | null,
+  created_at?: string | number | null,
+  updated_at?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="phone_numbers full type">
+
+```text
+{
+  id?: string | number | null,
+  number?: string | number | null,
+  phone_number_type_id?: string | number | null,
+  phone_type_name?: string | number | null,
+  is_preferred?: boolean | number | string | null,
+  not_current?: boolean | number | string | null,
+  created_at?: string | number | null,
+  updated_at?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="street_addresses full type">
+
+```text
+{
+  id?: string | number | null,
+  street?: string | number | null,
+  city?: string | number | null,
+  state?: string | number | null,
+  country?: string | number | null,
+  postal_code?: string | number | null,
+  county?: string | number | null,
+  street_address_type_id?: string | number | null,
+  street_type_name?: string | number | null,
+  is_preferred?: boolean | number | string | null,
+  not_current?: boolean | number | string | null,
+  seasonal_from?: string | number | null,
+  seasonal_to?: string | number | null,
+  seasonal?: boolean | number | string | null,
+  lat?: number | string | null,
+  lng?: number | string | null,
+  zip5?: string | number | null,
+  verified?: boolean | number | string | null,
+  verified_on?: string | number | null,
+  created_at?: string | number | null,
+  updated_at?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="web_addresses full type">
+
+```text
+{
+  id?: string | number | null,
+  url?: string | number | null,
+  web_address_type_id?: string | number | null,
+  web_address_type_name?: string | number | null,
+  is_preferred?: boolean | number | string | null,
+  created_at?: string | number | null,
+  updated_at?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="categories full type">
+
+```text
+{
+  id?: string | number | null,
+  item_type?: string | number | null,
+  name?: string | number | null,
+  key?: string | number | null,
+  facet_type?: string | number | null,
+  ordinal?: number | string | null,
+  removable?: boolean | number | string | null,
+  editable?: boolean | number | string | null,
+  display_format?: string | number | null,
+  keywords?: {
+    id?: string | number | null,
+    category_id?: string | number | null,
+    name?: string | number | null,
+    description?: string | number | null,
+    short_code?: string | number | null,
+    ordinal?: number | string | null,
+    removable?: boolean | number | string | null,
+    can_change?: boolean | number | string | null,
+    can_select?: boolean | number | string | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="groups full type">
+
+```text
+{
+  id?: string | number | null,
+  constituent_id?: string | number | null,
+  group_id?: string | number | null,
+  group_name?: string | number | null,
+  date_start?: string | number | null,
+  date_end?: string | number | null,
+  is_current?: boolean | number | string | null,
+  created_at?: string | number | null,
+  updated_at?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="memberships full type">
+
+```text
+{
+  id?: string | number | null,
+  constituent_id?: string | number | null,
+  membership_level_id?: string | number | null,
+  membership_level_name?: string | number | null,
+  date_start?: string | number | null,
+  finish_date?: string | number | null,
+  note?: string | number | null,
+  created_at?: string | number | null,
+  updated_at?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="custom_attrs full type">
+
+```text
+{
+  id?: string | number | null,
+  classification?: string | number | null,
+  name?: string | number | null,
+  key?: string | number | null,
+  ordinal?: number | string | null,
+  value?: string | number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## search
+
+`constituents.search`
+
+Find active constituents by name, email, phone, address, keyword, membership, group, list or custom attribute. Every term has to match. expand adds contact details and more to each result.
+
+**Risk:** `read`
+
+```ts
+await corsair.littlegreenlight.api.constituents.search({ name: 'brady', state: 'WA', updated_from: '2026-01-01' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | No | Part of any name. |
+| `eaddr` | `string` | No | Part of an email address. |
+| `phone_number` | `string` | No | Part of a phone number. |
+| `street` | `string` | No | Part of the street. |
+| `city` | `string` | No | The city, in full. |
+| `state` | `string` | No | The state, in two letters. |
+| `postal_code` | `string` | No | Postal code, or its first digits. |
+| `country` | `string` | No | Part of the country. |
+| `keyword` | `string` | No | Has this keyword: an id from keywords.list. |
+| `updated_from` | `string \| string` | No | Changed from this moment on. |
+| `updated_to` | `string \| string` | No | Changed up to this moment. |
+| `membership_status` | `0 \| 1` | No | 1 for active members, 0 for lapsed ones. |
+| `membership_level` | `string` | No | Ids from membershipLevels.list, with commas. |
+| `membership_end_date_from` | `string` | No | The latest membership ends from this day on. |
+| `membership_end_date_to` | `string` | No | The latest membership ends up to this day. |
+| `external_id` | `string` | No | Your own id: eq\|A17 is equal, ne\|A17 is not, co\|A1 contains, nc\|A1 does not contain, bl is blank, nb is not blank. |
+| `constituent_type` | `0 \| 1` | No | 0 for people, 1 for organizations. |
+| `groups` | `string` | No | Ids from groups.list, with commas. |
+| `class` | `string` | No | Class affiliation type ids and years: 516,517\|2000 to 2009. |
+| `custom_attr` | `string` | No | Text attribute as key\|op\|value: background_info\|ft\|grant. ft contains, nft does not contain, eq, ne, sw starts with, bl blank, nb not blank. Keys are in attributes.list. |
+| `custom_attr_from` | `string` | No | Date attribute from this day on: key\|2026-01-01. |
+| `custom_attr_to` | `string` | No | Date attribute up to this day: key\|2026-12-31. |
+| `custom_attr_int` | `string` | No | Number attribute as key\|op\|number: score\|gte\|5, or score\|btw\|5\|50. |
+| `lists` | `string` | No | Ids from lists.list, with commas. |
+| `expand` | `(class_affiliations \| relationships \| street_addresses \| phone_numbers \| email_addresses \| web_addresses \| categories \| groups \| memberships \| custom_attrs)[]` | No | What to add to each result. |
+| `sort` | `name \| name! \| external_id \| external_id! \| lgl_id \| lgl_id! \| date_created \| date_created! \| date_updated \| date_updated! \| membership_level \| membership_level! \| membership_end_date_from \| membership_end_date_from!` | No | Order of the results. An exclamation mark turns it around: name!. |
+| `limit` | `number` | No | How many to give. Left out, it is 25. |
+| `offset` | `number` | No | How many to skip: next_item of the page before. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `api_version` | `number \| string \| null` | No | — |
+| `items_count` | `number \| string \| null` | No | — |
+| `total_items` | `number \| string \| null` | No | — |
+| `limit` | `number \| string \| null` | No | — |
+| `offset` | `number \| string \| null` | No | — |
+| `next_item` | `number \| string \| null` | No | — |
+| `next_link` | `string \| number \| null` | No | — |
+| `item_type` | `string \| number \| null` | No | — |
+| `items` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id?: string | number | null,
+  external_constituent_id?: string | number | null,
+  is_org?: boolean | number | string | null,
+  constituent_contact_type_id?: string | number | null,
+  constituent_contact_type_name?: string | number | null,
+  prefix?: string | number | null,
+  first_name?: string | number | null,
+  middle_name?: string | number | null,
+  last_name?: string | number | null,
+  suffix?: string | number | null,
+  spouse_name?: string | number | null,
+  org_name?: string | number | null,
+  job_title?: string | number | null,
+  addressee?: string | number | null,
+  salutation?: string | number | null,
+  sort_name?: string | number | null,
+  constituent_interest_level_id?: string | number | null,
+  constituent_interest_level_name?: string | number | null,
+  constituent_rating_id?: string | number | null,
+  constituent_rating_name?: string | number | null,
+  is_deceased?: boolean | number | string | null,
+  deceased_date?: string | number | null,
+  annual_report_name?: string | number | null,
+  birthday?: string | number | null,
+  gender?: string | number | null,
+  maiden_name?: string | number | null,
+  nick_name?: string | number | null,
+  spouse_nick_name?: string | number | null,
+  date_added?: string | number | null,
+  alt_salutation?: string | number | null,
+  alt_addressee?: string | number | null,
+  honorary_name?: string | number | null,
+  assistant_name?: string | number | null,
+  marital_status_id?: string | number | null,
+  marital_status_name?: string | number | null,
+  is_anon?: boolean | number | string | null,
+  created_at?: string | number | null,
+  updated_at?: string | number | null,
+  class_affiliations?: {
+    id?: string | number | null,
+    constituent_id?: string | number | null,
+    class_affiliation_type_id?: string | number | null,
+    year?: number | string | null,
+    note?: string | number | null
+  }[] | null,
+  relationships?: {
+    id?: string | number | null,
+    relationship_type_id?: string | number | null,
+    constituent_id?: string | number | null,
+    related_constituent_id?: string | number | null,
+    name?: string | number | null,
+    description?: string | number | null,
+    auto_soft_credit?: boolean | number | string | null,
+    also_acknowledge?: boolean | number | string | null,
+    share_address?: number | string | null,
+    share_phone?: number | string | null
+  }[] | null,
+  street_addresses?: {
+    id?: string | number | null,
+    street?: string | number | null,
+    city?: string | number | null,
+    state?: string | number | null,
+    country?: string | number | null,
+    postal_code?: string | number | null,
+    county?: string | number | null,
+    street_address_type_id?: string | number | null,
+    street_type_name?: string | number | null,
+    is_preferred?: boolean | number | string | null,
+    not_current?: boolean | number | string | null,
+    seasonal_from?: string | number | null,
+    seasonal_to?: string | number | null,
+    seasonal?: boolean | number | string | null,
+    lat?: number | string | null,
+    lng?: number | string | null,
+    zip5?: string | number | null,
+    verified?: boolean | number | string | null,
+    verified_on?: string | number | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null
+  }[] | null,
+  phone_numbers?: {
+    id?: string | number | null,
+    number?: string | number | null,
+    phone_number_type_id?: string | number | null,
+    phone_type_name?: string | number | null,
+    is_preferred?: boolean | number | string | null,
+    not_current?: boolean | number | string | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null
+  }[] | null,
+  email_addresses?: {
+    id?: string | number | null,
+    address?: string | number | null,
+    email_address_type_id?: string | number | null,
+    email_type_name?: string | number | null,
+    is_preferred?: boolean | number | string | null,
+    not_current?: boolean | number | string | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null
+  }[] | null,
+  web_addresses?: {
+    id?: string | number | null,
+    url?: string | number | null,
+    web_address_type_id?: string | number | null,
+    web_address_type_name?: string | number | null,
+    is_preferred?: boolean | number | string | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null
+  }[] | null,
+  categories?: {
+    id?: string | number | null,
+    item_type?: string | number | null,
+    name?: string | number | null,
+    key?: string | number | null,
+    facet_type?: string | number | null,
+    ordinal?: number | string | null,
+    removable?: boolean | number | string | null,
+    editable?: boolean | number | string | null,
+    display_format?: string | number | null,
+    keywords?: {
+      id?: string | number | null,
+      category_id?: string | number | null,
+      name?: string | number | null,
+      description?: string | number | null,
+      short_code?: string | number | null,
+      ordinal?: number | string | null,
+      removable?: boolean | number | string | null,
+      can_change?: boolean | number | string | null,
+      can_select?: boolean | number | string | null,
+      created_at?: string | number | null,
+      updated_at?: string | number | null
+    }[] | null
+  }[] | null,
+  groups?: {
+    id?: string | number | null,
+    constituent_id?: string | number | null,
+    group_id?: string | number | null,
+    group_name?: string | number | null,
+    date_start?: string | number | null,
+    date_end?: string | number | null,
+    is_current?: boolean | number | string | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null
+  }[] | null,
+  memberships?: {
+    id?: string | number | null,
+    constituent_id?: string | number | null,
+    membership_level_id?: string | number | null,
+    membership_level_name?: string | number | null,
+    date_start?: string | number | null,
+    finish_date?: string | number | null,
+    note?: string | number | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null
+  }[] | null,
+  custom_attrs?: {
+    id?: string | number | null,
+    classification?: string | number | null,
+    name?: string | number | null,
+    key?: string | number | null,
+    ordinal?: number | string | null,
+    value?: string | number | null
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`constituents.update`
+
+Change a constituent. What you leave out stays. Email addresses, phone numbers, addresses, relationships and groups you give are added to those there: to change one of them use its own operation, such as emailAddresses.update. Keywords are added too: constituents.removeKeyword takes one off.
+
+**Risk:** `write`
+
+```ts
+await corsair.littlegreenlight.api.constituents.update({
+	id: 959628,
+	is_org: false,
+	first_name: 'Joe',
+	last_name: 'Doe',
+	middle_name: 'Moe',
+	class_affiliations: [{ class_affiliation_type_id: '515', year: '2022' }],
+	relationships: [{ related_constituent_id: '959463', name: 'Family' }],
+	street_addresses: [{
+		street: '123 SE Tree',
+		city: 'Seattle',
+		state: 'WA',
+		postal_code: '98101',
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Its id. |
+| `external_constituent_id` | `string \| number` | No | Your own id for the constituent. |
+| `is_org` | `boolean` | No | true for an organization. Give org_name then. |
+| `constituent_contact_type_id` | `string \| number` | No | Id from types.list. |
+| `constituent_contact_type_name` | `string` | No | Exact name from types.list. Give this or the id. |
+| `prefix` | `string` | No | Prefix. |
+| `first_name` | `string` | No | First name. |
+| `middle_name` | `string` | No | Middle name. |
+| `last_name` | `string` | No | Last name. |
+| `suffix` | `string` | No | Suffix. |
+| `spouse_name` | `string` | No | Spouse/Partner. |
+| `org_name` | `string` | No | Organization name. |
+| `job_title` | `string` | No | Job title. |
+| `addressee` | `string` | No | Addressee/Label name. |
+| `salutation` | `string` | No | Salutation. |
+| `is_deceased` | `boolean` | No | true when the person has died. |
+| `deceased_date` | `string` | No | Day of death. |
+| `annual_report_name` | `string` | No | Annual report name. |
+| `birthday` | `string` | No | Birthday, such as 1954-03-27. |
+| `gender` | `string` | No | Gender. |
+| `maiden_name` | `string` | No | Maiden name. |
+| `nick_name` | `string` | No | Nickname. |
+| `spouse_nick_name` | `string` | No | Spouse nickname. |
+| `date_added` | `string` | No | Date added. |
+| `alt_salutation` | `string` | No | Alt salutation. |
+| `alt_addressee` | `string` | No | Alt addressee. |
+| `honorary_name` | `string` | No | Honorary name. |
+| `assistant_name` | `string` | No | Assistant name. |
+| `marital_status_id` | `string \| number` | No | Id from types.list. |
+| `marital_status_name` | `string` | No | Exact name from types.list. Give this or the id. |
+| `is_anon` | `boolean` | No | true when the donor wants to stay anonymous. |
+| `class_affiliations` | `object[]` | No | Class affiliations. They are added to those there. |
+| `relationships` | `object[]` | No | Relationships to other constituents. They are added to those there. |
+| `email_addresses` | `object[]` | No | Email addresses. They are added to those there. |
+| `phone_numbers` | `object[]` | No | Phone numbers. They are added to those there. |
+| `street_addresses` | `object[]` | No | Street addresses. They are added to those there. |
+| `web_addresses` | `object[]` | No | Web addresses. They are added to those there. |
+| `categories` | `object[]` | No | Categories with keywords. If the account is linked to Mailchimp or Constant Contact, categories decide who gets its emails: set those only when the person asked for it. |
+| `groups` | `object[]` | No | Groups. They are added to those there. |
+| `custom_attrs` | `object[]` | No | Custom attributes. |
+
+<AccordionGroup>
+<Accordion title="class_affiliations full type">
+
+```text
+{
+  class_affiliation_type_id: string | number,
+  year?: number | string,
+  note?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="relationships full type">
+
+```text
+{
+  related_constituent_id: string | number,
+  relationship_type_id?: string | number,
+  name?: string,
+  description?: string,
+  reciprocal_id?: string | number,
+  rec_name?: string,
+  reciprocal_description?: string,
+  share_address?: number | string,
+  share_phone?: number | string,
+  auto_soft_credit?: boolean,
+  also_acknowledge?: boolean
+}[]
+```
+</Accordion>
+
+<Accordion title="email_addresses full type">
+
+```text
+{
+  address: string,
+  email_address_type_id?: string | number,
+  email_type_name?: string,
+  is_preferred?: boolean,
+  not_current?: boolean
+}[]
+```
+</Accordion>
+
+<Accordion title="phone_numbers full type">
+
+```text
+{
+  number: string,
+  phone_number_type_id?: string | number,
+  phone_type_name?: string,
+  is_preferred?: boolean,
+  not_current?: boolean
+}[]
+```
+</Accordion>
+
+<Accordion title="street_addresses full type">
+
+```text
+{
+  street?: string,
+  street_address_type_id?: string | number,
+  street_type_name?: string,
+  city?: string,
+  state?: string,
+  postal_code?: string,
+  county?: string,
+  country?: string,
+  seasonal_from?: string,
+  seasonal_to?: string,
+  seasonal?: boolean,
+  is_preferred?: boolean,
+  not_current?: boolean
+}[]
+```
+</Accordion>
+
+<Accordion title="web_addresses full type">
+
+```text
+{
+  url: string,
+  web_address_type_id?: string | number,
+  web_address_type_name?: string,
+  is_preferred?: boolean
+}[]
+```
+</Accordion>
+
+<Accordion title="categories full type">
+
+```text
+{
+  name?: string,
+  key?: string,
+  keywords: {
+    name?: string,
+    short_code?: string
+  }[]
+}[]
+```
+</Accordion>
+
+<Accordion title="groups full type">
+
+```text
+{
+  group_id?: string | number,
+  group_name?: string,
+  date_start?: string,
+  date_end?: string,
+  is_current?: boolean
+}[]
+```
+</Accordion>
+
+<Accordion title="custom_attrs full type">
+
+```text
+{
+  key?: string,
+  value: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `api_version` | `number \| string \| null` | No | — |
+| `id` | `string \| number` | Yes | — |
+| `external_constituent_id` | `string \| number \| null` | No | — |
+| `is_org` | `boolean \| number \| string \| null` | No | — |
+| `constituent_contact_type_id` | `string \| number \| null` | No | — |
+| `constituent_contact_type_name` | `string \| number \| null` | No | — |
+| `prefix` | `string \| number \| null` | No | — |
+| `first_name` | `string \| number \| null` | No | — |
+| `middle_name` | `string \| number \| null` | No | — |
+| `last_name` | `string \| number \| null` | No | — |
+| `suffix` | `string \| number \| null` | No | — |
+| `spouse_name` | `string \| number \| null` | No | — |
+| `org_name` | `string \| number \| null` | No | — |
+| `job_title` | `string \| number \| null` | No | — |
+| `addressee` | `string \| number \| null` | No | — |
+| `salutation` | `string \| number \| null` | No | — |
+| `sort_name` | `string \| number \| null` | No | — |
+| `constituent_interest_level_id` | `string \| number \| null` | No | — |
+| `constituent_interest_level_name` | `string \| number \| null` | No | — |
+| `constituent_rating_id` | `string \| number \| null` | No | — |
+| `constituent_rating_name` | `string \| number \| null` | No | — |
+| `is_deceased` | `boolean \| number \| string \| null` | No | — |
+| `deceased_date` | `string \| number \| null` | No | — |
+| `annual_report_name` | `string \| number \| null` | No | — |
+| `birthday` | `string \| number \| null` | No | — |
+| `gender` | `string \| number \| null` | No | — |
+| `maiden_name` | `string \| number \| null` | No | — |
+| `nick_name` | `string \| number \| null` | No | — |
+| `spouse_nick_name` | `string \| number \| null` | No | — |
+| `date_added` | `string \| number \| null` | No | — |
+| `alt_salutation` | `string \| number \| null` | No | — |
+| `alt_addressee` | `string \| number \| null` | No | — |
+| `honorary_name` | `string \| number \| null` | No | — |
+| `assistant_name` | `string \| number \| null` | No | — |
+| `marital_status_id` | `string \| number \| null` | No | — |
+| `marital_status_name` | `string \| number \| null` | No | — |
+| `is_anon` | `boolean \| number \| string \| null` | No | — |
+| `created_at` | `string \| number \| null` | No | — |
+| `updated_at` | `string \| number \| null` | No | — |
+| `class_affiliations` | `object[] \| null` | No | — |
+| `relationships` | `object[] \| null` | No | — |
+| `email_addresses` | `object[] \| null` | No | — |
+| `phone_numbers` | `object[] \| null` | No | — |
+| `street_addresses` | `object[] \| null` | No | — |
+| `web_addresses` | `object[] \| null` | No | — |
+| `categories` | `object[] \| null` | No | — |
+| `groups` | `object[] \| null` | No | — |
+| `memberships` | `object[] \| null` | No | — |
+| `custom_attrs` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="class_affiliations full type">
+
+```text
+{
+  id?: string | number | null,
+  constituent_id?: string | number | null,
+  class_affiliation_type_id?: string | number | null,
+  year?: number | string | null,
+  note?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="relationships full type">
+
+```text
+{
+  id?: string | number | null,
+  relationship_type_id?: string | number | null,
+  constituent_id?: string | number | null,
+  related_constituent_id?: string | number | null,
+  name?: string | number | null,
+  description?: string | number | null,
+  auto_soft_credit?: boolean | number | string | null,
+  also_acknowledge?: boolean | number | string | null,
+  share_address?: number | string | null,
+  share_phone?: number | string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="email_addresses full type">
+
+```text
+{
+  id?: string | number | null,
+  address?: string | number | null,
+  email_address_type_id?: string | number | null,
+  email_type_name?: string | number | null,
+  is_preferred?: boolean | number | string | null,
+  not_current?: boolean | number | string | null,
+  created_at?: string | number | null,
+  updated_at?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="phone_numbers full type">
+
+```text
+{
+  id?: string | number | null,
+  number?: string | number | null,
+  phone_number_type_id?: string | number | null,
+  phone_type_name?: string | number | null,
+  is_preferred?: boolean | number | string | null,
+  not_current?: boolean | number | string | null,
+  created_at?: string | number | null,
+  updated_at?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="street_addresses full type">
+
+```text
+{
+  id?: string | number | null,
+  street?: string | number | null,
+  city?: string | number | null,
+  state?: string | number | null,
+  country?: string | number | null,
+  postal_code?: string | number | null,
+  county?: string | number | null,
+  street_address_type_id?: string | number | null,
+  street_type_name?: string | number | null,
+  is_preferred?: boolean | number | string | null,
+  not_current?: boolean | number | string | null,
+  seasonal_from?: string | number | null,
+  seasonal_to?: string | number | null,
+  seasonal?: boolean | number | string | null,
+  lat?: number | string | null,
+  lng?: number | string | null,
+  zip5?: string | number | null,
+  verified?: boolean | number | string | null,
+  verified_on?: string | number | null,
+  created_at?: string | number | null,
+  updated_at?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="web_addresses full type">
+
+```text
+{
+  id?: string | number | null,
+  url?: string | number | null,
+  web_address_type_id?: string | number | null,
+  web_address_type_name?: string | number | null,
+  is_preferred?: boolean | number | string | null,
+  created_at?: string | number | null,
+  updated_at?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="categories full type">
+
+```text
+{
+  id?: string | number | null,
+  item_type?: string | number | null,
+  name?: string | number | null,
+  key?: string | number | null,
+  facet_type?: string | number | null,
+  ordinal?: number | string | null,
+  removable?: boolean | number | string | null,
+  editable?: boolean | number | string | null,
+  display_format?: string | number | null,
+  keywords?: {
+    id?: string | number | null,
+    category_id?: string | number | null,
+    name?: string | number | null,
+    description?: string | number | null,
+    short_code?: string | number | null,
+    ordinal?: number | string | null,
+    removable?: boolean | number | string | null,
+    can_change?: boolean | number | string | null,
+    can_select?: boolean | number | string | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="groups full type">
+
+```text
+{
+  id?: string | number | null,
+  constituent_id?: string | number | null,
+  group_id?: string | number | null,
+  group_name?: string | number | null,
+  date_start?: string | number | null,
+  date_end?: string | number | null,
+  is_current?: boolean | number | string | null,
+  created_at?: string | number | null,
+  updated_at?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="memberships full type">
+
+```text
+{
+  id?: string | number | null,
+  constituent_id?: string | number | null,
+  membership_level_id?: string | number | null,
+  membership_level_name?: string | number | null,
+  date_start?: string | number | null,
+  finish_date?: string | number | null,
+  note?: string | number | null,
+  created_at?: string | number | null,
+  updated_at?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="custom_attrs full type">
+
+```text
+{
+  id?: string | number | null,
+  classification?: string | number | null,
+  name?: string | number | null,
+  key?: string | number | null,
+  ordinal?: number | string | null,
+  value?: string | number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

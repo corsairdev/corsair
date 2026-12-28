@@ -1,0 +1,344 @@
+---
+title: "Aryeo API: Order Forms"
+sidebarTitle: "Order Forms"
+description: "Aryeo API reference for Order Forms: 2 `aryeo.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Aryeo API reference](/plugins/aryeo/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## createSession
+
+`orderForms.createSession`
+
+Prepare a filled-in order form and get its link. The link opens without a sign-in and shows the data of the customer, so give it only to them. Nobody gets a message, and nothing is ordered until they send the form.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.aryeo.api.orderForms.createSession({
+	body: { order_form_id: '00000000-0000-4000-8000-000000000000', customer_id: '00000000-0000-4000-8000-000000000000', address_id: '00000000-0000-4000-8000-000000000000' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  order_form_id: number | string,
+  address_id?: number | string,
+  address_data?: {
+    latitude?: number | null,
+    longitude?: number | null,
+    street_number?: string | null,
+    street_name?: string | null,
+    unit_number?: string | null,
+    postal_code?: string | null,
+    city?: string | null,
+    city_region?: string | null,
+    county_or_parish?: string | null,
+    state_or_province?: string | null,
+    state_or_province_region?: string | null,
+    country?: string | null,
+    country_region?: string | null
+  },
+  customer_id?: number | string,
+  customer_group_id?: number | string | null,
+  customer_data?: {
+    email?: string,
+    first_name?: string | null,
+    last_name?: string | null,
+    phone?: string | null
+  },
+  coupon_ids?: (number | string)[],
+  step_visibility?: {
+    show_address_step?: boolean,
+    show_customer_step?: boolean
+  },
+  success_url?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string \| null` | No | — |
+| `data` | `object \| null` | No | — |
+| `timestamp` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  object?: string | null,
+  id?: number | string | null,
+  order_form?: {
+    object?: string | null,
+    id?: number | string | null,
+    title?: string | null,
+    type?: string | null,
+    url?: string | null,
+    is_public?: boolean | null,
+    thumbnail_url?: string | null,
+    use_territory_awareness?: boolean | null,
+    availability_style?: string | null,
+    slot_interval_minutes?: number | string | null,
+    use_automated_user_assignment?: boolean | null,
+    automated_user_assignment_strategy?: string | null,
+    show_user_names?: boolean | null,
+    require_upfront_payment?: boolean | null,
+    upfront_payment_percentage?: number | string | null,
+    use_instant_appointment_scheduling?: boolean | null,
+    form_settings?: Record<string, JsonValue> | null,
+    owner?: {
+      id?: number | string | null
+    } | null,
+    company?: {
+      id?: number | string | null
+    } | null
+  } | null,
+  address?: {
+    id?: number | string | null,
+    latitude?: number | string | null,
+    longitude?: number | string | null,
+    street_number?: string | null,
+    street_name?: string | null,
+    unit_number?: string | null,
+    postal_code?: string | null,
+    city?: string | null,
+    city_region?: string | null,
+    county_or_parish?: string | null,
+    state_or_province?: string | null,
+    state_or_province_region?: string | null,
+    country?: string | null,
+    country_region?: string | null,
+    timezone?: string | null,
+    unparsed_address?: string | null,
+    unparsed_address_part_one?: string | null,
+    unparsed_address_part_two?: string | null,
+    is_map_dirty?: boolean | null
+  } | null,
+  customer?: {
+    object?: string | null,
+    id?: number | string | null,
+    type?: string | null,
+    name?: string | null,
+    email?: string | null,
+    phone?: string | null,
+    website_url?: string | null,
+    logo_url?: string | null,
+    office_name?: string | null,
+    license_number?: string | null,
+    timezone?: string | null,
+    currency?: string | null,
+    slug?: string | null,
+    order_page_url?: string | null,
+    feature_flags?: string[] | null,
+    order_page_background_color?: string | null,
+    social_profiles?: {
+      facebook_profile_url?: string | null,
+      instagram_profile_url?: string | null,
+      twitter_profile_url?: string | null,
+      linkedin_profile_url?: string | null,
+      zillow_profile_url?: string | null
+    } | null | null,
+    default_order_form?: {
+      id?: number | string | null
+    } | null,
+    use_territory_awareness?: boolean | null,
+    availability_style?: string | null,
+    slot_interval_minutes?: number | string | null,
+    use_automated_user_assignment?: boolean | null,
+    automated_user_assignment_strategy?: string | null,
+    show_user_names?: boolean | null,
+    use_instant_appointment_scheduling?: boolean | null,
+    allow_order_cancellation?: boolean | null,
+    order_forms?: {
+      id?: number | string | null
+    }[] | null,
+    owner?: {
+      id?: number | string | null
+    } | null,
+    users?: {
+      id?: number | string | null
+    }[] | null,
+    is_brokerage_or_brokerage_agent?: boolean | null,
+    avatar_url?: string | null,
+    internal_notes?: string | null,
+    team_members?: {
+      id?: number | string | null
+    }[] | null,
+    customer_group?: string | null,
+    custom_field_entries?: Record<string, JsonValue>[] | null,
+    created_at?: string | null,
+    has_restricted_photographers?: boolean | null,
+    is_payroll_enabled?: boolean | null,
+    is_visible?: boolean | null,
+    order_index?: number | string | null
+  } | null,
+  coupons?: {
+    id?: number | string | null,
+    name?: string | null,
+    is_active?: boolean | null,
+    is_percent_off?: boolean | null,
+    percent_off?: number | string | null,
+    amount_off?: number | string | null,
+    amount_off_formatted?: string | null,
+    promotion_codes?: {
+      id?: number | string | null,
+      code?: string | null,
+      times_redeemed?: number | string | null,
+      start_at?: string | null,
+      end_at?: string | null,
+      max_redemptions?: number | string | null,
+      max_redemptions_per_customer?: number | string | null,
+      first_time_only?: boolean | null,
+      minimum_amount?: number | string | null,
+      is_portal_mobile_app_only?: boolean | null
+    }[] | null,
+    discountables?: {
+      object?: string | null,
+      id?: number | string | null,
+      discountable?: {
+        id?: number | string | null
+      } | null
+    }[] | null,
+    times_redeemed?: number | string | null,
+    created_at?: string | null
+  }[] | null,
+  show_header?: boolean | null,
+  step_visibility?: {
+    show_address_step?: boolean | null,
+    show_customer_step?: boolean | null
+  } | null,
+  product_filters?: {
+    filter_by_square_feet?: boolean | null,
+    filter_by_list_price?: boolean | null
+  } | null,
+  success_url?: string | null,
+  url?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`orderForms.list`
+
+List the order forms that customers book with.
+
+**Risk:** `read`
+
+```ts
+await corsair.aryeo.api.orderForms.list({ per_page: 25, page: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `per_page` | `number` | No | How many on a page. Aryeo takes 50 when you leave it out, and 100 at most. |
+| `page` | `number` | No | Which page, from 1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string \| null` | No | — |
+| `data` | `object[] \| null` | No | — |
+| `meta` | `object \| null` | No | — |
+| `links` | `object \| null` | No | — |
+| `timestamp` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  object?: string | null,
+  id?: number | string | null,
+  title?: string | null,
+  type?: string | null,
+  url?: string | null,
+  is_public?: boolean | null,
+  thumbnail_url?: string | null,
+  use_territory_awareness?: boolean | null,
+  availability_style?: string | null,
+  slot_interval_minutes?: number | string | null,
+  use_automated_user_assignment?: boolean | null,
+  automated_user_assignment_strategy?: string | null,
+  show_user_names?: boolean | null,
+  require_upfront_payment?: boolean | null,
+  upfront_payment_percentage?: number | string | null,
+  use_instant_appointment_scheduling?: boolean | null,
+  form_settings?: Record<string, JsonValue> | null,
+  owner?: {
+    id?: number | string | null
+  } | null,
+  company?: {
+    id?: number | string | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  total?: number | string | null,
+  per_page?: number | string | null,
+  current_page?: number | string | null,
+  last_page?: number | string | null,
+  from?: number | string | null,
+  to?: number | string | null,
+  path?: string | null,
+  links?: {
+    url?: string | null,
+    label?: string | null,
+    active?: boolean | null,
+    page?: number | string | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  first?: string | null,
+  last?: string | null,
+  prev?: string | null,
+  next?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -551,6 +551,20 @@ it('never returns a signing key, nor a token in a webhook address', async () => 
 		WebhookType: 'Work',
 	});
 });
+it('hides a path that is gone once the address is read', async () => {
+	for (const saved of [
+		'https://example.org/private/..',
+		'https://example.org/private/%2e%2e/',
+		'https://example.org\\private\\..',
+	]) {
+		reply(Response.json({ TargetUrl: saved, WebhookType: 'Work' }));
+		expect(
+			await app.karbon.api.webhookSubscriptions.get({
+				WebhookType: 'Work',
+			}),
+		).toMatchObject({ TargetUrl: 'https://example.org/***' });
+	}
+});
 it('says which field Karbon refused, without its sentence', async () => {
 	reply(
 		Response.json(

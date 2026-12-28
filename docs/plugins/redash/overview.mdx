@@ -1,0 +1,137 @@
+---
+title: "Redash plugin"
+sidebarTitle: "Overview"
+description: "Work with your Redash: find and run queries, read their results, run SQL on your data sources, build charts and dashboards, set schedules and alerts, and manage users, groups and access."
+---
+
+Use **Redash** through Corsair: one client, typed API calls.
+
+You need the address you open Redash at, such as https://redash.example.org, and your API key. In Redash, open your profile from the menu at the bottom left and copy the API Key. The key can do what you can: with the key of an administrator Corsair can also manage users, groups and data sources. Only a database user that can only read, set in the data source, keeps queries from changing data. A user of its own for Corsair in a group with view only access cannot write queries, but can run saved ones. The API key of a single query or of a shared dashboard does not work. Corsair has to reach the server over HTTPS, and Corsair Cloud reaches it from the internet.
+
+Made for Redash 10 and later on your own server. 26.9 or later is safest: older ones have known holes, such as public links that give away the keys of queries, and view only users who can run a text of their own. Redash does not check what a text does: queries.run and sql.run do everything the database user behind the data source may do, so both are marked destructive. queries.run takes the text of the query as well and sends it along, so whoever approves the call sees what will run, and a text that somebody saves at the same moment does not run. In three cases Redash takes the saved text instead, and the answer says when it was another one: for a user who may only view the data source, for a parameter of type text-pattern, and for a dropdown whose choices cannot be read. Several values joined by other signs than commas and plain quotes are refused, because the call would not show those signs. queries.setSchedule compares the text too, but only when it is called: each later run does what is saved by then. Whether a call asks first is up to the permissions set for Corsair, such as mode cautious. queries.getResult reads the last result without a run. A run that takes long comes back with status running and a jobId; look with jobs.get and do not start it again. A statement that gives no rows, such as an INSERT, is reported as done here, while Redash itself calls it an error. New queries and dashboards are drafts until published is set. The keys of queries, users and shared dashboards, invitation links and the secrets of data sources and destinations never come back. Redash does not sign the calls of its alerts, so there are no triggers.
+
+[Redash API reference](https://redash.io/help/user-guide/integrations-and-api/api)
+
+**What you get:**
+
+- 78 typed API operations
+
+## Setup
+
+<Steps>
+
+<Step title="Install">
+<CodeGroup>
+```bash npm
+npm install corsair @corsair-dev/redash better-sqlite3
+npm install --save-dev @types/better-sqlite3
+```
+```bash yarn
+yarn add corsair @corsair-dev/redash better-sqlite3
+yarn add --dev @types/better-sqlite3
+```
+```bash pnpm
+pnpm install corsair @corsair-dev/redash better-sqlite3
+pnpm install --save-dev @types/better-sqlite3
+```
+```bash bun
+bun add corsair @corsair-dev/redash better-sqlite3
+bun add --dev @types/better-sqlite3
+```
+</CodeGroup>
+
+</Step>
+
+<Step title="Add the plugin">
+```ts corsair.ts
+import Database from 'better-sqlite3';
+import { createCorsair } from 'corsair';
+import { redash } from '@corsair-dev/redash';
+
+export const corsair = createCorsair({
+	plugins: [
+		redash({
+			authType: 'api_key',
+		}),
+	],
+	database: new Database('corsair.db'),
+	kek: process.env.CORSAIR_KEK!,
+	multiTenancy: true,
+	hub: {
+		projectApiKey: process.env.CORSAIR_API_KEY!,
+		signingSecret: process.env.CORSAIR_SIGNING_SECRET!,
+	},
+});
+```
+
+With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick start](/quick-start) for KEK + Hub keys, and [Multi-tenancy](/concepts/multi-tenancy) for account isolation.
+
+</Step>
+
+<Step title="Choose authentication">
+<Tabs>
+<Tab title="API Key (Recommended)">
+
+Before the first authenticated call, store the Redash credentials for the selected tenant and account. Supply `api_key`, `base_url`. With Hub, enter the values together on the connect page. Keep secrets out of shell arguments. See [API key auth](/concepts/api-key).
+
+```ts
+redash({
+	authType: 'api_key',
+})
+```
+
+More: [API Key](/concepts/api-key)
+
+</Tab>
+</Tabs>
+
+</Step>
+
+<Step title="Connect a tenant">
+Mint a connect link and send the tenant to it. Hub hosts the page and delivers the result to your app — see [Connect / OAuth](/management/connect).
+
+```ts
+const { connectUrl } = await corsair.manage.connect.createLink({
+	plugin: 'redash',
+	tenantId: 'acme',
+});
+// redirect the user's browser to connectUrl
+```
+
+</Step>
+
+</Steps>
+
+## Example API calls
+
+**Read the last result of a query**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.redash.api.queries.getResult({ queryId: 12, limit: 50 });
+```
+
+
+**Save a query**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.redash.api.queries.create({ name: 'Revenue by month', dataSourceId: 1, query: 'select date_trunc(\'month\', placed_at) as month, sum(total) as revenue from orders group by 1 order by 1' });
+```
+
+
+See the full list on the [API](/plugins/redash/api) page.
+
+## What's next
+
+<CardGroup cols={2}>
+  <Card title="API reference" href="/plugins/redash/api">
+    Every `redash.api.*` operation with input and output types.
+  </Card>
+  <Card title="Connect / OAuth" href="/management/connect">
+    createLink, Hub delivery, and tenant connect flows.
+  </Card>
+  <Card title="Use with agents" href="/mcp-adapters/mcp-adapters">
+    Expose this plugin's operations as MCP tools.
+  </Card>
+</CardGroup>

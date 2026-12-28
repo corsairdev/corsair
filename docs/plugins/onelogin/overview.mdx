@@ -1,0 +1,145 @@
+---
+title: "OneLogin plugin"
+sidebarTitle: "Overview"
+description: "Manage users, roles, groups, apps, policies and MFA in OneLogin, and look through its sign-in and audit events."
+---
+
+Use **OneLogin** through Corsair: one client, typed API calls.
+
+**Create an API credential** in OneLogin under Developers, then API Credentials. You have to be an account owner or admin. The scope decides what works: Read Users and Read All only look, Manage Users changes people and groups, and Manage All is needed for roles, apps, policies and everything else. Any admin can delete or disable the credential at any time.
+
+**This decides who gets in where.** Roles give access to apps, groups decide the security policy, and mappings change both by themselves whenever a person changes. So even a new department can give or take access. A new mapping does nothing at once: it runs when a person is created or changed, or when somebody chooses Reapply Mappings in OneLogin. To try a new one, create it with `enabled` false, check some people with `mappings.test`, then switch it on. Don't switch off one that is in use to test a change: people can lose what it gave them. Test a copy.
+
+**It can reach further than OneLogin.** When a person is suspended, deleted or loses a role, an app with provisioning can suspend or delete their account there as well. The settings of the app in OneLogin say so.
+
+**A policy, a Smart Hook or an IP restriction can lock everybody out**, you included. Read the current one first and keep a second admin signed in.
+
+**Replace or change?** `users.update`, `apps.update`, `groups.update` and `policies.update` keep the fields you leave out. `mappings.update`, `appRules.update`, `hooks.update`, `privileges.update`, `authServers.update` and `roles.setApps` replace everything, so read first and send all of it back.
+
+**Lists come in pages.** `items` holds the page, `total` says how many there are, and `next_cursor` leads to the next one. `events.list` has its own cursor, in `pagination.next_cursor`.
+
+Passwords, temporary codes that skip a second factor, and the secrets of hardware tokens are not handled here. A code that a person reads out can be checked with `mfa.checkCode`. `mfa.enrollAndShow` returns the QR address of an authenticator app or the number for a phone call, for that person only. `users.sendInvite` lets a person set their own password. The client secret of an app is shown once, by `apps.create`.
+
+Smart Hooks of the type `user-migration` get passwords as people type them. They can be set up in OneLogin only, and what hooks write into their log isn't shown here.
+
+**What you get:**
+
+- 161 typed API operations
+
+## Setup
+
+<Steps>
+
+<Step title="Install">
+<CodeGroup>
+```bash npm
+npm install corsair @corsair-dev/onelogin better-sqlite3
+npm install --save-dev @types/better-sqlite3
+```
+```bash yarn
+yarn add corsair @corsair-dev/onelogin better-sqlite3
+yarn add --dev @types/better-sqlite3
+```
+```bash pnpm
+pnpm install corsair @corsair-dev/onelogin better-sqlite3
+pnpm install --save-dev @types/better-sqlite3
+```
+```bash bun
+bun add corsair @corsair-dev/onelogin better-sqlite3
+bun add --dev @types/better-sqlite3
+```
+</CodeGroup>
+
+</Step>
+
+<Step title="Add the plugin">
+```ts corsair.ts
+import Database from 'better-sqlite3';
+import { createCorsair } from 'corsair';
+import { onelogin } from '@corsair-dev/onelogin';
+
+export const corsair = createCorsair({
+	plugins: [
+		onelogin(),
+	],
+	database: new Database('corsair.db'),
+	kek: process.env.CORSAIR_KEK!,
+	multiTenancy: true,
+	hub: {
+		projectApiKey: process.env.CORSAIR_API_KEY!,
+		signingSecret: process.env.CORSAIR_SIGNING_SECRET!,
+	},
+});
+```
+
+With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick start](/quick-start) for KEK + Hub keys, and [Multi-tenancy](/concepts/multi-tenancy) for account isolation.
+
+</Step>
+
+<Step title="Choose authentication">
+<Tabs>
+<Tab title="API Key (Recommended)">
+
+Before the first authenticated call, store the OneLogin credentials for the selected tenant and account. Supply `api_key`, `subdomain`, `client_id`. With Hub, enter the values together on the connect page. Keep secrets out of shell arguments. See [API key auth](/concepts/api-key).
+
+```ts
+onelogin()
+```
+
+More: [API Key](/concepts/api-key)
+
+</Tab>
+</Tabs>
+
+</Step>
+
+<Step title="Connect a tenant">
+Mint a connect link and send the tenant to it. Hub hosts the page and delivers the result to your app — see [Connect / OAuth](/management/connect).
+
+```ts
+const { connectUrl } = await corsair.manage.connect.createLink({
+	plugin: 'onelogin',
+	tenantId: 'acme',
+});
+// redirect the user's browser to connectUrl
+```
+
+</Step>
+
+</Steps>
+
+## Example API calls
+
+**List people, or find them by email, name, app or your own ID**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.onelogin.api.users.list({ email: '*@example.com', limit: 20 });
+```
+
+
+**Create a group without members**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.onelogin.api.groups.create({
+	body: { name: 'Contractors', policy_id: 999999999 },
+});
+```
+
+
+See the full list on the [API](/plugins/onelogin/api) page.
+
+## What's next
+
+<CardGroup cols={2}>
+  <Card title="API reference" href="/plugins/onelogin/api">
+    Every `onelogin.api.*` operation with input and output types.
+  </Card>
+  <Card title="Connect / OAuth" href="/management/connect">
+    createLink, Hub delivery, and tenant connect flows.
+  </Card>
+  <Card title="Use with agents" href="/mcp-adapters/mcp-adapters">
+    Expose this plugin's operations as MCP tools.
+  </Card>
+</CardGroup>

@@ -9,11 +9,7 @@ export function hidden(raw: unknown) {
 	if (typeof raw !== 'string' || !raw) return raw;
 	const url = URL.canParse(raw) ? new URL(raw) : undefined;
 	if (!url?.host) return MARK;
-	const plain =
-		url.pathname === '/' &&
-		!url.search &&
-		!url.hash &&
-		!url.username &&
-		!url.password;
+	// Looked at as it was saved: read as an address, "/key/.." turns into "/".
+	const plain = /^[a-z][a-z0-9+.-]*:\/\/[^/\\?#@\s]+\/?$/i.test(raw);
 	return plain ? raw : `${url.protocol}//${url.host}/${MARK}`;
 }

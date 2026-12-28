@@ -1,0 +1,93 @@
+---
+title: "authentik API: Schedules"
+sidebarTitle: "Schedules"
+description: "authentik API reference for Schedules: 2 `authentik.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [authentik API reference](/plugins/authentik/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## list
+
+`schedules.list`
+
+Lists what authentik does again and again, when it runs next and how it went last.
+
+**Risk:** `read`
+
+```ts
+await corsair.authentik.api.schedules.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `search` | `string` | No | Words in the name |
+| `page` | `number` | No | Page number, from 1 |
+| `limit` | `number` | No | Records on one page. Left out, 25. The server may allow fewer |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `schedules` | `object[]` | Yes | — |
+| `total` | `number \| string \| null` | No | — |
+| `page` | `number \| string \| null` | No | — |
+| `pages` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="schedules full type">
+
+```text
+{
+  id: string,
+  name?: string | number | null,
+  description?: string | number | null,
+  crontab?: string | number | null,
+  paused?: boolean | number | string | null,
+  next_run?: string | number | null,
+  last_status?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## run
+
+`schedules.run`
+
+Runs a schedule now, on top of its usual times. A sync of a directory can change or remove many users.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.authentik.api.schedules.run({ scheduleId: 'c2e4f6a8-1b3d-4f5e-8a7c-9d0e1f2a3b4c' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `scheduleId` | `string` | Yes | Id of the schedule, from schedules.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `done` | `true` | Yes | — |
+
+
+
+---
+

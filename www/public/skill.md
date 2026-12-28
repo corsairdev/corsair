@@ -5,7 +5,7 @@ description: >-
   Use your person's own apps through Corsair, an MCP gateway: read and search
   their email, chat, issues, docs and calendar, and make changes (send, create,
   update, delete). Covers Gmail, Slack, GitHub, Linear, Notion, Google
-  Calendar, HubSpot and 1,000+ more over one MCP URL. Use it when your person
+  Calendar, HubSpot and 2,000+ more over one MCP URL. Use it when your person
   asks you to do something in one of their apps, to add or connect an app ("add
   Gmail"), or to set up Corsair.
 ---

@@ -15,7 +15,7 @@ import './mcp-gateway.css';
 const PATH = '/mcp-gateway';
 const TITLE = 'MCP gateway: one URL for Claude, ChatGPT and Cursor';
 const DESCRIPTION =
-	'An MCP gateway gives your AI agents one URL for all your apps. Corsair is a hosted MCP gateway: connect 1,000+ apps once and choose what needs your approval.';
+	'An MCP gateway gives your AI agents one URL for all your apps. Corsair is a hosted MCP gateway: connect 2,000+ apps once and choose what needs your approval.';
 // Change both only after a substantive edit to the page.
 const UPDATED = '2026-12-15';
 const UPDATED_LABEL = new Date(`${UPDATED}T00:00:00Z`).toLocaleDateString(
@@ -33,7 +33,7 @@ export const metadata: Metadata = {
 const URL_EXAMPLE = 'https://yourname.lug.dev/work';
 
 const DEFINITION =
-	'An MCP gateway is one server that sits between AI agents and the apps they use. Your agent connects to a single URL, and the gateway signs in to each app, passes requests on and enforces your rules. Corsair is a hosted MCP gateway: connect 1,000+ apps once, then paste one URL into Claude, ChatGPT, Cursor / Grok Build or Codex.';
+	'An MCP gateway is one server that sits between AI agents and the apps they use. Your agent connects to a single URL, and the gateway signs in to each app, passes requests on and enforces your rules. Corsair is a hosted MCP gateway: connect 2,000+ apps once, then paste one URL into Claude, ChatGPT, Cursor / Grok Build or Codex.';
 
 const SUBLINE =
 	'Connect your apps once, paste one URL into Claude, ChatGPT, Cursor / Grok Build or Codex, and choose what each agent may do.';
@@ -156,7 +156,7 @@ const FAQ: FaqItem[] = [
 	},
 	{
 		q: 'Is there a unified MCP server that connects all my apps?',
-		a: 'Yes. Corsair is one MCP server at one URL that reaches 1,000+ apps, including Gmail, Slack, GitHub, Notion, Linear and Google Calendar. You connect each app once in Corsair, then add the URL to any MCP client. The server shows at most 11 tools however many apps you connect.',
+		a: 'Yes. Corsair is one MCP server at one URL that reaches 2,000+ apps, including Gmail, Slack, GitHub, Notion, Linear and Google Calendar. You connect each app once in Corsair, then add the URL to any MCP client. The server shows at most 11 tools however many apps you connect.',
 	},
 	{
 		q: 'What is an MCP aggregator, router or proxy?',
@@ -293,7 +293,7 @@ export default function McpGatewayPage() {
 											<span className="sr-only">{a.name}</span>
 										</li>
 									))}
-									<li className="mg-more-apps">+ 1,000 more</li>
+									<li className="mg-more-apps">+ 2,000 more</li>
 								</ul>
 								<p className="mg-works">
 									Works in Claude · ChatGPT · Cursor / Grok Build · Codex

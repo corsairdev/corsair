@@ -1,0 +1,776 @@
+---
+title: "Little Green Light API: Gifts"
+sidebarTitle: "Gifts"
+description: "Little Green Light API reference for Gifts: 6 `littlegreenlight.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Little Green Light API reference](/plugins/littlegreenlight/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`gifts.create`
+
+Record a gift, pledge, in-kind gift or other income of a constituent. No payment is taken. A template in ack_template_name puts an acknowledgment among the drafts, and a person sends it from there. Relationships with automatic soft credit can credit a second person. With a tribute, a related gift is added to the honored person when they are a constituent, and a notification template puts a message to the recipient among the drafts.
+
+**Risk:** `write`
+
+```ts
+await corsair.littlegreenlight.api.gifts.create({
+	constituent_id: 959480,
+	received_amount: 100,
+	received_date: '2021-07-01',
+	gift_type_name: 'Gift',
+	gift_category_name: 'Donation',
+	campaign_name: 'Annual Giving',
+	fund_name: 'General',
+	appeal_name: 'Annual Appeal 2020',
+	payment_type_name: 'Credit Card',
+	deductible_amount: 100,
+	note: 'See other note',
+	ack_template_name: 'Donation Acknowledgment',
+	deposit_date: '2021-07-01',
+	deposited_amount: 100,
+	team_member: '1047042',
+	custom_fields: [{
+		name: 'Test Gift Field #2',
+		values: [{ name: 'v1' }],
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `constituent_id` | `string \| number` | Yes | Id of the constituent, from constituents.search. |
+| `external_id` | `string \| number` | No | Your own id for it. |
+| `is_anon` | `boolean` | No | true when the donor wants to stay anonymous. |
+| `gift_type_id` | `string \| number` | No | Id from giftTypes.list. |
+| `gift_type_name` | `string` | No | Exact name from giftTypes.list. Give this or the id. |
+| `gift_category_id` | `string \| number` | No | Id from giftCategories.list. |
+| `gift_category_name` | `string` | No | Exact name from giftCategories.list. Give this or the id. |
+| `campaign_id` | `string \| number` | No | Id from campaigns.list. |
+| `campaign_name` | `string` | No | Exact name from campaigns.list. Give this or the id. |
+| `fund_id` | `string \| number` | No | Id from funds.list. |
+| `fund_name` | `string` | No | Exact name from funds.list. Give this or the id. |
+| `appeal_id` | `string \| number` | No | Id from appeals.list. |
+| `appeal_name` | `string` | No | Exact name from appeals.list. Give this or the id. |
+| `event_id` | `string \| number` | No | Id from events.list. |
+| `event_name` | `string` | No | Exact name from events.list. Give this or the id. |
+| `received_amount` | `number \| string` | Yes | Amount in the currency of the account, such as 100 or 99.5. |
+| `received_date` | `string` | Yes | Day of the gift, such as 2026-12-01. |
+| `payment_type_id` | `string \| number` | No | Id from paymentTypes.list. |
+| `payment_type_name` | `string` | No | Exact name from paymentTypes.list. Give this or the id. |
+| `check_number` | `string` | No | Number of the check, or another reference. |
+| `deductible_amount` | `number \| string` | No | The part of the amount that is tax deductible, in the same unit. |
+| `in_kind_quantity` | `number \| string` | No | How many, for an in-kind gift. |
+| `note` | `string` | No | A note. |
+| `ack_template_name` | `string` | No | Name of the acknowledgment template, from mailingTemplates.list, or do_not_ack for none. |
+| `deposit_date` | `string` | No | Day it was deposited. |
+| `deposited_amount` | `number \| string` | No | Amount that reached the bank, in the same unit. |
+| `parent_gift_id` | `string \| number` | No | Id from gifts.search. |
+| `parent_external_id` | `string \| number` | No | Your own id of the gift this one belongs to. |
+| `auto_sync_to_qbo` | `boolean` | No | true puts the gift into the queue for QuickBooks Online, where a person sends it on. Left out, it is false. Defaults to false. |
+| `tribute_name` | `string` | No | Honorary - General, Memorial - General, or a tribute of your own. |
+| `tributee_name` | `string` | No | Who the gift honors. |
+| `tribute_dedication` | `string` | No | The tribute dedication note/text for a gift. |
+| `tribute_recipient_name` | `string` | No | Who should be told about the tribute. |
+| `tribute_recipient_salutation` | `string` | No | How to greet the person who should be told. |
+| `tribute_recipient_email` | `string` | No | Email address of the person who should be told. |
+| `tribute_recipient_address` | `string` | No | Postal address of the person who should be told. |
+| `tribute_recipient_notification_template` | `string` | No | Template for the message to that person. |
+| `team_member` | `string` | No | Team member: an id or email from teamMembers.list, or first and last name. |
+| `custom_fields` | `object[]` | No | Custom fields with their values. Values you give are added, unless remove_previous_values is true. |
+
+<AccordionGroup>
+<Accordion title="custom_fields full type">
+
+```text
+{
+  name?: string,
+  key?: string,
+  remove_previous_values?: boolean,
+  values: (
+    {
+      id: string | number
+    } | {
+      name: string
+    }
+  )[],
+  id?: string | number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `api_version` | `number \| string \| null` | No | — |
+| `id` | `string \| number` | Yes | — |
+| `constituent_id` | `string \| number \| null` | No | — |
+| `external_id` | `string \| number \| null` | No | — |
+| `is_anon` | `boolean \| number \| string \| null` | No | — |
+| `gift_type_id` | `string \| number \| null` | No | — |
+| `gift_type_name` | `string \| number \| null` | No | — |
+| `gift_category_id` | `string \| number \| null` | No | — |
+| `gift_category_name` | `string \| number \| null` | No | — |
+| `campaign_id` | `string \| number \| null` | No | — |
+| `campaign_name` | `string \| number \| null` | No | — |
+| `fund_id` | `string \| number \| null` | No | — |
+| `fund_name` | `string \| number \| null` | No | — |
+| `appeal_id` | `string \| number \| null` | No | — |
+| `appeal_name` | `string \| number \| null` | No | — |
+| `event_id` | `string \| number \| null` | No | — |
+| `event_name` | `string \| number \| null` | No | — |
+| `received_amount` | `number \| string \| null` | No | — |
+| `received_date` | `string \| number \| null` | No | — |
+| `payment_type_id` | `string \| number \| null` | No | — |
+| `payment_type_name` | `string \| number \| null` | No | — |
+| `check_number` | `string \| number \| null` | No | — |
+| `deductible_amount` | `number \| string \| null` | No | — |
+| `in_kind_quantity` | `number \| string \| null` | No | — |
+| `note` | `string \| number \| null` | No | — |
+| `ack_template_name` | `string \| number \| null` | No | — |
+| `deposit_date` | `string \| number \| null` | No | — |
+| `deposited_amount` | `number \| string \| null` | No | — |
+| `parent_gift_id` | `string \| number \| null` | No | — |
+| `parent_external_id` | `string \| number \| null` | No | — |
+| `auto_sync_to_qbo` | `boolean \| number \| string \| null` | No | — |
+| `tribute_name` | `string \| number \| null` | No | — |
+| `tributee_name` | `string \| number \| null` | No | — |
+| `tribute_dedication` | `string \| number \| null` | No | — |
+| `tribute_recipient_name` | `string \| number \| null` | No | — |
+| `tribute_recipient_salutation` | `string \| number \| null` | No | — |
+| `tribute_recipient_email` | `string \| number \| null` | No | — |
+| `tribute_recipient_address` | `string \| number \| null` | No | — |
+| `tribute_recipient_notification_template` | `string \| number \| null` | No | — |
+| `team_member_email` | `string \| number \| null` | No | — |
+| `custom_fields` | `object[] \| null` | No | — |
+| `created_at` | `string \| number \| null` | No | — |
+| `updated_at` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="custom_fields full type">
+
+```text
+{
+  id?: string | number | null,
+  item_type?: string | number | null,
+  name?: string | number | null,
+  key?: string | number | null,
+  facet_type?: string | number | null,
+  ordinal?: number | string | null,
+  removable?: boolean | number | string | null,
+  editable?: boolean | number | string | null,
+  values?: {
+    category_id?: string | number | null,
+    name?: string | number | null,
+    description?: string | number | null,
+    short_code?: string | number | null,
+    ordinal?: number | string | null,
+    removable?: boolean | number | string | null,
+    can_change?: boolean | number | string | null,
+    can_select?: boolean | number | string | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`gifts.delete`
+
+Delete a gift for good. It no longer counts for the donor or the campaign. No money is given back. If it was sent to QuickBooks, look there too: the reference does not say that it follows.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.littlegreenlight.api.gifts.delete({ id: 894875 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Its id. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `success` | Yes | — |
+
+
+
+---
+
+## get
+
+`gifts.get`
+
+Get one gift.
+
+**Risk:** `read`
+
+```ts
+await corsair.littlegreenlight.api.gifts.get({ id: 894875 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Its id. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `api_version` | `number \| string \| null` | No | — |
+| `id` | `string \| number` | Yes | — |
+| `constituent_id` | `string \| number \| null` | No | — |
+| `external_id` | `string \| number \| null` | No | — |
+| `is_anon` | `boolean \| number \| string \| null` | No | — |
+| `gift_type_id` | `string \| number \| null` | No | — |
+| `gift_type_name` | `string \| number \| null` | No | — |
+| `gift_category_id` | `string \| number \| null` | No | — |
+| `gift_category_name` | `string \| number \| null` | No | — |
+| `campaign_id` | `string \| number \| null` | No | — |
+| `campaign_name` | `string \| number \| null` | No | — |
+| `fund_id` | `string \| number \| null` | No | — |
+| `fund_name` | `string \| number \| null` | No | — |
+| `appeal_id` | `string \| number \| null` | No | — |
+| `appeal_name` | `string \| number \| null` | No | — |
+| `event_id` | `string \| number \| null` | No | — |
+| `event_name` | `string \| number \| null` | No | — |
+| `received_amount` | `number \| string \| null` | No | — |
+| `received_date` | `string \| number \| null` | No | — |
+| `payment_type_id` | `string \| number \| null` | No | — |
+| `payment_type_name` | `string \| number \| null` | No | — |
+| `check_number` | `string \| number \| null` | No | — |
+| `deductible_amount` | `number \| string \| null` | No | — |
+| `in_kind_quantity` | `number \| string \| null` | No | — |
+| `note` | `string \| number \| null` | No | — |
+| `ack_template_name` | `string \| number \| null` | No | — |
+| `deposit_date` | `string \| number \| null` | No | — |
+| `deposited_amount` | `number \| string \| null` | No | — |
+| `parent_gift_id` | `string \| number \| null` | No | — |
+| `parent_external_id` | `string \| number \| null` | No | — |
+| `auto_sync_to_qbo` | `boolean \| number \| string \| null` | No | — |
+| `tribute_name` | `string \| number \| null` | No | — |
+| `tributee_name` | `string \| number \| null` | No | — |
+| `tribute_dedication` | `string \| number \| null` | No | — |
+| `tribute_recipient_name` | `string \| number \| null` | No | — |
+| `tribute_recipient_salutation` | `string \| number \| null` | No | — |
+| `tribute_recipient_email` | `string \| number \| null` | No | — |
+| `tribute_recipient_address` | `string \| number \| null` | No | — |
+| `tribute_recipient_notification_template` | `string \| number \| null` | No | — |
+| `team_member_email` | `string \| number \| null` | No | — |
+| `custom_fields` | `object[] \| null` | No | — |
+| `created_at` | `string \| number \| null` | No | — |
+| `updated_at` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="custom_fields full type">
+
+```text
+{
+  id?: string | number | null,
+  item_type?: string | number | null,
+  name?: string | number | null,
+  key?: string | number | null,
+  facet_type?: string | number | null,
+  ordinal?: number | string | null,
+  removable?: boolean | number | string | null,
+  editable?: boolean | number | string | null,
+  values?: {
+    category_id?: string | number | null,
+    name?: string | number | null,
+    description?: string | number | null,
+    short_code?: string | number | null,
+    ordinal?: number | string | null,
+    removable?: boolean | number | string | null,
+    can_change?: boolean | number | string | null,
+    can_select?: boolean | number | string | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`gifts.list`
+
+List the gifts of one constituent in short, with amount and date. gifts.search and gifts.get have all fields.
+
+**Risk:** `read`
+
+```ts
+await corsair.littlegreenlight.api.gifts.list({ constituent_id: 959480 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `constituent_id` | `string \| number` | Yes | Id of the constituent, from constituents.search. |
+| `limit` | `number` | No | How many to give. Left out, it is 25. |
+| `offset` | `number` | No | How many to skip: next_item of the page before. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `api_version` | `number \| string \| null` | No | — |
+| `items_count` | `number \| string \| null` | No | — |
+| `total_items` | `number \| string \| null` | No | — |
+| `limit` | `number \| string \| null` | No | — |
+| `offset` | `number \| string \| null` | No | — |
+| `next_item` | `number \| string \| null` | No | — |
+| `next_link` | `string \| number \| null` | No | — |
+| `item_type` | `string \| number \| null` | No | — |
+| `items` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id?: string | number | null,
+  constituent_id?: string | number | null,
+  external_id?: string | number | null,
+  is_anon?: boolean | number | string | null,
+  gift_type_id?: string | number | null,
+  gift_type_name?: string | number | null,
+  gift_category_id?: string | number | null,
+  gift_category_name?: string | number | null,
+  campaign_id?: string | number | null,
+  campaign_name?: string | number | null,
+  fund_id?: string | number | null,
+  fund_name?: string | number | null,
+  appeal_id?: string | number | null,
+  appeal_name?: string | number | null,
+  event_id?: string | number | null,
+  event_name?: string | number | null,
+  received_amount?: number | string | null,
+  received_date?: string | number | null,
+  payment_type_id?: string | number | null,
+  payment_type_name?: string | number | null,
+  check_number?: string | number | null,
+  deductible_amount?: number | string | null,
+  in_kind_quantity?: number | string | null,
+  note?: string | number | null,
+  ack_template_name?: string | number | null,
+  deposit_date?: string | number | null,
+  deposited_amount?: number | string | null,
+  parent_gift_id?: string | number | null,
+  parent_external_id?: string | number | null,
+  auto_sync_to_qbo?: boolean | number | string | null,
+  tribute_name?: string | number | null,
+  tributee_name?: string | number | null,
+  tribute_dedication?: string | number | null,
+  tribute_recipient_name?: string | number | null,
+  tribute_recipient_salutation?: string | number | null,
+  tribute_recipient_email?: string | number | null,
+  tribute_recipient_address?: string | number | null,
+  tribute_recipient_notification_template?: string | number | null,
+  team_member_email?: string | number | null,
+  custom_fields?: {
+    id?: string | number | null,
+    item_type?: string | number | null,
+    name?: string | number | null,
+    key?: string | number | null,
+    facet_type?: string | number | null,
+    ordinal?: number | string | null,
+    removable?: boolean | number | string | null,
+    editable?: boolean | number | string | null,
+    values?: {
+      category_id?: string | number | null,
+      name?: string | number | null,
+      description?: string | number | null,
+      short_code?: string | number | null,
+      ordinal?: number | string | null,
+      removable?: boolean | number | string | null,
+      can_change?: boolean | number | string | null,
+      can_select?: boolean | number | string | null
+    }[] | null
+  }[] | null,
+  created_at?: string | number | null,
+  updated_at?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## search
+
+`gifts.search`
+
+Find gifts by date, amount, type, fund, campaign, appeal, event or category. Every term has to match. expand adds names and contact details of the donor.
+
+**Risk:** `read`
+
+```ts
+await corsair.littlegreenlight.api.gifts.search({ date_from: '2026-01-01', date_to: '2026-12-31', gift_types: 'in|1,7' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `date_from` | `string` | No | Given from this day on. |
+| `date_to` | `string` | No | Given up to this day. |
+| `gift_types` | `string` | No | in\|1,7 for these gift types, ni\|1,7 for all others. Ids are in giftTypes.list. |
+| `gift_amount` | `string` | No | Amount: gte\|100 for at least, lte\|100 for at most, eq\|100 for exactly, btw\|100\|1000 for between. |
+| `payment_types` | `string` | No | in\|3,4, ni\|3,4, or bl for none. Ids are in paymentTypes.list. |
+| `campaigns` | `string` | No | in\|3,4, ni\|3,4, or bl for none. Ids are in campaigns.list. |
+| `funds` | `string` | No | in\|3,4, ni\|3,4, or bl for none. Ids are in funds.list. |
+| `appeals` | `string` | No | in\|3,4, ni\|3,4, or bl for none. Ids are in appeals.list. |
+| `appeal_types` | `string` | No | in\|3,4 or ni\|3,4, by the type of the appeal. |
+| `events` | `string` | No | in\|3,4, ni\|3,4, or bl for none. Ids are in events.list. |
+| `event_types` | `string` | No | in\|3,4 or ni\|3,4, by the type of the event. |
+| `categories` | `string` | No | in\|3,4, ni\|3,4, or bl for none. Ids are in giftCategories.list. |
+| `constituent_type` | `0 \| 1` | No | 0 for gifts of people, 1 for gifts of organizations. |
+| `gift_ids` | `string` | No | Ids of gifts, with commas. |
+| `external_gift_ids` | `string` | No | Your own ids, with commas: in\|A1,A2. ni for all others, bl for blank, nb for not blank. |
+| `created_from` | `string \| string` | No | Entered from this moment on. |
+| `created_to` | `string \| string` | No | Entered up to this moment. |
+| `updated_from` | `string \| string` | No | Changed from this moment on. |
+| `updated_to` | `string \| string` | No | Changed up to this moment. |
+| `expand` | `(external_constituent_id \| constituent_is_org \| first_name \| last_name \| org_name \| phone_numbers \| email_addresses \| street_addresses)[]` | No | What to add to each result. |
+| `sort` | `name \| name! \| gift_amount \| gift_amount! \| date \| date! \| date_created \| date_created! \| date_updated \| date_updated! \| fund \| fund! \| appeal \| appeal! \| campaign \| campaign! \| gift_type \| gift_type!` | No | Order of the results. An exclamation mark turns it around: name!. |
+| `limit` | `number` | No | How many to give. Left out, it is 25. |
+| `offset` | `number` | No | How many to skip: next_item of the page before. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `api_version` | `number \| string \| null` | No | — |
+| `items_count` | `number \| string \| null` | No | — |
+| `total_items` | `number \| string \| null` | No | — |
+| `limit` | `number \| string \| null` | No | — |
+| `offset` | `number \| string \| null` | No | — |
+| `next_item` | `number \| string \| null` | No | — |
+| `next_link` | `string \| number \| null` | No | — |
+| `item_type` | `string \| number \| null` | No | — |
+| `items` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id?: string | number | null,
+  constituent_id?: string | number | null,
+  external_id?: string | number | null,
+  is_anon?: boolean | number | string | null,
+  gift_type_id?: string | number | null,
+  gift_type_name?: string | number | null,
+  gift_category_id?: string | number | null,
+  gift_category_name?: string | number | null,
+  campaign_id?: string | number | null,
+  campaign_name?: string | number | null,
+  fund_id?: string | number | null,
+  fund_name?: string | number | null,
+  appeal_id?: string | number | null,
+  appeal_name?: string | number | null,
+  event_id?: string | number | null,
+  event_name?: string | number | null,
+  received_amount?: number | string | null,
+  received_date?: string | number | null,
+  payment_type_id?: string | number | null,
+  payment_type_name?: string | number | null,
+  check_number?: string | number | null,
+  deductible_amount?: number | string | null,
+  in_kind_quantity?: number | string | null,
+  note?: string | number | null,
+  ack_template_name?: string | number | null,
+  deposit_date?: string | number | null,
+  deposited_amount?: number | string | null,
+  parent_gift_id?: string | number | null,
+  parent_external_id?: string | number | null,
+  auto_sync_to_qbo?: boolean | number | string | null,
+  tribute_name?: string | number | null,
+  tributee_name?: string | number | null,
+  tribute_dedication?: string | number | null,
+  tribute_recipient_name?: string | number | null,
+  tribute_recipient_salutation?: string | number | null,
+  tribute_recipient_email?: string | number | null,
+  tribute_recipient_address?: string | number | null,
+  tribute_recipient_notification_template?: string | number | null,
+  team_member_email?: string | number | null,
+  custom_fields?: {
+    id?: string | number | null,
+    item_type?: string | number | null,
+    name?: string | number | null,
+    key?: string | number | null,
+    facet_type?: string | number | null,
+    ordinal?: number | string | null,
+    removable?: boolean | number | string | null,
+    editable?: boolean | number | string | null,
+    values?: {
+      category_id?: string | number | null,
+      name?: string | number | null,
+      description?: string | number | null,
+      short_code?: string | number | null,
+      ordinal?: number | string | null,
+      removable?: boolean | number | string | null,
+      can_change?: boolean | number | string | null,
+      can_select?: boolean | number | string | null
+    }[] | null
+  }[] | null,
+  created_at?: string | number | null,
+  updated_at?: string | number | null,
+  external_constituent_id?: string | number | null,
+  constituent_is_org?: boolean | number | string | null,
+  first_name?: string | number | null,
+  last_name?: string | number | null,
+  org_name?: string | number | null,
+  phone_numbers?: {
+    id?: string | number | null,
+    number?: string | number | null,
+    phone_number_type_id?: string | number | null,
+    phone_type_name?: string | number | null,
+    is_preferred?: boolean | number | string | null,
+    not_current?: boolean | number | string | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null
+  }[] | null,
+  email_addresses?: {
+    id?: string | number | null,
+    address?: string | number | null,
+    email_address_type_id?: string | number | null,
+    email_type_name?: string | number | null,
+    is_preferred?: boolean | number | string | null,
+    not_current?: boolean | number | string | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null
+  }[] | null,
+  street_addresses?: {
+    id?: string | number | null,
+    street?: string | number | null,
+    city?: string | number | null,
+    state?: string | number | null,
+    country?: string | number | null,
+    postal_code?: string | number | null,
+    county?: string | number | null,
+    street_address_type_id?: string | number | null,
+    street_type_name?: string | number | null,
+    is_preferred?: boolean | number | string | null,
+    not_current?: boolean | number | string | null,
+    seasonal_from?: string | number | null,
+    seasonal_to?: string | number | null,
+    seasonal?: boolean | number | string | null,
+    lat?: number | string | null,
+    lng?: number | string | null,
+    zip5?: string | number | null,
+    verified?: boolean | number | string | null,
+    verified_on?: string | number | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`gifts.update`
+
+Change a gift. What you leave out stays. A gift that is in QuickBooks already is not sent there again, so correct it in QuickBooks too. If it was acknowledged before, check that as well: the reference does not say that it follows.
+
+**Risk:** `write`
+
+```ts
+await corsair.littlegreenlight.api.gifts.update({
+	id: 894875,
+	event_name: 'Winter 2020 Fundraising Gala',
+	custom_fields: [{
+		name: 'Test Gift Field #2',
+		values: [{ name: 'v2' }],
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Its id. |
+| `external_id` | `string \| number` | No | Your own id for it. |
+| `is_anon` | `boolean` | No | true when the donor wants to stay anonymous. |
+| `gift_type_id` | `string \| number` | No | Id from giftTypes.list. |
+| `gift_type_name` | `string` | No | Exact name from giftTypes.list. Give this or the id. |
+| `gift_category_id` | `string \| number` | No | Id from giftCategories.list. |
+| `gift_category_name` | `string` | No | Exact name from giftCategories.list. Give this or the id. |
+| `campaign_id` | `string \| number` | No | Id from campaigns.list. |
+| `campaign_name` | `string` | No | Exact name from campaigns.list. Give this or the id. |
+| `fund_id` | `string \| number` | No | Id from funds.list. |
+| `fund_name` | `string` | No | Exact name from funds.list. Give this or the id. |
+| `appeal_id` | `string \| number` | No | Id from appeals.list. |
+| `appeal_name` | `string` | No | Exact name from appeals.list. Give this or the id. |
+| `event_id` | `string \| number` | No | Id from events.list. |
+| `event_name` | `string` | No | Exact name from events.list. Give this or the id. |
+| `received_amount` | `number \| string` | No | Amount in the currency of the account, such as 100 or 99.5. |
+| `received_date` | `string` | No | Day of the gift, such as 2026-12-01. |
+| `payment_type_id` | `string \| number` | No | Id from paymentTypes.list. |
+| `payment_type_name` | `string` | No | Exact name from paymentTypes.list. Give this or the id. |
+| `check_number` | `string` | No | Number of the check, or another reference. |
+| `deductible_amount` | `number \| string` | No | The part of the amount that is tax deductible, in the same unit. |
+| `in_kind_quantity` | `number \| string` | No | How many, for an in-kind gift. |
+| `note` | `string` | No | A note. |
+| `ack_template_name` | `string` | No | Name of the acknowledgment template, from mailingTemplates.list, or do_not_ack for none. |
+| `deposit_date` | `string` | No | Day it was deposited. |
+| `deposited_amount` | `number \| string` | No | Amount that reached the bank, in the same unit. |
+| `parent_gift_id` | `string \| number` | No | Id from gifts.search. |
+| `parent_external_id` | `string \| number` | No | Your own id of the gift this one belongs to. |
+| `auto_sync_to_qbo` | `boolean` | No | true puts the gift into the queue for QuickBooks Online, where a person sends it on. |
+| `tribute_name` | `string` | No | Honorary - General, Memorial - General, or a tribute of your own. |
+| `tributee_name` | `string` | No | Who the gift honors. |
+| `tribute_dedication` | `string` | No | The tribute dedication note/text for a gift. |
+| `tribute_recipient_name` | `string` | No | Who should be told about the tribute. |
+| `tribute_recipient_salutation` | `string` | No | How to greet the person who should be told. |
+| `tribute_recipient_email` | `string` | No | Email address of the person who should be told. |
+| `tribute_recipient_address` | `string` | No | Postal address of the person who should be told. |
+| `tribute_recipient_notification_template` | `string` | No | Template for the message to that person. |
+| `team_member` | `string` | No | Team member: an id or email from teamMembers.list, or first and last name. |
+| `custom_fields` | `object[]` | No | Custom fields with their values. Values you give are added, unless remove_previous_values is true. |
+
+<AccordionGroup>
+<Accordion title="custom_fields full type">
+
+```text
+{
+  name?: string,
+  key?: string,
+  remove_previous_values?: boolean,
+  values: (
+    {
+      id: string | number
+    } | {
+      name: string
+    }
+  )[],
+  id?: string | number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `api_version` | `number \| string \| null` | No | — |
+| `id` | `string \| number` | Yes | — |
+| `constituent_id` | `string \| number \| null` | No | — |
+| `external_id` | `string \| number \| null` | No | — |
+| `is_anon` | `boolean \| number \| string \| null` | No | — |
+| `gift_type_id` | `string \| number \| null` | No | — |
+| `gift_type_name` | `string \| number \| null` | No | — |
+| `gift_category_id` | `string \| number \| null` | No | — |
+| `gift_category_name` | `string \| number \| null` | No | — |
+| `campaign_id` | `string \| number \| null` | No | — |
+| `campaign_name` | `string \| number \| null` | No | — |
+| `fund_id` | `string \| number \| null` | No | — |
+| `fund_name` | `string \| number \| null` | No | — |
+| `appeal_id` | `string \| number \| null` | No | — |
+| `appeal_name` | `string \| number \| null` | No | — |
+| `event_id` | `string \| number \| null` | No | — |
+| `event_name` | `string \| number \| null` | No | — |
+| `received_amount` | `number \| string \| null` | No | — |
+| `received_date` | `string \| number \| null` | No | — |
+| `payment_type_id` | `string \| number \| null` | No | — |
+| `payment_type_name` | `string \| number \| null` | No | — |
+| `check_number` | `string \| number \| null` | No | — |
+| `deductible_amount` | `number \| string \| null` | No | — |
+| `in_kind_quantity` | `number \| string \| null` | No | — |
+| `note` | `string \| number \| null` | No | — |
+| `ack_template_name` | `string \| number \| null` | No | — |
+| `deposit_date` | `string \| number \| null` | No | — |
+| `deposited_amount` | `number \| string \| null` | No | — |
+| `parent_gift_id` | `string \| number \| null` | No | — |
+| `parent_external_id` | `string \| number \| null` | No | — |
+| `auto_sync_to_qbo` | `boolean \| number \| string \| null` | No | — |
+| `tribute_name` | `string \| number \| null` | No | — |
+| `tributee_name` | `string \| number \| null` | No | — |
+| `tribute_dedication` | `string \| number \| null` | No | — |
+| `tribute_recipient_name` | `string \| number \| null` | No | — |
+| `tribute_recipient_salutation` | `string \| number \| null` | No | — |
+| `tribute_recipient_email` | `string \| number \| null` | No | — |
+| `tribute_recipient_address` | `string \| number \| null` | No | — |
+| `tribute_recipient_notification_template` | `string \| number \| null` | No | — |
+| `team_member_email` | `string \| number \| null` | No | — |
+| `custom_fields` | `object[] \| null` | No | — |
+| `created_at` | `string \| number \| null` | No | — |
+| `updated_at` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="custom_fields full type">
+
+```text
+{
+  id?: string | number | null,
+  item_type?: string | number | null,
+  name?: string | number | null,
+  key?: string | number | null,
+  facet_type?: string | number | null,
+  ordinal?: number | string | null,
+  removable?: boolean | number | string | null,
+  editable?: boolean | number | string | null,
+  values?: {
+    category_id?: string | number | null,
+    name?: string | number | null,
+    description?: string | number | null,
+    short_code?: string | number | null,
+    ordinal?: number | string | null,
+    removable?: boolean | number | string | null,
+    can_change?: boolean | number | string | null,
+    can_select?: boolean | number | string | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

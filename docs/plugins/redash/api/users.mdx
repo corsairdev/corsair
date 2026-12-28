@@ -1,0 +1,367 @@
+---
+title: "Redash API: Users"
+sidebarTitle: "Users"
+description: "Redash API reference for Users: 8 `redash.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Redash API reference](/plugins/redash/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## deletePending
+
+`users.deletePending`
+
+Deletes a user who was invited and never signed in. Their link stops working. Only for administrators.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.redash.api.users.deletePending({ userId: 900009 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userId` | `number` | Yes | Id of the user, from users.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `deleted` | `true` | Yes | — |
+
+
+
+---
+
+## disable
+
+`users.disable`
+
+Locks a user out of Redash. Their queries, dashboards, schedules and alerts stay and go on. Only for administrators.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.redash.api.users.disable({ userId: 900009 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userId` | `number` | Yes | Id of the user, from users.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="user full type">
+
+```text
+{
+  id: number,
+  name?: string | number | null,
+  email?: string | number | null,
+  groups?: JsonValue[] | null,
+  is_disabled?: boolean | number | string | null,
+  is_invitation_pending?: boolean | number | string | null,
+  active_at?: string | number | null,
+  created_at?: string | number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## enable
+
+`users.enable`
+
+Lets a disabled user into Redash again, with the groups they had. Only for administrators.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.redash.api.users.enable({ userId: 900009 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userId` | `number` | Yes | Id of the user, from users.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="user full type">
+
+```text
+{
+  id: number,
+  name?: string | number | null,
+  email?: string | number | null,
+  groups?: JsonValue[] | null,
+  is_disabled?: boolean | number | string | null,
+  is_invitation_pending?: boolean | number | string | null,
+  active_at?: string | number | null,
+  created_at?: string | number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`users.get`
+
+Shows a user.
+
+**Risk:** `read`
+
+```ts
+await corsair.redash.api.users.get({ userId: 9 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userId` | `number` | Yes | Id of the user, from users.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="user full type">
+
+```text
+{
+  id: number,
+  name?: string | number | null,
+  email?: string | number | null,
+  groups?: JsonValue[] | null,
+  is_disabled?: boolean | number | string | null,
+  is_invitation_pending?: boolean | number | string | null,
+  active_at?: string | number | null,
+  created_at?: string | number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## invite
+
+`users.invite`
+
+Adds a user to the group default and emails them a link to sign in. emailed says whether Redash could send it. If not, an administrator finds the link on the page of the user in Redash. Only for administrators.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.redash.api.users.invite({ name: 'Kim Example', email: 'kim@example.org' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Name |
+| `email` | `string` | Yes | Email address |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user` | `object` | Yes | — |
+| `emailed` | `boolean` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="user full type">
+
+```text
+{
+  id: number,
+  name?: string | number | null,
+  email?: string | number | null,
+  groups?: JsonValue[] | null,
+  is_disabled?: boolean | number | string | null,
+  is_invitation_pending?: boolean | number | string | null,
+  active_at?: string | number | null,
+  created_at?: string | number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`users.list`
+
+Lists or searches the users with their groups.
+
+**Risk:** `read`
+
+```ts
+await corsair.redash.api.users.list({ search: 'kim', limit: 10 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `search` | `string` | No | Part of the name or email address |
+| `show` | `all \| active \| pending \| disabled` | No | pending were invited and never signed in. Left out, all but the disabled ones |
+| `sort` | `name \| -name \| active_at \| -active_at \| created_at \| -created_at` | No | Order, with - for the other way round. Left out, newest first |
+| `page` | `number` | No | Page number, from 1 |
+| `limit` | `number` | No | Records on one page. Left out, 25 |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `users` | `object[]` | Yes | — |
+| `total` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="users full type">
+
+```text
+{
+  id: number,
+  name?: string | number | null,
+  email?: string | number | null,
+  groups?: JsonValue[] | null,
+  is_disabled?: boolean | number | string | null,
+  is_invitation_pending?: boolean | number | string | null,
+  active_at?: string | number | null,
+  created_at?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## resendInvite
+
+`users.resendInvite`
+
+Emails the invitation again to a user who has not used it. Only for administrators.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.redash.api.users.resendInvite({ userId: 900009 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userId` | `number` | Yes | Id of the user, from users.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user` | `object` | Yes | — |
+| `emailed` | `boolean` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="user full type">
+
+```text
+{
+  id: number,
+  name?: string | number | null,
+  email?: string | number | null,
+  groups?: JsonValue[] | null,
+  is_disabled?: boolean | number | string | null,
+  is_invitation_pending?: boolean | number | string | null,
+  active_at?: string | number | null,
+  created_at?: string | number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## sendPasswordReset
+
+`users.sendPasswordReset`
+
+Emails a user a link to choose a new password. The old one works until then. Only for administrators.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.redash.api.users.sendPasswordReset({ userId: 900009 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userId` | `number` | Yes | Id of the user, from users.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `done` | `true` | Yes | — |
+
+
+
+---
+

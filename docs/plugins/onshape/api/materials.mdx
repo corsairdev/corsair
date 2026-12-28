@@ -1,0 +1,147 @@
+---
+title: "Onshape API: Materials"
+sidebarTitle: "Materials"
+description: "Onshape API reference for Materials: 2 `onshape.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Onshape API reference](/plugins/onshape/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## list
+
+`materials.list`
+
+List the materials of a material library.
+
+**Risk:** `read`
+
+```ts
+await corsair.onshape.api.materials.list({
+	did: 'e60c4803eaf2ac8be492c18e',
+	wvm: 'w',
+	wvmid: 'd2558da712764516cc9fec62',
+	eid: '6bed6b43463f6a46a37b4a22',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `did` | `string` | Yes | — |
+| `wvm` | `w \| v \| m` | Yes | What wvmid is: a workspace (w), a version (v) or a microversion (m). |
+| `wvmid` | `string` | Yes | — |
+| `eid` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `description` | `string \| null` | No | — |
+| `displayName` | `string \| null` | No | — |
+| `externalElementReference` | `object \| null` | No | — |
+| `materials` | `object[] \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `propertyDefinitions` | `object[] \| null` | No | — |
+| `versioned` | `boolean \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="externalElementReference full type">
+
+```text
+{
+  documentId?: number | string | null,
+  elementId?: number | string | null,
+  elementMicroversionId?: number | string | null,
+  versionId?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="materials full type">
+
+```text
+{
+  category?: string | null,
+  displayName?: string | null,
+  id?: number | string | null,
+  propertyValues?: Record<string, JsonValue> | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="propertyDefinitions full type">
+
+```text
+{
+  category?: string | null,
+  description?: string | null,
+  displayName?: string | null,
+  displayUnits?: string | null,
+  name?: string | null,
+  type?: string | null,
+  units?: string | null,
+  unitsChoices?: string[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## replaceLibrary
+
+`materials.replaceLibrary`
+
+Replace a material library with the materials in a CSV file.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.onshape.api.materials.replaceLibrary({
+	did: 'e60c4803eaf2ac8be492c18e',
+	wid: 'd2558da712764516cc9fec62',
+	eid: '6bed6b43463f6a46a37b4a22',
+	file: 'https://example.org/materials.csv',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `did` | `string` | Yes | — |
+| `wid` | `string` | Yes | — |
+| `eid` | `string` | Yes | — |
+| `file` | `string \| object` | Yes | A file: a public URL to it, or &#123;url, filename?, contentType?&#125;, or &#123;base64, filename?, contentType?&#125; for a small one. |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** _empty object_
+
+
+---
+

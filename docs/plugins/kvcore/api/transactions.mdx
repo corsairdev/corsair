@@ -1,0 +1,713 @@
+---
+title: "BoldTrail (kvCORE) API: Transactions"
+sidebarTitle: "Transactions"
+description: "BoldTrail (kvCORE) API reference for Transactions: 15 `kvcore.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [BoldTrail (kvCORE) API reference](/plugins/kvcore/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## addContact
+
+`transactions.addContact`
+
+Add a contact to a transaction with a role. When a transaction system is connected, BoldTrail moves matching contacts to the status Contract or Closed, and a new status can start a campaign that texts or emails them. It does not say whether a change through the API does the same.
+
+**Risk:** `write`
+
+```ts
+await corsair.kvcore.api.transactions.addContact({
+	body: { contact_id: 123, transaction_id: 1345, role: 'buyer' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  contact_id: number,
+  transaction_id: number,
+  role: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contact_id` | `number \| string \| null` | No | — |
+| `transaction_id` | `number \| string \| null` | No | — |
+| `role` | `string \| null` | No | — |
+
+
+
+---
+
+## addUser
+
+`transactions.addUser`
+
+Add a user, such as the agent, to a transaction with a role.
+
+**Risk:** `write`
+
+```ts
+await corsair.kvcore.api.transactions.addUser({
+	body: { user_id: 123, transaction_id: 1345, role: 'agent' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  user_id: number,
+  transaction_id: number,
+  role: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `JsonValue[] \| object \| string \| true \| null`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+JsonValue[] | {
+} | string | true | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## create
+
+`transactions.create`
+
+Record a transaction for a property that is being bought or sold. It is a record in BoldTrail and moves no money. When a transaction system is connected, BoldTrail moves matching contacts to the status Contract or Closed, and a new status can start a campaign that texts or emails them. It does not say whether a change through the API does the same.
+
+**Risk:** `write`
+
+```ts
+await corsair.kvcore.api.transactions.create({
+	body: {
+		name: '1212 SW Octember Avenue, Warwick, NY',
+		side: 'buy',
+		status: 'open',
+		agent_id: 12345,
+		listing_price: '350000',
+		closing_date: '2027-04-30',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  component?: string,
+  txn_id?: number | string,
+  agent_id?: number,
+  client_id?: number | string,
+  side?: string,
+  url?: string,
+  name: string,
+  status?: string,
+  type?: string,
+  listing_address?: string,
+  listing_city?: string,
+  listing_state?: string,
+  listing_zip?: string,
+  listing_country?: string,
+  listing_price?: string,
+  listing_mls?: string,
+  sale_price?: string,
+  current_price?: string,
+  commission_rate?: string,
+  buyer_commission_rate?: string,
+  seller_commission_rate?: string,
+  outside_referral?: string,
+  total_tasks?: number,
+  completed_tasks?: number,
+  doc_count?: number,
+  listing_date?: string,
+  listing_expiration_date?: string,
+  offer_date?: string,
+  offer_expiration_date?: string,
+  inspection_date?: string,
+  occupancy_date?: string,
+  closing_date?: string,
+  contract_agreement_date?: string,
+  title_company?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `JsonValue[] \| object \| string \| true \| null`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+JsonValue[] | {
+} | string | true | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## delete
+
+`transactions.delete`
+
+Delete a transaction.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.kvcore.api.transactions.delete({ transaction_id: '789' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `transaction_id` | `number \| string` | Yes | ID of the Transaction. |
+
+
+
+**Output:** `JsonValue[] \| object \| string \| true \| null`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+JsonValue[] | {
+} | string | true | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## get
+
+`transactions.get`
+
+Read one transaction: property, prices, commission rates and dates.
+
+**Risk:** `read`
+
+```ts
+await corsair.kvcore.api.transactions.get({ transaction_id: '789' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `transaction_id` | `number \| string` | Yes | ID of the Transaction. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `side` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `agent_id` | `number \| string \| null` | No | — |
+| `listing_price` | `number \| string \| null` | No | — |
+| `closing_date` | `string \| null` | No | — |
+
+
+
+---
+
+## getContact
+
+`transactions.getContact`
+
+Read one link between a contact and a transaction.
+
+**Risk:** `read`
+
+```ts
+await corsair.kvcore.api.transactions.getContact({ transaction_contact_id: '456' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `transaction_contact_id` | `number \| string` | Yes | ID of the Contact/Transaction relationship. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+| `contact_id` | `number \| string \| null` | No | — |
+| `transaction_id` | `number \| string \| null` | No | — |
+| `role` | `string \| null` | No | — |
+
+
+
+---
+
+## getUser
+
+`transactions.getUser`
+
+Read one link between a user, such as the agent, and a transaction.
+
+**Risk:** `read`
+
+```ts
+await corsair.kvcore.api.transactions.getUser({ transaction_user_id: '123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `transaction_user_id` | `number \| string` | Yes | ID of the User/Transaction relationship. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+| `user_id` | `number \| string \| null` | No | — |
+| `transaction_id` | `number \| string \| null` | No | — |
+| `role` | `string \| null` | No | — |
+
+
+
+---
+
+## list
+
+`transactions.list`
+
+List the transactions.
+
+**Risk:** `read`
+
+```ts
+await corsair.kvcore.api.transactions.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | Which page, from 1. BoldTrail does not say if this list has pages: a reply with next_page_url has more. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | string | null,
+  name?: string | null,
+  side?: string | null,
+  status?: string | null,
+  agent_id?: number | string | null,
+  listing_price?: number | string | null,
+  closing_date?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listContacts
+
+`transactions.listContacts`
+
+List which contacts belong to which transactions, with the ID of each link.
+
+**Risk:** `read`
+
+```ts
+await corsair.kvcore.api.transactions.listContacts({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | Which page, from 1. BoldTrail does not say if this list has pages: a reply with next_page_url has more. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | string | null,
+  contact_id?: number | string | null,
+  transaction_id?: number | string | null,
+  role?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listUsers
+
+`transactions.listUsers`
+
+List which users belong to which transactions, with the ID of each link.
+
+**Risk:** `read`
+
+```ts
+await corsair.kvcore.api.transactions.listUsers({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | Which page, from 1. BoldTrail does not say if this list has pages: a reply with next_page_url has more. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | string | null,
+  user_id?: number | string | null,
+  transaction_id?: number | string | null,
+  role?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## removeContact
+
+`transactions.removeContact`
+
+Take a contact off a transaction. The contact stays in BoldTrail.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.kvcore.api.transactions.removeContact({ transaction_contact_id: '456' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `transaction_contact_id` | `number \| string` | Yes | ID of the Contact/Transaction relationship. |
+
+
+
+**Output:** `JsonValue[] \| object \| string \| true \| null`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+JsonValue[] | {
+} | string | true | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## removeUser
+
+`transactions.removeUser`
+
+Take a user, such as the agent, off a transaction. The user stays in BoldTrail.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.kvcore.api.transactions.removeUser({ transaction_user_id: '123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `transaction_user_id` | `number \| string` | Yes | ID of the User/Transaction relationship. |
+
+
+
+**Output:** `JsonValue[] \| object \| string \| true \| null`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+JsonValue[] | {
+} | string | true | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`transactions.update`
+
+Change a transaction. BoldTrail does not say what happens to fields you leave out, so read it first and send back what it should keep. When a transaction system is connected, BoldTrail moves matching contacts to the status Contract or Closed, and a new status can start a campaign that texts or emails them. It does not say whether a change through the API does the same.
+
+**Risk:** `write`
+
+```ts
+await corsair.kvcore.api.transactions.update({
+	transaction_id: '789',
+	body: {
+		name: '1212 SW Octember Avenue, Warwick, NY',
+		side: 'buy',
+		status: 'open',
+		agent_id: 12345,
+		listing_price: '350000',
+		closing_date: '2027-04-30',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `transaction_id` | `number \| string` | Yes | ID of the Transaction to update. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  component?: string,
+  txn_id?: number | string,
+  agent_id?: number,
+  client_id?: number | string,
+  side?: string,
+  url?: string,
+  name?: string,
+  status?: string,
+  type?: string,
+  listing_address?: string,
+  listing_city?: string,
+  listing_state?: string,
+  listing_zip?: string,
+  listing_country?: string,
+  listing_price?: string,
+  listing_mls?: string,
+  sale_price?: string,
+  current_price?: string,
+  commission_rate?: string,
+  buyer_commission_rate?: string,
+  seller_commission_rate?: string,
+  outside_referral?: string,
+  total_tasks?: number,
+  completed_tasks?: number,
+  doc_count?: number,
+  listing_date?: string,
+  listing_expiration_date?: string,
+  offer_date?: string,
+  offer_expiration_date?: string,
+  inspection_date?: string,
+  occupancy_date?: string,
+  closing_date?: string,
+  contract_agreement_date?: string,
+  title_company?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `JsonValue[] \| object \| string \| true \| null`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+JsonValue[] | {
+} | string | true | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## updateContact
+
+`transactions.updateContact`
+
+Put another contact in the place of the one in this link. When a transaction system is connected, BoldTrail moves matching contacts to the status Contract or Closed, and a new status can start a campaign that texts or emails them. It does not say whether a change through the API does the same.
+
+**Risk:** `write`
+
+```ts
+await corsair.kvcore.api.transactions.updateContact({
+	transaction_contact_id: '456',
+	body: { contact_id: 123 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `transaction_contact_id` | `number \| string` | Yes | ID of the Contact/Transaction relationship to update. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  contact_id: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `JsonValue[] \| object \| string \| true \| null`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+JsonValue[] | {
+} | string | true | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## updateUser
+
+`transactions.updateUser`
+
+Put another user, such as the agent, in the place of the one in this link.
+
+**Risk:** `write`
+
+```ts
+await corsair.kvcore.api.transactions.updateUser({
+	transaction_user_id: '123',
+	body: { user_id: 123 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `transaction_user_id` | `number \| string` | Yes | ID of the User/Transaction relationship to update. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  user_id: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `JsonValue[] \| object \| string \| true \| null`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+JsonValue[] | {
+} | string | true | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

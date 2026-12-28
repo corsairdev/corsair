@@ -1,0 +1,195 @@
+---
+title: "Bandwidth API: Assignments"
+sidebarTitle: "Assignments"
+description: "Bandwidth API reference for Assignments: 3 `bandwidth.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Bandwidth API reference](/plugins/bandwidth/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`assignments.create`
+
+Mark numbers as given to a customer, or as free again. Regulators ask for this in some countries. PARTIAL means that some failed, and errors says which. This only places the order. Read assignments.get before you say that it worked.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.bandwidth.api.assignments.create({
+	body: {
+		customerOrderId: 'example-customer-order-id',
+		action: 'ASSIGN',
+		phoneNumbers: ['+19199918388', '+14158714245', '+14352154439', '+14352154466'],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  customerOrderId?: number | string,
+  action: ASSIGN | UNASSIGN,
+  phoneNumbers: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `orderCreateDate` | `string \| null` | No | — |
+| `accountId` | `number \| string \| null` | No | — |
+| `createdByUser` | `string \| null` | No | — |
+| `orderId` | `number \| string \| null` | No | — |
+| `processingStatus` | `string \| null` | No | — |
+| `totalQuantity` | `number \| string \| null` | No | — |
+| `failedQuantity` | `number \| string \| null` | No | — |
+| `customerOrderId` | `number \| string \| null` | No | — |
+| `action` | `string \| null` | No | — |
+| `phoneNumbers` | `string[] \| null` | No | — |
+| `errors` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="errors full type">
+
+```text
+{
+  code?: number | string | null,
+  description?: string | null,
+  phoneNumbers?: string[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`assignments.get`
+
+Read an order that marked numbers.
+
+**Risk:** `read`
+
+```ts
+await corsair.bandwidth.api.assignments.get({ orderId: '4bf48140-59ba-45d0-8d52-661574781ab0' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `orderId` | `number \| string` | Yes | Phone Numbers Assignment order ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `orderCreateDate` | `string \| null` | No | — |
+| `accountId` | `number \| string \| null` | No | — |
+| `createdByUser` | `string \| null` | No | — |
+| `orderId` | `number \| string \| null` | No | — |
+| `processingStatus` | `string \| null` | No | — |
+| `totalQuantity` | `number \| string \| null` | No | — |
+| `failedQuantity` | `number \| string \| null` | No | — |
+| `customerOrderId` | `number \| string \| null` | No | — |
+| `action` | `string \| null` | No | — |
+| `phoneNumbers` | `string[] \| null` | No | — |
+| `errors` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="errors full type">
+
+```text
+{
+  code?: number | string | null,
+  description?: string | null,
+  phoneNumbers?: string[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`assignments.list`
+
+List the orders that marked numbers as given to a customer.
+
+**Risk:** `read`
+
+```ts
+await corsair.bandwidth.api.assignments.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `(COMPLETE \| PARTIAL \| FAILED)[]` | No | The status of the Phone Numbers Assignment order being searched for. COMPLETE, PARTIAL, and FAILED are 'terminal' states indicating that the order has finished all processing. |
+| `tn` | `string` | No | A Phone Number (TN) that is referenced in the order |
+| `customerOrderId` | `number \| string` | No | The Customer Order ID is an ID assigned by the account owner to provide a reference number for the Phone Numbers Assignment order. |
+| `createdDateFrom` | `string` | No | Checks the order's creation date against this value. Orders that have a creation date after this date will be included. Format is yyyy-MM-dd |
+| `createdDateTo` | `string` | No | Checks the order's creation date against this value. Orders that have a creation date before this date will be included. Format is yyyy-MM-dd |
+| `orderIdFragment` | `string` | No | This search parameter represents the internal Bandwidth App API ID that has been assigned to the Phone Numbers Assignment order. This parameter is the first few characters of the internal ID - the entire ID does not need to be specified. |
+| `action` | `ASSIGNED \| UNASSIGNED` | No | Whether or not the results should be restricted to ASSIGNED or UNASSIGNED assignment actions. |
+| `modifiedDateFrom` | `string` | No | For Date-based searches, the starting date of a date range (inclusive) that will be used to find Phone Numbers Assignment orders that were modified within the date range. It is in the form yyyy-MM-dd. |
+| `modifiedDateTo` | `string` | No | For Date-based searches, the ending date of a date range (inclusive) that will be used to find Phone Numbers Assignment orders that were modified within the date range. It is in the form yyyy-MM-dd. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `totalCount` | `number \| string \| null` | No | — |
+| `orders` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="orders full type">
+
+```text
+{
+  accountId?: number | string | null,
+  totalQuantity?: number | string | null,
+  failedQuantity?: number | string | null,
+  userId?: number | string | null,
+  orderDate?: string | null,
+  orderType?: string | null,
+  orderStatus?: string | null,
+  action?: string | null,
+  orderId?: number | string | null,
+  customerOrderId?: number | string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

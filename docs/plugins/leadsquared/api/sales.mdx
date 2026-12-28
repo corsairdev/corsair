@@ -1,0 +1,399 @@
+---
+title: "LeadSquared API: Sales"
+sidebarTitle: "Sales"
+description: "LeadSquared API reference for Sales: 6 `leadsquared.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [LeadSquared API reference](/plugins/leadsquared/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## cancel
+
+`sales.cancel`
+
+Cancel a recorded sale.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.leadsquared.api.sales.cancel({
+	body: { activityId: 'd10cc6e8-441b-11e6-b61b-22000aa8e760', activityEventNote: 'Deal is not done. ' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  activityId: string,
+  activityEventNote?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Status` | `Success` | Yes | — |
+| `Message` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="Message full type">
+
+```text
+{
+  Id?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## create
+
+`sales.create`
+
+Record a sale to a lead. It charges nobody. With the status Won LeadSquared can make the lead a customer, which can start automations.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.leadsquared.api.sales.create({
+	body: {
+		ProspectId: '5492ac10-3fc9-4114-8d07-04a5e8917b3e',
+		ProductSku: 'Product#01',
+		Status: 'Open',
+		Revenue: 1200,
+		SalesOwnerEmail: 'marketeer@example.com',
+		SalesDate: '2015-10-01 10:11:34',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  ProspectId: string,
+  Status: Open | Won | Lost,
+  ProductSku: string,
+  Revenue: number | string,
+  SalesOwnerEmail?: string,
+  SalesOwner?: string,
+  SalesDate: string,
+  Fields?: {
+    SchemaName: string,
+    Value: string | number | boolean | null,
+    Fields?: {
+      SchemaName: string,
+      Value: string | number | boolean | null
+    }[]
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Status` | `Success` | Yes | — |
+| `Message` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="Message full type">
+
+```text
+{
+  Id?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`sales.get`
+
+Read one recorded sale.
+
+**Risk:** `read`
+
+```ts
+await corsair.leadsquared.api.sales.get({ activity_id: '5492ac10-3fc9-4114-8d07-04a5e8917b3e' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `activity_id` | `string` | Yes | ID in LeadSquared, such as 5492ac10-3fc9-4114-8d07-04a5e8917b3e. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ID` | `string \| null` | No | — |
+| `Name` | `string \| null` | No | — |
+| `DisplayName` | `string \| null` | No | — |
+| `DefaultCurrencySymbol` | `string \| null` | No | — |
+| `DefaultCurrencyAbbreviation` | `string \| null` | No | — |
+| `DefaultCurrencyName` | `string \| null` | No | — |
+| `CustomerStageName` | `string \| null` | No | — |
+| `ConvertToCustomer` | `boolean \| null` | No | — |
+| `Fields` | `object[]` | Yes | — |
+| `CreatedBy` | `string \| null` | No | — |
+| `CreatedByName` | `string \| null` | No | — |
+| `CreatedOn` | `string \| null` | No | — |
+| `CancelledBy` | `string \| null` | No | — |
+| `CancelledByName` | `string \| null` | No | — |
+| `CancellationNotes` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="Fields full type">
+
+```text
+{
+  SchemaName?: string | null,
+  DisplayName?: string | null,
+  Value?: string | null,
+  DataType?: string | null,
+  IsMandatory?: boolean | null,
+  ShowInForm?: boolean | null,
+  Sequence?: number | string | null,
+  OptionSet?: string | null,
+  IsDerived?: boolean | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getSettings
+
+`sales.getSettings`
+
+Read how sales are set up: currency, custom fields, and whether a sale makes a lead a customer.
+
+**Risk:** `read`
+
+```ts
+await corsair.leadsquared.api.sales.getSettings({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ID` | `string \| null` | No | — |
+| `Name` | `string \| null` | No | — |
+| `DisplayName` | `string \| null` | No | — |
+| `DefaultCurrencySymbol` | `string \| null` | No | — |
+| `DefaultCurrencyAbbreviation` | `string \| null` | No | — |
+| `DefaultCurrencyName` | `string \| null` | No | — |
+| `CustomerStageName` | `string \| null` | No | — |
+| `ConvertToCustomer` | `boolean \| null` | No | — |
+| `Fields` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="Fields full type">
+
+```text
+{
+  SchemaName?: string | null,
+  DisplayName?: string | null,
+  Value?: JsonValue | null,
+  DataType?: string | null,
+  IsMandatory?: boolean | null,
+  ShowInForm?: boolean | null,
+  Sequence?: number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listForLead
+
+`sales.listForLead`
+
+List the sales to a lead.
+
+**Risk:** `read`
+
+```ts
+await corsair.leadsquared.api.sales.listForLead({ lead_id: '5492ac10-3fc9-4114-8d07-04a5e8917b3e' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `lead_id` | `string` | Yes | ID in LeadSquared, such as 5492ac10-3fc9-4114-8d07-04a5e8917b3e. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ID?: string | null,
+  Name?: string | null,
+  DisplayName?: string | null,
+  Fields?: {
+    SchemaName?: string | null,
+    InternalName?: string | null,
+    DisplayName?: string | null,
+    Value?: string | null,
+    DataType?: string | null,
+    IsMandatory?: boolean | null,
+    ShowInForm?: boolean | null,
+    Sequence?: number | string | null,
+    ParentField?: string | null,
+    OptionSet?: string | null,
+    DependentOptionSet?: string | null,
+    IsDefault?: boolean | null,
+    IsReadOnly?: boolean | null,
+    RenderType?: JsonValue | null,
+    ExportAsPlainText?: boolean | null,
+    IsMultiSelectDropdown?: boolean | null,
+    IncludeOthersOption?: boolean | null,
+    BehaviorOnMissingDropdownOption?: number | string | null,
+    IsOthersValue?: boolean | null,
+    StringRenderType?: JsonValue | null,
+    IsDerived?: boolean | null
+  }[] | null,
+  CreatedBy?: string | null,
+  CreatedByName?: string | null,
+  CreatedOn?: string | null,
+  CancelledBy?: string | null,
+  CancelledByName?: string | null,
+  CancellationNotes?: string | null,
+  IsEditable?: number | string | null,
+  AllowPreDatedActivity?: boolean | null,
+  EntityType?: number | string | null,
+  ActivityEventPluralName?: JsonValue | null,
+  RelatedEntityType?: number | string | null,
+  RestrictOperationsOnOpportunity?: boolean | null,
+  DefaultCurrencySymbol?: string | null,
+  DefaultCurrencyAbbreviation?: string | null,
+  DefaultCurrencyName?: string | null,
+  CustomerStageName?: string | null,
+  ConvertToCustomer?: boolean | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`sales.update`
+
+Change a recorded sale. Send the whole sale: LeadSquared does not say whether fields you leave out stay.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.leadsquared.api.sales.update({
+	body: {
+		Id: 'ea582d40-6cd1-11e5-a199-22000aa4133b',
+		ProspectId: '5492ac10-3fc9-4114-8d07-04a5e8917b3e',
+		ProductSku: 'Product#01',
+		Revenue: 1200,
+		SalesOwnerEmail: 'marketeer@example.com',
+		SalesDate: '2015-10-01 10:11:34',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  Id: string,
+  ProspectId: string,
+  ProductSku: string,
+  Revenue: number | string,
+  SalesOwnerEmail?: string,
+  SalesOwner?: string,
+  SalesDate: string,
+  Fields?: {
+    SchemaName: string,
+    Value: string | number | boolean | null,
+    Fields?: {
+      SchemaName: string,
+      Value: string | number | boolean | null
+    }[]
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Status` | `Success` | Yes | — |
+| `Message` | `JsonValue \| null` | No | — |
+
+
+
+---
+

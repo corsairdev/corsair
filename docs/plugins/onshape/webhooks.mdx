@@ -1,0 +1,127 @@
+---
+title: "Onshape webhooks"
+sidebarTitle: "Webhooks"
+description: "Onshape incoming webhooks in Corsair: the event paths to subscribe to, the payload each event carries, and the response data."
+robots: "noindex"
+---
+
+The Onshape plugin handles incoming webhooks. Point your provider’s subscription URL at your Corsair HTTP handler (see [Overview](/plugins/onshape/overview) for setup context and the exact URL shape).
+
+<Info>
+**New to Corsair?** See [webhooks](/concepts/webhooks) and [hooks](/concepts/hooks).
+</Info>
+
+## Webhook map
+
+- `applications`
+  - [`settingsChanged`](/plugins/onshape/webhooks/applications#settings-changed) (`applications.settingsChanged`)
+- `comments`
+  - [`created`](/plugins/onshape/webhooks/comments#created) (`comments.created`)
+  - [`deleted`](/plugins/onshape/webhooks/comments#deleted) (`comments.deleted`)
+  - [`updated`](/plugins/onshape/webhooks/comments#updated) (`comments.updated`)
+- `companies`
+  - [`appAuthorized`](/plugins/onshape/webhooks/companies#app-authorized) (`companies.appAuthorized`)
+  - [`passwordReset`](/plugins/onshape/webhooks/companies#password-reset) (`companies.passwordReset`)
+  - [`permissionGranted`](/plugins/onshape/webhooks/companies#permission-granted) (`companies.permissionGranted`)
+  - [`ssoPolicyChanged`](/plugins/onshape/webhooks/companies#sso-policy-changed) (`companies.ssoPolicyChanged`)
+  - [`twoFactorPolicyChanged`](/plugins/onshape/webhooks/companies#two-factor-policy-changed) (`companies.twoFactorPolicyChanged`)
+  - [`userAdded`](/plugins/onshape/webhooks/companies#user-added) (`companies.userAdded`)
+  - [`userRemoved`](/plugins/onshape/webhooks/companies#user-removed) (`companies.userRemoved`)
+- `documents`
+  - [`copied`](/plugins/onshape/webhooks/documents#copied) (`documents.copied`)
+  - [`created`](/plugins/onshape/webhooks/documents#created) (`documents.created`)
+  - [`exported`](/plugins/onshape/webhooks/documents#exported) (`documents.exported`)
+  - [`exportedToCloud`](/plugins/onshape/webhooks/documents#exported-to-cloud) (`documents.exportedToCloud`)
+  - [`imported`](/plugins/onshape/webhooks/documents#imported) (`documents.imported`)
+  - [`madePrivate`](/plugins/onshape/webhooks/documents#made-private) (`documents.madePrivate`)
+  - [`madePublic`](/plugins/onshape/webhooks/documents#made-public) (`documents.madePublic`)
+  - [`shared`](/plugins/onshape/webhooks/documents#shared) (`documents.shared`)
+  - [`stateChanged`](/plugins/onshape/webhooks/documents#state-changed) (`documents.stateChanged`)
+- `elements`
+  - [`created`](/plugins/onshape/webhooks/elements#created) (`elements.created`)
+  - [`deleted`](/plugins/onshape/webhooks/elements#deleted) (`elements.deleted`)
+- `integrations`
+  - [`jobCreated`](/plugins/onshape/webhooks/integrations#job-created) (`integrations.jobCreated`)
+  - [`settingsChanged`](/plugins/onshape/webhooks/integrations#settings-changed) (`integrations.settingsChanged`)
+- `models`
+  - [`changed`](/plugins/onshape/webhooks/models#changed) (`models.changed`)
+  - [`metadataChanged`](/plugins/onshape/webhooks/models#metadata-changed) (`models.metadataChanged`)
+  - [`namedViewsChanged`](/plugins/onshape/webhooks/models#named-views-changed) (`models.namedViewsChanged`)
+  - [`referencesChanged`](/plugins/onshape/webhooks/models#references-changed) (`models.referencesChanged`)
+- `revisions`
+  - [`created`](/plugins/onshape/webhooks/revisions#created) (`revisions.created`)
+- `tasks`
+  - [`created`](/plugins/onshape/webhooks/tasks#created) (`tasks.created`)
+  - [`deleted`](/plugins/onshape/webhooks/tasks#deleted) (`tasks.deleted`)
+  - [`transitioned`](/plugins/onshape/webhooks/tasks#transitioned) (`tasks.transitioned`)
+  - [`updated`](/plugins/onshape/webhooks/tasks#updated) (`tasks.updated`)
+- `teams`
+  - [`created`](/plugins/onshape/webhooks/teams#created) (`teams.created`)
+  - [`deleted`](/plugins/onshape/webhooks/teams#deleted) (`teams.deleted`)
+  - [`memberAdded`](/plugins/onshape/webhooks/teams#member-added) (`teams.memberAdded`)
+  - [`memberRemoved`](/plugins/onshape/webhooks/teams#member-removed) (`teams.memberRemoved`)
+- `translations`
+  - [`completed`](/plugins/onshape/webhooks/translations#completed) (`translations.completed`)
+- `versions`
+  - [`created`](/plugins/onshape/webhooks/versions#created) (`versions.created`)
+- `webhookSubscriptions`
+  - [`pinged`](/plugins/onshape/webhooks/webhook-subscriptions#pinged) (`webhookSubscriptions.pinged`)
+  - [`registered`](/plugins/onshape/webhooks/webhook-subscriptions#registered) (`webhookSubscriptions.registered`)
+  - [`unregistered`](/plugins/onshape/webhooks/webhook-subscriptions#unregistered) (`webhookSubscriptions.unregistered`)
+- `workflows`
+  - [`transitioned`](/plugins/onshape/webhooks/workflows#transitioned) (`workflows.transitioned`)
+- `workspaces`
+  - [`created`](/plugins/onshape/webhooks/workspaces#created) (`workspaces.created`)
+  - [`deleted`](/plugins/onshape/webhooks/workspaces#deleted) (`workspaces.deleted`)
+  - [`merged`](/plugins/onshape/webhooks/workspaces#merged) (`workspaces.merged`)
+  - [`restored`](/plugins/onshape/webhooks/workspaces#restored) (`workspaces.restored`)
+  - [`unitsChanged`](/plugins/onshape/webhooks/workspaces#units-changed) (`workspaces.unitsChanged`)
+
+## HTTP handler setup
+
+```ts app/api/webhook/route.ts
+import { processWebhook } from "corsair";
+import { corsair } from "@/server/corsair";
+
+export async function POST(request: Request) {
+    const headers = Object.fromEntries(request.headers);
+    // With multiTenancy, give each tenant its own URL (/api/webhook?tenantId=acme):
+    // the query says whose account, secret and hooks handle the delivery.
+    const query = Object.fromEntries(new URL(request.url).searchParams);
+    // The raw text, not request.json(): signatures are checked over the exact bytes sent.
+    const body = await request.text();
+    const result = await processWebhook(corsair, headers, body, query);
+    if (!result.plugin) {
+        return Response.json({ success: false }, { status: 404 });
+    }
+    // Preserve explicit refusals such as 401. A refusal without a status defaults to 400.
+    const status =
+        result.response?.success === false ? (result.response.statusCode ?? 400) : 200;
+    return Response.json(result.response ?? { success: true }, {
+        status,
+        headers: result.responseHeaders,
+    });
+}
+```
+
+## Events
+
+Onshape has 48 webhook events, too many for one page, so they are on the pages below, by group. The map above links every event to its reference.
+
+| Group | Events | Reference |
+|-------|-------:|-----------|
+| Applications | 1 | [Applications](/plugins/onshape/webhooks/applications) |
+| Comments | 3 | [Comments](/plugins/onshape/webhooks/comments) |
+| Companies | 7 | [Companies](/plugins/onshape/webhooks/companies) |
+| Documents | 9 | [Documents](/plugins/onshape/webhooks/documents) |
+| Elements | 2 | [Elements](/plugins/onshape/webhooks/elements) |
+| Integrations | 2 | [Integrations](/plugins/onshape/webhooks/integrations) |
+| Models | 4 | [Models](/plugins/onshape/webhooks/models) |
+| Revisions | 1 | [Revisions](/plugins/onshape/webhooks/revisions) |
+| Tasks | 4 | [Tasks](/plugins/onshape/webhooks/tasks) |
+| Teams | 4 | [Teams](/plugins/onshape/webhooks/teams) |
+| Translations | 1 | [Translations](/plugins/onshape/webhooks/translations) |
+| Versions | 1 | [Versions](/plugins/onshape/webhooks/versions) |
+| Webhook Subscriptions | 3 | [Webhook Subscriptions](/plugins/onshape/webhooks/webhook-subscriptions) |
+| Workflows | 1 | [Workflows](/plugins/onshape/webhooks/workflows) |
+| Workspaces | 5 | [Workspaces](/plugins/onshape/webhooks/workspaces) |

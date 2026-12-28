@@ -47,6 +47,17 @@ if (!projectToken || !host) {
 		capture_exceptions: true,
 		// The name typed for an MCP URL rides in /start and /api/lug-handle URLs.
 		before_send: scrubEvent,
+		// Started below, once our own copy of the recorder is in.
+		disable_session_recording: true,
+		session_recording: {
+			// A closing page can send 64 KB; gzipping each snapshot before the
+			// request is gzipped makes the first one bigger than that.
+			compress_events: false,
+			// Browsers put only <head> and <body> in <html>, so the rest is a
+			// browser extension's. Its own styles aren't in the recording, so its
+			// panel would fill the replay and push our page out of sight.
+			blockSelector: 'html > :not(head):not(body), #monica-content-root',
+		},
 		debug: process.env.NODE_ENV === 'development',
 		// Share the anonymous id across corsair.dev, docs.corsair.dev and
 		// hub.corsair.dev so the funnel is one session. Localhost can't set a
@@ -55,4 +66,11 @@ if (!projectToken || !host) {
 			cookie_domain: '.corsair.dev',
 		}),
 	});
+	// The SDK's own loader asks for a file ad blockers know by name. It is still
+	// what runs if this import fails.
+	const startRecording = () => posthog.startSessionRecording();
+	import('posthog-js/dist/posthog-recorder').then(
+		startRecording,
+		startRecording,
+	);
 }

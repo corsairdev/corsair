@@ -1,0 +1,290 @@
+---
+title: "impact.com API: Brand Contacts"
+sidebarTitle: "Brand Contacts"
+description: "impact.com API reference for Brand Contacts: 5 `impact.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [impact.com API reference](/plugins/impact/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`brandContacts.create`
+
+Add a contact for one or more partners. Accounts takes the partner IDs, joined by commas.
+
+**Risk:** `write`
+
+```ts
+await corsair.impact.api.brandContacts.create({
+	CampaignId: 'example-campaign-id',
+	body: {
+		FirstName: 'Sam',
+		LastName: 'Rivera',
+		EmailAddress: 'sam@example.org',
+		Accounts: '12345',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `CampaignId` | `number \| string` | Yes | — |
+| `body` | `object` | Yes | — |
+| `BrandId` | `number \| string` | No | Only for an agency: the ID of the brand to work for, from agencyBrands.list. |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  FirstName: string,
+  LastName: string,
+  EmailAddress: string,
+  Accounts: string,
+  Title?: string,
+  ProfileImageUrl?: string,
+  WorkPhoneNumber?: string,
+  WorkPhoneNumberCountry?: string,
+  CellphoneNumber?: string,
+  CellphoneNumberCountry?: string,
+  Labels?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Status` | `string \| null` | No | — |
+| `Uri` | `string \| null` | No | — |
+
+
+
+---
+
+## delete
+
+`brandContacts.delete`
+
+Delete a contact that somebody added. It cannot be undone.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.impact.api.brandContacts.delete({ CampaignId: 'example-campaign-id', ContactId: 'example-contact-id' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `CampaignId` | `number \| string` | Yes | — |
+| `ContactId` | `number \| string` | Yes | — |
+| `BrandId` | `number \| string` | No | Only for an agency: the ID of the brand to work for, from agencyBrands.list. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Status` | `string \| null` | No | — |
+
+
+
+---
+
+## get
+
+`brandContacts.get`
+
+Read one contact.
+
+**Risk:** `read`
+
+```ts
+await corsair.impact.api.brandContacts.get({ CampaignId: '1017', ContactId: '301' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `CampaignId` | `number \| string` | Yes | — |
+| `ContactId` | `number \| string` | Yes | The unique identifier for the contact (e.g., '2750' or 'M1369520'). |
+| `BrandId` | `number \| string` | No | Only for an agency: the ID of the brand to work for, from agencyBrands.list. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Id` | `number \| string \| null` | No | — |
+| `FirstName` | `string \| null` | No | — |
+| `LastName` | `string \| null` | No | — |
+| `EmailAddress` | `string \| null` | No | — |
+| `Title` | `string \| null` | No | — |
+| `ProfileImage` | `string \| null` | No | — |
+| `WorkPhoneNumberCountry` | `string \| null` | No | — |
+| `WorkPhoneNumber` | `string \| null` | No | — |
+| `CellphoneNumberCountry` | `string \| null` | No | — |
+| `CellphoneNumber` | `string \| null` | No | — |
+| `Editable` | `boolean \| null` | No | — |
+| `Labels` | `string[] \| null` | No | — |
+| `Accounts` | `object[] \| null` | No | — |
+| `Uri` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="Accounts full type">
+
+```text
+{
+  Id?: number | string | null,
+  Name?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`brandContacts.list`
+
+List the contacts at partners of a program.
+
+**Risk:** `read`
+
+```ts
+await corsair.impact.api.brandContacts.list({ CampaignId: '1017', Page: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `CampaignId` | `number \| string` | Yes | — |
+| `AccountId` | `number \| string` | No | Filter by a contact's partner account ID. |
+| `Title` | `string` | No | Filter by a contact's title. |
+| `Page` | `number` | No | The first page is 1. |
+| `PageSize` | `number` | No | Records on a page. The usual size is 1000. |
+| `BrandId` | `number \| string` | No | Only for an agency: the ID of the brand to work for, from agencyBrands.list. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Contacts` | `object[]` | Yes | — |
+| `@page` | `string \| null` | No | — |
+| `@numpages` | `string \| null` | No | — |
+| `@pagesize` | `string \| null` | No | — |
+| `@total` | `string \| null` | No | — |
+| `@nextpageuri` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="Contacts full type">
+
+```text
+{
+  Id?: number | string | null,
+  FirstName?: string | null,
+  LastName?: string | null,
+  EmailAddress?: string | null,
+  Title?: string | null,
+  ProfileImage?: string | null,
+  WorkPhoneNumberCountry?: string | null,
+  WorkPhoneNumber?: string | null,
+  CellphoneNumberCountry?: string | null,
+  CellphoneNumber?: string | null,
+  Editable?: boolean | null,
+  Labels?: string[] | null,
+  Accounts?: {
+    Id?: number | string | null,
+    Name?: string | null
+  }[] | null,
+  Uri?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`brandContacts.update`
+
+Change a contact. Fields you leave out stay. Only Title and the labels can be changed when Editable is false.
+
+**Risk:** `write`
+
+```ts
+await corsair.impact.api.brandContacts.update({
+	CampaignId: 'example-campaign-id',
+	ContactId: 'example-contact-id',
+	body: { Title: 'Head of partnerships' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `CampaignId` | `number \| string` | Yes | — |
+| `ContactId` | `number \| string` | Yes | — |
+| `body` | `object` | Yes | — |
+| `BrandId` | `number \| string` | No | Only for an agency: the ID of the brand to work for, from agencyBrands.list. |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  FirstName?: string,
+  LastName?: string,
+  EmailAddress?: string,
+  Title?: string,
+  ProfileImageUrl?: string,
+  WorkPhoneNumber?: string,
+  WorkPhoneNumberCountry?: string,
+  CellphoneNumber?: string,
+  CellphoneNumberCountry?: string,
+  LabelsAdd?: string,
+  LabelsRemove?: string,
+  AccountsAdd?: string,
+  AccountsRemove?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Status` | `string \| null` | No | — |
+| `Uri` | `string \| null` | No | — |
+
+
+
+---
+

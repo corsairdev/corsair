@@ -28,6 +28,7 @@ async function asked<T>(call: Promise<T>) {
 		if (error instanceof ApiError && error.status === 403)
 			throw new WebhookSubscribeError(
 				'missing_scope',
+				undefined,
 				'The HYROS API key lacks the roles to create, get and delete webhook subscriptions.',
 			);
 		throw error;

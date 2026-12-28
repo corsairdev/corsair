@@ -1,0 +1,1235 @@
+displayName: Clientify
+domain: clientify.com
+description: Work with contacts, companies, deals, quotes, tasks, products and WhatsApp conversations in Clientify, the CRM for small businesses.
+category: crm
+docsUrl: https://api-plus.clientify.com/api/docs/v2/overview/?lang=en
+recommendedAuth: api_key
+connect:
+  fields:
+    api_key:
+      required: true
+      label: API key
+      placeholder: Key from Settings, API
+  check:
+    op: users.list
+    args:
+      page_size: 1
+overviewNote: 'An account admin copies the API key in Clientify under Settings, API. The account needs the API add-on, which an admin buys in the avatar menu under API key
+  and which works at once. The key is permanent and reaches everything in the account, so treat it like a password. The operations for channels, conversations and AI agents
+  need the Advanced API add-on as well, and the user behind the key needs a seat in the inbox. Without them Clientify answers 403.
+
+
+  Start with `contacts.list`, `companies.list` or `deals.list` and their `query`. Clientify ignores a filter it doesn''t know and then returns everything, so look at `count`
+  when a list is longer than you expect. Use `fields` for shorter replies.
+
+
+  100 requests a minute are allowed for the whole account, and 60 of them for the Advanced API.
+
+
+  **What can reach your customers.** Automations of your account can start on a new contact, tag, deal or order, on a new status, and on a field that gets a value. They can
+  message people. Everything that sends by itself has its own destructive operation: `quotes.send`, `conversations.start`, `conversations.sendMessage`, the bots, and tasks
+  with guests. `conversations.close` belongs to them, because a channel can be set to send a survey then, and `emailTemplates.update`, because automations send the new text.
+  Consent and unsubscribing are only in `contacts.setConsent`, a new status is only in `contacts.setStatus`, and a new stage of a deal is only in `deals.move`.
+
+
+  Clientify calls quotes budgets, and the plugin calls them `quotes`. Amounts are text, such as `1450.00`.
+
+
+  **Events.** Clientify has one webhook for each kind of record: contacts, companies, deals, tasks, quotes and products. When you connect the account, Corsair takes the ones
+  that are free and leaves the ones that another tool uses. There is one address for each, so a tool such as n8n or Make can''t set up its own afterwards. `webhooks.list` shows
+  the host of each address and nothing more, so two tools on one host look the same. Ask who uses it before you free one with `webhooks.clear`. Clientify doesn''t sign the
+  body. It sends a secret in a header instead, which Corsair sets and checks. It gives no ID to an event, can send one twice and in another order, so read the record again
+  before you act on it. What this plugin changes through the API doesn''t come back as an event.'
+examples:
+  read:
+    path: users.list
+    title: List the users of the account with their IDs
+    args:
+      page: 1
+      page_size: 25
+  write:
+    path: contacts.create
+    title: Create a contact
+    args:
+      body:
+        first_name: Marta
+        last_name: Ruiz
+        email: marta.ruiz@example.org
+        phone: '+34600111222'
+        tags:
+        - webinar
+apiExamples:
+  users.list:
+    args:
+      page: 1
+      page_size: 25
+  contacts.list:
+    args:
+      page: 1
+      page_size: 25
+      query: marta
+  contacts.get:
+    args:
+      contact_id: 101
+  contacts.create:
+    args:
+      body:
+        first_name: Marta
+        last_name: Ruiz
+        email: marta.ruiz@example.org
+        phone: '+34600111222'
+        tags:
+        - webinar
+  contacts.update:
+    args:
+      contact_id: 101
+      body:
+        title: Head of purchasing
+  contacts.setStatus:
+    args:
+      contact_id: 101
+      body:
+        status: Client
+  contacts.setConsent:
+    args:
+      contact_id: 101
+      body:
+        unsubscribed: true
+  contacts.setOwner:
+    args:
+      contact_id: 101
+      body:
+        owner: '101'
+  contacts.delete:
+    args:
+      contact_id: 101
+  contacts.merge:
+    args:
+      body:
+        contacts_id:
+        - 12
+        - 34
+  contacts.logCall:
+    args:
+      contact_id: 101
+      body:
+        type: outgoing
+        outcome: connected
+        comment: Wants a quote
+  contacts.addNote:
+    args:
+      contact_id: 101
+      body:
+        comment: Prefers email
+  contacts.listTypes:
+    args:
+      page: 1
+      page_size: 25
+      fields:
+      - name
+      - id
+  contacts.listSources:
+    args:
+      page: 1
+      page_size: 25
+      fields:
+      - name
+      - id
+  contacts.listStatuses:
+    args:
+      fields:
+      - key
+      - name
+      - description
+  contacts.listAttachments:
+    args:
+      contact_id: 101
+      page: 1
+      page_size: 25
+  contacts.listAutomations:
+    args:
+      contact_id: 101
+      page: 1
+      page_size: 25
+  contacts.listPhoneNumbers:
+    args:
+      page: 1
+      page_size: 25
+      query: '600111222'
+  contacts.listEmails:
+    args:
+      contact_id: 101
+      page: 1
+      page_size: 25
+  contacts.addEmail:
+    args:
+      contact_id: 101
+      body:
+        email: marta.ruiz@example.org
+        type: 1
+  contacts.updateEmail:
+    args:
+      contact_id: 101
+      email_id: 101
+      body:
+        email: marta.ruiz@example.org
+  contacts.deleteEmail:
+    args:
+      contact_id: 101
+      email_id: 101
+  contacts.listPhones:
+    args:
+      contact_id: 101
+      page: 1
+      page_size: 25
+  contacts.addPhone:
+    args:
+      contact_id: 101
+      body:
+        phone: '+34600111222'
+        type: 1
+  contacts.updatePhone:
+    args:
+      contact_id: 101
+      phone_id: 101
+      body:
+        phone: '+34600111222'
+  contacts.deletePhone:
+    args:
+      contact_id: 101
+      phone_id: 101
+  contacts.listAddresses:
+    args:
+      contact_id: 101
+      page: 1
+      page_size: 25
+  contacts.addAddress:
+    args:
+      contact_id: 101
+      body:
+        street: Gran Via 1
+        city: Madrid
+        country: ES
+  contacts.updateAddress:
+    args:
+      contact_id: 101
+      address_id: 101
+      body:
+        street: Gran Via 1
+  contacts.deleteAddress:
+    args:
+      contact_id: 101
+      address_id: 101
+  contacts.listWebsites:
+    args:
+      contact_id: 101
+      page: 1
+      page_size: 25
+  contacts.addWebsite:
+    args:
+      contact_id: 101
+      body:
+        website: https://example.org
+        type: 1
+  contacts.updateWebsite:
+    args:
+      contact_id: 101
+      website_id: 101
+      body:
+        website: https://example.org
+  contacts.deleteWebsite:
+    args:
+      contact_id: 101
+      website_id: 101
+  contacts.listCustomValues:
+    args:
+      contact_id: 101
+      page: 1
+      page_size: 25
+  contacts.setCustomValue:
+    args:
+      contact_id: 101
+      body:
+        field: Sector
+        value: Retail
+  contacts.deleteCustomValue:
+    args:
+      contact_id: 101
+      value_id: 101
+  contacts.listTags:
+    args:
+      contact_id: 101
+      page: 1
+      page_size: 25
+  contacts.addTag:
+    args:
+      contact_id: 101
+      body:
+        name: webinar
+  contacts.removeTag:
+    args:
+      contact_id: 101
+      tag_id: 101
+  contacts.listCompanies:
+    args:
+      contact_id: 101
+      page: 1
+      page_size: 25
+  contacts.addCompany:
+    args:
+      contact_id: 101
+      body:
+        company: 5512345
+        title: Advisor
+  contacts.removeCompany:
+    args:
+      contact_id: 101
+      link_id: 101
+  contacts.listDeals:
+    args:
+      contact_id: 101
+      page: 1
+      page_size: 25
+  contacts.listTasks:
+    args:
+      contact_id: 101
+      page: 1
+      page_size: 25
+  contacts.listMeetings:
+    args:
+      contact_id: 101
+      page: 1
+      page_size: 25
+  contacts.listHistory:
+    args:
+      contact_id: 101
+      page: 1
+      page_size: 25
+  companies.list:
+    args:
+      page: 1
+      page_size: 25
+      query: ejemplo
+  companies.get:
+    args:
+      company_id: 101
+  companies.create:
+    args:
+      body:
+        name: Ejemplo
+  companies.update:
+    args:
+      company_id: 101
+      body:
+        name: Ejemplo Norte
+  companies.delete:
+    args:
+      company_id: 101
+  companies.logCall:
+    args:
+      company_id: 101
+      body:
+        type: outgoing
+        outcome: connected
+        comment: Wants a quote
+  companies.addNote:
+    args:
+      company_id: 101
+      body:
+        comment: New office in May
+  companies.listEmails:
+    args:
+      company_id: 101
+      page: 1
+      page_size: 25
+  companies.addEmail:
+    args:
+      company_id: 101
+      body:
+        email: marta.ruiz@example.org
+  companies.updateEmail:
+    args:
+      company_id: 101
+      email_id: 101
+      body:
+        email: marta.ruiz@example.org
+  companies.deleteEmail:
+    args:
+      company_id: 101
+      email_id: 101
+  companies.listPhones:
+    args:
+      company_id: 101
+      page: 1
+      page_size: 25
+  companies.addPhone:
+    args:
+      company_id: 101
+      body:
+        phone: '+34600111222'
+  companies.updatePhone:
+    args:
+      company_id: 101
+      phone_id: 101
+      body:
+        phone: '+34600111222'
+  companies.deletePhone:
+    args:
+      company_id: 101
+      phone_id: 101
+  companies.listAddresses:
+    args:
+      company_id: 101
+      page: 1
+      page_size: 25
+  companies.addAddress:
+    args:
+      company_id: 101
+      body:
+        street: Gran Via 1
+        city: Madrid
+        country: ES
+  companies.updateAddress:
+    args:
+      company_id: 101
+      address_id: 101
+      body:
+        street: Gran Via 1
+  companies.deleteAddress:
+    args:
+      company_id: 101
+      address_id: 101
+  companies.listWebsites:
+    args:
+      company_id: 101
+      page: 1
+      page_size: 25
+  companies.addWebsite:
+    args:
+      company_id: 101
+      body:
+        website: https://example.org
+  companies.updateWebsite:
+    args:
+      company_id: 101
+      website_id: 101
+      body:
+        website: https://example.org
+  companies.deleteWebsite:
+    args:
+      company_id: 101
+      website_id: 101
+  companies.listCustomValues:
+    args:
+      company_id: 101
+      page: 1
+      page_size: 25
+  companies.setCustomValue:
+    args:
+      company_id: 101
+      body:
+        field: Sector
+        value: Retail
+  companies.deleteCustomValue:
+    args:
+      company_id: 101
+      value_id: 101
+  companies.listTags:
+    args:
+      company_id: 101
+      page: 1
+      page_size: 25
+  companies.addTag:
+    args:
+      company_id: 101
+      body:
+        name: webinar
+  companies.removeTag:
+    args:
+      company_id: 101
+      tag_id: 101
+  companies.listEmployees:
+    args:
+      company_id: 101
+      page: 1
+      page_size: 25
+  companies.listDeals:
+    args:
+      company_id: 101
+      page: 1
+      page_size: 25
+  companies.listTasks:
+    args:
+      company_id: 101
+      page: 1
+      page_size: 25
+  companies.listMeetings:
+    args:
+      company_id: 101
+      page: 1
+      page_size: 25
+  companies.listHistory:
+    args:
+      company_id: 101
+      page: 1
+      page_size: 25
+  sectors.list:
+    args:
+      page: 1
+      page_size: 25
+  sectors.create:
+    args:
+      body:
+        name: Example
+  sectors.update:
+    args:
+      sector_id: 101
+      body:
+        name: Example two
+  sectors.delete:
+    args:
+      sector_id: 101
+  contactTags.list:
+    args:
+      page: 1
+      page_size: 25
+  contactTags.create:
+    args:
+      body:
+        name: Example
+  contactTags.update:
+    args:
+      tag_id: 101
+      body:
+        name: Example two
+  contactTags.delete:
+    args:
+      tag_id: 101
+  companyTags.list:
+    args:
+      page: 1
+      page_size: 25
+  companyTags.create:
+    args:
+      body:
+        name: Example
+  companyTags.update:
+    args:
+      tag_id: 101
+      body:
+        name: Example two
+  companyTags.delete:
+    args:
+      tag_id: 101
+  dealTags.list:
+    args:
+      page: 1
+      page_size: 25
+  dealTags.create:
+    args:
+      body:
+        name: Example
+  dealTags.update:
+    args:
+      tag_id: 101
+      body:
+        name: Example two
+  dealTags.delete:
+    args:
+      tag_id: 101
+  dealSources.list:
+    args:
+      page: 1
+      page_size: 25
+  dealSources.create:
+    args:
+      body:
+        name: Example
+  dealSources.update:
+    args:
+      source_id: 101
+      body:
+        name: Example two
+  dealSources.delete:
+    args:
+      source_id: 101
+  lossReasons.list:
+    args:
+      page: 1
+      page_size: 25
+  lossReasons.create:
+    args:
+      body:
+        name: Example
+  lossReasons.update:
+    args:
+      reason_id: 101
+      body:
+        name: Example two
+  lossReasons.delete:
+    args:
+      reason_id: 101
+  winReasons.list:
+    args:
+      page: 1
+      page_size: 25
+  winReasons.create:
+    args:
+      body:
+        name: Example
+  winReasons.update:
+    args:
+      reason_id: 101
+      body:
+        name: Example two
+  winReasons.delete:
+    args:
+      reason_id: 101
+  deals.list:
+    args:
+      page: 1
+      page_size: 25
+      query: licencias
+  deals.get:
+    args:
+      deal_id: 101
+  deals.create:
+    args:
+      body:
+        name: More licences
+        amount: '1450.00'
+        contact_id: 88123456
+  deals.update:
+    args:
+      deal_id: 101
+      body:
+        amount: '1600.00'
+  deals.move:
+    args:
+      deal_id: 101
+      body:
+        pipeline_id: 3
+        pipeline_stage_desc: Negotiation
+  deals.close:
+    args:
+      deal_id: 101
+      body:
+        value: won
+        won_deal_reason: 1
+  deals.delete:
+    args:
+      deal_id: 101
+  deals.logCall:
+    args:
+      deal_id: 101
+      body:
+        type: incoming
+        outcome: connected
+        comment: Asked for the contract
+  deals.addNote:
+    args:
+      deal_id: 101
+      body:
+        comment: Send the contract on Friday
+  deals.listCustomValues:
+    args:
+      deal_id: 101
+      page: 1
+      page_size: 25
+  deals.setCustomValue:
+    args:
+      deal_id: 101
+      body:
+        field: Sector
+        value: Retail
+  deals.deleteCustomValue:
+    args:
+      deal_id: 101
+      value_id: 101
+  deals.listTags:
+    args:
+      deal_id: 101
+      page: 1
+      page_size: 25
+  deals.addTag:
+    args:
+      deal_id: 101
+      body:
+        name: webinar
+  deals.removeTag:
+    args:
+      deal_id: 101
+      tag_id: 101
+  deals.listContacts:
+    args:
+      deal_id: 101
+      page: 1
+      page_size: 25
+  deals.listCompanies:
+    args:
+      deal_id: 101
+      page: 1
+      page_size: 25
+  deals.listProducts:
+    args:
+      deal_id: 101
+      page: 1
+      page_size: 25
+  deals.addProduct:
+    args:
+      deal_id: 101
+      body:
+        product_id: 7
+        quantity: 10
+  deals.updateProduct:
+    args:
+      deal_id: 101
+      line_id: 101
+      body:
+        quantity: 12
+  deals.removeProduct:
+    args:
+      deal_id: 101
+      line_id: 101
+  deals.listMeetings:
+    args:
+      deal_id: 101
+      page: 1
+      page_size: 25
+  deals.listHistory:
+    args:
+      deal_id: 101
+      page: 1
+      page_size: 25
+  pipelines.list:
+    args:
+      page: 1
+      page_size: 25
+  pipelines.get:
+    args:
+      pipeline_id: 101
+  pipelines.create:
+    args:
+      body:
+        name: Renewals
+  pipelines.update:
+    args:
+      pipeline_id: 101
+      body:
+        name: Renewals 2027
+  pipelines.delete:
+    args:
+      pipeline_id: 101
+  pipelines.listStages:
+    args:
+      page: 1
+      page_size: 25
+  pipelines.createStage:
+    args:
+      body:
+        pipeline: https://api-plus.clientify.com/v2/deals/pipelines/3/
+        name: Negotiation
+        position: 3
+  pipelines.updateStage:
+    args:
+      stage_id: 101
+      body:
+        name: Final offer
+  pipelines.deleteStage:
+    args:
+      stage_id: 101
+  quotes.list:
+    args:
+      page: 1
+      page_size: 25
+      status: sent
+  quotes.get:
+    args:
+      budget_id: 101
+  quotes.create:
+    args:
+      body:
+        name: More licences
+        contact: 88123456
+        currency: EUR
+        items:
+        - item: Pro licence
+          quantity: '10'
+          unit_price: '49.00'
+  quotes.update:
+    args:
+      budget_id: 101
+      body:
+        note: Valid until the end of the month
+  quotes.delete:
+    args:
+      budget_id: 101
+  quotes.accept:
+    args:
+      budget_id: 101
+  quotes.reject:
+    args:
+      budget_id: 101
+  quotes.markPaid:
+    args:
+      budget_id: 101
+  quotes.publish:
+    args:
+      budget_id: 101
+  quotes.cancel:
+    args:
+      budget_id: 101
+  quotes.setPending:
+    args:
+      budget_id: 101
+  quotes.setDraft:
+    args:
+      budget_id: 101
+  quotes.send:
+    args:
+      budget_id: 101
+      body:
+        owner: 101
+        to: marta.ruiz@example.org
+        subject: Your quote
+        body: Here is the quote we talked about.
+        include_pdf: true
+  quotes.getStats:
+    args:
+      status: accepted,rejected
+  tasks.list:
+    args:
+      page: 1
+      page_size: 25
+      status_id: '1'
+  tasks.get:
+    args:
+      task_id: 101
+  tasks.create:
+    args:
+      body:
+        name: Call Marta
+        due_date: '2027-01-05T10:00:00Z'
+        type: 1
+        assigned_to_id: 101
+        related_contacts:
+        - '88123456'
+  tasks.createWithGuests:
+    args:
+      body:
+        name: Demo
+        start_datetime: '2027-01-05T10:00:00Z'
+        end_datetime: '2027-01-05T10:30:00Z'
+        guest_users:
+        - marta.ruiz@example.org
+        not_send_mail: false
+  tasks.update:
+    args:
+      task_id: 101
+      body:
+        due_date: '2027-01-06T10:00:00Z'
+  tasks.setGuests:
+    args:
+      task_id: 101
+      body:
+        guest_users:
+        - marta.ruiz@example.org
+        not_send_mail: true
+  tasks.complete:
+    args:
+      task_id: 101
+      body:
+        name: Call Marta
+  tasks.delete:
+    args:
+      task_id: 101
+  taskTypes.list:
+    args:
+      page: 1
+      page_size: 25
+  taskTypes.create:
+    args:
+      body:
+        name: Site visit
+  taskTypes.update:
+    args:
+      type_id: 101
+      body:
+        name: Visit
+  taskTypes.delete:
+    args:
+      type_id: 101
+  taskTypes.listStages:
+    args:
+      page: 1
+      page_size: 25
+  calls.list:
+    args:
+      contact_phone: '+34600111222'
+      page: 1
+      page_size: 25
+  calls.get:
+    args:
+      call_id: 101
+  calls.log:
+    args:
+      body:
+        contact_phone: '+34600111222'
+        type: incoming
+        outcome: connected
+        comment: Asked for a quote
+        call_datetime: '2027-01-04T10:00:00Z'
+  calls.update:
+    args:
+      call_id: 101
+      body:
+        comment: Asked for two quotes
+  calls.delete:
+    args:
+      call_id: 101
+  notes.list:
+    args:
+      page: 1
+      page_size: 25
+      fields:
+      - id
+      - name
+      - comment
+      - owner
+      - object_type
+      - object_id
+      - created_by_system
+      - created
+      - modified
+  products.list:
+    args:
+      page: 1
+      page_size: 25
+      search: licence
+      fields:
+      - id
+      - name
+      - description
+      - sku
+      - price
+      - currency
+      - type
+      - active
+      - categories
+  products.get:
+    args:
+      product_id: 101
+      fields:
+      - id
+      - name
+      - description
+      - sku
+      - price
+      - currency
+      - type
+      - active
+      - categories
+  products.create:
+    args:
+      body:
+        name: Pro licence
+        price: '49.00'
+        currency: EUR
+        type: service
+  products.update:
+    args:
+      product_id: 101
+      body:
+        description: For up to 10 people
+  products.delete:
+    args:
+      product_id: 101
+  products.listCategories:
+    args:
+      page: 1
+      page_size: 25
+      fields:
+      - id
+      - name
+      - parent
+  orders.list:
+    args:
+      page: 1
+      page_size: 25
+  orders.get:
+    args:
+      order_id: 101
+  orders.create:
+    args:
+      body:
+        contact: 88123456
+        order_id: '1001'
+        status: payment-accepted
+        currency: EUR
+        order_price: '98.00'
+        order_date: '2027-01-04T10:00:00Z'
+        items:
+        - name: Pro licence
+          sku: PRO-1
+          price: 49
+          quantity: 2
+  orders.update:
+    args:
+      order_id: 101
+      body:
+        status: shipped
+  orders.delete:
+    args:
+      order_id: 101
+  proposals.list:
+    args:
+      page: 1
+      page_size: 25
+      fields:
+      - id
+      - name
+      - status
+      - created
+  proposals.get:
+    args:
+      proposal_id: 101
+      fields:
+      - id
+      - name
+      - status
+      - created
+  signatures.list:
+    args:
+      page: 1
+      page_size: 25
+  signatures.get:
+    args:
+      document_id: 101
+  signatures.getDownload:
+    args:
+      document_id: 101
+  campaigns.list:
+    args:
+      page: 1
+      page_size: 25
+      status: completed
+  campaigns.get:
+    args:
+      campaign_id: 101
+  campaigns.listRecipients:
+    args:
+      campaign_id: 101
+  emailTemplates.list:
+    args:
+      page: 1
+      page_size: 25
+  emailTemplates.get:
+    args:
+      template_id: 101
+  emailTemplates.create:
+    args:
+      body:
+        name: Welcome
+        subject: Welcome
+        body: <p>Hello</p>
+        body_type: text/html
+  emailTemplates.update:
+    args:
+      template_id: 101
+      body:
+        subject: Welcome to Acme
+  emailTemplates.delete:
+    args:
+      template_id: 101
+  emailTemplates.listFolders:
+    args:
+      page: 1
+      page_size: 25
+  emailTemplates.createFolder:
+    args:
+      body:
+        name: Onboarding
+  emailTemplates.listCategories:
+    args:
+      page: 1
+      page_size: 25
+  emailTemplates.createCategory:
+    args:
+      body:
+        name: Sales
+  forms.list:
+    args:
+      page: 1
+      page_size: 25
+  forms.get:
+    args:
+      form_id: 101
+  automations.list:
+    args:
+      page: 1
+      page_size: 25
+  automations.get:
+    args:
+      automation_id: 101
+  channels.list:
+    args:
+      page: 1
+      page_size: 25
+  channels.listTemplates:
+    args:
+      channel_id: 101
+  channels.getForwarding:
+    args:
+      channel_id: 101
+  channels.setForwarding:
+    args:
+      channel_id: 101
+      body:
+        external_webhook: https://hooks.example.org/clientify
+  conversations.list:
+    args:
+      page: 1
+      page_size: 25
+      status: open
+  conversations.get:
+    args:
+      conversation_id: 101
+  conversations.listMessages:
+    args:
+      conversation_id: 101
+      page: 1
+      page_size: 25
+  conversations.start:
+    args:
+      body:
+        channel_id: 12
+        contact_id: 88123456
+        template_id: 101
+  conversations.sendMessage:
+    args:
+      conversation_id: 101
+      body:
+        message: Your order is on its way.
+  conversations.addNote:
+    args:
+      conversation_id: 101
+      body:
+        message: Asked the warehouse
+  conversations.assign:
+    args:
+      conversation_id: 101
+      body:
+        owner: 101
+  conversations.close:
+    args:
+      conversation_id: 101
+  conversations.reopen:
+    args:
+      conversation_id: 101
+  conversations.snooze:
+    args:
+      conversation_id: 101
+      body:
+        until: '2027-01-05T09:00:00Z'
+  conversations.markRead:
+    args:
+      conversation_id: 101
+      body:
+        is_read: true
+  conversations.setFavorite:
+    args:
+      conversation_id: 101
+      body:
+        is_favorite: true
+  conversations.setSpam:
+    args:
+      conversation_id: 101
+      body:
+        is_spam: true
+  conversations.setBot:
+    args:
+      conversation_id: 101
+      body:
+        bot_can_interact: true
+  conversations.addTags:
+    args:
+      conversation_id: 101
+      body:
+        tag_ids:
+        - 3
+  conversations.removeTag:
+    args:
+      conversation_id: 101
+      tag_id: 101
+  conversations.listTags:
+    args:
+      page: 1
+      page_size: 25
+  conversations.listSavedReplies:
+    args:
+      page: 1
+      page_size: 25
+  conversations.launchAgent:
+    args:
+      body:
+        conversation_id: 5
+        agent_id: 9
+  conversations.launchChatbot:
+    args:
+      body:
+        conversation_id: 5
+        chatbot_id: 7
+  aiAgents.list:
+    args:
+      page: 1
+      page_size: 25
+  aiAgents.get:
+    args:
+      agent_id: 101
+  customFields.list:
+    args:
+      page: 1
+      page_size: 25
+  customFields.get:
+    args:
+      custom_field_id: 101
+  customFields.create:
+    args:
+      body:
+        content_type: contact
+        name: Sector
+        field_type: 1
+  customFields.update:
+    args:
+      custom_field_id: 101
+      body:
+        help_text: Main line of business
+  customFields.delete:
+    args:
+      custom_field_id: 101
+  integrations.list:
+    args:
+      page: 1
+      page_size: 25
+  integrations.get:
+    args:
+      integration_key: shopify
+  webhooks.get:
+    args:
+      entity: contacts
+  webhooks.set:
+    args:
+      entity: contacts
+      body:
+        target: https://hooks.example.org/clientify
+        headers:
+          X-Clientify-Secret: a long random text
+  webhooks.clear:
+    args:
+      entity: contacts
+  webhooks.activate:
+    args:
+      entity: contacts
+  webhooks.deactivate:
+    args:
+      entity: contacts

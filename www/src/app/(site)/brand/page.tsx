@@ -977,7 +977,7 @@ function Name() {
 						<span>
 							<strong className="font-semibold">Corsair</strong>{' '}
 							<span className="text-muted-foreground">
-								in running text: “Corsair connects your agent to 1,000+ apps.”
+								in running text: “Corsair connects your agent to 2,000+ apps.”
 							</span>
 						</span>
 					</p>
@@ -1413,11 +1413,11 @@ const BOILERPLATE = [
 	},
 	{
 		label: 'Short',
-		text: 'Corsair is an MCP gateway. Connect Gmail, Slack, GitHub, Notion and 1,000+ other apps once, then paste one URL into Claude, ChatGPT, Cursor, Codex or any MCP client. Every change an agent makes follows the rules you set. Corsair is backed by Y Combinator.',
+		text: 'Corsair is an MCP gateway. Connect Gmail, Slack, GitHub, Notion and 2,000+ other apps once, then paste one URL into Claude, ChatGPT, Cursor, Codex or any MCP client. Every change an agent makes follows the rules you set. Corsair is backed by Y Combinator.',
 	},
 	{
 		label: 'Long',
-		text: 'Corsair is an MCP gateway: one URL, such as yourname.lug.dev/work, that connects any AI agent to Gmail, Slack, GitHub, Notion and 1,000+ other apps. People connect their apps once and add the URL to Claude, ChatGPT, Cursor, Codex or any MCP client; each URL has a mode that decides what an agent may do without asking. Every connected account is encrypted with its own key, and agents never see a token. Developers can build the same integrations into their own products with the open-source Corsair SDK (Apache 2.0) or Corsair Cloud. Corsair is backed by Y Combinator.',
+		text: 'Corsair is an MCP gateway: one URL, such as yourname.lug.dev/work, that connects any AI agent to Gmail, Slack, GitHub, Notion and 2,000+ other apps. People connect their apps once and add the URL to Claude, ChatGPT, Cursor, Codex or any MCP client; each URL has a mode that decides what an agent may do without asking. Every connected account is encrypted with its own key, and agents never see a token. Developers can build the same integrations into their own products with the open-source Corsair SDK (Apache 2.0) or Corsair Cloud. Corsair is backed by Y Combinator.',
 	},
 ] as const;
 

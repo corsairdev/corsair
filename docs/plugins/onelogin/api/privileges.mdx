@@ -1,0 +1,472 @@
+---
+title: "OneLogin API: Privileges"
+sidebarTitle: "Privileges"
+description: "OneLogin API reference for Privileges: 11 `onelogin.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [OneLogin API reference](/plugins/onelogin/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## addRoles
+
+`privileges.addRoles`
+
+Give an admin privilege to roles, and so to all their members. Read it first with privileges.get: with * as action and scope it makes super users. This needs the Delegated Administration feature.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.onelogin.api.privileges.addRoles({
+	privilege_id: 'example-privilege-id',
+	body: {
+		roles: [123],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `privilege_id` | `number \| string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  roles: number[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+
+
+
+---
+
+## addUsers
+
+`privileges.addUsers`
+
+Give an admin privilege to people. Read it first with privileges.get: with * as action and scope it makes super users. This needs the Delegated Administration feature.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.onelogin.api.privileges.addUsers({
+	privilege_id: 'example-privilege-id',
+	body: {
+		users: [123],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `privilege_id` | `number \| string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  users: number[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+
+
+
+---
+
+## create
+
+`privileges.create`
+
+Define an admin privilege. It gives nobody anything before a role or a person gets it. * as action and scope makes a super user of everybody who does. This needs the Delegated Administration feature.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.onelogin.api.privileges.create({
+	body: {
+		name: 'User support',
+		description: 'Can unlock users',
+		privilege: {
+			Version: '2018-05-18',
+			Statement: [{
+				Effect: 'Allow',
+				Action: ['users:Get', 'users:Unlock'],
+				Scope: ['*'],
+			}],
+		},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name: string,
+  description?: string,
+  privilege: {
+    Version: 2018-05-18,
+    Statement: {
+      Effect: Allow,
+      Action: string[],
+      Scope: string[]
+    }[]
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+
+
+
+---
+
+## delete
+
+`privileges.delete`
+
+Delete an admin privilege. Everybody who had it loses the rights. It cannot be undone. This needs the Delegated Administration feature.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.onelogin.api.privileges.delete({ privilege_id: 'example-privilege-id' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `privilege_id` | `number \| string` | Yes | — |
+
+
+
+**Output:** `null`
+
+
+---
+
+## get
+
+`privileges.get`
+
+Read one admin privilege. This needs the Delegated Administration feature.
+
+**Risk:** `read`
+
+```ts
+await corsair.onelogin.api.privileges.get({ privilege_id: '2c963197-bee2-4607-abc0-4786f1bfa55a' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `privilege_id` | `number \| string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `privilege` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="privilege full type">
+
+```text
+{
+  Version?: string | null,
+  Statement?: {
+    Effect?: string | null,
+    Action?: string[] | null,
+    Scope?: string[] | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`privileges.list`
+
+List the admin privileges that were defined. This needs the Delegated Administration feature.
+
+**Risk:** `read`
+
+```ts
+await corsair.onelogin.api.privileges.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | string | null,
+  name?: string | null,
+  description?: string | null,
+  privilege?: {
+    Version?: string | null,
+    Statement?: {
+      Effect?: string | null,
+      Action?: string[] | null,
+      Scope?: string[] | null
+    }[] | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listRoles
+
+`privileges.listRoles`
+
+List the roles that have an admin privilege, up to 1,000 on a page. afterCursor leads to the next one. This needs the Delegated Administration feature.
+
+**Risk:** `read`
+
+```ts
+await corsair.onelogin.api.privileges.listRoles({ privilege_id: '2c963197-bee2-4607-abc0-4786f1bfa55a' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `privilege_id` | `number \| string` | Yes | — |
+| `after_cursor` | `string` | No | afterCursor of the page before. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `total` | `number \| string \| null` | No | — |
+| `roles` | `(number \| string)[] \| null` | No | — |
+| `beforeCursor` | `JsonValue \| null` | No | — |
+| `previousLink` | `JsonValue \| null` | No | — |
+| `afterCursor` | `JsonValue \| null` | No | — |
+| `nextLink` | `JsonValue \| null` | No | — |
+
+
+
+---
+
+## listUsers
+
+`privileges.listUsers`
+
+List the people that have an admin privilege, up to 1,000 on a page. afterCursor leads to the next one. This needs the Delegated Administration feature.
+
+**Risk:** `read`
+
+```ts
+await corsair.onelogin.api.privileges.listUsers({ privilege_id: '2c963197-bee2-4607-abc0-4786f1bfa55a' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `privilege_id` | `number \| string` | Yes | — |
+| `after_cursor` | `string` | No | afterCursor of the page before. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `total` | `number \| string \| null` | No | — |
+| `users` | `(number \| string)[] \| null` | No | — |
+| `beforeCursor` | `JsonValue \| null` | No | — |
+| `previousLink` | `JsonValue \| null` | No | — |
+| `afterCursor` | `JsonValue \| null` | No | — |
+| `nextLink` | `JsonValue \| null` | No | — |
+
+
+
+---
+
+## removeRole
+
+`privileges.removeRole`
+
+Take an admin privilege from a role and its members. This needs the Delegated Administration feature.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.onelogin.api.privileges.removeRole({ privilege_id: 'example-privilege-id', role_id: 'example-role-id' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `privilege_id` | `number \| string` | Yes | — |
+| `role_id` | `number \| string` | Yes | — |
+
+
+
+**Output:** `null`
+
+
+---
+
+## removeUser
+
+`privileges.removeUser`
+
+Take an admin privilege from a person. This needs the Delegated Administration feature.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.onelogin.api.privileges.removeUser({ privilege_id: 'example-privilege-id', user_id: 'example-user-id' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `privilege_id` | `number \| string` | Yes | — |
+| `user_id` | `number \| string` | Yes | — |
+
+
+
+**Output:** `null`
+
+
+---
+
+## update
+
+`privileges.update`
+
+Replace an admin privilege. Everybody who has it gets the new rights at once. * as action and scope makes them super users. This needs the Delegated Administration feature.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.onelogin.api.privileges.update({
+	privilege_id: 'example-privilege-id',
+	body: {
+		name: 'User support',
+		description: 'Can unlock users',
+		privilege: {
+			Version: '2018-05-18',
+			Statement: [{
+				Effect: 'Allow',
+				Action: ['users:Get', 'users:Unlock'],
+				Scope: ['*'],
+			}],
+		},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `privilege_id` | `number \| string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name: string,
+  description?: string,
+  privilege: {
+    Version: 2018-05-18,
+    Statement: {
+      Effect: Allow,
+      Action: string[],
+      Scope: string[]
+    }[]
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+
+
+
+---
+

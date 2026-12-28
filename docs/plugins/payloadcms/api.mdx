@@ -1,0 +1,1649 @@
+---
+title: "Payload API reference"
+sidebarTitle: "API"
+description: "API reference for the Payload plugin in Corsair: every `payloadcms.api.*` operation with its input and output types, taken from the plugin's Zod schemas."
+---
+
+<Info>
+**New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## Account
+
+### getMe
+
+`account.getMe`
+
+Shows the user the key belongs to, with its roles. It also tells whether the key works: Payload treats a wrong key like a visitor who is not signed in.
+
+**Risk:** `read`
+
+```ts
+await corsair.payloadcms.api.account.getMe({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user` | `object` | Yes | — |
+| `collection` | `string \| number` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="user full type">
+
+```text
+{
+  id: string | number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Documents
+
+### count
+
+`documents.count`
+
+Counts the documents that match a filter.
+
+**Risk:** `read`
+
+```ts
+await corsair.payloadcms.api.documents.count({
+	collection: 'posts',
+	where: {
+		title: { like: 'summer' },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `collection` | `string` | Yes | Name of the collection, from site.listCollections |
+| `trash` | `boolean` | No | true also gives documents in the trash. They have deletedAt |
+| `locale` | `string` | No | Language the texts in the filter are in. Left out, the main one |
+| `where` | `Record<string, JsonValue>` | No | Conditions, such as &#123;"title":&#123;"like":"summer"&#125;&#125;. Several fields must all match; and and or take lists of conditions. Tests: equals, not_equals, in, not_in, all, exists, greater_than, greater_than_equal, less_than, less_than_equal, like (every word), contains. A field in a group is written seo.title, and one of a related document author.name. Give a value of the kind the field holds, such as 2026-01-31 for a date: with another kind Payload can leave the condition out |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `totalDocs` | `number` | Yes | — |
+
+
+
+---
+
+### create
+
+`documents.create`
+
+Adds a document to a collection without drafts, where the site can show it at once. Where there are drafts, use documents.createDraft and documents.publish. People are added with users.create, files with files.upload.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.payloadcms.api.documents.create({
+	collection: 'categories',
+	data: { title: 'Example category' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `collection` | `string` | Yes | Name of the collection, from site.listCollections |
+| `locale` | `string` | No | Language of the texts in data, as the site names it, such as de. Left out, the main language. Fields that are not kept per language change for all of them |
+| `data` | `Record<string, JsonValue>` | Yes | Fields of the document. id only where the site uses ids of its own |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `doc` | `object` | Yes | — |
+| `notInReply` | `string[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="doc full type">
+
+```text
+{
+  id: string | number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### createDraft
+
+`documents.createDraft`
+
+Writes a new draft in a collection that keeps drafts. Required fields may stay open until documents.publish. In other collections there are no drafts, so use documents.create.
+
+**Risk:** `write`
+
+```ts
+await corsair.payloadcms.api.documents.createDraft({
+	collection: 'posts',
+	data: { title: 'Summer opening hours' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `collection` | `string` | Yes | Name of the collection, from site.listCollections |
+| `locale` | `string` | No | Language of the texts in data, as the site names it, such as de. Left out, the main language. Fields that are not kept per language change for all of them |
+| `data` | `Record<string, JsonValue>` | Yes | Fields of the document |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `doc` | `object` | Yes | — |
+| `notInReply` | `string[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="doc full type">
+
+```text
+{
+  id: string | number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### delete
+
+`documents.delete`
+
+Deletes a document for good, with all its versions and, in a collection of files, the file. It works for one in the trash as well. documents.moveToTrash can be undone.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.payloadcms.api.documents.delete({ collection: 'posts', id: '65f0c0ffee0000000000abcd' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `collection` | `string` | Yes | Name of the collection, from site.listCollections |
+| `id` | `string \| number` | Yes | Id of the document |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `doc` | `object` | Yes | — |
+| `notInReply` | `string[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="doc full type">
+
+```text
+{
+  id: string | number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### deleteMany
+
+`documents.deleteMany`
+
+Deletes up to 100 documents for good, with all versions and files, also where the collection has a trash. Documents in the trash are left alone. failed lists the ones that were refused, and notFound the ids that are not there.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.payloadcms.api.documents.deleteMany({
+	collection: 'posts',
+	ids: ['65f0c0ffee0000000000abcd'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `collection` | `string` | Yes | Name of the collection, from site.listCollections |
+| `ids` | `(string \| number)[]` | Yes | Ids of up to 100 documents, such as from documents.find |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `deleted` | `(string \| number)[]` | Yes | — |
+| `failed` | `object[]` | Yes | — |
+| `notFound` | `(string \| number)[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="failed full type">
+
+```text
+{
+  id?: string | number | null,
+  reason: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### duplicate
+
+`documents.duplicate`
+
+Copies a document as a new draft. Only in a collection that keeps drafts.
+
+**Risk:** `write`
+
+```ts
+await corsair.payloadcms.api.documents.duplicate({ collection: 'posts', id: '65f0c0ffee0000000000abcd' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `collection` | `string` | Yes | Name of the collection, from site.listCollections |
+| `id` | `string \| number` | Yes | Id of the document |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `doc` | `object` | Yes | — |
+| `notInReply` | `string[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="doc full type">
+
+```text
+{
+  id: string | number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### find
+
+`documents.find`
+
+Finds documents in a collection, also people in a collection of users. Without a filter, all of them, page by page.
+
+**Risk:** `read`
+
+```ts
+await corsair.payloadcms.api.documents.find({
+	collection: 'posts',
+	where: {
+		title: { like: 'summer' },
+	},
+	fields: ['title', 'updatedAt'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `collection` | `string` | Yes | Name of the collection, from site.listCollections |
+| `sort` | `string` | No | Field to sort by, with - in front for the other way round, such as -createdAt. Several are split by commas |
+| `limit` | `number` | No | Records on one page. Left out, 10 |
+| `page` | `number` | No | Page number, from 1 |
+| `depth` | `number` | No | How many levels of related records to put in place of their ids. Left out, 0: only ids |
+| `draft` | `boolean` | No | true reads the newest draft where there is one. Left out, what is saved as the document itself |
+| `trash` | `boolean` | No | true also gives documents in the trash. They have deletedAt |
+| `locale` | `string` | No | Language to read, as the site names it, such as en, or all for every language at once. Left out, or with a code the site does not have, the main language |
+| `where` | `Record<string, JsonValue>` | No | Conditions, such as &#123;"title":&#123;"like":"summer"&#125;&#125;. Several fields must all match; and and or take lists of conditions. Tests: equals, not_equals, in, not_in, all, exists, greater_than, greater_than_equal, less_than, less_than_equal, like (every word), contains. A field in a group is written seo.title, and one of a related document author.name. Give a value of the kind the field holds, such as 2026-01-31 for a date: with another kind Payload can leave the condition out |
+| `fields` | `string[]` | No | Only these fields, to keep the reply small. A field in a group is written seo.title. The id always comes |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `docs` | `object[]` | Yes | — |
+| `totalDocs` | `number \| string` | Yes | — |
+| `limit` | `number \| string \| null` | No | — |
+| `page` | `number \| string \| null` | No | — |
+| `totalPages` | `number \| string \| null` | No | — |
+| `hasNextPage` | `boolean \| number \| string \| null` | No | — |
+| `hasPrevPage` | `boolean \| number \| string \| null` | No | — |
+| `nextPage` | `number \| string \| null` | No | — |
+| `prevPage` | `number \| string \| null` | No | — |
+| `pagingCounter` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="docs full type">
+
+```text
+{
+  id: string | number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### get
+
+`documents.get`
+
+Reads one document.
+
+**Risk:** `read`
+
+```ts
+await corsair.payloadcms.api.documents.get({ collection: 'posts', id: '65f0c0ffee0000000000abcd' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `collection` | `string` | Yes | Name of the collection, from site.listCollections |
+| `id` | `string \| number` | Yes | Id of the document |
+| `depth` | `number` | No | How many levels of related records to put in place of their ids. Left out, 0: only ids |
+| `draft` | `boolean` | No | true reads the newest draft where there is one. Left out, what is saved as the document itself |
+| `trash` | `boolean` | No | true also gives documents in the trash. They have deletedAt |
+| `locale` | `string` | No | Language to read, as the site names it, such as en, or all for every language at once. Left out, or with a code the site does not have, the main language |
+| `fields` | `string[]` | No | Only these fields, to keep the reply small. A field in a group is written seo.title. The id always comes |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+
+
+
+---
+
+### moveToTrash
+
+`documents.moveToTrash`
+
+Puts a document in the trash, which takes it off the site. Only in a collection with a trash. When there is a draft newer than the published text, that draft is what goes into the trash.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.payloadcms.api.documents.moveToTrash({ collection: 'posts', id: '65f0c0ffee0000000000abcd' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `collection` | `string` | Yes | Name of the collection, from site.listCollections |
+| `id` | `string \| number` | Yes | Id of the document |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `doc` | `object` | Yes | — |
+| `notInReply` | `string[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="doc full type">
+
+```text
+{
+  id: string | number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### publish
+
+`documents.publish`
+
+Publishes the newest draft of a document in all its languages, so everyone who can see the site can read it. Read it first with documents.get and draft: true.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.payloadcms.api.documents.publish({ collection: 'posts', id: '65f0c0ffee0000000000abcd', updatedAt: '2026-12-01T10:00:00.000Z' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `collection` | `string` | Yes | Name of the collection, from site.listCollections |
+| `id` | `string \| number` | Yes | Id of the document |
+| `updatedAt` | `string` | Yes | updatedAt of the draft you read. When it changed since, nothing is published. This is checked just before, so an edit in the same moment can still slip in |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `doc` | `object` | Yes | — |
+| `notInReply` | `string[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="doc full type">
+
+```text
+{
+  id: string | number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### restoreFromTrash
+
+`documents.restoreFromTrash`
+
+Takes a document out of the trash. In a collection that keeps drafts it comes back as a draft, in others the site can show it at once.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.payloadcms.api.documents.restoreFromTrash({ collection: 'posts', id: '65f0c0ffee0000000000abcd' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `collection` | `string` | Yes | Name of the collection, from site.listCollections |
+| `id` | `string \| number` | Yes | Id of the document |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `doc` | `object` | Yes | — |
+| `notInReply` | `string[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="doc full type">
+
+```text
+{
+  id: string | number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### unpublish
+
+`documents.unpublish`
+
+Takes a published document off the site. It stays as a draft, with the text of the newest draft.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.payloadcms.api.documents.unpublish({ collection: 'posts', id: '65f0c0ffee0000000000abcd' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `collection` | `string` | Yes | Name of the collection, from site.listCollections |
+| `id` | `string \| number` | Yes | Id of the document |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `doc` | `object` | Yes | — |
+| `notInReply` | `string[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="doc full type">
+
+```text
+{
+  id: string | number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### update
+
+`documents.update`
+
+Changes a document in a collection without drafts, where the site can show it at once. Where there are drafts, use documents.updateDraft and documents.publish.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.payloadcms.api.documents.update({
+	collection: 'categories',
+	id: '65f0c0ffee0000000000abcd',
+	data: { description: 'Example text' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `collection` | `string` | Yes | Name of the collection, from site.listCollections |
+| `id` | `string \| number` | Yes | Id of the document |
+| `locale` | `string` | No | Language of the texts in data, as the site names it, such as de. Left out, the main language. Fields that are not kept per language change for all of them |
+| `data` | `Record<string, JsonValue>` | Yes | Fields to change. A list you give replaces the whole list; in a group only the fields you name change |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `doc` | `object` | Yes | — |
+| `notInReply` | `string[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="doc full type">
+
+```text
+{
+  id: string | number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### updateDraft
+
+`documents.updateDraft`
+
+Changes the newest draft of a document and leaves the published text as it is. If publishing is planned for it in the admin panel, this text goes live at that time. Only in a collection that keeps drafts.
+
+**Risk:** `write`
+
+```ts
+await corsair.payloadcms.api.documents.updateDraft({
+	collection: 'posts',
+	id: '65f0c0ffee0000000000abcd',
+	data: { title: 'Summer opening hours' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `collection` | `string` | Yes | Name of the collection, from site.listCollections |
+| `id` | `string \| number` | Yes | Id of the document |
+| `locale` | `string` | No | Language of the texts in data, as the site names it, such as de. Left out, the main language. Fields that are not kept per language change for all of them |
+| `data` | `Record<string, JsonValue>` | Yes | Fields to change. A list you give replaces the whole list; in a group only the fields you name change |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `doc` | `object` | Yes | — |
+| `notInReply` | `string[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="doc full type">
+
+```text
+{
+  id: string | number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### updateMany
+
+`documents.updateMany`
+
+Changes up to 100 documents in the same way. In a collection that keeps drafts it changes only their drafts. If publishing is planned for one in the admin panel, its new text goes live at that time. In others the site can show it at once. Documents in the trash are left alone. failed lists the ones that were refused, and notFound the ids that are not there.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.payloadcms.api.documents.updateMany({
+	collection: 'posts',
+	ids: ['65f0c0ffee0000000000abcd'],
+	data: { description: 'Example text' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `collection` | `string` | Yes | Name of the collection, from site.listCollections |
+| `locale` | `string` | No | Language of the texts in data, as the site names it, such as de. Left out, the main language. Fields that are not kept per language change for all of them |
+| `ids` | `(string \| number)[]` | Yes | Ids of up to 100 documents, such as from documents.find |
+| `data` | `Record<string, JsonValue>` | Yes | Fields to change in all of them. A list you give replaces the whole list; in a group only the fields you name change |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `changed` | `(string \| number)[]` | Yes | — |
+| `failed` | `object[]` | Yes | — |
+| `notFound` | `(string \| number)[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="failed full type">
+
+```text
+{
+  id?: string | number | null,
+  reason: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Files
+
+### download
+
+`files.download`
+
+Downloads the file of a document in a collection of files, up to 50 MB. It works when Payload itself hands out the file; otherwise url in documents.get is its address.
+
+**Risk:** `read`
+
+```ts
+await corsair.payloadcms.api.files.download({ collection: 'media', id: '65f0c0ffee0000000000abcd' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `collection` | `string` | Yes | Name of the collection, from site.listCollections |
+| `id` | `string \| number` | Yes | Id of the document |
+| `size` | `string` | No | One of the smaller pictures Payload made, by its name under sizes in documents.get, such as thumbnail |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a file id (fil_…): pass it to another app wherever that app takes a file URL, or read its text a page at a time with corsair.files.api files.text. |
+| `sourceUrl` | `string` | No | The app's own short-lived link to this file, when it gives one. Anyone holding it can download the file until sourceUrlExpiresAt. |
+| `sourceUrlExpiresAt` | `string` | No | When sourceUrl stops working (ISO 8601), when the app says. Missing when the app gives no time. |
+
+
+
+---
+
+### replace
+
+`files.replace`
+
+Puts another file in place of the one a document has. The old file is deleted and the new one gets another address, even under the same name, so links to the old address break. Records that point to the document show the new file.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.payloadcms.api.files.replace({
+	collection: 'media',
+	id: '65f0c0ffee0000000000abcd',
+	file: { base64: 'SGVsbG8=', filename: 'hello.txt', contentType: 'text/plain' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `collection` | `string` | Yes | Name of the collection, from site.listCollections |
+| `id` | `string \| number` | Yes | Id of the document |
+| `file` | `string \| object` | Yes | The new file |
+| `data` | `Record<string, JsonValue>` | No | Other fields of the file, such as alt for the text that describes a picture |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `doc` | `object` | Yes | — |
+| `notInReply` | `string[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="doc full type">
+
+```text
+{
+  id: string | number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### upload
+
+`files.upload`
+
+Uploads a file to a collection of files. Its address is open to everyone who may read the collection, so on most sites to the public, and a page that lists this collection shows it at once. A name that is taken gets a number.
+
+**Risk:** `write`
+
+```ts
+await corsair.payloadcms.api.files.upload({
+	collection: 'media',
+	file: { base64: 'SGVsbG8=', filename: 'hello.txt', contentType: 'text/plain' },
+	data: { alt: 'A greeting' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `collection` | `string` | Yes | Name of the collection, from site.listCollections |
+| `locale` | `string` | No | Language of the texts in data, as the site names it, such as de. Left out, the main language. Fields that are not kept per language change for all of them |
+| `file` | `string \| object` | Yes | The file |
+| `data` | `Record<string, JsonValue>` | No | Other fields of the file, such as alt for the text that describes a picture |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `doc` | `object` | Yes | — |
+| `notInReply` | `string[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="doc full type">
+
+```text
+{
+  id: string | number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Globals
+
+### get
+
+`globals.get`
+
+Reads a global, which is a single record such as a header or the settings of the site.
+
+**Risk:** `read`
+
+```ts
+await corsair.payloadcms.api.globals.get({ global: 'site-settings' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `global` | `string` | Yes | Name of the global, from site.listCollections |
+| `depth` | `number` | No | How many levels of related records to put in place of their ids. Left out, 0: only ids |
+| `draft` | `boolean` | No | true reads the newest draft where there is one. Left out, what is saved as the document itself |
+| `locale` | `string` | No | Language to read, as the site names it, such as en, or all for every language at once. Left out, or with a code the site does not have, the main language |
+| `fields` | `string[]` | No | Only these fields, to keep the reply small. A field in a group is written seo.title. The id always comes |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+### getVersion
+
+`globals.getVersion`
+
+Reads one saved version of a global, with its text in version.
+
+**Risk:** `read`
+
+```ts
+await corsair.payloadcms.api.globals.getVersion({ global: 'site-settings', versionId: '65f0c0ffee0000000000ef01' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `global` | `string` | Yes | Name of the global, from site.listCollections |
+| `versionId` | `string \| number` | Yes | Id of the version |
+| `locale` | `string` | No | Language to read, as the site names it, such as en, or all for every language at once. Left out, or with a code the site does not have, the main language |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `parent` | `JsonValue \| null` | No | — |
+| `createdAt` | `string \| number \| null` | No | — |
+| `updatedAt` | `string \| number \| null` | No | — |
+| `latest` | `boolean \| number \| string \| null` | No | — |
+| `autosave` | `boolean \| number \| string \| null` | No | — |
+| `version` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="version full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### listVersions
+
+`globals.listVersions`
+
+Lists the saved versions of a global, newest first, without their text.
+
+**Risk:** `read`
+
+```ts
+await corsair.payloadcms.api.globals.listVersions({ global: 'site-settings' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `global` | `string` | Yes | Name of the global, from site.listCollections |
+| `limit` | `number` | No | Records on one page. Left out, 10 |
+| `page` | `number` | No | Page number, from 1 |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `docs` | `object[]` | Yes | — |
+| `totalDocs` | `number \| string` | Yes | — |
+| `totalPages` | `number \| string \| null` | No | — |
+| `page` | `number \| string \| null` | No | — |
+| `hasNextPage` | `boolean \| number \| string \| null` | No | — |
+| `nextPage` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="docs full type">
+
+```text
+{
+  id: string | number,
+  parent?: JsonValue | null,
+  createdAt?: string | number | null,
+  updatedAt?: string | number | null,
+  latest?: boolean | number | string | null,
+  autosave?: boolean | number | string | null,
+  status?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### publish
+
+`globals.publish`
+
+Publishes the newest draft of a global in all its languages, for the whole site. Read it first with globals.get and draft: true.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.payloadcms.api.globals.publish({ global: 'site-settings', updatedAt: '2026-12-01T10:00:00.000Z' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `global` | `string` | Yes | Name of the global, from site.listCollections |
+| `updatedAt` | `string` | No | updatedAt of the draft you read. When it changed since, nothing is published. This is checked just before, so an edit in the same moment can still slip in. Leave it out only when the draft has none, as before Payload 3.97 for a global that was never published |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `global` | `object` | Yes | — |
+| `notInReply` | `string[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="global full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### restoreVersion
+
+`globals.restoreVersion`
+
+Brings back an older version of a global, in all languages: a translation added since is gone from it. The whole site can show it at once, also where the global keeps drafts, because Payload saves no draft here. A version that was only a draft is refused.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.payloadcms.api.globals.restoreVersion({ global: 'site-settings', versionId: '65f0c0ffee0000000000ef01' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `global` | `string` | Yes | Name of the global, from site.listCollections |
+| `versionId` | `string \| number` | Yes | Id of the version |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `version` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="version full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### update
+
+`globals.update`
+
+Changes a global without drafts, such as a menu or the settings, so the whole site can show it at once. Where there are drafts, use globals.updateDraft and globals.publish.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.payloadcms.api.globals.update({
+	global: 'site-settings',
+	data: { description: 'Example text' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `global` | `string` | Yes | Name of the global, from site.listCollections |
+| `locale` | `string` | No | Language of the texts in data, as the site names it, such as de. Left out, the main language. Fields that are not kept per language change for all of them |
+| `data` | `Record<string, JsonValue>` | Yes | Fields to change. A list you give replaces the whole list; in a group only the fields you name change |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `global` | `object` | Yes | — |
+| `notInReply` | `string[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="global full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### updateDraft
+
+`globals.updateDraft`
+
+Changes the draft of a global and leaves the published one as it is. If publishing is planned for it in the admin panel, this text goes live at that time. Only for a global that keeps drafts.
+
+**Risk:** `write`
+
+```ts
+await corsair.payloadcms.api.globals.updateDraft({
+	global: 'site-settings',
+	data: { description: 'Example text' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `global` | `string` | Yes | Name of the global, from site.listCollections |
+| `locale` | `string` | No | Language of the texts in data, as the site names it, such as de. Left out, the main language. Fields that are not kept per language change for all of them |
+| `data` | `Record<string, JsonValue>` | Yes | Fields to change. A list you give replaces the whole list; in a group only the fields you name change |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `global` | `object` | Yes | — |
+| `notInReply` | `string[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="global full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Site
+
+### getCollection
+
+`site.getCollection`
+
+Tells how a collection works: how many documents it has, and whether it keeps drafts, has a trash, holds files or holds people who sign in. This decides which operations change it. Payload has no list of fields: read one document with documents.find to see them.
+
+**Risk:** `read`
+
+```ts
+await corsair.payloadcms.api.site.getCollection({ collection: 'posts' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `collection` | `string` | Yes | Name of the collection, from site.listCollections |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `collection` | `string` | Yes | — |
+| `documents` | `number` | Yes | — |
+| `drafts` | `boolean` | Yes | — |
+| `trash` | `boolean` | Yes | — |
+| `files` | `boolean` | Yes | — |
+| `users` | `boolean` | Yes | — |
+
+
+
+---
+
+### listCollections
+
+`site.listCollections`
+
+Lists the collections and globals of the site, with what this key may do in each. some means only with certain records. A global is a single record, such as a header.
+
+**Risk:** `read`
+
+```ts
+await corsair.payloadcms.api.site.listCollections({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `collections` | `object[]` | Yes | — |
+| `globals` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="collections full type">
+
+```text
+{
+  slug: string,
+  create: boolean | some,
+  read: boolean | some,
+  update: boolean | some,
+  delete: boolean | some,
+  readVersions: boolean | some
+}[]
+```
+</Accordion>
+
+<Accordion title="globals full type">
+
+```text
+{
+  slug: string,
+  read: boolean | some,
+  update: boolean | some,
+  readVersions: boolean | some
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Users
+
+### create
+
+`users.create`
+
+Adds someone who can sign in. Where the site asks people to confirm their address, Payload emails them.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.payloadcms.api.users.create({
+	email: 'sam@example.org',
+	password: 'example-Passw0rd',
+	data: { name: 'Sam Example' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `collection` | `string` | No | Collection of the user. Left out, the one of the connection |
+| `email` | `string` | No | Email address. Needed unless the site uses names to sign in |
+| `username` | `string` | No | Name to sign in with, on sites that use one |
+| `password` | `string` | Yes | Password to sign in with |
+| `data` | `Record<string, JsonValue>` | No | Other fields, such as name and roles. Roles decide what the person may do |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `doc` | `object` | Yes | — |
+| `notInReply` | `string[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="doc full type">
+
+```text
+{
+  id: string | number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### delete
+
+`users.delete`
+
+Deletes someone who can sign in, for good. The user of this connection is refused, and so is the only one in a collection: Payload lets any visitor make the first account of an empty one. Deletes sent here run one after the other, but another program that deletes someone at the same moment can still leave it empty.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.payloadcms.api.users.delete({ id: '65f0c0ffee0000000000abcd' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `collection` | `string` | No | Collection of the user. Left out, the one of the connection |
+| `id` | `string \| number` | Yes | Id of the document |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `doc` | `object` | Yes | — |
+| `notInReply` | `string[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="doc full type">
+
+```text
+{
+  id: string | number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### update
+
+`users.update`
+
+Changes someone who can sign in: address, password, name or roles. A new password also ends their old sign-ins from Payload 3.90 on. In older versions, and on sites without sessions, those last until they run out. The user of this connection is refused.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.payloadcms.api.users.update({
+	id: '65f0c0ffee0000000000abcd',
+	data: { name: 'Sam Example' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `collection` | `string` | No | Collection of the user. Left out, the one of the connection |
+| `id` | `string \| number` | Yes | Id of the document |
+| `email` | `string` | No | New email address |
+| `username` | `string` | No | New name to sign in with |
+| `password` | `string` | No | New password |
+| `data` | `Record<string, JsonValue>` | No | Other fields to change, such as name and roles. A list you give replaces the whole list; in a group only the fields you name change |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `doc` | `object` | Yes | — |
+| `notInReply` | `string[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="doc full type">
+
+```text
+{
+  id: string | number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Versions
+
+### get
+
+`versions.get`
+
+Reads one saved version, with its text in version.
+
+**Risk:** `read`
+
+```ts
+await corsair.payloadcms.api.versions.get({ collection: 'posts', versionId: '65f0c0ffee0000000000ef01' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `collection` | `string` | Yes | Name of the collection, from site.listCollections |
+| `versionId` | `string \| number` | Yes | Id of the version |
+| `locale` | `string` | No | Language to read, as the site names it, such as en, or all for every language at once. Left out, or with a code the site does not have, the main language |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `parent` | `JsonValue \| null` | No | — |
+| `createdAt` | `string \| number \| null` | No | — |
+| `updatedAt` | `string \| number \| null` | No | — |
+| `latest` | `boolean \| number \| string \| null` | No | — |
+| `autosave` | `boolean \| number \| string \| null` | No | — |
+| `version` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="version full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### list
+
+`versions.list`
+
+Lists the saved versions of a document, newest first, without their text.
+
+**Risk:** `read`
+
+```ts
+await corsair.payloadcms.api.versions.list({ collection: 'posts', id: '65f0c0ffee0000000000abcd' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `collection` | `string` | Yes | Name of the collection, from site.listCollections |
+| `limit` | `number` | No | Records on one page. Left out, 10 |
+| `page` | `number` | No | Page number, from 1 |
+| `id` | `string \| number` | Yes | Id of the document |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `docs` | `object[]` | Yes | — |
+| `totalDocs` | `number \| string` | Yes | — |
+| `totalPages` | `number \| string \| null` | No | — |
+| `page` | `number \| string \| null` | No | — |
+| `hasNextPage` | `boolean \| number \| string \| null` | No | — |
+| `nextPage` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="docs full type">
+
+```text
+{
+  id: string | number,
+  parent?: JsonValue | null,
+  createdAt?: string | number | null,
+  updatedAt?: string | number | null,
+  latest?: boolean | number | string | null,
+  autosave?: boolean | number | string | null,
+  status?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### restore
+
+`versions.restore`
+
+Brings back an older version in a collection that keeps versions but no drafts, in all languages: a translation added since is gone from the document. The site can show it at once.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.payloadcms.api.versions.restore({ collection: 'posts', versionId: '65f0c0ffee0000000000ef01' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `collection` | `string` | Yes | Name of the collection, from site.listCollections |
+| `versionId` | `string \| number` | Yes | Id of the version |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `doc` | `object` | Yes | — |
+| `notInReply` | `string[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="doc full type">
+
+```text
+{
+  id: string | number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### restoreAsDraft
+
+`versions.restoreAsDraft`
+
+Makes a new draft from an older version and leaves the published text as it is (on Payload before 3.65 the site shows it at once). The draft has all languages as they were then, so a translation added since is missing in it. If publishing is planned for it in the admin panel, this text goes live at that time. Only in a collection that keeps drafts; publish it with documents.publish.
+
+**Risk:** `write`
+
+```ts
+await corsair.payloadcms.api.versions.restoreAsDraft({ collection: 'posts', versionId: '65f0c0ffee0000000000ef01' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `collection` | `string` | Yes | Name of the collection, from site.listCollections |
+| `versionId` | `string \| number` | Yes | Id of the version |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `doc` | `object` | Yes | — |
+| `notInReply` | `string[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="doc full type">
+
+```text
+{
+  id: string | number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

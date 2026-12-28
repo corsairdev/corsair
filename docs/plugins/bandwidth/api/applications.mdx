@@ -1,0 +1,315 @@
+---
+title: "Bandwidth API: Applications"
+sidebarTitle: "Applications"
+description: "Bandwidth API reference for Applications: 6 `bandwidth.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Bandwidth API reference](/plugins/bandwidth/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`applications.create`
+
+Create an application for calls (Voice-V2) or texts (Messaging-V2). It does nothing before a location uses it.
+
+**Risk:** `write`
+
+```ts
+await corsair.bandwidth.api.applications.create({
+	body: { serviceType: 'Messaging-V2', applicationName: 'Support texts', msgCallbackUrl: 'https://example.org/texts' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  applicationName: string,
+  callInitiatedCallbackUrl?: string,
+  callInitiatedFallbackMethod?: string,
+  callInitiatedFallbackUrl?: string,
+  callInitiatedMethod?: string,
+  callStatusCallbackUrl?: string | remove,
+  callStatusMethod?: string,
+  callbackTimeout?: string,
+  callbackUrl?: string,
+  inboundCallbackUrl?: string,
+  msgCallbackUrl?: string,
+  outboundCallbackUrl?: string,
+  requestedCallbackTypes?: (MESSAGE_SENDING | MESSAGE_SENT | MESSAGE_FAILED | MESSAGE_DELIVERED)[],
+  serviceType: Voice-V2 | Messaging-V2
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `applicationId` | `number \| string \| null` | No | — |
+| `applicationName` | `string \| null` | No | — |
+| `callInitiatedCallbackUrl` | `string \| null` | No | — |
+| `callInitiatedFallbackMethod` | `string \| null` | No | — |
+| `callInitiatedFallbackUrl` | `string \| null` | No | — |
+| `callInitiatedMethod` | `string \| null` | No | — |
+| `callStatusCallbackUrl` | `string \| null` | No | — |
+| `callStatusMethod` | `string \| null` | No | — |
+| `callbackTimeout` | `string \| null` | No | — |
+| `callbackUrl` | `string \| null` | No | — |
+| `inboundCallbackUrl` | `string \| null` | No | — |
+| `msgCallbackUrl` | `string \| null` | No | — |
+| `outboundCallbackUrl` | `string \| null` | No | — |
+| `requestedCallbackTypes` | `string[] \| null` | No | — |
+| `serviceType` | `string \| null` | No | — |
+
+
+
+---
+
+## delete
+
+`applications.delete`
+
+Delete an application. No location may use it any more. It cannot be undone.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.bandwidth.api.applications.delete({ applicationId: 'example-application-id' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `applicationId` | `number \| string` | Yes | Application ID |
+
+
+
+**Output:** `null`
+
+
+---
+
+## get
+
+`applications.get`
+
+Read one application. The addresses show their host only.
+
+**Risk:** `read`
+
+```ts
+await corsair.bandwidth.api.applications.get({ applicationId: '04e88489-df02-4e34-a0ee-27a91849555f' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `applicationId` | `number \| string` | Yes | Application ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `applicationId` | `number \| string \| null` | No | — |
+| `applicationName` | `string \| null` | No | — |
+| `callInitiatedCallbackUrl` | `string \| null` | No | — |
+| `callInitiatedFallbackMethod` | `string \| null` | No | — |
+| `callInitiatedFallbackUrl` | `string \| null` | No | — |
+| `callInitiatedMethod` | `string \| null` | No | — |
+| `callStatusCallbackUrl` | `string \| null` | No | — |
+| `callStatusMethod` | `string \| null` | No | — |
+| `callbackTimeout` | `string \| null` | No | — |
+| `callbackUrl` | `string \| null` | No | — |
+| `inboundCallbackUrl` | `string \| null` | No | — |
+| `msgCallbackUrl` | `string \| null` | No | — |
+| `outboundCallbackUrl` | `string \| null` | No | — |
+| `requestedCallbackTypes` | `string[] \| null` | No | — |
+| `serviceType` | `string \| null` | No | — |
+
+
+
+---
+
+## list
+
+`applications.list`
+
+List the voice and messaging applications. An application says which address on your server gets calls or texts. The addresses show their host only.
+
+**Risk:** `read`
+
+```ts
+await corsair.bandwidth.api.applications.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `applications` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="applications full type">
+
+```text
+{
+  applicationId?: number | string | null,
+  applicationName?: string | null,
+  callInitiatedCallbackUrl?: string | null,
+  callInitiatedFallbackMethod?: string | null,
+  callInitiatedFallbackUrl?: string | null,
+  callInitiatedMethod?: string | null,
+  callStatusCallbackUrl?: string | null,
+  callStatusMethod?: string | null,
+  callbackTimeout?: string | null,
+  callbackUrl?: string | null,
+  inboundCallbackUrl?: string | null,
+  msgCallbackUrl?: string | null,
+  outboundCallbackUrl?: string | null,
+  requestedCallbackTypes?: string[] | null,
+  serviceType?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listLocations
+
+`applications.listLocations`
+
+List the locations that use an application.
+
+**Risk:** `read`
+
+```ts
+await corsair.bandwidth.api.applications.listLocations({ applicationId: '04e88489-df02-4e34-a0ee-27a91849555f' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `applicationId` | `number \| string` | Yes | Application ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `associatedLocations` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="associatedLocations full type">
+
+```text
+{
+  subAccountId?: number | string | null,
+  subAccountName?: string | null,
+  locationId?: number | string | null,
+  locationName?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`applications.update`
+
+Change an application. Fields you leave out stay. A new address sends all calls or texts of its numbers there at once. When a login is saved for the old address, the new one most likely gets it: check that in the Bandwidth app.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.bandwidth.api.applications.update({
+	applicationId: 'example-application-id',
+	body: { applicationName: 'Support line' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `applicationId` | `number \| string` | Yes | Application ID |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  applicationName?: string,
+  callInitiatedCallbackUrl?: string,
+  callInitiatedFallbackMethod?: string,
+  callInitiatedFallbackUrl?: string,
+  callInitiatedMethod?: string,
+  callStatusCallbackUrl?: string | remove,
+  callStatusMethod?: string,
+  callbackTimeout?: string,
+  callbackUrl?: string,
+  inboundCallbackUrl?: string,
+  msgCallbackUrl?: string,
+  outboundCallbackUrl?: string,
+  requestedCallbackTypes?: (MESSAGE_SENDING | MESSAGE_SENT | MESSAGE_FAILED | MESSAGE_DELIVERED)[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `applicationId` | `number \| string \| null` | No | — |
+| `applicationName` | `string \| null` | No | — |
+| `callInitiatedCallbackUrl` | `string \| null` | No | — |
+| `callInitiatedFallbackMethod` | `string \| null` | No | — |
+| `callInitiatedFallbackUrl` | `string \| null` | No | — |
+| `callInitiatedMethod` | `string \| null` | No | — |
+| `callStatusCallbackUrl` | `string \| null` | No | — |
+| `callStatusMethod` | `string \| null` | No | — |
+| `callbackTimeout` | `string \| null` | No | — |
+| `callbackUrl` | `string \| null` | No | — |
+| `inboundCallbackUrl` | `string \| null` | No | — |
+| `msgCallbackUrl` | `string \| null` | No | — |
+| `outboundCallbackUrl` | `string \| null` | No | — |
+| `requestedCallbackTypes` | `string[] \| null` | No | — |
+| `serviceType` | `string \| null` | No | — |
+
+
+
+---
+

@@ -1,0 +1,1137 @@
+displayName: Adobe Workfront
+domain: workfront.com
+description: 'Plan and run work in Adobe Workfront: projects, tasks, issues, assignments, comments, hours, documents, approvals, portfolios and reports.'
+category: projects
+docsUrl: https://experienceleague.adobe.com/en/docs/workfront/using/adobe-workfront-api/api-general-information/api-basics
+recommendedAuth: api_key
+authInstructions:
+  oauth_2: In the Adobe Developer Console, create a project, add the Adobe Workfront API with an OAuth Web App credential and your Corsair redirect URL, and copy the client
+    ID and client secret.
+  managed: Managed sign-in requires a Corsair app registration and a Hub provider for workfront. Until both are enabled, use your own OAuth app.
+connect:
+  key_help:
+    url: https://developer.adobe.com/console
+    label: Open the Adobe Developer Console
+    steps: You have to be a system admin of the Adobe organization, a Workfront admin is not enough. Create a project and add the Adobe Workfront API with an OAuth Server-to-Server
+      credential. Copy its client ID and client secret. The scopes are in the cURL command on the page of the credential, after scope=. Then give the new techacct user in Workfront
+      the access agents need.
+    guide:
+      url: https://developer.adobe.com/workfront-apis/guides/gaining-access/
+      label: How to get access
+  fields:
+    domain:
+      required: true
+      label: Workfront address, as in the browser
+      placeholder: acme.my.workfront.com
+      example: acme.my.workfront.com
+    client_id:
+      required: true
+      label: Client ID
+    api_key:
+      required: true
+      label: Client secret
+    scopes:
+      required: true
+      label: Scopes of the credential
+      placeholder: openid,AdobeID,...
+      example: openid,AdobeID
+  check:
+    op: users.getMe
+    args: {}
+overviewNote: 'You need a project of your own in the [Adobe Developer Console](https://developer.adobe.com/console) with the **Adobe Workfront** API. Only a system admin of
+  your Adobe organization can make one. Being a Workfront admin is not enough. Your Workfront also has to use the Adobe sign-in.
+
+
+  - **Server-to-server**: add an OAuth Server-to-Server credential for your Workfront instance and copy its client ID and client secret. The scopes stand in the cURL command
+  on its page, after `scope=`. Workfront adds a user for it with `techacct` in the name, as a contributor with little access. Raise its access level, and share projects with
+  it. **This account is who "you" are then, not a person:** `myWork.list` is empty, approvals and comments carry its name, and `hours.create` asks whose time it is. For a person,
+  find the ID with `users.list` and use it in `assignedToID` or `ownerID`.
+
+  - **Your own sign-in**: add an OAuth Web App credential with the redirect URL from Corsair. Calls then see and do what you can, in your name.
+
+
+  The **address** is what the browser shows when you are in Workfront, such as `acme.my.workfront.com` or `acme.my.workfront.adobe.com`. A name alone, such as `acme`, stands
+  for `acme.my.workfront.adobe.com`.
+
+
+  **Finding things.** Every `list` takes `filters`, such as `{"status":"CUR","name":"launch","name_Mod":"cicontains"}`. A reply has only a few fields unless you name more in
+  `fields`, such as `plannedCompletionDate`, `owner:name` or `DE:Region` for a custom field. It returns 100 records unless `limit` says more, up to 2,000. For the next page
+  give `first` and a `sort`.
+
+
+  **Codes instead of words.** Statuses and priorities are codes such as `CUR` or `3`, and your admin can add more. `statuses.listProjects`, `statuses.listTasks` and `statuses.listIssues`
+  show them.
+
+
+  **A change can travel.** A new date on a task moves the tasks that wait for it, and Workfront emails people about new assignments. A new project starts in planning (`PLN`)
+  and keeps quiet until its status is `CUR`.
+
+
+  **Deleted projects, tasks, issues, documents, folders and templates** stay in the recycle bin for 30 days, where an admin can restore them. Deleting a portfolio deletes its
+  programs too.
+
+
+  A file goes up in two steps: `documents.uploadFile` gives a handle, and `documents.create` or `documents.addVersion` puts it on a record.
+
+
+  People, licenses and passwords are managed in the Adobe Admin Console, not here.
+
+
+  Scopes for an OAuth application: `openid`, `AdobeID`, `profile`, `additional_info.projectedProductContext`, `offline_access`.'
+examples:
+  write:
+    path: tasks.create
+    title: Create a task
+    args:
+      body:
+        name: Write the brief
+        projectID: 4c78821c0000d6fa8d5e52f07a1d54d0
+        plannedCompletionDate: '2027-02-12'
+        taskConstraint: MFO
+  read:
+    path: tasks.list
+    title: Find tasks
+    args:
+      filters:
+        name: launch
+        name_Mod: cicontains
+      fields:
+      - name
+      - status
+      sort:
+      - field: ID
+      limit: 50
+apiExamples:
+  tasks.list:
+    args:
+      filters:
+        name: launch
+        name_Mod: cicontains
+      fields:
+      - name
+      - status
+      sort:
+      - field: ID
+      limit: 50
+  tasks.create:
+    args:
+      body:
+        name: Write the brief
+        projectID: 4c78821c0000d6fa8d5e52f07a1d54d0
+        plannedCompletionDate: '2027-02-12'
+        taskConstraint: MFO
+  projects.list:
+    args:
+      filters:
+        name: launch
+        name_Mod: cicontains
+      fields:
+      - name
+      - status
+      sort:
+      - field: ID
+      limit: 50
+  projects.get:
+    args:
+      project_id: 4c78821c0000d6fa8d5e52f07a1d54d0
+      fields:
+      - name
+  projects.count:
+    args:
+      filters:
+        status: CUR
+  projects.create:
+    args:
+      body:
+        name: Spring launch
+        plannedStartDate: '2027-02-01'
+  projects.update:
+    args:
+      project_id: example-project-id
+      body:
+        status: CUR
+  projects.delete:
+    args:
+      project_id: example-project-id
+  projects.copy:
+    args:
+      source_id: example-source-id
+      body:
+        name: Autumn launch
+  projects.attachTemplate:
+    args:
+      project_id: example-project-id
+      templateID: 4c78821c0000d6fa8d5e52f07a1d54d1
+  projects.recalculateTimeline:
+    args:
+      project_id: example-project-id
+  projects.recalculateFinance:
+    args:
+      project_id: example-project-id
+  projects.approve:
+    args:
+      project_id: example-project-id
+      auditNote: Looks good
+  projects.reject:
+    args:
+      project_id: example-project-id
+      auditNote: The budget is missing
+  projects.recallApproval:
+    args:
+      project_id: example-project-id
+  projects.share:
+    args:
+      project_id: example-project-id
+      accessorID: 4c78821c0000d6fa8d5e52f07a1d54d1
+      accessorObjCode: USER
+      coreAction: VIEW
+  projects.unshare:
+    args:
+      project_id: example-project-id
+      accessorID: 4c78821c0000d6fa8d5e52f07a1d54d1
+      accessorObjCode: USER
+  tasks.get:
+    args:
+      task_id: 4c78821c0000d6fa8d5e52f07a1d54d0
+      fields:
+      - name
+  tasks.count:
+    args:
+      filters:
+        status: CUR
+  tasks.update:
+    args:
+      task_id: example-task-id
+      body:
+        percentComplete: 50
+  tasks.delete:
+    args:
+      task_id: example-task-id
+  issues.list:
+    args:
+      filters:
+        name: launch
+        name_Mod: cicontains
+      fields:
+      - name
+      - status
+      sort:
+      - field: ID
+      limit: 50
+  issues.get:
+    args:
+      issue_id: 4c78821c0000d6fa8d5e52f07a1d54d0
+      fields:
+      - name
+  issues.count:
+    args:
+      filters:
+        status: CUR
+  issues.create:
+    args:
+      body:
+        name: Logo is blurred on phones
+        projectID: 4c78821c0000d6fa8d5e52f07a1d54d0
+        priority: 3
+  issues.update:
+    args:
+      issue_id: example-issue-id
+      body:
+        status: INP
+  issues.delete:
+    args:
+      issue_id: example-issue-id
+  tasks.assign:
+    args:
+      task_id: example-task-id
+      userIDs:
+      - 4c78821c0000d6fa8d5e52f07a1d54d1
+      - 4c78821c0000d6fa8d5e52f07a1d54d0
+  tasks.unassign:
+    args:
+      task_id: example-task-id
+      userID: 4c78821c0000d6fa8d5e52f07a1d54d1
+  tasks.markDone:
+    args:
+      task_id: example-task-id
+  tasks.markNotDone:
+    args:
+      task_id: example-task-id
+      assignmentID: 4c78821c0000d6fa8d5e52f07a1d54d1
+  tasks.acceptWork:
+    args:
+      task_id: example-task-id
+      status: INP
+  tasks.replyToAssignment:
+    args:
+      task_id: example-task-id
+      noteText: I can start on Monday
+      commitDate: '2027-02-12'
+  tasks.move:
+    args:
+      task_id: example-task-id
+      projectID: 4c78821c0000d6fa8d5e52f07a1d54d1
+  tasks.copyMany:
+    args:
+      taskIDs:
+      - 4c78821c0000d6fa8d5e52f07a1d54d0
+      - 4c78821c0000d6fa8d5e52f07a1d54d1
+      projectID: 4c78821c0000d6fa8d5e52f07a1d54d1
+  tasks.approve:
+    args:
+      task_id: example-task-id
+      auditNote: Looks good
+  tasks.reject:
+    args:
+      task_id: example-task-id
+      auditNote: The budget is missing
+  tasks.recallApproval:
+    args:
+      task_id: example-task-id
+  tasks.share:
+    args:
+      task_id: example-task-id
+      accessorID: 4c78821c0000d6fa8d5e52f07a1d54d1
+      accessorObjCode: USER
+      coreAction: VIEW
+  tasks.unshare:
+    args:
+      task_id: example-task-id
+      accessorID: 4c78821c0000d6fa8d5e52f07a1d54d1
+      accessorObjCode: USER
+  issues.assign:
+    args:
+      issue_id: example-issue-id
+      userIDs:
+      - 4c78821c0000d6fa8d5e52f07a1d54d1
+      - 4c78821c0000d6fa8d5e52f07a1d54d0
+  issues.unassign:
+    args:
+      issue_id: example-issue-id
+      userID: 4c78821c0000d6fa8d5e52f07a1d54d1
+  issues.markDone:
+    args:
+      issue_id: example-issue-id
+  issues.markNotDone:
+    args:
+      issue_id: example-issue-id
+      assignmentID: 4c78821c0000d6fa8d5e52f07a1d54d1
+  issues.acceptWork:
+    args:
+      issue_id: example-issue-id
+      status: INP
+  issues.replyToAssignment:
+    args:
+      issue_id: example-issue-id
+      noteText: I can start on Monday
+      commitDate: '2027-02-12'
+  issues.move:
+    args:
+      issue_id: example-issue-id
+      projectID: 4c78821c0000d6fa8d5e52f07a1d54d1
+  issues.copy:
+    args:
+      opTaskID: 4c78821c0000d6fa8d5e52f07a1d54d0
+      name: Logo is blurred on tablets
+      options: 6
+  issues.approve:
+    args:
+      issue_id: example-issue-id
+      auditNote: Looks good
+  issues.reject:
+    args:
+      issue_id: example-issue-id
+      auditNote: The budget is missing
+  issues.recallApproval:
+    args:
+      issue_id: example-issue-id
+  issues.share:
+    args:
+      issue_id: example-issue-id
+      accessorID: 4c78821c0000d6fa8d5e52f07a1d54d1
+      accessorObjCode: USER
+      coreAction: VIEW
+  issues.unshare:
+    args:
+      issue_id: example-issue-id
+      accessorID: 4c78821c0000d6fa8d5e52f07a1d54d1
+      accessorObjCode: USER
+  issues.convertToTask:
+    args:
+      issue_id: example-issue-id
+      task:
+        name: Sharpen the logo
+        projectID: 4c78821c0000d6fa8d5e52f07a1d54d1
+  issues.convertToProject:
+    args:
+      issue_id: example-issue-id
+      project:
+        name: New logo
+  assignments.list:
+    args:
+      filters:
+        name: launch
+        name_Mod: cicontains
+      fields:
+      - name
+      - status
+      sort:
+      - field: ID
+      limit: 50
+  assignments.get:
+    args:
+      assignment_id: 4c78821c0000d6fa8d5e52f07a1d54d0
+      fields:
+      - name
+  assignments.create:
+    args:
+      body:
+        taskID: 4c78821c0000d6fa8d5e52f07a1d54d0
+        assignedToID: 4c78821c0000d6fa8d5e52f07a1d54d1
+  assignments.update:
+    args:
+      assignment_id: example-assignment-id
+      body:
+        assignmentPercent: 50
+  assignments.delete:
+    args:
+      assignment_id: example-assignment-id
+  comments.list:
+    args:
+      filters:
+        name: launch
+        name_Mod: cicontains
+      fields:
+      - name
+      - status
+      sort:
+      - field: ID
+      limit: 50
+  comments.get:
+    args:
+      comment_id: 4c78821c0000d6fa8d5e52f07a1d54d0
+      fields:
+      - name
+  comments.create:
+    args:
+      body:
+        noteText: The brief is ready.
+        noteObjCode: TASK
+        objID: 4c78821c0000d6fa8d5e52f07a1d54d0
+  comments.update:
+    args:
+      comment_id: example-comment-id
+      body:
+        noteText: The brief is ready for review.
+  comments.delete:
+    args:
+      comment_id: example-comment-id
+  comments.like:
+    args:
+      comment_id: example-comment-id
+  comments.unlike:
+    args:
+      comment_id: example-comment-id
+  hours.list:
+    args:
+      filters:
+        name: launch
+        name_Mod: cicontains
+      fields:
+      - name
+      - status
+      sort:
+      - field: ID
+      limit: 50
+  hours.get:
+    args:
+      hour_id: 4c78821c0000d6fa8d5e52f07a1d54d0
+      fields:
+      - name
+  hours.count:
+    args:
+      filters:
+        status: CUR
+  hours.create:
+    args:
+      body:
+        hours: 2.5
+        entryDate: '2027-02-03'
+        taskID: 4c78821c0000d6fa8d5e52f07a1d54d0
+        projectID: 4c78821c0000d6fa8d5e52f07a1d54d1
+        ownerID: 4c78821c0000d6fa8d5e52f07a1d54d0
+  hours.update:
+    args:
+      hour_id: example-hour-id
+      body:
+        hours: 3
+  hours.delete:
+    args:
+      hour_id: example-hour-id
+  hours.approve:
+    args:
+      hourID: 4c78821c0000d6fa8d5e52f07a1d54d0
+  hours.unapprove:
+    args:
+      hourID: 4c78821c0000d6fa8d5e52f07a1d54d0
+      comment: Wrong task
+  timesheets.list:
+    args:
+      filters:
+        name: launch
+        name_Mod: cicontains
+      fields:
+      - name
+      - status
+      sort:
+      - field: ID
+      limit: 50
+  timesheets.get:
+    args:
+      timesheet_id: 4c78821c0000d6fa8d5e52f07a1d54d0
+      fields:
+      - name
+  timesheets.update:
+    args:
+      timesheet_id: example-timesheet-id
+      body:
+        status: S
+  hours.summarize:
+    args:
+      group_by:
+      - project:name
+      sum:
+      - hours
+  tasks.summarize:
+    args:
+      group_by:
+      - project:name
+      sum:
+      - workRequired
+  expenses.summarize:
+    args:
+      group_by:
+      - expenseType:name
+      sum:
+      - actualAmount
+  documents.uploadFile:
+    args:
+      body:
+        uploadedFile:
+          base64: aGVsbG8=
+          filename: brief.txt
+          contentType: text/plain
+  documents.list:
+    args:
+      filters:
+        name: launch
+        name_Mod: cicontains
+      fields:
+      - name
+      - status
+      sort:
+      - field: ID
+      limit: 50
+  documents.get:
+    args:
+      document_id: 4c78821c0000d6fa8d5e52f07a1d54d0
+      fields:
+      - name
+  documents.update:
+    args:
+      document_id: example-document-id
+      body:
+        name: Brief 2027
+  documents.delete:
+    args:
+      document_id: example-document-id
+  documents.create:
+    args:
+      body:
+        name: Brief
+        handle: 4c7c08fa0000002ff924e298ee148df4
+        docObjCode: PROJ
+        objID: 4c78821c0000d6fa8d5e52f07a1d54d0
+        currentVersion:
+          version: v1.0
+          fileName: brief.txt
+  documents.addVersion:
+    args:
+      body:
+        documentID: 4c78821c0000d6fa8d5e52f07a1d54d0
+        handle: 4c7c08fa0000002ff924e298ee148df4
+        fileName: brief.txt
+        version: v2.0
+  documents.listVersions:
+    args:
+      filters:
+        documentID: 4c78821c0000d6fa8d5e52f07a1d54d0
+      fields:
+      - fileName
+      - version
+  documents.moveToFolder:
+    args:
+      documentIDs:
+      - 4c78821c0000d6fa8d5e52f07a1d54d0
+      - 4c78821c0000d6fa8d5e52f07a1d54d1
+      folderID: 4c78821c0000d6fa8d5e52f07a1d54d1
+  documents.checkOut:
+    args:
+      documentIDs:
+      - 4c78821c0000d6fa8d5e52f07a1d54d0
+      - 4c78821c0000d6fa8d5e52f07a1d54d1
+  documents.checkIn:
+    args:
+      documentIDs:
+      - 4c78821c0000d6fa8d5e52f07a1d54d0
+      - 4c78821c0000d6fa8d5e52f07a1d54d1
+  documentFolders.list:
+    args:
+      filters:
+        name: launch
+        name_Mod: cicontains
+      fields:
+      - name
+      - status
+      sort:
+      - field: ID
+      limit: 50
+  documentFolders.get:
+    args:
+      folder_id: 4c78821c0000d6fa8d5e52f07a1d54d0
+      fields:
+      - name
+  documentFolders.create:
+    args:
+      body:
+        name: Briefs
+        projectID: 4c78821c0000d6fa8d5e52f07a1d54d0
+  documentFolders.update:
+    args:
+      folder_id: example-folder-id
+      body:
+        name: Old briefs
+  documentFolders.delete:
+    args:
+      folder_id: example-folder-id
+  portfolios.list:
+    args:
+      filters:
+        name: launch
+        name_Mod: cicontains
+      fields:
+      - name
+      - status
+      sort:
+      - field: ID
+      limit: 50
+  portfolios.get:
+    args:
+      portfolio_id: 4c78821c0000d6fa8d5e52f07a1d54d0
+      fields:
+      - name
+  portfolios.create:
+    args:
+      body:
+        name: Growth
+  portfolios.update:
+    args:
+      portfolio_id: example-portfolio-id
+      body:
+        isActive: false
+  portfolios.delete:
+    args:
+      portfolio_id: example-portfolio-id
+  programs.list:
+    args:
+      filters:
+        name: launch
+        name_Mod: cicontains
+      fields:
+      - name
+      - status
+      sort:
+      - field: ID
+      limit: 50
+  programs.get:
+    args:
+      program_id: 4c78821c0000d6fa8d5e52f07a1d54d0
+      fields:
+      - name
+  programs.create:
+    args:
+      body:
+        name: Spring
+        portfolioID: 4c78821c0000d6fa8d5e52f07a1d54d0
+  programs.update:
+    args:
+      program_id: example-program-id
+      body:
+        description: All spring launches
+  programs.delete:
+    args:
+      program_id: example-program-id
+  templates.list:
+    args:
+      filters:
+        name: launch
+        name_Mod: cicontains
+      fields:
+      - name
+      - status
+      sort:
+      - field: ID
+      limit: 50
+  templates.get:
+    args:
+      template_id: 4c78821c0000d6fa8d5e52f07a1d54d0
+      fields:
+      - name
+  milestonePaths.list:
+    args:
+      filters:
+        name: launch
+        name_Mod: cicontains
+      fields:
+      - name
+      - status
+      sort:
+      - field: ID
+      limit: 50
+  milestonePaths.get:
+    args:
+      milestone_path_id: 4c78821c0000d6fa8d5e52f07a1d54d0
+      fields:
+      - name
+  risks.list:
+    args:
+      filters:
+        name: launch
+        name_Mod: cicontains
+      fields:
+      - name
+      - status
+      sort:
+      - field: ID
+      limit: 50
+  risks.get:
+    args:
+      risk_id: 4c78821c0000d6fa8d5e52f07a1d54d0
+      fields:
+      - name
+  risks.create:
+    args:
+      body:
+        projectID: 4c78821c0000d6fa8d5e52f07a1d54d0
+        description: The printer is late
+        probability: 30
+  risks.update:
+    args:
+      risk_id: example-risk-id
+      body:
+        mitigationDescription: Ask a second printer
+  risks.delete:
+    args:
+      risk_id: example-risk-id
+  expenses.list:
+    args:
+      filters:
+        name: launch
+        name_Mod: cicontains
+      fields:
+      - name
+      - status
+      sort:
+      - field: ID
+      limit: 50
+  expenses.get:
+    args:
+      expense_id: 4c78821c0000d6fa8d5e52f07a1d54d0
+      fields:
+      - name
+  expenses.create:
+    args:
+      body:
+        expenseTypeID: 4c78821c0000d6fa8d5e52f07a1d54d1
+        projectID: 4c78821c0000d6fa8d5e52f07a1d54d0
+        description: Posters
+        plannedAmount: 250
+  expenses.update:
+    args:
+      expense_id: example-expense-id
+      body:
+        actualAmount: 240
+  expenses.delete:
+    args:
+      expense_id: example-expense-id
+  expenses.listTypes:
+    args:
+      limit: 100
+  hours.listTypes:
+    args:
+      limit: 100
+  baselines.list:
+    args:
+      filters:
+        name: launch
+        name_Mod: cicontains
+      fields:
+      - name
+      - status
+      sort:
+      - field: ID
+      limit: 50
+  baselines.create:
+    args:
+      body:
+        projectID: 4c78821c0000d6fa8d5e52f07a1d54d0
+        name: Before the change
+  iterations.list:
+    args:
+      filters:
+        name: launch
+        name_Mod: cicontains
+      fields:
+      - name
+      - status
+      sort:
+      - field: ID
+      limit: 50
+  iterations.get:
+    args:
+      iteration_id: 4c78821c0000d6fa8d5e52f07a1d54d0
+      fields:
+      - name
+  iterations.create:
+    args:
+      body:
+        name: Sprint 4
+        teamID: 4c78821c0000d6fa8d5e52f07a1d54d0
+        startDate: '2027-02-01'
+        endDate: '2027-02-12'
+  iterations.update:
+    args:
+      iteration_id: example-iteration-id
+      body:
+        goal: Ship the new page
+  iterations.delete:
+    args:
+      iteration_id: example-iteration-id
+  iterations.addStories:
+    args:
+      iterationID: 4c78821c0000d6fa8d5e52f07a1d54d0
+      teamID: 4c78821c0000d6fa8d5e52f07a1d54d1
+      storyIDs:
+      - 4c78821c0000d6fa8d5e52f07a1d54d1
+      - 4c78821c0000d6fa8d5e52f07a1d54d0
+  iterations.addIssues:
+    args:
+      iterationID: 4c78821c0000d6fa8d5e52f07a1d54d0
+      teamID: 4c78821c0000d6fa8d5e52f07a1d54d1
+      issueIDs:
+      - 4c78821c0000d6fa8d5e52f07a1d54d1
+      - 4c78821c0000d6fa8d5e52f07a1d54d0
+  users.list:
+    args:
+      filters:
+        name: launch
+        name_Mod: cicontains
+      fields:
+      - name
+      - status
+      sort:
+      - field: ID
+      limit: 50
+  users.get:
+    args:
+      user_id: 4c78821c0000d6fa8d5e52f07a1d54d0
+      fields:
+      - name
+  users.getMe:
+    args:
+      fields:
+      - emailAddr
+      - title
+  users.update:
+    args:
+      user_id: example-user-id
+      body:
+        title: Editor
+  teams.list:
+    args:
+      filters:
+        name: launch
+        name_Mod: cicontains
+      fields:
+      - name
+      - status
+      sort:
+      - field: ID
+      limit: 50
+  teams.get:
+    args:
+      team_id: 4c78821c0000d6fa8d5e52f07a1d54d0
+      fields:
+      - name
+  teams.create:
+    args:
+      body:
+        name: Design
+        groupID: 4c78821c0000d6fa8d5e52f07a1d54d0
+  teams.update:
+    args:
+      team_id: example-team-id
+      body:
+        description: Brand and web design
+  teams.delete:
+    args:
+      team_id: example-team-id
+  groups.list:
+    args:
+      filters:
+        name: launch
+        name_Mod: cicontains
+      fields:
+      - name
+      - status
+      sort:
+      - field: ID
+      limit: 50
+  groups.get:
+    args:
+      group_id: 4c78821c0000d6fa8d5e52f07a1d54d0
+      fields:
+      - name
+  companies.list:
+    args:
+      filters:
+        name: launch
+        name_Mod: cicontains
+      fields:
+      - name
+      - status
+      sort:
+      - field: ID
+      limit: 50
+  companies.get:
+    args:
+      company_id: 4c78821c0000d6fa8d5e52f07a1d54d0
+      fields:
+      - name
+  companies.create:
+    args:
+      body:
+        name: Acme
+  companies.update:
+    args:
+      company_id: example-company-id
+      body:
+        isActive: false
+  jobRoles.list:
+    args:
+      filters:
+        name: launch
+        name_Mod: cicontains
+      fields:
+      - name
+      - status
+      sort:
+      - field: ID
+      limit: 50
+  jobRoles.get:
+    args:
+      role_id: 4c78821c0000d6fa8d5e52f07a1d54d0
+      fields:
+      - name
+  schedules.list:
+    args:
+      filters:
+        name: launch
+        name_Mod: cicontains
+      fields:
+      - name
+      - status
+      sort:
+      - field: ID
+      limit: 50
+  schedules.get:
+    args:
+      schedule_id: 4c78821c0000d6fa8d5e52f07a1d54d0
+      fields:
+      - name
+  requestQueues.get:
+    args:
+      queue_id: 4c78821c0000d6fa8d5e52f07a1d54d0
+      fields:
+      - name
+  requestQueues.list:
+    args:
+      fields:
+      - name
+      - queueDefID
+  requestQueues.listTopics:
+    args:
+      filters:
+        queueDefID: 4c78821c0000d6fa8d5e52f07a1d54d0
+      fields:
+      - name
+      - description
+  customForms.list:
+    args:
+      filters:
+        name: launch
+        name_Mod: cicontains
+      fields:
+      - name
+      - status
+      sort:
+      - field: ID
+      limit: 50
+  customForms.get:
+    args:
+      form_id: 4c78821c0000d6fa8d5e52f07a1d54d0
+      fields:
+      - name
+  customForms.attach:
+    args:
+      objID: 4c78821c0000d6fa8d5e52f07a1d54d0
+      objCode: PROJ
+      categoryIDs:
+      - 4c78821c0000d6fa8d5e52f07a1d54d1
+      - 4c78821c0000d6fa8d5e52f07a1d54d0
+  customForms.detach:
+    args:
+      objID: 4c78821c0000d6fa8d5e52f07a1d54d0
+      objCode: PROJ
+      categoryIDs:
+      - 4c78821c0000d6fa8d5e52f07a1d54d1
+      - 4c78821c0000d6fa8d5e52f07a1d54d0
+  customFields.list:
+    args:
+      filters:
+        name: launch
+        name_Mod: cicontains
+      fields:
+      - name
+      - status
+      sort:
+      - field: ID
+      limit: 50
+  customFields.get:
+    args:
+      field_id: 4c78821c0000d6fa8d5e52f07a1d54d0
+      fields:
+      - name
+  myWork.list:
+    args:
+      fields:
+      - name
+      - plannedCompletionDate
+  myWork.listRequests:
+    args:
+      fields:
+      - name
+      - plannedCompletionDate
+  myWork.listTeamRequests:
+    args:
+      fields:
+      - name
+      - plannedCompletionDate
+  myWork.listDone:
+    args:
+      fields:
+      - name
+      - plannedCompletionDate
+  approvals.list:
+    args:
+      fields:
+      - projectID
+      - taskID
+      - opTaskID
+      - approverID
+      - entryDate
+      limit: 50
+  approvalProcesses.list:
+    args:
+      filters:
+        name: launch
+        name_Mod: cicontains
+      fields:
+      - name
+      - status
+      sort:
+      - field: ID
+      limit: 50
+  approvalProcesses.get:
+    args:
+      process_id: 4c78821c0000d6fa8d5e52f07a1d54d0
+      fields:
+      - name
+  accessRequests.list:
+    args:
+      fields:
+      - requestorID
+      - requestedObjID
+      - requestedObjCode
+      - action
+      - message
+  accessRequests.grant:
+    args:
+      accessRequestID: 4c78821c0000d6fa8d5e52f07a1d54d0
+      actionType: VIEW
+  accessRequests.ignore:
+    args:
+      accessRequestID: 4c78821c0000d6fa8d5e52f07a1d54d0
+  followers.list:
+    args:
+      objID: 4c78821c0000d6fa8d5e52f07a1d54d0
+      objCode: PROJ
+  followers.add:
+    args:
+      userIDs:
+      - 4c78821c0000d6fa8d5e52f07a1d54d1
+      - 4c78821c0000d6fa8d5e52f07a1d54d0
+      objID: 4c78821c0000d6fa8d5e52f07a1d54d0
+      objCode: PROJ
+  followers.remove:
+    args:
+      userIDs:
+      - 4c78821c0000d6fa8d5e52f07a1d54d1
+      - 4c78821c0000d6fa8d5e52f07a1d54d0
+      objID: 4c78821c0000d6fa8d5e52f07a1d54d0
+      objCode: PROJ
+  history.list:
+    args:
+      objID: 4c78821c0000d6fa8d5e52f07a1d54d0
+      objCode: TASK
+      sinceDate: '2027-01-01'
+  history.listChanges:
+    args:
+      filters:
+        objID: 4c78821c0000d6fa8d5e52f07a1d54d0
+        objObjCode: PROJ
+      fields:
+      - fieldName
+      - oldTextVal
+      - newTextVal
+      - editedBy:name
+      - entryDate
+      sort:
+      - field: entryDate
+        direction: desc
+  reports.list:
+    args:
+      filters:
+        name: launch
+        name_Mod: cicontains
+      fields:
+      - name
+      - status
+      sort:
+      - field: ID
+      limit: 50
+  reports.get:
+    args:
+      report_id: 4c78821c0000d6fa8d5e52f07a1d54d0
+      fields:
+      - name
