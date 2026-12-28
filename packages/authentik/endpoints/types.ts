@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import { exact } from '../numbers';
 import { fixed } from '../pattern';
+import { masked } from '../secret';
 
 // Replies: a number or text is accepted where the API documents either, so a loose field never hides a result.
 const text = z.union([z.string(), z.number()]);
@@ -42,17 +43,19 @@ const userPath = z
 		(path) => path.split('/').every((part) => part.trim() !== ''),
 		'Leave out a slash at the start and the end',
 	);
-const hidden = (value: z.core.util.JSONType): boolean =>
-	value === '[hidden]' ||
-	(typeof value === 'object' &&
-		value !== null &&
-		Object.values(value).some(hidden));
+/** Words to look for. With these signs authentik reads a query in a language of its own, which reaches values the replies hide. */
+const words = z
+	.string()
+	.trim()
+	.min(1)
+	.max(200)
+	.regex(/^[^"=~<>(]*$/, 'Give plain words, without the signs " = ~ < > and (');
 /** Values with names people choose themselves. */
 const attributes = z
 	.record(z.string().min(1).max(255), z.json())
 	.refine(
-		(values) => !hidden(values),
-		'[hidden] stands for a value that is not shown. Leave that name out, and it stays as it is',
+		(values) => !masked(values),
+		'A value in square brackets stands for one that is not shown. Give a new one, or leave the name on the top level out: then it stays as it is',
 	)
 	.refine(exact, 'Give whole numbers over 15 digits as text');
 const launchUrl = z
@@ -102,7 +105,7 @@ const redirects = z
 			})
 			.refine(
 				({ url, matching }) => matching !== 'regex' || fixed(url),
-				'This pattern could fit the address of somebody else, and a sign-in could be stolen with one. Write out the end of the host with \\. for each dot, and a slash after it. In front of it [a-z0-9-]+ can stand for a changing part: https://[a-z0-9-]+\\.example\\.org/callback. Give other hosts as entries of their own',
+				'This pattern could fit the address of somebody else, and a sign-in could be stolen with one. Write out the end of the host with \\. for each dot, and a slash after it. In front of it [a-z0-9-]+ can stand for a changing part: https://[a-z0-9-]+\\.example\\.org/callback. Under a domain many people share, such as vercel.app or co.uk, your own name has to stand there too. Give other hosts as entries of their own',
 			)
 			.refine(
 				({ url, matching }) =>
@@ -170,11 +173,7 @@ export const authentikEndpointInputSchemas = {
 	'server.getVersion': z.strictObject({}),
 	'server.getLicense': z.strictObject({}),
 	'users.list': z.strictObject({
-		search: z
-			.string()
-			.trim()
-			.min(1)
-			.max(200)
+		search: words
 			.optional()
 			.describe('Words in username, name or email address'),
 		username: z.string().min(1).max(150).optional().describe('Exact username'),
@@ -192,7 +191,9 @@ export const authentikEndpointInputSchemas = {
 		superuser: z
 			.boolean()
 			.optional()
-			.describe('true for users with full rights, also through a parent group'),
+			.describe(
+				'true for direct members of a group with full rights. People who have them through a parent group are left out: is_superuser in each user counts them too',
+			),
 		type: z
 			.enum([
 				'internal',
@@ -204,7 +205,6 @@ export const authentikEndpointInputSchemas = {
 			.describe('Kind of user'),
 		pathPrefix: z
 			.string()
-			.trim()
 			.min(1)
 			.max(200)
 			.optional()
@@ -303,6 +303,12 @@ export const authentikEndpointInputSchemas = {
 	}),
 	'users.delete': z.strictObject({
 		userId: id.describe('Id of the user, from users.list'),
+		deleteSyncedAccounts: z
+			.boolean()
+			.optional()
+			.describe(
+				'true to go on although the account is deleted in other systems too, or when the token cannot see whether that happens',
+			),
 	}),
 	'users.setPassword': z.strictObject({
 		userId: id.describe('Id of the user, from users.list'),
@@ -364,11 +370,7 @@ export const authentikEndpointInputSchemas = {
 			.max(150)
 			.optional()
 			.describe('Only sessions of this user'),
-		search: z
-			.string()
-			.trim()
-			.min(1)
-			.max(200)
+		search: words
 			.optional()
 			.describe('Words in username, IP address or browser'),
 		page: z
@@ -453,13 +455,7 @@ export const authentikEndpointInputSchemas = {
 		grantId: id.describe('Id of the grant, from grants.list'),
 	}),
 	'groups.list': z.strictObject({
-		search: z
-			.string()
-			.trim()
-			.min(1)
-			.max(200)
-			.optional()
-			.describe('Words in the name'),
+		search: words.optional().describe('Words in the name'),
 		name: z.string().min(1).max(255).optional().describe('Exact name'),
 		userId: id
 			.optional()
@@ -521,6 +517,12 @@ export const authentikEndpointInputSchemas = {
 		),
 	'groups.delete': z.strictObject({
 		groupId: guid.describe('Id of the group, from groups.list'),
+		deleteSyncedAccounts: z
+			.boolean()
+			.optional()
+			.describe(
+				'true to go on although the group is deleted in other systems too, or when the token cannot see whether that happens',
+			),
 	}),
 	'groups.addMember': z.strictObject({
 		groupId: guid.describe('Id of the group, from groups.list'),
@@ -532,13 +534,7 @@ export const authentikEndpointInputSchemas = {
 	}),
 	'roles.list': z
 		.strictObject({
-			search: z
-				.string()
-				.trim()
-				.min(1)
-				.max(200)
-				.optional()
-				.describe('Words in the name'),
+			search: words.optional().describe('Words in the name'),
 			userId: id.optional().describe('Only roles of this user'),
 			groupId: guid.optional().describe('Only roles of this group'),
 			inherited: z
@@ -618,11 +614,7 @@ export const authentikEndpointInputSchemas = {
 			),
 	}),
 	'permissions.list': z.strictObject({
-		search: z
-			.string()
-			.trim()
-			.min(1)
-			.max(200)
+		search: words
 			.optional()
 			.describe('Words in the name of the right, such as password'),
 		model: z
@@ -669,11 +661,7 @@ export const authentikEndpointInputSchemas = {
 			),
 	}),
 	'applications.list': z.strictObject({
-		search: z
-			.string()
-			.trim()
-			.min(1)
-			.max(200)
+		search: words
 			.optional()
 			.describe('Words in name, slug, description, publisher or heading'),
 		page: z
@@ -786,13 +774,7 @@ export const authentikEndpointInputSchemas = {
 	}),
 	'applications.listForUser': z.strictObject({
 		userId: id.describe('Id of the user, from users.list'),
-		search: z
-			.string()
-			.trim()
-			.min(1)
-			.max(200)
-			.optional()
-			.describe('Words in name, slug or description'),
+		search: words.optional().describe('Words in name, slug or description'),
 		page: z
 			.number()
 			.int()
@@ -888,13 +870,7 @@ export const authentikEndpointInputSchemas = {
 			.describe('Go on when no active rule is left'),
 	}),
 	'providers.list': z.strictObject({
-		search: z
-			.string()
-			.trim()
-			.min(1)
-			.max(200)
-			.optional()
-			.describe('Words in the name'),
+		search: words.optional().describe('Words in the name'),
 		unused: z
 			.boolean()
 			.optional()
@@ -1307,14 +1283,18 @@ export const authentikEndpointInputSchemas = {
 	'providers.getSyncStatus': z.strictObject({
 		protocol: z
 			.enum(['scim', 'google_workspace', 'microsoft_entra'])
-			.describe('Kind of the provider'),
+			.describe(
+				'Kind of the provider. All but scim need an Enterprise license',
+			),
 		providerId: id.describe('Id of the provider, from providers.list'),
 	}),
 	'providers.syncObject': z
 		.strictObject({
 			protocol: z
 				.enum(['scim', 'google_workspace', 'microsoft_entra'])
-				.describe('Kind of the provider'),
+				.describe(
+					'Kind of the provider. All but scim need an Enterprise license',
+				),
 			providerId: id.describe('Id of the provider, from providers.list'),
 			userId: id.optional().describe('Id of the user, from users.list'),
 			groupId: guid.optional().describe('Id of the group, from groups.list'),
@@ -1325,7 +1305,11 @@ export const authentikEndpointInputSchemas = {
 			'Give userId or groupId',
 		),
 	'events.list': z.strictObject({
-		action: eventAction.optional().describe('Only this kind of event'),
+		action: eventAction
+			.optional()
+			.describe(
+				'Only this kind of event. Those about access requests and reviews only come up with an Enterprise license',
+			),
 		username: z
 			.string()
 			.min(1)
@@ -1336,13 +1320,6 @@ export const authentikEndpointInputSchemas = {
 			.union([z.ipv4(), z.ipv6()])
 			.optional()
 			.describe('Only from this IP address'),
-		search: z
-			.string()
-			.trim()
-			.min(1)
-			.max(200)
-			.optional()
-			.describe('Words in the event'),
 		application: z
 			.string()
 			.min(1)
@@ -1374,7 +1351,11 @@ export const authentikEndpointInputSchemas = {
 		eventId: guid.describe('Id of the event, from events.list'),
 	}),
 	'events.getVolume': z.strictObject({
-		action: eventAction.optional().describe('Only this kind of event'),
+		action: eventAction
+			.optional()
+			.describe(
+				'Only this kind of event. Those about access requests and reviews only come up with an Enterprise license',
+			),
 		username: z
 			.string()
 			.min(1)
@@ -1385,13 +1366,6 @@ export const authentikEndpointInputSchemas = {
 			.union([z.ipv4(), z.ipv6()])
 			.optional()
 			.describe('Only from this IP address'),
-		search: z
-			.string()
-			.trim()
-			.min(1)
-			.max(200)
-			.optional()
-			.describe('Words in the event'),
 		days: z
 			.number()
 			.int()
@@ -1433,13 +1407,7 @@ export const authentikEndpointInputSchemas = {
 	}),
 	'notifications.markAllRead': z.strictObject({}),
 	'notificationRules.list': z.strictObject({
-		search: z
-			.string()
-			.trim()
-			.min(1)
-			.max(200)
-			.optional()
-			.describe('Words in the name'),
+		search: words.optional().describe('Words in the name'),
 		page: z
 			.number()
 			.int()
@@ -1541,13 +1509,7 @@ export const authentikEndpointInputSchemas = {
 		),
 	}),
 	'invitations.list': z.strictObject({
-		search: z
-			.string()
-			.trim()
-			.min(1)
-			.max(200)
-			.optional()
-			.describe('Words in the name or who made it'),
+		search: words.optional().describe('Words in the name or who made it'),
 		flow: slug
 			.optional()
 			.describe('Only for this enrollment flow, by its slug'),
@@ -1605,13 +1567,7 @@ export const authentikEndpointInputSchemas = {
 		name: slug.describe('Name of the invitation, from invitations.list'),
 	}),
 	'flows.list': z.strictObject({
-		search: z
-			.string()
-			.trim()
-			.min(1)
-			.max(200)
-			.optional()
-			.describe('Words in name, slug or title'),
+		search: words.optional().describe('Words in name, slug or title'),
 		designation: z
 			.enum([
 				'authentication',
@@ -1649,13 +1605,7 @@ export const authentikEndpointInputSchemas = {
 	}),
 	'stages.list': z
 		.strictObject({
-			search: z
-				.string()
-				.trim()
-				.min(1)
-				.max(200)
-				.optional()
-				.describe('Words in the name'),
+			search: words.optional().describe('Words in the name'),
 			kind: z
 				.string()
 				.regex(/^[a-z_]+$/)
@@ -1686,13 +1636,7 @@ export const authentikEndpointInputSchemas = {
 			'With kind all matching stages come at once, without pages',
 		),
 	'policies.list': z.strictObject({
-		search: z
-			.string()
-			.trim()
-			.min(1)
-			.max(200)
-			.optional()
-			.describe('Words in the name'),
+		search: words.optional().describe('Words in the name'),
 		unused: z
 			.boolean()
 			.optional()
@@ -1755,13 +1699,7 @@ export const authentikEndpointInputSchemas = {
 		scoreId: guid.describe('Id of the score, from reputation.list'),
 	}),
 	'mappings.list': z.strictObject({
-		search: z
-			.string()
-			.trim()
-			.min(1)
-			.max(200)
-			.optional()
-			.describe('Words in the name'),
+		search: words.optional().describe('Words in the name'),
 		kind: z
 			.enum([
 				'oauth2',
@@ -1804,13 +1742,7 @@ export const authentikEndpointInputSchemas = {
 		context: attributes.optional().describe('Values the mapping can read'),
 	}),
 	'sources.list': z.strictObject({
-		search: z
-			.string()
-			.trim()
-			.min(1)
-			.max(200)
-			.optional()
-			.describe('Words in name or slug'),
+		search: words.optional().describe('Words in name or slug'),
 		page: z
 			.number()
 			.int()
@@ -1836,13 +1768,7 @@ export const authentikEndpointInputSchemas = {
 		source: slug.describe('Slug of the source, from sources.list'),
 	}),
 	'certificates.list': z.strictObject({
-		search: z
-			.string()
-			.trim()
-			.min(1)
-			.max(200)
-			.optional()
-			.describe('Words in the name'),
+		search: words.optional().describe('Words in the name'),
 		hasPrivateKey: z
 			.boolean()
 			.optional()
@@ -1917,13 +1843,7 @@ export const authentikEndpointInputSchemas = {
 			),
 	}),
 	'outposts.list': z.strictObject({
-		search: z
-			.string()
-			.trim()
-			.min(1)
-			.max(200)
-			.optional()
-			.describe('Words in the name'),
+		search: words.optional().describe('Words in the name'),
 		page: z
 			.number()
 			.int()
@@ -1953,13 +1873,7 @@ export const authentikEndpointInputSchemas = {
 		providerId: id.describe('Id of the provider, from providers.list'),
 	}),
 	'blueprints.list': z.strictObject({
-		search: z
-			.string()
-			.trim()
-			.min(1)
-			.max(200)
-			.optional()
-			.describe('Words in name or path'),
+		search: words.optional().describe('Words in name or path'),
 		page: z
 			.number()
 			.int()
@@ -1999,13 +1913,7 @@ export const authentikEndpointInputSchemas = {
 			.max(255)
 			.optional()
 			.describe('Exact name, such as authentik.stages.email.tasks.send_mail'),
-		search: z
-			.string()
-			.trim()
-			.min(1)
-			.max(200)
-			.optional()
-			.describe('Words in the name'),
+		search: words.optional().describe('Words in the name'),
 		page: z
 			.number()
 			.int()
@@ -2031,13 +1939,7 @@ export const authentikEndpointInputSchemas = {
 		taskId: guid.describe('Id of the task, from tasks.list'),
 	}),
 	'schedules.list': z.strictObject({
-		search: z
-			.string()
-			.trim()
-			.min(1)
-			.max(200)
-			.optional()
-			.describe('Words in the name'),
+		search: words.optional().describe('Words in the name'),
 		page: z
 			.number()
 			.int()
@@ -2069,11 +1971,7 @@ export const authentikEndpointInputSchemas = {
 			.enum(['api', 'app_password', 'recovery', 'verification'])
 			.optional()
 			.describe('Kind of token'),
-		search: z
-			.string()
-			.trim()
-			.min(1)
-			.max(200)
+		search: words
 			.optional()
 			.describe('Words in identifier, username or description'),
 		page: z
@@ -2583,6 +2481,15 @@ export const authentikEndpointOutputSchemas = {
 				match: text.nullish(),
 				hidden: flag.nullish(),
 				openInNewTab: flag.nullish(),
+				syncProviders: z
+					.array(
+						z.looseObject({
+							id: z.number(),
+							name: text.nullish(),
+							kind: text.nullish(),
+						}),
+					)
+					.nullish(),
 			}),
 		),
 		total: count.nullish(),
@@ -2609,6 +2516,15 @@ export const authentikEndpointOutputSchemas = {
 			match: text.nullish(),
 			hidden: flag.nullish(),
 			openInNewTab: flag.nullish(),
+			syncProviders: z
+				.array(
+					z.looseObject({
+						id: z.number(),
+						name: text.nullish(),
+						kind: text.nullish(),
+					}),
+				)
+				.nullish(),
 		}),
 	}),
 	'applications.get': z.looseObject({
@@ -2631,6 +2547,15 @@ export const authentikEndpointOutputSchemas = {
 			match: text.nullish(),
 			hidden: flag.nullish(),
 			openInNewTab: flag.nullish(),
+			syncProviders: z
+				.array(
+					z.looseObject({
+						id: z.number(),
+						name: text.nullish(),
+						kind: text.nullish(),
+					}),
+				)
+				.nullish(),
 		}),
 	}),
 	'applications.update': z.looseObject({
@@ -2653,6 +2578,15 @@ export const authentikEndpointOutputSchemas = {
 			match: text.nullish(),
 			hidden: flag.nullish(),
 			openInNewTab: flag.nullish(),
+			syncProviders: z
+				.array(
+					z.looseObject({
+						id: z.number(),
+						name: text.nullish(),
+						kind: text.nullish(),
+					}),
+				)
+				.nullish(),
 		}),
 	}),
 	'applications.delete': z.looseObject({ deleted: z.literal(true) }),
@@ -2682,6 +2616,15 @@ export const authentikEndpointOutputSchemas = {
 				match: text.nullish(),
 				hidden: flag.nullish(),
 				openInNewTab: flag.nullish(),
+				syncProviders: z
+					.array(
+						z.looseObject({
+							id: z.number(),
+							name: text.nullish(),
+							kind: text.nullish(),
+						}),
+					)
+					.nullish(),
 			}),
 		),
 		total: count.nullish(),
@@ -2714,6 +2657,7 @@ export const authentikEndpointOutputSchemas = {
 				order: count.nullish(),
 				timeout: count.nullish(),
 				failure_result: flag.nullish(),
+				expiring: flag.nullish(),
 				expires: text.nullish(),
 			}),
 		),
@@ -2739,6 +2683,7 @@ export const authentikEndpointOutputSchemas = {
 			order: count.nullish(),
 			timeout: count.nullish(),
 			failure_result: flag.nullish(),
+			expiring: flag.nullish(),
 			expires: text.nullish(),
 		}),
 	}),
@@ -2762,6 +2707,7 @@ export const authentikEndpointOutputSchemas = {
 			order: count.nullish(),
 			timeout: count.nullish(),
 			failure_result: flag.nullish(),
+			expiring: flag.nullish(),
 			expires: text.nullish(),
 		}),
 	}),
@@ -3068,7 +3014,7 @@ export const authentikEndpointOutputSchemas = {
 	}),
 	'notificationTransports.test': z.looseObject({
 		sent: z.literal(true),
-		messages: z.array(z.string()).nullish(),
+		status: text.nullish(),
 	}),
 	'invitations.list': z.looseObject({
 		invitations: z.array(
@@ -3180,6 +3126,7 @@ export const authentikEndpointOutputSchemas = {
 						order: count.nullish(),
 						timeout: count.nullish(),
 						failure_result: flag.nullish(),
+						expiring: flag.nullish(),
 						expires: text.nullish(),
 					}),
 				),

@@ -61,7 +61,7 @@ Reference: [Certificates](/plugins/authentik/api/certificates)
 |-----------|------|---------|
 | [`certificates.delete`](/plugins/authentik/api/certificates#delete) | `destructive` · irreversible | Deletes a certificate and its private key for good. |
 | [`certificates.generate`](/plugins/authentik/api/certificates#generate) | `write` | Makes a new self-signed certificate with a private key, which stays in authentik. |
-| [`certificates.get`](/plugins/authentik/api/certificates#get) | `read` | Shows a certificate with its public part as PEM text and what uses it. |
+| [`certificates.get`](/plugins/authentik/api/certificates#get) | `read` | Shows a certificate with its public part as PEM text and what uses it, as far as the token may see that. |
 | [`certificates.list`](/plugins/authentik/api/certificates#list) | `read` | Lists certificates with the day they end. |
 
 ## Consents
@@ -79,7 +79,7 @@ Reference: [Events](/plugins/authentik/api/events)
 
 | Operation | Risk | Summary |
 |-----------|------|---------|
-| [`events.get`](/plugins/authentik/api/events#get) | `read` | Shows an event with everything authentik kept about it. |
+| [`events.get`](/plugins/authentik/api/events#get) | `read` | Shows an event with its details. |
 | [`events.getTopApplications`](/plugins/authentik/api/events#gettopapplications) | `read` | Shows which applications people signed in to most, with the number of sign-ins and of different users. |
 | [`events.getVolume`](/plugins/authentik/api/events#getvolume) | `read` | Counts events by kind over the last days, in steps. |
 | [`events.list`](/plugins/authentik/api/events#list) | `read` | Lists what happened in authentik, newest first: sign-ins, failed ones, changes, mails and errors. |
@@ -135,9 +135,9 @@ Reference: [Mappings](/plugins/authentik/api/mappings)
 
 | Operation | Risk | Summary |
 |-----------|------|---------|
-| [`mappings.get`](/plugins/authentik/api/mappings#get) | `read` | Shows a property mapping with its text. |
+| [`mappings.get`](/plugins/authentik/api/mappings#get) | `read` | Shows a property mapping with its Python. |
 | [`mappings.list`](/plugins/authentik/api/mappings#list) | `read` | Lists property mappings: small pieces of Python that say what applications are told about people, or what is taken over from a source. |
-| [`mappings.test`](/plugins/authentik/api/mappings#test) | `destructive` | Runs a property mapping for a user now and shows its result. |
+| [`mappings.test`](/plugins/authentik/api/mappings#test) | `destructive` | Runs a property mapping for a user now and shows its result, without the values users.get hides. |
 
 ## Notification Rules
 
@@ -204,9 +204,9 @@ Reference: [Providers](/plugins/authentik/api/providers)
 
 | Operation | Risk | Summary |
 |-----------|------|---------|
-| [`providers.createOAuth2`](/plugins/authentik/api/providers#createoauth2) | `write` | Adds an OpenID Connect and OAuth 2 provider for an application that is not there yet. |
-| [`providers.createProxy`](/plugins/authentik/api/providers#createproxy) | `write` | Adds a proxy provider, which puts a sign-in in front of an application that has none. |
-| [`providers.createSaml`](/plugins/authentik/api/providers#createsaml) | `write` | Adds a SAML provider for an application that is not there yet. |
+| [`providers.createOAuth2`](/plugins/authentik/api/providers#createoauth2) | `destructive` | Adds an OpenID Connect and OAuth 2 provider for an application that is not there yet. |
+| [`providers.createProxy`](/plugins/authentik/api/providers#createproxy) | `destructive` | Adds a proxy provider, which puts a sign-in in front of an application that has none. |
+| [`providers.createSaml`](/plugins/authentik/api/providers#createsaml) | `destructive` | Adds a SAML provider for an application that is not there yet. |
 | [`providers.delete`](/plugins/authentik/api/providers#delete) | `destructive` · irreversible | Deletes a provider for good, with its client id, secret and grants. |
 | [`providers.get`](/plugins/authentik/api/providers#get) | `read` | Shows a provider with its settings. |
 | [`providers.getSamlMetadata`](/plugins/authentik/api/providers#getsamlmetadata) | `read` | Gives the SAML metadata as XML to put into the application, with the public certificate. |
@@ -234,8 +234,8 @@ Reference: [Roles](/plugins/authentik/api/roles)
 
 | Operation | Risk | Summary |
 |-----------|------|---------|
-| [`roles.addMember`](/plugins/authentik/api/roles#addmember) | `destructive` | Gives a role to a user. |
-| [`roles.addPermission`](/plugins/authentik/api/roles#addpermission) | `destructive` | Lets everybody with a role do one more thing in authentik, everywhere or only with one record. |
+| [`roles.addMember`](/plugins/authentik/api/roles#addmember) | `destructive` | Gives a role with all its rights to a user. |
+| [`roles.addPermission`](/plugins/authentik/api/roles#addpermission) | `destructive` | Gives a right to everybody with a role, everywhere or only for one record. |
 | [`roles.create`](/plugins/authentik/api/roles#create) | `write` | Adds a role without rights. |
 | [`roles.delete`](/plugins/authentik/api/roles#delete) | `destructive` · irreversible | Deletes a role for good. |
 | [`roles.get`](/plugins/authentik/api/roles#get) | `read` | Shows a role. |
@@ -320,7 +320,7 @@ Reference: [Users](/plugins/authentik/api/users)
 |-----------|------|---------|
 | [`users.create`](/plugins/authentik/api/users#create) | `destructive` | Adds a user, without a password and without an email to them. |
 | [`users.createServiceAccount`](/plugins/authentik/api/users#createserviceaccount) | `destructive` | Adds a user for a program, with an app password. |
-| [`users.delete`](/plugins/authentik/api/users#delete) | `destructive` · irreversible | Deletes a user for good, with sessions, consents, devices, tokens and memberships. |
+| [`users.delete`](/plugins/authentik/api/users#delete) | `destructive` · irreversible | Deletes a user for good, with sessions, consents, devices, tokens, memberships and the invitations they made. |
 | [`users.deleteDevice`](/plugins/authentik/api/users#deletedevice) | `destructive` · irreversible | Removes a second factor from a user for good, for example after a lost phone. |
 | [`users.disable`](/plugins/authentik/api/users#disable) | `destructive` | Locks a user out: the account can no longer sign in, its sessions end and its tokens stop working. |
 | [`users.enable`](/plugins/authentik/api/users#enable) | `destructive` | Lets a disabled user sign in again, with all groups and roles they had. |

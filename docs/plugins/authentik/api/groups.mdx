@@ -44,7 +44,7 @@ await corsair.authentik.api.groups.addMember({ groupId: '3f6a1c52-7d1e-4b0a-9c55
 
 `groups.create`
 
-Adds an empty group without rights of its own.
+Adds an empty group without rights of its own. Where authentik syncs to Google Workspace, Entra or a SCIM app, the group is made there too.
 
 **Risk:** `write`
 
@@ -103,12 +103,12 @@ await corsair.authentik.api.groups.create({ name: 'Design team' });
 
 `groups.delete`
 
-Deletes a group for good. Its members stay, but lose what it gave them, and access rules for it go too: an application left without rules may then be open to everybody, and such a group is refused. So is one the user of the token is in, and one with full rights. Notification rules for it then tell nobody.
+Deletes a group for good. Its members stay, but lose what it gave them. Where authentik syncs to Google Workspace, Entra or a SCIM app, the group there is deleted too, unless the provider is set otherwise: this needs deleteSyncedAccounts. A SCIM app also deletes the accounts of people who lose access, at the next full sync. Access rules for the group go too: with match all, one less lets more people in, and the last rule of an application is refused. So are a group the user of the token is in, one with full rights, and one that gives them to the last person. Notification rules for it then tell nobody.
 
 **Risk:** `destructive` · **Irreversible**
 
 ```ts
-await corsair.authentik.api.groups.delete({ groupId: '3f6a1c52-7d1e-4b0a-9c55-1d2e3f4a5b6c' });
+await corsair.authentik.api.groups.delete({ groupId: '3f6a1c52-7d1e-4b0a-9c55-1d2e3f4a5b6c', deleteSyncedAccounts: true });
 ```
 
 **Input**
@@ -116,6 +116,7 @@ await corsair.authentik.api.groups.delete({ groupId: '3f6a1c52-7d1e-4b0a-9c55-1d
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `groupId` | `string` | Yes | Id of the group, from groups.list |
+| `deleteSyncedAccounts` | `boolean` | No | true to go on although the group is deleted in other systems too, or when the token cannot see whether that happens |
 
 
 
@@ -257,7 +258,7 @@ await corsair.authentik.api.groups.list({ search: 'team' });
 
 `groups.removeMember`
 
-Takes a user out of a group, so they lose what it gave them. The user the token belongs to is refused.
+Takes a user out of a group, so they lose what it gave them. Where that was the access to an application with a SCIM provider, their account there is deleted at the next full sync. The last person with full rights is refused. The user the token belongs to is refused.
 
 **Risk:** `destructive`
 
@@ -288,7 +289,7 @@ await corsair.authentik.api.groups.removeMember({ groupId: '3f6a1c52-7d1e-4b0a-9
 
 `groups.update`
 
-Changes a group. What is left out stays. Members get the roles, access and full rights of all groups above. Applications that sort people by the name of a group follow a new name. Parents and roles of a group the user of the token is in are refused.
+Changes a group. What is left out stays. Members get the roles, access and full rights of all groups above. Applications that sort people by the name of a group follow a new name. Parents and roles of a group the user of the token is in are refused, and so is taking full rights from the last person who has them.
 
 **Risk:** `destructive`
 

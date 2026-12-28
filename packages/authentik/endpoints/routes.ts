@@ -37,13 +37,14 @@ export const routes = {
 		whole: true,
 		riskLevel: 'destructive',
 		description:
-			'Adds a user, without a password and without an email to them. In the groups given, they get what these groups may do. They can sign in once a password is set or a source knows them.',
+			'Adds a user, without a password and without an email to them. In the groups given, they get what these groups may do. They can sign in once a password is set or a source knows them. In a group with full rights, or below one, they may do everything. With the email address of somebody else they may be taken for that person in applications that know people by it. Where authentik syncs to Google Workspace, Entra or a SCIM app, they get an account there too.',
 	},
 	'users.get': {
 		method: 'GET',
 		path: '/api/v3/core/users/{userId}/',
 		riskLevel: 'read',
-		description: 'Shows a user with groups, roles and attributes.',
+		description:
+			'Shows a user with groups, roles and attributes. Values under a name such as password or api_key come back as [hidden].',
 	},
 	'users.update': {
 		method: 'PATCH',
@@ -52,7 +53,7 @@ export const routes = {
 		whole: true,
 		riskLevel: 'destructive',
 		description:
-			'Changes a user. What is left out stays. A new username or email address can break the sign-in to applications that know the user by it.',
+			'Changes a user. What is left out stays. A new username or email address can break the sign-in to applications that know the user by it. Links for a new password go to the new address from then on, and with the address of somebody else the user may be taken for that person in applications.',
 	},
 	'users.disable': {
 		method: 'PATCH',
@@ -61,7 +62,7 @@ export const routes = {
 		whole: true,
 		riskLevel: 'destructive',
 		description:
-			'Locks a user out: the account can no longer sign in, its sessions end and its tokens stop working. users.enable undoes the lock. The user the token belongs to is refused.',
+			'Locks a user out: the account can no longer sign in, its sessions end and its tokens stop working. users.enable undoes the lock. The last person with full rights is refused. The user the token belongs to is refused.',
 	},
 	'users.enable': {
 		method: 'PATCH',
@@ -79,7 +80,7 @@ export const routes = {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
-			'Deletes a user for good, with sessions, consents, devices, tokens and memberships. users.disable keeps them. The user the token belongs to is refused.',
+			'Deletes a user for good, with sessions, consents, devices, tokens, memberships and the invitations they made. users.disable keeps them. Where authentik syncs to Google Workspace, Entra or a SCIM app, the account there is deleted too, unless the provider is set otherwise: this needs deleteSyncedAccounts. Access rules for the user go too: with match all, one less lets more people in, and the last rule of an application is refused. So is the last person with full rights. The user the token belongs to is refused.',
 	},
 	'users.setPassword': {
 		method: 'POST',
@@ -89,7 +90,7 @@ export const routes = {
 		empty: true,
 		riskLevel: 'destructive',
 		description:
-			'Sets a new password for a user, who is not told. The old one stops working. Password policies are not checked. users.sendRecoveryEmail lets people choose their own. The user the token belongs to is refused.',
+			'Sets a new password for a user, who is not told. The old one stops working. Password policies are not checked. A directory such as Active Directory gets the new password too, if its source writes them back. users.sendRecoveryEmail lets people choose their own. The user the token belongs to is refused.',
 	},
 	'users.sendRecoveryEmail': {
 		method: 'POST',
@@ -197,7 +198,8 @@ export const routes = {
 		body: 'json',
 		whole: true,
 		riskLevel: 'write',
-		description: 'Adds an empty group without rights of its own.',
+		description:
+			'Adds an empty group without rights of its own. Where authentik syncs to Google Workspace, Entra or a SCIM app, the group is made there too.',
 	},
 	'groups.get': {
 		method: 'GET',
@@ -213,7 +215,7 @@ export const routes = {
 		whole: true,
 		riskLevel: 'destructive',
 		description:
-			'Changes a group. What is left out stays. Members get the roles, access and full rights of all groups above. Applications that sort people by the name of a group follow a new name. Parents and roles of a group the user of the token is in are refused.',
+			'Changes a group. What is left out stays. Members get the roles, access and full rights of all groups above. Applications that sort people by the name of a group follow a new name. Parents and roles of a group the user of the token is in are refused, and so is taking full rights from the last person who has them.',
 	},
 	'groups.delete': {
 		method: 'DELETE',
@@ -222,7 +224,7 @@ export const routes = {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
-			'Deletes a group for good. Its members stay, but lose what it gave them, and access rules for it go too: an application left without rules may then be open to everybody, and such a group is refused. So is one the user of the token is in, and one with full rights. Notification rules for it then tell nobody.',
+			'Deletes a group for good. Its members stay, but lose what it gave them. Where authentik syncs to Google Workspace, Entra or a SCIM app, the group there is deleted too, unless the provider is set otherwise: this needs deleteSyncedAccounts. A SCIM app also deletes the accounts of people who lose access, at the next full sync. Access rules for the group go too: with match all, one less lets more people in, and the last rule of an application is refused. So are a group the user of the token is in, one with full rights, and one that gives them to the last person. Notification rules for it then tell nobody.',
 	},
 	'groups.addMember': {
 		method: 'POST',
@@ -242,7 +244,7 @@ export const routes = {
 		empty: true,
 		riskLevel: 'destructive',
 		description:
-			'Takes a user out of a group, so they lose what it gave them. The user the token belongs to is refused.',
+			'Takes a user out of a group, so they lose what it gave them. Where that was the access to an application with a SCIM provider, their account there is deleted at the next full sync. The last person with full rights is refused. The user the token belongs to is refused.',
 	},
 	'roles.list': {
 		method: 'GET',
@@ -289,7 +291,8 @@ export const routes = {
 		whole: true,
 		empty: true,
 		riskLevel: 'destructive',
-		description: 'Gives a role to a user. groups.update gives it to a group.',
+		description:
+			'Gives a role with all its rights to a user. Some rights amount to full control: see roles.addPermission. groups.update gives a role to a group.',
 	},
 	'roles.removeMember': {
 		method: 'POST',
@@ -322,7 +325,7 @@ export const routes = {
 		empty: true,
 		riskLevel: 'destructive',
 		description:
-			'Lets everybody with a role do one more thing in authentik, everywhere or only with one record.',
+			'Gives a right to everybody with a role, everywhere or only for one record. Some amount to full control of authentik: setting passwords, reading the keys of tokens, acting as another user, changing policies, mappings, flows or sources, and giving a group full rights.',
 	},
 	'roles.removePermission': {
 		method: 'PATCH',
@@ -348,14 +351,14 @@ export const routes = {
 		whole: true,
 		riskLevel: 'destructive',
 		description:
-			'Adds an application. Unless authentik is set otherwise, everybody can open it from now on, until applications.addAccess names who may. To avoid that, leave providerId out, add the rules, and give the provider with applications.update.',
+			'Adds an application. Sign-ins go to the addresses of its provider: show them with providers.get first. Unless authentik is set otherwise, everybody can open it from now on, until applications.addAccess names who may. To avoid that, leave providerId out, add the rules, and give the provider with applications.update.',
 	},
 	'applications.get': {
 		method: 'GET',
 		path: '/api/v3/core/applications/{application}/',
 		riskLevel: 'read',
 		description:
-			'Shows an application. applications.listAccess shows who may open it.',
+			'Shows an application. applications.listAccess shows who may open it. syncProviders are the systems its users are synced to.',
 	},
 	'applications.update': {
 		method: 'PATCH',
@@ -364,7 +367,7 @@ export const routes = {
 		whole: true,
 		riskLevel: 'destructive',
 		description:
-			'Changes an application. What is left out stays. A new slug changes the addresses the application signs in with, so its own settings have to follow.',
+			'Changes an application. What is left out stays. Sign-ins go to the addresses of its provider: show them with providers.get first. A new slug changes the addresses the application signs in with, so its own settings have to follow.',
 	},
 	'applications.delete': {
 		method: 'DELETE',
@@ -380,21 +383,21 @@ export const routes = {
 		path: '/api/v3/core/applications/{application}/check_access/',
 		riskLevel: 'read',
 		description:
-			'Says whether a user may open an application, by working through its access rules now. Asking for another user needs a token with full rights.',
+			'Says whether a user may open an application, by working through its access rules now. A policy with Python runs its code, as in every sign-in. Asking for another user needs a token with full rights.',
 	},
 	'applications.listForUser': {
 		method: 'GET',
 		path: '/api/v3/core/applications/@accessible/',
 		riskLevel: 'read',
 		description:
-			'Lists the applications a user may open, without hidden ones. Asking for another user needs a token with full rights.',
+			'Lists the applications a user may open, without hidden ones. Policies with Python run their code, as in every sign-in. Asking for another user needs a token with full rights.',
 	},
 	'applications.listAccess': {
 		method: 'GET',
 		path: '/api/v3/policies/bindings/',
 		riskLevel: 'read',
 		description:
-			'Lists the rules for who may open an application: groups, users and policies. Without any active rule it is open to everybody, unless authentik is set otherwise.',
+			'Lists the rules for who may open an application: groups, users and policies. Without any active rule it is open to everybody, unless authentik is set otherwise. One with expiring goes away by itself. A token without full rights only gets the rules it may see.',
 	},
 	'applications.addAccess': {
 		method: 'POST',
@@ -403,7 +406,7 @@ export const routes = {
 		whole: true,
 		riskLevel: 'destructive',
 		description:
-			'Adds a rule for who may open an application: one group, user or policy. The first rule closes it for everybody else. With match any, each further rule lets more people in.',
+			'Adds a rule for who may open an application: one group, user or policy. The first rule closes it for everybody else. With match any, each further rule lets more people in, with match all fewer. Where the application has a SCIM provider, accounts of people who lose access are deleted there at the next full sync, so the first rule can delete those of everybody else.',
 	},
 	'applications.updateAccess': {
 		method: 'PATCH',
@@ -412,7 +415,7 @@ export const routes = {
 		whole: true,
 		riskLevel: 'destructive',
 		description:
-			'Changes an access rule. What is left out stays. The change that leaves an application without an active rule opens it to everybody and is refused, unless allowEverybody is true.',
+			'Changes an access rule. What is left out stays. With match all, one rule less lets more people in. Where the application has a SCIM provider, accounts of people who lose access are deleted there at the next full sync. The change that leaves an application without an active rule that stays opens it to everybody and is refused, unless allowEverybody is true.',
 	},
 	'applications.removeAccess': {
 		method: 'DELETE',
@@ -420,7 +423,7 @@ export const routes = {
 		empty: true,
 		riskLevel: 'destructive',
 		description:
-			'Removes an access rule, so whom it let in may lose access. The change that leaves an application without an active rule opens it to everybody and is refused, unless allowEverybody is true.',
+			'Removes an access rule, so whom it let in may lose access. With match all, one rule less lets more people in. Where the application has a SCIM provider, accounts of people who lose access are deleted there at the next full sync. The change that leaves an application without an active rule that stays opens it to everybody and is refused, unless allowEverybody is true.',
 	},
 	'providers.list': {
 		method: 'GET',
@@ -450,9 +453,9 @@ export const routes = {
 		path: '/api/v3/providers/oauth2/',
 		body: 'json',
 		whole: true,
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
-			'Adds an OpenID Connect and OAuth 2 provider for an application that is not there yet. Give its id to applications.create, then read the addresses with providers.getSetupUrls. The client secret does not come back here: copy it in authentik.',
+			'Adds an OpenID Connect and OAuth 2 provider for an application that is not there yet. Whoever owns the redirect addresses gets the sign-ins. Give its id to applications.create, then read the addresses with providers.getSetupUrls. The client secret does not come back here: copy it in authentik.',
 	},
 	'providers.updateOAuth2': {
 		method: 'PATCH',
@@ -468,9 +471,9 @@ export const routes = {
 		path: '/api/v3/providers/saml/',
 		body: 'json',
 		whole: true,
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
-			'Adds a SAML provider for an application that is not there yet. Give its id to applications.create, then read its addresses with providers.get and its metadata with providers.getSamlMetadata.',
+			'Adds a SAML provider for an application that is not there yet. Whoever owns the ACS address gets the sign-ins. Give its id to applications.create, then read its addresses with providers.get and its metadata with providers.getSamlMetadata.',
 	},
 	'providers.updateSaml': {
 		method: 'PATCH',
@@ -486,7 +489,7 @@ export const routes = {
 		path: '/api/v3/providers/proxy/',
 		body: 'json',
 		whole: true,
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
 			'Adds a proxy provider, which puts a sign-in in front of an application that has none. It works once it has an application (applications.create) and an outpost (outposts.addProvider)',
 	},
@@ -511,7 +514,7 @@ export const routes = {
 		path: '/api/v3/providers/{protocol}/{providerId}/preview_user/',
 		riskLevel: 'read',
 		description:
-			'Shows what an application would be told about a user by an OpenID Connect or SAML provider. Nobody is signed in.',
+			'Shows what an application would be told about a user by an OpenID Connect or SAML provider. Nobody is signed in, but the mappings run their Python as in a sign-in. Values users.get hides are hidden here too.',
 	},
 	'providers.getSamlMetadata': {
 		method: 'GET',
@@ -547,7 +550,8 @@ export const routes = {
 		method: 'GET',
 		path: '/api/v3/events/events/{eventId}/',
 		riskLevel: 'read',
-		description: 'Shows an event with everything authentik kept about it.',
+		description:
+			'Shows an event with its details. The text of mails, ids of invitations and values that look like secrets are left out.',
 	},
 	'events.getVolume': {
 		method: 'GET',
@@ -631,7 +635,7 @@ export const routes = {
 		whole: true,
 		riskLevel: 'destructive',
 		description:
-			'Sends a test notification for the user of the token. By email it goes to their address, to a webhook such as Slack everybody in the channel sees it.',
+			'Sends a test notification for the user of the token. By email it goes to their address, to a webhook such as Slack everybody in the channel sees it. status is the answer of a webhook.',
 	},
 	'invitations.list': {
 		method: 'GET',
@@ -714,7 +718,7 @@ export const routes = {
 		path: '/api/v3/policies/all/{policyId}/',
 		riskLevel: 'read',
 		description:
-			'Shows a policy with its settings, also the Python of an expression policy.',
+			'Shows a policy with its settings, also the Python of an expression policy. Texts given to a name such as password or api_key, Bearer values and logins in addresses come back as [hidden]. A secret in another place of the Python is shown.',
 	},
 	'policies.test': {
 		method: 'POST',
@@ -752,7 +756,8 @@ export const routes = {
 		method: 'GET',
 		path: '/api/v3/propertymappings/all/{mappingId}/',
 		riskLevel: 'read',
-		description: 'Shows a property mapping with its text.',
+		description:
+			'Shows a property mapping with its Python. Texts given to a name such as password or api_key, Bearer values and logins in addresses come back as [hidden]. A secret in another place of the Python is shown.',
 	},
 	'mappings.test': {
 		method: 'POST',
@@ -761,7 +766,7 @@ export const routes = {
 		whole: true,
 		riskLevel: 'destructive',
 		description:
-			'Runs a property mapping for a user now and shows its result. It runs its own code, which can also send or change something.',
+			'Runs a property mapping for a user now and shows its result, without the values users.get hides. It runs its own code, which can also send or change something.',
 	},
 	'sources.list': {
 		method: 'GET',
@@ -795,7 +800,7 @@ export const routes = {
 		path: '/api/v3/crypto/certificatekeypairs/{certificateId}/',
 		riskLevel: 'read',
 		description:
-			'Shows a certificate with its public part as PEM text and what uses it. authentik keeps an event of this look.',
+			'Shows a certificate with its public part as PEM text and what uses it, as far as the token may see that. authentik keeps an event of this look.',
 	},
 	'certificates.delete': {
 		method: 'DELETE',
@@ -804,7 +809,7 @@ export const routes = {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
-			'Deletes a certificate and its private key for good. One that something still uses is refused.',
+			'Deletes a certificate and its private key for good. One that something still uses is refused. Only a token with full rights can do this, since authentik does not tell others all that uses it.',
 	},
 	'certificates.generate': {
 		method: 'POST',
@@ -868,7 +873,7 @@ export const routes = {
 		whole: true,
 		riskLevel: 'destructive',
 		description:
-			'Applies a blueprint again. Everything it describes is set back to what the file says, over changes made by hand. It runs after the answer: blueprints.list shows how it went.',
+			'Applies a blueprint again. Everything it describes is set back to what the file says, over changes made by hand. The one for the sign-in flow brings its standard steps back, such as the password step. authentik Bootstrap makes the user akadmin with full rights again if it was deleted. It runs after the answer: blueprints.list shows how it went.',
 	},
 	'tasks.list': {
 		method: 'GET',

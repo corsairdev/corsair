@@ -1,6 +1,7 @@
 import { ApiError } from 'corsair/http';
 import { routes } from './endpoints/routes';
 import { exact } from './numbers';
+import { clean, HIDDEN, lost, secrets, veil } from './secret';
 import type { Problem, Raw, Route, Target } from './transport';
 import { partly, refusal, run } from './transport';
 
@@ -94,6 +95,10 @@ const OURS = Object.fromEntries(
 
 /** What authentik says no with, in our own words. */
 const SAYS: [RegExp, string][] = [
+	[
+		/expired\/invalid license|^Enterprise is required/,
+		'this needs a valid Enterprise license of authentik',
+	],
 	[
 		/^You do not have permission/,
 		'the user this token belongs to may not do this',
@@ -232,39 +237,14 @@ const given = (record: Loose): Loose =>
 	);
 /** A text of the server without the addresses in it, which can hold keys. */
 const plain = (text: Raw) =>
-	String(text ?? '')
-		.replace(/\b[a-z][a-z0-9+.-]*:\/\/[^\s"']+/gi, '[address]')
+	veil(
+		String(text ?? '').replace(
+			/\b[a-z][a-z0-9+.-]*:\/\/[^\s"']+/gi,
+			'[address]',
+		),
+	)
 		.trim()
 		.slice(0, 2000);
-
-const HIDDEN = '[hidden]';
-const LONG = '[number with more than 15 digits]';
-const SECRET =
-	/pass(word|wd|phrase|code)|secret|token|credential|private|cookie|authorization|api.?key|signature|otp|\bkey\b/i;
-/** How events name a record: what it is and what it is called, also for a token or a secret. */
-const reference = (value: Raw) =>
-	Object.keys(Object(value)).sort().join() === 'app,model_name,name,pk';
-/** Values people keep in a record of their own, without the secrets among them. What is below a secret is one too. */
-// Any JSON.
-function clean(value: Raw, secret = false): Raw {
-	if (Array.isArray(value)) return value.map((one) => clean(one, secret));
-	if (Object(value) === value) {
-		const below = secret && !reference(value);
-		// A policy names the field with the password in it, such as password_field.
-		return Object.fromEntries(
-			Object.entries(Object(value)).map(([key, one]) => [
-				key,
-				clean(one, below || (SECRET.test(key) && !key.endsWith('_field'))),
-			]),
-		);
-	}
-	if (!exact(value)) return LONG;
-	return secret &&
-		(typeof value === 'string' || typeof value === 'number') &&
-		value !== ''
-		? HIDDEN
-		: value;
-}
 
 type Query = Record<string, Raw>;
 type Shape = (one: Loose) => Loose;
@@ -388,8 +368,13 @@ class Call {
 	}
 
 	/** A record that has to be there. */
-	async known(path: string, args: Loose, what: string): Promise<Loose> {
-		const raw = await this.look(path, args).catch((error) => {
+	async known(
+		path: string,
+		args: Loose,
+		what: string,
+		query: Query = {},
+	): Promise<Loose> {
+		const raw = await this.look(path, args, query).catch((error) => {
 			if (error instanceof ApiError && error.status === 404)
 				this.refuse(
 					`there is no such ${what}, or this token cannot see it`,
@@ -407,9 +392,10 @@ class Call {
 		path: string,
 		args: Loose = {},
 		query: Query = {},
+		most = 30,
 	): Promise<Loose[]> {
 		const found: Loose[] = [];
-		for (let page = 1; page <= 30; page++) {
+		for (let page = 1; page <= most; page++) {
 			const raw = Object(
 				await this.look(path, args, { ...query, page, page_size: 100 }),
 			);
@@ -424,6 +410,20 @@ class Call {
 			if (!raw.pagination.next) return found;
 		}
 		return this.refuse('there are too many records to look through');
+	}
+
+	/** The same, where a token that may see none of them has to stop. */
+	async seen(
+		why: string,
+		path: string,
+		query: Query = {},
+		most?: number,
+	): Promise<Loose[]> {
+		return this.all(path, {}, query, most).catch((error) => {
+			if (error instanceof ApiError && error.status === 403)
+				this.refuse(why, 403);
+			throw error;
+		});
 	}
 
 	user = (userId: Raw) =>
@@ -612,6 +612,14 @@ function merged(call: Call, saved: Raw, change: Raw): Raw {
 	if (change === undefined) return undefined;
 	if (Object(saved) !== saved || Array.isArray(saved))
 		call.refuse('the attributes could not be read, so nothing was changed');
+	for (const [name, value] of Object.entries(Object(change))) {
+		const gone =
+			value === null ? undefined : lost(name, Object(saved)[name], value);
+		if (gone)
+			call.refuse(
+				`${gone.slice(0, 80)} is not shown, and this would delete it. Give a value for it too, or remove the whole of ${name.slice(0, 40)} with null first`,
+			);
+	}
 	const all: Loose = { ...Object(saved), ...Object(change) };
 	const kept = Object.fromEntries(
 		Object.entries(all).filter(([, value]) => value !== null),
@@ -629,47 +637,169 @@ function merged(call: Call, saved: Raw, change: Raw): Raw {
  */
 async function lastRule(
 	call: Call,
-	path: string,
-	args: Loose,
+	what: 'user' | 'group',
+	id: Raw,
 ): Promise<() => Promise<void>> {
-	const uses = await call.look(`${path}used_by/`, args);
-	if (!Array.isArray(uses))
-		call.refuse('what uses it could not be read, so nothing was changed');
-	const ours = list(uses).filter((use) => use.model_name === 'policybinding');
-	const targets = new Map<Raw, string>();
-	for (const { pk, name } of ours) {
-		const { target } = await call.known(
-			'/policies/bindings/{pk}/',
-			{ pk },
-			'rule',
+	// authentik has a list of what uses a record, but it leaves out what the token may not see, and fails for a token without full rights.
+	const all = await call.seen(
+		'this token cannot see access rules, so it cannot tell whether an application would be open to everybody. Its role needs authentik_policies.view_policybinding',
+		'/policies/bindings/',
+		{},
+		50,
+	);
+	const ours = all.filter((rule) => rule[what] === id);
+	const left = (rules: Loose[], target: Raw) =>
+		rules.filter((rule) => rule.target === target && active(rule));
+	/** Those with an active rule now. */
+	const targets = [...new Set(ours.map((rule) => rule.target))].filter(
+		(target) => left(all, target).length,
+	);
+	const name = async (target: Raw) => {
+		const apps = targets.length
+			? await call
+					.all('/core/applications/', {}, { superuser_full_list: true })
+					.catch(() => [])
+			: [];
+		return plain(
+			apps.find((app) => app.pk === target)?.name ??
+				`something with access rules (${target})`,
 		);
-		targets.set(
-			target,
-			String(name).replace(/^Binding from | #-?\d+ to .*$/g, ''),
-		);
-	}
-	for (const [target, name] of targets) {
-		const rest = (await call.all('/policies/bindings/', {}, { target })).filter(
-			active,
-		);
-		if (
-			rest.length &&
-			rest.every((rule) => ours.some((use) => use.pk === rule.pk))
-		)
+	};
+	for (const target of targets) {
+		if (left(all, target).every((rule) => ours.includes(rule)))
 			call.refuse(
-				`it is all that keeps ${plain(name)} from being open to everybody. Give that another rule first, such as with applications.addAccess`,
+				`it is all that keeps ${await name(target)} from being open to everybody. Give that another rule first, such as with applications.addAccess`,
 			);
-		if (!rest.length) targets.delete(target);
 	}
 	// authentik has no way to delete only while another rule is there, so a change in the same moment shows afterwards.
 	return async () => {
-		for (const [target, name] of targets) {
-			if (!(await call.all('/policies/bindings/', {}, { target })).some(active))
+		for (const target of targets) {
+			if (
+				!left(await call.all('/policies/bindings/', {}, { target }), target)
+					.length
+			)
 				throw new Error(
-					`authentik ${call.id}: it is deleted, but another rule of ${plain(name)} went away in the same moment, so everybody can open that now. applications.addAccess closes it again.`,
+					`authentik ${call.id}: it is deleted, but another rule of ${await name(target)} went away in the same moment, so everybody can open that now. applications.addAccess closes it again.`,
 				);
 		}
 	};
+}
+
+const SYNCS = {
+	scim: 'SCIM',
+	google_workspace: 'Google Workspace',
+	microsoft_entra: 'Microsoft Entra',
+};
+/** authentik deletes a user or group in the systems it syncs to as well. Who approves has to have seen that. */
+async function elsewhere(
+	call: Call,
+	what: 'user' | 'group',
+	id: Raw,
+	allowed: Raw,
+) {
+	if (allowed === true) return;
+	const found: string[] = [];
+	for (const [kind, called] of Object.entries(SYNCS)) {
+		const records = await call.seen(
+			`this token cannot see whether this deletes the ${what} in ${called} too. deleteSyncedAccounts true goes on all the same`,
+			`/providers/${kind}_${what}s/`,
+			what === 'user' ? { user__id: id } : { group__group_uuid: id },
+		);
+		for (const { provider } of records) {
+			const { name = `provider ${provider}`, [`${what}_delete_action`]: does } =
+				Object(
+					await call
+						.look(`/providers/${kind}/{provider}/`, { provider })
+						.catch(() => undefined),
+				);
+			if (does !== 'do_nothing')
+				found.push(
+					`${plain(name).slice(0, 40)} (${called}${does === 'suspend' ? ', only locked there' : ''})`,
+				);
+		}
+	}
+	if (found.length)
+		call.refuse(
+			`this deletes the ${what} in other systems too, so deleteSyncedAccounts has to be true${what === 'user' ? ' (users.disable keeps the account)' : ''}: ${found.join(', ').slice(0, 300)}`,
+		);
+}
+
+type Below = (groupId: Raw, children: Raw[]) => Raw[];
+/** All groups whose members may do everything: those with full rights and the ones below them. */
+async function powerful(
+	call: Call,
+	below: Below = (_, children) => children,
+): Promise<Set<Raw>> {
+	const found = new Set<Raw>();
+	let next = await call.seen(
+		'this token cannot see who else has full rights',
+		'/core/groups/',
+		{ is_superuser: true, include_users: false },
+	);
+	while (next.length) {
+		for (const { pk } of next) found.add(pk);
+		const ids = new Set(
+			next.flatMap(({ pk, children }) =>
+				below(
+					pk,
+					Array.isArray(children)
+						? children
+						: call.refuse(
+								'the groups below one with full rights could not be read, so nothing was changed',
+							),
+				),
+			),
+		);
+		next = [];
+		for (const groupId of ids) {
+			if (found.has(groupId)) continue;
+			if (found.size + next.length >= 200)
+				call.refuse(
+					'there are too many groups with full rights to look through',
+				);
+			next.push(
+				await call.known('/core/groups/{groupId}/', { groupId }, 'group', {
+					include_users: false,
+				}),
+			);
+		}
+	}
+	return found;
+}
+/** Somebody who can sign in, and no program. */
+const human = (raw: Loose) =>
+	raw.is_active !== false && !String(raw.type).endsWith('service_account');
+/** Stops what would leave nobody who can sign in and do everything. */
+async function lastOwner(
+	call: Call,
+	gone: (userId: Raw, groupId: Raw) => boolean,
+	below?: Below,
+) {
+	for (const groupId of await powerful(call, below)) {
+		const people = await call.all(
+			'/core/users/',
+			{},
+			{
+				groups_by_pk: groupId,
+				is_active: true,
+				include_groups: false,
+				include_roles: false,
+			},
+		);
+		if (people.some((one) => human(one) && !gone(one.pk, groupId))) return;
+	}
+	call.refuse(
+		'nobody who can sign in would have full rights after this. Give them to another person first, or do this in authentik',
+	);
+}
+/** The same for one person, who may have no full rights at all. */
+async function keepOwner(call: Call, userId: Raw, group?: Raw) {
+	const found = await call.user(userId);
+	if (found.is_superuser !== false && human(found))
+		await lastOwner(
+			call,
+			(one, from) => one === userId && (group === undefined || from === group),
+		);
 }
 
 const user =
@@ -759,6 +889,7 @@ async function users(call: Call, id: Id, args: Loose): Promise<Raw> {
 		}
 		case 'users.disable':
 			await call.other(userId);
+			await keepOwner(call, userId);
 			return { user: user(call)(await call.saved(path, { is_active: false })) };
 		case 'users.enable':
 			return { user: user(call)(await call.saved(path, { is_active: true })) };
@@ -786,7 +917,9 @@ async function users(call: Call, id: Id, args: Loose): Promise<Raw> {
 		}
 		case 'users.delete': {
 			await call.other(userId);
-			const check = await lastRule(call, '/core/users/{userId}/', path);
+			await keepOwner(call, userId);
+			const check = await lastRule(call, 'user', userId);
+			await elsewhere(call, 'user', userId, args.deleteSyncedAccounts);
 			await call.change(path);
 			await check();
 			return { deleted: true };
@@ -984,6 +1117,10 @@ async function groups(call: Call, id: Id, args: Loose): Promise<Raw> {
 			const { name, parentIds, roleIds, attributes } = args;
 			if (parentIds !== undefined || roleIds !== undefined)
 				await mine('Change its parents and roles');
+			const saved =
+				parentIds === undefined && attributes === undefined
+					? {}
+					: await known(groupId);
 			// authentik takes a circle of groups without a word.
 			const seen = new Set<Raw>();
 			for (
@@ -1007,8 +1144,21 @@ async function groups(call: Call, id: Id, args: Loose): Promise<Raw> {
 					),
 				].filter((one) => !seen.has(one));
 			}
-			const { attributes: saved } =
-				attributes === undefined ? {} : await known(groupId);
+			const kept = merged(call, saved.attributes, attributes);
+			if (
+				Array.isArray(parentIds) &&
+				Object.keys(Object(saved.parents)).length &&
+				!saved.is_superuser &&
+				(await powerful(call)).has(groupId)
+			)
+				await lastOwner(
+					call,
+					() => false,
+					(one, children) => [
+						...children.filter((child) => child !== groupId),
+						...(parentIds.includes(one) ? [groupId] : []),
+					],
+				);
 			return {
 				group: group(call)(
 					await call.saved(
@@ -1017,7 +1167,7 @@ async function groups(call: Call, id: Id, args: Loose): Promise<Raw> {
 							name,
 							parents: parentIds,
 							roles: roleIds,
-							attributes: merged(call, saved, attributes),
+							attributes: kept,
 						}),
 					),
 				),
@@ -1025,11 +1175,22 @@ async function groups(call: Call, id: Id, args: Loose): Promise<Raw> {
 		}
 		case 'groups.delete': {
 			await mine('Delete it');
-			if ((await known(groupId)).is_superuser)
+			const { is_superuser, parents } = await known(groupId);
+			if (is_superuser)
 				call.refuse(
 					'this group gives full rights, and others could be locked out. Delete it in authentik',
 				);
-			const check = await lastRule(call, '/core/groups/{groupId}/', path);
+			if (
+				Object.keys(Object(parents)).length &&
+				(await powerful(call)).has(groupId)
+			)
+				await lastOwner(
+					call,
+					() => false,
+					(_, children) => children.filter((child) => child !== groupId),
+				);
+			const check = await lastRule(call, 'group', groupId);
+			await elsewhere(call, 'group', groupId, args.deleteSyncedAccounts);
 			await call.change(path);
 			await check();
 			return { deleted: true };
@@ -1044,6 +1205,7 @@ async function groups(call: Call, id: Id, args: Loose): Promise<Raw> {
 				call.refuse('the members could not be read, so nothing was changed');
 			if (!members.includes(userId))
 				call.refuse('this user is not a direct member of the group', 404);
+			await keepOwner(call, userId, groupId);
 			await call.change(path, { pk: userId });
 			return { done: true };
 		}
@@ -1217,6 +1379,10 @@ const application =
 		provider: raw.provider_obj
 			? { ...numbered(raw.provider_obj), kind: kind(raw.provider_obj) }
 			: undefined,
+		syncProviders: list(raw.backchannel_providers_obj).map((one) => ({
+			...numbered(one),
+			kind: kind(one),
+		})),
 		group: raw.group,
 		description: raw.meta_description,
 		publisher: raw.meta_publisher,
@@ -1238,11 +1404,13 @@ const rule = (raw: Loose): Loose => ({
 		'order',
 		'timeout',
 		'failure_result',
+		'expiring',
 		'expires',
 	]),
 });
-/** A rule for a try only is looked at, but does not count. */
-const active = (raw: Loose) => raw.enabled !== false && raw.dry_run !== true;
+/** A rule for a try only is looked at, but does not count. One that ends some day leaves the application open then. */
+const active = (raw: Loose) =>
+	raw.enabled !== false && raw.dry_run !== true && raw.expiring !== true;
 const tests = (raw: Raw) => {
 	const { passing, messages, log_messages: log } = Object(raw);
 	return {
@@ -1302,7 +1470,7 @@ async function applications(call: Call, id: Id, args: Loose): Promise<Raw> {
 	const without = async <T>(
 		off: boolean,
 		change: (found: Loose, same: Loose) => Promise<T>,
-		back: (same: Loose) => Promise<Raw>,
+		back: (same: Loose, found: Loose) => Promise<Raw>,
 	): Promise<T> => {
 		const { app, rules: all } = await rules();
 		const found =
@@ -1314,7 +1482,7 @@ async function applications(call: Call, id: Id, args: Loose): Promise<Raw> {
 		const counts = off && active(found) && !args.allowEverybody;
 		if (counts && !all.some((one) => one !== found && active(one)))
 			call.refuse(
-				'without this rule everybody could open the application. Add another one first, or say allowEverybody',
+				`without this rule everybody could open the application${all.some((one) => one.expiring) ? ' once the temporary ones end' : ''}. Add another one first, or say allowEverybody`,
 			);
 		// authentik fails with a fault when a change does not name them again.
 		const same = Object.fromEntries(
@@ -1330,18 +1498,7 @@ async function applications(call: Call, id: Id, args: Loose): Promise<Raw> {
 				active,
 			)
 		) {
-			const { pk } = Object(
-				await back({
-					...same,
-					...part(found, [
-						'enabled',
-						'negate',
-						'order',
-						'timeout',
-						'failure_result',
-					]),
-				}).catch(() => undefined),
-			);
+			const { pk } = Object(await back(same, found).catch(() => undefined));
 			throw new Error(
 				`authentik ${id}: the other active rule went away in the same moment, ${pk === undefined ? 'and this one could not be put back. Everybody can open the application now. applications.addAccess closes it again' : `so this one was put back, as ${pk}. applications.listAccess shows the rules`}.`,
 			);
@@ -1423,9 +1580,10 @@ async function applications(call: Call, id: Id, args: Loose): Promise<Raw> {
 			const { app, rules: all } = await rules();
 			const same = all.find(
 				(one) =>
-					(groupId && one.group === groupId) ||
-					(userId && one.user === userId) ||
-					(policyId && one.policy === policyId),
+					one.expiring !== true &&
+					((groupId && one.group === groupId) ||
+						(userId && one.user === userId) ||
+						(policyId && one.policy === policyId)),
 			);
 			if (same)
 				call.refuse(
@@ -1462,7 +1620,20 @@ async function applications(call: Call, id: Id, args: Loose): Promise<Raw> {
 						),
 					),
 				}),
-				(same) => call.saved({ accessId }, same),
+				// Only what this call changed, so that an edit of somebody else stays.
+				(same, found) =>
+					call.saved(
+						{ accessId },
+						{
+							...same,
+							...part(
+								found,
+								['enabled', 'negate', 'order'].filter(
+									(name) => args[name] !== undefined,
+								),
+							),
+						},
+					),
 			);
 		default:
 			return without(
@@ -1471,7 +1642,22 @@ async function applications(call: Call, id: Id, args: Loose): Promise<Raw> {
 					await call.change({ accessId });
 					return { deleted: true };
 				},
-				(same) => call.then('POST', '/policies/bindings/', {}, same),
+				(same, found) =>
+					call.then(
+						'POST',
+						'/policies/bindings/',
+						{},
+						{
+							...same,
+							...part(found, [
+								'enabled',
+								'negate',
+								'order',
+								'timeout',
+								'failure_result',
+							]),
+						},
+					),
 			);
 	}
 }
@@ -1529,6 +1715,15 @@ function provider(call: Call, raw: Loose): Loose {
 			raw.assigned_backchannel_application_slug,
 		settings,
 	};
+}
+
+/** What users.get does not show of a user, to leave it out where a mapping passes it on under another name. */
+async function hiddenOf(call: Call, userId: Raw): Promise<Raw[]> {
+	const { attributes, groups_obj } = await call.user(userId);
+	return secrets([
+		attributes,
+		...list(groups_obj).map((one) => one.attributes),
+	]);
 }
 
 async function providers(call: Call, id: Id, args: Loose): Promise<Raw> {
@@ -1604,6 +1799,15 @@ async function providers(call: Call, id: Id, args: Loose): Promise<Raw> {
 	const made = async (path: Loose, body: Loose) => ({
 		provider: provider(call, await call.saved(path, body)),
 	});
+	/** authentik also takes a proxy provider for an OpenID Connect one, and then changes what it works out itself. */
+	const change = async (type: string) => {
+		const is = kind(await call.provider(providerId));
+		if (is !== type)
+			call.refuse(
+				`this provider is of the kind ${is ?? 'unknown'}, not ${type}`,
+			);
+		return made({ providerId }, body(type));
+	};
 	switch (id) {
 		case 'providers.list': {
 			const query = given({
@@ -1666,11 +1870,11 @@ async function providers(call: Call, id: Id, args: Loose): Promise<Raw> {
 		case 'providers.createProxy':
 			return made({}, { ...(await flows()), ...body('proxy') });
 		case 'providers.updateOAuth2':
-			return made({ providerId }, body('oauth2'));
+			return change('oauth2');
 		case 'providers.updateSaml':
-			return made({ providerId }, body('saml'));
+			return change('saml');
 		case 'providers.updateProxy':
-			return made({ providerId }, body('proxy'));
+			return change('proxy');
 		case 'providers.getSetupUrls':
 			return part(await call.main(path), [
 				'issuer',
@@ -1683,8 +1887,11 @@ async function providers(call: Call, id: Id, args: Loose): Promise<Raw> {
 			]);
 		case 'providers.previewClaims':
 			return {
-				claims: Object(await call.main(path, { query: { for_user: userId } }))
-					.preview,
+				claims: clean(
+					Object(await call.main(path, { query: { for_user: userId } }))
+						.preview,
+					await hiddenOf(call, userId),
+				),
 			};
 		case 'providers.getSamlMetadata':
 			return part(await call.main(path), ['metadata']);
@@ -1753,7 +1960,6 @@ async function events(call: Call, id: Id, args: Loose): Promise<Raw> {
 		action: args.action,
 		username: args.username,
 		client_ip: args.clientIp,
-		search: args.search,
 	});
 	switch (id) {
 		case 'events.list': {
@@ -1828,23 +2034,24 @@ async function withMatchers(call: Call, rules: Loose[]): Promise<Loose[]> {
 				{ target_in: rules.map((rule) => rule.pk) },
 			)
 		: [];
-	return rules.map((rule) => ({
-		id: rule.pk,
-		...part(rule, ['name', 'severity']),
-		transportIds: rule.transports,
-		group: named(rule.destination_group_obj),
-		notifyActor: rule.destination_event_user,
-		matches: bound
-			.filter(({ target, enabled }) => target === rule.pk && enabled !== false)
-			.map(({ policy, policy_obj: matcher }) => ({
-				policy: String(Object(matcher).name ?? policy),
-				action: Object(matcher).action,
-				clientIp: Object(matcher).client_ip,
-				app: Object(matcher).app,
-				model: Object(matcher).model,
-			})),
-	}));
+	return rules.map((rule) => withThese(rule, bound));
 }
+const withThese = (rule: Loose, bound: Loose[]): Loose => ({
+	id: rule.pk,
+	...part(rule, ['name', 'severity']),
+	transportIds: rule.transports,
+	group: named(rule.destination_group_obj),
+	notifyActor: rule.destination_event_user,
+	matches: bound
+		.filter(({ target, enabled }) => target === rule.pk && enabled !== false)
+		.map(({ policy, policy_obj: matcher }) => ({
+			policy: String(Object(matcher).name ?? policy),
+			action: Object(matcher).action,
+			clientIp: Object(matcher).client_ip,
+			app: Object(matcher).app,
+			model: Object(matcher).model,
+		})),
+});
 
 async function rules(call: Call, id: Id, args: Loose): Promise<Raw> {
 	const {
@@ -1882,7 +2089,11 @@ async function rules(call: Call, id: Id, args: Loose): Promise<Raw> {
 		case 'notificationTransports.test': {
 			const { messages } = Object(await call.main({ transportId }));
 			if (!Array.isArray(messages)) call.odd();
-			return { sent: true, messages: messages.map(plain) };
+			// Up to 2026.8.6 the whole answer of a webhook comes after its status.
+			return {
+				sent: true,
+				status: messages.map(String).find((text) => /^\d{3}$/.test(text)),
+			};
 		}
 		case 'notificationRules.list': {
 			const raw = Object(
@@ -1961,7 +2172,12 @@ async function rules(call: Call, id: Id, args: Loose): Promise<Raw> {
 					`authentik ${id}: it did not work, and a part can be left: a notification rule or an event matcher policy, both with the name ${name}. Alone neither does anything. notificationRules.list and policies.list show them, and authentik can delete them. Check the outcome before retrying.`,
 				);
 			}
-			return shown(made);
+			// Not read again: the rule works from here on, and a failed look would say otherwise.
+			return {
+				rule: withThese(made, [
+					{ target: made.pk, policy: matcher.pk, policy_obj: matcher },
+				]),
+			};
 		}
 		case 'notificationRules.update':
 			return shown(await call.saved(path, body));
@@ -2315,9 +2531,24 @@ async function policies(call: Call, id: Id, args: Loose): Promise<Raw> {
 		case 'mappings.get':
 			return one('mapping', await call.main({ mappingId }), (raw) => ({
 				...mapping(raw),
-				expression: raw.expression,
+				expression:
+					typeof raw.expression === 'string' ? veil(raw.expression) : undefined,
 			}));
 		default: {
+			const known = [
+				...(userId === undefined ? [] : await hiddenOf(call, userId)),
+				...(groupId === undefined
+					? []
+					: secrets(
+							(
+								await call.known(
+									'/core/groups/{groupId}/',
+									{ groupId },
+									'group',
+								)
+							).attributes,
+						)),
+			];
 			const { successful, result } = Object(
 				await call.main(
 					{ mappingId },
@@ -2332,9 +2563,9 @@ async function policies(call: Call, id: Id, args: Loose): Promise<Raw> {
 			);
 			if (successful === false) return { successful, error: plain(result) };
 			try {
-				return { successful, result: JSON.parse(String(result)) };
+				return { successful, result: clean(JSON.parse(String(result)), known) };
 			} catch {
-				return { successful, result };
+				return { successful, result: clean(result, known) };
 			}
 		}
 	}
@@ -2440,6 +2671,11 @@ async function system(call: Call, id: Id, args: Loose): Promise<Raw> {
 			};
 		}
 		case 'certificates.delete': {
+			if ((await call.me()).is_superuser !== true)
+				call.refuse(
+					'authentik only tells a token with full rights everything that uses a certificate, so only such a token can delete one here',
+					403,
+				);
 			const used = await uses();
 			if (used.length)
 				call.refuse(`it is still used by ${used.slice(0, 10).join(', ')}`, 409);

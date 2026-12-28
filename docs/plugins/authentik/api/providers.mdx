@@ -13,9 +13,9 @@ Part of the [authentik API reference](/plugins/authentik/api), which lists every
 
 `providers.createOAuth2`
 
-Adds an OpenID Connect and OAuth 2 provider for an application that is not there yet. Give its id to applications.create, then read the addresses with providers.getSetupUrls. The client secret does not come back here: copy it in authentik.
+Adds an OpenID Connect and OAuth 2 provider for an application that is not there yet. Whoever owns the redirect addresses gets the sign-ins. Give its id to applications.create, then read the addresses with providers.getSetupUrls. The client secret does not come back here: copy it in authentik.
 
-**Risk:** `write`
+**Risk:** `destructive`
 
 ```ts
 await corsair.authentik.api.providers.createOAuth2({
@@ -89,7 +89,7 @@ await corsair.authentik.api.providers.createOAuth2({
 
 Adds a proxy provider, which puts a sign-in in front of an application that has none. It works once it has an application (applications.create) and an outpost (outposts.addProvider)
 
-**Risk:** `write`
+**Risk:** `destructive`
 
 ```ts
 await corsair.authentik.api.providers.createProxy({
@@ -148,9 +148,9 @@ await corsair.authentik.api.providers.createProxy({
 
 `providers.createSaml`
 
-Adds a SAML provider for an application that is not there yet. Give its id to applications.create, then read its addresses with providers.get and its metadata with providers.getSamlMetadata.
+Adds a SAML provider for an application that is not there yet. Whoever owns the ACS address gets the sign-ins. Give its id to applications.create, then read its addresses with providers.get and its metadata with providers.getSamlMetadata.
 
-**Risk:** `write`
+**Risk:** `destructive`
 
 ```ts
 await corsair.authentik.api.providers.createSaml({
@@ -367,7 +367,7 @@ await corsair.authentik.api.providers.getSyncStatus({ protocol: 'scim', provider
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `protocol` | `scim \| google_workspace \| microsoft_entra` | Yes | Kind of the provider |
+| `protocol` | `scim \| google_workspace \| microsoft_entra` | Yes | Kind of the provider. All but scim need an Enterprise license |
 | `providerId` | `number` | Yes | Id of the provider, from providers.list |
 
 
@@ -441,7 +441,7 @@ await corsair.authentik.api.providers.list({});
 
 `providers.previewClaims`
 
-Shows what an application would be told about a user by an OpenID Connect or SAML provider. Nobody is signed in.
+Shows what an application would be told about a user by an OpenID Connect or SAML provider. Nobody is signed in, but the mappings run their Python as in a sign-in. Values users.get hides are hidden here too.
 
 **Risk:** `read`
 
@@ -495,7 +495,7 @@ await corsair.authentik.api.providers.syncObject({ protocol: 'scim', providerId:
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `protocol` | `scim \| google_workspace \| microsoft_entra` | Yes | Kind of the provider |
+| `protocol` | `scim \| google_workspace \| microsoft_entra` | Yes | Kind of the provider. All but scim need an Enterprise license |
 | `providerId` | `number` | Yes | Id of the provider, from providers.list |
 | `userId` | `number` | No | Id of the user, from users.list |
 | `groupId` | `string` | No | Id of the group, from groups.list |

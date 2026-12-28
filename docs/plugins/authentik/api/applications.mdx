@@ -13,7 +13,7 @@ Part of the [authentik API reference](/plugins/authentik/api), which lists every
 
 `applications.addAccess`
 
-Adds a rule for who may open an application: one group, user or policy. The first rule closes it for everybody else. With match any, each further rule lets more people in.
+Adds a rule for who may open an application: one group, user or policy. The first rule closes it for everybody else. With match any, each further rule lets more people in, with match all fewer. Where the application has a SCIM provider, accounts of people who lose access are deleted there at the next full sync, so the first rule can delete those of everybody else.
 
 **Risk:** `destructive`
 
@@ -67,6 +67,7 @@ await corsair.authentik.api.applications.addAccess({ application: 'wiki', groupI
   order?: number | string | null,
   timeout?: number | string | null,
   failure_result?: boolean | number | string | null,
+  expiring?: boolean | number | string | null,
   expires?: string | number | null
 }
 ```
@@ -81,7 +82,7 @@ await corsair.authentik.api.applications.addAccess({ application: 'wiki', groupI
 
 `applications.checkAccess`
 
-Says whether a user may open an application, by working through its access rules now. Asking for another user needs a token with full rights.
+Says whether a user may open an application, by working through its access rules now. A policy with Python runs its code, as in every sign-in. Asking for another user needs a token with full rights.
 
 **Risk:** `read`
 
@@ -114,7 +115,7 @@ await corsair.authentik.api.applications.checkAccess({ application: 'wiki', user
 
 `applications.create`
 
-Adds an application. Unless authentik is set otherwise, everybody can open it from now on, until applications.addAccess names who may. To avoid that, leave providerId out, add the rules, and give the provider with applications.update.
+Adds an application. Sign-ins go to the addresses of its provider: show them with providers.get first. Unless authentik is set otherwise, everybody can open it from now on, until applications.addAccess names who may. To avoid that, leave providerId out, add the rules, and give the provider with applications.update.
 
 **Risk:** `destructive`
 
@@ -170,7 +171,12 @@ await corsair.authentik.api.applications.create({
   publisher?: string | number | null,
   match?: string | number | null,
   hidden?: boolean | number | string | null,
-  openInNewTab?: boolean | number | string | null
+  openInNewTab?: boolean | number | string | null,
+  syncProviders?: {
+    id: number,
+    name?: string | number | null,
+    kind?: string | number | null
+  }[] | null
 }
 ```
 </Accordion>
@@ -214,7 +220,7 @@ await corsair.authentik.api.applications.delete({ application: 'wiki' });
 
 `applications.get`
 
-Shows an application. applications.listAccess shows who may open it.
+Shows an application. applications.listAccess shows who may open it. syncProviders are the systems its users are synced to.
 
 **Risk:** `read`
 
@@ -256,7 +262,12 @@ await corsair.authentik.api.applications.get({ application: 'wiki' });
   publisher?: string | number | null,
   match?: string | number | null,
   hidden?: boolean | number | string | null,
-  openInNewTab?: boolean | number | string | null
+  openInNewTab?: boolean | number | string | null,
+  syncProviders?: {
+    id: number,
+    name?: string | number | null,
+    kind?: string | number | null
+  }[] | null
 }
 ```
 </Accordion>
@@ -317,7 +328,12 @@ await corsair.authentik.api.applications.list({ search: 'wiki' });
   publisher?: string | number | null,
   match?: string | number | null,
   hidden?: boolean | number | string | null,
-  openInNewTab?: boolean | number | string | null
+  openInNewTab?: boolean | number | string | null,
+  syncProviders?: {
+    id: number,
+    name?: string | number | null,
+    kind?: string | number | null
+  }[] | null
 }[]
 ```
 </Accordion>
@@ -331,7 +347,7 @@ await corsair.authentik.api.applications.list({ search: 'wiki' });
 
 `applications.listAccess`
 
-Lists the rules for who may open an application: groups, users and policies. Without any active rule it is open to everybody, unless authentik is set otherwise.
+Lists the rules for who may open an application: groups, users and policies. Without any active rule it is open to everybody, unless authentik is set otherwise. One with expiring goes away by itself. A token without full rights only gets the rules it may see.
 
 **Risk:** `read`
 
@@ -382,6 +398,7 @@ await corsair.authentik.api.applications.listAccess({ application: 'wiki' });
   order?: number | string | null,
   timeout?: number | string | null,
   failure_result?: boolean | number | string | null,
+  expiring?: boolean | number | string | null,
   expires?: string | number | null
 }[]
 ```
@@ -396,7 +413,7 @@ await corsair.authentik.api.applications.listAccess({ application: 'wiki' });
 
 `applications.listForUser`
 
-Lists the applications a user may open, without hidden ones. Asking for another user needs a token with full rights.
+Lists the applications a user may open, without hidden ones. Policies with Python run their code, as in every sign-in. Asking for another user needs a token with full rights.
 
 **Risk:** `read`
 
@@ -444,7 +461,12 @@ await corsair.authentik.api.applications.listForUser({ userId: 12 });
   publisher?: string | number | null,
   match?: string | number | null,
   hidden?: boolean | number | string | null,
-  openInNewTab?: boolean | number | string | null
+  openInNewTab?: boolean | number | string | null,
+  syncProviders?: {
+    id: number,
+    name?: string | number | null,
+    kind?: string | number | null
+  }[] | null
 }[]
 ```
 </Accordion>
@@ -458,7 +480,7 @@ await corsair.authentik.api.applications.listForUser({ userId: 12 });
 
 `applications.removeAccess`
 
-Removes an access rule, so whom it let in may lose access. The change that leaves an application without an active rule opens it to everybody and is refused, unless allowEverybody is true.
+Removes an access rule, so whom it let in may lose access. With match all, one rule less lets more people in. Where the application has a SCIM provider, accounts of people who lose access are deleted there at the next full sync. The change that leaves an application without an active rule that stays opens it to everybody and is refused, unless allowEverybody is true.
 
 **Risk:** `destructive`
 
@@ -490,7 +512,7 @@ await corsair.authentik.api.applications.removeAccess({ accessId: 'a1d5e8c4-2b7f
 
 `applications.update`
 
-Changes an application. What is left out stays. A new slug changes the addresses the application signs in with, so its own settings have to follow.
+Changes an application. What is left out stays. Sign-ins go to the addresses of its provider: show them with providers.get first. A new slug changes the addresses the application signs in with, so its own settings have to follow.
 
 **Risk:** `destructive`
 
@@ -542,7 +564,12 @@ await corsair.authentik.api.applications.update({ application: 'wiki', descripti
   publisher?: string | number | null,
   match?: string | number | null,
   hidden?: boolean | number | string | null,
-  openInNewTab?: boolean | number | string | null
+  openInNewTab?: boolean | number | string | null,
+  syncProviders?: {
+    id: number,
+    name?: string | number | null,
+    kind?: string | number | null
+  }[] | null
 }
 ```
 </Accordion>
@@ -556,7 +583,7 @@ await corsair.authentik.api.applications.update({ application: 'wiki', descripti
 
 `applications.updateAccess`
 
-Changes an access rule. What is left out stays. The change that leaves an application without an active rule opens it to everybody and is refused, unless allowEverybody is true.
+Changes an access rule. What is left out stays. With match all, one rule less lets more people in. Where the application has a SCIM provider, accounts of people who lose access are deleted there at the next full sync. The change that leaves an application without an active rule that stays opens it to everybody and is refused, unless allowEverybody is true.
 
 **Risk:** `destructive`
 
@@ -610,6 +637,7 @@ await corsair.authentik.api.applications.updateAccess({ accessId: 'a1d5e8c4-2b7f
   order?: number | string | null,
   timeout?: number | string | null,
   failure_result?: boolean | number | string | null,
+  expiring?: boolean | number | string | null,
   expires?: string | number | null
 }
 ```

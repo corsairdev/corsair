@@ -39,6 +39,24 @@ function named(piece: string): boolean {
 const WHOLE =
 	/^(?:\([A-Za-z0-9-]+\\\.\)\?)?[A-Za-z0-9-]+(?:\\\.[A-Za-z0-9-]+)*$/;
 const TAIL = /\\\.[A-Za-z0-9-]+\\\.[A-Za-z0-9-]+$/;
+/** What is written out at the end of a name. */
+const ENDING = /(?:\\\.[A-Za-z0-9-]+)+$/;
+/** Under these anybody can get a name. This has the usual ones, not all there are. */
+const SHARED = new RegExp(
+	`^(?:${[
+		'(?:co|com|org|net|ac|gov|edu|gob|or|ne|go)\\.[a-z]{2}',
+		'(?:vercel|netlify|web|ngrok|ngrok-free|railway|replit|lovable|streamlit|firebaseapp|herokuapp|onrender|blogspot|appspot|wordpress|myshopify|webflow|trycloudflare)\\.(?:app|com|io)',
+		'(?:github|gitlab|gitpod|sslip|nip|webflow)\\.io',
+		'(?:pages|workers|deno|replit|ngrok|r2|fly)\\.dev',
+		'cloudfront\\.net|surge\\.sh|glitch\\.me|hf\\.space|bolt\\.host|loca\\.lt|duckdns\\.org|repl\\.co',
+		// Here the part before it is a region or a zone.
+		'(?:[a-z0-9-]+\\.)*(?:amazonaws\\.com|elasticbeanstalk\\.com|awsapprunner\\.com|run\\.app|railway\\.app|azure\\.com|azurewebsites\\.net|azurestaticapps\\.net|azurecontainerapps\\.io|digitaloceanspaces\\.com|ondigitalocean\\.app|supabase\\.co|replit\\.dev)',
+	].join('|')})$`,
+	'i',
+);
+/** Whether the part that can change stands right in front of a name anybody can get one under. */
+const shared = (name: string) =>
+	SHARED.test((ENDING.exec(name)?.[0] ?? '').replaceAll('\\.', '.').slice(1));
 const PORT = /^\(?:(?:\d+|(?:\\d|\[0-9\])(?:[*+]|\{\d+(?:,\d*)?\}))\)?\??/;
 /** After the host comes nothing or a slash that has to be there. Without it the name could go on. */
 const REST = /^(?:\$?$|\\?\/(?![*?{])|\(\\?\/(?![*?{])[^|()]*\)\??\$?$)/;
@@ -69,7 +87,7 @@ export function fixed(pattern: string): boolean {
 		host.every((piece) => NAME.test(piece) || named(piece)) &&
 		host.filter((piece) => piece === '(').length ===
 			host.filter((piece) => piece === ')').length &&
-		(WHOLE.test(name) || TAIL.test(name)) &&
+		(WHOLE.test(name) || (TAIL.test(name) && !shared(name))) &&
 		REST.test(pieces.slice(host.length).join('').replace(PORT, ''))
 	);
 }

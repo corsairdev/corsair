@@ -13,7 +13,7 @@ Part of the [authentik API reference](/plugins/authentik/api), which lists every
 
 `users.create`
 
-Adds a user, without a password and without an email to them. In the groups given, they get what these groups may do. They can sign in once a password is set or a source knows them.
+Adds a user, without a password and without an email to them. In the groups given, they get what these groups may do. They can sign in once a password is set or a source knows them. In a group with full rights, or below one, they may do everything. With the email address of somebody else they may be taken for that person in applications that know people by it. Where authentik syncs to Google Workspace, Entra or a SCIM app, they get an account there too.
 
 **Risk:** `destructive`
 
@@ -132,12 +132,12 @@ await corsair.authentik.api.users.createServiceAccount({ name: 'backup-script' }
 
 `users.delete`
 
-Deletes a user for good, with sessions, consents, devices, tokens and memberships. users.disable keeps them. The user the token belongs to is refused.
+Deletes a user for good, with sessions, consents, devices, tokens, memberships and the invitations they made. users.disable keeps them. Where authentik syncs to Google Workspace, Entra or a SCIM app, the account there is deleted too, unless the provider is set otherwise: this needs deleteSyncedAccounts. Access rules for the user go too: with match all, one less lets more people in, and the last rule of an application is refused. So is the last person with full rights. The user the token belongs to is refused.
 
 **Risk:** `destructive` · **Irreversible**
 
 ```ts
-await corsair.authentik.api.users.delete({ userId: 900012 });
+await corsair.authentik.api.users.delete({ userId: 900012, deleteSyncedAccounts: true });
 ```
 
 **Input**
@@ -145,6 +145,7 @@ await corsair.authentik.api.users.delete({ userId: 900012 });
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `userId` | `number` | Yes | Id of the user, from users.list |
+| `deleteSyncedAccounts` | `boolean` | No | true to go on although the account is deleted in other systems too, or when the token cannot see whether that happens |
 
 
 
@@ -194,7 +195,7 @@ await corsair.authentik.api.users.deleteDevice({ kind: 'totp', deviceId: '900004
 
 `users.disable`
 
-Locks a user out: the account can no longer sign in, its sessions end and its tokens stop working. users.enable undoes the lock. The user the token belongs to is refused.
+Locks a user out: the account can no longer sign in, its sessions end and its tokens stop working. users.enable undoes the lock. The last person with full rights is refused. The user the token belongs to is refused.
 
 **Risk:** `destructive`
 
@@ -316,7 +317,7 @@ await corsair.authentik.api.users.enable({ userId: 900012 });
 
 `users.get`
 
-Shows a user with groups, roles and attributes.
+Shows a user with groups, roles and attributes. Values under a name such as password or api_key come back as [hidden].
 
 **Risk:** `read`
 
@@ -395,7 +396,7 @@ await corsair.authentik.api.users.list({ search: 'example.org', limit: 10 });
 | `groupId` | `string` | No | Only direct members of this group, from groups.list |
 | `roleId` | `string` | No | Only users who have this role themselves, from roles.list |
 | `active` | `boolean` | No | true for active users, false for disabled ones |
-| `superuser` | `boolean` | No | true for users with full rights, also through a parent group |
+| `superuser` | `boolean` | No | true for direct members of a group with full rights. People who have them through a parent group are left out: is_superuser in each user counts them too |
 | `type` | `internal \| external \| service_account \| internal_service_account` | No | Kind of user |
 | `pathPrefix` | `string` | No | Only users in folders that start with this |
 | `neverSignedIn` | `boolean` | No | true for users who never signed in, false for the others |
@@ -559,7 +560,7 @@ await corsair.authentik.api.users.sendRecoveryEmail({ userId: 900012, validFor: 
 
 `users.setPassword`
 
-Sets a new password for a user, who is not told. The old one stops working. Password policies are not checked. users.sendRecoveryEmail lets people choose their own. The user the token belongs to is refused.
+Sets a new password for a user, who is not told. The old one stops working. Password policies are not checked. A directory such as Active Directory gets the new password too, if its source writes them back. users.sendRecoveryEmail lets people choose their own. The user the token belongs to is refused.
 
 **Risk:** `destructive`
 
@@ -590,7 +591,7 @@ await corsair.authentik.api.users.setPassword({ userId: 900012, password: 'corre
 
 `users.update`
 
-Changes a user. What is left out stays. A new username or email address can break the sign-in to applications that know the user by it.
+Changes a user. What is left out stays. A new username or email address can break the sign-in to applications that know the user by it. Links for a new password go to the new address from then on, and with the address of somebody else the user may be taken for that person in applications.
 
 **Risk:** `destructive`
 
