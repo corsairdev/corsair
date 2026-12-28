@@ -82,7 +82,7 @@ const webhook = z
 		/^(https?:\/\/|\{\{\w+\}\})[^\s]*$/,
 		'Give an address that starts with https://, http:// or a variable such as {{BACKEND}}',
 	)
-	.refine((address) => !holdsKeys(address), KEEPS)
+	.refine((address) => !fillsKeys(address), KEEPS)
 	.refine(
 		(address) => !inCloud(address),
 		'Give the address of a service. This one cannot be read, or it belongs to the cloud the server runs in',
@@ -1240,6 +1240,7 @@ export const hasuraEndpointOutputSchemas = {
 				status: count.nullish(),
 				created_at: text.nullish(),
 				response: text.nullish(),
+				response_length: count.nullish(),
 			}),
 		),
 		more: z.boolean().optional(),
@@ -1285,6 +1286,7 @@ export const hasuraEndpointOutputSchemas = {
 				status: count.nullish(),
 				created_at: text.nullish(),
 				response: text.nullish(),
+				response_length: count.nullish(),
 			}),
 		),
 	}),

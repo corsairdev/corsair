@@ -716,14 +716,23 @@ async function tables(call: Call, id: Id, args: Loose): Promise<Raw> {
 			};
 		}
 		case 'tables.track':
-			await call.change(command('track_tables'), {
-				allow_warnings: false,
-				tables: list(args.tables).map((one) => ({ source, table: named(one) })),
+			await call.changeAll({
+				type: command('track_tables'),
+				args: {
+					allow_warnings: false,
+					tables: list(args.tables).map((one) => ({
+						source,
+						table: named(one),
+					})),
+				},
 			});
 			return { done: true };
 		case 'tables.untrack':
 			known();
-			await call.change(command('untrack_table'), { ...own, cascade });
+			await call.changeAll({
+				type: command('untrack_table'),
+				args: { ...own, cascade },
+			});
 			return { deleted: true };
 		case 'relationships.suggest': {
 			const found = await call.command(command('suggest_relationships'), {
@@ -748,31 +757,32 @@ async function tables(call: Call, id: Id, args: Loose): Promise<Raw> {
 		}
 		case 'relationships.create':
 			known();
-			await call.change(command(`create_${args.kind}_relationship`), {
-				...own,
-				name,
-				using: {
-					manual_configuration: {
-						remote_table: named(args.to),
-						column_mapping: args.columns,
+			await call.changeAll({
+				type: command(`create_${args.kind}_relationship`),
+				args: {
+					...own,
+					name,
+					using: {
+						manual_configuration: {
+							remote_table: named(args.to),
+							column_mapping: args.columns,
+						},
 					},
 				},
 			});
 			return { done: true };
 		case 'relationships.rename':
 			known();
-			await call.change(command('rename_relationship'), {
-				...own,
-				name,
-				new_name: args.newName,
+			await call.changeAll({
+				type: command('rename_relationship'),
+				args: { ...own, name, new_name: args.newName },
 			});
 			return { done: true };
 		case 'relationships.delete':
 			known();
-			await call.change(command('drop_relationship'), {
-				...own,
-				relationship: name,
-				cascade,
+			await call.changeAll({
+				type: command('drop_relationship'),
+				args: { ...own, relationship: name, cascade },
 			});
 			return { deleted: true };
 		case 'permissions.set': {
@@ -822,7 +832,10 @@ async function tables(call: Call, id: Id, args: Loose): Promise<Raw> {
 				)
 			)
 				call.refuse('the role has no such permission. See tables.get', 404);
-			await call.change(command(`drop_${action}_permission`), { ...own, role });
+			await call.changeAll({
+				type: command(`drop_${action}_permission`),
+				args: { ...own, role },
+			});
 			return { deleted: true };
 		case 'functions.track': {
 			const about = named(args.function);
@@ -841,19 +854,22 @@ async function tables(call: Call, id: Id, args: Loose): Promise<Raw> {
 						'the database marks this function as VOLATILE, so it may change data, and a query should not. Leave exposedAs out, or mark it as STABLE if it only reads',
 					);
 			}
-			await call.change(command('track_function'), {
-				source,
-				function: about,
-				...(args.exposedAs !== undefined && {
-					configuration: { exposed_as: args.exposedAs },
-				}),
+			await call.changeAll({
+				type: command('track_function'),
+				args: {
+					source,
+					function: about,
+					...(args.exposedAs !== undefined && {
+						configuration: { exposed_as: args.exposedAs },
+					}),
+				},
 			});
 			return { done: true };
 		}
 		default:
-			await call.change(command('untrack_function'), {
-				source,
-				function: named(args.function),
+			await call.changeAll({
+				type: command('untrack_function'),
+				args: { source, function: named(args.function) },
 			});
 			return { deleted: true };
 	}
@@ -1344,14 +1360,23 @@ async function events(call: Call, id: Id, args: Loose): Promise<Raw> {
 				if (!found.event) call.refuse('there is no such event', 404);
 				// An attempt made while the pages are read moves the others down, so one can come twice.
 				for (const one of list(found.invocations))
-					attempts.set(Object(one).id ?? one, attempt(one));
+					attempts.set(Object(one).id ?? one, one);
 				const more = list(found.invocations).length === 100;
-				if (!more || page === 9)
-					return {
-						event: event(found.event),
-						attempts: [...attempts.values()],
-						...(more && { more }),
-					};
+				if (more && page < 9) continue;
+				const all = [...attempts.values()];
+				const triggers = all.some(bare)
+					? (await call.source(source)).tables.flatMap((table) =>
+							list(table.event_triggers),
+						)
+					: [];
+				const trigger = triggers.find(
+					(one) => Object(one).name === Object(found.event).trigger_name,
+				);
+				return {
+					event: event(found.event),
+					attempts: all.map((one) => attempt(one, trigger)),
+					...(more && { more }),
+				};
 			}
 		}
 		case 'eventTriggers.redeliver':
@@ -1366,55 +1391,94 @@ async function events(call: Call, id: Id, args: Loose): Promise<Raw> {
 	}
 }
 
-/** The headers every request has. What they say is no secret. */
-const COMMON = /^(content-|user-agent$|accept|host$|connection$)/i;
+/** The headers every request has. Only these exact names are known to hold no key. */
+const USUAL = [
+	'accept',
+	'accept-encoding',
+	'connection',
+	'content-length',
+	'content-type',
+	'host',
+	'user-agent',
+];
+/** Whether a call went out with the usual headers alone. What a variable put into one is not known here. */
+const bare = (raw: Raw) => {
+	const { headers } = Object(Object(raw).request);
+	return (
+		Array.isArray(headers) &&
+		headers
+			.map(Object)
+			.every(
+				({ name, value }) =>
+					USUAL.includes(String(name).toLowerCase()) &&
+					typeof value === 'string' &&
+					!value.includes('{{'),
+			)
+	);
+};
 
-/** An answer without what was sent to get it: a service can repeat the headers, and with them their keys. */
-function hush(text: string, request: Raw) {
-	let said = plain(text);
-	for (const { name, value } of list(Object(request).headers).map(Object)) {
-		if (typeof name !== 'string' || !name || COMMON.test(name)) continue;
-		// Of Bearer x, the x alone counts as well.
-		for (const part of typeof value === 'string'
-			? [value, value.slice(value.indexOf(' ') + 1)]
-			: [])
-			if (part.length > 3) said = said.replaceAll(part, '[hidden]');
-		// Hasura keeps no value that came from a variable, so that one is told by its name.
-		const field = name.replace(/[^\w-]/g, '\\$&');
-		said = said.replace(
-			new RegExp(
-				`(["']?\\b${field}["']?\\s*[:=]\\s*)("[^"]*"|'[^']*'|\\[[^\\]]*\\]|[^\\s,;}]+)`,
-				'gi',
-			),
-			'$1[hidden]',
-		);
+/** The words in the path of an address, which a service can repeat. Nothing when more of it can be a key, or when it is not known. */
+function pathOf(trigger: Raw) {
+	const {
+		webhook,
+		webhook_conf: whole = webhook,
+		request_transform,
+	} = Object(trigger);
+	if (typeof whole !== 'string' || whole.includes('{{') || request_transform)
+		return undefined;
+	try {
+		const { username, password, search, pathname } = new URL(whole);
+		if (username || password || search) return undefined;
+		return `${pathname} ${decodeURIComponent(pathname)}`
+			.toLowerCase()
+			.split(/[^\p{L}\p{N}_-]+/u)
+			.filter((word) => word.length > 3);
+	} catch {
+		return undefined;
 	}
-	return said;
 }
 
-/** One attempt to deliver. What was sent along holds the headers with their keys, so it is left out. */
-function attempt(raw: Raw) {
+/**
+ * One attempt to deliver. What was sent along is left out, because it holds the keys. A service can repeat them,
+ * so its answer is shown only when no key was sent. Otherwise its length has to do.
+ */
+function attempt(raw: Raw, trigger: Raw) {
 	const about = Object(raw);
-	const { data } = Object(about.response);
-	const { body, message } = Object(data);
+	const { body, message } = Object(Object(about.response).data);
+	const said = body ?? message ?? undefined;
+	const failed = body === undefined ? failure(message) : undefined;
+	const text = typeof said === 'string' ? said : JSON.stringify(said);
+	const path = bare(raw) ? pathOf(trigger) : undefined;
+	const open =
+		path && text && !path.some((word) => text.toLowerCase().includes(word));
 	return {
 		...part(about, ['id', 'event_id', 'created_at']),
 		status: about.status ?? about.http_status,
-		response: answered(body ?? message, about.request),
+		// The address can have been another one at the time, so paths go as well.
+		response:
+			failed ??
+			(open
+				? plain(text)
+						.replace(/(^|[^\w/])\/[^\s"'<>]+/g, '$1[address]')
+						.slice(0, 2000)
+				: undefined),
+		response_length: failed === undefined ? text?.length : undefined,
 	};
 }
 
-/** What the service said. Where it said nothing, Hasura repeats its own request with the keys in it, so only the reason is taken. */
-function answered(raw: Raw, request: Raw) {
-	if (raw === undefined || raw === null) return undefined;
-	const text = typeof raw === 'string' ? raw : JSON.stringify(raw);
+/** Why a service could not be asked. Hasura puts its own request with the keys beside it, and some reasons quote a header. */
+function failure(raw: Raw) {
 	try {
-		const { type, message } = Object(JSON.parse(text));
-		if (type === 'http_exception') return plain(String(message));
+		const { type, message } = Object(JSON.parse(String(raw)));
+		if (type !== 'http_exception') return undefined;
+		return plain(
+			/^Connection failure/.test(String(message))
+				? String(message)
+				: String(message).split(':')[0]!,
+		);
 	} catch {
-		// Any text is an answer.
+		return undefined;
 	}
-	return hush(text, request).slice(0, 2000);
 }
 
 async function times(call: Call, id: Id, args: Loose): Promise<Raw> {
@@ -1561,11 +1625,39 @@ async function times(call: Call, id: Id, args: Loose): Promise<Raw> {
 				limit,
 				offset,
 			});
+			if (!Array.isArray(found.invocations))
+				return { attempts: found.invocations };
+			const which = await behind(call, type, found.invocations.filter(bare));
 			return {
-				attempts: Array.isArray(found.invocations)
-					? found.invocations.map(attempt)
-					: found.invocations,
+				attempts: found.invocations.map((one) => attempt(one, which(one))),
 			};
 		}
 	}
+}
+
+/** Finds what made a planned call: its cron trigger, or the call itself. */
+async function behind(call: Call, type: Raw, attempts: Raw[]) {
+	const key = (raw: Raw) =>
+		type === 'cron'
+			? Object(Object(Object(raw).request).payload).name
+			: Object(raw).event_id;
+	const wanted = new Set(attempts.map(key));
+	const found = new Map<Raw, Raw>();
+	for (let page = 0; wanted.size > found.size && page < 10; page++) {
+		const { cron_triggers, events } = Object(
+			await (type === 'cron'
+				? call.look('get_cron_triggers')
+				: call.look('get_scheduled_events', {
+						type,
+						limit: 1000,
+						offset: page * 1000,
+					})),
+		);
+		for (const one of list(cron_triggers ?? events).map(Object)) {
+			const id = type === 'cron' ? one.name : one.id;
+			if (wanted.has(id)) found.set(id, one);
+		}
+		if (type === 'cron' || list(events).length < 1000) break;
+	}
+	return (raw: Raw) => found.get(key(raw));
 }

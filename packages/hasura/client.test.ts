@@ -723,6 +723,7 @@ it('picks the SQL command of the database', async () => {
 	expect(changes().at(-1)).toEqual({
 		type: 'citus_untrack_table',
 		args: { source: 'far', table: T, cascade: false },
+		resource_version: 7,
 	});
 });
 
@@ -1353,16 +1354,207 @@ it('shows no keys of services', async () => {
 	}
 });
 
-it('shows what a service answered, and never what was sent to it', async () => {
-	const request = { headers: keys, payload: {} };
+const usual = [
+	{ name: 'Content-Type', value: 'application/json' },
+	{ name: 'User-Agent', value: 'hasura-graphql-engine/v2.51.10' },
+];
+/** The trigger or call behind an event, as the setup of Hasura has it. */
+const made = (about: object) => ({
+	webhook: 'https://hooks.example.org/orders/new',
+	headers: [],
+	...about,
+});
+/** Attempts of an event trigger, of a cron trigger and of one planned call, all with the same answer. */
+async function attempts(
+	response: object,
+	{
+		headers = usual as object[] | null,
+		trigger = made({}) as object | null,
+	} = {},
+) {
+	const invocation = {
+		id: 'b',
+		event_id: NO,
+		http_status: 401,
+		status: 401,
+		request: { headers, payload: { name: 'one' } },
+		response,
+	};
+	const setup = {
+		version: 3,
+		sources: [
+			{
+				name: 'default',
+				kind: 'postgres',
+				tables: [
+					{
+						table: T,
+						event_triggers: [
+							{ name: 'other', ...made({}) },
+							...(trigger ? [{ name: 'one', ...trigger }] : []),
+						],
+					},
+				],
+			},
+		],
+	};
+	serve({
+		export_metadata: setup,
+		pg_get_event_by_id: {
+			event: { id: NO, trigger_name: 'one' },
+			invocations: [invocation],
+		},
+		get_scheduled_event_invocations: { invocations: [invocation] },
+		get_cron_triggers: {
+			cron_triggers: [
+				{ name: 'other', ...made({}) },
+				...(trigger ? [{ name: 'one', ...trigger }] : []),
+			],
+		},
+		get_scheduled_events: {
+			events: trigger
+				? [
+						{
+							id: NO,
+							...trigger,
+							webhook: undefined,
+							webhook_conf: Object(trigger).webhook,
+						},
+					]
+				: [],
+		},
+	});
+	const found = [
+		await run('eventTriggers.getEvent', { eventId: NO }),
+		await run('scheduledEvents.listAttempts', { type: 'cron', trigger: 'one' }),
+		await run('scheduledEvents.listAttempts', { type: 'one_off' }),
+	];
+	const [first, ...others] = found.map((one) => {
+		const { id: _, event_id: __, ...rest } = Object(one).attempts[0];
+		return rest;
+	});
+	for (const other of others) expect(other).toEqual(first);
+	return first;
+}
+const answer = (body: unknown) => ({
+	type: 'webhook_response',
+	data: { body, headers: keys, status: 401 },
+});
+
+it.each([
+	['{"error":"title is missing"}', '{"error":"title is missing"}'],
+	['', undefined],
+	['x'.repeat(5000), 'x'.repeat(2000)],
+	[
+		'see https://a.example/key-in-link, or /key-in-other for a/b',
+		'see [address] or [address] for a/b',
+	],
+	[{ ok: true }, '{"ok":true}'],
+])(
+	'shows what a service answered when no key was sent: %.40j',
+	async (body, response) => {
+		expect(await attempts(answer(body))).toEqual({
+			status: 401,
+			response,
+			response_length: typeof body === 'string' ? body.length : 11,
+		});
+	},
+);
+
+it.each([
+	[
+		'a header from a variable',
+		{ headers: [...usual, { name: 'Content-Token', value_from_env: 'KEY' }] },
+	],
+	[
+		'a usual header from a variable',
+		{ headers: [{ name: 'User-Agent', value_from_env: 'KEY' }] },
+	],
+	[
+		'a variable inside a header',
+		{ headers: [...usual, { name: 'Accept', value: 'a {{KEY}}' }] },
+	],
+	[
+		'a header that sounds usual',
+		{ headers: [...usual, { name: 'Content-Token', value: 'x' }] },
+	],
+	[
+		'another header that sounds usual',
+		{ headers: [...usual, { name: 'Accept-Key', value: 'x' }] },
+	],
+	['headers that are not known', { headers: null }],
+	['an address from a variable', { trigger: { webhook_from_env: 'HOOK' } }],
+	[
+		'a variable inside the address',
+		{ trigger: made({ webhook: 'https://hooks.example.org/{{KEY}}' }) },
+	],
+	[
+		'a query',
+		{ trigger: made({ webhook: 'https://hooks.example.org/orders?pin=12' }) },
+	],
+	[
+		'a password in the address',
+		{ trigger: made({ webhook: 'https://a:b@hooks.example.org/orders' }) },
+	],
+	[
+		'a call that is changed on the way',
+		{ trigger: made({ request_transform: { version: 2 } }) },
+	],
+	['a trigger that is gone', { trigger: null }],
+	['an address nobody can read', { trigger: made({ webhook: 'x' }) }],
+	[
+		'a word of the path',
+		{ trigger: made({ webhook: 'https://hooks.example.org/a/key-IN-body' }) },
+	],
+	[
+		'a word of the path in other letters',
+		{
+			trigger: made({
+				webhook: 'https://hooks.example.org/bot:key%2Din%2Dbody',
+			}),
+		},
+	],
+])('gives only the length of an answer after %s', async (_, sent) => {
+	expect(await attempts(answer('wrong token key-in-body'), sent)).toEqual({
+		status: 401,
+		response: undefined,
+		response_length: 23,
+	});
+});
+
+it.each([
+	[
+		'Connection failure: getAddrInfo, host name: "x"',
+		'Connection failure: getAddrInfo, host name: "x"',
+	],
+	['Response timeout', 'Response timeout'],
+	['Invalid request header: "key-in-header"', 'Invalid request header'],
+])('says why a service could not be asked: %s', async (message, response) => {
 	const dead = JSON.stringify({
 		type: 'http_exception',
-		message: 'Connection failure',
+		message,
 		request: {
 			path: '/key-in-path',
 			requestHeaders: { 'X-Plain': 'key-in-header' },
 		},
 	});
+	expect(
+		await attempts(
+			{ type: 'client_error', data: { message: dead } },
+			{ headers: keys },
+		),
+	).toEqual({ status: 401, response });
+	// A service can write the same into its answer.
+	expect(await attempts(answer(dead), { headers: keys })).toEqual({
+		status: 401,
+		response_length: dead.length,
+	});
+	expect(
+		await attempts({ data: { message: 'other words' } }, { headers: keys }),
+	).toEqual({ status: 401, response_length: 11 });
+});
+
+it('shows an event without the session behind it', async () => {
 	serve({
 		pg_get_event_by_id: {
 			event: {
@@ -1373,36 +1565,81 @@ it('shows what a service answered, and never what was sent to it', async () => {
 					session_variables: { a: 'key-in-session' },
 				},
 			},
-			invocations: [
-				{
-					id: 'b',
-					http_status: 200,
-					request,
-					response: { data: { body: '{"ok":true}', headers: keys } },
-				},
-				{
-					id: 'c',
-					http_status: null,
-					request,
-					response: { data: { message: dead } },
-				},
-				{
-					id: 'd',
-					http_status: 500,
-					request,
-					response: { data: { message: 'x'.repeat(5000) } },
-				},
-			],
+			invocations: [],
 		},
 	});
 	expect(await run('eventTriggers.getEvent', { eventId: NO })).toEqual({
 		event: { id: 'a', operation: 'INSERT', data: { new: { id: 5 } } },
+		attempts: [],
+	});
+});
+
+it('looks for the planned call behind an attempt, and only where it can show something', async () => {
+	const page = Array.from({ length: 1000 }, (_, i) => ({ id: String(i) }));
+	const tries = [usual, keys].map((headers, i) => ({
+		id: String(i),
+		event_id: NO,
+		request: { headers },
+		response: answer('done'),
+	}));
+	const asked = () =>
+		calls.filter(({ body }) => Object(body).type === 'get_scheduled_events')
+			.length;
+	serve({
+		get_scheduled_event_invocations: { invocations: tries },
+		get_scheduled_events: ({ offset }: { offset: number }) => ({
+			events: offset ? [{ id: NO, webhook_conf: 'https://a.example' }] : page,
+		}),
+	});
+	expect(
+		await run('scheduledEvents.listAttempts', { type: 'one_off' }),
+	).toMatchObject({
 		attempts: [
-			{ id: 'b', status: 200, response: '{"ok":true}' },
-			{ id: 'c', status: null, response: 'Connection failure' },
-			{ id: 'd', status: 500, response: 'x'.repeat(2000) },
+			{ response: 'done', response_length: 4 },
+			{ response: undefined, response_length: 4 },
 		],
 	});
+	expect(asked()).toBe(2);
+	serve({
+		get_scheduled_event_invocations: { invocations: tries },
+		get_scheduled_events: { events: page },
+	});
+	expect(
+		await run('scheduledEvents.listAttempts', { type: 'one_off' }),
+	).toMatchObject({ attempts: [{ response: undefined }, {}] });
+	expect(asked()).toBe(12);
+	serve({ get_scheduled_event_invocations: { invocations: tries.slice(1) } });
+	await run('scheduledEvents.listAttempts', { type: 'one_off' });
+	expect(asked()).toBe(12);
+});
+
+it.each([
+	['tables.track', { tables: ['a'] }],
+	['tables.untrack', { table: T }],
+	[
+		'relationships.create',
+		{ table: T, kind: 'array', name: 'a', to: T, columns: { id: 'id' } },
+	],
+	['relationships.rename', { table: T, name: 'author', newName: 'writer' }],
+	['relationships.delete', { table: T, name: 'author' }],
+	['permissions.delete', { table: T, role: 'editor', action: 'select' }],
+	[
+		'permissions.set',
+		{
+			table: T,
+			role: 'writer',
+			action: 'select',
+			rows: 'all',
+			columns: ['id'],
+		},
+	],
+	['functions.track', { function: 'a' }],
+	['functions.untrack', { function: 'plain' }],
+	['metadata.dropProblems', { names: ['x'] }],
+])('changes the setup with %s only as it was seen', async (id, args) => {
+	serve();
+	await run(id as 'tables.track', args as never);
+	expect(changes().map((one) => Object(one).resource_version)).toEqual([7]);
 });
 
 it('sets up calls with everything Hasura needs', async () => {
@@ -1518,6 +1755,8 @@ it('sets up calls with everything Hasura needs', async () => {
 	])
 		expect([webhook, takes(webhook)]).toEqual([webhook, false]);
 	for (const webhook of [
+		'https://a.example/database_url',
+		'https://a.example/HASURA_GRAPHQL_?a={{KEY}}',
 		'http://hook:8080/x',
 		'http://10.0.0.5/x',
 		'https://a.example/{{KEY}}',
@@ -1755,46 +1994,6 @@ it('shows every attempt to deliver', async () => {
 	const all = Object(await run('eventTriggers.getEvent', { eventId: NO }));
 	// One came in after the first page, so the last one of that page comes twice.
 	expect([all.attempts.length, all.more]).toEqual([999, true]);
-});
-
-it.each([
-	[
-		'a header as it was sent',
-		'{"headers":{"authorization":"Bearer key-in-header","x-env":"key-in-variable"}}',
-	],
-	['the token alone', 'wrong token key-in-header'],
-	['a plain text', 'X-Env: key-in-variable\nHost: a'],
-	['a list', '{"X-ENV": ["key-in-variable"], "a": 1}'],
-	[
-		'its own address',
-		'called https://hooks.example.org/key-in-path?token=key-in-query',
-	],
-])('hides what a service repeats: %s', async (_, body) => {
-	const request = {
-		headers: [
-			{ name: 'Content-Type', value: 'application/json' },
-			{ name: 'Authorization', value: 'Bearer key-in-header' },
-			{ name: 'X-Env', value_from_env: 'HOOK_KEY' },
-		],
-	};
-	const invocation = {
-		id: NO,
-		http_status: 500,
-		request,
-		response: { data: { body } },
-	};
-	serve({
-		pg_get_event_by_id: { event: { id: NO }, invocations: [invocation] },
-		get_scheduled_event_invocations: { invocations: [invocation] },
-	});
-	for (const [id, args] of [
-		['eventTriggers.getEvent', { eventId: NO }],
-		['scheduledEvents.listAttempts', { type: 'one_off' }],
-	] as const) {
-		const said = JSON.stringify(await run(id, args));
-		expect(said).not.toContain('key-in-');
-		expect(said).toMatch(/\[(hidden|address)\]/);
-	}
 });
 
 it('looks up who made a function', async () => {

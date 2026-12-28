@@ -260,7 +260,7 @@ export const routes = {
 		whole: true,
 		riskLevel: 'read',
 		description:
-			'Shows one event and every attempt to deliver it, with what the service answered. Addresses in an answer and the headers it repeats are left out. more tells that 1,000 were read and there can be others.',
+			'Shows one event and every attempt to deliver it, with what the service answered. An answer can repeat a key, so it is there only when the call sent no header of its own and no key in its address. Otherwise response_length tells how long it was. more tells that 1,000 were read and there can be others.',
 	},
 	'eventTriggers.redeliver': {
 		method: 'POST',
@@ -345,7 +345,7 @@ export const routes = {
 		whole: true,
 		riskLevel: 'read',
 		description:
-			'Lists the attempts to make planned calls, newest first, with what the service answered. Addresses in an answer and the headers it repeats are left out.',
+			'Lists the attempts to make planned calls, newest first, with what the service answered. An answer can repeat a key, so it is there only when the call sent no header of its own and no key in its address. Otherwise response_length tells how long it was.',
 	},
 	'actions.list': {
 		method: 'POST',
