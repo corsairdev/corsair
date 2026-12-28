@@ -318,22 +318,32 @@ describe('sms.send', () => {
 	const no = (error?: string) => ({ status: 1, ...(error && { error }) });
 
 	test.each([
-		[[no('Sender is mandatory')], 'refused the text', 'Sender is mandatory.'],
-		[[no('Sin crédito.'), no('x')], 'refused all 2 texts', 'Sin crédito.'],
-		[[no('Bad number +34600000000')], 'refused the text', 'nothing was sent.'],
-		[[no()], 'refused the text', 'nothing was sent.'],
+		[[no('Sender is mandatory')], 'the text', 'needs a sender.'],
+		[[no('Sender Ann Lee is not allowed'), no()], 'all 2 texts', 'credits.'],
+		[[no('Bad number +34600000000')], 'the text', 'credits.'],
+		[[{ status: '1' }], 'the text', 'credits.'],
 	])('fails when every text was refused: %j', async (messages, who, end) => {
 		reply({ messages });
-		const error = await failed(api.sms.send({ messages: [text] }));
+		const error = await failed(
+			api.sms.send({ messages: messages.map(() => text) }),
+		);
 		expect(error).toBeInstanceOf(ApiError);
 		// A status below 500: nothing was sent, so an approval can be used again.
 		expect(error).toMatchObject({
 			status: 422,
 			body: { message: error.message },
 		});
-		expect(error.message).toContain(who);
+		expect(error.message).toContain(`refused ${who}, so nothing was sent`);
 		expect(error.message.endsWith(end)).toBe(true);
-		expect(error.message).not.toContain('+34');
+		expect(error.message).not.toMatch(/\+34|Ann/);
+	});
+
+	test('does not say that nothing was sent when a text has no answer', async () => {
+		reply({ messages: [no()] });
+		const error = await failed(api.sms.send({ messages: [text, text] }));
+		// Without a status, an approval stays used.
+		expect(error).not.toHaveProperty('status');
+		expect(error.message).toContain('Check the outcome before retrying');
 	});
 
 	test('gives everything back when some went out', async () => {

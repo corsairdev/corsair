@@ -71,16 +71,21 @@ function hostOnly(value: unknown) {
 
 /** Texts come back one by one, each with its own refusal. When all were refused, nothing was sent, and that is no success. */
 // Replies have passed no schema yet, so anything can come in.
-function allRefused(reply: unknown) {
+function allRefused(reply: unknown, sent: unknown) {
 	const { messages } = Object(reply);
 	if (!Array.isArray(messages) || !messages.length) return;
-	if (!messages.every((one) => Object(one).status === 1)) return;
+	if (!messages.every((one) => String(Object(one).status) === '1')) return;
+	// Only an answer for each text says that none went out.
+	if (!Array.isArray(sent) || messages.length !== sent.length)
+		throw new Error(
+			'Acumbamail refused the texts it answered for, but not every text has an answer. Check the outcome before retrying.',
+		);
 	const { error } = Object(messages[0]);
-	// A reason in plain words, such as "Sender is mandatory". One with a number or a sign can hold a phone number.
+	// The one reason that Acumbamail documents. Any other can repeat a name or a phone number, so it is not passed on.
 	const why =
-		typeof error === 'string' && /^[\p{L} ,.']{1,80}$/u.test(error)
-			? ` The first one: ${error.replace(/\.$/, '')}.`
-			: '';
+		error === 'Sender is mandatory'
+			? ' Each text needs a sender.'
+			: ' Check the senders, the phone numbers and the SMS credits.';
 	const message = `Acumbamail refused ${messages.length === 1 ? 'the text' : `all ${messages.length} texts`}, so nothing was sent.${why}`;
 	// A status below 500 says that nothing was done.
 	throw new ApiError(
@@ -117,7 +122,7 @@ export async function send(resolved: string, id: Id, args: Loose) {
 		),
 		problem,
 	);
-	if (id === 'sms.send') allRefused(reply);
+	if (id === 'sms.send') allRefused(reply, args.messages);
 	const made = MADE[id];
 	if (made && typeof reply === 'string' && made.message.test(reply))
 		throw new Error(
