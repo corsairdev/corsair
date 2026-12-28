@@ -61,7 +61,7 @@ async function paying<T>(
 			id,
 			error.status,
 			`${error.body?.message ?? 'the call failed.'} ${spent(cost)}`,
-			{ code: error.body?.code, cost },
+			{ code: error.body?.code, cost, wait: error.retryAfter },
 		);
 	}
 }
@@ -94,11 +94,16 @@ async function priced(
 		exchange({ id, key, path, query }),
 	);
 	const empty = Array.isArray(Object(data).data) && !Object(data).data.length;
-	return { ...Object(data), tokens, ...(empty && { note: NOTHING }) };
+	return {
+		...Object(data),
+		// The quote stands in when the answer does not say what it cost.
+		tokens: { ...tokens, cost: tokens.cost ?? cost },
+		...(empty && { note: NOTHING }),
+	};
 }
 
 /** Large files take longer than a call may last, and a download that breaks off is paid for all the same. */
-const FILE_LIMIT = 25 * 1024 * 1024;
+const FILE_LIMIT = 25_000_000;
 
 const list =
 	<K extends Id>(id: K, path: string) =>

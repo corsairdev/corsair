@@ -326,6 +326,11 @@ describe('the operations that spend tokens', () => {
 		['a fault', () => new Response('', { status: 503 }), 503],
 		['half an answer', () => new Response('{"meta":'), 502],
 		['another shape', () => paid({ meta: {}, data: [{}] }, 24), 502],
+		[
+			'another shape without its cost',
+			() => Response.json({ meta: {}, data: [{}] }),
+			502,
+		],
 	])('says that tokens may be gone after %s', async (_, next, status) => {
 		answer(quote(24), next());
 		const error = await caught(raw());
@@ -336,6 +341,16 @@ describe('the operations that spend tokens', () => {
 		expect(message.length).toBeLessThan(200);
 		// Nothing goes out again by itself.
 		expect(sent).toHaveLength(2);
+	});
+	it('keeps the wait that OddsRelay asks for', async () => {
+		answer(
+			quote(24),
+			new Response('', { status: 503, headers: { 'Retry-After': '30' } }),
+		);
+		expect(await caught(raw())).toMatchObject({
+			status: 503,
+			retryAfter: 30_000,
+		});
 	});
 	it('does not say so when it cannot have cost anything', async () => {
 		answer(
@@ -416,7 +431,7 @@ describe('historical.downloadFile', () => {
 		expect(sent).toHaveLength(2);
 	});
 	it.each([
-		['is too large', { size: 26_300_000 }, {}, 413, '27 MB and 25 MB is'],
+		['is too large', { size: 25_000_001 }, {}, 413, '26 MB and 25 MB is'],
 		['costs too much', { cost: 501 }, {}, 400, 'costs 501 tokens'],
 		['costs more than allowed', {}, { maxTokens: 9 }, 400, 'maxTokens is 9'],
 		['is of another day', { day: '2026-12-25' }, {}, 404, 'no such file'],
