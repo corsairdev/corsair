@@ -5,6 +5,7 @@ import type {
 	RateLimitConfig,
 } from 'corsair/http';
 import { ApiError, request } from 'corsair/http';
+import { requestGetWithBody } from './get-with-body';
 
 /**
  * BambooHR's HTTP API (https://documentation.bamboohr.com/). Every route takes the account's API key in
@@ -226,12 +227,19 @@ export async function makeBambooHRRequest(
 		mediaType: mediaTypeFor(options),
 		...(options.responseType ? { responseType: options.responseType } : {}),
 	};
+	const rateLimitConfig = options.singleAttempt
+		? { ...BAMBOOHR_RATE_LIMIT_CONFIG, maxRetries: 0 }
+		: BAMBOOHR_RATE_LIMIT_CONFIG;
 	try {
-		return await request<unknown>(config, requestOptions, {
-			rateLimitConfig: options.singleAttempt
-				? { ...BAMBOOHR_RATE_LIMIT_CONFIG, maxRetries: 0 }
-				: BAMBOOHR_RATE_LIMIT_CONFIG,
-		});
+		if (options.method === 'GET' && options.body !== undefined) {
+			return await requestGetWithBody(
+				bamboohrRequestUrl(base, options),
+				config,
+				requestOptions,
+				rateLimitConfig,
+			);
+		}
+		return await request<unknown>(config, requestOptions, { rateLimitConfig });
 	} catch (error) {
 		if (error instanceof ApiError) {
 			throw withoutRequestData(error);
