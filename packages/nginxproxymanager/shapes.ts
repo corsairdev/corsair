@@ -69,6 +69,8 @@ function bare(word: string) {
 const PEM = /-----BEGIN [A-Z ]+-----/;
 /** A line from the middle of a key or a certificate. */
 const KEY_PART = /^\s*[A-Za-z0-9+/]{40,}={0,2}\s*$/;
+/** The last one, which is as short as it comes. */
+const KEY_END = /^\s*[A-Za-z0-9+/]+={0,2}\s*$/;
 
 /** One line of a log or of a configuration, without logins, tokens and the values after a ?. */
 export function line(raw: string) {
@@ -106,6 +108,7 @@ export function log(lines: string[]) {
 		mark.indexOf('-----END '),
 	];
 	let inside = last >= 0 && (first < 0 || last < first);
+	let part = false;
 	return lines.map((one) => {
 		const was = inside;
 		const [start, end] = [
@@ -113,7 +116,9 @@ export function log(lines: string[]) {
 			one.lastIndexOf('-----END '),
 		];
 		if (start >= 0 || end >= 0) inside = start > end;
-		return was || KEY_PART.test(one) ? HIDDEN : line(one);
+		const tail = part && KEY_END.test(one);
+		part = KEY_PART.test(one);
+		return was || part || tail ? HIDDEN : line(one);
 	});
 }
 
@@ -264,20 +269,26 @@ export function copiesOpen(value: Loose) {
 			))
 	);
 }
+const hasList = ({ access_list_id }: Loose) => Number(access_list_id) > 0;
+/** Whether an access list stands at the rule for /, which holds for this rule alone. */
+const rootList = (value: Loose) =>
+	list(value.locations).some((one) => one.path === '/' && hasList(one));
 /** Whether everybody gets to what has no path of its own. */
 export const rootOpen = (value: Loose) =>
-	ownRoot(value) ||
-	(!some(value.access_list_id) &&
-		!(
-			Number(
-				list(value.locations).find(({ path }) => path === '/')?.access_list_id,
-			) > 0
-		));
-/** The paths that the access list of a host does not hold for. */
-const freePaths = (value: Loose) => [
-	...(some(value.access_list_id) ? own(value).map(({ path }) => path) : []),
-	...(copiesOpen(value) ? [COPIES] : []),
-];
+	ownRoot(value) || (!some(value.access_list_id) && !rootList(value));
+/** The paths that stay open although an access list stands at the host or at /. */
+function freePaths(value: Loose) {
+	const all = Boolean(some(value.access_list_id));
+	const rules =
+		!all && rootList(value)
+			? list(value.locations).filter((one) => one.path !== '/' && !hasList(one))
+			: [];
+	return [
+		...(all || rootList(value) ? own(value).map(({ path }) => path) : []),
+		...rules.map(({ path }) => String(path)),
+		...(copiesOpen(value) ? [COPIES] : []),
+	];
+}
 /** Everything of a host that is open to everybody. */
 export const openPaths = (value: Loose) => [
 	...new Set([...(rootOpen(value) ? ['/'] : []), ...freePaths(value)]),

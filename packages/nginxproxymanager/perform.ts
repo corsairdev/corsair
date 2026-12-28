@@ -1,6 +1,6 @@
 import { certificates } from './certificates';
 import { hosts } from './hosts';
-import { everybody, lets } from './rules';
+import { everybody, nobody } from './rules';
 import type { Loose } from './shapes';
 import {
 	accessList,
@@ -59,7 +59,7 @@ function sound(
 		tools.stop(
 			'these rules together let every address in. Leave them out, and give users a password',
 		);
-	if (rules.length && !lets(rules) && !(satisfy_any && users))
+	if (nobody(rules, users, satisfy_any))
 		tools.stop(
 			'these rules let nobody in, so nobody could get in. Who fits no rule is refused, and an allow does nothing after a deny for the same addresses',
 		);
@@ -111,7 +111,7 @@ async function accessLists(id: Id, args: Loose, tools: Tools): Promise<Raw> {
 			: tools.unsure('it shows other values than those sent');
 	}
 	const now = await readList(list_id, tools);
-	if (id === 'accessLists.delete') tools.named(args.name, now.name);
+	if (id === 'accessLists.delete') tools.named('name', args.name, now.name);
 	const { host, all } = await tools.mine();
 	const uses = usedBy(now, all ?? []);
 	const hidden =
@@ -134,9 +134,9 @@ async function accessLists(id: Id, args: Loose, tools: Tools): Promise<Raw> {
 	if (id === 'accessLists.delete') {
 		// The server counts the hosts that use a list for all, and not those that use it for a path.
 		const me = await tools.one('/users/me', { expand: 'permissions' });
-		if (!isAdmin(me) && record(me.permissions).visibility !== 'all')
+		if (!all || (!isAdmin(me) && record(me.permissions).visibility !== 'all'))
 			tools.stop(
-				'this user does not see the proxy hosts of others, and one of their paths could use this access list and would be open then. Use an admin, or delete it on the page of Nginx Proxy Manager',
+				'this user does not see all proxy hosts, and a path of one could use this access list and would be open then. Use an admin, or delete it on the page of Nginx Proxy Manager',
 			);
 		if (uses.length)
 			tools.stop(
@@ -275,7 +275,7 @@ async function users(id: Id, args: Loose, tools: Tools): Promise<Raw> {
 			two_factor: typeof enabled === 'boolean' ? enabled : undefined,
 		};
 	}
-	if (id === 'users.delete') tools.named(args.email, now.email);
+	if (id === 'users.delete') tools.named('email', args.email, now.email);
 	const me = (await tools.one('/users/me')).id;
 	const own = me === now.id;
 	const OWN =

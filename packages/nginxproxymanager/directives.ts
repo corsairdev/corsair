@@ -154,13 +154,18 @@ function hidden(piece: string) {
 
 /** Such as: location ~* "\.php$" { */
 const LOCATION =
-	/^\s*["']?location["']?\s+(?:(=|~\*?|\^~)\s*)?("(?:[^"\\]|\\[^])*"|'(?:[^'\\]|\\[^])*'|[^ \t\r\n{]+)\s*\{$/;
+	/^\s*["']?location["']?\s+(?:(["']?)(=|~\*?|\^~)\1\s+)?("(?:[^"\\]|\\[^])*"|'(?:[^'\\]|\\[^])*'|[^ \t\r\n{]+)\s*\{$/;
 
 /** The paths that have a location of their own in the directives. The access list of the host does not hold there. */
 export function ownPaths(text: string) {
 	return [...pieces(text)].flatMap((piece) => {
-		const [, kind = '', word = ''] = LOCATION.exec(piece) ?? [];
-		const path = word.replace(/^(["'])([^]*)\1$/, '$2');
+		const [, , first = '', word = ''] = LOCATION.exec(piece) ?? [];
+		const text = word.replace(/^(["'])([^]*)\1$/, '$2');
+		// Both can stand in one word, such as ~^/$
+		const [, joined = '', rest = text] = first
+			? []
+			: (/^(=|~\*?|\^~)([^]*)$/.exec(text) ?? []);
+		const [kind, path] = [first || joined, rest];
 		// Nobody outside can ask for one with a name.
 		if (!path || (!kind && path.startsWith('@'))) return [];
 		return [
@@ -172,10 +177,19 @@ export function ownPaths(text: string) {
 	});
 }
 
-/** Whether a regular expression can stand for /. One that is only known to nginx may. */
+/** Whether a regular expression can stand for /. One that JavaScript does not read as nginx does may. */
 function fits(path: string) {
+	const text = path
+		// nginx takes this \ away first.
+		.replace(/\\(["'\\])/g, '$1')
+		// A sign behind a \ stands for itself. Of letters and numbers, only those that JavaScript knows are taken below.
+		.replace(
+			/\\([^A-Za-z0-9])/gu,
+			(_, sign: string) => `\\u{${sign.codePointAt(0)?.toString(16)}}`,
+		);
 	try {
-		return new RegExp(path, 'i').test('/');
+		// For nginx, a ] at the start of a set belongs to it.
+		return /\[\^?\]/.test(text) || new RegExp(text, 'iu').test('/');
 	} catch {
 		return true;
 	}

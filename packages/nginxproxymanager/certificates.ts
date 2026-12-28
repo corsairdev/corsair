@@ -9,11 +9,13 @@ import {
 	list,
 	part,
 	record,
+	state,
 	strings,
 } from './shapes';
 import type { Id, Tools } from './tools';
-import { BROWSER, bare, ownPort } from './tools';
+import { BROWSER, bare, ownPort, wait } from './tools';
 import type { Raw, Route } from './transport';
+import { NginxProxyManagerAPIError } from './transport';
 
 const PATH = '/nginx/certificates';
 const USES = {
@@ -89,6 +91,34 @@ async function upload(
 const validate = (args: Loose, tools: Tools) =>
 	upload('/validate', args, tools, { riskLevel: 'read' });
 
+/**
+ * fetch waits five minutes for an answer at most, and a proxy in front often less. A DNS record can take longer, and the server
+ * goes on all the same. Its list has a new certificate from the start, which ends at once until it is there, and goes when there is none.
+ */
+async function later(names: string[], old: Raw[], until: number, tools: Tools) {
+	for (;;) {
+		const one = (await tools.rows(PATH)).find(
+			({ id, domain_names }) =>
+				!old.includes(id) &&
+				[...strings(domain_names)].sort().join() === [...names].sort().join(),
+		);
+		if (!one)
+			return tools.unsure(
+				"the answer took too long, and certificates.list shows no new certificate, so Let's Encrypt gave none. logs.read with source certificates shows why",
+			);
+		if (
+			Date.parse(String(one.expires_on)) - Date.parse(String(one.created_on)) >
+			86_400_000
+		)
+			return certificate(await readOne(one.id, tools));
+		if (Date.now() > until)
+			return tools.unsure(
+				`certificate ${one.id} is still being asked for. It is there once its expires_on lies ahead, and gone from certificates.list when Let's Encrypt gave none`,
+			);
+		await wait(10_000);
+	}
+}
+
 async function request(args: Loose, tools: Tools) {
 	const names = [
 		...new Set(strings(args.domain_names).map((name) => name.toLowerCase())),
@@ -132,11 +162,28 @@ async function request(args: Loose, tools: Tools) {
 				propagation_seconds,
 			})
 		: { key_type, dns_challenge: false };
-	const { reply, stuck } = await tools.change('POST', PATH, {
-		provider: 'letsencrypt',
-		domain_names: names,
-		meta,
-	});
+	const old = (await tools.rows(PATH)).map(({ id }) => id);
+	const until = Date.now() + 300_000 + Number(propagation_seconds ?? 0) * 1000;
+	const { reply, stuck, late } = await tools
+		.change('POST', PATH, {
+			provider: 'letsencrypt',
+			domain_names: names,
+			meta,
+		})
+		.then(
+			(done) => ({ ...done, late: false }),
+			(error) => {
+				if (
+					!(
+						error instanceof NginxProxyManagerAPIError ||
+						(error instanceof ApiError && Number(error.status) > 500)
+					)
+				)
+					throw error;
+				return { reply: undefined, stuck: false, late: true };
+			},
+		);
+	if (late) return later(names, old, until, tools);
 	if (stuck)
 		return tools.unsure(
 			`${await tools.stuck()}. certificates.list shows whether there is a new certificate`,
@@ -233,6 +280,7 @@ async function replace(args: Loose, tools: Tools) {
 	await upload(`/${certificate_id}/upload`, pems, tools);
 	// The server does not tell nginx. A change of a host that uses it does.
 	let [served, barred] = [false, false];
+	let offline: string | undefined;
 	for (const { group, one } of uses.filter(({ one }) => one.enabled)) {
 		if (served) break;
 		const path = `${KINDS[group].path}/${one.id}`;
@@ -244,7 +292,12 @@ async function replace(args: Loose, tools: Tools) {
 				certificate_id: now.id,
 			});
 			if (stuck) return tools.unsure(await tools.stuck());
-			served = true;
+			const { online, problem } = state(await tools.one(path));
+			served = online !== false;
+			if (served) continue;
+			offline = `${KINDS[group].what} ${one.id} is offline, because nginx refuses it: ${problem}`;
+			// One that was offline before says nothing about the new files.
+			if (state(host).online !== false) break;
 		} catch (error) {
 			// A host of somebody else. The next one may do.
 			if (
@@ -256,6 +309,8 @@ async function replace(args: Loose, tools: Tools) {
 		}
 	}
 	const after = await readOne(certificate_id, tools);
+	if (offline && !served)
+		return tools.unsure(`${offline}. The new files are saved`);
 	if (!served && barred)
 		return tools.unsure(
 			'this user may not change a host that uses it, so nginx shows the old one until the next change of any host',
@@ -311,7 +366,7 @@ export async function certificates(
 			return replace(args, tools);
 		default: {
 			const now = certificate(await readOne(certificate_id, tools));
-			tools.named(args.name, now.name, ...now.domain_names);
+			tools.named('name', args.name, now.name, ...now.domain_names);
 			if (now.in_use)
 				tools.stop(
 					'a host still uses this certificate. Give it another one first, or null. certificates.get shows them',

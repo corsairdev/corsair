@@ -1,11 +1,12 @@
 import { refused } from './directives';
-import { everybody, local } from './rules';
+import { everybody, local, nobody } from './rules';
 import type { Group, Loose } from './shapes';
 import {
 	brief,
 	copiesOpen,
 	host,
 	KINDS,
+	line,
 	list,
 	openPaths,
 	ownRoot,
@@ -87,9 +88,10 @@ function cleaned(wanted: Loose, now: Loose): Loose {
 
 /** The page of Nginx Proxy Manager gets no second way in. */
 function notPage(host: Raw, port: Raw, tools: Tools) {
-	if (PAGE.includes(Number(port)) && local(String(host)))
+	// A saved one can have a path behind it.
+	if (PAGE.includes(Number(port)) && local(String(host).split('/')[0] ?? ''))
 		tools.stop(
-			`port ${port} of this server is the page of Nginx Proxy Manager itself. A host for it can be made on that page only`,
+			`port ${port} of this server is the page of Nginx Proxy Manager itself. A way to it can be made or switched on in that page only`,
 		);
 }
 
@@ -157,13 +159,34 @@ async function checked(group: Group, args: Loose, now: Loose, tools: Tools) {
 	if (wanted.access_list_id) await usable(wanted.access_list_id, tools);
 	if (all.access_list_id && ownRoot(all) && args.access_list_id)
 		tools.stop(
-			'this host has a location / of its own in its directives, and an access list does not hold there. Set it on the page of Nginx Proxy Manager',
+			'this host has a location of its own in its directives that takes / or may take it, and an access list does not hold there. Set it on the page of Nginx Proxy Manager',
 		);
 	return wanted;
 }
 
-/** An access list without users and rules lets everybody in. */
-async function usable(list_id: Raw, tools: Tools) {
+/** Refuses an access list that is no lock, unless that is meant, and one that nobody can open. */
+function sound(
+	{ id, items, clients, satisfy_any }: Loose,
+	tools: Tools,
+	open?: Raw,
+) {
+	if (!Array.isArray(items) || !Array.isArray(clients))
+		return tools.stop('the access list could not be read');
+	if (!open && !items.length && !clients.length)
+		tools.stop(
+			`access list ${id} is empty, so it lets everybody in. Add a user or a rule first`,
+		);
+	if (!open && everybody(list(clients)) && (!items.length || satisfy_any))
+		tools.stop(
+			`the rules of access list ${id} let every address in. Change them first`,
+		);
+	if (nobody(list(clients), items.length, satisfy_any))
+		tools.stop(
+			`the rules of access list ${id} let nobody in. Change them first`,
+		);
+}
+
+async function usable(list_id: Raw, tools: Tools, open?: Raw) {
 	const found = await tools.find(`/nginx/access-lists/${list_id}`, {
 		expand: 'items,clients',
 	});
@@ -171,19 +194,35 @@ async function usable(list_id: Raw, tools: Tools) {
 		return tools.stop(
 			`there is no access list ${list_id}. accessLists.list shows them`,
 		);
-	if (!Array.isArray(found.items) || !Array.isArray(found.clients))
-		return tools.stop('the access list could not be read');
-	if (!found.items.length && !found.clients.length)
+	sound(found, tools, open);
+}
+
+/** What was saved long ago, or on the page of the server, passed no check. So a host is looked at as a whole before it goes online again. */
+async function ready(now: Loose, open: Raw, tools: Tools) {
+	const paths = list(now.locations);
+	for (const { forward_host, forward_port } of [now, ...paths])
+		notPage(forward_host, forward_port, tools);
+	const free = openPaths(now);
+	if (free.length && !open)
 		tools.stop(
-			`access list ${list_id} is empty, so it lets everybody in. Add a user or a rule first`,
+			`no access list holds for ${free.join(' and ')} of this host, so EVERYBODY who reaches this server would get there. Give everybody true if that is meant, or an access list first`,
 		);
-	if (
-		everybody(list(found.clients)) &&
-		(!found.items.length || found.satisfy_any)
-	)
-		tools.stop(
-			`the rules of access list ${list_id} let every address in. Change them first`,
+	const own = Number(now.access_list_id);
+	// With the host, a user gets its list also without the permission for lists.
+	if (own > 0)
+		sound(
+			record(
+				(
+					await tools.one(`${KINDS.proxyHosts.path}/${now.id}`, {
+						expand: 'access_list.[items,clients]',
+					})
+				).access_list,
+			),
+			tools,
+			open,
 		);
+	for (const id of new Set(paths.map((one) => Number(one.access_list_id))))
+		if (id > 0 && id !== own) await usable(id, tools, open);
 }
 
 const transports = (value: Loose) =>
@@ -235,10 +274,9 @@ const said = (values: Loose) =>
 		.map(([name, value]) =>
 			name === 'locations' || name === 'advanced_config'
 				? `${name} as in auditLog.list`
-				: `${name} ${Array.isArray(value) ? value.join(' ') : value || 'none'}`.slice(
-						0,
-						200,
-					),
+				: line(
+						`${name} ${Array.isArray(value) ? value.join(' ') : value || 'none'}`,
+					).slice(0, 200),
 		)
 		.join(', ');
 
@@ -266,8 +304,13 @@ async function save(group: Group, now: Loose, wanted: Loose, tools: Tools) {
 		tools.stop(
 			'somebody else changed the paths of this host just now. Look at them again, and then send the change',
 		);
+	// The four of HTTPS go off with the certificate, without having been asked for.
 	tools.before = said(
-		Object.fromEntries(Object.keys(wanted).map((name) => [name, old[name]])),
+		Object.fromEntries(
+			Object.entries(old).filter(
+				([name]) => name in wanted || !same({ [name]: sent[name] }, old),
+			),
+		),
 	);
 	const { stuck } = await tools.change('PUT', target, sent);
 	const after = await readHost(group, now.id, tools);
@@ -490,21 +533,20 @@ export async function hosts(
 	const now = await readHost(group, id, tools);
 	if (verb === 'get') return host(group, now);
 	if (['delete', 'disable', 'enable'].includes(String(verb))) {
-		if (group === 'streams') tools.named(rest.incoming_port, now.incoming_port);
-		else tools.named(rest.domain_name, ...strings(now.domain_names));
+		if (group === 'streams')
+			tools.named('port', rest.incoming_port, now.incoming_port);
+		else tools.named('name', rest.domain_name, ...strings(now.domain_names));
 	}
 	const rank = await notMine(group, now, tools);
 	if (verb === 'delete') return remove(group, now, tools);
 	if (verb === 'disable') return toggle(group, now, false, tools);
 	if (verb === 'enable') {
 		if (!now.enabled) {
-			if (group === 'streams') await freePort(now, tools);
-			else tools.keepWay(strings(now.domain_names), rank);
-			const open = group === 'proxyHosts' ? openPaths(now) : [];
-			if (open.length && !rest.everybody)
-				tools.stop(
-					`no access list holds for ${open.join(' and ')} of this host, so EVERYBODY who reaches this server would get there. Give everybody true if that is meant, or an access list first`,
-				);
+			if (group === 'streams') {
+				notPage(now.forwarding_host, now.forwarding_port, tools);
+				await freePort(now, tools);
+			} else tools.keepWay(strings(now.domain_names), rank);
+			if (group === 'proxyHosts') await ready(now, rest.everybody, tools);
 		}
 		return toggle(group, now, true, tools);
 	}

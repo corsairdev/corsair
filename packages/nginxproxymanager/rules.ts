@@ -1,4 +1,5 @@
 import type { Loose } from './shapes';
+import type { Raw } from './transport';
 
 type Range = { six: boolean; from: bigint; to: bigint };
 const EVERYBODY: Range[] = [
@@ -59,18 +60,42 @@ function covered({ six, from, to }: Range, by: Range[]) {
 	return next > to;
 }
 
-/** The addresses that a visitor can have. */
-const VISITORS: Range[] = [
-	{ six: false, from: 1n << 24n, to: (224n << 24n) - 1n },
-	{ six: true, from: 1n << 125n, to: (1n << 126n) - 1n },
+/** What is left of some addresses without this range. */
+const without = (all: Range[], one: Range) =>
+	all.flatMap((part) =>
+		one.six !== part.six || one.to < part.from || one.from > part.to
+			? [part]
+			: [
+					...(part.from < one.from ? [{ ...part, to: one.from - 1n }] : []),
+					...(part.to > one.to ? [{ ...part, from: one.to + 1n }] : []),
+				],
+	);
+
+/** The addresses that a visitor from elsewhere can have. */
+const VISITORS: Range[][] = [
+	[
+		{ six: false, from: 1n << 24n, to: (127n << 24n) - 1n },
+		{ six: false, from: 128n << 24n, to: (224n << 24n) - 1n },
+	],
+	[{ six: true, from: 1n << 125n, to: (1n << 126n) - 1n }],
 ];
-/** Whether the allowed addresses together are all there are, as 0.0.0.0/1 and 128.0.0.0/1 are. */
-export function everybody(rules: Loose[]) {
-	const allowed = rules
-		.filter(({ directive }) => directive === 'allow')
-		.flatMap(({ address }) => ranges(String(address)));
-	return VISITORS.some((all) => covered(all, allowed));
-}
+/** Whether these rules let every address in, as 0.0.0.0/1 and 128.0.0.0/1 do together. The first one that fits an address counts, so a deny before them is a limit. */
+export const everybody = (rules: Loose[]) =>
+	VISITORS.some((all) => {
+		// Those whom no rule has fitted yet.
+		let rest = all;
+		for (const { directive, address } of rules) {
+			const next = ranges(String(address)).reduce(without, rest);
+			if (
+				directive === 'deny' &&
+				(next.length !== rest.length ||
+					next.some((one, at) => one !== rest[at]))
+			)
+				return false;
+			rest = next;
+		}
+		return !rest.length;
+	});
 
 const HERE = [
 	'127.0.0.0/8',
@@ -90,7 +115,8 @@ export function local(host: string) {
 
 /** Whether these rules let anybody in. The first one that fits an address counts. */
 export function lets(rules: Loose[]) {
-	const denied: Range[] = [];
+	// nginx looks for an IPv4 address in the rules for IPv4 alone, also when it is written as ::ffff:10.0.0.1.
+	const denied: Range[] = ranges('::ffff:0:0/96');
 	for (const { directive, address } of rules) {
 		const found = ranges(String(address));
 		// Something that cannot be read may let somebody in.
@@ -103,3 +129,7 @@ export function lets(rules: Loose[]) {
 	}
 	return false;
 }
+
+/** Whether nobody gets in: no address does, and a password alone is not enough. */
+export const nobody = (rules: Loose[], users: number, satisfy_any: Raw) =>
+	rules.length > 0 && !lets(rules) && !(satisfy_any && users);

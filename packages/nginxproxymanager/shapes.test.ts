@@ -142,6 +142,34 @@ describe('directives of nginx', () => {
 		['location ^~ / {}', [['^~ /', true]]],
 		['location ~ "^/$" {}', [['~ ^/$', true]]],
 		['location ~* (?i)x {}', [['~* (?i)x', true]]],
+		// JavaScript reads these otherwise than nginx does, and each of them takes / there.
+		...[
+			'\\A/\\z',
+			'\\\\A/\\\\z',
+			'^[[:punct:]]$',
+			'^\\Q/\\E$',
+			'^[]/]$',
+			'^\\h*/$',
+			'"^\\x{2f}$"',
+		].map((path) => [
+			`location ~ ${path} {}`,
+			[[`~ ${path.replace(/"/g, '')}`, true]],
+		]),
+		['location "~" "^/$" {}', [['~ ^/$', true]]],
+		[
+			'location "~^/$" {} location =/ {}',
+			[
+				['~ ^/$', true],
+				['= /', true],
+			],
+		],
+		[
+			'location ~ \\.php$ {} location ~ ^/\\-\\_/[\\w\\-]+\\.(js|css)$ {}',
+			[
+				['~ \\.php$', false],
+				['~ ^/\\-\\_/[\\w\\-]+\\.(js|css)$', false],
+			],
+		],
 		[
 			'location ~ \\.php$ {}\nlocation /api/ { location /api/a {} }',
 			[
@@ -202,6 +230,23 @@ describe('lines of a log', () => {
 			'c',
 		]));
 
+	it('hides the short end of a key without its marks', () => {
+		const [long, short] = ['A'.repeat(64), `${'B'.repeat(24)}==`];
+		expect(log(['a', long, short, 'done', short])).toEqual([
+			'a',
+			'[hidden]',
+			'[hidden]',
+			'done',
+			short,
+		]);
+		expect(log([long, long, 'B', 'b c'])).toEqual([
+			'[hidden]',
+			'[hidden]',
+			'[hidden]',
+			'b c',
+		]);
+	});
+
 	it('stays fast on long lines', () => {
 		const start = Date.now();
 		for (const text of [
@@ -241,6 +286,11 @@ describe('rules for addresses', () => {
 		[['-10.0.0.0/8', '+10.0.0.1', '+fd00::1'], true],
 		[['-fd00::/8', '+fd12:3::4/64'], false],
 		[['-::ffff:10.0.0.0/104', '+::ffff:10.0.0.1'], false],
+		// nginx looks for an IPv4 address in the rules for IPv4 alone.
+		[['+::ffff:127.0.0.1'], false],
+		[['+::ffff:0:0/96', '+::ffff:10.0.0.1'], false],
+		[['+::ffff:10.0.0.1', '+10.0.0.1'], true],
+		[['+::/1'], true],
 		[['-all', '+10.0.0.1', '+fd00::1'], false],
 		[['-10.0.0.1'], false],
 		[['-all', '+proxy.example.org'], true],
@@ -268,6 +318,13 @@ describe('rules for addresses', () => {
 		[['+::/1', '+8000::/1'], true],
 		[['+2000::/3'], true],
 		[['+0.0.0.0/1', '-128.0.0.0/1'], false],
+		// The first rule that fits counts, so a deny in front is a limit, and one behind is none.
+		[['-10.0.0.0/8', '+0.0.0.0/1', '+128.0.0.0/1'], false],
+		[['+10.0.0.0/8', '-10.0.0.0/8', '+0.0.0.0/1', '+128.0.0.0/1'], true],
+		[['+0.0.0.0/1', '-10.0.0.0/8', '+128.0.0.0/1'], true],
+		[['-10.0.0.0/8', '+0.0.0.0/1', '+128.0.0.0/1', '+2000::/3'], true],
+		// Nobody comes from there.
+		[['-127.0.0.0/8', '+0.0.0.0/1', '+128.0.0.0/1'], true],
 		[['+0.0.0.0/1'], false],
 		[['+10.0.0.0/8', '+172.16.0.0/12', '+192.168.0.0/16', '+fd00::/8'], false],
 		[[], false],

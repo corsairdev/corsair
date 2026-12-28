@@ -737,7 +737,7 @@ export const nginxproxymanagerEndpointInputSchemas = {
 			.literal(true)
 			.optional()
 			.describe(
-				'true says that everybody who reaches this server may get in. Needed when the host, or a part of it, has no access list',
+				'true says that everybody who reaches this server may get in. Needed when the host, or a part of it, has no access list, or one that lets everybody in',
 			),
 	}),
 	'proxyHosts.disable': z.strictObject({

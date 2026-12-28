@@ -8,7 +8,8 @@ import { fault, NginxProxyManagerAPIError } from './transport';
 
 export type Id = keyof typeof Routes;
 
-const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
+export const wait = (ms: number) =>
+	new Promise((resolve) => setTimeout(resolve, ms));
 
 /** A name in one form. The dot that may end it changes nothing. */
 export const bare = (name: string) => name.toLowerCase().replace(/\.$/, '');
@@ -58,6 +59,7 @@ export class Tools {
 	}
 
 	/** What comes out of the operation when it fails: a status only while nothing was changed. */
+	// Anything can be thrown, so no narrower type would be true.
 	told(error: unknown) {
 		if (!this.changed) return error;
 		const words =
@@ -75,6 +77,7 @@ export class Tools {
 	}
 
 	/** The words of an error, to go on with. */
+	// It comes out of a catch, where anything can have been thrown.
 	why(error: unknown) {
 		return String(record(record(error).body).message).replace(
 			/\.( (Nothing was changed|Check the outcome before retrying)\.)*$/,
@@ -94,11 +97,11 @@ export class Tools {
 		);
 	}
 
-	/** Whoever approves a change sees only what was sent, and there an id is a bare number. So a name goes along, and has to fit. */
-	named(given: Raw, ...has: Raw[]) {
+	/** Whoever approves a change sees only what was sent, and there an id is a bare number. So a name goes along, and has to fit. It can be that of a person, so the error repeats none. */
+	named(what: 'name' | 'port' | 'email', given: Raw, ...has: Raw[]) {
 		if (!has.some((one) => bare(String(one)) === bare(String(given))))
 			this.stop(
-				`the record with this id is ${has.join(', ')}, not ${given}. Look at it again, and send what belongs together`,
+				`the record with this id has another ${what} than the one given. ${groupOf(this.id)}.get shows it`,
 			);
 	}
 

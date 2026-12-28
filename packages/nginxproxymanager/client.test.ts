@@ -727,6 +727,37 @@ describe('hosts', () => {
 		});
 	});
 
+	it('says all that goes off with a certificate, and no secret of an old address', async () => {
+		Object.assign(lists[PROXY]![1], {
+			certificate_id: 4,
+			ssl_forced: true,
+			http2_support: true,
+		});
+		first = (at) =>
+			at === `GET ${PROXY}/2` && wrote().length
+				? no(403, 'Permission Denied')
+				: undefined;
+		await unclear(
+			'proxyHosts.update',
+			{ host_id: 2, certificate_id: null },
+			'Before: certificate_id 4, ssl_forced true, http2_support true.',
+		);
+		calls = [];
+		lists[REDIRECTIONS]![0].forward_domain_name =
+			'www.example.org/a?token=own-secret';
+		first = (at) =>
+			at === `GET ${REDIRECTIONS}/1` && wrote().length
+				? no(403, 'Permission Denied')
+				: undefined;
+		const { message } = await failure('redirectionHosts.update', {
+			host_id: 1,
+			forward_domain_name: 'new.example.org',
+		});
+		expect(message).toContain(
+			'Before: forward_domain_name www.example.org/a?[hidden].',
+		);
+	});
+
 	it('puts the old values back when nginx refuses the new ones', async () => {
 		bad = ({ forward_port }) =>
 			forward_port === 9 ? 'nginx: [emerg] no' : undefined;
@@ -878,7 +909,16 @@ describe('hosts', () => {
 			access_list: 'Family',
 			access_list_open_paths: ['/open'],
 		});
-		for (const place of ['/', '= /', '^~ /', '~ ^/', '~* "^/(?:a|b)?$"']) {
+		for (const place of [
+			'/',
+			'= /',
+			'^~ /',
+			'~ ^/',
+			'~* "^/(?:a|b)?$"',
+			'~ \\A/\\z',
+			'"~" "^/$"',
+			'~^/$',
+		]) {
 			Object.assign(lists[PROXY]![1], {
 				access_list_id: 0,
 				advanced_config: `gzip on;\nlocation ${place} {\n  return 200;\n}`,
@@ -1249,6 +1289,151 @@ describe('what everybody may get to', () => {
 		});
 	});
 
+	it('switches a host on only when every path of it has a list or that is said', async () => {
+		const APP = { host_id: 2, domain_name: 'app.example.org' };
+		const path = (one: string, access_list_id?: number) => ({
+			path: one,
+			forward_scheme: 'http',
+			forward_host: '10.0.0.7',
+			forward_port: 1,
+			forward_path: '',
+			advanced_config: '',
+			access_list_id,
+		});
+		Object.assign(lists[PROXY]![1], {
+			access_list_id: 0,
+			enabled: false,
+			locations: [path('/', 3), path('/open'), path('/shut', 3)],
+			advanced_config: 'location /own { return 200; }',
+		});
+		await refused(
+			'proxyHosts.enable',
+			APP,
+			'no access list holds for /own and /open of this host',
+		);
+		expect(
+			(await run('proxyHosts.get', { host_id: 2 })).access_list_open_paths,
+		).toEqual(['/own', '/open']);
+		expect(
+			await run('proxyHosts.enable', { ...APP, everybody: true }),
+		).toMatchObject({ changed: true, enabled: true });
+		// Without a list of its own, a path has that of the host.
+		Object.assign(lists[PROXY]![1], {
+			access_list_id: 3,
+			enabled: false,
+			advanced_config: '',
+		});
+		expect(await run('proxyHosts.enable', APP)).toMatchObject({
+			changed: true,
+			enabled: true,
+		});
+	});
+
+	it('looks at the rules of the lists before a host goes online', async () => {
+		const APP = { host_id: 2, domain_name: 'app.example.org' };
+		const halves = ['0.0.0.0/1', '128.0.0.0/1'].map((address) => ({
+			directive: 'allow',
+			address,
+		}));
+		const deny = [{ directive: 'deny', address: '10.0.0.1' }];
+		lists[LISTS]!.push(
+			people(7, { items: [], clients: halves }),
+			people(8, { items: [], clients: deny }),
+			people(9, { items: [], clients: [] }),
+		);
+		for (const at of ['host', 'path'])
+			for (const [id, why] of [
+				[7, 'let every address in'],
+				[8, 'let nobody in'],
+				[9, 'lets everybody in'],
+			] as const) {
+				calls = [];
+				Object.assign(lists[PROXY]![1], {
+					enabled: false,
+					access_list_id: at === 'host' ? id : 3,
+					locations: at === 'host' ? [] : [{ path: '/a', access_list_id: id }],
+				});
+				await refused('proxyHosts.enable', APP, why);
+				// Nobody means to switch on what nobody gets into.
+				if (id === 8)
+					await refused('proxyHosts.enable', { ...APP, everybody: true }, why);
+				else
+					expect(
+						await run('proxyHosts.enable', { ...APP, everybody: true }),
+					).toMatchObject({ enabled: true });
+			}
+		// A user without the permission for lists still gets the one of the host, with the host.
+		calls = [];
+		Object.assign(lists[PROXY]![1], {
+			enabled: false,
+			access_list_id: 3,
+			locations: [],
+		});
+		first = (at) =>
+			at.startsWith(`GET ${LISTS}`) ? no(403, 'Permission Denied') : undefined;
+		expect(await run('proxyHosts.enable', APP)).toMatchObject({
+			changed: true,
+			enabled: true,
+		});
+	});
+
+	it('gives a host no list that nobody can open', async () => {
+		lists[LISTS]!.push(
+			people(8, {
+				items: [],
+				clients: [{ directive: 'deny', address: '10.0.0.1' }],
+			}),
+		);
+		await refused(
+			'proxyHosts.update',
+			{ host_id: 2, access_list_id: 8 },
+			'access list 8 let nobody in',
+		);
+		await refused(
+			'proxyHosts.saveLocation',
+			{ ...PATH, access_list_id: 8 },
+			'access list 8 let nobody in',
+		);
+		// With satisfy_any, the password is enough.
+		lists[LISTS]!.push(
+			people(9, {
+				satisfy_any: true,
+				clients: [{ directive: 'deny', address: '10.0.0.1' }],
+			}),
+		);
+		expect(
+			await run('proxyHosts.update', { host_id: 2, access_list_id: 9 }),
+		).toMatchObject({ changed: true });
+	});
+
+	it('switches nothing on that leads to its own page', async () => {
+		const APP = { host_id: 2, domain_name: 'app.example.org', everybody: true };
+		const why = 'is the page of Nginx Proxy Manager itself';
+		Object.assign(lists[PROXY]![1], {
+			enabled: false,
+			forward_host: '127.0.0.1',
+			forward_port: 81,
+		});
+		await refused('proxyHosts.enable', APP, why);
+		Object.assign(lists[PROXY]![1], {
+			forward_host: '10.0.0.5',
+			locations: [
+				{ path: '/npm', forward_host: 'localhost/api', forward_port: '3000' },
+			],
+		});
+		await refused('proxyHosts.enable', APP, why);
+		Object.assign(lists[STREAMS]![0], {
+			enabled: false,
+			forwarding_host: '::1',
+			forwarding_port: 3000,
+		});
+		await refused('streams.enable', { stream_id: 1, incoming_port: 5432 }, why);
+		Object.assign(lists[STREAMS]![0], { forwarding_port: 3001 });
+		expect(
+			await run('streams.enable', { stream_id: 1, incoming_port: 5432 }),
+		).toMatchObject({ changed: true });
+	});
+
 	it.each([
 		['127.0.0.1', 81],
 		['127.9.9.9', 3000],
@@ -1298,9 +1483,25 @@ describe('what everybody may get to', () => {
 		await refused(
 			'accessLists.delete',
 			{ list_id: 7, name: 'Family' },
-			'does not see the proxy hosts of others',
+			'does not see all proxy hosts',
 		);
 		me.permissions.visibility = 'all';
+		// The right to see everything says nothing about proxy hosts, which can be hidden all the same.
+		lists[PROXY]![1].locations = [{ path: '/a', access_list_id: 7 }];
+		first = (at) =>
+			at === `GET ${PROXY}` ? no(403, 'Permission Denied') : undefined;
+		await refused(
+			'accessLists.delete',
+			{ list_id: 7, name: 'Family' },
+			'does not see all proxy hosts',
+		);
+		first = () => undefined;
+		await refused(
+			'accessLists.delete',
+			{ list_id: 7, name: 'Family' },
+			'proxy host 2 uses this access list',
+		);
+		lists[PROXY]![1].locations = [];
 		expect(
 			await run('accessLists.delete', { list_id: 7, name: 'Family' }),
 		).toBeNull();
@@ -1318,6 +1519,14 @@ describe('what everybody may get to', () => {
 			{ name: 'New', satisfy_any: false, rules: halves },
 			why,
 		);
+		// A deny before them is a limit.
+		expect(
+			await run('accessLists.setRules', {
+				list_id: 3,
+				rules: [{ directive: 'deny', address: '10.0.0.0/8' }, ...halves],
+			}),
+		).toMatchObject({ changed: true });
+		calls = [];
 		lists[LISTS]!.push(
 			people(7, { clients: halves, satisfy_any: true }),
 			people(8, { clients: halves }),
@@ -1355,7 +1564,25 @@ describe('the name beside the number', () => {
 		['users.delete', { user_id: 2 }, { email: 'sam@example.org' }],
 	] as [Id, object, object][])('has to fit in %s', async (id, key, other) => {
 		expect(taken(id, key)).toBe(false);
-		await refused(id, { ...key, ...other }, `not ${Object.values(other)[0]}`);
+		const [[field, given]] = Object.entries(other) as [
+			[string, string | number],
+		];
+		await refused(
+			id,
+			{ ...key, ...other },
+			`the record with this id has another ${field === 'email' ? 'email' : field === 'incoming_port' ? 'port' : 'name'} than the one given. ${id.split('.')[0]}.get shows it. Nothing was changed.`,
+		);
+		// It can be that of a person.
+		const { message } = await failure(id, { ...key, ...other });
+		for (const value of [
+			given,
+			'kim@example.org',
+			'example.org',
+			'Family',
+			'Office',
+			'5432',
+		])
+			expect(message).not.toContain(String(value));
 	});
 
 	it('may be any name of a certificate', async () => {
@@ -1722,6 +1949,69 @@ describe('certificates', () => {
 		expect(message).not.toContain('secret-path');
 	});
 
+	it('goes on looking for a certificate that takes longer than an answer may', async () => {
+		const ASK = {
+			domain_names: ['b.example.org', 'a.example.org'],
+			dns: {
+				provider: 'cloudflare',
+				credentials: 'x',
+				propagation_seconds: 600,
+			},
+		};
+		const NOW = '2026-12-28 10:00:00';
+		let looks = 0;
+		let ends: () => void = () => undefined;
+		let gone: () => Response = () => {
+			throw new TypeError('fetch failed');
+		};
+		first = (at) => {
+			if (at === `POST ${CERTS}`) {
+				// The server puts it into its list first, and goes on when nobody waits any more.
+				lists[CERTS]!.push(
+					cert(6, {
+						domain_names: ['a.example.org', 'b.example.org'],
+						created_on: NOW,
+						expires_on: NOW,
+					}),
+				);
+				return gone();
+			}
+			if (at === `GET ${CERTS}` && lists[CERTS]!.length > 2 && ++looks === 4)
+				ends();
+			return undefined;
+		};
+		ends = () => (lists[CERTS]!.at(-1)!.expires_on = '2027-03-28 10:00:00');
+		expect(await run('certificates.request', ASK)).toMatchObject({
+			certificate_id: 6,
+			expires_on: '2027-03-28 10:00:00',
+		});
+		expect([looks, wrote().length]).toEqual([4, 1]);
+		// A proxy in front that waits less says 504.
+		lists[CERTS]!.pop();
+		looks = 0;
+		gone = () => new Response('<html>', { status: 504 });
+		ends = () => lists[CERTS]!.pop();
+		await unclear(
+			'certificates.request',
+			ASK,
+			"so Let's Encrypt gave none. logs.read with source certificates",
+		);
+		// It ends ten minutes and five minutes after the start.
+		const start = Date.now();
+		looks = 0;
+		const clock = jest
+			.spyOn(Date, 'now')
+			.mockImplementation(() => start + looks * 100_000);
+		ends = () => undefined;
+		await unclear(
+			'certificates.request',
+			ASK,
+			'certificate 6 is still being asked for',
+		);
+		clock.mockRestore();
+		expect(looks).toBe(10);
+	});
+
 	it('renews only what can be renewed', async () => {
 		expect(
 			await run('certificates.renew', { certificate_id: 4 }),
@@ -1784,6 +2074,26 @@ describe('certificates', () => {
 			{ certificate_id: 5, ...PEMS },
 			'nginx shows the old one',
 		);
+		// The server says yes and takes the host offline.
+		calls = [];
+		first = () => undefined;
+		bad = ({ certificate_id }) =>
+			certificate_id === 5
+				? 'nginx: [emerg] unknown directive "foo" in /data/nginx/proxy_host/6.conf:20'
+				: undefined;
+		await unclear(
+			'certificates.replaceCustom',
+			{ certificate_id: 5, ...PEMS },
+			'proxy host 6 is offline, because nginx refuses it: unknown directive "foo". The new files are saved. Check the outcome',
+		);
+		// Another host that works serves it all the same.
+		lists[PROXY]!.push(proxy(7, 'office2.example.org', { certificate_id: 5 }));
+		bad = ({ id }) => (id === 6 ? 'nginx: [emerg] no' : undefined);
+		expect(
+			await run('certificates.replaceCustom', { certificate_id: 5, ...PEMS }),
+		).toMatchObject({ changed: true });
+		lists[PROXY]!.pop();
+		bad = () => undefined;
 		// Somebody gives the host another certificate during the upload.
 		calls = [];
 		first = (at) => {
