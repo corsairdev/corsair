@@ -1,0 +1,228 @@
+displayName: Hardcover
+domain: hardcover.app
+description: Look up books and keep your Hardcover library, reading progress, journal, lists and goals up to date.
+category: entertainment
+docsUrl: https://docs.hardcover.app/api/getting-started/
+recommendedAuth: oauth_2
+authInstructions:
+  oauth_2: In Hardcover, open Settings, Hardcover API, Developer Apps and create a web app (server-side) with your Corsair redirect URL and the scopes listed in the overview.
+    Copy its client ID and client secret.
+  managed: Managed sign-in requires a Corsair app registration and a Hub provider for hardcover. Until both are enabled, use your own OAuth app.
+overviewNote: 'In Hardcover, open **Settings**, **Hardcover API**, **Developer Apps** and create a **web app (server-side)** with the redirect URL from Corsair. Hardcover asks
+  not to paste personal access tokens into apps, so this plugin signs in with OAuth only.
+
+
+  Find a book with catalog.search or editions.findByIsbn, then use its `book_id`. A book in your library also has an entry of its own, the `user_book_id`: library.getBook returns
+  it, with every time you read the book. Changes take the `user_book_id`.
+
+
+  New journal entries, lists and goals are private. To share a journal entry or a list, use journal.setPrivacy or lists.setPrivacy. To share a goal, use goals.update, which
+  takes the whole goal with its `privacy_setting_id`. The plugin reads your own library only, not that of other people.
+
+
+  Hardcover''s [API rules](https://hardcover.app/pages/policies) allow an app like this your own data and facts about books, editions, authors, series, characters and publishers.
+  They don''t allow the ratings, reviews, lists or tags of other readers, or links to Hardcover''s images. So replies have no average ratings, reader counts, trending books,
+  tags, moods or cover addresses, and catalog.search returns IDs to read with books.getMany.
+
+
+  Lists return 25 records unless you set `limit`.
+
+
+  Hardcover allows 60 requests a minute and 5,000 a day on a free account. Its rules don''t allow using the data to train public or commercial language models.
+
+
+  Scopes for an OAuth application: `read:catalog`, `read:me:content`, `read:library`, `read:journal`, `read:lists`, `read:goals`, `read:notifications`, `write:library`, `write:reviews`,
+  `write:lists`, `write:goals`, `offline_access`.'
+examples:
+  read:
+    path: account.get
+    title: Read the Hardcover user this connection acts as
+    args: {}
+  write:
+    path: library.addBook
+    title: Put a book in your library
+    args:
+      body:
+        book_id: 427578
+        status_id: 1
+apiExamples:
+  catalog.search:
+    args:
+      query: the hobbit
+      query_type: book
+      per_page: 5
+      page: 1
+  books.get:
+    args:
+      book_id: 427578
+  books.getMany:
+    args:
+      book_ids:
+      - 427578
+  books.listEditions:
+    args:
+      book_id: 427578
+      limit: 5
+  editions.get:
+    args:
+      edition_id: 30400001
+  editions.findByIsbn:
+    args:
+      isbn: '9780547928227'
+  authors.get:
+    args:
+      author_id: 132305
+  authors.listBooks:
+    args:
+      author_id: 132305
+      limit: 10
+  series.get:
+    args:
+      series_id: 1130
+  series.listBooks:
+    args:
+      series_id: 1130
+      limit: 25
+  characters.get:
+    args:
+      character_id: 77
+  publishers.get:
+    args:
+      publisher_id: 4
+  library.list:
+    args:
+      status_id: 2
+      updated_since: '2026-12-01'
+      limit: 10
+  library.getBook:
+    args:
+      book_id: 427578
+  library.addBook:
+    args:
+      body:
+        book_id: 427578
+        status_id: 1
+  library.update:
+    args:
+      user_book_id: 456
+      body:
+        status_id: 3
+        rating: 4.5
+  library.publishReview:
+    args:
+      user_book_id: 456
+      body:
+        review_markdown: A **lovely** adventure.
+        review_has_spoilers: false
+  library.setPrivacy:
+    args:
+      user_book_id: 456
+      body:
+        privacy_setting_id: 3
+  library.removeBook:
+    args:
+      user_book_id: 456
+  reads.add:
+    args:
+      user_book_id: 456
+      body:
+        started_at: '2018-06-01'
+        finished_at: '2018-06-30'
+        finished_at_precision: 2
+  reads.update:
+    args:
+      read_id: 123
+      body:
+        progress_pages: 142
+  reads.delete:
+    args:
+      read_id: 123
+  journal.listForBook:
+    args:
+      book_id: 427578
+      limit: 25
+  journal.add:
+    args:
+      body:
+        book_id: 427578
+        event: note
+        entry: Reread before the film.
+  journal.update:
+    args:
+      journal_id: 789
+      body:
+        entry: Rereading this one every summer.
+  journal.setPrivacy:
+    args:
+      journal_id: 789
+      body:
+        privacy_setting_id: 2
+  journal.delete:
+    args:
+      journal_id: 789
+  lists.list:
+    args:
+      limit: 25
+  lists.get:
+    args:
+      list_id: 55
+  lists.create:
+    args:
+      body:
+        name: Winter reading
+  lists.update:
+    args:
+      list_id: 55
+      body:
+        ranked: true
+  lists.setPrivacy:
+    args:
+      list_id: 55
+      body:
+        privacy_setting_id: 1
+  lists.delete:
+    args:
+      list_id: 55
+  lists.addBookToShared:
+    args:
+      body:
+        list_id: 55
+        book_id: 427578
+  lists.removeBook:
+    args:
+      list_book_id: 901
+  goals.list:
+    args:
+      limit: 25
+  goals.create:
+    args:
+      body:
+        description: 2027 reading goal
+        metric: book
+        goal: 24
+        start_date: '2027-01-01'
+        end_date: '2027-12-31'
+        conditions: {}
+  goals.update:
+    args:
+      goal_id: 12
+      body:
+        description: 2027 reading goal
+        metric: book
+        goal: 30
+        start_date: '2027-01-01'
+        end_date: '2027-12-31'
+        conditions: {}
+        privacy_setting_id: 3
+        archived: false
+  goals.delete:
+    args:
+      goal_id: 12
+  notifications.list:
+    args:
+      limit: 10
+  lists.addBook:
+    args:
+      body:
+        list_id: 55
+        book_id: 427578

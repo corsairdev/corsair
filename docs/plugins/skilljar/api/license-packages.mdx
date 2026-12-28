@@ -1,0 +1,271 @@
+---
+title: "Skilljar API: License Packages"
+sidebarTitle: "License Packages"
+description: "Skilljar API reference for License Packages: 5 `skilljar.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Skilljar API reference](/plugins/skilljar/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## addStudent
+
+`licensePackages.addStudent`
+
+Give a student a seat in a license package. It uses up a seat and enrolls them in what the package holds without a payment, which can email them. An email address Skilljar does not know can invite that person to the domain.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.skilljar.api.licensePackages.addStudent({
+	license_package_id: 'x5z1a8s3df9',
+	student: { id: 'u7k2m9x4qz1' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `license_package_id` | `string` | Yes | License package ID, from licensePackages.list |
+| `student` | `object` | Yes | The student, by id from students.list or by email |
+
+<AccordionGroup>
+<Accordion title="student full type">
+
+```text
+{
+  id: string
+} | {
+  email: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `student` | `object \| null` | No | — |
+| `enrolled_at` | `string \| number \| null` | No | — |
+| `active` | `boolean \| number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="student full type">
+
+```text
+{
+  id?: string | number | null,
+  email?: string | number | null,
+  first_name?: string | number | null,
+  last_name?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`licensePackages.get`
+
+Get one license package with its dates, offers and how many seats are left.
+
+**Risk:** `read`
+
+```ts
+await corsair.skilljar.api.licensePackages.get({ license_package_id: 'x5z1a8s3df9' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `license_package_id` | `string` | Yes | License package ID, from licensePackages.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `name` | `string \| number \| null` | No | — |
+| `license_count` | `number \| string \| null` | No | — |
+| `tracking_id` | `string \| number \| null` | No | — |
+| `start_date` | `string \| number \| null` | No | — |
+| `end_date` | `string \| number \| null` | No | — |
+| `domain_id` | `string \| number \| null` | No | — |
+| `license_seats_remaining` | `number \| string \| null` | No | — |
+| `offer_ids` | `(string \| number)[] \| null` | No | — |
+| `max_unique_seats` | `number \| string \| null` | No | — |
+
+
+
+---
+
+## list
+
+`licensePackages.list`
+
+List the license packages, which are sets of seats sold to a customer, with how many are left. Only for organizations with license packages.
+
+**Risk:** `read`
+
+```ts
+await corsair.skilljar.api.licensePackages.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | Which page of the results. The first one if left out |
+| `page_size` | `number` | No | How many on one page. 100 or 250 if left out |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `count` | `number \| string \| null` | No | — |
+| `next` | `string \| number \| null` | No | — |
+| `previous` | `string \| number \| null` | No | — |
+| `results` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null,
+  license_count?: number | string | null,
+  tracking_id?: string | number | null,
+  start_date?: string | number | null,
+  end_date?: string | number | null,
+  domain_id?: string | number | null,
+  license_seats_remaining?: number | string | null,
+  offer_ids?: (string | number)[] | null,
+  max_unique_seats?: number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listStudents
+
+`licensePackages.listStudents`
+
+List the students with a seat in a license package.
+
+**Risk:** `read`
+
+```ts
+await corsair.skilljar.api.licensePackages.listStudents({ license_package_id: 'x5z1a8s3df9' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `license_package_id` | `string` | Yes | License package ID, from licensePackages.list |
+| `page` | `number` | No | Which page of the results. The first one if left out |
+| `page_size` | `number` | No | How many on one page. 100 or 250 if left out |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `count` | `number \| string \| null` | No | — |
+| `next` | `string \| number \| null` | No | — |
+| `previous` | `string \| number \| null` | No | — |
+| `results` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  id?: string | number | null,
+  student?: {
+    id?: string | number | null,
+    email?: string | number | null,
+    first_name?: string | number | null,
+    last_name?: string | number | null
+  } | null,
+  enrolled_at?: string | number | null,
+  active?: boolean | number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateStudent
+
+`licensePackages.updateStudent`
+
+Switch the seat of a student in a license package on or off. Off takes away what the package gave them.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.skilljar.api.licensePackages.updateStudent({ license_package_id: 'x5z1a8s3df9', student_id: 'u7k2m9x4qz1', active: true });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `license_package_id` | `string` | Yes | License package ID, from licensePackages.list |
+| `student_id` | `string` | Yes | Student ID, from licensePackages.listStudents |
+| `active` | `boolean` | Yes | false takes the seat away |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `student` | `object \| null` | No | — |
+| `enrolled_at` | `string \| number \| null` | No | — |
+| `active` | `boolean \| number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="student full type">
+
+```text
+{
+  id?: string | number | null,
+  email?: string | number | null,
+  first_name?: string | number | null,
+  last_name?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

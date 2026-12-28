@@ -1,0 +1,622 @@
+---
+title: "Guesty API: Channel Commissions"
+sidebarTitle: "Channel Commissions"
+description: "Guesty API reference for Channel Commissions: 11 `guesty.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Guesty API reference](/plugins/guesty/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`channelCommissions.create`
+
+Creates a single channel commission for a channel and source. Omit unitTypeId for an account-level commission. Provide unitTypeId for a listing-level commission. When the level is ACCOUNT, account-level commissions are used instead. commission, tax, and isPreDeduct are optional.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.guesty.api.channelCommissions.create({
+	body: {
+		channel: 'bookingCom',
+		source: 'bookingCom',
+		commission: {
+			value: 5,
+			of: ['ACCOMMODATION_FARE', 'CLEANING_FEE'],
+		},
+		tax: 10,
+		isPreDeduct: false,
+		unitTypeId: '623892d57f4f56afcb25587c',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  unitTypeId?: number | string,
+  commission?: {
+    value: number,
+    of: string[]
+  },
+  tax?: number,
+  channel: string,
+  source: string,
+  isPreDeduct?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_id` | `number \| string \| null` | No | — |
+| `commission` | `object \| null` | No | — |
+| `tax` | `number \| string \| null` | No | — |
+| `source` | `string \| null` | No | — |
+| `channel` | `string \| null` | No | — |
+| `isPreDeduct` | `boolean \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="commission full type">
+
+```text
+{
+  value?: number | string | null,
+  of?: string[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`channelCommissions.delete`
+
+Deletes a channel commission by its channelCommissionId — the _id of an item from GET /account, GET /unit-type/&#123;unitTypeId&#125;, or GET /unit-type/&#123;unitTypeId&#125;/actual. If it is the last commission for that account or listing, all commissions at that level are removed. Success returns no body.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.guesty.api.channelCommissions.delete({ channelCommissionId: '5f3f7b2f5d7b9b001f6f6c9d' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `channelCommissionId` | `number \| string` | Yes | Channel commission ID (for example `5f3f7b2f5d7b9b001f6f6c9d`) — the `_id` of an item from GET `/account`, GET `/unit-type/{unitTypeId}`, or GET `/unit-type/{unitTypeId}/actual` |
+
+
+
+**Output:** `null`
+
+
+---
+
+## getLevel
+
+`channelCommissions.getLevel`
+
+Returns whether the listing uses account-level or listing-level channel commissions. levelEntityType is ACCOUNT when reservations on this listing should take commissions from account settings, or UNIT_TYPE when they should use listing-specific commissions.
+
+**Risk:** `read`
+
+```ts
+await corsair.guesty.api.channelCommissions.getLevel({ unitTypeId: '623892d57f4f56afcb25587c' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `unitTypeId` | `number \| string` | Yes | Listing / unit type ID (for example `623892d57f4f56afcb25587c`). Accepted as-is — no parent remapping and no 400 for sub-units (prefer the parent unit type ID). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `levelEntityType` | `string \| null` | No | — |
+| `unitTypeId` | `number \| string \| null` | No | — |
+| `accountId` | `number \| string \| null` | No | — |
+
+
+
+---
+
+## listEffective
+
+`channelCommissions.listEffective`
+
+Returns the channel commissions that currently apply to the listing, after resolving the listing level configuration. If the listing is configured to use account settings (levelEntityType = ACCOUNT), account-level commissions are returned.
+
+**Risk:** `read`
+
+```ts
+await corsair.guesty.api.channelCommissions.listEffective({ unitTypeId: '623892d57f4f56afcb25587c' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `unitTypeId` | `number \| string` | Yes | Listing / unit type ID (for example `623892d57f4f56afcb25587c`). A sub-unit ID is resolved to its parent unit type (not rejected). |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  _id?: number | string | null,
+  commission?: {
+    value?: number | string | null,
+    of?: string[] | null
+  } | null,
+  tax?: number | string | null,
+  source?: string | null,
+  channel?: string | null,
+  isPreDeduct?: boolean | null,
+  levelEntityType?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listForAccount
+
+`channelCommissions.listForAccount`
+
+Returns all account-level channel commission entries for the authenticated account. Each item includes commission percentage, tax, channel/source, and levelEntityType set to ACCOUNT. Returns an empty array when no account-level configuration exists.
+
+**Risk:** `read`
+
+```ts
+await corsair.guesty.api.channelCommissions.listForAccount({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  _id?: number | string | null,
+  commission?: {
+    value?: number | string | null,
+    of?: string[] | null
+  } | null,
+  tax?: number | string | null,
+  source?: string | null,
+  channel?: string | null,
+  isPreDeduct?: boolean | null,
+  levelEntityType?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listForListing
+
+`channelCommissions.listForListing`
+
+Returns channel commission entries stored specifically for the given listing (unit type). This does not resolve account-level inheritance — it returns only listing-level stored values. Each item includes levelEntityType set to UNIT_TYPE.
+
+**Risk:** `read`
+
+```ts
+await corsair.guesty.api.channelCommissions.listForListing({ unitTypeId: '623892d57f4f56afcb25587c' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `unitTypeId` | `number \| string` | Yes | Listing / unit type ID (for example `623892d57f4f56afcb25587c`). A sub-unit ID is remapped to its parent unit type for lookup (not rejected). Prefer the parent unit type ID so this matches PUT storage. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  _id?: number | string | null,
+  commission?: {
+    value?: number | string | null,
+    of?: string[] | null
+  } | null,
+  tax?: number | string | null,
+  source?: string | null,
+  channel?: string | null,
+  isPreDeduct?: boolean | null,
+  levelEntityType?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## replaceForAccount
+
+`channelCommissions.replaceForAccount`
+
+Replaces all account-level channel commissions for the authenticated account. Send an array of channel and source commission definitions. Each item requires channel and source; tax and commission are optional (same as POST/PATCH). If none exist yet, they are created. Any account-level commissions missing from the body are removed (an empty array removes all account-level commissions).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.guesty.api.channelCommissions.replaceForAccount({
+	body: [{
+		channel: 'bookingCom',
+		source: 'bookingCom',
+		commission: {
+			value: 5,
+			of: ['ACCOMMODATION_FARE', 'CLEANING_FEE'],
+		},
+		tax: 10,
+		isPreDeduct: false,
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  commission?: {
+    value: number,
+    of: string[]
+  },
+  tax?: number,
+  channel: string,
+  source: string,
+  isPreDeduct?: boolean
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `channels` | `object[] \| null` | No | — |
+| `accountId` | `number \| string \| null` | No | — |
+| `unitTypeId` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="channels full type">
+
+```text
+{
+  commission?: {
+    value?: number | string | null,
+    of?: string[] | null
+  } | null,
+  tax?: number | string | null,
+  channel?: string | null,
+  source?: string | null,
+  isPreDeduct?: boolean | null,
+  _id?: number | string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## replaceForListing
+
+`channelCommissions.replaceForListing`
+
+Replaces all listing-level channel commissions for the given listing. Send an array of channel and source commission definitions. Each item requires channel and source; tax and commission are optional (same as POST/PATCH). If none exist yet, they are created. Any listing-level commissions missing from the body are removed (an empty array removes all listing-level commissions).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.guesty.api.channelCommissions.replaceForListing({
+	unitTypeId: '623892d57f4f56afcb25587c',
+	body: [{
+		channel: 'bookingCom',
+		source: 'bookingCom',
+		commission: {
+			value: 5,
+			of: ['ACCOMMODATION_FARE', 'CLEANING_FEE'],
+		},
+		tax: 10,
+		isPreDeduct: false,
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `unitTypeId` | `number \| string` | Yes | Listing / unit type ID to store under (for example `623892d57f4f56afcb25587c`). Not remapped to a parent (unlike GET on this path) and not rejected for sub-units. Prefer the parent unit type ID. |
+| `body` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  commission?: {
+    value: number,
+    of: string[]
+  },
+  tax?: number,
+  channel: string,
+  source: string,
+  isPreDeduct?: boolean
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `channels` | `object[] \| null` | No | — |
+| `accountId` | `number \| string \| null` | No | — |
+| `unitTypeId` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="channels full type">
+
+```text
+{
+  commission?: {
+    value?: number | string | null,
+    of?: string[] | null
+  } | null,
+  tax?: number | string | null,
+  channel?: string | null,
+  source?: string | null,
+  isPreDeduct?: boolean | null,
+  _id?: number | string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## setForReservation
+
+`channelCommissions.setForReservation`
+
+Sets a custom channel commission amount on a reservation and updates the folio. Send the new amount in the reservation currency and realizationDates for when it should be recognized. Realization-date rules: - Dates are evaluated in the listing timezone. There must be enough days left before checkout.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.guesty.api.channelCommissions.setForReservation({
+	reservationId: '64a1f2c3e4b0a1b2c3d4e5f6',
+	body: {
+		realizationDates: { date: '2026-01-01' },
+		amount: 100,
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `reservationId` | `number \| string` | Yes | Reservation ID (for example `64a1f2c3e4b0a1b2c3d4e5f6`). |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  realizationDates: {
+    date: string
+  } | {
+    from: string,
+    to: string
+  },
+  amount: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `reservationId` | `number \| string \| null` | No | — |
+| `currency` | `string \| null` | No | — |
+| `hostServiceFee` | `number \| string \| null` | No | — |
+| `hostServiceFeeTax` | `number \| string \| null` | No | — |
+| `hostServiceFeeIncTax` | `number \| string \| null` | No | — |
+
+
+
+---
+
+## setLevel
+
+`channelCommissions.setLevel`
+
+Sets whether channel commissions for reservations on this listing are taken from account-level or listing-level settings. Send levelEntityType: ACCOUNT to inherit account commissions, or UNIT_TYPE to use listing-specific commissions.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.guesty.api.channelCommissions.setLevel({
+	unitTypeId: '623892d57f4f56afcb25587c',
+	body: { levelEntityType: 'UNIT_TYPE' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `unitTypeId` | `number \| string` | Yes | Listing / unit type ID (for example `623892d57f4f56afcb25587c`). Stored as-is — no parent remapping and no 400 for sub-units (prefer the parent unit type ID). |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  levelEntityType: ACCOUNT | UNIT_TYPE
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `levelEntityType` | `string \| null` | No | — |
+| `unitTypeId` | `number \| string \| null` | No | — |
+| `accountId` | `number \| string \| null` | No | — |
+
+
+
+---
+
+## update
+
+`channelCommissions.update`
+
+Updates an existing channel commission identified by channelCommissionId (the _id from a GET response). Omit unitTypeId for an account-level commission. Provide unitTypeId for a listing-level commission. The body must use the same channel and source as the existing entry. Omit commission or tax to remove them from this entry.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.guesty.api.channelCommissions.update({
+	channelCommissionId: '5f3f7b2f5d7b9b001f6f6c9d',
+	body: {
+		channel: 'bookingCom',
+		source: 'bookingCom',
+		commission: {
+			value: 5,
+			of: ['ACCOMMODATION_FARE', 'CLEANING_FEE'],
+		},
+		tax: 10,
+		isPreDeduct: false,
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `channelCommissionId` | `number \| string` | Yes | Channel commission ID (for example `5f3f7b2f5d7b9b001f6f6c9d`) — the `_id` of an item from GET `/account`, GET `/unit-type/{unitTypeId}`, or GET `/unit-type/{unitTypeId}/actual` |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  unitTypeId?: number | string,
+  commission?: {
+    value: number,
+    of: string[]
+  },
+  tax?: number,
+  channel: string,
+  source: string,
+  isPreDeduct?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_id` | `number \| string \| null` | No | — |
+| `commission` | `object \| null` | No | — |
+| `tax` | `number \| string \| null` | No | — |
+| `source` | `string \| null` | No | — |
+| `channel` | `string \| null` | No | — |
+| `isPreDeduct` | `boolean \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="commission full type">
+
+```text
+{
+  value?: number | string | null,
+  of?: string[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

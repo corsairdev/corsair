@@ -1,0 +1,115 @@
+---
+title: "Bento API: Sequences"
+sidebarTitle: "Sequences"
+description: "Bento API reference for Sequences: 2 `bento.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Bento API reference](/plugins/bento/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## addEmail
+
+`sequences.addEmail`
+
+Add an email to a sequence. People who are in the sequence get it when they reach it.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.bento.api.sequences.addEmail({ id: 25, subject: 'Welcome', html: '<p>Hello</p>' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Sequence id from GET /api/v1/fetch/sequences. |
+| `subject` | `string` | Yes | — |
+| `html` | `string` | Yes | Maximum 524,288 bytes. Recipient fields cannot contain line breaks. |
+| `inbox_snippet` | `string` | No | — |
+| `delay_interval` | `minutes \| hours \| days \| months` | No | Send with delay_interval_count. |
+| `delay_interval_count` | `number` | No | — |
+| `editor_choice` | `string` | No | Trimmed and lowercased. Supports plain, fancy, visual and raw. The legacy alias shoji maps to plain. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  type?: string | number | null,
+  attributes?: {
+    inbox_snippet?: string | number | null,
+    author_id?: string | number | null,
+    name?: string | number | null,
+    subject?: string | number | null,
+    html?: string | number | null,
+    created_at?: string | number | null,
+    stats?: Record<string, JsonValue> | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`sequences.list`
+
+List sequences with their emails.
+
+**Risk:** `read`
+
+```ts
+await corsair.bento.api.sequences.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  type?: string | number | null,
+  attributes?: {
+    name?: string | number | null,
+    created_at?: string | number | null,
+    email_templates?: {
+      id?: string | number | null,
+      subject?: string | number | null,
+      stats?: Record<string, JsonValue> | null,
+      display_order?: number | string | null
+    }[] | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

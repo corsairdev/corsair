@@ -1,0 +1,2178 @@
+---
+title: "Bandwidth API: Insights"
+sidebarTitle: "Insights"
+description: "Bandwidth API reference for Insights: 13 `bandwidth.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Bandwidth API reference](/plugins/bandwidth/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## getAverageDurations
+
+`insights.getAverageDurations`
+
+Read how long calls last, over time. Without timestamp it covers the last 7 days.
+
+**Risk:** `read`
+
+```ts
+await corsair.bandwidth.api.insights.getAverageDurations({
+	timestamp: { gte: '2027-01-01T00:00:00Z', lte: '2027-01-08T00:00:00Z' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `direction` | `object` | No | Filter call data to only inbound or outbound calls. If not provided, both inbound and outbound calls are returned in the results. |
+| `timestamp` | `object` | No | Timestamp range filter for the time range to return records for. Use `gte` for the beginning of the range (defaults to '7 days ago' if not specified). Use `lte` for the end of the range (defaults to 'now' if not specified). Values should include timezone, else UTC will be assumed. |
+| `fromPhoneNumber` | `object` | No | Filter results by originating phone number(s) in E.164 format (e.g. `+353123456`). Accepts a comma-separated list of numbers. **Warning:** Using this parameter may result in dramatically slower responses. To improve performance, use additional query parameters to reduce the scope of your query. |
+| `toPhoneNumber` | `object` | No | Filter results by destination phone number(s) in E.164 format (e.g. `+353123456`). Accepts a comma-separated list of numbers. **Warning:** Using this parameter may result in dramatically slower responses. To improve performance, use additional query parameters to reduce the scope of your query. |
+| `subAccount` | `object` | No | Filter results by Sub-Account ID. The user making this API call must have access to the specified sub-account. |
+| `callType` | `object` | No | Filter results by call type. Accepts a single value from the enum defined in the schema (e.g. `INTERNATIONAL`, `EMERGENCY`, `LOCAL`). If not provided, results for all call types will be returned. |
+| `hangUpSource` | `object` | No | Filter results by hang up source. Accepts a single value: `CALLED_PARTY` or `CALLING_PARTY`. If not provided, results for all hang up sources will be returned. |
+| `sourceCountryCodeA3` | `object` | No | Filter results by source country. Accepts a comma-separated list of ISO A3 country codes (e.g. `USA`, `CAN`). If not provided, results for all source countries will be returned. |
+| `destinationCountryCodeA3` | `object` | No | Filter results by destination country. Accepts a comma-separated list of ISO A3 country codes (e.g. `USA`, `CAN`). If not provided, results for all destination countries will be returned. |
+
+<AccordionGroup>
+<Accordion title="direction full type">
+
+```text
+{
+  eq?: INBOUND | OUTBOUND
+}
+```
+</Accordion>
+
+<Accordion title="timestamp full type">
+
+```text
+{
+  gte?: string,
+  lte?: string
+}
+```
+</Accordion>
+
+<Accordion title="fromPhoneNumber full type">
+
+```text
+{
+  eq?: string
+}
+```
+</Accordion>
+
+<Accordion title="toPhoneNumber full type">
+
+```text
+{
+  eq?: string
+}
+```
+</Accordion>
+
+<Accordion title="subAccount full type">
+
+```text
+{
+  eq?: string
+}
+```
+</Accordion>
+
+<Accordion title="callType full type">
+
+```text
+{
+  eq?: EMERGENCY | INBOUND_TFOOS | INFORMATION | INTERNATIONAL | INTERNATIONAL_INTERNAL | INTERSTATE | INTRASTATE | INTL_BLOCK | LOCAL | OPERATOR | OTHER_N11 | SIPURI_EXT | TOLLFREE_IN | TOLLFREE_OUT | UNDETERMINED
+}
+```
+</Accordion>
+
+<Accordion title="hangUpSource full type">
+
+```text
+{
+  eq?: CALLED_PARTY | CALLING_PARTY | BANDWIDTH_INTERNAL
+}
+```
+</Accordion>
+
+<Accordion title="sourceCountryCodeA3 full type">
+
+```text
+{
+  eq?: string
+}
+```
+</Accordion>
+
+<Accordion title="destinationCountryCodeA3 full type">
+
+```text
+{
+  eq?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `links` | `object[]` | Yes | — |
+| `data` | `object \| null` | No | — |
+| `errors` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="links full type">
+
+```text
+{
+  href?: string | null,
+  rel?: string | null,
+  method?: string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  start?: string | null,
+  end?: string | null,
+  granularity?: string | null,
+  slices?: {
+    timestamp?: string | null,
+    data?: {
+      averageDuration?: number | string | null
+    } | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="errors full type">
+
+```text
+{
+  type?: string | null,
+  description?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getCall
+
+`insights.getCall`
+
+Read one call record.
+
+**Risk:** `read`
+
+```ts
+await corsair.bandwidth.api.insights.getCall({ callId: 'c-15ac29a2-1331029c-2cb0-4a07-b215-b22865662d85' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `callId` | `number \| string` | Yes | Filter Type: Exact Match, any valid call ID. By default this is treated as a plain string. If the call ID contains characters that are not permitted in a URL path (notably `/`), pass it as a base64url (RFC 4648 §5) encoded string and set the `callIdEncoding` query parameter to `BASE64_URL` so it is decoded before lookup. |
+| `callIdEncoding` | `RAW \| BASE64_URL` | No | Opt-in encoding applied to the `callId` path parameter. When set to `BASE64_URL`, the `callId` is decoded as a base64url (RFC 4648 §5) string before lookup. This allows call IDs containing characters that are not permitted in a URL path (notably `/`) to be passed safely. When omitted or set to `RAW`, the `callId` is used verbatim. |
+| `region` | `US \| EU \| ALL` | No | Filter Type: Exact Match, any valid region. Use ALL to search both US and EU regions in a single call. Defaults to US. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `links` | `object[]` | Yes | — |
+| `data` | `object \| null` | No | — |
+| `errors` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="links full type">
+
+```text
+{
+  href?: string | null,
+  rel?: string | null,
+  method?: string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  accountId?: number | string | null,
+  callId?: number | string | null,
+  sipCallId?: number | string | null,
+  programmableCallId?: number | string | null,
+  startTime?: string | null,
+  endTime?: string | null,
+  duration?: number | string | null,
+  callingNumber?: string | null,
+  calledNumber?: string | null,
+  callDirection?: string | null,
+  callType?: string | null,
+  callResult?: string | null,
+  sipResponseCode?: number | string | null,
+  sipResponseDescription?: string | null,
+  cost?: number | string | null,
+  subAccount?: string | null,
+  subAccountName?: string | null,
+  locationId?: number | string | null,
+  locationName?: string | null,
+  sourceCountryCodeA3?: string | null,
+  destinationCountryCodeA3?: string | null,
+  sourceIp?: string | null,
+  destinationIp?: string | null,
+  customerJitter?: number | string | null,
+  customerLatency?: number | string | null,
+  customerPacketLossPercentage?: number | string | null,
+  carrierJitter?: number | string | null,
+  carrierLatency?: number | string | null,
+  carrierPacketLossPercentage?: number | string | null,
+  attestationIndicator?: string | null,
+  x5u?: string | null,
+  hangUpSource?: string | null,
+  postDialDelay?: number | string | null,
+  packetsSent?: number | string | null,
+  packetsReceived?: number | string | null,
+  customerSbcCustomerSendMos?: number | string | null,
+  customerSbcCustomerReceiveMos?: number | string | null,
+  customerSbcCarrierSendMos?: number | string | null,
+  customerSbcCarrierReceiveMos?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="errors full type">
+
+```text
+{
+  type?: string | null,
+  description?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getCallCounts
+
+`insights.getCallCounts`
+
+Read counts, minutes and rates of calls together, over time. Without timestamp it covers the last 7 days.
+
+**Risk:** `read`
+
+```ts
+await corsair.bandwidth.api.insights.getCallCounts({
+	timestamp: { gte: '2027-01-01T00:00:00Z', lte: '2027-01-08T00:00:00Z' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `direction` | `object` | No | Filter call data to only inbound or outbound calls. If not provided, both inbound and outbound calls are returned in the results. |
+| `timestamp` | `object` | No | Timestamp range filter for the time range to return records for. Use `gte` for the beginning of the range (defaults to '7 days ago' if not specified). Use `lte` for the end of the range (defaults to 'now' if not specified). Values should include timezone, else UTC will be assumed. |
+| `fromPhoneNumber` | `object` | No | Filter results by originating phone number(s) in E.164 format (e.g. `+353123456`). Accepts a comma-separated list of numbers. **Warning:** Using this parameter may result in dramatically slower responses. To improve performance, use additional query parameters to reduce the scope of your query. |
+| `toPhoneNumber` | `object` | No | Filter results by destination phone number(s) in E.164 format (e.g. `+353123456`). Accepts a comma-separated list of numbers. **Warning:** Using this parameter may result in dramatically slower responses. To improve performance, use additional query parameters to reduce the scope of your query. |
+| `subAccount` | `object` | No | Filter results by Sub-Account ID. The user making this API call must have access to the specified sub-account. |
+| `callResult` | `object` | No | Filter results by call completion status. Accepts a single value: `COMPLETED` or `INCOMPLETE`. If not provided, results for all call results will be returned. |
+| `responseCode` | `object` | No | List of SIP response codes to filter for. These are three digit codes, i.e. regex pattern `\\d{3}`. If not set, then all response codes are included. |
+| `callType` | `object` | No | Filter results by call type. Accepts a single value from the enum defined in the schema (e.g. `INTERNATIONAL`, `EMERGENCY`, `LOCAL`). If not provided, results for all call types will be returned. |
+| `hangUpSource` | `object` | No | Filter results by hang up source. Accepts a single value: `CALLED_PARTY` or `CALLING_PARTY`. If not provided, results for all hang up sources will be returned. |
+| `sourceCountryCodeA3` | `object` | No | Filter results by source country. Accepts a comma-separated list of ISO A3 country codes (e.g. `USA`, `CAN`). If not provided, results for all source countries will be returned. |
+| `destinationCountryCodeA3` | `object` | No | Filter results by destination country. Accepts a comma-separated list of ISO A3 country codes (e.g. `USA`, `CAN`). If not provided, results for all destination countries will be returned. |
+
+<AccordionGroup>
+<Accordion title="direction full type">
+
+```text
+{
+  eq?: INBOUND | OUTBOUND
+}
+```
+</Accordion>
+
+<Accordion title="timestamp full type">
+
+```text
+{
+  gte?: string,
+  lte?: string
+}
+```
+</Accordion>
+
+<Accordion title="fromPhoneNumber full type">
+
+```text
+{
+  eq?: string
+}
+```
+</Accordion>
+
+<Accordion title="toPhoneNumber full type">
+
+```text
+{
+  eq?: string
+}
+```
+</Accordion>
+
+<Accordion title="subAccount full type">
+
+```text
+{
+  eq?: string
+}
+```
+</Accordion>
+
+<Accordion title="callResult full type">
+
+```text
+{
+  eq?: COMPLETED | INCOMPLETE
+}
+```
+</Accordion>
+
+<Accordion title="responseCode full type">
+
+```text
+{
+  eq?: string
+}
+```
+</Accordion>
+
+<Accordion title="callType full type">
+
+```text
+{
+  eq?: EMERGENCY | INBOUND_TFOOS | INFORMATION | INTERNATIONAL | INTERNATIONAL_INTERNAL | INTERSTATE | INTRASTATE | INTL_BLOCK | LOCAL | OPERATOR | OTHER_N11 | SIPURI_EXT | TOLLFREE_IN | TOLLFREE_OUT | UNDETERMINED
+}
+```
+</Accordion>
+
+<Accordion title="hangUpSource full type">
+
+```text
+{
+  eq?: CALLED_PARTY | CALLING_PARTY | BANDWIDTH_INTERNAL
+}
+```
+</Accordion>
+
+<Accordion title="sourceCountryCodeA3 full type">
+
+```text
+{
+  eq?: string
+}
+```
+</Accordion>
+
+<Accordion title="destinationCountryCodeA3 full type">
+
+```text
+{
+  eq?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `links` | `object[]` | Yes | — |
+| `data` | `object \| null` | No | — |
+| `errors` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="links full type">
+
+```text
+{
+  href?: string | null,
+  rel?: string | null,
+  method?: string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  start?: string | null,
+  end?: string | null,
+  granularity?: string | null,
+  slices?: {
+    timestamp?: string | null,
+    data?: {
+      callCount?: number | string | null
+    } | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="errors full type">
+
+```text
+{
+  type?: string | null,
+  description?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getCallsPerSecond
+
+`insights.getCallsPerSecond`
+
+Read how many calls start each second, over time. Without timestamp it covers the last 7 days.
+
+**Risk:** `read`
+
+```ts
+await corsair.bandwidth.api.insights.getCallsPerSecond({
+	timestamp: { gte: '2027-01-01T00:00:00Z', lte: '2027-01-08T00:00:00Z' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `timestamp` | `object` | No | Timestamp range filter for the time range to return records for. Use `gte` for the beginning of the range (defaults to '7 days ago' if not specified). Use `lte` for the end of the range (defaults to 'now' if not specified). Values should include timezone, else UTC will be assumed. |
+| `fromPhoneNumber` | `object` | No | Filter results by originating phone number(s) in E.164 format (e.g. `+353123456`). Accepts a comma-separated list of numbers. **Warning:** Using this parameter may result in dramatically slower responses. To improve performance, use additional query parameters to reduce the scope of your query. |
+| `toPhoneNumber` | `object` | No | Filter results by destination phone number(s) in E.164 format (e.g. `+353123456`). Accepts a comma-separated list of numbers. **Warning:** Using this parameter may result in dramatically slower responses. To improve performance, use additional query parameters to reduce the scope of your query. |
+| `subAccount` | `object` | No | Filter results by Sub-Account ID. The user making this API call must have access to the specified sub-account. |
+| `callType` | `object` | No | Filter results by call type. Accepts a single value from the enum defined in the schema (e.g. `INTERNATIONAL`, `EMERGENCY`, `LOCAL`). If not provided, results for all call types will be returned. |
+| `hangUpSource` | `object` | No | Filter results by hang up source. Accepts a single value: `CALLED_PARTY` or `CALLING_PARTY`. If not provided, results for all hang up sources will be returned. |
+| `sourceCountryCodeA3` | `object` | No | Filter results by source country. Accepts a comma-separated list of ISO A3 country codes (e.g. `USA`, `CAN`). If not provided, results for all source countries will be returned. |
+| `destinationCountryCodeA3` | `object` | No | Filter results by destination country. Accepts a comma-separated list of ISO A3 country codes (e.g. `USA`, `CAN`). If not provided, results for all destination countries will be returned. |
+
+<AccordionGroup>
+<Accordion title="timestamp full type">
+
+```text
+{
+  gte?: string,
+  lte?: string
+}
+```
+</Accordion>
+
+<Accordion title="fromPhoneNumber full type">
+
+```text
+{
+  eq?: string
+}
+```
+</Accordion>
+
+<Accordion title="toPhoneNumber full type">
+
+```text
+{
+  eq?: string
+}
+```
+</Accordion>
+
+<Accordion title="subAccount full type">
+
+```text
+{
+  eq?: string
+}
+```
+</Accordion>
+
+<Accordion title="callType full type">
+
+```text
+{
+  eq?: EMERGENCY | INBOUND_TFOOS | INFORMATION | INTERNATIONAL | INTERNATIONAL_INTERNAL | INTERSTATE | INTRASTATE | INTL_BLOCK | LOCAL | OPERATOR | OTHER_N11 | SIPURI_EXT | TOLLFREE_IN | TOLLFREE_OUT | UNDETERMINED
+}
+```
+</Accordion>
+
+<Accordion title="hangUpSource full type">
+
+```text
+{
+  eq?: CALLED_PARTY | CALLING_PARTY | BANDWIDTH_INTERNAL
+}
+```
+</Accordion>
+
+<Accordion title="sourceCountryCodeA3 full type">
+
+```text
+{
+  eq?: string
+}
+```
+</Accordion>
+
+<Accordion title="destinationCountryCodeA3 full type">
+
+```text
+{
+  eq?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `links` | `object[]` | Yes | — |
+| `data` | `object \| null` | No | — |
+| `errors` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="links full type">
+
+```text
+{
+  href?: string | null,
+  rel?: string | null,
+  method?: string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  start?: string | null,
+  end?: string | null,
+  granularity?: string | null,
+  slices?: {
+    timestamp?: string | null,
+    data?: {
+      outboundCallCount?: number | string | null,
+      inboundCallCount?: number | string | null
+    } | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="errors full type">
+
+```text
+{
+  type?: string | null,
+  description?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getCompletedCalls
+
+`insights.getCompletedCalls`
+
+Count the calls that worked, over time. Without timestamp it covers the last 7 days.
+
+**Risk:** `read`
+
+```ts
+await corsair.bandwidth.api.insights.getCompletedCalls({
+	timestamp: { gte: '2027-01-01T00:00:00Z', lte: '2027-01-08T00:00:00Z' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `direction` | `object` | No | Filter call data to only inbound or outbound calls. If not provided, both inbound and outbound calls are returned in the results. |
+| `timestamp` | `object` | No | Timestamp range filter for the time range to return records for. Use `gte` for the beginning of the range (defaults to '7 days ago' if not specified). Use `lte` for the end of the range (defaults to 'now' if not specified). Values should include timezone, else UTC will be assumed. |
+| `fromPhoneNumber` | `object` | No | Filter results by originating phone number(s) in E.164 format (e.g. `+353123456`). Accepts a comma-separated list of numbers. **Warning:** Using this parameter may result in dramatically slower responses. To improve performance, use additional query parameters to reduce the scope of your query. |
+| `toPhoneNumber` | `object` | No | Filter results by destination phone number(s) in E.164 format (e.g. `+353123456`). Accepts a comma-separated list of numbers. **Warning:** Using this parameter may result in dramatically slower responses. To improve performance, use additional query parameters to reduce the scope of your query. |
+| `subAccount` | `object` | No | Filter results by Sub-Account ID. The user making this API call must have access to the specified sub-account. |
+| `callResult` | `object` | No | Filter results by call completion status. Accepts a single value: `COMPLETED` or `INCOMPLETE`. If not provided, results for all call results will be returned. |
+| `responseCode` | `object` | No | List of SIP response codes to filter for. These are three digit codes, i.e. regex pattern `\\d{3}`. If not set, then all response codes are included. |
+| `callType` | `object` | No | Filter results by call type. Accepts a single value from the enum defined in the schema (e.g. `INTERNATIONAL`, `EMERGENCY`, `LOCAL`). If not provided, results for all call types will be returned. |
+| `hangUpSource` | `object` | No | Filter results by hang up source. Accepts a single value: `CALLED_PARTY` or `CALLING_PARTY`. If not provided, results for all hang up sources will be returned. |
+| `sourceCountryCodeA3` | `object` | No | Filter results by source country. Accepts a comma-separated list of ISO A3 country codes (e.g. `USA`, `CAN`). If not provided, results for all source countries will be returned. |
+| `destinationCountryCodeA3` | `object` | No | Filter results by destination country. Accepts a comma-separated list of ISO A3 country codes (e.g. `USA`, `CAN`). If not provided, results for all destination countries will be returned. |
+
+<AccordionGroup>
+<Accordion title="direction full type">
+
+```text
+{
+  eq?: INBOUND | OUTBOUND
+}
+```
+</Accordion>
+
+<Accordion title="timestamp full type">
+
+```text
+{
+  gte?: string,
+  lte?: string
+}
+```
+</Accordion>
+
+<Accordion title="fromPhoneNumber full type">
+
+```text
+{
+  eq?: string
+}
+```
+</Accordion>
+
+<Accordion title="toPhoneNumber full type">
+
+```text
+{
+  eq?: string
+}
+```
+</Accordion>
+
+<Accordion title="subAccount full type">
+
+```text
+{
+  eq?: string
+}
+```
+</Accordion>
+
+<Accordion title="callResult full type">
+
+```text
+{
+  eq?: COMPLETED | INCOMPLETE
+}
+```
+</Accordion>
+
+<Accordion title="responseCode full type">
+
+```text
+{
+  eq?: string
+}
+```
+</Accordion>
+
+<Accordion title="callType full type">
+
+```text
+{
+  eq?: EMERGENCY | INBOUND_TFOOS | INFORMATION | INTERNATIONAL | INTERNATIONAL_INTERNAL | INTERSTATE | INTRASTATE | INTL_BLOCK | LOCAL | OPERATOR | OTHER_N11 | SIPURI_EXT | TOLLFREE_IN | TOLLFREE_OUT | UNDETERMINED
+}
+```
+</Accordion>
+
+<Accordion title="hangUpSource full type">
+
+```text
+{
+  eq?: CALLED_PARTY | CALLING_PARTY | BANDWIDTH_INTERNAL
+}
+```
+</Accordion>
+
+<Accordion title="sourceCountryCodeA3 full type">
+
+```text
+{
+  eq?: string
+}
+```
+</Accordion>
+
+<Accordion title="destinationCountryCodeA3 full type">
+
+```text
+{
+  eq?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `links` | `object[]` | Yes | — |
+| `data` | `object \| null` | No | — |
+| `errors` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="links full type">
+
+```text
+{
+  href?: string | null,
+  rel?: string | null,
+  method?: string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  start?: string | null,
+  end?: string | null,
+  granularity?: string | null,
+  slices?: {
+    timestamp?: string | null,
+    data?: {
+      connectedCallCount?: number | string | null,
+      hangupSource?: string | null
+    } | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="errors full type">
+
+```text
+{
+  type?: string | null,
+  description?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getConcurrentCalls
+
+`insights.getConcurrentCalls`
+
+Read how many calls run at the same time, over time. Without timestamp it covers the last 7 days.
+
+**Risk:** `read`
+
+```ts
+await corsair.bandwidth.api.insights.getConcurrentCalls({
+	timestamp: { gte: '2027-01-01T00:00:00Z', lte: '2027-01-08T00:00:00Z' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `timestamp` | `object` | No | Timestamp range filter for the time range to return records for. Use `gte` for the beginning of the range (defaults to '7 days ago' if not specified). Use `lte` for the end of the range (defaults to 'now' if not specified). Values should include timezone, else UTC will be assumed. |
+| `fromPhoneNumber` | `object` | No | Filter results by originating phone number(s) in E.164 format (e.g. `+353123456`). Accepts a comma-separated list of numbers. **Warning:** Using this parameter may result in dramatically slower responses. To improve performance, use additional query parameters to reduce the scope of your query. |
+| `toPhoneNumber` | `object` | No | Filter results by destination phone number(s) in E.164 format (e.g. `+353123456`). Accepts a comma-separated list of numbers. **Warning:** Using this parameter may result in dramatically slower responses. To improve performance, use additional query parameters to reduce the scope of your query. |
+| `subAccount` | `object` | No | Filter results by Sub-Account ID. The user making this API call must have access to the specified sub-account. |
+| `callType` | `object` | No | Filter results by call type. Accepts a single value from the enum defined in the schema (e.g. `INTERNATIONAL`, `EMERGENCY`, `LOCAL`). If not provided, results for all call types will be returned. |
+| `hangUpSource` | `object` | No | Filter results by hang up source. Accepts a single value: `CALLED_PARTY` or `CALLING_PARTY`. If not provided, results for all hang up sources will be returned. |
+| `sourceCountryCodeA3` | `object` | No | Filter results by source country. Accepts a comma-separated list of ISO A3 country codes (e.g. `USA`, `CAN`). If not provided, results for all source countries will be returned. |
+| `destinationCountryCodeA3` | `object` | No | Filter results by destination country. Accepts a comma-separated list of ISO A3 country codes (e.g. `USA`, `CAN`). If not provided, results for all destination countries will be returned. |
+
+<AccordionGroup>
+<Accordion title="timestamp full type">
+
+```text
+{
+  gte?: string,
+  lte?: string
+}
+```
+</Accordion>
+
+<Accordion title="fromPhoneNumber full type">
+
+```text
+{
+  eq?: string
+}
+```
+</Accordion>
+
+<Accordion title="toPhoneNumber full type">
+
+```text
+{
+  eq?: string
+}
+```
+</Accordion>
+
+<Accordion title="subAccount full type">
+
+```text
+{
+  eq?: string
+}
+```
+</Accordion>
+
+<Accordion title="callType full type">
+
+```text
+{
+  eq?: EMERGENCY | INBOUND_TFOOS | INFORMATION | INTERNATIONAL | INTERNATIONAL_INTERNAL | INTERSTATE | INTRASTATE | INTL_BLOCK | LOCAL | OPERATOR | OTHER_N11 | SIPURI_EXT | TOLLFREE_IN | TOLLFREE_OUT | UNDETERMINED
+}
+```
+</Accordion>
+
+<Accordion title="hangUpSource full type">
+
+```text
+{
+  eq?: CALLED_PARTY | CALLING_PARTY | BANDWIDTH_INTERNAL
+}
+```
+</Accordion>
+
+<Accordion title="sourceCountryCodeA3 full type">
+
+```text
+{
+  eq?: string
+}
+```
+</Accordion>
+
+<Accordion title="destinationCountryCodeA3 full type">
+
+```text
+{
+  eq?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `links` | `object[]` | Yes | — |
+| `data` | `object \| null` | No | — |
+| `errors` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="links full type">
+
+```text
+{
+  href?: string | null,
+  rel?: string | null,
+  method?: string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  start?: string | null,
+  end?: string | null,
+  granularity?: string | null,
+  slices?: {
+    timestamp?: string | null,
+    data?: {
+      outboundCallCount?: number | string | null,
+      inboundCallCount?: number | string | null
+    } | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="errors full type">
+
+```text
+{
+  type?: string | null,
+  description?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getConnectionRates
+
+`insights.getConnectionRates`
+
+Read which share of calls was answered, over time. Without timestamp it covers the last 7 days.
+
+**Risk:** `read`
+
+```ts
+await corsair.bandwidth.api.insights.getConnectionRates({
+	timestamp: { gte: '2027-01-01T00:00:00Z', lte: '2027-01-08T00:00:00Z' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `direction` | `object` | No | Filter call data to only inbound or outbound calls. If not provided, both inbound and outbound calls are returned in the results. |
+| `timestamp` | `object` | No | Timestamp range filter for the time range to return records for. Use `gte` for the beginning of the range (defaults to '7 days ago' if not specified). Use `lte` for the end of the range (defaults to 'now' if not specified). Values should include timezone, else UTC will be assumed. |
+| `fromPhoneNumber` | `object` | No | Filter results by originating phone number(s) in E.164 format (e.g. `+353123456`). Accepts a comma-separated list of numbers. **Warning:** Using this parameter may result in dramatically slower responses. To improve performance, use additional query parameters to reduce the scope of your query. |
+| `toPhoneNumber` | `object` | No | Filter results by destination phone number(s) in E.164 format (e.g. `+353123456`). Accepts a comma-separated list of numbers. **Warning:** Using this parameter may result in dramatically slower responses. To improve performance, use additional query parameters to reduce the scope of your query. |
+| `subAccount` | `object` | No | Filter results by Sub-Account ID. The user making this API call must have access to the specified sub-account. |
+| `callResult` | `object` | No | Filter results by call completion status. Accepts a single value: `COMPLETED` or `INCOMPLETE`. If not provided, results for all call results will be returned. |
+| `responseCode` | `object` | No | List of SIP response codes to filter for. These are three digit codes, i.e. regex pattern `\\d{3}`. If not set, then all response codes are included. |
+| `callType` | `object` | No | Filter results by call type. Accepts a single value from the enum defined in the schema (e.g. `INTERNATIONAL`, `EMERGENCY`, `LOCAL`). If not provided, results for all call types will be returned. |
+| `hangUpSource` | `object` | No | Filter results by hang up source. Accepts a single value: `CALLED_PARTY` or `CALLING_PARTY`. If not provided, results for all hang up sources will be returned. |
+| `sourceCountryCodeA3` | `object` | No | Filter results by source country. Accepts a comma-separated list of ISO A3 country codes (e.g. `USA`, `CAN`). If not provided, results for all source countries will be returned. |
+| `destinationCountryCodeA3` | `object` | No | Filter results by destination country. Accepts a comma-separated list of ISO A3 country codes (e.g. `USA`, `CAN`). If not provided, results for all destination countries will be returned. |
+
+<AccordionGroup>
+<Accordion title="direction full type">
+
+```text
+{
+  eq?: INBOUND | OUTBOUND
+}
+```
+</Accordion>
+
+<Accordion title="timestamp full type">
+
+```text
+{
+  gte?: string,
+  lte?: string
+}
+```
+</Accordion>
+
+<Accordion title="fromPhoneNumber full type">
+
+```text
+{
+  eq?: string
+}
+```
+</Accordion>
+
+<Accordion title="toPhoneNumber full type">
+
+```text
+{
+  eq?: string
+}
+```
+</Accordion>
+
+<Accordion title="subAccount full type">
+
+```text
+{
+  eq?: string
+}
+```
+</Accordion>
+
+<Accordion title="callResult full type">
+
+```text
+{
+  eq?: COMPLETED | INCOMPLETE
+}
+```
+</Accordion>
+
+<Accordion title="responseCode full type">
+
+```text
+{
+  eq?: string
+}
+```
+</Accordion>
+
+<Accordion title="callType full type">
+
+```text
+{
+  eq?: EMERGENCY | INBOUND_TFOOS | INFORMATION | INTERNATIONAL | INTERNATIONAL_INTERNAL | INTERSTATE | INTRASTATE | INTL_BLOCK | LOCAL | OPERATOR | OTHER_N11 | SIPURI_EXT | TOLLFREE_IN | TOLLFREE_OUT | UNDETERMINED
+}
+```
+</Accordion>
+
+<Accordion title="hangUpSource full type">
+
+```text
+{
+  eq?: CALLED_PARTY | CALLING_PARTY | BANDWIDTH_INTERNAL
+}
+```
+</Accordion>
+
+<Accordion title="sourceCountryCodeA3 full type">
+
+```text
+{
+  eq?: string
+}
+```
+</Accordion>
+
+<Accordion title="destinationCountryCodeA3 full type">
+
+```text
+{
+  eq?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `links` | `object[]` | Yes | — |
+| `data` | `object \| null` | No | — |
+| `errors` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="links full type">
+
+```text
+{
+  href?: string | null,
+  rel?: string | null,
+  method?: string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  start?: string | null,
+  end?: string | null,
+  granularity?: string | null,
+  slices?: {
+    timestamp?: string | null,
+    data?: {
+      connectionRate?: number | string | null
+    } | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="errors full type">
+
+```text
+{
+  type?: string | null,
+  description?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getErrorRates
+
+`insights.getErrorRates`
+
+Read which share of calls failed, over time. Without timestamp it covers the last 7 days.
+
+**Risk:** `read`
+
+```ts
+await corsair.bandwidth.api.insights.getErrorRates({
+	timestamp: { gte: '2027-01-01T00:00:00Z', lte: '2027-01-08T00:00:00Z' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `direction` | `object` | No | Filter call data to only inbound or outbound calls. If not provided, both inbound and outbound calls are returned in the results. |
+| `timestamp` | `object` | No | Timestamp range filter for the time range to return records for. Use `gte` for the beginning of the range (defaults to '7 days ago' if not specified). Use `lte` for the end of the range (defaults to 'now' if not specified). Values should include timezone, else UTC will be assumed. |
+| `fromPhoneNumber` | `object` | No | Filter results by originating phone number(s) in E.164 format (e.g. `+353123456`). Accepts a comma-separated list of numbers. **Warning:** Using this parameter may result in dramatically slower responses. To improve performance, use additional query parameters to reduce the scope of your query. |
+| `toPhoneNumber` | `object` | No | Filter results by destination phone number(s) in E.164 format (e.g. `+353123456`). Accepts a comma-separated list of numbers. **Warning:** Using this parameter may result in dramatically slower responses. To improve performance, use additional query parameters to reduce the scope of your query. |
+| `subAccount` | `object` | No | Filter results by Sub-Account ID. The user making this API call must have access to the specified sub-account. |
+| `responseCode` | `object` | No | List of SIP response codes to filter for. These are three digit codes, i.e. regex pattern `\\d{3}`. If not set, then all response codes are included. |
+| `callType` | `object` | No | Filter results by call type. Accepts a single value from the enum defined in the schema (e.g. `INTERNATIONAL`, `EMERGENCY`, `LOCAL`). If not provided, results for all call types will be returned. |
+| `hangUpSource` | `object` | No | Filter results by hang up source. Accepts a single value: `CALLED_PARTY` or `CALLING_PARTY`. If not provided, results for all hang up sources will be returned. |
+| `sourceCountryCodeA3` | `object` | No | Filter results by source country. Accepts a comma-separated list of ISO A3 country codes (e.g. `USA`, `CAN`). If not provided, results for all source countries will be returned. |
+| `destinationCountryCodeA3` | `object` | No | Filter results by destination country. Accepts a comma-separated list of ISO A3 country codes (e.g. `USA`, `CAN`). If not provided, results for all destination countries will be returned. |
+
+<AccordionGroup>
+<Accordion title="direction full type">
+
+```text
+{
+  eq?: INBOUND | OUTBOUND
+}
+```
+</Accordion>
+
+<Accordion title="timestamp full type">
+
+```text
+{
+  gte?: string,
+  lte?: string
+}
+```
+</Accordion>
+
+<Accordion title="fromPhoneNumber full type">
+
+```text
+{
+  eq?: string
+}
+```
+</Accordion>
+
+<Accordion title="toPhoneNumber full type">
+
+```text
+{
+  eq?: string
+}
+```
+</Accordion>
+
+<Accordion title="subAccount full type">
+
+```text
+{
+  eq?: string
+}
+```
+</Accordion>
+
+<Accordion title="responseCode full type">
+
+```text
+{
+  eq?: string
+}
+```
+</Accordion>
+
+<Accordion title="callType full type">
+
+```text
+{
+  eq?: EMERGENCY | INBOUND_TFOOS | INFORMATION | INTERNATIONAL | INTERNATIONAL_INTERNAL | INTERSTATE | INTRASTATE | INTL_BLOCK | LOCAL | OPERATOR | OTHER_N11 | SIPURI_EXT | TOLLFREE_IN | TOLLFREE_OUT | UNDETERMINED
+}
+```
+</Accordion>
+
+<Accordion title="hangUpSource full type">
+
+```text
+{
+  eq?: CALLED_PARTY | CALLING_PARTY | BANDWIDTH_INTERNAL
+}
+```
+</Accordion>
+
+<Accordion title="sourceCountryCodeA3 full type">
+
+```text
+{
+  eq?: string
+}
+```
+</Accordion>
+
+<Accordion title="destinationCountryCodeA3 full type">
+
+```text
+{
+  eq?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `links` | `object[]` | Yes | — |
+| `data` | `object \| null` | No | — |
+| `errors` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="links full type">
+
+```text
+{
+  href?: string | null,
+  rel?: string | null,
+  method?: string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  start?: string | null,
+  end?: string | null,
+  granularity?: string | null,
+  slices?: {
+    timestamp?: string | null,
+    data?: {
+      errorFourXPercentage?: number | string | null,
+      errorFiveXPercentage?: number | string | null,
+      errorSixXPercentage?: number | string | null
+    } | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="errors full type">
+
+```text
+{
+  type?: string | null,
+  description?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getFailedCalls
+
+`insights.getFailedCalls`
+
+Count the calls that failed, over time. Without timestamp it covers the last 7 days.
+
+**Risk:** `read`
+
+```ts
+await corsair.bandwidth.api.insights.getFailedCalls({
+	timestamp: { gte: '2027-01-01T00:00:00Z', lte: '2027-01-08T00:00:00Z' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `direction` | `object` | No | Filter call data to only inbound or outbound calls. If not provided, both inbound and outbound calls are returned in the results. |
+| `timestamp` | `object` | No | Timestamp range filter for the time range to return records for. Use `gte` for the beginning of the range (defaults to '7 days ago' if not specified). Use `lte` for the end of the range (defaults to 'now' if not specified). Values should include timezone, else UTC will be assumed. |
+| `fromPhoneNumber` | `object` | No | Filter results by originating phone number(s) in E.164 format (e.g. `+353123456`). Accepts a comma-separated list of numbers. **Warning:** Using this parameter may result in dramatically slower responses. To improve performance, use additional query parameters to reduce the scope of your query. |
+| `toPhoneNumber` | `object` | No | Filter results by destination phone number(s) in E.164 format (e.g. `+353123456`). Accepts a comma-separated list of numbers. **Warning:** Using this parameter may result in dramatically slower responses. To improve performance, use additional query parameters to reduce the scope of your query. |
+| `subAccount` | `object` | No | Filter results by Sub-Account ID. The user making this API call must have access to the specified sub-account. |
+| `responseCode` | `object` | No | List of SIP response codes to filter for. These are three digit codes, i.e. regex pattern `\\d{3}`. If not set, then all response codes are included. |
+| `callType` | `object` | No | Filter results by call type. Accepts a single value from the enum defined in the schema (e.g. `INTERNATIONAL`, `EMERGENCY`, `LOCAL`). If not provided, results for all call types will be returned. |
+| `hangUpSource` | `object` | No | Filter results by hang up source. Accepts a single value: `CALLED_PARTY` or `CALLING_PARTY`. If not provided, results for all hang up sources will be returned. |
+| `sourceCountryCodeA3` | `object` | No | Filter results by source country. Accepts a comma-separated list of ISO A3 country codes (e.g. `USA`, `CAN`). If not provided, results for all source countries will be returned. |
+| `destinationCountryCodeA3` | `object` | No | Filter results by destination country. Accepts a comma-separated list of ISO A3 country codes (e.g. `USA`, `CAN`). If not provided, results for all destination countries will be returned. |
+
+<AccordionGroup>
+<Accordion title="direction full type">
+
+```text
+{
+  eq?: INBOUND | OUTBOUND
+}
+```
+</Accordion>
+
+<Accordion title="timestamp full type">
+
+```text
+{
+  gte?: string,
+  lte?: string
+}
+```
+</Accordion>
+
+<Accordion title="fromPhoneNumber full type">
+
+```text
+{
+  eq?: string
+}
+```
+</Accordion>
+
+<Accordion title="toPhoneNumber full type">
+
+```text
+{
+  eq?: string
+}
+```
+</Accordion>
+
+<Accordion title="subAccount full type">
+
+```text
+{
+  eq?: string
+}
+```
+</Accordion>
+
+<Accordion title="responseCode full type">
+
+```text
+{
+  eq?: string
+}
+```
+</Accordion>
+
+<Accordion title="callType full type">
+
+```text
+{
+  eq?: EMERGENCY | INBOUND_TFOOS | INFORMATION | INTERNATIONAL | INTERNATIONAL_INTERNAL | INTERSTATE | INTRASTATE | INTL_BLOCK | LOCAL | OPERATOR | OTHER_N11 | SIPURI_EXT | TOLLFREE_IN | TOLLFREE_OUT | UNDETERMINED
+}
+```
+</Accordion>
+
+<Accordion title="hangUpSource full type">
+
+```text
+{
+  eq?: CALLED_PARTY | CALLING_PARTY | BANDWIDTH_INTERNAL
+}
+```
+</Accordion>
+
+<Accordion title="sourceCountryCodeA3 full type">
+
+```text
+{
+  eq?: string
+}
+```
+</Accordion>
+
+<Accordion title="destinationCountryCodeA3 full type">
+
+```text
+{
+  eq?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `links` | `object[]` | Yes | — |
+| `data` | `object \| null` | No | — |
+| `errors` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="links full type">
+
+```text
+{
+  href?: string | null,
+  rel?: string | null,
+  method?: string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  start?: string | null,
+  end?: string | null,
+  granularity?: string | null,
+  slices?: {
+    timestamp?: string | null,
+    data?: {
+      failedCallCount?: number | string | null,
+      callRelease?: string | null
+    } | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="errors full type">
+
+```text
+{
+  type?: string | null,
+  description?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getMinutesOfUse
+
+`insights.getMinutesOfUse`
+
+Count the minutes of calls, over time. Without timestamp it covers the last 7 days.
+
+**Risk:** `read`
+
+```ts
+await corsair.bandwidth.api.insights.getMinutesOfUse({
+	timestamp: { gte: '2027-01-01T00:00:00Z', lte: '2027-01-08T00:00:00Z' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `direction` | `object` | No | Filter call data to only inbound or outbound calls. If not provided, both inbound and outbound calls are returned in the results. |
+| `timestamp` | `object` | No | Timestamp range filter for the time range to return records for. Use `gte` for the beginning of the range (defaults to '7 days ago' if not specified). Use `lte` for the end of the range (defaults to 'now' if not specified). Values should include timezone, else UTC will be assumed. |
+| `fromPhoneNumber` | `object` | No | Filter results by originating phone number(s) in E.164 format (e.g. `+353123456`). Accepts a comma-separated list of numbers. **Warning:** Using this parameter may result in dramatically slower responses. To improve performance, use additional query parameters to reduce the scope of your query. |
+| `toPhoneNumber` | `object` | No | Filter results by destination phone number(s) in E.164 format (e.g. `+353123456`). Accepts a comma-separated list of numbers. **Warning:** Using this parameter may result in dramatically slower responses. To improve performance, use additional query parameters to reduce the scope of your query. |
+| `subAccount` | `object` | No | Filter results by Sub-Account ID. The user making this API call must have access to the specified sub-account. |
+| `callResult` | `object` | No | Filter results by call completion status. Accepts a single value: `COMPLETED` or `INCOMPLETE`. If not provided, results for all call results will be returned. |
+| `responseCode` | `object` | No | List of SIP response codes to filter for. These are three digit codes, i.e. regex pattern `\\d{3}`. If not set, then all response codes are included. |
+| `callType` | `object` | No | Filter results by call type. Accepts a single value from the enum defined in the schema (e.g. `INTERNATIONAL`, `EMERGENCY`, `LOCAL`). If not provided, results for all call types will be returned. |
+| `hangUpSource` | `object` | No | Filter results by hang up source. Accepts a single value: `CALLED_PARTY` or `CALLING_PARTY`. If not provided, results for all hang up sources will be returned. |
+| `sourceCountryCodeA3` | `object` | No | Filter results by source country. Accepts a comma-separated list of ISO A3 country codes (e.g. `USA`, `CAN`). If not provided, results for all source countries will be returned. |
+| `destinationCountryCodeA3` | `object` | No | Filter results by destination country. Accepts a comma-separated list of ISO A3 country codes (e.g. `USA`, `CAN`). If not provided, results for all destination countries will be returned. |
+
+<AccordionGroup>
+<Accordion title="direction full type">
+
+```text
+{
+  eq?: INBOUND | OUTBOUND
+}
+```
+</Accordion>
+
+<Accordion title="timestamp full type">
+
+```text
+{
+  gte?: string,
+  lte?: string
+}
+```
+</Accordion>
+
+<Accordion title="fromPhoneNumber full type">
+
+```text
+{
+  eq?: string
+}
+```
+</Accordion>
+
+<Accordion title="toPhoneNumber full type">
+
+```text
+{
+  eq?: string
+}
+```
+</Accordion>
+
+<Accordion title="subAccount full type">
+
+```text
+{
+  eq?: string
+}
+```
+</Accordion>
+
+<Accordion title="callResult full type">
+
+```text
+{
+  eq?: COMPLETED | INCOMPLETE
+}
+```
+</Accordion>
+
+<Accordion title="responseCode full type">
+
+```text
+{
+  eq?: string
+}
+```
+</Accordion>
+
+<Accordion title="callType full type">
+
+```text
+{
+  eq?: EMERGENCY | INBOUND_TFOOS | INFORMATION | INTERNATIONAL | INTERNATIONAL_INTERNAL | INTERSTATE | INTRASTATE | INTL_BLOCK | LOCAL | OPERATOR | OTHER_N11 | SIPURI_EXT | TOLLFREE_IN | TOLLFREE_OUT | UNDETERMINED
+}
+```
+</Accordion>
+
+<Accordion title="hangUpSource full type">
+
+```text
+{
+  eq?: CALLED_PARTY | CALLING_PARTY | BANDWIDTH_INTERNAL
+}
+```
+</Accordion>
+
+<Accordion title="sourceCountryCodeA3 full type">
+
+```text
+{
+  eq?: string
+}
+```
+</Accordion>
+
+<Accordion title="destinationCountryCodeA3 full type">
+
+```text
+{
+  eq?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `links` | `object[]` | Yes | — |
+| `data` | `object \| null` | No | — |
+| `errors` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="links full type">
+
+```text
+{
+  href?: string | null,
+  rel?: string | null,
+  method?: string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  start?: string | null,
+  end?: string | null,
+  granularity?: string | null,
+  slices?: {
+    timestamp?: string | null,
+    data?: {
+      minutesOfUse?: number | string | null
+    } | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="errors full type">
+
+```text
+{
+  type?: string | null,
+  description?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getNetworkEfficiency
+
+`insights.getNetworkEfficiency`
+
+Read which share of calls the network delivered, over time. Without timestamp it covers the last 7 days.
+
+**Risk:** `read`
+
+```ts
+await corsair.bandwidth.api.insights.getNetworkEfficiency({
+	timestamp: { gte: '2027-01-01T00:00:00Z', lte: '2027-01-08T00:00:00Z' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `direction` | `object` | No | Filter call data to only inbound or outbound calls. If not provided, both inbound and outbound calls are returned in the results. |
+| `timestamp` | `object` | No | Timestamp range filter for the time range to return records for. Use `gte` for the beginning of the range (defaults to '7 days ago' if not specified). Use `lte` for the end of the range (defaults to 'now' if not specified). Values should include timezone, else UTC will be assumed. |
+| `fromPhoneNumber` | `object` | No | Filter results by originating phone number(s) in E.164 format (e.g. `+353123456`). Accepts a comma-separated list of numbers. **Warning:** Using this parameter may result in dramatically slower responses. To improve performance, use additional query parameters to reduce the scope of your query. |
+| `toPhoneNumber` | `object` | No | Filter results by destination phone number(s) in E.164 format (e.g. `+353123456`). Accepts a comma-separated list of numbers. **Warning:** Using this parameter may result in dramatically slower responses. To improve performance, use additional query parameters to reduce the scope of your query. |
+| `subAccount` | `object` | No | Filter results by Sub-Account ID. The user making this API call must have access to the specified sub-account. |
+| `callResult` | `object` | No | Filter results by call completion status. Accepts a single value: `COMPLETED` or `INCOMPLETE`. If not provided, results for all call results will be returned. |
+| `responseCode` | `object` | No | List of SIP response codes to filter for. These are three digit codes, i.e. regex pattern `\\d{3}`. If not set, then all response codes are included. |
+| `callType` | `object` | No | Filter results by call type. Accepts a single value from the enum defined in the schema (e.g. `INTERNATIONAL`, `EMERGENCY`, `LOCAL`). If not provided, results for all call types will be returned. |
+| `hangUpSource` | `object` | No | Filter results by hang up source. Accepts a single value: `CALLED_PARTY` or `CALLING_PARTY`. If not provided, results for all hang up sources will be returned. |
+| `sourceCountryCodeA3` | `object` | No | Filter results by source country. Accepts a comma-separated list of ISO A3 country codes (e.g. `USA`, `CAN`). If not provided, results for all source countries will be returned. |
+| `destinationCountryCodeA3` | `object` | No | Filter results by destination country. Accepts a comma-separated list of ISO A3 country codes (e.g. `USA`, `CAN`). If not provided, results for all destination countries will be returned. |
+
+<AccordionGroup>
+<Accordion title="direction full type">
+
+```text
+{
+  eq?: INBOUND | OUTBOUND
+}
+```
+</Accordion>
+
+<Accordion title="timestamp full type">
+
+```text
+{
+  gte?: string,
+  lte?: string
+}
+```
+</Accordion>
+
+<Accordion title="fromPhoneNumber full type">
+
+```text
+{
+  eq?: string
+}
+```
+</Accordion>
+
+<Accordion title="toPhoneNumber full type">
+
+```text
+{
+  eq?: string
+}
+```
+</Accordion>
+
+<Accordion title="subAccount full type">
+
+```text
+{
+  eq?: string
+}
+```
+</Accordion>
+
+<Accordion title="callResult full type">
+
+```text
+{
+  eq?: COMPLETED | INCOMPLETE
+}
+```
+</Accordion>
+
+<Accordion title="responseCode full type">
+
+```text
+{
+  eq?: string
+}
+```
+</Accordion>
+
+<Accordion title="callType full type">
+
+```text
+{
+  eq?: EMERGENCY | INBOUND_TFOOS | INFORMATION | INTERNATIONAL | INTERNATIONAL_INTERNAL | INTERSTATE | INTRASTATE | INTL_BLOCK | LOCAL | OPERATOR | OTHER_N11 | SIPURI_EXT | TOLLFREE_IN | TOLLFREE_OUT | UNDETERMINED
+}
+```
+</Accordion>
+
+<Accordion title="hangUpSource full type">
+
+```text
+{
+  eq?: CALLED_PARTY | CALLING_PARTY | BANDWIDTH_INTERNAL
+}
+```
+</Accordion>
+
+<Accordion title="sourceCountryCodeA3 full type">
+
+```text
+{
+  eq?: string
+}
+```
+</Accordion>
+
+<Accordion title="destinationCountryCodeA3 full type">
+
+```text
+{
+  eq?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `links` | `object[]` | Yes | — |
+| `data` | `object \| null` | No | — |
+| `errors` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="links full type">
+
+```text
+{
+  href?: string | null,
+  rel?: string | null,
+  method?: string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  start?: string | null,
+  end?: string | null,
+  granularity?: string | null,
+  slices?: {
+    timestamp?: string | null,
+    data?: {
+      networkEfficiencyRatio?: number | string | null
+    } | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="errors full type">
+
+```text
+{
+  type?: string | null,
+  description?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getShortCalls
+
+`insights.getShortCalls`
+
+Count very short calls, a sign of spam, over time. Without timestamp it covers the last 7 days.
+
+**Risk:** `read`
+
+```ts
+await corsair.bandwidth.api.insights.getShortCalls({
+	timestamp: { gte: '2027-01-01T00:00:00Z', lte: '2027-01-08T00:00:00Z' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `direction` | `object` | No | Filter call data to only inbound or outbound calls. If not provided, both inbound and outbound calls are returned in the results. |
+| `timestamp` | `object` | No | Timestamp range filter for the time range to return records for. Use `gte` for the beginning of the range (defaults to '7 days ago' if not specified). Use `lte` for the end of the range (defaults to 'now' if not specified). Values should include timezone, else UTC will be assumed. |
+| `fromPhoneNumber` | `object` | No | Filter results by originating phone number(s) in E.164 format (e.g. `+353123456`). Accepts a comma-separated list of numbers. **Warning:** Using this parameter may result in dramatically slower responses. To improve performance, use additional query parameters to reduce the scope of your query. |
+| `toPhoneNumber` | `object` | No | Filter results by destination phone number(s) in E.164 format (e.g. `+353123456`). Accepts a comma-separated list of numbers. **Warning:** Using this parameter may result in dramatically slower responses. To improve performance, use additional query parameters to reduce the scope of your query. |
+| `subAccount` | `object` | No | Filter results by Sub-Account ID. The user making this API call must have access to the specified sub-account. |
+| `callType` | `object` | No | Filter results by call type. Accepts a single value from the enum defined in the schema (e.g. `INTERNATIONAL`, `EMERGENCY`, `LOCAL`). If not provided, results for all call types will be returned. |
+| `hangUpSource` | `object` | No | Filter results by hang up source. Accepts a single value: `CALLED_PARTY` or `CALLING_PARTY`. If not provided, results for all hang up sources will be returned. |
+| `sourceCountryCodeA3` | `object` | No | Filter results by source country. Accepts a comma-separated list of ISO A3 country codes (e.g. `USA`, `CAN`). If not provided, results for all source countries will be returned. |
+| `destinationCountryCodeA3` | `object` | No | Filter results by destination country. Accepts a comma-separated list of ISO A3 country codes (e.g. `USA`, `CAN`). If not provided, results for all destination countries will be returned. |
+
+<AccordionGroup>
+<Accordion title="direction full type">
+
+```text
+{
+  eq?: INBOUND | OUTBOUND
+}
+```
+</Accordion>
+
+<Accordion title="timestamp full type">
+
+```text
+{
+  gte?: string,
+  lte?: string
+}
+```
+</Accordion>
+
+<Accordion title="fromPhoneNumber full type">
+
+```text
+{
+  eq?: string
+}
+```
+</Accordion>
+
+<Accordion title="toPhoneNumber full type">
+
+```text
+{
+  eq?: string
+}
+```
+</Accordion>
+
+<Accordion title="subAccount full type">
+
+```text
+{
+  eq?: string
+}
+```
+</Accordion>
+
+<Accordion title="callType full type">
+
+```text
+{
+  eq?: EMERGENCY | INBOUND_TFOOS | INFORMATION | INTERNATIONAL | INTERNATIONAL_INTERNAL | INTERSTATE | INTRASTATE | INTL_BLOCK | LOCAL | OPERATOR | OTHER_N11 | SIPURI_EXT | TOLLFREE_IN | TOLLFREE_OUT | UNDETERMINED
+}
+```
+</Accordion>
+
+<Accordion title="hangUpSource full type">
+
+```text
+{
+  eq?: CALLED_PARTY | CALLING_PARTY | BANDWIDTH_INTERNAL
+}
+```
+</Accordion>
+
+<Accordion title="sourceCountryCodeA3 full type">
+
+```text
+{
+  eq?: string
+}
+```
+</Accordion>
+
+<Accordion title="destinationCountryCodeA3 full type">
+
+```text
+{
+  eq?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `links` | `object[]` | Yes | — |
+| `data` | `object \| null` | No | — |
+| `errors` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="links full type">
+
+```text
+{
+  href?: string | null,
+  rel?: string | null,
+  method?: string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  start?: string | null,
+  end?: string | null,
+  granularity?: string | null,
+  slices?: {
+    timestamp?: string | null,
+    data?: {
+      callsLessThanOrEqualTo6Seconds?: number | string | null,
+      callsLessThanOrEqualTo60Seconds?: number | string | null,
+      callPercentageLessThanOrEqualTo6Seconds?: number | string | null,
+      callPercentageLessThanOrEqualTo60Seconds?: number | string | null
+    } | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="errors full type">
+
+```text
+{
+  type?: string | null,
+  description?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listCalls
+
+`insights.listCalls`
+
+Search the call records of all voice services with result, quality and who hung up. Without times it covers the last 24 hours.
+
+**Risk:** `read`
+
+```ts
+await corsair.bandwidth.api.insights.listCalls({ limit: 50 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `callId` | `number \| string` | No | Exact Match, any valid call ID. |
+| `sipCallId` | `number \| string` | No | Filter Type: Exact Match, any valid SIP call ID. |
+| `programmableCallId` | `number \| string` | No | Filter Type: Exact Match, any valid Programmable Voice call ID. |
+| `startTime` | `string` | No | A range such as gte:2027-01-01T00:00:00Z, in UTC. |
+| `endTime` | `string` | No | A range such as lte:2027-01-02T00:00:00Z, in UTC. |
+| `callingNumber` | `string` | No | Short number exact match, Short number Multimatch, Short number prefix match, E.164 exact match, E.164 Multimatch, E.164 prefix match, Alphanumeric exact match, Alphanumeric Multimatch, Alphanumeric prefix match. |
+| `calledNumber` | `string` | No | Short number exact match, Short number Multimatch, Short number prefix match, E.164 exact match, E.164 Multimatch, E.164 prefix match, Alphanumeric exact match, Alphanumeric Multimatch, Alphanumeric prefix match. |
+| `callDirection` | `(INBOUND \| INBOUND-FORWARDED \| OUTBOUND \| OUTBOUND-FORWARDED)[]` | No | Direction of call. Filter Type: Exact Match, Multi Match. Example: * Exact Match: OUTBOUND * Multi Match: OUTBOUND-FORWARDED,OUTBOUND |
+| `callType` | `EMERGENCY \| INBOUND-TFOOS \| INFORMATION \| INTERNATIONAL \| INTERNATIONAL-INTERNAL \| INTERSTATE \| INTRASTATE \| INTL-BLOCK \| LOCAL \| OPERATOR \| OTHER-N11 \| SIPURI-EXT \| TOLLFREE-IN \| TOLLFREE-OUT \| UNDETERMINED` | No | Filter Type: Exact Match, any valid call type. |
+| `callResult` | `COMPLETE \| INCOMPLETE` | No | Filter Type: Exact Match, any valid call result type. |
+| `hangUpSource` | `BANDWIDTH_INTERNAL \| CALLED_PARTY \| CALLING_PARTY` | No | Filter Type: Exact Match, any valid hang up source. |
+| `sipResponseCode` | `(string \| number)[]` | No | Filter Type: Exact Match, Multi Match. Example: * Exact Match: 200 * Multi Match: 200, 202 |
+| `subAccount` | `string` | No | Filter Type: Exact Match. Examples: 1234,2345 |
+| `locationId` | `number \| string` | No | Filter Type: Exact Match. Examples: 1234,2345 |
+| `sourceCountryCodeA3` | `string` | No | Filter by the source country of the call using ISO 3166-1 alpha-3 country codes (e.g. `USA`, `IRL`). Accepts an exact match or a comma-separated list for multi-match (e.g. `USA,CAN`). |
+| `destinationCountryCodeA3` | `string` | No | Filter by the destination country of the call using ISO 3166-1 alpha-3 country codes (e.g. `USA`, `IRL`). Accepts an exact match or a comma-separated list for multi-match (e.g. `USA,CAN`). |
+| `sourceIp` | `string` | No | Filter by the source IP address of the call. Accepts IPv4 or IPv6 format. Filter Type: Exact Match. |
+| `destinationIp` | `string` | No | Filter by the destination IP address of the call. Accepts IPv4 or IPv6 format. Filter Type: Exact Match. |
+| `qualityStatus` | `GOOD \| AVERAGE \| BAD` | No | Filter by the overall call quality status, derived from a combination of Jitter, Latency, and Packet Loss Percentage. Only available for accounts with the Advanced Quality Metrics feature. |
+| `attestationIndicator` | `(A \| B \| C)[] \| null` | No | Filter by STIR/SHAKEN attestation level. Filter Type: Exact Match or Multi Match (comma-separated). |
+| `sort` | `string` | No | The field and direction to sort by, combined with a colon. Direction is one of asc, desc. |
+| `offset` | `number` | No | Return records starting at the nth record. |
+| `limit` | `number` | No | The maximum records to return per page. The default is 100. |
+| `region` | `US \| EU \| ALL` | No | Filter Type: Exact Match, any valid region. Use ALL to search both US and EU regions in a single call. Defaults to US. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `links` | `object[] \| null` | Yes | — |
+| `data` | `object \| null` | No | — |
+| `errors` | `object[] \| null` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="links full type">
+
+```text
+{
+  href?: string | null,
+  rel?: string | null,
+  method?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  totalCount?: number | string | null,
+  calls?: {
+    accountId?: number | string | null,
+    callId?: number | string | null,
+    sipCallId?: number | string | null,
+    programmableCallId?: number | string | null,
+    startTime?: string | null,
+    endTime?: string | null,
+    duration?: number | string | null,
+    callingNumber?: string | null,
+    calledNumber?: string | null,
+    callDirection?: string | null,
+    callType?: string | null,
+    callResult?: string | null,
+    sipResponseCode?: number | string | null,
+    sipResponseDescription?: string | null,
+    cost?: number | string | null,
+    subAccount?: string | null,
+    subAccountName?: string | null,
+    locationId?: number | string | null,
+    locationName?: string | null,
+    sourceCountryCodeA3?: string | null,
+    destinationCountryCodeA3?: string | null,
+    sourceIp?: string | null,
+    destinationIp?: string | null,
+    customerJitter?: number | string | null,
+    customerLatency?: number | string | null,
+    customerPacketLossPercentage?: number | string | null,
+    carrierJitter?: number | string | null,
+    carrierLatency?: number | string | null,
+    carrierPacketLossPercentage?: number | string | null,
+    attestationIndicator?: string | null,
+    x5u?: string | null,
+    hangUpSource?: string | null,
+    postDialDelay?: number | string | null,
+    packetsSent?: number | string | null,
+    packetsReceived?: number | string | null,
+    customerSbcCustomerSendMos?: number | string | null,
+    customerSbcCustomerReceiveMos?: number | string | null,
+    customerSbcCarrierSendMos?: number | string | null,
+    customerSbcCarrierReceiveMos?: number | string | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="errors full type">
+
+```text
+{
+  type?: string | null,
+  description?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

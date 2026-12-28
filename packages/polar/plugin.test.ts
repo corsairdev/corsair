@@ -42,6 +42,7 @@ describe('polar plugin', () => {
 		expect(plugin.authConfig).toEqual({
 			api_key: { account: ['organization_id', 'environment'] },
 			oauth_2: { account: ['organization_id'] },
+			managed: { account: ['organization_id'] },
 		});
 	});
 

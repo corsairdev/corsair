@@ -1,0 +1,462 @@
+---
+title: "Publer API: Analytics"
+sidebarTitle: "Analytics"
+description: "Publer API reference for Analytics: 8 `publer.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Publer API reference](/plugins/publer/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## export
+
+`analytics.export`
+
+Make a CSV or PDF file of the analytics. Runs in the background: check jobs.get with the returned job_id. The job result holds the file.
+
+**Risk:** `write`
+
+```ts
+await corsair.publer.api.analytics.export({
+	body: {
+		format: 'csv',
+		from: '2025-05-01',
+		to: '2025-05-31',
+		tab: 'overview',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+| `workspace_id` | `string \| number` | No | Workspace to work in, from workspaces.list. The saved one if you leave it out. |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  format?: csv | pdf,
+  from?: string,
+  to?: string,
+  tab?: string,
+  account_id?: string | number,
+  account_type?: string,
+  postType?: string,
+  type?: string,
+  query?: string,
+  member_id?: string | number,
+  sort_by?: string,
+  sort_type?: string,
+  labels?: string[],
+  columns?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `job_id` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## getBestTimes
+
+`analytics.getBestTimes`
+
+See which days and hours work best for an account.
+
+**Risk:** `read`
+
+```ts
+await corsair.publer.api.analytics.getBestTimes({ account_id: '66db83154e299efa19a2d8eb', from: '2025-05-01', to: '2025-05-31' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string \| number` | Yes | Social media account ID to analyze posting times for. When provided, analysis is specific to this account's performance data |
+| `competitors` | `true \| false` | No | Include competitor data in best times analysis. Set to 'true' to analyze competitor posting patterns |
+| `competitor_id` | `string \| number` | No | Specific competitor ID to analyze. Used in conjunction with competitors=true parameter |
+| `from` | `string` | Yes | Start date for analytics data range (YYYY-MM-DD format). Filters data from this date onwards |
+| `to` | `string` | Yes | End date for analytics data range (YYYY-MM-DD format). Filters data up to this date |
+| `workspace_id` | `string \| number` | No | Workspace to work in, from workspaces.list. The saved one if you leave it out. |
+
+
+
+**Output:** `Record<string, (number \| string \| null)[]>`
+
+
+---
+
+## getChartData
+
+`analytics.getChartData`
+
+Get the numbers of charts for a period, next to the period before it. Name an account, or leave it out for the whole workspace.
+
+**Risk:** `read`
+
+```ts
+await corsair.publer.api.analytics.getChartData({
+	chart_ids: ['fans'],
+	account_id: '66db83154e299efa19a2d8eb',
+	from: '2025-05-01',
+	to: '2025-05-31',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `chart_ids` | `string[]` | Yes | Array of chart IDs to retrieve data for. Use chart IDs from the /analytics/charts endpoint |
+| `account_id` | `string \| number` | No | Account ID, from accounts.list. The whole workspace if you leave it out. |
+| `from` | `string` | No | Start date for analytics data (YYYY-MM-DD format) |
+| `to` | `string` | No | End date for analytics data (YYYY-MM-DD format) |
+| `workspace_id` | `string \| number` | No | Workspace to work in, from workspaces.list. The saved one if you leave it out. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `current` | `Record<string, Record<string, JsonValue>>` | Yes | — |
+| `previous` | `Record<string, Record<string, JsonValue>> \| null` | No | — |
+
+
+
+---
+
+## listCharts
+
+`analytics.listCharts`
+
+List the charts that exist, for one type of account or all. analytics.getChartData takes their IDs.
+
+**Risk:** `read`
+
+```ts
+await corsair.publer.api.analytics.listCharts({ account_type: 'fb_page' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_type` | `ig_business \| fb_page \| twitter \| linkedin \| youtube \| tiktok \| google \| pin_business \| pin_personal \| threads \| wordpress_oauth \| in_profile \| in_page \| mastodon \| bluesky` | No | Social media platform type to filter charts for (e.g., 'ig_business', 'fb_page', 'twitter', 'linkedin', 'youtube', 'tiktok', 'google', 'pin_business') |
+| `workspace_id` | `string \| number` | No | Workspace to work in, from workspaces.list. The saved one if you leave it out. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | number | null,
+  title?: string | null,
+  group_id?: string | number | null,
+  tooltip?: string | null,
+  type?: string | null,
+  last_value?: boolean | null,
+  show_percentage?: boolean | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listHashtagPosts
+
+`analytics.listHashtagPosts`
+
+Get up to six best posts for one hashtag. Name an account, or leave it out for the whole workspace.
+
+**Risk:** `read`
+
+```ts
+await corsair.publer.api.analytics.listHashtagPosts({
+	hashtag: '#launch',
+	from: '2025-05-01',
+	to: '2025-05-31',
+	account_id: '66db83154e299efa19a2d8eb',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `hashtag` | `string` | Yes | The hashtag to retrieve performing posts for (with # symbol). This parameter is required to filter posts by the specific hashtag |
+| `from` | `string` | No | Start date for posts data range (YYYY-MM-DD format). Filters posts scheduled on or after this date |
+| `to` | `string` | No | End date for posts data range (YYYY-MM-DD format). Filters posts scheduled on or before this date |
+| `sort_by` | `scheduled_at \| reach \| engagement \| engagement_rate \| click_through_rate \| reach_rate \| postType \| likes \| video_views \| comments \| shares \| saves \| link_clicks \| post_clicks` | No | Field to sort post results by. Supports various engagement and performance metrics |
+| `sort_type` | `ASC \| DESC` | No | Sort order direction |
+| `account_id` | `string \| number` | No | Account ID, from accounts.list. The whole workspace if you leave it out. |
+| `member_id` | `string \| number` | No | Filter posts by specific workspace member ID |
+| `query` | `string` | No | Search query to filter posts by content text, title, or link information using case-insensitive matching |
+| `workspace_id` | `string \| number` | No | Workspace to work in, from workspaces.list. The saved one if you leave it out. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | number | null,
+  text?: string | null,
+  title?: string | null,
+  scheduled_at?: string | null,
+  account_id?: string | number | null,
+  hashtags?: (string | null)[] | null,
+  analytics?: {
+    reach?: number | string | null,
+    likes?: number | string | null,
+    comments?: number | string | null,
+    shares?: number | string | null,
+    engagement?: number | string | null,
+    engagement_rate?: number | string | null,
+    video_views?: number | string | null,
+    link_clicks?: number | string | null,
+    post_clicks?: number | string | null,
+    saves?: number | string | null
+  } | null,
+  details?: {
+    labels?: {
+      id?: string | number | null,
+      name?: string | null
+    }[] | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listHashtags
+
+`analytics.listHashtags`
+
+List hashtags with the results of the posts that used them, 10 a page. Name an account, or leave it out for the whole workspace.
+
+**Risk:** `read`
+
+```ts
+await corsair.publer.api.analytics.listHashtags({
+	from: '2025-05-01',
+	to: '2025-05-31',
+	sort_by: 'reach',
+	account_id: '66db83154e299efa19a2d8eb',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `from` | `string` | No | Start date for hashtag insights data range (YYYY-MM-DD format). Filters posts scheduled on or after this date |
+| `to` | `string` | No | End date for hashtag insights data range (YYYY-MM-DD format). Filters posts scheduled on or before this date |
+| `sort_by` | `posts \| reach \| likes \| comments \| shares \| video_views` | No | Field to sort hashtag results by. Supports various engagement and performance metrics |
+| `sort_type` | `ASC \| DESC` | No | Sort order direction |
+| `account_id` | `string \| number` | No | Account ID, from accounts.list. The whole workspace if you leave it out. |
+| `page` | `number` | No | Page number for pagination (0-based indexing). Each page contains 10 hashtags |
+| `query` | `string` | No | Search query to filter hashtags by name using case-insensitive matching |
+| `member_id` | `string \| number` | No | Filter hashtags by specific workspace member ID |
+| `workspace_id` | `string \| number` | No | Workspace to work in, from workspaces.list. The saved one if you leave it out. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `records` | `object[]` | Yes | — |
+| `total` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="records full type">
+
+```text
+{
+  hashtag?: string | null,
+  posts?: number | string | null,
+  recent_posts?: {
+    id?: string | number | null,
+    text?: string | null,
+    scheduled_at?: string | null
+  }[] | null,
+  reach?: number | string | null,
+  likes?: number | string | null,
+  comments?: number | string | null,
+  shares?: number | string | null,
+  engagement?: number | string | null,
+  video_views?: number | string | null,
+  link_clicks?: number | string | null,
+  post_clicks?: number | string | null,
+  saves?: number | string | null,
+  hashtag_score?: number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listMembers
+
+`analytics.listMembers`
+
+Compare the posts and results of workspace members in a period.
+
+**Risk:** `read`
+
+```ts
+await corsair.publer.api.analytics.listMembers({ from: '2025-05-01', to: '2025-05-31' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `from` | `string` | Yes | Start date for analytics data range (YYYY-MM-DD format). Filters data from this date onwards |
+| `to` | `string` | Yes | End date for analytics data range (YYYY-MM-DD format). Filters data up to this date |
+| `account_id` | `string \| number` | No | Optional account ID to filter analytics data for a specific social media account |
+| `workspace_id` | `string \| number` | No | Workspace to work in, from workspaces.list. The saved one if you leave it out. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  engagements?: number | string | null,
+  posts?: number | string | null,
+  reach?: number | string | null,
+  account_ids?: (string | null)[] | null,
+  user?: {
+    id?: string | number | null,
+    name?: string | null,
+    picture?: string | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listPostInsights
+
+`analytics.listPostInsights`
+
+List published posts of a period with their reach, engagement and clicks, 10 a page. Name an account, or leave it out for the whole workspace.
+
+**Risk:** `read`
+
+```ts
+await corsair.publer.api.analytics.listPostInsights({
+	account_id: '66db83154e299efa19a2d8eb',
+	from: '2025-05-01',
+	to: '2025-05-31',
+	sort_by: 'engagement',
+	sort_type: 'DESC',
+	page: 0,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `competitors` | `true \| false` | No | Include competitor analysis data. Set to 'true' to retrieve competitor post insights |
+| `account_id` | `string \| number` | No | Account ID, from accounts.list. The whole workspace if you leave it out. |
+| `competitor_id` | `string \| number` | No | Specific competitor account ID to analyze when competitors=true. Works in conjunction with account_id parameter |
+| `from` | `string` | Yes | Start date for post insights data range (YYYY-MM-DD format). Filters posts scheduled on or after this date |
+| `to` | `string` | Yes | End date for post insights data range (YYYY-MM-DD format). Filters posts scheduled on or before this date |
+| `query` | `string` | No | Search query to filter posts by text content, title, link description, or video title using case-insensitive matching |
+| `postType` | `poll \| status \| link \| carousel \| photo \| gif \| video \| reel \| document \| short \| article \| story` | No | Filter posts by specific post type (e.g., image, video, link, text, carousel) |
+| `sort_by` | `scheduled_at \| reach \| engagement \| engagement_rate \| click_through_rate \| reach_rate \| postType \| likes \| video_views \| comments \| shares \| saves \| link_clicks \| post_clicks` | No | Field to sort results by. Supports various engagement and performance metrics |
+| `sort_type` | `ASC \| DESC` | No | Sort order direction |
+| `page` | `number` | No | Page number for pagination (0-based indexing). Each page contains 10 posts |
+| `member_id` | `string \| number` | No | Filter posts by specific workspace member/user ID who created or manages the posts |
+| `workspace_id` | `string \| number` | No | Workspace to work in, from workspaces.list. The saved one if you leave it out. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `posts` | `object[]` | Yes | — |
+| `total` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="posts full type">
+
+```text
+{
+  id?: string | number | null,
+  text?: string | null,
+  title?: string | null,
+  scheduled_at?: string | null,
+  post_type?: string | null,
+  account_id?: string | number | null,
+  details?: {
+    labels?: {
+      id?: string | number | null,
+      name?: string | null,
+      color?: string | null
+    }[] | null
+  } | null,
+  analytics?: {
+    reach?: number | string | null,
+    engagement?: number | string | null,
+    engagement_rate?: number | string | null,
+    likes?: number | string | null,
+    comments?: number | string | null,
+    shares?: number | string | null,
+    saves?: number | string | null,
+    video_views?: number | string | null,
+    link_clicks?: number | string | null,
+    post_clicks?: number | string | null,
+    click_through_rate?: number | string | null,
+    reach_rate?: number | string | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

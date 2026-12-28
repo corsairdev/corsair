@@ -1,0 +1,329 @@
+---
+title: "Novu API: Variables"
+sidebarTitle: "Variables"
+description: "Novu API reference for Variables: 6 `novu.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Novu API reference](/plugins/novu/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`variables.create`
+
+Create an environment variable, with a value for each environment. Workflows can use it in messages.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.novu.api.variables.create({
+	body: {
+		key: 'SUPPORT_URL',
+		values: [{ _environmentId: '507f1f77bcf86cd799439011', value: 'https://example.org/help' }],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  key: string,
+  type?: string,
+  isSecret?: boolean,
+  values?: {
+    _environmentId: string | number,
+    value: string
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  _id?: string | number | null,
+  _organizationId?: string | number | null,
+  key?: string | null,
+  type?: string | null,
+  isSecret?: boolean | null,
+  values?: {
+    _environmentId?: string | number | null,
+    value?: string | null
+  }[] | null,
+  createdAt?: string | null,
+  updatedAt?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`variables.get`
+
+Get one environment variable. A secret value comes back masked.
+
+**Risk:** `read`
+
+```ts
+await corsair.novu.api.variables.get({ variableKey: 'SUPPORT_URL' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `variableKey` | `string \| number` | Yes | The unique key of the environment variable (e.g. BASE_URL) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  _id?: string | number | null,
+  _organizationId?: string | number | null,
+  key?: string | null,
+  type?: string | null,
+  isSecret?: boolean | null,
+  values?: {
+    _environmentId?: string | number | null,
+    value?: string | null
+  }[] | null,
+  createdAt?: string | null,
+  updatedAt?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getUsage
+
+`variables.getUsage`
+
+List the workflows that use a variable.
+
+**Risk:** `read`
+
+```ts
+await corsair.novu.api.variables.getUsage({ variableKey: 'SUPPORT_URL' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `variableKey` | `string \| number` | Yes | The unique key of the environment variable (e.g. BASE_URL) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  workflows?: {
+    name?: string | null,
+    workflowId?: string | number | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`variables.list`
+
+List environment variables. Secret values come back masked.
+
+**Risk:** `read`
+
+```ts
+await corsair.novu.api.variables.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `search` | `string` | No | Filter variables by key (case-insensitive partial match) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  _id?: string | number | null,
+  _organizationId?: string | number | null,
+  key?: string | null,
+  type?: string | null,
+  isSecret?: boolean | null,
+  values?: {
+    _environmentId?: string | number | null,
+    value?: string | null
+  }[] | null,
+  createdAt?: string | null,
+  updatedAt?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## remove
+
+`variables.remove`
+
+Delete an environment variable. Workflows that use it can break.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.novu.api.variables.remove({ variableKey: 'SUPPORT_URL' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `variableKey` | `string \| number` | Yes | The unique key of the environment variable (e.g. BASE_URL) |
+
+
+
+**Output:** `null`
+
+
+---
+
+## update
+
+`variables.update`
+
+Change an environment variable. Environments you leave out keep their value. Workflows use the new value next time.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.novu.api.variables.update({
+	variableKey: 'SUPPORT_URL',
+	body: {
+		values: [{ _environmentId: '507f1f77bcf86cd799439011', value: 'https://example.org/support' }],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `variableKey` | `string \| number` | Yes | The unique key of the environment variable (e.g. BASE_URL) |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  key?: string,
+  type?: string,
+  isSecret?: boolean,
+  values?: {
+    _environmentId: string | number,
+    value: string
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  _id?: string | number | null,
+  _organizationId?: string | number | null,
+  key?: string | null,
+  type?: string | null,
+  isSecret?: boolean | null,
+  values?: {
+    _environmentId?: string | number | null,
+    value?: string | null
+  }[] | null,
+  createdAt?: string | null,
+  updatedAt?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

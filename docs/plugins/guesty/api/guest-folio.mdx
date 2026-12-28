@@ -1,0 +1,535 @@
+---
+title: "Guesty API: Guest Folio"
+sidebarTitle: "Guest Folio"
+description: "Guesty API reference for Guest Folio: 4 `guesty.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Guesty API reference](/plugins/guesty/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## createInvoiceItem
+
+`guestFolio.createInvoiceItem`
+
+Adds an invoice item to the reservation's folio and returns the updated folio. Use this when you need to add a one-off charge (for example an additional fee, cleaning fee, or tax) to an existing reservation. The folio is recalculated after the item is added.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.guesty.api.guestFolio.createInvoiceItem({
+	reservationId: '64a1f2c3e4b0a1b2c3d4e5f6',
+	body: { title: 'Extra cleaning', amount: 100, normalType: 'AFE' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `reservationId` | `number \| string` | Yes | Reservation ID (for example `64a1f2c3e4b0a1b2c3d4e5f6`). |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  title: string,
+  amount: number,
+  description?: string,
+  secondIdentifier?: ACTIVITIES | ADDITIONAL_BED | ADDITIONAL_CHARGE | AIR_CONDITIONING | BABY_BED | BEVERAGE | BOOKING_FEE | BREAKFAST | BUSINESS_CENTER | CAR_RENTAL | CHEF | CLEANING | CLUB_CARD | COMMISSION_CHARGE | COMMUNITY | CONCIERGE | CREDIT_CARD_PROCESSING_FEE | DAMAGE_CHARGE | DAMAGE_WAIVER | DEPOSIT | DIRECT_SERVICE | DOCK_FEE | EARLY_CHECK_IN | EARLY_CHECKOUT | ELECTRICITY | EQUIPMENT_RENTAL | FLIGHTS | FOOD | GIFT_BASKET | GOLF_CART_RENTAL | GUEST_SERVICE | GUESTY_BASIC_TRAVEL_COVERAGE | GUESTY_EXTENDED_TRAVEL_COVERAGE | GUESTY_SHIELD | HEATING | HOMEOWNERS_ASSOCIATION | HOT_TUB | HOUSEKEEPING | INSURANCE | PROPERTY_INSURANCE | INTERNET | LATE_CHECK_IN | LATE_CHECKOUT | LAUNDRY | LINENS | MANAGEMENT | MEAL | MEET_AND_GREET | MINIBAR | MISCELLANEOUS | OIL | PARKING | PAYMENT_FEE | PET | POOL | POOL_HEATING | RESERVATION_FEE | RESORT | SERVICE | SHIPPING | SPA | TOILETRIES | TOTAL_PAYOUT_BASED | TOUR | TOWELS | TRANSFER | TRANSPORTATION | UTILITY_FEE | VALET | VIP_SERVICES | WATER | WELLNESS | WIFI | WOOD,
+  normalType: CF | CFE | PCM | LT | CT | VAT | GST | TT | TAX | ST | COT | OCT | TOT | HSHAT | HST | MAT | AFE,
+  realizationDates?: {
+    date?: string,
+    from?: string,
+    to?: string
+  }[],
+  stayIndex?: number,
+  isUpsellFee?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `JsonValue`
+
+
+---
+
+## getOverview
+
+`guestFolio.getOverview`
+
+Retrieves a financial overview for one or more reservations from the guest folio. Field selection You must specify at least one field to return via the fields query parameter. reservationId is always included in every result, even if not listed in fields.
+
+**Risk:** `read`
+
+```ts
+await corsair.guesty.api.guestFolio.getOverview({
+	reservationIds: ['Reservation ids'],
+	fields: ['id'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `reservationIds` | `string[]` | Yes | Comma-separated reservation IDs (for example `64a1f2c3e4b0a1b2c3d4e5f6,64a1f2c3e4b0a1b2c3d4e5f7`). Maximum 200 per request. |
+| `fields` | `(id \| reservationId \| groupReservationId \| listingId \| accountId \| platform \| source \| currency \| createdAt \| updatedAt \| canceledAt \| rawAccommodationFare \| accommodationFareNet \| accommodationFareIncTax \| totalBundledFees \| rawCleaningFee \| cleaningFeeIncTax \| totalFees \| totalFeesIncTax \| totalTaxes \| guestFeeBase \| guestFeeVat \| channelCommission \| channelCommissionTax \| channelCommissionIncTax \| channelCommissionTaxType \| subTotalPrice \| hostPayout \| hostPayoutUsd \| hostOriginalPayout \| useAccountRevenueShare \| netIncomeFormula \| netIncome \| commissionFormula \| commission \| commissionTaxPercentage \| commissionTax \| commissionIncTax \| ownerRevenueFormula \| ownerRevenue \| perStayTotals.rawAccommodationFare \| perStayTotals.accommodationFareNet \| perStayTotals.totalFees \| perStayTotals.subTotalPrice \| perStayTotals.hostPayout \| perStayTotals.hostPayoutUsd \| perStayTotals.totalTaxes \| perStayTotals.listingId \| perStayTotals.stayIndex \| perStayTotals.netIncomeFormula \| perStayTotals.netIncome \| perStayTotals.commissionFormula \| perStayTotals.commission \| perStayTotals.commissionTaxPercentage \| perStayTotals.commissionTax \| perStayTotals.commissionIncTax \| perStayTotals.ownerRevenueFormula \| perStayTotals.ownerRevenue \| originalPerStayTotals.rawAccommodationFare \| originalPerStayTotals.accommodationFareNet \| originalPerStayTotals.totalFees \| originalPerStayTotals.subTotalPrice \| originalPerStayTotals.hostPayout \| originalPerStayTotals.hostPayoutUsd \| originalPerStayTotals.totalTaxes \| originalPerStayTotals.listingId \| originalPerStayTotals.stayIndex \| originalPerStayTotals.netIncomeFormula \| originalPerStayTotals.netIncome \| originalPerStayTotals.commissionFormula \| originalPerStayTotals.commission \| originalPerStayTotals.commissionTaxPercentage \| originalPerStayTotals.commissionTax \| originalPerStayTotals.commissionIncTax \| originalPerStayTotals.ownerRevenueFormula \| originalPerStayTotals.ownerRevenue \| bundledFees.title \| bundledFees.type \| bundledFees.appliedAmount \| bundledFees.originalAmount \| bundledFees.multiplier \| bundledFees.targetFee \| bundledFees.isPercentage \| deductedFees.title \| deductedFees.type \| deductedFees.appliedAmount)[]` | Yes | Comma-separated field names to include in the response (for example `hostPayout,currency,totalTaxes`). Must specify at least one. `reservationId` is always returned. Unrecognized values result in HTTP 400. Nested array fields (e.g. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `results` | `object[]` | Yes | — |
+| `notFound` | `string[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  reservationId?: number | string | null,
+  id?: number | string | null,
+  groupReservationId?: number | string | null,
+  listingId?: number | string | null,
+  accountId?: number | string | null,
+  platform?: string | null,
+  source?: string | null,
+  currency?: string | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  canceledAt?: string | null,
+  rawAccommodationFare?: number | string | null,
+  accommodationFareNet?: number | string | null,
+  accommodationFareIncTax?: number | string | null,
+  totalBundledFees?: number | string | null,
+  rawCleaningFee?: number | string | null,
+  cleaningFeeIncTax?: number | string | null,
+  totalFees?: number | string | null,
+  totalFeesIncTax?: number | string | null,
+  totalTaxes?: number | string | null,
+  guestFeeBase?: number | string | null,
+  guestFeeVat?: number | string | null,
+  channelCommission?: number | string | null,
+  channelCommissionTax?: number | string | null,
+  channelCommissionIncTax?: number | string | null,
+  channelCommissionTaxType?: string | null,
+  subTotalPrice?: number | string | null,
+  hostPayout?: number | string | null,
+  hostPayoutUsd?: number | string | null,
+  hostOriginalPayout?: number | string | null,
+  useAccountRevenueShare?: boolean | null,
+  netIncomeFormula?: string | null,
+  netIncome?: number | string | null,
+  commissionFormula?: string | null,
+  commission?: number | string | null,
+  commissionTaxPercentage?: number | string | null,
+  commissionTax?: number | string | null,
+  commissionIncTax?: number | string | null,
+  ownerRevenueFormula?: string | null,
+  ownerRevenue?: number | string | null,
+  perStayTotals?: {
+    rawAccommodationFare?: number | string | null,
+    accommodationFareNet?: number | string | null,
+    totalFees?: number | string | null,
+    subTotalPrice?: number | string | null,
+    hostPayout?: number | string | null,
+    hostPayoutUsd?: number | string | null,
+    totalTaxes?: number | string | null,
+    listingId?: number | string | null,
+    stayIndex?: number | string | null,
+    netIncomeFormula?: string | null,
+    netIncome?: number | string | null,
+    commissionFormula?: string | null,
+    commission?: number | string | null,
+    commissionTaxPercentage?: number | string | null,
+    commissionTax?: number | string | null,
+    commissionIncTax?: number | string | null,
+    ownerRevenueFormula?: string | null,
+    ownerRevenue?: number | string | null
+  }[] | null,
+  originalPerStayTotals?: {
+    rawAccommodationFare?: number | string | null,
+    accommodationFareNet?: number | string | null,
+    totalFees?: number | string | null,
+    subTotalPrice?: number | string | null,
+    hostPayout?: number | string | null,
+    hostPayoutUsd?: number | string | null,
+    totalTaxes?: number | string | null,
+    listingId?: number | string | null,
+    stayIndex?: number | string | null,
+    netIncomeFormula?: string | null,
+    netIncome?: number | string | null,
+    commissionFormula?: string | null,
+    commission?: number | string | null,
+    commissionTaxPercentage?: number | string | null,
+    commissionTax?: number | string | null,
+    commissionIncTax?: number | string | null,
+    ownerRevenueFormula?: string | null,
+    ownerRevenue?: number | string | null
+  }[] | null,
+  bundledFees?: {
+    title?: string | null,
+    type?: string | null,
+    appliedAmount?: number | string | null,
+    originalAmount?: number | string | null,
+    multiplier?: string | null,
+    targetFee?: string | null,
+    isPercentage?: boolean | null
+  }[] | null,
+  deductedFees?: {
+    title?: string | null,
+    type?: string | null,
+    appliedAmount?: number | string | null
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listInvoiceItems
+
+`guestFolio.listInvoiceItems`
+
+Retrieves invoice items for one or more reservations. Field selection You must specify at least one field to return via the fields query parameter. Use the exact enum values listed — any unrecognized field name results in a 400 error. The parent name alone (e.g. adjustments.amount, adjustments.type).
+
+**Risk:** `read`
+
+```ts
+await corsair.guesty.api.guestFolio.listInvoiceItems({
+	reservationIds: ['Reservation ids'],
+	fields: ['normalType'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `reservationIds` | `string[]` | Yes | Comma-separated reservation IDs (for example `64a1f2c3e4b0a1b2c3d4e5f6,64a1f2c3e4b0a1b2c3d4e5f7`). Maximum 200 per request. |
+| `fields` | `(normalType \| origin \| title \| description \| secondIdentifier \| totalPrice \| nightsSubtotal \| isDeducted \| isDeductedV2 \| stayIndex \| listingId \| realizationDates.date \| realizationDates.to \| markupBreakdown.invoiceItemId \| markupBreakdown.normalType \| markupBreakdown.secondIdentifier \| markupBreakdown.amount \| logs.createdAt \| logs.updatedAt \| logs.createdBy \| logs.updatedBy \| nightsBreakdown.date \| nightsBreakdown.basePrice \| adjustments.amount \| adjustments.creationMethod \| adjustments.type \| adjustments.userName \| adjustments.createdAt \| adjustments.description \| adjustments.nightsBreakdown.date \| adjustments.nightsBreakdown.basePrice)[]` | Yes | Comma-separated field names to include in each invoice item in the response (for example `normalType,totalPrice,nightsBreakdown.date,nightsBreakdown.basePrice`). Must specify at least one. Unrecognized values result in HTTP 400. Nested array fields (e.g. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `results` | `object[]` | Yes | — |
+| `notFound` | `string[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  reservationId?: number | string | null,
+  currency?: string | null,
+  invoiceItems?: {
+    id?: number | string | null,
+    normalType?: string | null,
+    origin?: string | null,
+    title?: string | null,
+    description?: string | null,
+    secondIdentifier?: string | null,
+    totalPrice?: number | string | null,
+    nightsSubtotal?: number | string | null,
+    isDeducted?: boolean | null,
+    isDeductedV2?: boolean | null,
+    stayIndex?: number | string | null,
+    listingId?: number | string | null,
+    realizationDates?: {
+      date?: string | null,
+      to?: string | null
+    }[] | null,
+    markupBreakdown?: {
+      invoiceItemId?: number | string | null,
+      normalType?: string | null,
+      secondIdentifier?: string | null,
+      amount?: number | string | null
+    }[] | null,
+    logs?: {
+      createdAt?: string | null,
+      updatedAt?: string | null,
+      createdBy?: string | null,
+      updatedBy?: string | null
+    } | null,
+    nightsBreakdown?: {
+      date?: string | null,
+      basePrice?: number | string | null
+    }[] | null,
+    adjustments?: {
+      amount?: number | string | null,
+      creationMethod?: string | null,
+      type?: string | null,
+      userName?: string | null,
+      createdAt?: string | null,
+      description?: string | null,
+      nightsBreakdown?: {
+        date?: string | null,
+        basePrice?: number | string | null
+      }[] | null
+    }[] | null
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listSettingsSnapshots
+
+`guestFolio.listSettingsSnapshots`
+
+View the tax, fee, commission, and currency conversion settings that were used to calculate each reservation's financials for every stay. These settings reflect what was applied at the time of calculation, which may differ from your current account or listing setup.
+
+**Risk:** `read`
+
+```ts
+await corsair.guesty.api.guestFolio.listSettingsSnapshots({
+	reservationIds: ['Reservation ids'],
+	fields: ['id'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `reservationIds` | `string[]` | Yes | Comma-separated reservation IDs (for example `64a1f2c3e4b0a1b2c3d4e5f6,64a1f2c3e4b0a1b2c3d4e5f7`). Maximum 200 per request. |
+| `fields` | `(id \| reservationId \| stayIndex \| listingId \| createdAt \| updatedAt \| extraPersonFee \| guestsIncludedInBaseRate \| monthlyPriceFactor \| weeklyPriceFactor \| cleaningFeeConfig \| markup \| currencyConversion \| channelCommission \| useAccountRevenueShare \| useAccountAdditionalFees \| taxes.id \| taxes.name \| taxes.type \| taxes.unit \| taxes.multiplier \| taxes.amount \| taxes.appliedToAllFees \| taxes.appliedOnFees \| taxes.isInclusive \| taxes.isDeductedEnabled \| taxes.deductedEnabledOnChannels \| taxes.conditionalOverrides \| additionalFees.id \| additionalFees.name \| additionalFees.type \| additionalFees.value \| additionalFees.minAmount \| additionalFees.maxAmount \| additionalFees.isMinMaxEnabled \| additionalFees.isPercentage \| additionalFees.targetFee \| additionalFees.multiplier \| additionalFees.isBundled \| additionalFees.isDeducted \| additionalFees.convertedValue \| additionalFees.isUpsell \| additionalFees.listingId \| additionalFees.upsell.description \| additionalFees.upsell.images \| additionalFees.conditions \| additionalFees.channelConfigurations.channel \| additionalFees.channelConfigurations.isEnabled \| additionalFees.channelConfigurations.type \| additionalFees.channelConfigurations.value \| additionalFees.channelConfigurations.minAmount \| additionalFees.channelConfigurations.maxAmount \| additionalFees.channelConfigurations.isMinMaxEnabled \| additionalFees.channelConfigurations.convertedValue \| additionalFees.channelConfigurations.isPercentage \| additionalFees.channelConfigurations.targetFee \| additionalFees.channelConfigurations.multiplier \| additionalFees.channelConfigurations.isBundled \| additionalFees.channelConfigurations.isOverrideConditions \| additionalFees.channelConfigurations.conditions \| additionalFees.sourcesConfigurations.sources \| additionalFees.sourcesConfigurations.isEnabled \| additionalFees.sourcesConfigurations.value \| additionalFees.sourcesConfigurations.minAmount \| additionalFees.sourcesConfigurations.maxAmount \| additionalFees.sourcesConfigurations.isMinMaxEnabled \| additionalFees.sourcesConfigurations.convertedValue \| additionalFees.sourcesConfigurations.isPercentage \| additionalFees.sourcesConfigurations.targetFee \| additionalFees.sourcesConfigurations.multiplier \| additionalFees.sourcesConfigurations.isBundled \| additionalFees.sourcesConfigurations.isOverrideConditions \| additionalFees.sourcesConfigurations.conditions \| additionalFees.deductedConfiguration.isApplyToAll \| additionalFees.deductedConfiguration.channels \| additionalFees.deductedConfiguration.sources)[]` | Yes | Comma-separated field names to include in each snapshot (for example `taxes.name,taxes.amount,additionalFees.value,currencyConversion`). Must specify at least one. `reservationId` (result level) and `stayIndex` (per snapshot) are always returned. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `results` | `object[]` | Yes | — |
+| `notFound` | `string[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  reservationId?: number | string | null,
+  settingsSnapshots?: {
+    stayIndex?: number | string | null,
+    id?: number | string | null,
+    listingId?: number | string | null,
+    createdAt?: string | null,
+    updatedAt?: string | null,
+    extraPersonFee?: number | string | null,
+    guestsIncludedInBaseRate?: number | string | null,
+    monthlyPriceFactor?: number | string | null,
+    weeklyPriceFactor?: number | string | null,
+    cleaningFeeConfig?: {
+      amount?: number | string | null,
+      unit?: string | null,
+      multiplier?: string | null
+    } | null,
+    markup?: {
+      amount?: number | string | null,
+      unit?: string | null,
+      applyOn?: string[] | null
+    } | null,
+    currencyConversion?: {
+      from?: string | null,
+      to?: string | null,
+      rate?: number | string | null,
+      rateDate?: string | null
+    } | null,
+    channelCommission?: {
+      commissionValue?: number | string | null,
+      commissionAppliedOn?: string[] | null,
+      commissionTax?: number | string | null,
+      isPreDeducted?: boolean | null
+    } | null,
+    useAccountRevenueShare?: boolean | null,
+    useAccountAdditionalFees?: boolean | null,
+    taxes?: {
+      id?: number | string | null,
+      name?: string | null,
+      type?: string | null,
+      unit?: string | null,
+      multiplier?: string | null,
+      amount?: number | string | null,
+      appliedToAllFees?: boolean | null,
+      appliedOnFees?: string[] | null,
+      isInclusive?: boolean | null,
+      isDeductedEnabled?: boolean | null,
+      deductedEnabledOnChannels?: string[] | null,
+      conditionalOverrides?: {
+        rules?: {
+          dateRange?: {
+            from?: string | null,
+            to?: string | null
+          } | null,
+          nightRanges?: {
+            from?: number | string | null,
+            to?: number | string | null,
+            amount?: number | string | null
+          }[] | null
+        }[] | null,
+        maxNightCountToApplyOn?: number | string | null
+      } | null
+    }[] | null,
+    additionalFees?: {
+      id?: number | string | null,
+      name?: string | null,
+      type?: string | null,
+      value?: number | string | null,
+      minAmount?: number | string | null,
+      maxAmount?: number | string | null,
+      isMinMaxEnabled?: boolean | null,
+      isPercentage?: boolean | null,
+      targetFee?: string | null,
+      multiplier?: string | null,
+      isBundled?: boolean | null,
+      isDeducted?: boolean | null,
+      convertedValue?: number | string | null,
+      isUpsell?: boolean | null,
+      listingId?: number | string | null,
+      upsell?: {
+        description?: string | null,
+        images?: {
+          url?: string | null,
+          fileName?: string | null
+        }[] | null
+      } | null,
+      conditions?: (
+        {
+          type?: string | null,
+          value?: {
+            from?: string | null,
+            to?: string | null
+          }[] | null,
+          isRecurring?: boolean | null,
+          overrides?: {
+            value?: number | string | null
+          } | null
+        } | {
+          type?: string | null,
+          value?: {
+            from?: number | string | null,
+            to?: number | string | null
+          }[] | null,
+          overrides?: {
+            value?: number | string | null
+          } | null
+        } | {
+          type?: string | null,
+          value?: string[] | null
+        }
+      )[] | null,
+      channelConfigurations?: {
+        channel?: string | null,
+        isEnabled?: boolean | null,
+        type?: string | null,
+        value?: number | string | null,
+        minAmount?: number | string | null,
+        maxAmount?: number | string | null,
+        isMinMaxEnabled?: boolean | null,
+        convertedValue?: number | string | null,
+        isPercentage?: boolean | null,
+        targetFee?: string | null,
+        multiplier?: string | null,
+        isBundled?: boolean | null,
+        isOverrideConditions?: boolean | null,
+        conditions?: (
+          {
+            type?: string | null,
+            value?: {
+              from?: string | null,
+              to?: string | null
+            }[] | null,
+            isRecurring?: boolean | null,
+            overrides?: {
+              value?: number | string | null
+            } | null
+          } | {
+            type?: string | null,
+            value?: {
+              from?: number | string | null,
+              to?: number | string | null
+            }[] | null,
+            overrides?: {
+              value?: number | string | null
+            } | null
+          } | {
+            type?: string | null,
+            value?: string[] | null
+          }
+        )[] | null
+      }[] | null,
+      sourcesConfigurations?: {
+        sources?: string[] | null,
+        isEnabled?: boolean | null,
+        value?: number | string | null,
+        minAmount?: number | string | null,
+        maxAmount?: number | string | null,
+        isMinMaxEnabled?: boolean | null,
+        convertedValue?: number | string | null,
+        isPercentage?: boolean | null,
+        targetFee?: string | null,
+        multiplier?: string | null,
+        isBundled?: boolean | null,
+        isOverrideConditions?: boolean | null,
+        conditions?: (
+          {
+            type?: string | null,
+            value?: {
+              from?: string | null,
+              to?: string | null
+            }[] | null,
+            isRecurring?: boolean | null,
+            overrides?: {
+              value?: number | string | null
+            } | null
+          } | {
+            type?: string | null,
+            value?: {
+              from?: number | string | null,
+              to?: number | string | null
+            }[] | null,
+            overrides?: {
+              value?: number | string | null
+            } | null
+          } | {
+            type?: string | null,
+            value?: string[] | null
+          }
+        )[] | null
+      }[] | null,
+      deductedConfiguration?: {
+        isApplyToAll?: boolean | null,
+        channels?: string[] | null,
+        sources?: string[] | null
+      } | null
+    }[] | null
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -158,6 +158,7 @@ async function call(
 		if (e instanceof ApiError && e.status === 403)
 			throw new WebhookSubscribeError(
 				'missing_scope',
+				undefined,
 				'Messaging integration ' +
 					{ post: 'add', get: 'view', delete: 'delete', patch: 'edit' }[verb] +
 					' permission required',

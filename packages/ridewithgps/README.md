@@ -2,7 +2,7 @@
 
 Use the [Ride with GPS v1 API](https://ridewithgps.com/api/v1/doc) to plan routes, work with recorded rides, upload tracks and manage events, collections and tours.
 
-Install `corsair` and `@corsair-dev/ridewithgps`. For other riders use `ridewithgps({ authType: 'oauth_2' })`. [Register a client](https://ridewithgps.com/api/api_clients) with the exact redirect URL. The user grant allows reads and edits. If the rider revokes access, reconnect. The documented token response has no refresh token.
+Install `corsair` and `@corsair-dev/ridewithgps`. For other riders use `ridewithgps({ authType: 'managed' })`: they sign in through Corsair Hub and there is no app to register. For your own app use `ridewithgps({ authType: 'oauth_2' })` and [register a client](https://ridewithgps.com/api/api_clients) with the exact redirect URL. The user grant allows reads and edits. If the rider revokes access, reconnect. The documented token response has no refresh token.
 
 Personal scripts can use the API key and its matching user authentication token from the [Basic authentication flow](https://ridewithgps.com/api/v1/doc/authentication). An organization administrator can create the pair directly on the client page. Never put a password in the plugin.
 

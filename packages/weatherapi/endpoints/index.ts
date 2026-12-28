@@ -3,6 +3,25 @@ import { z } from 'zod';
 import { send } from '../client';
 import type { WeatherAPIContext } from '../index';
 
+// On Corsair's key the weather reaches people through Corsair, so WeatherAPI.com's terms ask for its name and this
+// disclaimer beside it: https://www.weatherapi.com/terms.aspx ("End-user disclaimer obligation").
+const NOTICE =
+	'Weather data from WeatherAPI.com. Weather information displayed here is provided for general informational purposes only. Forecasts and conditions are probabilistic and may not be accurate for your specific location or time. This data should not be used as the sole basis for decisions involving personal safety, aviation, marine navigation, emergency planning, or other safety-critical activities. Always consult official meteorological services and relevant authorities for decisions where accuracy is critical.';
+const notice = z
+	.string()
+	.optional()
+	.describe(
+		"WeatherAPI.com as the source, and its disclaimer. Only on Corsair's key. Show it with the weather.",
+	);
+const WEATHER = new Set([
+	'current.get',
+	'forecast.get',
+	'history.get',
+	'future.get',
+	'marine.get',
+	'alerts.list',
+]);
+
 function operation<
 	// Only the schema supplied by the individual operation knows the field types.
 	I extends z.ZodType<Record<string, unknown>>,
@@ -33,7 +52,9 @@ function operation<
 		const response = await send(ctx.key, method, path, parsed.data);
 		const result = output.safeParse(response);
 		if (!result.success) throw new Error(`Invalid WeatherAPI ${id} response`);
-		return result.data;
+		return ctx.options.authType === 'managed_pricing' && WEATHER.has(id)
+			? Object.assign({ notice: NOTICE }, result.data)
+			: result.data;
 	};
 	return { endpoint, input, output, description, riskLevel: 'read' as const };
 }
@@ -67,6 +88,7 @@ const current = z.looseObject({
 	condition: z.looseObject({ text: z.string(), code: z.int() }).optional(),
 });
 const forecast = z.looseObject({
+	notice,
 	location,
 	forecast: z.looseObject({
 		forecastday: z.array(
@@ -104,8 +126,8 @@ const operations = {
 		'GET',
 		'/v1/current.json',
 		query.extend({ aqi: flag, pollen: flag, lang }),
-		z.looseObject({ location, current }),
-		'Read current conditions and optional air quality or pollen data.',
+		z.looseObject({ notice, location, current }),
+		'Read current conditions and optional air quality or pollen data. Show the notice in the reply, if there is one, with the weather.',
 	),
 	'locations.list': operation(
 		'locations.list',
@@ -129,7 +151,7 @@ const operations = {
 			pollen: flag,
 		}),
 		forecast,
-		'Read daily and hourly forecasts for up to 14 days.',
+		'Read daily and hourly forecasts for up to 14 days. For a daily forecast pass hour, such as 12: each day keeps its summary and one hour, a tenth of the size. A free plan gives 3 days, so check how many came back. Show the notice in the reply, if there is one, with the forecast.',
 	),
 	'history.get': operation(
 		'history.get',
@@ -137,7 +159,7 @@ const operations = {
 		'/v1/history.json',
 		history,
 		forecast,
-		'Get historical conditions by date. A date range requires Pro+ or higher.',
+		'Get historical conditions by date. A free plan reaches back one day, and a date range requires Pro+ or higher.',
 	),
 	'future.get': operation(
 		'future.get',
@@ -153,7 +175,7 @@ const operations = {
 		'/v1/marine.json',
 		query.extend({ days: z.int().min(1).max(7).optional(), tides: flag }),
 		forecast,
-		'Read marine forecasts and optional tides at a coastal location.',
+		'Read marine forecasts and optional tides at a coastal location. A free plan gives one day and no tides.',
 	),
 	'astronomy.get': operation(
 		'astronomy.get',
@@ -188,6 +210,7 @@ const operations = {
 		'/v1/alerts.json',
 		query,
 		z.object({
+			notice,
 			location,
 			alerts: z.object({
 				alert: z.array(

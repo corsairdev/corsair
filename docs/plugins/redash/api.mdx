@@ -1,0 +1,201 @@
+---
+title: "Redash API reference"
+sidebarTitle: "API"
+description: "API reference for the Redash plugin in Corsair: every `redash.api.*` operation with its input and output types, taken from the plugin's Zod schemas."
+---
+
+<Info>
+**New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+Redash has 78 operations, too many for one page, so each resource has its own page. The tables below list every operation and link to its reference.
+
+## Account
+
+Reference: [Account](/plugins/redash/api/account)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`account.get`](/plugins/redash/api/account#get) | `read` | Shows the user the key belongs to, with groups and rights, and the version of Redash. |
+
+## Activity
+
+Reference: [Activity](/plugins/redash/api/activity)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`activity.list`](/plugins/redash/api/activity#list) | `read` | Lists what people did in Redash, newest first: runs with their text, views, changes and sign-ins. |
+
+## Alerts
+
+Reference: [Alerts](/plugins/redash/api/alerts)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`alerts.create`](/plugins/redash/api/alerts#create) | `write` | Makes an alert that watches one value in the result of a query. |
+| [`alerts.delete`](/plugins/redash/api/alerts#delete) | `destructive` · irreversible | Deletes an alert with its subscriptions for good. |
+| [`alerts.get`](/plugins/redash/api/alerts#get) | `read` | Shows an alert: what it watches, its state and the text it sends. |
+| [`alerts.list`](/plugins/redash/api/alerts#list) | `read` | Lists the alerts on queries of the data sources this user has a group for. |
+| [`alerts.listSubscribers`](/plugins/redash/api/alerts#listsubscribers) | `read` | Lists who or what gets the messages of an alert: a user by email, or a destination such as a Slack channel. |
+| [`alerts.mute`](/plugins/redash/api/alerts#mute) | `destructive` | Keeps an alert from sending messages until alerts.unmute. |
+| [`alerts.subscribe`](/plugins/redash/api/alerts#subscribe) | `destructive` | Sends the messages of an alert to a destination from now on, or by email to the user the key belongs to. |
+| [`alerts.unmute`](/plugins/redash/api/alerts#unmute) | `destructive` | Lets a muted alert send messages again. |
+| [`alerts.unsubscribe`](/plugins/redash/api/alerts#unsubscribe) | `destructive` | Ends one subscription of an alert, so that this user or destination gets no more messages. |
+| [`alerts.update`](/plugins/redash/api/alerts#update) | `destructive` | Changes an alert. |
+
+## Dashboards
+
+Reference: [Dashboards](/plugins/redash/api/dashboards)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`dashboards.archive`](/plugins/redash/api/dashboards#archive) | `destructive` | Archives a dashboard, so that it is gone from the lists. |
+| [`dashboards.create`](/plugins/redash/api/dashboards#create) | `write` | Makes an empty dashboard as a draft. |
+| [`dashboards.favorite`](/plugins/redash/api/dashboards#favorite) | `write` | Marks a dashboard as a favorite of the user the key belongs to. |
+| [`dashboards.fork`](/plugins/redash/api/dashboards#fork) | `write` | Copies a dashboard with its widgets into a new draft of the user the key belongs to. |
+| [`dashboards.get`](/plugins/redash/api/dashboards#get) | `read` | Shows a dashboard with its widgets and where they are, on a page 12 wide. |
+| [`dashboards.list`](/plugins/redash/api/dashboards#list) | `read` | Lists or searches dashboards by name. |
+| [`dashboards.listTags`](/plugins/redash/api/dashboards#listtags) | `read` | Lists the tags of dashboards and how often each is used. |
+| [`dashboards.restore`](/plugins/redash/api/dashboards#restore) | `write` | Takes a dashboard out of the archive. |
+| [`dashboards.share`](/plugins/redash/api/dashboards#share) | `destructive` | Makes a public link to a dashboard. |
+| [`dashboards.unfavorite`](/plugins/redash/api/dashboards#unfavorite) | `write` | Takes a dashboard off the favorites of the user the key belongs to. |
+| [`dashboards.unshare`](/plugins/redash/api/dashboards#unshare) | `destructive` · irreversible | Ends every public link to a dashboard for good. |
+| [`dashboards.update`](/plugins/redash/api/dashboards#update) | `destructive` | Changes the name, tags or state of a dashboard. |
+
+## Data Sources
+
+Reference: [Data Sources](/plugins/redash/api/data-sources)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`dataSources.get`](/plugins/redash/api/data-sources#get) | `read` | Shows a data source: kind, language, whether it is paused, and for administrators its host and the groups that may use it. |
+| [`dataSources.getSchema`](/plugins/redash/api/data-sources#getschema) | `read` | Lists the tables of a data source with their columns, as Redash last read them. |
+| [`dataSources.list`](/plugins/redash/api/data-sources#list) | `read` | Lists the databases and services Redash can query for this user. |
+| [`dataSources.pause`](/plugins/redash/api/data-sources#pause) | `destructive` | Stops all new runs on a data source for everybody, also the ones on a schedule, until dataSources.resume. |
+| [`dataSources.resume`](/plugins/redash/api/data-sources#resume) | `destructive` | Lets queries run on a paused data source again. |
+| [`dataSources.test`](/plugins/redash/api/data-sources#test) | `read` | Checks whether Redash can reach a data source, with a small query that changes nothing. |
+
+## Destinations
+
+Reference: [Destinations](/plugins/redash/api/destinations)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`destinations.list`](/plugins/redash/api/destinations#list) | `read` | Lists the places alerts can send to, such as Slack channels and webhooks. |
+
+## Groups
+
+Reference: [Groups](/plugins/redash/api/groups)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`groups.addMember`](/plugins/redash/api/groups#addmember) | `destructive` | Puts a user in a group, which opens its data sources to them at once. |
+| [`groups.create`](/plugins/redash/api/groups#create) | `write` | Makes an empty group without data sources. |
+| [`groups.delete`](/plugins/redash/api/groups#delete) | `destructive` · irreversible | Deletes a group for good. |
+| [`groups.list`](/plugins/redash/api/groups#list) | `read` | Lists the groups with their rights. |
+| [`groups.listDataSources`](/plugins/redash/api/groups#listdatasources) | `read` | Lists the data sources a group can use. |
+| [`groups.listMembers`](/plugins/redash/api/groups#listmembers) | `read` | Lists the users in a group. |
+| [`groups.removeAccess`](/plugins/redash/api/groups#removeaccess) | `destructive` | Takes a data source away from a group. |
+| [`groups.removeMember`](/plugins/redash/api/groups#removemember) | `destructive` | Takes a user out of a group. |
+| [`groups.rename`](/plugins/redash/api/groups#rename) | `destructive` | Renames a group. |
+| [`groups.setAccess`](/plugins/redash/api/groups#setaccess) | `destructive` | Decides what a group can do with a data source, at once for all its members. |
+
+## Jobs
+
+Reference: [Jobs](/plugins/redash/api/jobs)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`jobs.cancel`](/plugins/redash/api/jobs#cancel) | `destructive` | Stops a run that waits or is under way. |
+| [`jobs.get`](/plugins/redash/api/jobs#get) | `read` | Shows how a run is going, and gives the rows when it is done. |
+
+## Queries
+
+Reference: [Queries](/plugins/redash/api/queries)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`queries.archive`](/plugins/redash/api/queries#archive) | `destructive` · irreversible | Archives a query. |
+| [`queries.create`](/plugins/redash/api/queries#create) | `write` | Saves a new query as a draft, without running it. |
+| [`queries.favorite`](/plugins/redash/api/queries#favorite) | `write` | Marks a query as a favorite of the user the key belongs to. |
+| [`queries.fork`](/plugins/redash/api/queries#fork) | `write` | Copies a query with its visualizations into a new draft of the user the key belongs to. |
+| [`queries.get`](/plugins/redash/api/queries#get) | `read` | Shows a query: text, parameters, schedule, visualizations and who made it. |
+| [`queries.getResult`](/plugins/redash/api/queries#getresult) | `read` | Gives the rows of the last saved result of a query, without running it. |
+| [`queries.list`](/plugins/redash/api/queries#list) | `read` | Lists or searches queries, without their text. |
+| [`queries.listTags`](/plugins/redash/api/queries#listtags) | `read` | Lists the tags of queries and how often each is used. |
+| [`queries.restore`](/plugins/redash/api/queries#restore) | `write` | Takes a query out of the archive. |
+| [`queries.run`](/plugins/redash/api/queries#run) | `destructive` · irreversible | Runs a saved query on its data source and gives the rows. |
+| [`queries.setSchedule`](/plugins/redash/api/queries#setschedule) | `destructive` | Has Redash run a query again and again, from now on. |
+| [`queries.stopSchedule`](/plugins/redash/api/queries#stopschedule) | `destructive` | Takes the schedule off a query, so it only runs when somebody asks. |
+| [`queries.unfavorite`](/plugins/redash/api/queries#unfavorite) | `write` | Takes a query off the favorites of the user the key belongs to. |
+| [`queries.update`](/plugins/redash/api/queries#update) | `destructive` | Changes a query. |
+
+## Results
+
+Reference: [Results](/plugins/redash/api/results)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`results.get`](/plugins/redash/api/results#get) | `read` | Gives rows of a saved result, for example the next ones of a long one. |
+
+## Server
+
+Reference: [Server](/plugins/redash/api/server)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`server.getStatus`](/plugins/redash/api/server#getstatus) | `read` | Shows how many queries, results, dashboards and widgets there are, how many runs wait in each queue, and when the schedules were last… |
+
+## Snippets
+
+Reference: [Snippets](/plugins/redash/api/snippets)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`snippets.create`](/plugins/redash/api/snippets#create) | `write` | Adds a snippet for everybody. |
+| [`snippets.delete`](/plugins/redash/api/snippets#delete) | `destructive` · irreversible | Deletes a snippet for everybody, for good. |
+| [`snippets.list`](/plugins/redash/api/snippets#list) | `read` | Lists the snippets: pieces of query text everybody can put in by typing a word. |
+| [`snippets.update`](/plugins/redash/api/snippets#update) | `destructive` | Changes a snippet. |
+
+## Sql
+
+Reference: [Sql](/plugins/redash/api/sql)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`sql.run`](/plugins/redash/api/sql#run) | `destructive` · irreversible | Runs a text on a data source without saving it as a query, and gives the rows. |
+
+## Users
+
+Reference: [Users](/plugins/redash/api/users)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`users.deletePending`](/plugins/redash/api/users#deletepending) | `destructive` · irreversible | Deletes a user who was invited and never signed in. |
+| [`users.disable`](/plugins/redash/api/users#disable) | `destructive` | Locks a user out of Redash. |
+| [`users.enable`](/plugins/redash/api/users#enable) | `destructive` | Lets a disabled user into Redash again, with the groups they had. |
+| [`users.get`](/plugins/redash/api/users#get) | `read` | Shows a user. |
+| [`users.invite`](/plugins/redash/api/users#invite) | `destructive` | Adds a user to the group default and emails them a link to sign in. |
+| [`users.list`](/plugins/redash/api/users#list) | `read` | Lists or searches the users with their groups. |
+| [`users.resendInvite`](/plugins/redash/api/users#resendinvite) | `destructive` | Emails the invitation again to a user who has not used it. |
+| [`users.sendPasswordReset`](/plugins/redash/api/users#sendpasswordreset) | `destructive` | Emails a user a link to choose a new password. |
+
+## Visualizations
+
+Reference: [Visualizations](/plugins/redash/api/visualizations)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`visualizations.create`](/plugins/redash/api/visualizations#create) | `write` | Adds a chart, counter or other view of the result to a query. |
+| [`visualizations.delete`](/plugins/redash/api/visualizations#delete) | `destructive` · irreversible | Deletes a visualization for good. |
+| [`visualizations.update`](/plugins/redash/api/visualizations#update) | `destructive` | Changes a visualization on every dashboard that shows it, also public ones. |
+
+## Widgets
+
+Reference: [Widgets](/plugins/redash/api/widgets)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`widgets.add`](/plugins/redash/api/widgets#add) | `destructive` | Puts a visualization or a text on a dashboard. |
+| [`widgets.remove`](/plugins/redash/api/widgets#remove) | `destructive` | Takes a widget off a dashboard. |
+| [`widgets.update`](/plugins/redash/api/widgets#update) | `destructive` | Moves or resizes a widget, or changes its text. |

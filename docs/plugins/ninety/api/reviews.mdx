@@ -1,0 +1,75 @@
+---
+title: "Ninety API: Reviews"
+sidebarTitle: "Reviews"
+description: "Ninety API reference for Reviews: 1 `ninety.api.*` operation with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Ninety API reference](/plugins/ninety/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## listCompany
+
+`reviews.listCompany`
+
+List the Quarterly or Annual Reviews of the company: who reviews whom, when they are due and how far they are. What people wrote is never in it. Owners and Admins only. The plan has to include Quarterly Reviews.
+
+**Risk:** `read`
+
+```ts
+await corsair.ninety.api.reviews.listCompany({ type: 'quarterly' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `quarterly \| annual` | Yes | Which kind of Conversation to list. Each type is its own list, as in the app - read both with two calls. |
+| `userId` | `string \| number` | No | Only Conversations with this User as the manager or the managee |
+| `completed` | `boolean` | No | Filter by completion. Omit for both completed and open Conversations. |
+| `archived` | `boolean` | No | Return archived Conversations instead of active ones. Left out, Ninety uses false. |
+| `searchText` | `string` | No | Case-insensitive match against the title |
+| `sortBy` | `dueDate \| completedDate` | No | Field to sort by. Defaults to dueDate ascending, or completedDate descending when completed is true. |
+| `sortOrder` | `asc \| desc` | No | Sort direction for sortBy, desc when omitted. Ignored without sortBy, whose own default carries its direction. |
+| `pageIndex` | `number` | No | Which page to return, counting from 0. Left out, Ninety uses 0. |
+| `pageSize` | `number` | No | How many Conversations to return per page. Left out, Ninety uses 25. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | — |
+| `totalCount` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id?: string | number | null,
+  type?: string | number | null,
+  title?: string | number | null,
+  managerUserId?: string | number | null,
+  managerFullName?: string | number | null,
+  manageeUserId?: string | number | null,
+  manageeFullName?: string | number | null,
+  dueDate?: string | number | null,
+  completedDate?: string | number | null,
+  completed?: boolean | number | string | null,
+  meetingCompleted?: boolean | number | string | null,
+  managerStarted?: boolean | number | string | null,
+  managerDone?: boolean | number | string | null,
+  manageeStarted?: boolean | number | string | null,
+  manageeDone?: boolean | number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

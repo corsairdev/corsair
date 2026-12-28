@@ -1,0 +1,233 @@
+---
+title: "Evoliz API: Reports"
+sidebarTitle: "Reports"
+description: "Evoliz API reference for Reports: 3 `evoliz.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Evoliz API reference](/plugins/evoliz/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## getTurnover
+
+`reports.getTurnover`
+
+Get the turnover, of one client if you like. Each row of data has the years, and in them the months 1 to 12.
+
+**Risk:** `read`
+
+```ts
+await corsair.evoliz.api.reports.getTurnover({ period: 'lastmonth' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userid` | `number` | No | Documents creator ID |
+| `clientid` | `string` | No | Documents client ID |
+| `analyticid` | `boolean` | No | Active analytic axis |
+| `period` | `lastmonth \| currentmonth \| last3months \| last6months \| currentyear \| lastyear \| fiscalyear \| lastfiscalyear \| vatperiod` | Yes | Which period to report on. |
+| `page` | `number` | No | Page to read, from 1. meta.last_page in the reply is the last one. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `infos` | `object \| null` | No | — |
+| `data` | `object[] \| null` | No | — |
+| `total` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="infos full type">
+
+```text
+{
+  report_name?: string | number | null,
+  stampdate?: string | number | null,
+  currency?: string | number | null,
+  start_period?: string | number | null,
+  end_period?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+Record<string, Record<string, {
+  turnover_vat_exclude?: number | string | null,
+  turnover_vat_include?: number | string | null,
+  evolution_turnover_vat_include?: string | number | null,
+  payment?: number | string | null,
+  evolution_payment?: string | number | null,
+  forecast_goal?: number | string | null
+}>>[] | null
+```
+</Accordion>
+
+<Accordion title="total full type">
+
+```text
+{
+  turnover_vat_exclude?: number | string | null,
+  turnover_vat_include?: number | string | null,
+  evolution_turnover_vat_include?: string | number | null,
+  payment?: number | string | null,
+  evolution_payment?: string | number | null,
+  forecast_goal?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listOverdueBills
+
+`reports.listOverdueBills`
+
+List what the company still has to pay to suppliers.
+
+**Risk:** `read`
+
+```ts
+await corsair.evoliz.api.reports.listOverdueBills({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userid` | `number` | No | Documents creator ID |
+| `supplierid` | `string` | No | Documents supplier ID |
+| `paytypeid` | `number` | No | Document payment method id |
+| `search` | `string` | No | Search param |
+| `page` | `number` | No | Page to read, from 1. meta.last_page in the reply is the last one. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `infos` | `object \| null` | No | — |
+| `data` | `object[]` | Yes | — |
+| `total` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="infos full type">
+
+```text
+{
+  report_name?: string | number | null,
+  stampdate?: string | number | null,
+  currency?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  from?: number | string | null,
+  to?: number | string | null,
+  amount?: number | string | null,
+  period_unit?: string | number | null
+}[]
+```
+</Accordion>
+
+<Accordion title="total full type">
+
+```text
+{
+  overdue_count?: number | string | null,
+  overdue_net_to_pay?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listOverdueInvoices
+
+`reports.listOverdueInvoices`
+
+List what clients still have to pay.
+
+**Risk:** `read`
+
+```ts
+await corsair.evoliz.api.reports.listOverdueInvoices({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userid` | `number` | No | Documents creator ID |
+| `clientid` | `string` | No | Documents client ID |
+| `paytypeid` | `number` | No | Document payment method id |
+| `retention` | `boolean` | No | Report is based on documents with retention |
+| `search` | `string` | No | Search param |
+| `page` | `number` | No | Page to read, from 1. meta.last_page in the reply is the last one. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `infos` | `object \| null` | No | — |
+| `data` | `object[]` | Yes | — |
+| `total` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="infos full type">
+
+```text
+{
+  report_name?: string | number | null,
+  stampdate?: string | number | null,
+  currency?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  from?: number | string | null,
+  to?: number | string | null,
+  amount?: number | string | null,
+  period_unit?: string | number | null
+}[]
+```
+</Accordion>
+
+<Accordion title="total full type">
+
+```text
+{
+  overdue_count?: number | string | null,
+  overdue_net_to_pay?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

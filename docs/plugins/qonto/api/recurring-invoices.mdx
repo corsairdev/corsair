@@ -1,0 +1,976 @@
+---
+title: "Qonto API: Recurring Invoices"
+sidebarTitle: "Recurring Invoices"
+description: "Qonto API reference for Recurring Invoices: 8 `qonto.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Qonto API reference](/plugins/qonto/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## cancel
+
+`recurringInvoices.cancel`
+
+End a recurring invoice for good. Invoices that were made stay. The reply can still show the old state: read it again.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.qonto.api.recurringInvoices.cancel({ id: '0198f2c1-8a3e-7c11-9f4d-2b6a7c8e9d01' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | The unique identifier of the recurring invoice. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `recurring_invoice` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="recurring_invoice full type">
+
+```text
+{
+  id?: number | string | null,
+  status?: string | null,
+  client_id?: number | string | null,
+  client_name?: string | null,
+  start_date?: string | null,
+  end_date?: string | null,
+  next_invoice_date?: string | null,
+  prev_invoice_date?: string | null,
+  frequency?: {
+    value?: number | string | null,
+    recurrence?: string | null
+  } | null,
+  payment_terms_days?: number | string | null,
+  invoice_status?: string | null,
+  purchase_order?: string | null,
+  project_reference?: string | null,
+  contract_reference?: string | null,
+  terms_and_conditions?: string | null,
+  header?: string | null,
+  footer?: string | null,
+  currency?: string | null,
+  amount_due?: {
+    value?: string | null,
+    currency?: string | null
+  } | null,
+  discount?: {
+    type?: string | null,
+    value?: string | null
+  } | null,
+  bank_account?: {
+    iban?: string | null,
+    bic?: string | null
+  } | null,
+  email_template?: {
+    send_to?: string[] | null,
+    copy_to_self?: boolean | null,
+    email_title?: string | null,
+    email_body?: string | null
+  } | null,
+  payment_link?: {
+    methods?: string[] | null
+  } | null,
+  payment_reporting?: {
+    method?: string | null,
+    conditions?: string | null
+  } | null,
+  direct_debit_enabled?: boolean | null,
+  direct_debit_mandate_id?: number | string | null,
+  is_einvoice?: boolean | null,
+  items?: {
+    title?: string | null,
+    description?: string | null,
+    quantity?: string | null,
+    unit?: string | null,
+    unit_price?: {
+      value?: string | null,
+      currency?: string | null
+    } | null,
+    vat_rate?: string | null,
+    vat_exemption_code?: string | null,
+    discount?: {
+      type?: string | null,
+      value?: string | null
+    } | null
+  }[] | null,
+  created_at?: string | null,
+  updated_at?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## create
+
+`recurringInvoices.create`
+
+Plan invoices that repeat. With invoice_status unpaid each one is issued and emailed to the client by itself. When start_date is today, the first invoice is made at once. An invoice with a direct debit also needs the scope sepa_direct_debit.write. Invoices have to be numbered automatically.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.qonto.api.recurringInvoices.create({
+	body: {
+		client_id: '5c1f4e3a-9b7d-4a1e-8f2c-3d6b8a0e7f11',
+		start_date: '2030-01-01',
+		frequency: { value: 1, recurrence: 'monthly' },
+		payment_terms_days: 30,
+		invoice_status: 'draft',
+		bank_account: { iban: 'FR7630006000011234567890189' },
+		items: [{
+			title: 'Consulting',
+			quantity: '1',
+			unit_price: { value: '100.00', currency: 'EUR' },
+			vat_rate: '0.2',
+		}],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  client_id: number | string,
+  start_date: string,
+  frequency: {
+    value: number,
+    recurrence: weekly | monthly | quarterly | yearly
+  },
+  payment_terms_days: number,
+  invoice_status: draft | unpaid,
+  currency?: string,
+  bank_account: {
+    iban: string
+  },
+  payment_methods?: {
+    direct_debit?: {
+      mandate_id: number | string
+    } | null
+  },
+  email_template?: {
+    send_to: string[],
+    copy_to_self?: boolean,
+    email_title: string,
+    email_body?: string
+  },
+  items: {
+    title: string,
+    description?: string,
+    quantity: string,
+    unit?: string,
+    unit_price: {
+      value: string,
+      currency?: string
+    },
+    vat_rate: string,
+    vat_exemption_code?: string,
+    discount?: {
+      type: percentage | absolute,
+      value: string
+    }
+  }[],
+  payment_reporting?: {
+    method: MP01 | MP02 | MP03 | MP04 | MP05 | MP06 | MP07 | MP08 | MP09 | MP10 | MP11 | MP12 | MP13 | MP14 | MP15 | MP16 | MP17 | MP18 | MP19 | MP20 | MP21 | MP22 | MP23,
+    conditions: TP01 | TP02 | TP03
+  },
+  purchase_order?: string,
+  project_reference?: string,
+  contract_reference?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `recurring_invoice` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="recurring_invoice full type">
+
+```text
+{
+  id?: number | string | null,
+  status?: string | null,
+  start_date?: string | null,
+  frequency?: {
+    value?: number | string | null,
+    recurrence?: string | null
+  } | null,
+  payment_terms_days?: number | string | null,
+  invoice_status?: string | null,
+  invoice_id?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`recurringInvoices.get`
+
+Read one recurring invoice.
+
+**Risk:** `read`
+
+```ts
+await corsair.qonto.api.recurringInvoices.get({ id: '0198f2c1-8a3e-7c11-9f4d-2b6a7c8e9d01' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | The unique identifier of the recurring invoice. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `recurring_invoice` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="recurring_invoice full type">
+
+```text
+{
+  id?: number | string | null,
+  status?: string | null,
+  client_id?: number | string | null,
+  client_name?: string | null,
+  start_date?: string | null,
+  end_date?: string | null,
+  next_invoice_date?: string | null,
+  prev_invoice_date?: string | null,
+  frequency?: {
+    value?: number | string | null,
+    recurrence?: string | null
+  } | null,
+  payment_terms_days?: number | string | null,
+  invoice_status?: string | null,
+  purchase_order?: string | null,
+  project_reference?: string | null,
+  contract_reference?: string | null,
+  terms_and_conditions?: string | null,
+  header?: string | null,
+  footer?: string | null,
+  currency?: string | null,
+  amount_due?: {
+    value?: string | null,
+    currency?: string | null
+  } | null,
+  discount?: {
+    type?: string | null,
+    value?: string | null
+  } | null,
+  bank_account?: {
+    iban?: string | null,
+    bic?: string | null
+  } | null,
+  email_template?: {
+    send_to?: string[] | null,
+    copy_to_self?: boolean | null,
+    email_title?: string | null,
+    email_body?: string | null
+  } | null,
+  payment_link?: {
+    methods?: string[] | null
+  } | null,
+  payment_reporting?: {
+    method?: string | null,
+    conditions?: string | null
+  } | null,
+  direct_debit_enabled?: boolean | null,
+  direct_debit_mandate_id?: number | string | null,
+  is_einvoice?: boolean | null,
+  items?: {
+    title?: string | null,
+    description?: string | null,
+    quantity?: string | null,
+    unit?: string | null,
+    unit_price?: {
+      value?: string | null,
+      currency?: string | null
+    } | null,
+    vat_rate?: string | null,
+    vat_exemption_code?: string | null,
+    discount?: {
+      type?: string | null,
+      value?: string | null
+    } | null
+  }[] | null,
+  created_at?: string | null,
+  updated_at?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`recurringInvoices.list`
+
+List the recurring invoices.
+
+**Risk:** `read`
+
+```ts
+await corsair.qonto.api.recurringInvoices.list({ page: 1, per_page: 20 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `(scheduled \| active \| suspended \| canceled \| finished)[]` | No | Filter by one or more statuses, comma-separated. One of: `scheduled`, `active`, `suspended`, `canceled`, `finished`. Invalid values return a `422`. |
+| `payment_method` | `(direct_debit \| credit_card \| apple_pay \| bank_transfer)[]` | No | Filter by one or more payment methods, comma-separated. `direct_debit` matches recurring invoices collected by SEPA direct debit. `credit_card`, `apple_pay` and `bank_transfer` match the methods in `payment_link`. A recurring invoice matches if it has any of the values. |
+| `client_id` | `(number \| string)[]` | No | Filter by one or more client ids, comma-separated. Ids that are not UUIDs return a `422`. |
+| `next_invoice_date_from` | `string` | No | Only return recurring invoices whose next invoice date is on or after this date, in `YYYY-MM-DD` format. A `suspended` recurring invoice can match even though its `next_invoice_date` is left out of the response. |
+| `next_invoice_date_to` | `string` | No | Only return recurring invoices whose next invoice date is on or before this date, in `YYYY-MM-DD` format. |
+| `invoice_id` | `(number \| string)[]` | No | Return the recurring invoices that generated one or more client invoices, as comma-separated client invoice ids. Ids that are not UUIDs return a `422`. |
+| `page` | `number` | No | Returned page (cf. Pagination). The default is 1. |
+| `per_page` | `number` | No | Number of recurring invoices per page (cf. Pagination). The default is 100. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `recurring_invoices` | `object[]` | Yes | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="recurring_invoices full type">
+
+```text
+{
+  id?: number | string | null,
+  status?: string | null,
+  client_id?: number | string | null,
+  client_name?: string | null,
+  start_date?: string | null,
+  end_date?: string | null,
+  next_invoice_date?: string | null,
+  prev_invoice_date?: string | null,
+  frequency?: {
+    value?: number | string | null,
+    recurrence?: string | null
+  } | null,
+  payment_terms_days?: number | string | null,
+  invoice_status?: string | null,
+  purchase_order?: string | null,
+  project_reference?: string | null,
+  contract_reference?: string | null,
+  terms_and_conditions?: string | null,
+  header?: string | null,
+  footer?: string | null,
+  currency?: string | null,
+  amount_due?: {
+    value?: string | null,
+    currency?: string | null
+  } | null,
+  discount?: {
+    type?: string | null,
+    value?: string | null
+  } | null,
+  bank_account?: {
+    iban?: string | null,
+    bic?: string | null
+  } | null,
+  email_template?: {
+    send_to?: string[] | null,
+    copy_to_self?: boolean | null,
+    email_title?: string | null,
+    email_body?: string | null
+  } | null,
+  payment_link?: {
+    methods?: string[] | null
+  } | null,
+  payment_reporting?: {
+    method?: string | null,
+    conditions?: string | null
+  } | null,
+  direct_debit_enabled?: boolean | null,
+  direct_debit_mandate_id?: number | string | null,
+  is_einvoice?: boolean | null,
+  items?: {
+    title?: string | null,
+    description?: string | null,
+    quantity?: string | null,
+    unit?: string | null,
+    unit_price?: {
+      value?: string | null,
+      currency?: string | null
+    } | null,
+    vat_rate?: string | null,
+    vat_exemption_code?: string | null,
+    discount?: {
+      type?: string | null,
+      value?: string | null
+    } | null
+  }[] | null,
+  created_at?: string | null,
+  updated_at?: string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  current_page?: number | string | null,
+  per_page?: number | string | null,
+  total_pages?: number | string | null,
+  total_count?: number | string | null,
+  next_page?: number | string | null,
+  previous_page?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## reactivate
+
+`recurringInvoices.reactivate`
+
+Start a paused recurring invoice again from its next date. With a mandate the direct debits start again too.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.qonto.api.recurringInvoices.reactivate({ id: '0198f2c1-8a3e-7c11-9f4d-2b6a7c8e9d01' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | The unique identifier of the recurring invoice. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `recurring_invoice` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="recurring_invoice full type">
+
+```text
+{
+  id?: number | string | null,
+  status?: string | null,
+  client_id?: number | string | null,
+  client_name?: string | null,
+  start_date?: string | null,
+  end_date?: string | null,
+  next_invoice_date?: string | null,
+  prev_invoice_date?: string | null,
+  frequency?: {
+    value?: number | string | null,
+    recurrence?: string | null
+  } | null,
+  payment_terms_days?: number | string | null,
+  invoice_status?: string | null,
+  purchase_order?: string | null,
+  project_reference?: string | null,
+  contract_reference?: string | null,
+  terms_and_conditions?: string | null,
+  header?: string | null,
+  footer?: string | null,
+  currency?: string | null,
+  amount_due?: {
+    value?: string | null,
+    currency?: string | null
+  } | null,
+  discount?: {
+    type?: string | null,
+    value?: string | null
+  } | null,
+  bank_account?: {
+    iban?: string | null,
+    bic?: string | null
+  } | null,
+  email_template?: {
+    send_to?: string[] | null,
+    copy_to_self?: boolean | null,
+    email_title?: string | null,
+    email_body?: string | null
+  } | null,
+  payment_link?: {
+    methods?: string[] | null
+  } | null,
+  payment_reporting?: {
+    method?: string | null,
+    conditions?: string | null
+  } | null,
+  direct_debit_enabled?: boolean | null,
+  direct_debit_mandate_id?: number | string | null,
+  is_einvoice?: boolean | null,
+  items?: {
+    title?: string | null,
+    description?: string | null,
+    quantity?: string | null,
+    unit?: string | null,
+    unit_price?: {
+      value?: string | null,
+      currency?: string | null
+    } | null,
+    vat_rate?: string | null,
+    vat_exemption_code?: string | null,
+    discount?: {
+      type?: string | null,
+      value?: string | null
+    } | null
+  }[] | null,
+  created_at?: string | null,
+  updated_at?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## replace
+
+`recurringInvoices.replace`
+
+Replace a recurring invoice. Read it first and send all of it: fields you leave out are cleared. A direct debit stays when you leave it out, and null ends it. When start_date is today, the first invoice is made at once. An invoice with a direct debit also needs the scope sepa_direct_debit.write.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.qonto.api.recurringInvoices.replace({
+	id: '0198f2c1-8a3e-7c11-9f4d-2b6a7c8e9d01',
+	body: {
+		client_id: '5c1f4e3a-9b7d-4a1e-8f2c-3d6b8a0e7f11',
+		start_date: '2030-01-01',
+		frequency: { value: 1, recurrence: 'monthly' },
+		payment_terms_days: 30,
+		invoice_status: 'draft',
+		bank_account: { iban: 'FR7630006000011234567890189' },
+		items: [{
+			title: 'Consulting',
+			quantity: '1',
+			unit_price: { value: '100.00', currency: 'EUR' },
+			vat_rate: '0.2',
+		}],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | The unique identifier of the recurring invoice. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  client_id: number | string,
+  start_date: string,
+  end_date?: string | null,
+  currency?: string,
+  payment_terms_days: number,
+  invoice_status: draft | unpaid,
+  frequency: {
+    value: number,
+    recurrence: weekly | monthly | quarterly | yearly
+  },
+  bank_account: {
+    iban: string
+  },
+  payment_methods?: {
+    direct_debit?: {
+      mandate_id: number | string
+    } | null
+  },
+  email_template?: {
+    send_to: string[],
+    copy_to_self?: boolean,
+    email_title: string,
+    email_body?: string
+  },
+  items: {
+    title: string,
+    description?: string,
+    quantity: string,
+    unit?: string,
+    unit_price: {
+      value: string,
+      currency?: string
+    },
+    vat_rate: string,
+    vat_exemption_code?: string,
+    discount?: {
+      type: percentage | absolute,
+      value: string
+    }
+  }[],
+  purchase_order?: string | null,
+  project_reference?: string | null,
+  contract_reference?: string | null,
+  terms_and_conditions?: string | null,
+  header?: string | null,
+  footer?: string | null,
+  discount?: {
+    type: percentage | absolute,
+    value: string
+  } | null,
+  payment_link?: {
+    methods?: (credit_card | apple_pay | bank_transfer)[]
+  } | null,
+  payment_reporting?: {
+    method: MP01 | MP02 | MP03 | MP04 | MP05 | MP06 | MP07 | MP08 | MP09 | MP10 | MP11 | MP12 | MP13 | MP14 | MP15 | MP16 | MP17 | MP18 | MP19 | MP20 | MP21 | MP22 | MP23,
+    conditions: TP01 | TP02 | TP03
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `recurring_invoice` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="recurring_invoice full type">
+
+```text
+{
+  id?: number | string | null,
+  status?: string | null,
+  client_id?: number | string | null,
+  client_name?: string | null,
+  start_date?: string | null,
+  end_date?: string | null,
+  next_invoice_date?: string | null,
+  prev_invoice_date?: string | null,
+  frequency?: {
+    value?: number | string | null,
+    recurrence?: string | null
+  } | null,
+  payment_terms_days?: number | string | null,
+  invoice_status?: string | null,
+  purchase_order?: string | null,
+  project_reference?: string | null,
+  contract_reference?: string | null,
+  terms_and_conditions?: string | null,
+  header?: string | null,
+  footer?: string | null,
+  currency?: string | null,
+  amount_due?: {
+    value?: string | null,
+    currency?: string | null
+  } | null,
+  discount?: {
+    type?: string | null,
+    value?: string | null
+  } | null,
+  bank_account?: {
+    iban?: string | null,
+    bic?: string | null
+  } | null,
+  email_template?: {
+    send_to?: string[] | null,
+    copy_to_self?: boolean | null,
+    email_title?: string | null,
+    email_body?: string | null
+  } | null,
+  payment_link?: {
+    methods?: string[] | null
+  } | null,
+  payment_reporting?: {
+    method?: string | null,
+    conditions?: string | null
+  } | null,
+  direct_debit_enabled?: boolean | null,
+  direct_debit_mandate_id?: number | string | null,
+  is_einvoice?: boolean | null,
+  items?: {
+    title?: string | null,
+    description?: string | null,
+    quantity?: string | null,
+    unit?: string | null,
+    unit_price?: {
+      value?: string | null,
+      currency?: string | null
+    } | null,
+    vat_rate?: string | null,
+    vat_exemption_code?: string | null,
+    discount?: {
+      type?: string | null,
+      value?: string | null
+    } | null
+  }[] | null,
+  created_at?: string | null,
+  updated_at?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## suspend
+
+`recurringInvoices.suspend`
+
+Pause a recurring invoice. The invoices of that time are not made later. The reply can still show the old state: read it again.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.qonto.api.recurringInvoices.suspend({ id: '0198f2c1-8a3e-7c11-9f4d-2b6a7c8e9d01' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | The unique identifier of the recurring invoice. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `recurring_invoice` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="recurring_invoice full type">
+
+```text
+{
+  id?: number | string | null,
+  status?: string | null,
+  client_id?: number | string | null,
+  client_name?: string | null,
+  start_date?: string | null,
+  end_date?: string | null,
+  next_invoice_date?: string | null,
+  prev_invoice_date?: string | null,
+  frequency?: {
+    value?: number | string | null,
+    recurrence?: string | null
+  } | null,
+  payment_terms_days?: number | string | null,
+  invoice_status?: string | null,
+  purchase_order?: string | null,
+  project_reference?: string | null,
+  contract_reference?: string | null,
+  terms_and_conditions?: string | null,
+  header?: string | null,
+  footer?: string | null,
+  currency?: string | null,
+  amount_due?: {
+    value?: string | null,
+    currency?: string | null
+  } | null,
+  discount?: {
+    type?: string | null,
+    value?: string | null
+  } | null,
+  bank_account?: {
+    iban?: string | null,
+    bic?: string | null
+  } | null,
+  email_template?: {
+    send_to?: string[] | null,
+    copy_to_self?: boolean | null,
+    email_title?: string | null,
+    email_body?: string | null
+  } | null,
+  payment_link?: {
+    methods?: string[] | null
+  } | null,
+  payment_reporting?: {
+    method?: string | null,
+    conditions?: string | null
+  } | null,
+  direct_debit_enabled?: boolean | null,
+  direct_debit_mandate_id?: number | string | null,
+  is_einvoice?: boolean | null,
+  items?: {
+    title?: string | null,
+    description?: string | null,
+    quantity?: string | null,
+    unit?: string | null,
+    unit_price?: {
+      value?: string | null,
+      currency?: string | null
+    } | null,
+    vat_rate?: string | null,
+    vat_exemption_code?: string | null,
+    discount?: {
+      type?: string | null,
+      value?: string | null
+    } | null
+  }[] | null,
+  created_at?: string | null,
+  updated_at?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## validate
+
+`recurringInvoices.validate`
+
+Check the fields of a recurring invoice. Nothing is saved, no invoice is made and no email is sent.
+
+**Risk:** `read`
+
+```ts
+await corsair.qonto.api.recurringInvoices.validate({
+	body: {
+		client_id: '5c1f4e3a-9b7d-4a1e-8f2c-3d6b8a0e7f11',
+		start_date: '2030-01-01',
+		frequency: { value: 1, recurrence: 'monthly' },
+		payment_terms_days: 30,
+		invoice_status: 'draft',
+		bank_account: { iban: 'FR7630006000011234567890189' },
+		items: [{
+			title: 'Consulting',
+			quantity: '1',
+			unit_price: { value: '100.00', currency: 'EUR' },
+			vat_rate: '0.2',
+		}],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  client_id: number | string,
+  start_date: string,
+  frequency: {
+    value: number,
+    recurrence: weekly | monthly | quarterly | yearly
+  },
+  payment_terms_days: number,
+  invoice_status: draft | unpaid,
+  currency?: string,
+  bank_account: {
+    iban: string
+  },
+  payment_methods?: {
+    direct_debit?: {
+      mandate_id: number | string
+    } | null
+  },
+  email_template?: {
+    send_to: string[],
+    copy_to_self?: boolean,
+    email_title: string,
+    email_body?: string
+  },
+  items: {
+    title: string,
+    description?: string,
+    quantity: string,
+    unit?: string,
+    unit_price: {
+      value: string,
+      currency?: string
+    },
+    vat_rate: string,
+    vat_exemption_code?: string,
+    discount?: {
+      type: percentage | absolute,
+      value: string
+    }
+  }[],
+  payment_reporting?: {
+    method: MP01 | MP02 | MP03 | MP04 | MP05 | MP06 | MP07 | MP08 | MP09 | MP10 | MP11 | MP12 | MP13 | MP14 | MP15 | MP16 | MP17 | MP18 | MP19 | MP20 | MP21 | MP22 | MP23,
+    conditions: TP01 | TP02 | TP03
+  },
+  purchase_order?: string,
+  project_reference?: string,
+  contract_reference?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `null`
+
+
+---
+

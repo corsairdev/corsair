@@ -1,0 +1,453 @@
+---
+title: "Bandwidth API: Recordings"
+sidebarTitle: "Recordings"
+description: "Bandwidth API reference for Recordings: 10 `bandwidth.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Bandwidth API reference](/plugins/bandwidth/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## delete
+
+`recordings.delete`
+
+Delete a recording with its details and its transcription. It cannot be undone.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.bandwidth.api.recordings.delete({ callId: 'example-call-id', recordingId: 'example-recording-id' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `callId` | `number \| string` | Yes | Programmable Voice API Call ID. |
+| `recordingId` | `number \| string` | Yes | Programmable Voice API Recording ID. |
+
+
+
+**Output:** `null`
+
+
+---
+
+## deleteMedia
+
+`recordings.deleteMedia`
+
+Delete the sound of a recording. Its details stay. It cannot be undone.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.bandwidth.api.recordings.deleteMedia({ callId: 'example-call-id', recordingId: 'example-recording-id' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `callId` | `number \| string` | Yes | Programmable Voice API Call ID. |
+| `recordingId` | `number \| string` | Yes | Programmable Voice API Recording ID. |
+
+
+
+**Output:** `null`
+
+
+---
+
+## deleteTranscription
+
+`recordings.deleteTranscription`
+
+Delete the text of a recording. It cannot be undone.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.bandwidth.api.recordings.deleteTranscription({ callId: 'example-call-id', recordingId: 'example-recording-id' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `callId` | `number \| string` | Yes | Programmable Voice API Call ID. |
+| `recordingId` | `number \| string` | Yes | Programmable Voice API Recording ID. |
+
+
+
+**Output:** `null`
+
+
+---
+
+## download
+
+`recordings.download`
+
+Download a recording as WAV or MP3.
+
+**Risk:** `read`
+
+```ts
+await corsair.bandwidth.api.recordings.download({ callId: 'c-15ac29a2-1331029c-2cb0-4a07-b215-b22865662d85', recordingId: 'r-115da407-e3d9-4ea7-889f-5f4ad7386a80' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `callId` | `number \| string` | Yes | Programmable Voice API Call ID. |
+| `recordingId` | `number \| string` | Yes | Programmable Voice API Recording ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a file id (fil_…): pass it to another app wherever that app takes a file URL, or read its text a page at a time with corsair.files.api files.text. |
+| `sourceUrl` | `string` | No | The app's own short-lived link to this file, when it gives one. Anyone holding it can download the file until sourceUrlExpiresAt. |
+| `sourceUrlExpiresAt` | `string` | No | When sourceUrl stops working (ISO 8601), when the app says. Missing when the app gives no time. |
+
+
+
+---
+
+## get
+
+`recordings.get`
+
+Read length, format and status of a recording.
+
+**Risk:** `read`
+
+```ts
+await corsair.bandwidth.api.recordings.get({ callId: 'c-15ac29a2-1331029c-2cb0-4a07-b215-b22865662d85', recordingId: 'r-115da407-e3d9-4ea7-889f-5f4ad7386a80' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `callId` | `number \| string` | Yes | Programmable Voice API Call ID. |
+| `recordingId` | `number \| string` | Yes | Programmable Voice API Recording ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `applicationId` | `number \| string \| null` | No | — |
+| `accountId` | `number \| string \| null` | No | — |
+| `callId` | `number \| string \| null` | No | — |
+| `parentCallId` | `number \| string \| null` | No | — |
+| `recordingId` | `number \| string \| null` | No | — |
+| `to` | `string \| null` | No | — |
+| `from` | `string \| null` | No | — |
+| `transferCallerId` | `number \| string \| null` | No | — |
+| `transferTo` | `string \| null` | No | — |
+| `duration` | `string \| null` | No | — |
+| `direction` | `string \| null` | No | — |
+| `channels` | `number \| string \| null` | No | — |
+| `startTime` | `string \| null` | No | — |
+| `endTime` | `string \| null` | No | — |
+| `fileFormat` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `mediaUrl` | `string \| null` | No | — |
+| `transcription` | `object \| null` | No | — |
+| `recordingName` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="transcription full type">
+
+```text
+{
+  id?: number | string | null,
+  status?: string | null,
+  completedTime?: string | null,
+  url?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getTranscription
+
+`recordings.getTranscription`
+
+Read the text of a recording.
+
+**Risk:** `read`
+
+```ts
+await corsair.bandwidth.api.recordings.getTranscription({ callId: 'c-15ac29a2-1331029c-2cb0-4a07-b215-b22865662d85', recordingId: 'r-115da407-e3d9-4ea7-889f-5f4ad7386a80' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `callId` | `number \| string` | Yes | Programmable Voice API Call ID. |
+| `recordingId` | `number \| string` | Yes | Programmable Voice API Recording ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `transcripts` | `object[] \| null` | No | — |
+| `clips` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="transcripts full type">
+
+```text
+{
+  speaker?: number | string | null,
+  text?: string | null,
+  confidence?: number | string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="clips full type">
+
+```text
+{
+  speaker?: number | string | null,
+  text?: string | null,
+  confidence?: number | string | null,
+  startTimeSeconds?: number | string | null,
+  endTimeSeconds?: number | string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`recordings.list`
+
+List the recordings of all calls, up to 1,000, by number or time. Bandwidth keeps recordings and transcriptions for 30 days.
+
+**Risk:** `read`
+
+```ts
+await corsair.bandwidth.api.recordings.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `to` | `string` | No | Filter results by the `to` field. |
+| `from` | `string` | No | Filter results by the `from` field. |
+| `minStartTime` | `string` | No | Filter results to recordings which have a `startTime` after or including `minStartTime` (in ISO8601 format). |
+| `maxStartTime` | `string` | No | Filter results to recordings which have a `startTime` before `maxStartTime` (in ISO8601 format). |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  applicationId?: number | string | null,
+  accountId?: number | string | null,
+  callId?: number | string | null,
+  parentCallId?: number | string | null,
+  recordingId?: number | string | null,
+  to?: string | null,
+  from?: string | null,
+  transferCallerId?: number | string | null,
+  transferTo?: string | null,
+  duration?: string | null,
+  direction?: string | null,
+  channels?: number | string | null,
+  startTime?: string | null,
+  endTime?: string | null,
+  fileFormat?: string | null,
+  status?: string | null,
+  mediaUrl?: string | null,
+  transcription?: {
+    id?: number | string | null,
+    status?: string | null,
+    completedTime?: string | null,
+    url?: string | null
+  } | null,
+  recordingName?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listByCall
+
+`recordings.listByCall`
+
+List the recordings of one call.
+
+**Risk:** `read`
+
+```ts
+await corsair.bandwidth.api.recordings.listByCall({ callId: 'c-15ac29a2-1331029c-2cb0-4a07-b215-b22865662d85' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `callId` | `number \| string` | Yes | Programmable Voice API Call ID. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  applicationId?: number | string | null,
+  accountId?: number | string | null,
+  callId?: number | string | null,
+  parentCallId?: number | string | null,
+  recordingId?: number | string | null,
+  to?: string | null,
+  from?: string | null,
+  transferCallerId?: number | string | null,
+  transferTo?: string | null,
+  duration?: string | null,
+  direction?: string | null,
+  channels?: number | string | null,
+  startTime?: string | null,
+  endTime?: string | null,
+  fileFormat?: string | null,
+  status?: string | null,
+  mediaUrl?: string | null,
+  transcription?: {
+    id?: number | string | null,
+    status?: string | null,
+    completedTime?: string | null,
+    url?: string | null
+  } | null,
+  recordingName?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## setState
+
+`recordings.setState`
+
+Pause or resume the recording of a running call. While it is paused nothing is kept.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.bandwidth.api.recordings.setState({
+	callId: 'example-call-id',
+	body: { state: 'paused' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `callId` | `number \| string` | Yes | Programmable Voice API Call ID. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  state: paused | recording
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `null`
+
+
+---
+
+## transcribe
+
+`recordings.transcribe`
+
+Turn a recording into text. It takes a while, then recordings.getTranscription has it. The recording has to be longer than half a second and shorter than 4 hours. Bandwidth charges for it.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.bandwidth.api.recordings.transcribe({
+	callId: 'example-call-id',
+	recordingId: 'example-recording-id',
+	body: { detectLanguage: true },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `callId` | `number \| string` | Yes | Programmable Voice API Call ID. |
+| `recordingId` | `number \| string` | Yes | Programmable Voice API Recording ID. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  tag?: string | null,
+  detectLanguage?: boolean | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `null`
+
+
+---
+

@@ -1,0 +1,233 @@
+---
+title: "Prefect API: Execution Plans"
+sidebarTitle: "Execution Plans"
+description: "Prefect API reference for Execution Plans: 2 `prefect.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Prefect API reference](/plugins/prefect/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## countRuns
+
+`executionPlans.countRuns`
+
+Count the runs of execution plans.
+
+**Risk:** `read`
+
+```ts
+await corsair.prefect.api.executionPlans.countRuns({
+	body: {
+		range: { start: '2026-12-01T00:00:00Z', end: '2026-12-08T00:00:00Z' },
+		filters: {
+			workflow_ids: ['9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d'],
+		},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  range: {
+    start: string,
+    end: string
+  },
+  filters: {
+    workflow_ids: string[],
+    workflow_version_ids?: string[] | null,
+    state_types?: (SCHEDULED | PENDING | RUNNING | COMPLETED | FAILED | CANCELLED | CRASHED | PAUSED | CANCELLING)[] | null,
+    outcomes?: {
+      node: string,
+      output: string
+    }[] | null
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `context` | `object \| null` | No | — |
+| `count` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="context full type">
+
+```text
+{
+  requested_range?: {
+    start?: string | null,
+    end?: string | null
+  } | null,
+  effective_range?: {
+    start?: string | null,
+    end?: string | null
+  } | null | null,
+  omitted_intervals?: {
+    range?: {
+      start?: string | null,
+      end?: string | null
+    } | null,
+    reason?: string | null
+  }[] | null,
+  time_basis?: string | null,
+  group_by?: (string | null)[] | null,
+  freshness?: {
+    evaluated_at?: string | null,
+    last_publication_at?: string | null | null,
+    known_backlog?: boolean | null | null
+  } | null,
+  coverage?: {
+    status?: string | null,
+    reasons?: (string | null)[] | null
+  } | null,
+  provisional?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listRuns
+
+`executionPlans.listRuns`
+
+List the runs of execution plans.
+
+**Risk:** `read`
+
+```ts
+await corsair.prefect.api.executionPlans.listRuns({
+	body: {
+		range: { start: '2026-12-01T00:00:00Z', end: '2026-12-08T00:00:00Z' },
+		filters: {
+			workflow_ids: ['9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d'],
+		},
+		limit: 50,
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  range: {
+    start: string,
+    end: string
+  },
+  filters: {
+    workflow_ids: string[],
+    workflow_version_ids?: string[] | null,
+    state_types?: (SCHEDULED | PENDING | RUNNING | COMPLETED | FAILED | CANCELLED | CRASHED | PAUSED | CANCELLING)[] | null,
+    outcomes?: {
+      node: string,
+      output: string
+    }[] | null
+  },
+  sort?: EXPECTED_START_TIME_DESC | EXPECTED_START_TIME_ASC | ID_DESC | null,
+  limit?: number | null,
+  cursor?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `context` | `object \| null` | No | — |
+| `runs` | `object[] \| null` | No | — |
+| `next_cursor` | `string \| null \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="context full type">
+
+```text
+{
+  requested_range?: {
+    start?: string | null,
+    end?: string | null
+  } | null,
+  effective_range?: {
+    start?: string | null,
+    end?: string | null
+  } | null | null,
+  omitted_intervals?: {
+    range?: {
+      start?: string | null,
+      end?: string | null
+    } | null,
+    reason?: string | null
+  }[] | null,
+  time_basis?: string | null,
+  group_by?: (string | null)[] | null,
+  freshness?: {
+    evaluated_at?: string | null,
+    last_publication_at?: string | null | null,
+    known_backlog?: boolean | null | null
+  } | null,
+  coverage?: {
+    status?: string | null,
+    reasons?: (string | null)[] | null
+  } | null,
+  provisional?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="runs full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | null,
+  workflow_id?: string | number | null,
+  workflow_version_id?: string | number | null,
+  snapshot_id?: string | number | null,
+  start_kind?: string | null | null,
+  state_type?: string | null | null,
+  state_name?: string | null | null,
+  created?: string | null,
+  expected_start_time?: string | null,
+  start_time?: string | null | null,
+  end_time?: string | null | null,
+  total_run_time?: number | string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

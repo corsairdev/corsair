@@ -12,6 +12,7 @@ import type {
 	RequiredPluginWebhookSchemas,
 } from 'corsair/core';
 import { AuthMissingError, getOAuthAccessToken } from 'corsair/core';
+import { resolveManagedAccessToken } from 'corsair/hub';
 import {
 	patreonEndpointMeta,
 	patreonEndpointSchemas,
@@ -30,6 +31,7 @@ import {
 export const patreonAuthConfig = {
 	api_key: {},
 	oauth_2: {},
+	managed: {},
 } as const satisfies PluginAuthConfig;
 const tokenUrl = 'https://www.patreon.com/api/oauth2/token';
 export const patreonScopes = [
@@ -49,11 +51,11 @@ type Scope =
 	| 'w:campaigns.lives';
 
 export type PatreonPluginOptions = {
-	authType?: PickAuth<'api_key' | 'oauth_2'>;
+	authType?: PickAuth<'api_key' | 'oauth_2' | 'managed'>;
 	/** A creator's access token. */
 	key?: string;
 	webhookSecret?: string;
-	/** Override the requested scopes, e.g. for a client with early access to Live. */
+	/** Scopes for your own client's consent page, e.g. with early access to Live. Hub sets the managed scopes. */
 	scopes?: readonly Scope[];
 	webhookHooks?: PatreonPlugin<PatreonPluginOptions>['webhookHooks'];
 	hooks?: PatreonPlugin<PatreonPluginOptions>['hooks'];
@@ -112,7 +114,11 @@ export function patreon<const T extends PatreonPluginOptions>(
 			tokenUrl,
 			tokenAuthMethod: 'body',
 			requiresRegisteredRedirect: true,
-			scopes: [...(options.scopes ?? patreonScopes)],
+			scopes: [
+				...(options.authType === 'managed'
+					? patreonScopes
+					: (options.scopes ?? patreonScopes)),
+			],
 		},
 		schema: PatreonSchema,
 		options,
@@ -154,6 +160,14 @@ export function patreon<const T extends PatreonPluginOptions>(
 				return secret;
 			}
 			if (source !== 'endpoint') return '';
+			if (ctx.authType === 'managed') {
+				if (ctx.meteredOperationId?.startsWith('lives.'))
+					throw new Error(
+						"Corsair's Patreon client has no early access to Live. Connect your own client (authType 'oauth_2') to use these calls.",
+					);
+				if (!ctx.keys) throw new AuthMissingError('patreon', 'managed');
+				return resolveManagedAccessToken(ctx, 'patreon');
+			}
 			if (ctx.authType === 'oauth_2') {
 				if (!ctx.keys) throw new AuthMissingError('patreon', 'oauth_2');
 				return getOAuthAccessToken(ctx, {
@@ -162,8 +176,9 @@ export function patreon<const T extends PatreonPluginOptions>(
 					tokenAuthMethod: 'body',
 				});
 			}
-			if (options.authType === 'oauth_2')
-				throw new AuthMissingError('patreon', 'oauth_2');
+			// A sign-in never falls back to a key from the options.
+			if (options.authType !== 'api_key')
+				throw new AuthMissingError('patreon', options.authType);
 			const key =
 				(await stored(() => ctx.keys?.get_api_key?.())) ??
 				(fallback ? options.key : undefined);

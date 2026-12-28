@@ -315,6 +315,18 @@ it('never returns the password or the keys in the address of a webhook', async (
 	expect(said).not.toContain('private');
 	expect(said).toContain('https://example.org/***?token=***');
 });
+it('hides a path that is gone once the address is read', async () => {
+	for (const saved of [
+		'https://example.org/private/..',
+		'https://example.org/private/%2e%2e/',
+		'https://example.org\\private\\..',
+	]) {
+		reply(Response.json({ webhooks: [{ id: 7, weburl: saved }] }));
+		expect(await ctm.webhooks.list({})).toMatchObject({
+			webhooks: [{ weburl: 'https://example.org/***' }],
+		});
+	}
+});
 it('refuses a hidden address, so it can not replace the working one', async () => {
 	reply(
 		Response.json({

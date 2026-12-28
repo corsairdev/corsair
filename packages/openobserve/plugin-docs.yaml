@@ -1,0 +1,547 @@
+displayName: OpenObserve
+domain: openobserve.ai
+description: Search logs with SQL, query metrics with PromQL and look at traces in your OpenObserve, and manage
+  its streams, alerts, dashboards, reports, pipelines, functions and members.
+category: developer
+readmeAuthLine: 'Use the email and password you sign in to OpenObserve with, or a service account: IAM > Service
+  Accounts gives an email and a token, and the token goes in as the password. A user of its own with only the rights
+  the agent needs is best. The organization is its identifier, shown as org_identifier in the address bar, such
+  as default. The server address is the one you open OpenObserve at, such as https://openobserve.example.org; for
+  OpenObserve Cloud it is https://api.openobserve.ai. Corsair has to reach it over HTTPS from the internet.'
+recommendedAuth: api_key
+connect:
+  fields:
+    base_url:
+      required: true
+      label: Server address
+      placeholder: https://openobserve.example.org
+    organization:
+      required: true
+      label: Organization identifier
+      placeholder: default
+    email:
+      required: true
+      label: Email of the user or service account
+      placeholder: agent@example.org
+    api_key:
+      required: true
+      label: Password, or token of the service account
+      placeholder: The password you sign in with
+  check:
+    op: organizations.getSummary
+overviewNote: 'Use the email and password you sign in to OpenObserve with, or a service account: IAM > Service Accounts
+  gives an email and a token, and the token goes in as the password. A user of its own with only the rights the
+  agent needs is best. The organization is its identifier, shown as org_identifier in the address bar, such as default.
+  The server address is the one you open OpenObserve at, such as https://openobserve.example.org; for OpenObserve
+  Cloud it is https://api.openobserve.ai. Corsair has to reach it over HTTPS from the internet.
+
+
+  Tested with OpenObserve 1.3.0, open source edition. One connection works in one organization. Start and end times
+  are given as dates with a timezone; times in replies are microseconds since 1970 in UTC, and nanoseconds in traces.
+  A stream holds logs, metrics or traces; when type is left out, it is logs. Secrets come back as [hidden]: what
+  an alert destination sends along, the path of a webhook address, and values that are named like a password, token
+  or key, in log records too. A value under another name, or one that a query renames, cannot be recognised.
+
+
+  [OpenObserve API reference](https://openobserve.ai/docs/api/)'
+examples:
+  read:
+    path: search.run
+    title: Count errors per service
+    args:
+      sql: SELECT service, count(*) AS errors FROM shop WHERE level = 'error' GROUP BY service ORDER BY errors DESC
+      start_time: '2026-12-24T08:00:00Z'
+      end_time: '2026-12-24T09:00:00Z'
+  write:
+    path: alerts.setEnabled
+    title: Switch an alert off
+    args:
+      alert_id: 3Nxgy7qfQJuMf4my95CMldFUQPb
+      enabled: false
+apiExamples:
+  organizations.list:
+    args: {}
+  alerts.list:
+    args: {}
+  alerts.create:
+    args:
+      name: card_errors
+      stream_name: shop
+      stream_type: logs
+      is_real_time: false
+      enabled: true
+      query_condition:
+        type: sql
+        sql: SELECT _timestamp, message FROM shop WHERE level = 'error'
+      trigger_condition:
+        period: 10
+        frequency: 5
+        operator: '>='
+        threshold: 1
+        silence: 60
+      destinations:
+      - shop-webhook
+  alerts.previewSql:
+    args:
+      stream_name: shop
+      stream_type: logs
+      conditions:
+      - column: level
+        operator: '='
+        value: error
+  alerts.listHistory:
+    args: {}
+  alerts.move:
+    args:
+      alert_ids:
+      - 3Nxgy7qfQJuMf4my95CMldFUQPb
+      dst_folder_id: '7542173895365754880'
+  alerts.listTags:
+    args: {}
+  alerts.get:
+    args:
+      alert_id: 3Nxgy7qfQJuMf4my95CMldFUQPb
+  alerts.update:
+    args:
+      alert_id: 3Nxgy7qfQJuMf4my95CMldFUQPb
+      trigger_condition:
+        threshold: 5
+      query_condition:
+        type: sql
+        sql: SELECT _timestamp, message FROM shop WHERE level = 'error'
+  alerts.delete:
+    args:
+      alert_id: 3Nxgy7qfQJuMf4my95CMldFUQPb
+  alerts.acknowledge:
+    args:
+      alert_id: 3Nxgy7qfQJuMf4my95CMldFUQPb
+      all_groups: true
+  alerts.listAcknowledgements:
+    args:
+      alert_id: 3Nxgy7qfQJuMf4my95CMldFUQPb
+  alerts.copy:
+    args:
+      alert_id: 3Nxgy7qfQJuMf4my95CMldFUQPb
+      name: card_errors_copy
+  alerts.setEnabled:
+    args:
+      alert_id: 3Nxgy7qfQJuMf4my95CMldFUQPb
+      enabled: false
+  alerts.sendNow:
+    args:
+      alert_id: 3Nxgy7qfQJuMf4my95CMldFUQPb
+  alerts.unacknowledge:
+    args:
+      alert_id: 3Nxgy7qfQJuMf4my95CMldFUQPb
+  folders.list:
+    args:
+      folder_type: dashboards
+  folders.create:
+    args:
+      folder_type: dashboards
+      name: Sales
+  folders.get:
+    args:
+      folder_type: dashboards
+      folder_id: '7542173895365754880'
+  folders.update:
+    args:
+      folder_type: dashboards
+      folder_id: '7542173895365754880'
+      name: Sales
+  folders.delete:
+    args:
+      folder_type: dashboards
+      folder_id: '7542173895365754880'
+  reports.list:
+    args: {}
+  reports.create:
+    args:
+      name: weekly_orders
+      enabled: true
+      title: Orders of the week
+      dashboards:
+      - dashboard: '7542173895365754880'
+        folder: default
+        tabs:
+        - default
+        period: 7d
+      emails:
+      - kim@example.org
+      frequency:
+        type: weeks
+        interval: 1
+      start: '2027-01-04T08:00:00Z'
+      timezone: Europe/Paris
+  reports.listHistory:
+    args: {}
+  reports.move:
+    args:
+      report_ids:
+      - 3Nxgy7qfQJuMf4my95CMldFUQPb
+      dst_folder_id: '7542173895365754880'
+  reports.get:
+    args:
+      report_id: 3Nxgy7qfQJuMf4my95CMldFUQPb
+  reports.update:
+    args:
+      report_id: 3Nxgy7qfQJuMf4my95CMldFUQPb
+      frequency:
+        type: weeks
+        interval: 1
+  reports.delete:
+    args:
+      report_id: 3Nxgy7qfQJuMf4my95CMldFUQPb
+  reports.setEnabled:
+    args:
+      report_id: 3Nxgy7qfQJuMf4my95CMldFUQPb
+      enabled: false
+  reports.sendNow:
+    args:
+      report_id: 3Nxgy7qfQJuMf4my95CMldFUQPb
+  search.run:
+    args:
+      sql: SELECT service, count(*) AS errors FROM shop WHERE level = 'error' GROUP BY service ORDER BY errors DESC
+      start_time: '2026-12-24T08:00:00Z'
+      end_time: '2026-12-24T09:00:00Z'
+  alertDestinations.list:
+    args: {}
+  alertDestinations.create:
+    args:
+      name: shop-webhook
+      type: http
+      template: plain
+      url: https://hooks.example.org/shop
+  alertDestinations.get:
+    args:
+      destination_name: shop-webhook
+  alertDestinations.update:
+    args:
+      destination_name: shop-webhook
+      url: https://hooks.example.org/shop
+  alertDestinations.delete:
+    args:
+      destination_name: shop-webhook
+  alertDestinations.sendTest:
+    args:
+      destination_name: shop-webhook
+      template_name: prebuilt_default
+  alertTemplates.list:
+    args: {}
+  alertTemplates.create:
+    args:
+      name: plain
+      type: http
+      body: '{"text": "{alert_name}: {alert_count} rows"}'
+  alertTemplates.get:
+    args:
+      template_name: plain
+  alertTemplates.update:
+    args:
+      template_name: plain
+      body: '{"text": "{alert_name}: {alert_count}"}'
+  alertTemplates.delete:
+    args:
+      template_name: plain
+  organizations.getServerConfig:
+    args: {}
+  dashboards.list:
+    args: {}
+  dashboards.create:
+    args:
+      title: Shop
+  dashboards.move:
+    args:
+      dashboard_ids:
+      - '7542173895365754880'
+      dst_folder_id: '7542173895365754880'
+  dashboards.get:
+    args:
+      dashboard_id: '7542173895365754880'
+  dashboards.update:
+    args:
+      dashboard_id: '7542173895365754880'
+      title: Shop
+  dashboards.delete:
+    args:
+      dashboard_id: '7542173895365754880'
+  dashboards.listAnnotations:
+    args:
+      dashboard_id: '7542173895365754880'
+      start_time: '2026-12-24T08:00:00Z'
+      end_time: '2026-12-24T09:00:00Z'
+  dashboards.addAnnotations:
+    args:
+      dashboard_id: '7542173895365754880'
+      annotations:
+      - title: Release 42
+        start_time: '2026-12-24T08:00:00Z'
+        panels:
+        - '7542174101121531904'
+  dashboards.deleteAnnotations:
+    args:
+      dashboard_id: '7542173895365754880'
+      annotation_ids:
+      - 3Nxgy7qfQJuMf4my95CMldFUQPb
+  dashboards.addPanel:
+    args:
+      dashboard_id: '7542173895365754880'
+      title: Orders per hour
+      type: line
+      queries:
+      - query: SELECT histogram(_timestamp) AS time, count(*) AS orders FROM shop GROUP BY time
+        stream: shop
+        x:
+        - time
+        y:
+        - orders
+  dashboards.updatePanel:
+    args:
+      dashboard_id: '7542173895365754880'
+      panel_id: '7542174101121531904'
+      title: Orders per hour
+  dashboards.deletePanel:
+    args:
+      dashboard_id: '7542173895365754880'
+      panel_id: '7542174101121531904'
+  enrichmentTables.listImports:
+    args: {}
+  enrichmentTables.importFromUrl:
+    args:
+      table_name: shops
+      append: true
+      url: https://files.example.org/shops.csv
+  functions.list:
+    args: {}
+  functions.create:
+    args:
+      name: upper_level
+      function: '.level = upcase!(.level)
+
+        .'
+  functions.test:
+    args:
+      function: '.level = upcase!(.level)
+
+        .'
+      events:
+      - level: error
+  functions.listPipelines:
+    args:
+      name: upper_level
+  functions.update:
+    args:
+      name: upper_level
+      function: '.level = upcase!(.level)
+
+        .'
+  functions.delete:
+    args:
+      name: upper_level
+  metrics.add:
+    args:
+      points:
+      - name: orders_total
+        type: counter
+        value: 12
+        labels:
+          shop: paris
+  keyValues.list:
+    args: {}
+  keyValues.get:
+    args:
+      key: theme
+  keyValues.set:
+    args:
+      key: theme
+      value: blue
+  keyValues.delete:
+    args:
+      key: theme
+  metrics.getUsage:
+    args: {}
+  organizations.getOverview:
+    args: {}
+  pipelines.list:
+    args: {}
+  pipelines.create:
+    args:
+      name: Mark errors
+      source:
+        source_type: realtime
+        stream_name: shop
+        stream_type: logs
+      nodes:
+      - id: in
+        io_type: input
+        position:
+          x: 0
+          y: 0
+        data:
+          node_type: stream
+          stream_name: shop
+          stream_type: logs
+      - id: out
+        io_type: output
+        position:
+          x: 0
+          y: 200
+        data:
+          node_type: stream
+          stream_name: shop
+          stream_type: logs
+      edges:
+      - id: e1
+        source: in
+        target: out
+  pipelines.update:
+    args:
+      pipeline_id: '7542173895365754880'
+      name: Mark errors
+  pipelines.listHistory:
+    args: {}
+  pipelines.listStreams:
+    args: {}
+  pipelines.get:
+    args:
+      pipeline_id: '7542173895365754880'
+  pipelines.delete:
+    args:
+      pipeline_id: '7542173895365754880'
+  pipelines.setEnabled:
+    args:
+      pipeline_id: '7542173895365754880'
+      enabled: false
+  metrics.listLabelValues:
+    args:
+      label_name: shop
+      match: orders_total{shop="paris"}
+  metrics.listLabels:
+    args: {}
+  metrics.list:
+    args: {}
+  metrics.query:
+    args:
+      query: sum(rate(orders_total[5m])) by (shop)
+  metrics.queryRange:
+    args:
+      query: sum(rate(orders_total[5m])) by (shop)
+      start: '2026-12-24T08:00:00Z'
+      end: '2026-12-24T09:00:00Z'
+      step: 5m
+  metrics.listSeries:
+    args:
+      match: orders_total{shop="paris"}
+  search.listFunctions:
+    args: {}
+  search.listHistory:
+    args: {}
+  organizations.rename:
+    args:
+      new_name: Shop
+  search.describe:
+    args:
+      sql: SELECT service, count(*) AS errors FROM shop WHERE level = 'error' GROUP BY service ORDER BY errors DESC
+      start_time: '2026-12-24T08:00:00Z'
+      end_time: '2026-12-24T09:00:00Z'
+  serviceAccounts.list:
+    args: {}
+  serviceAccounts.delete:
+    args:
+      email: bot@example.org
+  organizations.getSettings:
+    args: {}
+  organizations.updateSettings:
+    args:
+      scrape_interval: 15
+  streams.list:
+    args: {}
+  streams.create:
+    args:
+      stream_name: orders
+      fields:
+      - name: order
+        type: Int64
+      - name: shop
+        type: Utf8
+  streams.delete:
+    args:
+      stream_name: shop
+      type: logs
+      delete_all: false
+  streams.deleteData:
+    args:
+      stream_name: shop
+      type: logs
+      start: '2026-12-24T08:00:00Z'
+      end: '2026-12-24T09:00:00Z'
+  streams.getDeletion:
+    args:
+      stream_name: shop
+      id: 3Nxgy7qfQJuMf4my95CMldFUQPb
+  streams.deleteFields:
+    args:
+      stream_name: shop
+      fields:
+      - old_field
+  streams.get:
+    args:
+      stream_name: shop
+  streams.updateSettings:
+    args:
+      stream_name: shop
+      data_retention: 30
+  organizations.getSummary:
+    args: {}
+  users.list:
+    args: {}
+  users.create:
+    args:
+      email: lee@example.org
+      first_name: Lee
+      last_name: Ma
+      password: Example-Pass-42
+      role: admin
+  users.listRoles:
+    args: {}
+  users.addExisting:
+    args:
+      email: lee@example.org
+      role: admin
+  users.update:
+    args:
+      email: lee@example.org
+      first_name: Lee
+  users.remove:
+    args:
+      email: lee@example.org
+  search.around:
+    args:
+      stream_name: shop
+      key: 1798194369881754
+  logs.add:
+    args:
+      stream_name: shop
+      records:
+      - level: error
+        message: Card refused
+        order: 1042
+  search.listValues:
+    args:
+      stream_name: shop
+      fields:
+      - level
+      - service
+      start_time: '2026-12-24T08:00:00Z'
+      end_time: '2026-12-24T09:00:00Z'
+  traces.list:
+    args:
+      stream_name: shop
+      start_time: '2026-12-24T08:00:00Z'
+      end_time: '2026-12-24T09:00:00Z'
+  traces.get:
+    args:
+      stream_name: shop
+      trace_id: 5b8efff798038103d269b633813fc60c
+      start_time: '2026-12-24T08:00:00Z'
+      end_time: '2026-12-24T09:00:00Z'

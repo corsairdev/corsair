@@ -1,0 +1,547 @@
+---
+title: "Double API: Clients"
+sidebarTitle: "Clients"
+description: "Double API reference for Clients: 11 `doublehq.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Double API reference](/plugins/doublehq/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## count
+
+`clients.count`
+
+Count clients. Archived ones are included unless status is active.
+
+**Risk:** `read`
+
+```ts
+await corsair.doublehq.api.clients.count({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | No | Comma-separated list of client IDs to filter by |
+| `name` | `string` | No | Case-insensitive partial match on client name |
+| `status` | `active \| archived \| all` | No | Filter by archive status. active excludes archived clients, archived returns only archived ones, all returns both. Left out, Double uses all. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `count` | `number \| string` | Yes | — |
+
+
+
+---
+
+## countSummaries
+
+`clients.countSummaries`
+
+Count the clients in clients.listSummaries.
+
+**Risk:** `read`
+
+```ts
+await corsair.doublehq.api.clients.countSummaries({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `clientId` | `string \| number` | No | The ID of the client |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `count` | `number \| string` | Yes | — |
+
+
+
+---
+
+## create
+
+`clients.create`
+
+Create a client. userIds decides who can see it. The templates you name are applied at once, signature requests among them, and without closing templates the default one is. A template can also hold questions, which clients may see in their portal: hasClientQuestionArea in taskTemplates.list tells.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.doublehq.api.clients.create({
+	name: 'Example Bakery',
+	basis: 'ACCRUAL',
+	closeFrequency: 'monthly',
+	userIds: [12],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | The client's name. |
+| `transactionsSettings` | `object` | No | Transaction settings. If not provided, defaults to all false values. |
+| `basis` | `ACCRUAL \| CASH \| null` | No | The accounting basis. |
+| `firstMonthOfFiscalYear` | `JANUARY \| FEBRUARY \| MARCH \| APRIL \| MAY \| JUNE \| JULY \| AUGUST \| SEPTEMBER \| OCTOBER \| NOVEMBER \| DECEMBER` | No | The first month of the fiscal year. Left out, Double uses JANUARY. |
+| `associatedCompaniesIds` | `(string \| number)[]` | No | Array of associated company IDs. |
+| `branchId` | `string \| number` | No | The ID of the branch to associate the client with. |
+| `userIds` | `(string \| number)[]` | No | Array of user IDs to grant access to the client. |
+| `templates` | `object` | No | Template configuration for the client. All fields are optional. |
+| `closeFrequency` | `monthly \| quarterly \| annual` | No | How often the client closes. Defaults to monthly. The first close is the most recent completed month, or fiscal quarter for a quarterly client. For an annual client it is the most recent fiscal year end, which firstMonthOfFiscalYear sets. Annual closes must be turned on for the practice. |
+
+<AccordionGroup>
+<Accordion title="transactionsSettings full type">
+
+```text
+{
+  isClassOn?: boolean,
+  isLocationOn?: boolean,
+  isCustomerOn?: boolean
+}
+```
+</Accordion>
+
+<Accordion title="templates full type">
+
+```text
+{
+  closing?: {
+    ids?: (string | number)[]
+  },
+  tax?: {
+    ids?: (string | number)[]
+  },
+  organizers?: {
+    ids?: (string | number)[]
+  },
+  signatureRequests?: {
+    ids?: (string | number)[]
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+
+
+
+---
+
+## get
+
+`clients.get`
+
+Get one client.
+
+**Risk:** `read`
+
+```ts
+await corsair.doublehq.api.clients.get({ clientId: 311 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `clientId` | `string \| number` | Yes | The ID of the client |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `client` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="client full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null,
+  email?: string | number | null,
+  createdAt?: string | number | null,
+  updatedAt?: string | number | null,
+  branchId?: string | number | null,
+  closeFrequency?: string | number | null,
+  fiscalCalendar?: {
+    weekEndDay?: number | string | null,
+    yearEndMonth?: number | string | null,
+    yearEndRule?: string | number | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getAssignments
+
+`clients.getAssignments`
+
+Get who prepares, reviews and manages a client.
+
+**Risk:** `read`
+
+```ts
+await corsair.doublehq.api.clients.getAssignments({ clientId: 311 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `clientId` | `string \| number` | Yes | The ID of the client |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `clientId` | `string \| number \| null` | No | — |
+| `preparer` | `object \| null` | No | — |
+| `reviewer` | `object \| null` | No | — |
+| `manager` | `object \| null` | No | — |
+| `taxPreparer` | `object \| null` | No | — |
+| `taxReviewer` | `object \| null` | No | — |
+| `taxManager` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="preparer full type">
+
+```text
+{
+  id?: string | number | null,
+  email?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="reviewer full type">
+
+```text
+{
+  id?: string | number | null,
+  email?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="manager full type">
+
+```text
+{
+  id?: string | number | null,
+  email?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="taxPreparer full type">
+
+```text
+{
+  id?: string | number | null,
+  email?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="taxReviewer full type">
+
+```text
+{
+  id?: string | number | null,
+  email?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="taxManager full type">
+
+```text
+{
+  id?: string | number | null,
+  email?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getDetails
+
+`clients.getDetails`
+
+Get the details page of a client, as HTML.
+
+**Risk:** `read`
+
+```ts
+await corsair.doublehq.api.clients.getDetails({ clientId: 311 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `clientId` | `string \| number` | Yes | The ID of the client |
+
+
+
+**Output:** `string`
+
+
+---
+
+## list
+
+`clients.list`
+
+List clients, or find them by name or status. Archived ones are included unless status is active.
+
+**Risk:** `read`
+
+```ts
+await corsair.doublehq.api.clients.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | No | Comma-separated list of client IDs to filter by |
+| `name` | `string` | No | Case-insensitive partial match on client name |
+| `status` | `active \| archived \| all` | No | Filter by archive status. active excludes archived clients, archived returns only archived ones, all returns both. Left out, Double uses all. |
+| `limit` | `number` | No | Maximum number of clients to return (max 100). Left out, Double uses 50. |
+| `offset` | `number` | No | Number of clients to skip for pagination. Left out, Double uses 0. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null,
+  createdAt?: string | number | null,
+  updatedAt?: string | number | null,
+  branchId?: string | number | null,
+  closeFrequency?: string | number | null,
+  fiscalCalendar?: {
+    weekEndDay?: number | string | null,
+    yearEndMonth?: number | string | null,
+    yearEndRule?: string | number | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listAttachments
+
+`clients.listAttachments`
+
+List the attachments of a client.
+
+**Risk:** `read`
+
+```ts
+await corsair.doublehq.api.clients.listAttachments({ clientId: 311 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `clientId` | `string \| number` | Yes | The ID of the client |
+| `type` | `string` | No | The type of attachment to filter by |
+| `offset` | `number` | No | The number of attachments to skip (for pagination) |
+| `limit` | `number` | No | How many to return. Double does not say how many come without it, so go on with offset until a page is empty. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | number | null,
+  createdAt?: string | number | null,
+  type?: string | number | null,
+  fileName?: string | number | null,
+  metadata?: {
+    isVisible?: boolean | number | string | null,
+    updatedFileName?: string | number | null,
+    uploadedDate?: string | number | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listContacts
+
+`clients.listContacts`
+
+List the contacts of a client.
+
+**Risk:** `read`
+
+```ts
+await corsair.doublehq.api.clients.listContacts({ clientId: 311 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `clientId` | `string \| number` | Yes | The ID of the client |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contacts` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="contacts full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null,
+  email?: string | number | null,
+  phone?: string | number | null,
+  createdAt?: string | number | null,
+  updatedAt?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listSummaries
+
+`clients.listSummaries`
+
+List clients with their custom columns and open questions.
+
+**Risk:** `read`
+
+```ts
+await corsair.doublehq.api.clients.listSummaries({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `clientId` | `string \| number` | No | The ID of the client |
+| `limit` | `number` | No | How many to return. Double does not say how many come without it: compare with clients.countSummaries. |
+| `offset` | `number` | No | The number of end closes to skip |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null,
+  properties?: {
+    id?: string | number | null,
+    name?: string | number | null,
+    updatedAt?: string | number | null,
+    value?: {
+      id?: string | number | null,
+      name?: string | number | null,
+      email?: string | number | null
+    } | string | number | null
+  }[] | null,
+  portalQuestions?: {
+    askedNotAnswered?: number | string | null,
+    askedAnsweredNotClosed?: number | string | null,
+    unansweredBookkeeperQuestions?: number | string | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## replaceDetails
+
+`clients.replaceDetails`
+
+Replace the details page of a client with new HTML. Read it with clients.getDetails first, since the old text is gone. An empty text clears the page.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.doublehq.api.clients.replaceDetails({ clientId: 311, details: '<p>Pays on the 5th</p>' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `clientId` | `string \| number` | Yes | The ID of the client |
+| `details` | `string` | Yes | The client details in HTML format |
+
+
+
+**Output:** `null`
+
+
+---
+

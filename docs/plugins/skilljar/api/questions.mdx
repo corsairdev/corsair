@@ -1,0 +1,225 @@
+---
+title: "Skilljar API: Questions"
+sidebarTitle: "Questions"
+description: "Skilljar API reference for Questions: 4 `skilljar.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Skilljar API reference](/plugins/skilljar/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`questions.create`
+
+Add a question to a quiz or to a question bank. If a published course uses it, students can get the question at once. Students who are taking the quiz may have to start again.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.skilljar.api.questions.create({
+	html: '<p>What is the capital of France?</p>',
+	type: 'MULTIPLE_CHOICE',
+	quiz: 'q1z4x8c6vb2',
+	answers: [{ answer_text: 'Paris', correct: true }, { answer_text: 'Rome', correct: false }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `quiz` | `string` | No | The quiz: an ID from quizzes.list. Give this or quiz_question_bank |
+| `quiz_question_bank` | `string` | No | The question bank: an ID from questionBanks.list. Give this or quiz |
+| `html` | `string` | Yes | The question as HTML |
+| `type` | `MULTIPLE_CHOICE \| MULTIPLE_ANSWER \| FILL_IN_THE_BLANK \| FREEFORM` | Yes | What kind of question. FREEFORM is a free text |
+| `answers` | `object[]` | No | The answers, each with answer_text and correct. Needed for every type but FREEFORM |
+| `requires_manual_grading` | `boolean` | No | true lets a person grade the quiz by hand |
+| `case_sensitive` | `boolean` | No | For FILL_IN_THE_BLANK: whether capitals count |
+| `correct_answer_feedback_html` | `string` | No | What a right answer shows, as HTML |
+| `incorrect_answer_feedback_html` | `string` | No | What a wrong answer shows, as HTML |
+
+<AccordionGroup>
+<Accordion title="answers full type">
+
+```text
+{
+  answer_text: string,
+  correct?: boolean
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `quiz` | `string \| number \| null` | No | — |
+| `quiz_question_bank` | `string \| number \| null` | No | — |
+| `html` | `string \| number \| null` | No | — |
+| `type` | `string \| number \| null` | No | — |
+| `requires_manual_grading` | `boolean \| number \| string \| null` | No | — |
+| `case_sensitive` | `boolean \| number \| string \| null` | No | — |
+| `correct_answer_feedback_html` | `string \| number \| null` | No | — |
+| `incorrect_answer_feedback_html` | `string \| number \| null` | No | — |
+| `answers` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="answers full type">
+
+```text
+{
+  id?: string | number | null,
+  answer_text?: string | number | null,
+  correct?: boolean | number | string | null,
+  order?: number | string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`questions.delete`
+
+Delete a question for good, with its answers and with what students answered. Students who are taking the quiz may have to start again.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.skilljar.api.questions.delete({ question_id: 'o2i8u5y3tr7' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `question_id` | `string` | Yes | Question ID, from quizzes.listQuestions or questionBanks.listQuestions |
+
+
+
+**Output:** `null`
+
+
+---
+
+## get
+
+`questions.get`
+
+Get one question with answers and which are right.
+
+**Risk:** `read`
+
+```ts
+await corsair.skilljar.api.questions.get({ question_id: 'o2i8u5y3tr7' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `question_id` | `string` | Yes | Question ID, from quizzes.listQuestions or questionBanks.listQuestions |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `quiz` | `string \| number \| null` | No | — |
+| `quiz_question_bank` | `string \| number \| null` | No | — |
+| `html` | `string \| number \| null` | No | — |
+| `type` | `string \| number \| null` | No | — |
+| `requires_manual_grading` | `boolean \| number \| string \| null` | No | — |
+| `case_sensitive` | `boolean \| number \| string \| null` | No | — |
+| `correct_answer_feedback_html` | `string \| number \| null` | No | — |
+| `incorrect_answer_feedback_html` | `string \| number \| null` | No | — |
+| `answers` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="answers full type">
+
+```text
+{
+  id?: string | number | null,
+  answer_text?: string | number | null,
+  correct?: boolean | number | string | null,
+  order?: number | string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`questions.update`
+
+Change the text or the feedback of a question. Students see it at once. The answers cannot be changed here. What you leave out stays. Students who are taking the quiz may have to start again.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.skilljar.api.questions.update({ question_id: 'o2i8u5y3tr7', html: '<p>What is the capital of France?</p>', correct_answer_feedback_html: '<p>Right</p>' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `question_id` | `string` | Yes | Question ID, from quizzes.listQuestions or questionBanks.listQuestions |
+| `html` | `string` | No | The question as HTML |
+| `requires_manual_grading` | `boolean` | No | true lets a person grade the quiz by hand |
+| `case_sensitive` | `boolean` | No | For FILL_IN_THE_BLANK: whether capitals count |
+| `correct_answer_feedback_html` | `string` | No | What a right answer shows, as HTML |
+| `incorrect_answer_feedback_html` | `string` | No | What a wrong answer shows, as HTML |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `quiz` | `string \| number \| null` | No | — |
+| `quiz_question_bank` | `string \| number \| null` | No | — |
+| `html` | `string \| number \| null` | No | — |
+| `type` | `string \| number \| null` | No | — |
+| `requires_manual_grading` | `boolean \| number \| string \| null` | No | — |
+| `case_sensitive` | `boolean \| number \| string \| null` | No | — |
+| `correct_answer_feedback_html` | `string \| number \| null` | No | — |
+| `incorrect_answer_feedback_html` | `string \| number \| null` | No | — |
+| `answers` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="answers full type">
+
+```text
+{
+  id?: string | number | null,
+  answer_text?: string | number | null,
+  correct?: boolean | number | string | null,
+  order?: number | string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -1,0 +1,3299 @@
+{
+  "id": "trengo",
+  "displayName": "Trengo",
+  "description": "Work in the Trengo shared inbox: tickets, messages, internal notes, contacts, WhatsApp templates, sales boards, journeys and reports.",
+  "npmPackageName": "@corsair-dev/trengo",
+  "authTypes": ["api_key"],
+  "recommendedAuth": "api_key",
+  "counts": {
+    "api": 32,
+    "webhooks": 14,
+    "db": 0
+  },
+  "category": "support",
+  "auth": [
+    {
+      "authType": "api_key",
+      "integrationFields": [],
+      "accountFields": ["api_key", "webhook_signature"]
+    }
+  ],
+  "connect": {
+    "fields": {
+      "api_key": {
+        "required": true,
+        "label": "API key",
+        "placeholder": "trsa_abc123"
+      }
+    },
+    "check": {
+      "op": "users.list",
+      "args": {
+        "take": 1
+      }
+    }
+  },
+  "api": [
+    {
+      "path": "trengo.api.boards.createCard",
+      "shortPath": "boards.createCard",
+      "description": "Add a card to a board.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "boardId",
+            "optional": false,
+            "type": "string | number",
+            "description": "The board ID. You can find it in the URL while viewing the board in Trengo."
+          },
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string",
+            "description": "The name of the card"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string",
+            "description": "The description of the card"
+          },
+          {
+            "key": "stage_id",
+            "optional": false,
+            "type": "string | number",
+            "description": "The stage that belongs to this card."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      }
+    },
+    {
+      "path": "trengo.api.boards.deleteCard",
+      "shortPath": "boards.deleteCard",
+      "description": "Delete a card from a board.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "boardId",
+            "optional": false,
+            "type": "string | number",
+            "description": "The board ID. You can find it in the URL while viewing the board in Trengo."
+          },
+          {
+            "key": "cardId",
+            "optional": false,
+            "type": "string | number",
+            "description": "The ID of the card which needs to be deleted."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "trengo.api.boards.setCardPeople",
+      "shortPath": "boards.setCardPeople",
+      "description": "Set the owners or the contacts of a card. The list you send takes the place of the one there. What you leave out stays.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "boardId",
+            "optional": false,
+            "type": "string | number",
+            "description": "The board ID. You can find it in the URL while viewing the board in Trengo."
+          },
+          {
+            "key": "cardId",
+            "optional": false,
+            "type": "string | number",
+            "description": "The ID of the card that should be updated."
+          },
+          {
+            "key": "user_ids",
+            "optional": true,
+            "type": "(string | number)[]",
+            "description": "The Trengo user IDs which belong to this card (e.g. deal owners)"
+          },
+          {
+            "key": "contact_ids",
+            "optional": true,
+            "type": "(string | number)[]",
+            "description": "The Trengo contact IDs which belong to this card (e.g. leads)"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "trengo.api.boards.updateCard",
+      "shortPath": "boards.updateCard",
+      "description": "Rename a card or move it to another stage. What you leave out stays.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "boardId",
+            "optional": false,
+            "type": "string | number",
+            "description": "The board ID. You can find it in the URL while viewing the board in Trengo."
+          },
+          {
+            "key": "cardId",
+            "optional": false,
+            "type": "string | number",
+            "description": "The ID of the card that should be updated."
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string",
+            "description": "The new name ID of the card"
+          },
+          {
+            "key": "stage_id",
+            "optional": true,
+            "type": "string | number",
+            "description": "The new stage ID of the card"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "trengo.api.channels.listVoice",
+      "shortPath": "channels.listVoice",
+      "description": "List the voice channels. Their passwords are left out.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: string | number | null, title?: string | number | null, phone?: string | number | null, password?: string | number | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "trengo.api.contacts.create",
+      "shortPath": "contacts.create",
+      "description": "Add a contact to a channel. If the email or phone number is there already, Trengo adds nobody and returns the contact that has it. It does not say whether the name you send changes that contact. Journeys and rules of the account may message the customer.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "channel_id",
+            "optional": false,
+            "type": "string | number",
+            "description": "The channel ID active for this contact"
+          },
+          {
+            "key": "identifier",
+            "optional": false,
+            "type": "string",
+            "description": "The contact identifier (email or phone, depending on the channel)"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string",
+            "description": "The full name of the contact"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "email",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "phone",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "trengo.api.contacts.delete",
+      "shortPath": "contacts.delete",
+      "description": "Delete a contact.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number",
+            "description": "The contact id"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{} | { id: string | number, name?: string | number | null } | null"
+      }
+    },
+    {
+      "path": "trengo.api.contacts.get",
+      "shortPath": "contacts.get",
+      "description": "Get one contact.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number",
+            "description": "The contact id"
+          },
+          {
+            "key": "include",
+            "optional": true,
+            "type": "notes",
+            "description": "Eager load relations (available: notes)"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "email",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "phone",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "custom_field_data",
+            "optional": true,
+            "type": "Record<string, JsonValue> | null"
+          },
+          {
+            "key": "updated_at",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "trengo.api.contacts.list",
+      "shortPath": "contacts.list",
+      "description": "List contacts, or search them by email, phone number or name.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number",
+            "description": "The page, from 1."
+          },
+          {
+            "key": "term",
+            "optional": true,
+            "type": "string",
+            "description": "Search term to find a contact (works on email, phone number and name)"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: string | number | null, name?: string | number | null, email?: string | number | null, phone?: string | number | null, custom_field_data?: Record<string, JsonValue> | null, updated_at?: string | number | null, created_at?: string | number | null }[]"
+          },
+          {
+            "key": "links",
+            "optional": true,
+            "type": "{ first?: string | number | null, last?: string | number | null, prev?: string | number | null, next?: string | number | null } | null"
+          },
+          {
+            "key": "meta",
+            "optional": true,
+            "type": "{ current_page?: number | string | null, from?: number | string | null, last_page?: number | string | null, path?: string | number | null, per_page?: number | string | null, to?: number | string | null, total?: number | string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "trengo.api.contacts.update",
+      "shortPath": "contacts.update",
+      "description": "Change the name or the groups of a contact. The groups you send take the place of those there. Trengo does not say what happens to a value you leave out, and contacts.get does not show the groups. So to change only the name, ask which groups the contact is in and send them too.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number",
+            "description": "The contact id"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string",
+            "description": "The contact name"
+          },
+          {
+            "key": "contact_group_ids",
+            "optional": true,
+            "type": "(string | number)[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{} | { id: string | number, name?: string | number | null } | null"
+      }
+    },
+    {
+      "path": "trengo.api.files.upload",
+      "shortPath": "files.upload",
+      "description": "Upload an image (JPEG or PNG, 5 MB), video (MP4, 16 MB) or document (PDF or DOCX, 5 MB) for a WhatsApp template. The reply has the ID and the web address of the file.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "file",
+            "optional": false,
+            "type": "string | { url: string, filename?: string, contentType?: string } | { base64: string, filename?: string, contentType?: string }",
+            "description": "The file to upload. Allowed formats and size limits are: - image: jpeg/png (5 MB) - video: mp4 (16 MB) - document: pdf/docx (5 MB)"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "url",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "size",
+            "optional": true,
+            "type": "number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "trengo.api.journeys.abortRun",
+      "shortPath": "journeys.abortRun",
+      "description": "Stop a run. It cannot go on afterwards.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "journey_id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "journey_run_id",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "trengo.api.journeys.run",
+      "shortPath": "journeys.run",
+      "description": "Start a journey for a contact. The journey can send messages. An unknown phone number or email becomes a new contact, and attributes change a contact that exists.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "journey_id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "contact",
+            "optional": false,
+            "type": "{ identifier?: { type: ID | PHONE | EMAIL, value: string | number }, attributes?: { name?: string, phone?: string, email?: string, groups?: number[], custom_fields?: { id: string | number, value: string }[] | { id: string | number, value: string } } }",
+            "description": "The contact associated with the current journey, such as the recipient of messages sent during this journey."
+          },
+          {
+            "key": "variables",
+            "optional": true,
+            "type": "{ key: string, value: string }[]",
+            "description": "An optional field to send custom data to your webhook, such as a status_url or order_id, with a maximum of 32 variables."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "journey_id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "journey_run_id",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "trengo.api.journeys.setRunVariables",
+      "shortPath": "journeys.setRunVariables",
+      "description": "Change variables of a run that is under way. Later messages of the run can use them.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "journey_id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "journey_run_id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "variables",
+            "optional": false,
+            "type": "{ key: string, value: string }[] | { key: string, value: string }",
+            "description": "One variable as {key, value}, which is what the API reference shows, or a list of up to 32. Others keep their value."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "trengo.api.messages.addNote",
+      "shortPath": "messages.addNote",
+      "description": "Add an internal note to a ticket. The customer does not get it.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "ticket_id",
+            "optional": false,
+            "type": "string | number",
+            "description": "The ticket id"
+          },
+          {
+            "key": "message",
+            "optional": false,
+            "type": "string",
+            "description": "The note."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "message",
+            "optional": false,
+            "type": "{ id: string | number, message?: string | number | null, ticket?: { id?: string | number | null } | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "trengo.api.messages.getEmail",
+      "shortPath": "messages.getEmail",
+      "description": "Get the full email behind a message, with its original HTML.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "ticket_id",
+            "optional": false,
+            "type": "string | number",
+            "description": "The id of the ticket."
+          },
+          {
+            "key": "message_id",
+            "optional": false,
+            "type": "string | number",
+            "description": "The id of the message. The message must be an email message."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "message_id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "html",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "to",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "from",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "subject",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "message_identifier",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "updated_at",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "trengo.api.messages.list",
+      "shortPath": "messages.list",
+      "description": "List the messages and notes of a ticket.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "ticket_id",
+            "optional": false,
+            "type": "string | number",
+            "description": "The ticket id"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number",
+            "description": "The page, from 1."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: string | number | null, ticket_id?: string | number | null, type?: string | number | null, body_type?: string | number | null, message?: string | number | null, file_name?: string | number | null, file_caption?: string | number | null, created_at?: string | number | null, updated_at?: string | number | null, contact?: { id?: string | number | null, full_name?: string | number | null, email?: string | number | null, phone?: string | number | null } | null, agent?: { id?: string | number | null, full_name?: string | number | null, email?: string | number | null } | null, referral?: { source_url?: string | number | null, source_id?: string | number | null, source_type?: string | number | null, headline?: string | number | null, body?: string | number | null, media_type?: string | number | null, image_url?: string | number | null, ctwa_clid?: string | number | null } | null }[]"
+          },
+          {
+            "key": "links",
+            "optional": true,
+            "type": "{ first?: string | number | null, last?: string | number | null, prev?: string | number | null, next?: string | number | null } | null"
+          },
+          {
+            "key": "meta",
+            "optional": true,
+            "type": "{ current_page?: number | string | null, from?: number | string | null, path?: string | number | null, per_page?: number | string | null, to?: number | string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "trengo.api.messages.send",
+      "shortPath": "messages.send",
+      "description": "Send a message to the customer of a ticket, through the channel of the ticket.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "ticket_id",
+            "optional": false,
+            "type": "string | number",
+            "description": "The ticket id"
+          },
+          {
+            "key": "message",
+            "optional": false,
+            "type": "string",
+            "description": "The message. May contain HTML when sending emails."
+          },
+          {
+            "key": "subject",
+            "optional": true,
+            "type": "string",
+            "description": "Only applicable when sending emails. The subject is prepended with Re: when replying to a ticket."
+          },
+          {
+            "key": "attachment_ids",
+            "optional": true,
+            "type": "(string | number)[]",
+            "description": "Only applicable when sending emails. Check the File uploads resource for uploading files and receiving attachment_ids."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "message",
+            "optional": false,
+            "type": "{ id: string | number, message?: string | number | null, ticket?: { id?: string | number | null } | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "trengo.api.profiles.create",
+      "shortPath": "profiles.create",
+      "description": "Create a profile, which joins the contacts of one person or company.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string",
+            "description": "The profile name"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "trengo.api.reports.getHistogram",
+      "shortPath": "reports.getHistogram",
+      "description": "Get one ticket metric over time, by hour, day, week, month or year.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "metric",
+            "optional": false,
+            "type": "average_tickets_created | average_tickets_created_same_day | created_tickets | assigned_tickets | closed_tickets",
+            "description": "This specifies the metric that you're trying to get the histogram for. Accepted metrics are 'average_tickets_created', 'average_tickets_created_same_day', 'created_tickets', 'assigned_tickets', or 'closed_tickets'."
+          },
+          {
+            "key": "interval",
+            "optional": true,
+            "type": "hour | day | week | month | year",
+            "description": "It returns the data based on the interval you set, it could be either 'hour', 'day', 'week', 'month', or 'year'."
+          },
+          {
+            "key": "start_date",
+            "optional": false,
+            "type": "string",
+            "description": "Start of the period, with time zone. Give end_date too."
+          },
+          {
+            "key": "end_date",
+            "optional": false,
+            "type": "string",
+            "description": "End of the period, with time zone. Give start_date too."
+          },
+          {
+            "key": "team_ids",
+            "optional": true,
+            "type": "(string | number)[]",
+            "description": "You can filter the result based on the provided team ids."
+          },
+          {
+            "key": "channel_ids",
+            "optional": true,
+            "type": "(string | number)[]",
+            "description": "You can filter the result based on the provided channel ids."
+          },
+          {
+            "key": "label_ids",
+            "optional": true,
+            "type": "(string | number)[]",
+            "description": "You can filter the result based on the provided label ids."
+          },
+          {
+            "key": "direction",
+            "optional": true,
+            "type": "INBOUND | OUTBOUND",
+            "description": "You can filter the result based on the provided direction which could be either 'INBOUND' or 'OUTBOUND'."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "buckets",
+            "optional": false,
+            "type": "{ timestamp?: number | string | null, datetime?: string | number | null, value?: number | string | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "trengo.api.reports.getMetrics",
+      "shortPath": "reports.getMetrics",
+      "description": "Get totals for a period, such as new tickets and first response time. Trengo does not name the unit of the times in its reports. Its webhooks give the first response time in seconds.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "metric",
+            "optional": false,
+            "type": "(new_tickets | assigned_tickets | average_total_resolution_time | average_first_response_time | created_tickets | closed_tickets | reopened_tickets)[]",
+            "description": "The metrics that you'd like to receive in the response. The available metrics are 'new_tickets', 'assigned_tickets', 'average_total_resolution_time', 'average_first_response_time', 'created_tickets', 'closed_tickets', or 'reopened_tickets'."
+          },
+          {
+            "key": "start_date",
+            "optional": true,
+            "type": "string",
+            "description": "Start of the period, with time zone. Give end_date too."
+          },
+          {
+            "key": "end_date",
+            "optional": true,
+            "type": "string",
+            "description": "End of the period, with time zone. Give start_date too."
+          },
+          {
+            "key": "team_ids",
+            "optional": true,
+            "type": "(string | number)[]",
+            "description": "You can filter the result based on the provided team ids."
+          },
+          {
+            "key": "channel_ids",
+            "optional": true,
+            "type": "(string | number)[]",
+            "description": "You can filter the result based on the provided channel ids."
+          },
+          {
+            "key": "label_ids",
+            "optional": true,
+            "type": "(string | number)[]",
+            "description": "You can filter the result based on the provided label ids."
+          },
+          {
+            "key": "direction",
+            "optional": true,
+            "type": "INBOUND | OUTBOUND",
+            "description": "You can filter the result based on the provided direction which could be either 'INBOUND' or 'OUTBOUND'."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "aggregates",
+            "optional": false,
+            "type": "{ new_tickets?: number | string | null, assigned_tickets?: number | string | null, average_first_response_time?: number | string | null, average_total_resolution_time?: number | string | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "trengo.api.reports.listAgents",
+      "shortPath": "reports.listAgents",
+      "description": "List the performance of each person: replies, assigned and closed tickets, and response times. Trengo does not name the unit of the times in its reports. Its webhooks give the first response time in seconds.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number",
+            "description": "The page, from 1."
+          },
+          {
+            "key": "start_date",
+            "optional": true,
+            "type": "string",
+            "description": "Start of the period, with time zone. Give end_date too."
+          },
+          {
+            "key": "end_date",
+            "optional": true,
+            "type": "string",
+            "description": "End of the period, with time zone. Give start_date too."
+          },
+          {
+            "key": "team_ids",
+            "optional": true,
+            "type": "(string | number)[]",
+            "description": "You can filter the result based on the provided team ids."
+          },
+          {
+            "key": "channel_ids",
+            "optional": true,
+            "type": "(string | number)[]",
+            "description": "You can filter the result based on the provided channel ids."
+          },
+          {
+            "key": "label_ids",
+            "optional": true,
+            "type": "(string | number)[]",
+            "description": "You can filter the result based on the provided label ids."
+          },
+          {
+            "key": "user_ids",
+            "optional": true,
+            "type": "(string | number)[]",
+            "description": "You can filter the result based on the provided user ids."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ agent?: { id?: string | number | null, full_name?: string | number | null, email?: string | number | null } | null, total_outbound?: number | string | null, total_note?: number | string | null, average_total_resolution_without_business_hours?: number | string | null, average_first_response_without_business_hours?: number | string | null, total_assigned?: number | string | null, average_total_resolution?: number | string | null, total_closed?: number | string | null, average_first_response?: number | string | null, average_first_resolution?: number | string | null, average_first_resolution_without_business_hours?: number | string | null }[]"
+          },
+          {
+            "key": "meta",
+            "optional": true,
+            "type": "{ from?: number | string | null, to?: number | string | null, total?: number | string | null, per_page?: number | string | null, current_page?: number | string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "trengo.api.reports.listTickets",
+      "shortPath": "reports.listTickets",
+      "description": "List tickets with their resolution and response times. Trengo does not name the unit of the times in its reports. Its webhooks give the first response time in seconds.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number",
+            "description": "The page, from 1."
+          },
+          {
+            "key": "sort_by",
+            "optional": true,
+            "type": "string",
+            "description": "You can sort the result based on one of the following metrics, 'first_resolution_time_opening_hours', 'first_resolution_time', 'first_response_time_opening_hours', 'first_response_time', 'total_resolution_time_opening_hours', 'total_resolution_time', 'created_at', 'assigned_at', or 'closed_at'."
+          },
+          {
+            "key": "sort_order",
+            "optional": true,
+            "type": "asc | desc",
+            "description": "The order of the sorting could be set by either 'asc', or 'desc'."
+          },
+          {
+            "key": "team_ids",
+            "optional": true,
+            "type": "(string | number)[]",
+            "description": "You can filter the result based on the provided team ids."
+          },
+          {
+            "key": "channel_ids",
+            "optional": true,
+            "type": "(string | number)[]",
+            "description": "You can filter the result based on the provided channel ids."
+          },
+          {
+            "key": "label_ids",
+            "optional": true,
+            "type": "(string | number)[]",
+            "description": "Only tickets with these labels."
+          },
+          {
+            "key": "direction",
+            "optional": true,
+            "type": "INBOUND | OUTBOUND",
+            "description": "You can filter the result based on the provided direction which could be either 'INBOUND', or 'OUTBOUND'.."
+          },
+          {
+            "key": "statuses",
+            "optional": true,
+            "type": "(OPEN | ASSIGNED | CLOSED | INVALID)[]",
+            "description": "You can filter the result based on the provided statuses which could be 'OPEN', 'ASSIGNED', 'CLOSED', or 'INVALID'."
+          },
+          {
+            "key": "created_start_date",
+            "optional": true,
+            "type": "string",
+            "description": "Start of the period, with time zone. Give created_end_date too."
+          },
+          {
+            "key": "created_end_date",
+            "optional": true,
+            "type": "string",
+            "description": "End of the period, with time zone. Give created_start_date too."
+          },
+          {
+            "key": "closed_start_date",
+            "optional": true,
+            "type": "string",
+            "description": "Start of the period, with time zone. Give closed_end_date too."
+          },
+          {
+            "key": "closed_end_date",
+            "optional": true,
+            "type": "string",
+            "description": "End of the period, with time zone. Give closed_start_date too."
+          },
+          {
+            "key": "assigned_start_date",
+            "optional": true,
+            "type": "string",
+            "description": "Start of the period, with time zone. Give assigned_end_date too."
+          },
+          {
+            "key": "assigned_end_date",
+            "optional": true,
+            "type": "string",
+            "description": "End of the period, with time zone. Give assigned_start_date too."
+          },
+          {
+            "key": "start_after_ticket_id",
+            "optional": true,
+            "type": "string | number",
+            "description": "This parameter could be used to replace the page query param, that would solve the limitation for customers with huge amount of tickets."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ ticket_id?: string | number | null, assignee?: JsonValue | null, ticket_status?: string | number | null, attached_labels?: { id?: string | number | null, name?: string | number | null }[] | null, first_resolution_time_with_business_hours?: JsonValue | null, first_resolution_time_without_business_hours?: JsonValue | null, first_reply_time_with_business_hours?: JsonValue | null, first_reply_time_without_business_hours?: JsonValue | null, total_resolution_time_with_business_hours?: JsonValue | null, total_resolution_time_without_business_hours?: JsonValue | null, created_at?: string | number | null, assigned_at?: string | number | null, closed_at?: string | number | null, messages_sent?: number | string | null, channel?: { id?: string | number | null, title?: string | number | null, type?: string | number | null } | null }[]"
+          },
+          {
+            "key": "meta",
+            "optional": true,
+            "type": "{ current_page?: number | string | null, total?: number | string | null, per_page?: number | string | null, to?: number | string | null, from?: number | string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "trengo.api.tickets.assign",
+      "shortPath": "tickets.assign",
+      "description": "Assign a ticket to a person or a team. Journeys and rules of the account may message the customer.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "ticket_id",
+            "optional": false,
+            "type": "string | number",
+            "description": "The ticket id"
+          },
+          {
+            "key": "type",
+            "optional": false,
+            "type": "user | team",
+            "description": "Assignment type: team or user"
+          },
+          {
+            "key": "user_id",
+            "optional": true,
+            "type": "string | number",
+            "description": "The user id, required if type is user"
+          },
+          {
+            "key": "team_id",
+            "optional": true,
+            "type": "string | number",
+            "description": "The team id, required if type is team"
+          },
+          {
+            "key": "note",
+            "optional": true,
+            "type": "string",
+            "description": "Optional assignment note"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "trengo.api.tickets.close",
+      "shortPath": "tickets.close",
+      "description": "Close a ticket. This plugin has no operation to open it again. Journeys and rules of the account may message the customer.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "ticket_id",
+            "optional": false,
+            "type": "string | number",
+            "description": "The ticket id"
+          },
+          {
+            "key": "ticket_result_id",
+            "optional": true,
+            "type": "string | number",
+            "description": "Apply an optional ticket result"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "trengo.api.tickets.create",
+      "shortPath": "tickets.create",
+      "description": "Open a ticket for a contact in a channel. Write to the customer with messages.send. Journeys and rules of the account may message the customer.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "channel_id",
+            "optional": false,
+            "type": "string | number",
+            "description": "The channel id"
+          },
+          {
+            "key": "contact_id",
+            "optional": false,
+            "type": "string | number",
+            "description": "The contact id"
+          },
+          {
+            "key": "subject",
+            "optional": true,
+            "type": "string",
+            "description": "Optional subject"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "trengo.api.tickets.get",
+      "shortPath": "tickets.get",
+      "description": "Get one ticket with its custom field values.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "ticket_id",
+            "optional": false,
+            "type": "string | number",
+            "description": "The ticket id"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "subject",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "contact_id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "user_id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "team_id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "custom_field_values",
+            "optional": true,
+            "type": "{ custom_field_id?: string | number | null, field_name?: string | number | null, value?: string | number | null }[] | null"
+          },
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "closed_at",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "trengo.api.tickets.list",
+      "shortPath": "tickets.list",
+      "description": "List the tickets this key can see, newest activity first. Filter by status, contact, person, channel or label.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number",
+            "description": "The page, from 1."
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "OPEN | ASSIGNED | CLOSED | INVALID",
+            "description": "Filter by status (OPEN, ASSIGNED,CLOSED,INVALID)"
+          },
+          {
+            "key": "contact_id",
+            "optional": true,
+            "type": "string | number",
+            "description": "Filter by a contact id"
+          },
+          {
+            "key": "users",
+            "optional": true,
+            "type": "number[]",
+            "description": "Filter by one or more user ids"
+          },
+          {
+            "key": "channels",
+            "optional": true,
+            "type": "number[]",
+            "description": "Filter by one or more channels ids"
+          },
+          {
+            "key": "labels",
+            "optional": true,
+            "type": "number[]",
+            "description": "Filter by one or more label ids"
+          },
+          {
+            "key": "last_message_type",
+            "optional": true,
+            "type": "INBOUND | OUTBOUND",
+            "description": "Filter by the last message type (INBOUND,OUTBOUND)"
+          },
+          {
+            "key": "sort",
+            "optional": true,
+            "type": "date | -date",
+            "description": "Orders by last messages at, 'date' orders at oldest first"
+          },
+          {
+            "key": "updated_at_gt",
+            "optional": true,
+            "type": "string",
+            "description": "Filter by updated at (greater than)"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: string | number | null, status?: string | number | null, subject?: string | number | null, closed_at?: string | number | null, custom_data?: Record<string, JsonValue> | null, assigned_at?: string | number | null, created_at?: string | number | null, updated_at?: string | number | null, signature?: string | number | null, user_id?: string | number | null, contact_id?: string | number | null, channel?: { id?: string | number | null, name?: string | number | null, title?: string | number | null, type?: string | number | null, status?: string | number | null, display_name?: string | number | null, text?: string | number | null } | null, latest_message?: { id?: string | number | null, type?: string | number | null, body_type?: string | number | null, message?: string | number | null, file_name?: string | number | null, file_caption?: string | number | null, location_data?: Record<string, JsonValue> | null, created_at?: string | number | null, updated_at?: string | number | null } | null }[]"
+          },
+          {
+            "key": "links",
+            "optional": true,
+            "type": "{ first?: string | number | null, last?: string | number | null, prev?: string | number | null, next?: string | number | null } | null"
+          },
+          {
+            "key": "meta",
+            "optional": true,
+            "type": "{ current_page?: number | string | null, from?: number | string | null, last_page?: number | string | null, path?: string | number | null, per_page?: number | string | null, to?: number | string | null, total?: number | string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "trengo.api.users.list",
+      "shortPath": "users.list",
+      "description": "List the people of the account and who is online.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "is_online",
+            "optional": true,
+            "type": "boolean",
+            "description": "By setting this parameter to true (or 1), the response would only include online users."
+          },
+          {
+            "key": "take",
+            "optional": true,
+            "type": "number",
+            "description": "This parameter would limit the amount of the users to whatever you set, the maximum is 25."
+          },
+          {
+            "key": "random",
+            "optional": true,
+            "type": "boolean",
+            "description": "If you'd like to receive the users in random order, you can set this parameter to true (or 1)."
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number",
+            "description": "The page, from 1."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: string | number | null, name?: string | number | null, profile_image?: string | number | null, email?: string | number | null, voip_status?: string | number | null, chat_status?: string | number | null, is_online?: boolean | number | string | null }[]"
+          },
+          {
+            "key": "aggregates",
+            "optional": true,
+            "type": "{ online_users?: number | string | null, offline_users?: number | string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "trengo.api.whatsapp.createTemplate",
+      "shortPath": "whatsapp.createTemplate",
+      "description": "Create a WhatsApp template and submit it to Meta for review.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "title",
+            "optional": false,
+            "type": "string",
+            "description": "The name of the template in Trengo."
+          },
+          {
+            "key": "slug",
+            "optional": false,
+            "type": "string",
+            "description": "The name of the template at Meta. Lowercase letters, digits and underscores only, for example order_shipped. Meta refuses a name that already exists in the same language for the same WhatsApp Business Account."
+          },
+          {
+            "key": "channel_id",
+            "optional": false,
+            "type": "string | number",
+            "description": "The ID of the WhatsApp Business channel. Required, also when you send channel_ids."
+          },
+          {
+            "key": "language",
+            "optional": false,
+            "type": "string",
+            "description": "The language code, for example en, nl, en_US or pt_BR."
+          },
+          {
+            "key": "category",
+            "optional": false,
+            "type": "UTILITY | MARKETING | AUTHENTICATION",
+            "description": "UTILITY for a message about an order or an account, MARKETING for promotions, AUTHENTICATION for one-time codes. Meta can change the category during review."
+          },
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string",
+            "description": "The body text, up to 1024 characters. Required, except for AUTHENTICATION. Use numbered placeholders {{1}}, {{2}} and so on: start at {{1}}, do not skip a number, and do not start or end the text with a placeholder. Formatting: bold, _italic_, ~strikethrough~."
+          },
+          {
+            "key": "variable_examples",
+            "optional": true,
+            "type": "string[]",
+            "description": "One example value for each placeholder in message, in order: the first item is the example for {{1}}. Meta uses the examples to review the template. Do not use real customer data."
+          },
+          {
+            "key": "button_url_examples",
+            "optional": true,
+            "type": "string[]",
+            "description": "One example for each URL button that ends in {{1}}, in the order of those buttons. The example replaces {{1}}, up to 200 characters."
+          },
+          {
+            "key": "components",
+            "optional": true,
+            "type": "{ type: HEADER | FOOTER | BUTTONS, sub_type?: string, value: string, details?: string }[]",
+            "description": "The header, the footer and the buttons. At most 1 HEADER, 1 FOOTER, 3 QUICK_REPLY buttons, 2 URL buttons and 1 PHONE_NUMBER button. Send the URL and PHONE_NUMBER buttons before the QUICK_REPLY buttons."
+          },
+          {
+            "key": "channel_ids",
+            "optional": true,
+            "type": "(string | number)[]",
+            "description": "All WhatsApp Business channels that get the template."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "trengo.api.whatsapp.listTemplates",
+      "shortPath": "whatsapp.listTemplates",
+      "description": "List WhatsApp templates with their status and parts. Only ACCEPTED ones can be sent.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "channel_id",
+            "optional": true,
+            "type": "string | number",
+            "description": "Only the templates of this WhatsApp Business channel."
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "ACCEPTED | PENDING | UNDER_REVIEW | DECLINED",
+            "description": "Only the templates with this status. Only ACCEPTED templates can be sent."
+          },
+          {
+            "key": "search",
+            "optional": true,
+            "type": "string",
+            "description": "Matches the title or the body text of the template."
+          },
+          {
+            "key": "language",
+            "optional": true,
+            "type": "string",
+            "description": "Only the templates in this language. Use the code exactly as stored, for example en or nl."
+          },
+          {
+            "key": "label_id",
+            "optional": true,
+            "type": "string | number",
+            "description": "Only the templates with this label."
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Templates per page, 1 to 2000. Without limit, one page holds 2000 templates."
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number",
+            "description": "The page, from 1."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: string | number | null, message?: string | number | null, title?: string | number | null, slug?: string | number | null, channel_id?: string | number | null, channels?: (number | string)[] | null, status?: string | number | null, category?: string | number | null, language?: string | number | null, labels?: JsonValue | null, components?: { id?: string | number | null, type?: string | number | null, sub_type?: string | number | null, value?: string | number | null, details?: string | number | null }[] | null, is_starred?: boolean | number | string | null, created_at?: string | number | null }[]"
+          },
+          {
+            "key": "links",
+            "optional": true,
+            "type": "{ first?: string | number | null, last?: string | number | null, prev?: string | number | null, next?: string | number | null } | null"
+          },
+          {
+            "key": "meta",
+            "optional": true,
+            "type": "{ current_page?: number | string | null, from?: number | string | null, last_page?: number | string | null, path?: string | number | null, per_page?: number | string | null, to?: number | string | null, total?: number | string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "trengo.api.whatsapp.sendTemplate",
+      "shortPath": "whatsapp.sendTemplate",
+      "description": "Send an approved WhatsApp template to a phone number or to the customer of a ticket. WhatsApp charges for some templates. Give recipient_phone_number or ticket_id, not both.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "recipient_phone_number",
+            "optional": true,
+            "type": "string",
+            "description": "Only required if ticket_id is not set. This should be a valid phone number and must be a valid WhatsApp number. Example: \"+31620000000"
+          },
+          {
+            "key": "hsm_id",
+            "optional": false,
+            "type": "string | number",
+            "description": "The WhatsApp template ID. How to find the WhatsApp template ID; navigate to the template in the Trengo settings -> ID is in the URL"
+          },
+          {
+            "key": "params",
+            "optional": true,
+            "type": "{ type: body | header | button | otp, key: string | number, value: string | number }[]",
+            "description": "Message params. This is an array of parameter objects that replace placeholders in the template. Each object must contain type, key, and value."
+          },
+          {
+            "key": "ticket_id",
+            "optional": true,
+            "type": "string | number",
+            "description": "The ticket ID. Only required if recipient_phone_number is not set. The ticket must belong to your agency."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "message",
+            "optional": false,
+            "type": "{ id?: string | number | null, message?: string | number | null, file_name?: string | number | null, file_url?: string | number | null, created_at?: string | number | null, updated_at?: string | number | null, meta?: { hsm_id?: string | number | null, source?: string | number | null, buttons?: { text?: string | number | null, url?: string | number | null }[] | null, footer?: { text?: string | number | null } | null, header?: { image?: string | number | null } | null } | null }"
+          }
+        ]
+      }
+    }
+  ],
+  "webhooks": [
+    {
+      "path": "trengo.webhooks.call.changed",
+      "shortPath": "call.changed",
+      "description": "A call started, ended or was recorded. duration is set once it ended.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "event",
+            "optional": false,
+            "type": "CALL"
+          },
+          {
+            "key": "ticketId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "messageId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "contactId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "channelId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "userId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "teamId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "labelId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "parentMessageId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "parentTicketId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "mergedTicketId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "whatsappMessageId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "readAt",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "assignedTo",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "direction",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "duration",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "failureReason",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "menuId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "menuRouteId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "targetMenuId",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "responseType": "{ event: POSTED | NOTE | WHATSAPP_MESSAGE_READ | WHATSAPP_MESSAGE_DELIVERY_FAILED | TICKET | ASSIGNED | MERGED | REOPENED | LABEL | FIRST_REPLY | CALL | CALL_MISSED | CALL_ROUTED | CONTACT, ticketId?: string, messageId?: string, contactId?: string, channelId?: string, userId?: string, teamId?: string, labelId?: string, parentMessageId?: string, parentTicketId?: string, mergedTicketId?: string, whatsappMessageId?: string, readAt?: string, assignedTo?: string, status?: string, direction?: string, duration?: string, failureReason?: string, menuId?: string, menuRouteId?: string, targetMenuId?: string }",
+      "usageExample": "trengo({\n    webhookHooks: {\n        call: {\n            changed: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "trengo.webhooks.call.missed",
+      "shortPath": "call.missed",
+      "description": "A call was missed.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "event",
+            "optional": false,
+            "type": "CALL_MISSED"
+          },
+          {
+            "key": "ticketId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "messageId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "contactId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "channelId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "userId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "teamId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "labelId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "parentMessageId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "parentTicketId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "mergedTicketId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "whatsappMessageId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "readAt",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "assignedTo",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "direction",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "duration",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "failureReason",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "menuId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "menuRouteId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "targetMenuId",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "responseType": "{ event: POSTED | NOTE | WHATSAPP_MESSAGE_READ | WHATSAPP_MESSAGE_DELIVERY_FAILED | TICKET | ASSIGNED | MERGED | REOPENED | LABEL | FIRST_REPLY | CALL | CALL_MISSED | CALL_ROUTED | CONTACT, ticketId?: string, messageId?: string, contactId?: string, channelId?: string, userId?: string, teamId?: string, labelId?: string, parentMessageId?: string, parentTicketId?: string, mergedTicketId?: string, whatsappMessageId?: string, readAt?: string, assignedTo?: string, status?: string, direction?: string, duration?: string, failureReason?: string, menuId?: string, menuRouteId?: string, targetMenuId?: string }",
+      "usageExample": "trengo({\n    webhookHooks: {\n        call: {\n            missed: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "trengo.webhooks.call.routed",
+      "shortPath": "call.routed",
+      "description": "A caller chose an option in the phone menu.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "event",
+            "optional": false,
+            "type": "CALL_ROUTED"
+          },
+          {
+            "key": "ticketId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "messageId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "contactId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "channelId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "userId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "teamId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "labelId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "parentMessageId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "parentTicketId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "mergedTicketId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "whatsappMessageId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "readAt",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "assignedTo",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "direction",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "duration",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "failureReason",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "menuId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "menuRouteId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "targetMenuId",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "responseType": "{ event: POSTED | NOTE | WHATSAPP_MESSAGE_READ | WHATSAPP_MESSAGE_DELIVERY_FAILED | TICKET | ASSIGNED | MERGED | REOPENED | LABEL | FIRST_REPLY | CALL | CALL_MISSED | CALL_ROUTED | CONTACT, ticketId?: string, messageId?: string, contactId?: string, channelId?: string, userId?: string, teamId?: string, labelId?: string, parentMessageId?: string, parentTicketId?: string, mergedTicketId?: string, whatsappMessageId?: string, readAt?: string, assignedTo?: string, status?: string, direction?: string, duration?: string, failureReason?: string, menuId?: string, menuRouteId?: string, targetMenuId?: string }",
+      "usageExample": "trengo({\n    webhookHooks: {\n        call: {\n            routed: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "trengo.webhooks.contact.changed",
+      "shortPath": "contact.changed",
+      "description": "A contact was created, changed or deleted. Read it with contacts.get.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "event",
+            "optional": false,
+            "type": "CONTACT"
+          },
+          {
+            "key": "ticketId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "messageId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "contactId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "channelId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "userId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "teamId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "labelId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "parentMessageId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "parentTicketId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "mergedTicketId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "whatsappMessageId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "readAt",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "assignedTo",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "direction",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "duration",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "failureReason",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "menuId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "menuRouteId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "targetMenuId",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "responseType": "{ event: POSTED | NOTE | WHATSAPP_MESSAGE_READ | WHATSAPP_MESSAGE_DELIVERY_FAILED | TICKET | ASSIGNED | MERGED | REOPENED | LABEL | FIRST_REPLY | CALL | CALL_MISSED | CALL_ROUTED | CONTACT, ticketId?: string, messageId?: string, contactId?: string, channelId?: string, userId?: string, teamId?: string, labelId?: string, parentMessageId?: string, parentTicketId?: string, mergedTicketId?: string, whatsappMessageId?: string, readAt?: string, assignedTo?: string, status?: string, direction?: string, duration?: string, failureReason?: string, menuId?: string, menuRouteId?: string, targetMenuId?: string }",
+      "usageExample": "trengo({\n    webhookHooks: {\n        contact: {\n            changed: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "trengo.webhooks.message.failedOnWhatsApp",
+      "shortPath": "message.failedOnWhatsApp",
+      "description": "A WhatsApp message could not be delivered.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "event",
+            "optional": false,
+            "type": "WHATSAPP_MESSAGE_DELIVERY_FAILED"
+          },
+          {
+            "key": "ticketId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "messageId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "contactId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "channelId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "userId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "teamId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "labelId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "parentMessageId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "parentTicketId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "mergedTicketId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "whatsappMessageId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "readAt",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "assignedTo",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "direction",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "duration",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "failureReason",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "menuId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "menuRouteId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "targetMenuId",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "responseType": "{ event: POSTED | NOTE | WHATSAPP_MESSAGE_READ | WHATSAPP_MESSAGE_DELIVERY_FAILED | TICKET | ASSIGNED | MERGED | REOPENED | LABEL | FIRST_REPLY | CALL | CALL_MISSED | CALL_ROUTED | CONTACT, ticketId?: string, messageId?: string, contactId?: string, channelId?: string, userId?: string, teamId?: string, labelId?: string, parentMessageId?: string, parentTicketId?: string, mergedTicketId?: string, whatsappMessageId?: string, readAt?: string, assignedTo?: string, status?: string, direction?: string, duration?: string, failureReason?: string, menuId?: string, menuRouteId?: string, targetMenuId?: string }",
+      "usageExample": "trengo({\n    webhookHooks: {\n        message: {\n            failedOnWhatsApp: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "trengo.webhooks.message.noteAdded",
+      "shortPath": "message.noteAdded",
+      "description": "An internal note was added to a ticket.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "event",
+            "optional": false,
+            "type": "NOTE"
+          },
+          {
+            "key": "ticketId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "messageId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "contactId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "channelId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "userId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "teamId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "labelId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "parentMessageId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "parentTicketId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "mergedTicketId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "whatsappMessageId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "readAt",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "assignedTo",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "direction",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "duration",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "failureReason",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "menuId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "menuRouteId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "targetMenuId",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "responseType": "{ event: POSTED | NOTE | WHATSAPP_MESSAGE_READ | WHATSAPP_MESSAGE_DELIVERY_FAILED | TICKET | ASSIGNED | MERGED | REOPENED | LABEL | FIRST_REPLY | CALL | CALL_MISSED | CALL_ROUTED | CONTACT, ticketId?: string, messageId?: string, contactId?: string, channelId?: string, userId?: string, teamId?: string, labelId?: string, parentMessageId?: string, parentTicketId?: string, mergedTicketId?: string, whatsappMessageId?: string, readAt?: string, assignedTo?: string, status?: string, direction?: string, duration?: string, failureReason?: string, menuId?: string, menuRouteId?: string, targetMenuId?: string }",
+      "usageExample": "trengo({\n    webhookHooks: {\n        message: {\n            noteAdded: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "trengo.webhooks.message.posted",
+      "shortPath": "message.posted",
+      "description": "A message came in or went out. userId is set when a person in the account sent it.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "event",
+            "optional": false,
+            "type": "POSTED"
+          },
+          {
+            "key": "ticketId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "messageId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "contactId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "channelId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "userId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "teamId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "labelId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "parentMessageId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "parentTicketId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "mergedTicketId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "whatsappMessageId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "readAt",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "assignedTo",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "direction",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "duration",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "failureReason",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "menuId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "menuRouteId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "targetMenuId",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "responseType": "{ event: POSTED | NOTE | WHATSAPP_MESSAGE_READ | WHATSAPP_MESSAGE_DELIVERY_FAILED | TICKET | ASSIGNED | MERGED | REOPENED | LABEL | FIRST_REPLY | CALL | CALL_MISSED | CALL_ROUTED | CONTACT, ticketId?: string, messageId?: string, contactId?: string, channelId?: string, userId?: string, teamId?: string, labelId?: string, parentMessageId?: string, parentTicketId?: string, mergedTicketId?: string, whatsappMessageId?: string, readAt?: string, assignedTo?: string, status?: string, direction?: string, duration?: string, failureReason?: string, menuId?: string, menuRouteId?: string, targetMenuId?: string }",
+      "usageExample": "trengo({\n    webhookHooks: {\n        message: {\n            posted: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "trengo.webhooks.message.readOnWhatsApp",
+      "shortPath": "message.readOnWhatsApp",
+      "description": "A WhatsApp message was read.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "event",
+            "optional": false,
+            "type": "WHATSAPP_MESSAGE_READ"
+          },
+          {
+            "key": "ticketId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "messageId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "contactId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "channelId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "userId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "teamId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "labelId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "parentMessageId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "parentTicketId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "mergedTicketId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "whatsappMessageId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "readAt",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "assignedTo",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "direction",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "duration",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "failureReason",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "menuId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "menuRouteId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "targetMenuId",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "responseType": "{ event: POSTED | NOTE | WHATSAPP_MESSAGE_READ | WHATSAPP_MESSAGE_DELIVERY_FAILED | TICKET | ASSIGNED | MERGED | REOPENED | LABEL | FIRST_REPLY | CALL | CALL_MISSED | CALL_ROUTED | CONTACT, ticketId?: string, messageId?: string, contactId?: string, channelId?: string, userId?: string, teamId?: string, labelId?: string, parentMessageId?: string, parentTicketId?: string, mergedTicketId?: string, whatsappMessageId?: string, readAt?: string, assignedTo?: string, status?: string, direction?: string, duration?: string, failureReason?: string, menuId?: string, menuRouteId?: string, targetMenuId?: string }",
+      "usageExample": "trengo({\n    webhookHooks: {\n        message: {\n            readOnWhatsApp: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "trengo.webhooks.ticket.assigned",
+      "shortPath": "ticket.assigned",
+      "description": "A ticket was assigned to a person or a team.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "event",
+            "optional": false,
+            "type": "ASSIGNED"
+          },
+          {
+            "key": "ticketId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "messageId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "contactId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "channelId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "userId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "teamId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "labelId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "parentMessageId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "parentTicketId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "mergedTicketId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "whatsappMessageId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "readAt",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "assignedTo",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "direction",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "duration",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "failureReason",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "menuId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "menuRouteId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "targetMenuId",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "responseType": "{ event: POSTED | NOTE | WHATSAPP_MESSAGE_READ | WHATSAPP_MESSAGE_DELIVERY_FAILED | TICKET | ASSIGNED | MERGED | REOPENED | LABEL | FIRST_REPLY | CALL | CALL_MISSED | CALL_ROUTED | CONTACT, ticketId?: string, messageId?: string, contactId?: string, channelId?: string, userId?: string, teamId?: string, labelId?: string, parentMessageId?: string, parentTicketId?: string, mergedTicketId?: string, whatsappMessageId?: string, readAt?: string, assignedTo?: string, status?: string, direction?: string, duration?: string, failureReason?: string, menuId?: string, menuRouteId?: string, targetMenuId?: string }",
+      "usageExample": "trengo({\n    webhookHooks: {\n        ticket: {\n            assigned: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "trengo.webhooks.ticket.changed",
+      "shortPath": "ticket.changed",
+      "description": "A ticket was created, closed, or marked or unmarked as spam. Read it with tickets.get to see its status.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "event",
+            "optional": false,
+            "type": "TICKET"
+          },
+          {
+            "key": "ticketId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "messageId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "contactId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "channelId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "userId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "teamId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "labelId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "parentMessageId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "parentTicketId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "mergedTicketId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "whatsappMessageId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "readAt",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "assignedTo",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "direction",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "duration",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "failureReason",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "menuId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "menuRouteId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "targetMenuId",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "responseType": "{ event: POSTED | NOTE | WHATSAPP_MESSAGE_READ | WHATSAPP_MESSAGE_DELIVERY_FAILED | TICKET | ASSIGNED | MERGED | REOPENED | LABEL | FIRST_REPLY | CALL | CALL_MISSED | CALL_ROUTED | CONTACT, ticketId?: string, messageId?: string, contactId?: string, channelId?: string, userId?: string, teamId?: string, labelId?: string, parentMessageId?: string, parentTicketId?: string, mergedTicketId?: string, whatsappMessageId?: string, readAt?: string, assignedTo?: string, status?: string, direction?: string, duration?: string, failureReason?: string, menuId?: string, menuRouteId?: string, targetMenuId?: string }",
+      "usageExample": "trengo({\n    webhookHooks: {\n        ticket: {\n            changed: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "trengo.webhooks.ticket.firstReplyTimed",
+      "shortPath": "ticket.firstReplyTimed",
+      "description": "The time until the first reply by a person is known.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "event",
+            "optional": false,
+            "type": "FIRST_REPLY"
+          },
+          {
+            "key": "ticketId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "messageId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "contactId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "channelId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "userId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "teamId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "labelId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "parentMessageId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "parentTicketId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "mergedTicketId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "whatsappMessageId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "readAt",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "assignedTo",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "direction",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "duration",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "failureReason",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "menuId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "menuRouteId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "targetMenuId",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "responseType": "{ event: POSTED | NOTE | WHATSAPP_MESSAGE_READ | WHATSAPP_MESSAGE_DELIVERY_FAILED | TICKET | ASSIGNED | MERGED | REOPENED | LABEL | FIRST_REPLY | CALL | CALL_MISSED | CALL_ROUTED | CONTACT, ticketId?: string, messageId?: string, contactId?: string, channelId?: string, userId?: string, teamId?: string, labelId?: string, parentMessageId?: string, parentTicketId?: string, mergedTicketId?: string, whatsappMessageId?: string, readAt?: string, assignedTo?: string, status?: string, direction?: string, duration?: string, failureReason?: string, menuId?: string, menuRouteId?: string, targetMenuId?: string }",
+      "usageExample": "trengo({\n    webhookHooks: {\n        ticket: {\n            firstReplyTimed: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "trengo.webhooks.ticket.labelChanged",
+      "shortPath": "ticket.labelChanged",
+      "description": "A label was added to a ticket or taken off it.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "event",
+            "optional": false,
+            "type": "LABEL"
+          },
+          {
+            "key": "ticketId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "messageId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "contactId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "channelId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "userId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "teamId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "labelId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "parentMessageId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "parentTicketId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "mergedTicketId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "whatsappMessageId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "readAt",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "assignedTo",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "direction",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "duration",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "failureReason",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "menuId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "menuRouteId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "targetMenuId",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "responseType": "{ event: POSTED | NOTE | WHATSAPP_MESSAGE_READ | WHATSAPP_MESSAGE_DELIVERY_FAILED | TICKET | ASSIGNED | MERGED | REOPENED | LABEL | FIRST_REPLY | CALL | CALL_MISSED | CALL_ROUTED | CONTACT, ticketId?: string, messageId?: string, contactId?: string, channelId?: string, userId?: string, teamId?: string, labelId?: string, parentMessageId?: string, parentTicketId?: string, mergedTicketId?: string, whatsappMessageId?: string, readAt?: string, assignedTo?: string, status?: string, direction?: string, duration?: string, failureReason?: string, menuId?: string, menuRouteId?: string, targetMenuId?: string }",
+      "usageExample": "trengo({\n    webhookHooks: {\n        ticket: {\n            labelChanged: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "trengo.webhooks.ticket.merged",
+      "shortPath": "ticket.merged",
+      "description": "A ticket was merged into this one and deleted.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "event",
+            "optional": false,
+            "type": "MERGED"
+          },
+          {
+            "key": "ticketId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "messageId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "contactId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "channelId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "userId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "teamId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "labelId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "parentMessageId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "parentTicketId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "mergedTicketId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "whatsappMessageId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "readAt",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "assignedTo",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "direction",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "duration",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "failureReason",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "menuId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "menuRouteId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "targetMenuId",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "responseType": "{ event: POSTED | NOTE | WHATSAPP_MESSAGE_READ | WHATSAPP_MESSAGE_DELIVERY_FAILED | TICKET | ASSIGNED | MERGED | REOPENED | LABEL | FIRST_REPLY | CALL | CALL_MISSED | CALL_ROUTED | CONTACT, ticketId?: string, messageId?: string, contactId?: string, channelId?: string, userId?: string, teamId?: string, labelId?: string, parentMessageId?: string, parentTicketId?: string, mergedTicketId?: string, whatsappMessageId?: string, readAt?: string, assignedTo?: string, status?: string, direction?: string, duration?: string, failureReason?: string, menuId?: string, menuRouteId?: string, targetMenuId?: string }",
+      "usageExample": "trengo({\n    webhookHooks: {\n        ticket: {\n            merged: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "trengo.webhooks.ticket.reopened",
+      "shortPath": "ticket.reopened",
+      "description": "A ticket was opened again.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "event",
+            "optional": false,
+            "type": "REOPENED"
+          },
+          {
+            "key": "ticketId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "messageId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "contactId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "channelId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "userId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "teamId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "labelId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "parentMessageId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "parentTicketId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "mergedTicketId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "whatsappMessageId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "readAt",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "assignedTo",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "direction",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "duration",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "failureReason",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "menuId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "menuRouteId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "targetMenuId",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "responseType": "{ event: POSTED | NOTE | WHATSAPP_MESSAGE_READ | WHATSAPP_MESSAGE_DELIVERY_FAILED | TICKET | ASSIGNED | MERGED | REOPENED | LABEL | FIRST_REPLY | CALL | CALL_MISSED | CALL_ROUTED | CONTACT, ticketId?: string, messageId?: string, contactId?: string, channelId?: string, userId?: string, teamId?: string, labelId?: string, parentMessageId?: string, parentTicketId?: string, mergedTicketId?: string, whatsappMessageId?: string, readAt?: string, assignedTo?: string, status?: string, direction?: string, duration?: string, failureReason?: string, menuId?: string, menuRouteId?: string, targetMenuId?: string }",
+      "usageExample": "trengo({\n    webhookHooks: {\n        ticket: {\n            reopened: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    }
+  ],
+  "db": []
+}

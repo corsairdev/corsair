@@ -1,0 +1,194 @@
+---
+title: "Pi-hole API: Clients"
+sidebarTitle: "Clients"
+description: "Pi-hole API reference for Clients: 5 `pihole.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Pi-hole API reference](/plugins/pihole/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## add
+
+`clients.add`
+
+Gives clients groups of their own, by IP address, subnet, MAC address, host name or interface.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.pihole.api.clients.add({
+	clients: ['192.168.1.20'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `clients` | `string[]` | Yes | IP addresses, subnets such as 192.168.1.0/24, MAC addresses, host names, or interfaces such as :eth0 |
+| `comment` | `string` | No | Your own note |
+| `groups` | `number[]` | No | Ids of the groups it is in. If left out, only Default. With an empty list it is in no group, and NOTHING is blocked for it, for a subnet not for anybody in it. groups.list shows them, 0 is Default |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `added` | `(string \| number)[]` | Yes | — |
+| `failed` | `JsonValue[]` | Yes | — |
+
+
+
+---
+
+## delete
+
+`clients.delete`
+
+Forgets a client with its comment and groups. It falls back to the group Default.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.pihole.api.clients.delete({ client: '192.168.1.20' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `client` | `string` | Yes | The client as clients.list shows it |
+
+
+
+**Output:** `null`
+
+
+---
+
+## list
+
+`clients.list`
+
+Lists the clients that have groups of their own. All others are in the group Default.
+
+**Risk:** `read`
+
+```ts
+await corsair.pihole.api.clients.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `clients` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="clients full type">
+
+```text
+{
+  client?: string | number | null,
+  comment?: string | number | null,
+  groups?: (number | string)[] | null,
+  id?: number | string | null,
+  date_added?: string | number | null,
+  date_modified?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listUnconfigured
+
+`clients.listUnconfigured`
+
+Lists devices that Pi-hole has seen and that have no groups of their own yet.
+
+**Risk:** `read`
+
+```ts
+await corsair.pihole.api.clients.listUnconfigured({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `count` | `number` | No | How many. 50 if left out |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `clients` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="clients full type">
+
+```text
+{
+  hwaddr?: string | number | null,
+  lastQuery?: string | number | null,
+  addresses?: string | number | null,
+  macVendor?: string | number | null,
+  names?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`clients.update`
+
+Changes the groups or the comment of a client. Fields left out stay.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.pihole.api.clients.update({ client: '192.168.1.20', comment: 'Asked for by the kids' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `client` | `string` | Yes | The client as clients.list shows it |
+| `groups` | `number[]` | No | Ids of the groups it is in from now on, in the place of the present ones. In no group, or only in groups that are off, nothing is blocked for it. groups.list shows them, 0 is Default |
+| `comment` | `string \| null` | No | Your own note. null takes it away |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `client` | `string \| number \| null` | No | — |
+| `comment` | `string \| number \| null` | No | — |
+| `groups` | `(number \| string)[] \| null` | No | — |
+| `id` | `number \| string` | Yes | — |
+| `date_added` | `string \| number \| null` | No | — |
+| `date_modified` | `string \| number \| null` | No | — |
+
+
+
+---
+

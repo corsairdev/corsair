@@ -1,0 +1,654 @@
+---
+title: "authentik API: Applications"
+sidebarTitle: "Applications"
+description: "authentik API reference for Applications: 11 `authentik.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [authentik API reference](/plugins/authentik/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## addAccess
+
+`applications.addAccess`
+
+Adds a rule for who may open an application: one group, user or policy. The first rule closes it for everybody else. With match any, each further rule lets more people in, with match all fewer. SCIM apps delete the accounts of people who lose access, at the next full sync: on an application with such a provider, the first rule and any rule with match all needs deleteSyncedAccounts.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.authentik.api.applications.addAccess({ application: 'wiki', groupId: '3f6a1c52-7d1e-4b0a-9c55-1d2e3f4a5b6c' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `application` | `string` | Yes | Slug of the application, from applications.list |
+| `groupId` | `string` | No | Members of this group and of groups below it |
+| `userId` | `number` | No | This user |
+| `policyId` | `string` | No | Whoever this policy lets in |
+| `negate` | `boolean` | No | Turn the rule around, so it lets in everybody it would keep out. Left out, false |
+| `order` | `number` | No | Place among the rules, lowest first. Left out, after the last one |
+| `deleteSyncedAccounts` | `boolean` | No | true to go on although people who lose access lose their account in a SCIM app too |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `rule` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="rule full type">
+
+```text
+{
+  id: string,
+  kind: string,
+  group?: {
+    id: string,
+    name?: string | number | null
+  } | null,
+  user?: {
+    id: number,
+    username?: string | number | null,
+    name?: string | number | null,
+    email?: string | number | null
+  } | null,
+  policy?: {
+    id: string,
+    name?: string | number | null
+  } | null,
+  enabled?: boolean | number | string | null,
+  negate?: boolean | number | string | null,
+  dry_run?: boolean | number | string | null,
+  order?: number | string | null,
+  timeout?: number | string | null,
+  failure_result?: boolean | number | string | null,
+  expiring?: boolean | number | string | null,
+  expires?: string | number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## checkAccess
+
+`applications.checkAccess`
+
+Says whether a user may open an application, by working through its access rules now. A policy with Python runs its code, as in every sign-in. Asking for another user needs a token with full rights. messages and log come without the values users.get hides, and are left out when the token may not read the user.
+
+**Risk:** `read`
+
+```ts
+await corsair.authentik.api.applications.checkAccess({ application: 'wiki', userId: 12 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `application` | `string` | Yes | Slug of the application, from applications.list |
+| `userId` | `number` | Yes | Id of the user, from users.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `passing` | `boolean` | Yes | — |
+| `messages` | `string[] \| null` | No | — |
+| `log` | `string[] \| null` | No | — |
+
+
+
+---
+
+## create
+
+`applications.create`
+
+Adds an application. Sign-ins go to the addresses of its provider: show them with providers.get first. Unless authentik is set otherwise, everybody can open it from now on, until applications.addAccess names who may. To avoid that, leave providerId out, add the rules, and give the provider with applications.update.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.authentik.api.applications.create({
+	name: 'Wiki',
+	slug: 'wiki',
+	providerId: 900007,
+	launchUrl: 'https://wiki.example.org/',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Name people see |
+| `slug` | `string` | Yes | Short name for addresses |
+| `match` | `any \| all` | No | Whether one access rule is enough or all have to let the user in. Left out, any |
+| `providerId` | `number` | No | Provider that signs people in to it, not used by another application |
+| `launchUrl` | `string` | No | Address it opens at. %(username)s and the like stand for values of the user. Left out, worked out from the provider |
+| `group` | `string` | No | Heading it stands under on the page of applications |
+| `description` | `string` | No | Description |
+| `publisher` | `string` | No | Who makes it |
+| `openInNewTab` | `boolean` | No | Open it in a new tab |
+| `hidden` | `boolean` | No | Keep it off the page of applications. It still works |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `application` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="application full type">
+
+```text
+{
+  slug: string,
+  url: string,
+  name?: string | number | null,
+  launchUrl?: string | number | null,
+  opens_at?: string | number | null,
+  provider?: {
+    id: number,
+    name?: string | number | null,
+    kind?: string | number | null
+  } | null,
+  group?: string | number | null,
+  description?: string | number | null,
+  publisher?: string | number | null,
+  match?: string | number | null,
+  hidden?: boolean | number | string | null,
+  openInNewTab?: boolean | number | string | null,
+  syncProviders?: {
+    id: number,
+    name?: string | number | null,
+    kind?: string | number | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`applications.delete`
+
+Deletes an application with its access rules and consents for good. Nobody can sign in to it any more. The provider for the sign-in stays, but its syncProviders are deleted too, such as one for SCIM or LDAP, with their settings. The accounts these made elsewhere stay there.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.authentik.api.applications.delete({ application: 'wiki' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `application` | `string` | Yes | Slug of the application, from applications.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `deleted` | `true` | Yes | — |
+
+
+
+---
+
+## get
+
+`applications.get`
+
+Shows an application. applications.listAccess shows who may open it. syncProviders are the systems its users are synced to.
+
+**Risk:** `read`
+
+```ts
+await corsair.authentik.api.applications.get({ application: 'wiki' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `application` | `string` | Yes | Slug of the application, from applications.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `application` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="application full type">
+
+```text
+{
+  slug: string,
+  url: string,
+  name?: string | number | null,
+  launchUrl?: string | number | null,
+  opens_at?: string | number | null,
+  provider?: {
+    id: number,
+    name?: string | number | null,
+    kind?: string | number | null
+  } | null,
+  group?: string | number | null,
+  description?: string | number | null,
+  publisher?: string | number | null,
+  match?: string | number | null,
+  hidden?: boolean | number | string | null,
+  openInNewTab?: boolean | number | string | null,
+  syncProviders?: {
+    id: number,
+    name?: string | number | null,
+    kind?: string | number | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`applications.list`
+
+Lists all applications the token may see. applications.listForUser shows what one person may open.
+
+**Risk:** `read`
+
+```ts
+await corsair.authentik.api.applications.list({ search: 'wiki' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `search` | `string` | No | Words in name, slug, description, publisher or heading |
+| `page` | `number` | No | Page number, from 1 |
+| `limit` | `number` | No | Records on one page. Left out, 25. The server may allow fewer |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `applications` | `object[]` | Yes | — |
+| `total` | `number \| string \| null` | No | — |
+| `page` | `number \| string \| null` | No | — |
+| `pages` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="applications full type">
+
+```text
+{
+  slug: string,
+  url: string,
+  name?: string | number | null,
+  launchUrl?: string | number | null,
+  opens_at?: string | number | null,
+  provider?: {
+    id: number,
+    name?: string | number | null,
+    kind?: string | number | null
+  } | null,
+  group?: string | number | null,
+  description?: string | number | null,
+  publisher?: string | number | null,
+  match?: string | number | null,
+  hidden?: boolean | number | string | null,
+  openInNewTab?: boolean | number | string | null,
+  syncProviders?: {
+    id: number,
+    name?: string | number | null,
+    kind?: string | number | null
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listAccess
+
+`applications.listAccess`
+
+Lists the rules for who may open an application: groups, users and policies. Without any active rule it is open to everybody, unless authentik is set otherwise. One with expiring goes away by itself. A token without full rights only gets the rules it may see.
+
+**Risk:** `read`
+
+```ts
+await corsair.authentik.api.applications.listAccess({ application: 'wiki' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `application` | `string` | Yes | Slug of the application, from applications.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `match` | `string \| number \| null` | No | — |
+| `rules` | `object[]` | Yes | — |
+| `total` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="rules full type">
+
+```text
+{
+  id: string,
+  kind: string,
+  group?: {
+    id: string,
+    name?: string | number | null
+  } | null,
+  user?: {
+    id: number,
+    username?: string | number | null,
+    name?: string | number | null,
+    email?: string | number | null
+  } | null,
+  policy?: {
+    id: string,
+    name?: string | number | null
+  } | null,
+  enabled?: boolean | number | string | null,
+  negate?: boolean | number | string | null,
+  dry_run?: boolean | number | string | null,
+  order?: number | string | null,
+  timeout?: number | string | null,
+  failure_result?: boolean | number | string | null,
+  expiring?: boolean | number | string | null,
+  expires?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listForUser
+
+`applications.listForUser`
+
+Lists the applications a user may open, without hidden ones. Policies with Python run their code, as in every sign-in. Asking for another user needs a token with full rights.
+
+**Risk:** `read`
+
+```ts
+await corsair.authentik.api.applications.listForUser({ userId: 12 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userId` | `number` | Yes | Id of the user, from users.list |
+| `search` | `string` | No | Words in name, slug or description |
+| `page` | `number` | No | Page number, from 1 |
+| `limit` | `number` | No | Records on one page. Left out, 25. The server may allow fewer |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `applications` | `object[]` | Yes | — |
+| `total` | `number \| string \| null` | No | — |
+| `page` | `number \| string \| null` | No | — |
+| `pages` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="applications full type">
+
+```text
+{
+  slug: string,
+  url: string,
+  name?: string | number | null,
+  launchUrl?: string | number | null,
+  opens_at?: string | number | null,
+  provider?: {
+    id: number,
+    name?: string | number | null,
+    kind?: string | number | null
+  } | null,
+  group?: string | number | null,
+  description?: string | number | null,
+  publisher?: string | number | null,
+  match?: string | number | null,
+  hidden?: boolean | number | string | null,
+  openInNewTab?: boolean | number | string | null,
+  syncProviders?: {
+    id: number,
+    name?: string | number | null,
+    kind?: string | number | null
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## removeAccess
+
+`applications.removeAccess`
+
+Removes an access rule, so whom it let in may lose access. With match all, one rule less lets more people in. SCIM apps delete the accounts of people who lose access, at the next full sync: on an application with such a provider, removing a rule with match any, or the last one, needs deleteSyncedAccounts. The change that leaves an application without an active rule that stays opens it to everybody and is refused, unless allowEverybody is true.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.authentik.api.applications.removeAccess({ accessId: 'a1d5e8c4-2b7f-4e16-8f3a-6c9b0d1e2f34', application: 'wiki' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accessId` | `string` | Yes | Id of the rule, from applications.listAccess |
+| `application` | `string` | Yes | Slug of the application, from applications.list |
+| `allowEverybody` | `boolean` | No | Go on when no active rule is left |
+| `deleteSyncedAccounts` | `boolean` | No | true to go on although people who lose access lose their account in a SCIM app too |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `deleted` | `true` | Yes | — |
+
+
+
+---
+
+## update
+
+`applications.update`
+
+Changes an application. What is left out stays. Sign-ins go to the addresses of its provider: show them with providers.get first. A new slug changes the addresses the application signs in with, so its own settings have to follow. Going from match any to all can take access from people. SCIM apps delete the accounts of people who lose access, at the next full sync: then the change needs deleteSyncedAccounts.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.authentik.api.applications.update({ application: 'wiki', description: 'Notes of the team' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `application` | `string` | Yes | Slug of the application, from applications.list |
+| `name` | `string` | No | Name people see |
+| `slug` | `string` | No | New short name |
+| `match` | `any \| all` | No | Whether one access rule is enough or all have to let the user in |
+| `providerId` | `number \| null` | No | Provider that signs people in to it. null takes it off, which stops the sign-in |
+| `launchUrl` | `string \| ""` | No | Address it opens at. An empty text has it worked out from the provider |
+| `group` | `string` | No | Heading it stands under on the page of applications |
+| `description` | `string` | No | Description |
+| `publisher` | `string` | No | Who makes it |
+| `openInNewTab` | `boolean` | No | Open it in a new tab |
+| `hidden` | `boolean` | No | Keep it off the page of applications. It still works |
+| `deleteSyncedAccounts` | `boolean` | No | true to go on although people who lose access lose their account in a SCIM app too |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `application` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="application full type">
+
+```text
+{
+  slug: string,
+  url: string,
+  name?: string | number | null,
+  launchUrl?: string | number | null,
+  opens_at?: string | number | null,
+  provider?: {
+    id: number,
+    name?: string | number | null,
+    kind?: string | number | null
+  } | null,
+  group?: string | number | null,
+  description?: string | number | null,
+  publisher?: string | number | null,
+  match?: string | number | null,
+  hidden?: boolean | number | string | null,
+  openInNewTab?: boolean | number | string | null,
+  syncProviders?: {
+    id: number,
+    name?: string | number | null,
+    kind?: string | number | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateAccess
+
+`applications.updateAccess`
+
+Changes an access rule. What is left out stays. With match all, one rule less lets more people in. SCIM apps delete the accounts of people who lose access, at the next full sync: on an application with such a provider, a change that can take access needs deleteSyncedAccounts. The change that leaves an application without an active rule that stays opens it to everybody and is refused, unless allowEverybody is true.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.authentik.api.applications.updateAccess({ accessId: 'a1d5e8c4-2b7f-4e16-8f3a-6c9b0d1e2f34', application: 'wiki', order: 5 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accessId` | `string` | Yes | Id of the rule, from applications.listAccess |
+| `application` | `string` | Yes | Slug of the application, from applications.list |
+| `enabled` | `boolean` | No | false switches the rule off |
+| `negate` | `boolean` | No | Turn the rule around, so it lets in everybody it would keep out |
+| `order` | `number` | No | Place among the rules, lowest first |
+| `allowEverybody` | `boolean` | No | Go on when no active rule is left |
+| `deleteSyncedAccounts` | `boolean` | No | true to go on although people who lose access lose their account in a SCIM app too |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `rule` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="rule full type">
+
+```text
+{
+  id: string,
+  kind: string,
+  group?: {
+    id: string,
+    name?: string | number | null
+  } | null,
+  user?: {
+    id: number,
+    username?: string | number | null,
+    name?: string | number | null,
+    email?: string | number | null
+  } | null,
+  policy?: {
+    id: string,
+    name?: string | number | null
+  } | null,
+  enabled?: boolean | number | string | null,
+  negate?: boolean | number | string | null,
+  dry_run?: boolean | number | string | null,
+  order?: number | string | null,
+  timeout?: number | string | null,
+  failure_result?: boolean | number | string | null,
+  expiring?: boolean | number | string | null,
+  expires?: string | number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

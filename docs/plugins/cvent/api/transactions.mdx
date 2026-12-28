@@ -1,0 +1,547 @@
+---
+title: "Cvent API: Transactions"
+sidebarTitle: "Transactions"
+description: "Cvent API reference for Transactions: 5 `cvent.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Cvent API reference](/plugins/cvent/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`transactions.get`
+
+Get one payment or refund.
+
+**Risk:** `read`
+
+```ts
+await corsair.cvent.api.transactions.get({ transactionId: '04ca6ae2-0dc3-487b-953e-86d6abbdf7d3' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `transactionId` | `string \| number` | Yes | Unique ID of a Transaction. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `created` | `string \| number \| null` | No | — |
+| `createdBy` | `string \| number \| null` | No | — |
+| `lastModified` | `string \| number \| null` | No | — |
+| `lastModifiedBy` | `string \| number \| null` | No | — |
+| `id` | `string \| number` | Yes | — |
+| `processorTransactionId` | `string \| number \| null` | No | — |
+| `event` | `object \| null` | No | — |
+| `attendee` | `object \| null` | No | — |
+| `orders` | `object[] \| null` | No | — |
+| `journalNumber` | `string \| number \| null` | No | — |
+| `paymentType` | `string \| number \| null` | No | — |
+| `paymentMethod` | `string \| number \| null` | No | — |
+| `success` | `boolean \| number \| string \| null` | No | — |
+| `date` | `string \| number \| null` | No | — |
+| `batchNumber` | `string \| number \| null` | No | — |
+| `referenceNumber` | `string \| number \| null` | No | — |
+| `amount` | `number \| string \| null` | No | — |
+| `currency` | `string \| number \| null` | No | — |
+| `paymentNote` | `string \| number \| null` | No | — |
+| `nameOnCreditCard` | `string \| number \| null` | No | — |
+| `expirationDateOfCreditCard` | `string \| number \| null` | No | — |
+| `billingAddress` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="event full type">
+
+```text
+{
+  id?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="attendee full type">
+
+```text
+{
+  id?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="orders full type">
+
+```text
+{
+  id?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="billingAddress full type">
+
+```text
+{
+  address1?: string | number | null,
+  address2?: string | number | null,
+  address3?: string | number | null,
+  city?: string | number | null,
+  countryCode?: string | number | null,
+  postalCode?: string | number | null,
+  region?: string | number | null,
+  regionCode?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`transactions.list`
+
+List the payments and refunds of the whole account.
+
+**Risk:** `read`
+
+```ts
+await corsair.cvent.api.transactions.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `after` | `string` | No | Only what was made or changed from this time on. |
+| `before` | `string` | No | Only what was made or changed up to this time. |
+| `limit` | `number` | No | How many to give on a page. Left out, Cvent uses 100. |
+| `token` | `string` | No | Next page: paging.nextToken of the page before. Leave the filter as it was. |
+| `filter` | `string` | No | Filter, such as event.id eq '7e8a9c45-2f1b-4d3e-9a67-8b5c4f2e1a90' AND (paymentType eq 'Online Charge' OR paymentType eq 'Online Refund'). Fields: id, processorTransactionId, attendee.id, event.id, success, paymentType, created, lastModified. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `paging` | `object \| null` | No | — |
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="paging full type">
+
+```text
+{
+  previousToken?: string | number | null,
+  nextToken?: string | number | null,
+  currentToken?: string | number | null,
+  limit?: number | string | null,
+  totalCount?: number | string | null,
+  _links?: {
+    next?: {
+      href?: string | number | null
+    } | null,
+    self?: {
+      href?: string | number | null
+    } | null,
+    prev?: {
+      href?: string | number | null
+    } | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  created?: string | number | null,
+  createdBy?: string | number | null,
+  lastModified?: string | number | null,
+  lastModifiedBy?: string | number | null,
+  id?: string | number | null,
+  processorTransactionId?: string | number | null,
+  event?: {
+    id?: string | number | null
+  } | null,
+  attendee?: {
+    id?: string | number | null
+  } | null,
+  orders?: {
+    id?: string | number | null
+  }[] | null,
+  journalNumber?: string | number | null,
+  paymentType?: string | number | null,
+  paymentMethod?: string | number | null,
+  success?: boolean | number | string | null,
+  date?: string | number | null,
+  batchNumber?: string | number | null,
+  referenceNumber?: string | number | null,
+  amount?: number | string | null,
+  currency?: string | number | null,
+  paymentNote?: string | number | null,
+  nameOnCreditCard?: string | number | null,
+  expirationDateOfCreditCard?: string | number | null,
+  billingAddress?: {
+    address1?: string | number | null,
+    address2?: string | number | null,
+    address3?: string | number | null,
+    city?: string | number | null,
+    countryCode?: string | number | null,
+    postalCode?: string | number | null,
+    region?: string | number | null,
+    regionCode?: string | number | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listForEvent
+
+`transactions.listForEvent`
+
+List the payments and refunds of an event.
+
+**Risk:** `read`
+
+```ts
+await corsair.cvent.api.transactions.listForEvent({ eventId: '3fa85f64-5717-4562-b3fc-2c963f66afa6' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `eventId` | `string \| number` | Yes | Unique ID of an Event. |
+| `after` | `string` | No | Only what was made or changed from this time on. |
+| `before` | `string` | No | Only what was made or changed up to this time. |
+| `limit` | `number` | No | How many to give on a page. Left out, Cvent uses 100. |
+| `token` | `string` | No | Next page: paging.nextToken of the page before. Leave the filter as it was. |
+| `filter` | `string` | No | Filter, such as attendee.id eq 'f4af0b94-4427-46f8-bea0-b06af2a0af80' AND (paymentType eq 'Online Charge' OR paymentType eq 'Online Refund'). Fields: id, processorTransactionId, attendee.id, event.id, success, paymentType, created, lastModified. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `paging` | `object \| null` | No | — |
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="paging full type">
+
+```text
+{
+  previousToken?: string | number | null,
+  nextToken?: string | number | null,
+  currentToken?: string | number | null,
+  limit?: number | string | null,
+  totalCount?: number | string | null,
+  _links?: {
+    next?: {
+      href?: string | number | null
+    } | null,
+    self?: {
+      href?: string | number | null
+    } | null,
+    prev?: {
+      href?: string | number | null
+    } | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  created?: string | number | null,
+  createdBy?: string | number | null,
+  lastModified?: string | number | null,
+  lastModifiedBy?: string | number | null,
+  id?: string | number | null,
+  processorTransactionId?: string | number | null,
+  event?: {
+    id?: string | number | null
+  } | null,
+  attendee?: {
+    id?: string | number | null
+  } | null,
+  orders?: {
+    id?: string | number | null
+  }[] | null,
+  journalNumber?: string | number | null,
+  paymentType?: string | number | null,
+  paymentMethod?: string | number | null,
+  success?: boolean | number | string | null,
+  date?: string | number | null,
+  batchNumber?: string | number | null,
+  referenceNumber?: string | number | null,
+  amount?: number | string | null,
+  currency?: string | number | null,
+  paymentNote?: string | number | null,
+  nameOnCreditCard?: string | number | null,
+  expirationDateOfCreditCard?: string | number | null,
+  billingAddress?: {
+    address1?: string | number | null,
+    address2?: string | number | null,
+    address3?: string | number | null,
+    city?: string | number | null,
+    countryCode?: string | number | null,
+    postalCode?: string | number | null,
+    region?: string | number | null,
+    regionCode?: string | number | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listItemsForEvent
+
+`transactions.listItemsForEvent`
+
+List what the payments and refunds of an event were for.
+
+**Risk:** `read`
+
+```ts
+await corsair.cvent.api.transactions.listItemsForEvent({ eventId: '3fa85f64-5717-4562-b3fc-2c963f66afa6' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `eventId` | `string \| number` | Yes | Unique ID of an Event. |
+| `after` | `string` | No | Only what was made or changed from this time on. |
+| `before` | `string` | No | Only what was made or changed up to this time. |
+| `limit` | `number` | No | How many to give on a page. Left out, Cvent uses 100. |
+| `token` | `string` | No | Next page: paging.nextToken of the page before. Leave the filter as it was. |
+| `filter` | `string` | No | Filter, such as attendee.id eq '78b3d72a-1851-46f4-a837-5f8613f4db83' AND (transaction.id eq '82da8c60-24f4-47d0-b6e2-429b18a4bb7c' OR transaction.id eq '034bb884-05de-4818-b9f9-5144495d5495'). Fields: id, attendee.id, event.id, transaction.id, transaction.processorTransactionId, uniqueId, created, lastModified. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `paging` | `object \| null` | No | — |
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="paging full type">
+
+```text
+{
+  previousToken?: string | number | null,
+  nextToken?: string | number | null,
+  currentToken?: string | number | null,
+  limit?: number | string | null,
+  totalCount?: number | string | null,
+  _links?: {
+    next?: {
+      href?: string | number | null
+    } | null,
+    self?: {
+      href?: string | number | null
+    } | null,
+    prev?: {
+      href?: string | number | null
+    } | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  created?: string | number | null,
+  createdBy?: string | number | null,
+  lastModified?: string | number | null,
+  lastModifiedBy?: string | number | null,
+  id?: string | number | null,
+  uniqueId?: string | number | null,
+  transaction?: {
+    id?: string | number | null,
+    processorTransactionId?: string | number | null
+  } | null,
+  event?: {
+    id?: string | number | null
+  } | null,
+  attendee?: {
+    id?: string | number | null
+  } | null,
+  product?: {
+    id?: string | number | null,
+    type?: string | number | null
+  } | null,
+  orderItem?: {
+    id?: string | number | null
+  } | null,
+  name?: string | number | null,
+  amount?: number | string | null,
+  currency?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## recordOffline
+
+`transactions.recordOffline`
+
+Record a payment or refund that took place outside Cvent. No card is charged and no money is sent. With partialPayment false it covers the whole remaining amount of the order, with true the amount you give. There is no call that takes it back.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.cvent.api.transactions.recordOffline({
+	eventId: '3fa85f64-5717-4562-b3fc-2c963f66afa6',
+	partialPayment: true,
+	paymentType: 'Offline Charge',
+	paymentMethod: 'Bank Transfer',
+	date: '2027-06-01T10:00:00Z',
+	amount: 99.5,
+	attendee: { id: '8d9f2b14-6c1e-4b0a-9f55-0a5c1d2e3f40' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `eventId` | `string \| number` | Yes | Unique ID of an Event. |
+| `partialPayment` | `boolean` | Yes | true to record the amounts you give, false to record the whole remaining amount. |
+| `attendee` | `object` | No | The reference to the attendee. Contains only the ID of the attendee. |
+| `paymentType` | `Offline Charge \| Offline Refund` | Yes | Denotes the type of transaction you're creating. Offline Charge: The transaction is a payment made to the attendee's order electronically in another system of record, or paid in physical currency. To create an offline charge, the attendee must have a balance owing. Offline Refund: The transaction is a refund issued to the attendee electronically in another system of record, or paid in physical currency. |
+| `paymentMethod` | `AIRPLUS \| American Express \| Aurora \| Aurore \| Authorize.Net SIM \| Bank Transfer \| BCMC \| Billy \| Cash \| CB \| Check \| Corporate Card \| Cofinoga \| Credit \| Cybersource Hosted Order Page \| Cybersource Secure Acceptance \| Diners Club \| Direct Bill \| Discover \| Dankort \| Eurocard Mastercard \| Invoice \| JCB \| Laser \| Maestro \| Maestrouk \| Mastercard \| Mastercard Debit \| Money Order \| Netreserve \| Other \| Other 2 \| Other 3 \| Pay.gov \| Paypal \| P-Card \| Payment Credits \| PRIVILEGE \| Purchase Order \| Solo \| Touchnet \| UATP \| Unionpay \| Visa \| Visa Debit \| Visa Electron \| WPM \| Express Payment` | Yes | This denotes the payment method in a transaction. |
+| `date` | `string` | Yes | The ISO 8601 zoned date time when attendee made the transaction. |
+| `batchNumber` | `string` | No | Batch number of this transaction. |
+| `referenceNumber` | `string` | No | Reference number of this transaction. |
+| `amount` | `number` | No | How much was paid or given back, in the currency of the event. Give it with partialPayment true, and only then. |
+| `paymentNote` | `string` | No | Payment notes about this transaction. |
+| `transactionItems` | `object[]` | No | The list of order items to which the transaction amount is applied. Values in the array must sum to the amount in the request body. Can only be included in the request body if partialPayment query parameter is true. |
+
+<AccordionGroup>
+<Accordion title="attendee full type">
+
+```text
+{
+  id: string | number
+}
+```
+</Accordion>
+
+<Accordion title="transactionItems full type">
+
+```text
+{
+  product?: {
+    id?: string | number
+  },
+  amount?: number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `created` | `string \| number \| null` | No | — |
+| `createdBy` | `string \| number \| null` | No | — |
+| `lastModified` | `string \| number \| null` | No | — |
+| `lastModifiedBy` | `string \| number \| null` | No | — |
+| `id` | `string \| number` | Yes | — |
+| `event` | `object \| null` | No | — |
+| `attendee` | `object \| null` | No | — |
+| `orders` | `object[] \| null` | No | — |
+| `journalNumber` | `string \| number \| null` | No | — |
+| `paymentType` | `string \| number \| null` | No | — |
+| `paymentMethod` | `string \| number \| null` | No | — |
+| `success` | `boolean \| number \| string \| null` | No | — |
+| `date` | `string \| number \| null` | No | — |
+| `batchNumber` | `string \| number \| null` | No | — |
+| `referenceNumber` | `string \| number \| null` | No | — |
+| `amount` | `number \| string \| null` | No | — |
+| `currency` | `string \| number \| null` | No | — |
+| `paymentNote` | `string \| number \| null` | No | — |
+| `transactionItems` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="event full type">
+
+```text
+{
+  id?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="attendee full type">
+
+```text
+{
+  id?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="orders full type">
+
+```text
+{
+  id?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="transactionItems full type">
+
+```text
+{
+  product?: {
+    id?: string | number | null,
+    type?: string | number | null
+  } | null,
+  amount?: number | string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

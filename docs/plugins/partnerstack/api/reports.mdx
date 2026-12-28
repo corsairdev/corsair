@@ -1,0 +1,383 @@
+---
+title: "PartnerStack API: Reports"
+sidebarTitle: "Reports"
+description: "PartnerStack API reference for Reports: 5 `partnerstack.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [PartnerStack API reference](/plugins/partnerstack/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## export
+
+`reports.export`
+
+Export a custom report. PartnerStack emails the file to a teammate, which can take 30 minutes. A report can be exported once every two hours. Follow it with reports.getExport.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.partnerstack.api.reports.export({
+	vendor_report_configuration_key: 'vrcf_123',
+	body: { member_email: 'sam@example.com' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `vendor_report_configuration_key` | `string \| number` | Yes | Unique identifier for which custom report to export |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  member_email?: string | null,
+  show_unexpanded?: boolean | null,
+  webhook_target_url?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `status` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  admin_user_key?: string | null,
+  configuration?: Record<string, JsonValue> | null,
+  created_at?: number | string | null,
+  error?: string | null,
+  expires_at?: number | string | null,
+  exporter_key?: string | null,
+  file_key?: string | null,
+  file_name?: string | null,
+  file_url?: string | null,
+  files?: {
+    key?: string | null,
+    name?: string | null,
+    url?: string | null
+  }[] | null,
+  key?: string | null,
+  parent_export_key?: string | null,
+  recipients?: Record<string, JsonValue> | null,
+  report_config?: Record<string, JsonValue> | null,
+  report_type?: string | null,
+  retry_count?: number | string | null,
+  scheduler_key?: string | null,
+  source?: string | null,
+  status?: string | null,
+  target_key?: string | null,
+  updated_at?: number | string | null,
+  vendor_report_configuration_key?: string | null,
+  webhook_target_url?: string | null,
+  zip_file?: {
+    key?: string | null,
+    name?: string | null,
+    url?: string | null
+  } | null,
+  zip_file_key?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## exportRecords
+
+`reports.exportRecords`
+
+Export partners, customers, transactions, rewards, leads, deals and applications. PartnerStack emails the files to a teammate, who only gets records they may see.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.partnerstack.api.reports.exportRecords({
+	body: {
+		member_email: 'sam@example.com',
+		export_options: ['partners', 'customers'],
+		start_date: '2026-01-01',
+		end_date: '2026-06-30',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  member_email: string,
+  export_options?: (partners | partner_members | customers | transactions | rewards | leads | deals | applications | training)[] | null,
+  start_date?: string | null,
+  end_date?: string | null,
+  timezone?: string | null,
+  group_keys?: string[] | null,
+  include_archived_partners?: boolean | null,
+  webhook_target_url?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `status` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  admin_user_key?: string | null,
+  configuration?: Record<string, JsonValue> | null,
+  created_at?: number | string | null,
+  error?: string | null,
+  expires_at?: number | string | null,
+  exporter_key?: string | null,
+  file_key?: string | null,
+  file_name?: string | null,
+  file_url?: string | null,
+  files?: {
+    key?: string | null,
+    name?: string | null,
+    url?: string | null
+  }[] | null,
+  key?: string | null,
+  parent_export_key?: string | null,
+  recipients?: Record<string, JsonValue> | null,
+  report_config?: Record<string, JsonValue> | null,
+  report_type?: string | null,
+  retry_count?: number | string | null,
+  scheduler_key?: string | null,
+  source?: string | null,
+  status?: string | null,
+  target_key?: string | null,
+  updated_at?: number | string | null,
+  vendor_report_configuration_key?: string | null,
+  webhook_target_url?: string | null,
+  zip_file?: {
+    key?: string | null,
+    name?: string | null,
+    url?: string | null
+  } | null,
+  zip_file_key?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`reports.get`
+
+Get the setup of one custom report.
+
+**Risk:** `read`
+
+```ts
+await corsair.partnerstack.api.reports.get({ vendor_report_configuration_key: 'vrcf_123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `vendor_report_configuration_key` | `string \| number` | Yes | Unique identifier for which configuration to fetch stats for |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `message` | `string \| null` | No | — |
+| `status` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  company_key?: string | null,
+  created_at?: number | string | null,
+  creator_name?: string | null,
+  default?: boolean | null,
+  key?: string | null,
+  pinned_priority?: number | string | null,
+  report_config?: Record<string, JsonValue> | null,
+  report_name?: string | null,
+  report_type?: string | null,
+  scheduled_export_key?: string | null,
+  updated_at?: number | string | null,
+  updater_name?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getExport
+
+`reports.getExport`
+
+Get an export with its download link, once the file is ready and not expired.
+
+**Risk:** `read`
+
+```ts
+await corsair.partnerstack.api.reports.getExport({ vendor_report_export_key: 'vrex_123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `vendor_report_export_key` | `string \| number` | Yes | Unique identifier for the vendor report export to retrieve. Returned by the create export endpoint. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `message` | `string \| null` | No | — |
+| `status` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  admin_user_key?: string | null,
+  configuration?: Record<string, JsonValue> | null,
+  created_at?: number | string | null,
+  error?: string | null,
+  expires_at?: number | string | null,
+  exporter_key?: string | null,
+  file_key?: string | null,
+  file_name?: string | null,
+  file_url?: string | null,
+  files?: {
+    key?: string | null,
+    name?: string | null,
+    url?: string | null
+  }[] | null,
+  key?: string | null,
+  parent_export_key?: string | null,
+  recipients?: Record<string, JsonValue> | null,
+  report_config?: Record<string, JsonValue> | null,
+  report_type?: string | null,
+  retry_count?: number | string | null,
+  scheduler_key?: string | null,
+  source?: string | null,
+  status?: string | null,
+  target_key?: string | null,
+  updated_at?: number | string | null,
+  vendor_report_configuration_key?: string | null,
+  webhook_target_url?: string | null,
+  zip_file?: {
+    key?: string | null,
+    name?: string | null,
+    url?: string | null
+  } | null,
+  zip_file_key?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`reports.list`
+
+List the custom reports your team saved in PartnerStack.
+
+**Risk:** `read`
+
+```ts
+await corsair.partnerstack.api.reports.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `message` | `string \| null` | No | — |
+| `status` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  items: {
+    company_key?: string | null,
+    created_at?: number | string | null,
+    creator_name?: string | null,
+    default?: boolean | null,
+    key?: string | null,
+    pinned_priority?: number | string | null,
+    report_config?: Record<string, JsonValue> | null,
+    report_name?: string | null,
+    report_type?: string | null,
+    scheduled_export_key?: string | null,
+    updated_at?: number | string | null,
+    updater_name?: string | null
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

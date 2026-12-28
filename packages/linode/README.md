@@ -39,7 +39,7 @@ pnpm add @corsair-dev/linode
 
 ## Auth
 
-Auth: API key, OAuth 2.0 (default API key). Set `authType` on the plugin factory to pick one.
+A Linode personal access token by default, which reaches only the account that made it. Use `linode({ authType: 'managed' })` to let people sign in with Akamai Cloud through Corsair Hub, or `linode({ authType: 'oauth_2' })` for your own OAuth app.
 
 ## Webhooks
 

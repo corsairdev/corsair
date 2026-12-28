@@ -79,7 +79,11 @@ describe('raindrop plugin', () => {
 		expect(Object.keys(plugin.endpointMeta ?? {}).sort()).toEqual(ids);
 		expect(Object.keys(plugin.endpointSchemas ?? {}).sort()).toEqual(ids);
 		expect(plugin.options?.authType).toBe('api_key');
-		expect(plugin.authConfig).toEqual({ api_key: {}, oauth_2: {} });
+		expect(plugin.authConfig).toEqual({
+			api_key: {},
+			oauth_2: {},
+			managed: {},
+		});
 		expect(plugin.webhooks).toEqual({});
 	});
 
@@ -87,7 +91,7 @@ describe('raindrop plugin', () => {
 		expect(raindrop().oauthConfig).toEqual({
 			providerName: 'Raindrop.io',
 			authUrl: 'https://raindrop.io/oauth/authorize',
-			tokenUrl: 'https://raindrop.io/oauth/access_token',
+			tokenUrl: 'https://api.raindrop.io/v1/oauth/access_token',
 			scopes: [],
 			tokenAuthMethod: 'body',
 			requiresRegisteredRedirect: true,

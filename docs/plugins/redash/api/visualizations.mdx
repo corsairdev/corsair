@@ -1,0 +1,152 @@
+---
+title: "Redash API: Visualizations"
+sidebarTitle: "Visualizations"
+description: "Redash API reference for Visualizations: 3 `redash.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Redash API reference](/plugins/redash/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`visualizations.create`
+
+Adds a chart, counter or other view of the result to a query. widgets.add puts it on a dashboard.
+
+**Risk:** `write`
+
+```ts
+await corsair.redash.api.visualizations.create({
+	queryId: 900012,
+	type: 'CHART',
+	name: 'Revenue',
+	options: {
+		globalSeriesType: 'line',
+		columnMapping: { month: 'x', revenue: 'y' },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `queryId` | `number` | Yes | Id of the query, from queries.list |
+| `type` | `CHART \| TABLE \| COUNTER \| PIVOT \| COHORT \| FUNNEL \| DETAILS \| MAP \| CHOROPLETH \| WORD_CLOUD \| SANKEY \| SUNBURST_SEQUENCE \| BOXPLOT` | Yes | Kind of view |
+| `name` | `string` | Yes | Name |
+| `description` | `string` | No | Description |
+| `options` | `Record<string, JsonValue>` | No | Settings. For CHART such as &#123;"globalSeriesType":"line","columnMapping":&#123;"month":"x","revenue":"y"&#125;&#125;, where the type is column, line, area, pie, scatter, bubble, heatmap or box, and a column can also be series. For COUNTER such as &#123;"counterColName":"revenue","rowNumber":1&#125;. For the others, queries.get shows how one made in Redash looks |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `visualization` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="visualization full type">
+
+```text
+{
+  id: number,
+  type?: string | number | null,
+  name?: string | number | null,
+  description?: string | number | null,
+  options?: JsonValue | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`visualizations.delete`
+
+Deletes a visualization for good. It disappears from every dashboard.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.redash.api.visualizations.delete({ visualizationId: 900021, queryId: 900012 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `visualizationId` | `number` | Yes | Id of the visualization, from queries.get |
+| `queryId` | `number` | Yes | Id of the query, from queries.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `deleted` | `true` | Yes | — |
+
+
+
+---
+
+## update
+
+`visualizations.update`
+
+Changes a visualization on every dashboard that shows it, also public ones. What is left out stays.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.redash.api.visualizations.update({
+	visualizationId: 900021,
+	queryId: 900012,
+	options: { globalSeriesType: 'column' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `visualizationId` | `number` | Yes | Id of the visualization, from queries.get |
+| `queryId` | `number` | Yes | Id of the query, from queries.list |
+| `name` | `string` | No | Name |
+| `description` | `string \| null` | No | Description. null clears it |
+| `options` | `Record<string, JsonValue>` | No | Settings to change, by their names on the top level, each whole. The others stay |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `visualization` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="visualization full type">
+
+```text
+{
+  id: number,
+  type?: string | number | null,
+  name?: string | number | null,
+  description?: string | number | null,
+  options?: JsonValue | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

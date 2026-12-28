@@ -38,7 +38,9 @@ export const events: NasaEndpoints['eonetEvents'] = (ctx, input) =>
 			query: {
 				source: source?.join(','),
 				category: category?.join(','),
-				status,
+				// EONET's default. Left out, it counts closed events towards the limit and drops them after, so a small
+				// limit comes back empty (seen 2026-12-28).
+				status: status ?? 'open',
 				limit,
 				days,
 				start,

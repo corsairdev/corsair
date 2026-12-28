@@ -12,7 +12,7 @@ Source: https://docs.corsair.dev/introduction.md
 
 > Open-source integration layer for agents and apps.
 
-Corsair is an open-source integration layer for apps and agents. Connect to GitHub, Slack, Gmail, and 1,000+ other services through one syntax. Corsair handles OAuth, token refresh, webhooks, and rate limits.
+Corsair is an open-source integration layer for apps and agents. Connect to GitHub, Slack, Gmail, and 2,000+ other services through one syntax. Corsair handles OAuth, token refresh, webhooks, and rate limits.
 
 You run it inside your own app. Credentials stay encrypted in your database. [Hub](https://docs.corsair.dev/hub/overview.md) hosts connect pages and OAuth callbacks so you don't build those public URLs yourself.
 
@@ -47,7 +47,7 @@ await corsair.slack.api.messages.post({ channel: 'C123', text: 'On it.' });
 
 - [Pick your framework](https://docs.corsair.dev/frameworks/next.md): Next, Node, Express, Hono, SvelteKit, Remix, Astro. Mount the route in yours.
 
-* [Browse plugins](https://docs.corsair.dev/guides/plugins.md): Slack, Linear, Gmail, GitHub, HubSpot, Stripe, and 1,000+ more.
+* [Browse plugins](https://docs.corsair.dev/guides/plugins.md): Slack, Linear, Gmail, GitHub, HubSpot, Stripe, and 2,000+ more.
 
 ---
 
@@ -853,7 +853,11 @@ Each link has a mode. Corsair checks every action against it, whatever the clien
 
 When an action needs approval, the agent gives you a link. It shows exactly what will run and with which arguments. Approve or deny it there, then tell the agent to carry on. An approval covers that one action once.
 
-A new account's first link starts in Open. Change a link's mode at [hub.corsair.dev/me](https://hub.corsair.dev/me).
+A link you make at [hub.corsair.dev/me](https://hub.corsair.dev/me), such as a new account's first link, starts in Open, so a delete runs at once. To approve deletes first, set the link to Cautious: on that page, select your address in the sidebar, then **Access and settings**. The **Access** column of your apps sets a mode for one app.
+
+These start in Cautious instead: the link of an account [your agent made for you](https://docs.corsair.dev/cloud/agent-signup.md), and a link made in a cloud project or with the [API](https://docs.corsair.dev/v1/quickstart.md), unless you name another mode.
+
+A few apps ask in Open too. Every change in YouTube waits for your approval, and so do the destructive operations of plugins that set `cautious` themselves, such as [HLR Lookup](https://docs.corsair.dev/plugins/hlrlookup/overview.md).
 
 ## Troubleshooting
 
@@ -950,7 +954,7 @@ Open the link and sign in, or read the code to your agent. After the claim, the 
 | How long it lasts                                                                        | Stops working after 7 days | Until you remove it                                                    |
 | Who can sign in to it                                                                    | Nobody                     | You                                                                    |
 
-A claimed agent's link starts in Cautious [mode](https://docs.corsair.dev/cloud/mcp.md#modes-and-approvals), so actions that delete something wait for your approval.
+A claimed agent's link starts in Cautious [mode](https://docs.corsair.dev/cloud/mcp.md#modes-and-approvals), so actions that delete something wait for your approval. If you already had a Corsair link, the agent you approve joins it and follows that link's mode, which may be Open: check it at [hub.corsair.dev/me](https://hub.corsair.dev/me).
 
 ## Claiming an account
 
@@ -1550,7 +1554,7 @@ github({
 | `strict`   | allow | require_approval | deny             |
 | `readonly` | allow | deny             | deny             |
 
-`cautious` is the right default for agent workloads. Reads and writes flow, destructive calls block on a human. A `require_approval` call writes a pending row and waits, so you can approve from your own UI. Details in [Permissions](https://docs.corsair.dev/concepts/permissions.md).
+Most plugins have no mode until you set one, so every call runs. We recommend `cautious` for agent workloads: reads and writes flow, destructive calls block on a human. A `require_approval` call writes a pending row and waits, so you can approve from your own UI. Details in [Permissions](https://docs.corsair.dev/concepts/permissions.md).
 
 > [!WARNING]
 >
@@ -2192,8 +2196,8 @@ const link = await corsair.manage.mcp.links.mint(
 ```
 
 Paste `url` into any MCP client as a custom connector. The id in the URL is the
-credential, so treat the whole URL as a secret. `mode` defaults to `cautious`;
-the other modes are `open`, `strict` and `readonly`. `api_key` appears only in
+credential, so treat the whole URL as a secret. `mode` defaults to `cautious`,
+so a destructive call waits for approval; the other modes are `open`, `strict` and `readonly`. `api_key` appears only in
 this response, and when the link is rotated or its key regenerated: Corsair
 keeps a hash. Your project's short URL for the link, when it has one, takes the
 key as a bearer token.
@@ -5975,7 +5979,7 @@ console.log(response.text);
 
 Source: https://docs.corsair.dev/mcp-adapters/langchain.md
 
-> Expose Corsair's 1,000+ integrations to LangChain.js and LangGraph agents as tools.
+> Expose Corsair's 2,000+ integrations to LangChain.js and LangGraph agents as tools.
 
 `corsairTools` turns a Corsair instance into [LangChain.js](https://docs.langchain.com/oss/javascript) tools, one tool per API operation. Hand them to `createReactAgent({ tools })` or `model.bindTools(...)` and the model can call Slack, GitHub, Gmail, Linear, Stripe, and the rest of the [plugin catalog](https://docs.corsair.dev/guides/plugins.md).
 
@@ -6134,7 +6138,7 @@ function corsairTools(options: CorsairToolsOptions): Promise<DynamicStructuredTo
 
 Source: https://docs.corsair.dev/mcp-adapters/llamaindex.md
 
-> Expose Corsair's 1,000+ integrations to LlamaIndex.TS agents as tools.
+> Expose Corsair's 2,000+ integrations to LlamaIndex.TS agents as tools.
 
 `corsairTools` turns a Corsair instance into [LlamaIndex.TS](https://developers.llamaindex.ai/typescript) tools, one tool per API operation. Hand them to `agent({ tools })` and the model can call Slack, GitHub, Gmail, Linear, Stripe, and the rest of the [plugin catalog](https://docs.corsair.dev/guides/plugins.md).
 
@@ -9507,7 +9511,7 @@ Source: https://docs.corsair.dev/concepts/integrations.md
 
 > Add as many as you want, same syntax, same patterns.
 
-Corsair supports 1,000+ integrations through its SDK. Add as many as you need and interact with them all using the same consistent syntax.
+Corsair supports 2,000+ integrations through its SDK. Add as many as you need and interact with them all using the same consistent syntax.
 
 ```ts corsair.ts
 import { createCorsair } from "corsair";
@@ -9712,7 +9716,7 @@ Source: https://docs.corsair.dev/concepts/permissions.md
 
 When an AI agent calls Corsair, you need guardrails. Permissions let you set a policy per integration. Reads go through, writes may need sign-off, destructive actions can be blocked entirely.
 
-With Corsair Hub, permission approvals are handled automatically. If you're building the review UI yourself, see [Handling permission approvals](https://docs.corsair.dev/concepts/permissions.md#handling-permission-approvals).
+With Corsair Hub, the page where a person approves is hosted for you. If you're building the review UI yourself, see [Handling permission approvals](https://docs.corsair.dev/concepts/permissions.md#handling-permission-approvals).
 
 ```ts corsair.ts highlight={14-20}
 import { createCorsair } from "corsair";
@@ -9864,7 +9868,7 @@ psql $env:DATABASE_URL -f permissions.sql
 
 ## Permission modes
 
-Set a default mode per plugin with `permissions.mode`. Each mode maps risk levels to policies:
+Set a mode per plugin with `permissions.mode`. Without one, every call runs and nothing waits for approval, except in the few plugins whose page says they use `cautious` by default. Each mode maps risk levels to policies:
 
 | Mode       | Read  | Write            | Destructive      |
 | ---------- | ----- | ---------------- | ---------------- |
@@ -9873,7 +9877,7 @@ Set a default mode per plugin with `permissions.mode`. Each mode maps risk level
 | `strict`   | allow | require_approval | deny             |
 | `readonly` | allow | deny             | deny             |
 
-`cautious` is a good default for agent workloads. Agents can read and write freely, but destructive actions need a human in the loop.
+We recommend `cautious` for agent workloads. Agents can read and write freely, but destructive actions need a human in the loop.
 
 ```ts corsair.ts
 github({
@@ -9916,17 +9920,17 @@ Overrides take precedence over the mode matrix. An override of `deny` always win
 
 Each approval request moves through these states:
 
-| Status      | Meaning                                                                                      |
-| ----------- | -------------------------------------------------------------------------------------------- |
-| `pending`   | Waiting for human approval                                                                   |
-| `approved`  | Human signed off, ready to execute (single-use)                                              |
-| `executing` | A call has taken the approval and is running. No other call can use it                       |
-| `completed` | Action ran successfully, approval consumed                                                   |
-| `denied`    | Human declined the request                                                                   |
-| `expired`   | `expires_at` passed before a decision                                                        |
-| `failed`    | The endpoint threw under `executePermission`, or the call never finished, see `error` column |
+| Status      | Meaning                                                                                                                      |
+| ----------- | ---------------------------------------------------------------------------------------------------------------------------- |
+| `pending`   | Waiting for human approval                                                                                                   |
+| `approved`  | Human signed off, ready to execute (single-use)                                                                              |
+| `executing` | A call has taken the approval and is running. No other call can use it                                                       |
+| `completed` | Action ran successfully, approval consumed                                                                                   |
+| `denied`    | Human declined the request                                                                                                   |
+| `expired`   | `expires_at` passed before a decision                                                                                        |
+| `failed`    | The endpoint threw under `executePermission`, or the call never finished or ended without a clear answer, see `error` column |
 
-One approval runs one call. When identical calls arrive together, the first one takes the approval and the others get a `PermissionRequiredError` that says it is already in use. If the agent's call fails, the record goes back to `approved` so the agent can try again before it expires. If the process dies mid-call, the record stays `executing`. An identical call five minutes later closes it as `failed` and asks for a new approval.
+One approval runs one call. When identical calls arrive together, the first one takes the approval and the others get a `PermissionRequiredError` that says it is already in use. If the provider refuses the call (a 4xx other than 408), the record goes back to `approved` so the agent can try again before it expires. If the call ends without a clear answer, such as a timeout, a 408 or a 5xx, it may have run: the record moves to `failed`, and the same call asks for a new approval. A read always keeps its approval. If the process dies mid-call, the record stays `executing`. An identical call five minutes later closes it as `failed` and asks for a new approval.
 
 Corsair deduplicates pending requests. If the same plugin, endpoint, args, and tenant already have a non-expired `pending` record, a second call returns the existing token instead of creating a duplicate.
 
@@ -9962,6 +9966,8 @@ SELECT plugin, endpoint, args, status, tenant_id, expires_at
 FROM corsair_permissions
 WHERE token = 'abc123...';
 ```
+
+Anyone who has the token can approve the call until the request expires. Corsair prints the token to the console only when no approval link carries it: in local development without `hub` or `manual.approvalBaseUrl`, and in synchronous mode, where the call waits before a link exists. Otherwise it prints the permission ID, and `corsair.permissions.find_by_permission_id(id)` returns the row, token included.
 
 To resolve the request, update `status`:
 
@@ -12543,7 +12549,7 @@ Stays grey? The route isn't reachable at `/api/corsair`. Check the mount path, a
 ## What's next
 
 - [Hub setup](https://docs.corsair.dev/hub/setup.md)Create a project, copy keys, reach the green check.
-- [Add a plugin](https://docs.corsair.dev/guides/plugins.md)Browse the catalog: GitHub, Slack, Linear, and 1,000+ more.
+- [Add a plugin](https://docs.corsair.dev/guides/plugins.md)Browse the catalog: GitHub, Slack, Linear, and 2,000+ more.
 - [Vanilla client](https://docs.corsair.dev/adapters/client.md)Call the management API from any JS runtime.
 - [React hooks](https://docs.corsair.dev/adapters/react.md)Typed `useTenants`, `useConnectionStatus`, and friends.
 

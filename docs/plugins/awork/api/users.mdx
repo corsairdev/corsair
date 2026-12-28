@@ -1,0 +1,338 @@
+---
+title: "awork API: Users"
+sidebarTitle: "Users"
+description: "awork API reference for Users: 4 `awork.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [awork API reference](/plugins/awork/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`users.get`
+
+Get one person with contact details, position and teams.
+
+**Risk:** `read`
+
+```ts
+await corsair.awork.api.users.get({ userId: '5f0c2f6e-3f0b-4d57-9f0e-000000000003' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userId` | `string` | Yes | User ID, from users.list. users.me gives your own |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `firstName` | `string \| number \| null` | No | — |
+| `lastName` | `string \| number \| null` | No | — |
+| `position` | `string \| number \| null` | No | — |
+| `language` | `string \| number \| null` | No | — |
+| `isArchived` | `boolean \| number \| string \| null` | No | — |
+| `isDeactivated` | `boolean \| number \| string \| null` | No | — |
+| `isExternal` | `boolean \| number \| string \| null` | No | — |
+| `userContactInfos` | `object[] \| null` | No | — |
+| `teams` | `object[] \| null` | No | — |
+| `tags` | `object[] \| null` | No | — |
+| `workspace` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="userContactInfos full type">
+
+```text
+{
+  id: string | number,
+  type?: string | number | null,
+  subType?: string | number | null,
+  label?: string | number | null,
+  value?: string | number | null,
+  addressLine1?: string | number | null,
+  addressLine2?: string | number | null,
+  zipCode?: string | number | null,
+  city?: string | number | null,
+  state?: string | number | null,
+  country?: string | number | null,
+  isAddress?: boolean | number | string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="teams full type">
+
+```text
+{
+  id: string | number,
+  name?: string | number | null,
+  icon?: string | number | null,
+  color?: string | number | null,
+  userIds?: (string | number)[] | null,
+  projectIds?: (string | number)[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="tags full type">
+
+```text
+{
+  id: string | number,
+  name?: string | number | null,
+  color?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="workspace full type">
+
+```text
+{
+  id: string | number,
+  name?: string | number | null,
+  url?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getWorkload
+
+`users.getWorkload`
+
+Get how busy people are on each day of a period: planned time and what is left, in seconds. It counts working hours, absences, planned tasks and calendar events.
+
+**Risk:** `read`
+
+```ts
+await corsair.awork.api.users.getWorkload({
+	userIds: ['5f0c2f6e-3f0b-4d57-9f0e-000000000003', '5f0c2f6e-3f0b-4d57-9f0e-000000000021'],
+	intervalStart: '2026-12-01T00:00:00Z',
+	intervalEnd: '2026-12-07T00:00:00Z',
+	roughPlanningFrom: 14,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userIds` | `string[]` | Yes | The people: IDs from users.list |
+| `intervalStart` | `string` | Yes | First day of the period |
+| `intervalEnd` | `string` | Yes | Last day of the period |
+| `roughPlanningFrom` | `number` | Yes | From how many days after today awork plans roughly instead of day by day |
+| `timezone` | `string` | No | Time zone the days are counted in, such as Europe/Berlin |
+| `ignoreCalendarEvents` | `boolean` | No | true leaves calendar events out, which is faster |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  userId: string | number,
+  workloads?: {
+    date: string | number,
+    duration?: number | string | null,
+    userCapacity?: number | string | null,
+    remainingUserCapacity?: number | string | null,
+    projects?: Record<string, JsonValue>[] | null,
+    tasks?: Record<string, JsonValue>[] | null,
+    appointments?: Record<string, JsonValue>[] | null
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`users.list`
+
+List the people of the workspace with contact details, position and teams. API users are in it too. Without the right to see others, awork gives only your own record.
+
+**Risk:** `read`
+
+```ts
+await corsair.awork.api.users.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `showArchived` | `boolean` | No | true adds people who were archived |
+| `page` | `number` | No | Which page of the results. The first one if left out |
+| `pageSize` | `number` | No | How many on one page. 100 if left out |
+| `filterby` | `string` | No | Which records, as a filter of awork. Texts stand in single quotes, IDs as guid'...' and dates as datetime'...' |
+| `orderby` | `string` | No | A field and asc or desc. Several with a comma and no space |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id: string | number,
+  firstName?: string | number | null,
+  lastName?: string | number | null,
+  position?: string | number | null,
+  language?: string | number | null,
+  isArchived?: boolean | number | string | null,
+  isDeactivated?: boolean | number | string | null,
+  isExternal?: boolean | number | string | null,
+  userContactInfos?: {
+    id: string | number,
+    type?: string | number | null,
+    subType?: string | number | null,
+    label?: string | number | null,
+    value?: string | number | null,
+    addressLine1?: string | number | null,
+    addressLine2?: string | number | null,
+    zipCode?: string | number | null,
+    city?: string | number | null,
+    state?: string | number | null,
+    country?: string | number | null,
+    isAddress?: boolean | number | string | null
+  }[] | null,
+  teams?: {
+    id: string | number,
+    name?: string | number | null,
+    icon?: string | number | null,
+    color?: string | number | null,
+    userIds?: (string | number)[] | null,
+    projectIds?: (string | number)[] | null
+  }[] | null,
+  tags?: {
+    id: string | number,
+    name?: string | number | null,
+    color?: string | number | null
+  }[] | null,
+  workspace?: {
+    id: string | number,
+    name?: string | number | null,
+    url?: string | number | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## me
+
+`users.me`
+
+Get the user behind the connection, with the workspace. With an API key that is the API user the key belongs to, not a person.
+
+**Risk:** `read`
+
+```ts
+await corsair.awork.api.users.me({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `firstName` | `string \| number \| null` | No | — |
+| `lastName` | `string \| number \| null` | No | — |
+| `position` | `string \| number \| null` | No | — |
+| `language` | `string \| number \| null` | No | — |
+| `isArchived` | `boolean \| number \| string \| null` | No | — |
+| `isDeactivated` | `boolean \| number \| string \| null` | No | — |
+| `isExternal` | `boolean \| number \| string \| null` | No | — |
+| `userContactInfos` | `object[] \| null` | No | — |
+| `teams` | `object[] \| null` | No | — |
+| `tags` | `object[] \| null` | No | — |
+| `workspace` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="userContactInfos full type">
+
+```text
+{
+  id: string | number,
+  type?: string | number | null,
+  subType?: string | number | null,
+  label?: string | number | null,
+  value?: string | number | null,
+  addressLine1?: string | number | null,
+  addressLine2?: string | number | null,
+  zipCode?: string | number | null,
+  city?: string | number | null,
+  state?: string | number | null,
+  country?: string | number | null,
+  isAddress?: boolean | number | string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="teams full type">
+
+```text
+{
+  id: string | number,
+  name?: string | number | null,
+  icon?: string | number | null,
+  color?: string | number | null,
+  userIds?: (string | number)[] | null,
+  projectIds?: (string | number)[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="tags full type">
+
+```text
+{
+  id: string | number,
+  name?: string | number | null,
+  color?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="workspace full type">
+
+```text
+{
+  id: string | number,
+  name?: string | number | null,
+  url?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

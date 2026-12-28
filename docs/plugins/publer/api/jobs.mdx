@@ -1,0 +1,65 @@
+---
+title: "Publer API: Jobs"
+sidebarTitle: "Jobs"
+description: "Publer API reference for Jobs: 1 `publer.api.*` operation with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Publer API reference](/plugins/publer/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`jobs.get`
+
+See how a background job went. Its result comes back once: after the first complete reply, Publer removes the job. complete doesn't mean that every post was made. Empty failures means they were. No payload on the first complete reply means that some or all were not, so check posts.list.
+
+**Risk:** `read`
+
+```ts
+await corsair.publer.api.jobs.get({ job_id: '6810dec617eae6d55d7a5e5b' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `job_id` | `string \| number` | Yes | ID of the job to check |
+| `workspace_id` | `string \| number` | No | Workspace to work in, from workspaces.list. The saved one if you leave it out. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string` | Yes | — |
+| `payload` | `object \| null` | No | — |
+| `plan` | `Record<string, JsonValue> \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="payload full type">
+
+```text
+{
+  failures?: {
+    account_id?: string | null,
+    account_name?: string | null,
+    provider?: string | null,
+    message?: string | null
+  }[] | Record<string, {
+    account_id?: string | null,
+    account_name?: string | null,
+    provider?: string | null,
+    message?: string | null
+  }[] | JsonValue> | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

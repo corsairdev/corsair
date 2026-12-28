@@ -1,0 +1,143 @@
+---
+title: "Sharetribe plugin"
+sidebarTitle: "Overview"
+description: "Run a Sharetribe marketplace: users, listings, transactions, messages, reviews, bookings, stock and events."
+---
+
+Use **Sharetribe** through Corsair: one client, typed API calls.
+
+In Sharetribe Console, open Build, Applications, and create an application for the Integration API. Copy its client ID and client secret. An application belongs to one environment: make one in Test to try things, and one in Live for your real marketplace. Live use of the API depends on your Sharetribe plan.
+
+The application acts as the operator, so it sees every user, listing and transaction, private data included.
+
+Records come as `data`, with an ID, a type and attributes. Name related records in `include` to get them in the same reply, such as `booking` and `customer` for a transaction. They come in `included`.
+
+Prices are in the minor unit of the currency: 1590 USD is $15.90. Filters by extended data work for fields that have a data schema in Sharetribe.
+
+What transactions.transition does depends on your own transaction process. Use transactions.simulateTransition first to see the new price. To follow what happens on the marketplace, call events.list with the last sequenceId you have seen.
+
+**What you get:**
+
+- 36 typed API operations
+
+## Setup
+
+<Steps>
+
+<Step title="Install">
+<CodeGroup>
+```bash npm
+npm install corsair @corsair-dev/sharetribe better-sqlite3
+npm install --save-dev @types/better-sqlite3
+```
+```bash yarn
+yarn add corsair @corsair-dev/sharetribe better-sqlite3
+yarn add --dev @types/better-sqlite3
+```
+```bash pnpm
+pnpm install corsair @corsair-dev/sharetribe better-sqlite3
+pnpm install --save-dev @types/better-sqlite3
+```
+```bash bun
+bun add corsair @corsair-dev/sharetribe better-sqlite3
+bun add --dev @types/better-sqlite3
+```
+</CodeGroup>
+
+</Step>
+
+<Step title="Add the plugin">
+```ts corsair.ts
+import Database from 'better-sqlite3';
+import { createCorsair } from 'corsair';
+import { sharetribe } from '@corsair-dev/sharetribe';
+
+export const corsair = createCorsair({
+	plugins: [
+		sharetribe(),
+	],
+	database: new Database('corsair.db'),
+	kek: process.env.CORSAIR_KEK!,
+	multiTenancy: true,
+	hub: {
+		projectApiKey: process.env.CORSAIR_API_KEY!,
+		signingSecret: process.env.CORSAIR_SIGNING_SECRET!,
+	},
+});
+```
+
+With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick start](/quick-start) for KEK + Hub keys, and [Multi-tenancy](/concepts/multi-tenancy) for account isolation.
+
+</Step>
+
+<Step title="Choose authentication">
+<Tabs>
+<Tab title="API Key (Recommended)">
+
+Before the first authenticated call, store the Sharetribe credentials for the selected tenant and account. Supply `api_key`, `client_id`. With Hub, enter the values together on the connect page. Keep secrets out of shell arguments. See [API key auth](/concepts/api-key).
+
+```ts
+sharetribe()
+```
+
+More: [API Key](/concepts/api-key)
+
+</Tab>
+</Tabs>
+
+</Step>
+
+<Step title="Connect a tenant">
+Mint a connect link and send the tenant to it. Hub hosts the page and delivers the result to your app — see [Connect / OAuth](/management/connect).
+
+```ts
+const { connectUrl } = await corsair.manage.connect.createLink({
+	plugin: 'sharetribe',
+	tenantId: 'acme',
+});
+// redirect the user's browser to connectUrl
+```
+
+</Step>
+
+</Steps>
+
+## Example API calls
+
+**Read the name of the marketplace**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.sharetribe.api.marketplace.get({});
+```
+
+
+**Change the name, bio or extended data of a user**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.sharetribe.api.users.updateProfile({
+	body: {
+		id: '3c073fae-6172-4e75-8b92-f560d58cd47c',
+		bio: 'Bike mechanic',
+		metadata: { verified: true },
+	},
+});
+```
+
+
+See the full list on the [API](/plugins/sharetribe/api) page.
+
+## What's next
+
+<CardGroup cols={2}>
+  <Card title="API reference" href="/plugins/sharetribe/api">
+    Every `sharetribe.api.*` operation with input and output types.
+  </Card>
+  <Card title="Connect / OAuth" href="/management/connect">
+    createLink, Hub delivery, and tenant connect flows.
+  </Card>
+  <Card title="Use with agents" href="/mcp-adapters/mcp-adapters">
+    Expose this plugin's operations as MCP tools.
+  </Card>
+</CardGroup>
