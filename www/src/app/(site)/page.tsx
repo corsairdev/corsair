@@ -74,7 +74,7 @@ const FAQ_JSON_LD = {
 
 const TITLE = 'Corsair: The MCP Gateway for Faster, Smarter Agents';
 const DESCRIPTION =
-	"One MCP URL for Claude, ChatGPT and Cursor. Connect 1,000+ apps, keep tool bloat out of your agent's context, and give it memory in a git repo you own.";
+	"One MCP URL for Claude, ChatGPT and Cursor. Connect 2,000+ apps, keep tool bloat out of your agent's context, and give it memory in a git repo you own.";
 
 export const metadata: Metadata = {
 	title: { absolute: TITLE },
