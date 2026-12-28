@@ -1,7 +1,11 @@
+import { createCorsair } from 'corsair/core';
 import { request } from 'corsair/http';
+import { setupCorsair } from 'corsair/setup';
+import { createTestDatabase } from 'corsair/tests';
 import { appendRow, getRows } from './endpoints/sheets';
 import { GoogleSheetsEndpointOutputSchemas } from './endpoints/types';
 import type { GoogleSheetsContext } from './index';
+import { googlesheets } from './index';
 
 jest.mock('corsair/http', () => {
 	const original = jest.requireActual('corsair/http');
@@ -271,81 +275,114 @@ describe('googlesheets sheets.getRows tab names', () => {
 });
 
 describe('googlesheets sheets.getRows saving', () => {
-	// The one part of the entity store getRows uses, with the calls counted.
-	const makeRowStore = () => {
-		const saved = new Map<string, Record<string, unknown>>();
-		let writing = 0;
-		const store = {
-			mostAtOnce: 0,
-			saved,
-			findManyByEntityIds: jest.fn(async (ids: string[]) =>
-				ids.flatMap((id) =>
-					saved.has(id) ? [{ entity_id: id, data: saved.get(id) }] : [],
-				),
-			),
-			upsertByEntityId: jest.fn(
-				async (id: string, data: Record<string, unknown>) => {
-					store.mostAtOnce = Math.max(store.mostAtOnce, ++writing);
-					await new Promise((resolve) => setImmediate(resolve));
-					saved.set(id, data);
-					writing--;
-				},
-			),
-			deleteByEntityId: jest.fn(async () => true),
-		};
-		return store;
-	};
+	const KEK = 'a'.repeat(32);
 	const tab = (n: number) =>
 		Array.from({ length: n }, (_, i) => [`row ${i + 1}`, String(i)]);
-	const read = (rows: ReturnType<typeof makeRowStore>, values: unknown) => {
-		mockRequest.mockResolvedValueOnce({ values });
-		return getRows(makeCtx({ rows }), {
-			spreadsheetId: 's1',
-			sheetName: 'Tab',
-			range: "'Tab'!A1:ZZ1000",
-		});
+	const input = {
+		spreadsheetId: 's1',
+		sheetName: 'Tab',
+		range: "'Tab'!A1:ZZ1000",
 	};
+
+	// The SDK's own store on SQLite, so what is skipped and sealed is real.
+	async function setup() {
+		const testDb = createTestDatabase();
+		const at = (encryptDataAtRest: boolean) =>
+			createCorsair({
+				plugins: [googlesheets({ authType: 'oauth_2', key: 'test-token' })],
+				database: testDb.db,
+				kek: KEK,
+				encryptDataAtRest,
+			});
+		await setupCorsair(at(false), { silent: true });
+		const read = async (corsair: ReturnType<typeof at>, values: unknown) => {
+			mockRequest.mockResolvedValueOnce({ values });
+			return corsair.googlesheets.api.sheets.getRows(input);
+		};
+		const stored = () =>
+			testDb.db.selectFrom('corsair_entities').selectAll().execute();
+		return { ...testDb, at, read, stored };
+	}
 
 	beforeEach(() => mockRequest.mockReset());
 
-	it('saves every row of a 1,000-row tab, five at a time', async () => {
-		const rows = makeRowStore();
-		await read(rows, tab(1000));
-
-		expect(rows.saved.size).toBe(1000);
-		expect(rows.saved.get('s1_Tab_Tab!1000:1000')).toMatchObject({
-			spreadsheetId: 's1',
-			sheetName: 'Tab',
-			range: 'Tab!1000:1000',
-			values: ['row 1000', '999'],
-		});
-		expect(rows.findManyByEntityIds).toHaveBeenCalledTimes(2);
-		expect(rows.mostAtOnce).toBe(5);
-	});
-
-	it('writes only the row that changed when the tab is read again', async () => {
-		const rows = makeRowStore();
-		await read(rows, tab(1000));
-		rows.upsertByEntityId.mockClear();
+	it('saves every row of a 1,000-row tab, and rewrites only the one that changed', async () => {
+		const { at, read, stored, cleanup } = await setup();
+		const corsair = at(true);
+		await read(corsair, tab(1000));
+		const before = new Map((await stored()).map((r) => [r.entity_id, r]));
+		expect(before.size).toBe(1000);
 
 		await read(
-			rows,
+			corsair,
 			tab(1000).map((r, i) => (i === 2 ? ['edited', '2'] : r)),
 		);
 
-		expect(rows.upsertByEntityId.mock.calls).toEqual([
-			['s1_Tab_Tab!3:3', expect.objectContaining({ values: ['edited', '2'] })],
-		]);
+		const changed = (await stored()).filter(
+			(r) => r.data !== before.get(r.entity_id)?.data,
+		);
+		expect(changed.map((r) => r.entity_id)).toEqual(['s1_Tab_Tab!3:3']);
+		const row =
+			await corsair.googlesheets.db.rows.findByEntityId('s1_Tab_Tab!3:3');
+		expect(row?.data).toMatchObject({
+			spreadsheetId: 's1',
+			sheetName: 'Tab',
+			range: 'Tab!3:3',
+			values: ['edited', '2'],
+		});
+		cleanup();
 	});
 
-	it('still returns the rows when they cannot be saved', async () => {
+	it('seals an unchanged row that was saved before encryption was turned on', async () => {
+		const { at, read, stored, cleanup } = await setup();
+		await read(at(false), tab(1));
+		expect(JSON.stringify(await stored())).toContain('row 1');
+
+		await read(at(true), tab(1));
+		expect(JSON.stringify(await stored())).not.toContain('row 1');
+		cleanup();
+	});
+
+	it('replaces a saved row that cannot be read, and saves the others', async () => {
+		const { db, at, read, cleanup } = await setup();
+		const corsair = at(true);
+		await read(corsair, tab(2));
+		await db
+			.updateTable('corsair_entities')
+			.set({ data: JSON.stringify({ _corsair_enc: 'broken' }) as never })
+			.where('entity_id', '=', 's1_Tab_Tab!1:1')
+			.execute();
+
+		await read(corsair, [['fixed'], ['edited']]);
+
+		const rows = await corsair.googlesheets.db.rows.list();
+		expect(rows.map((r) => r.data.values)).toEqual([['fixed'], ['edited']]);
+		cleanup();
+	});
+
+	it('waits for the saves it started when one fails, and still returns the rows', async () => {
 		const warn = jest
 			.spyOn(console, 'warn')
 			.mockImplementation(() => undefined);
-		const rows = makeRowStore();
-		rows.findManyByEntityIds.mockRejectedValueOnce(new Error('db down'));
+		const finished: string[] = [];
+		const rows = {
+			findManyByEntityIds: jest.fn(async () => []),
+			upsertByEntityId: jest.fn(async (id: string) => {
+				if (id.endsWith('!1:1')) throw new Error('db down');
+				await new Promise((resolve) => setTimeout(resolve, 5));
+				finished.push(id);
+			}),
+			deleteByEntityId: jest.fn(async () => true),
+		};
+		mockRequest.mockResolvedValueOnce({ values: tab(12) });
 
-		await expect(read(rows, tab(2))).resolves.toEqual({ values: tab(2) });
+		await expect(getRows(makeCtx({ rows }), input)).resolves.toEqual({
+			values: tab(12),
+		});
+
+		// The first group of five, and no group after the failure.
+		expect(finished).toHaveLength(4);
+		expect(rows.upsertByEntityId).toHaveBeenCalledTimes(5);
 		expect(warn).toHaveBeenCalled();
 		warn.mockRestore();
 	});

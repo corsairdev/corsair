@@ -253,9 +253,10 @@ async function tabNames(
 const LOOKUP_BATCH = 500;
 const SAVES_AT_ONCE = 5;
 
-// Each save is two database round trips, so a 1,000-row tab saved one row after
-// another took up to 24 seconds. Look the rows up together, skip the ones that
-// have not changed, and save the rest a few at a time.
+// Saving one row takes a few database round trips, so a 1,000-row tab saved one
+// row after another took up to 24 seconds. Every row still goes through the
+// store, which leaves an unchanged one alone, seals it when encryption was
+// turned on later, and replaces one it cannot read.
 async function saveRows(
 	rows: GoogleSheetsContext['db']['rows'],
 	spreadsheetId: string,
@@ -276,24 +277,25 @@ async function saveRows(
 
 	for (let i = 0; i < records.length; i += LOOKUP_BATCH) {
 		const batch = records.slice(i, i + LOOKUP_BATCH);
-		const saved = new Map(
-			(await rows.findManyByEntityIds(batch.map((r) => r.rowId))).map((r) => [
-				r.entity_id,
-				r.data.values,
-			]),
-		);
-		const changed = batch.filter(
-			(r) => JSON.stringify(saved.get(r.rowId)) !== JSON.stringify(r.values),
-		);
-		for (let j = 0; j < changed.length; j += SAVES_AT_ONCE) {
-			await Promise.all(
-				changed.slice(j, j + SAVES_AT_ONCE).map((r) =>
-					rows.upsertByEntityId(r.rowId, {
+		// Only a hint, so one unreadable row must not stop the batch.
+		const found = await rows
+			.findManyByEntityIds(batch.map((r) => r.rowId))
+			.catch(() => []);
+		const saved = new Map(found.map((r) => [r.entity_id, r.data]));
+		for (let j = 0; j < batch.length; j += SAVES_AT_ONCE) {
+			const saves = await Promise.allSettled(
+				batch.slice(j, j + SAVES_AT_ONCE).map((r) => {
+					const old = saved.get(r.rowId);
+					// A new time would make the same cells look changed.
+					const same = JSON.stringify(old?.values) === JSON.stringify(r.values);
+					return rows.upsertByEntityId(r.rowId, {
 						...r,
-						createdAt: new Date(),
-					}),
-				),
+						createdAt: (same && old?.createdAt) || new Date(),
+					});
+				}),
 			);
+			const failed = saves.find((save) => save.status === 'rejected');
+			if (failed) throw failed.reason;
 		}
 	}
 }
