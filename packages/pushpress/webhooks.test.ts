@@ -314,7 +314,10 @@ describe('setting up a webhook', () => {
 	let late: ReturnType<typeof hook>[];
 	let calls: string[];
 	let failing: string | undefined;
+	/** What someone changes between the look at the webhooks and the change. */
+	let meanwhile: object;
 	beforeEach(() => {
+		meanwhile = {};
 		calls = [];
 		late = [];
 		failing = undefined;
@@ -344,7 +347,9 @@ describe('setting up a webhook', () => {
 			}
 			if (init?.method === 'PATCH') {
 				there = there.map((one) =>
-					one.id === id ? { ...one, ...(sent || { active: true }) } : one,
+					one.id === id
+						? { ...one, ...meanwhile, ...(sent || { active: true }) }
+						: one,
 				);
 				return sent
 					? Response.json(there.find((one) => one.id === id))
@@ -382,6 +387,22 @@ describe('setting up a webhook', () => {
 		);
 		expect(calls).toEqual(['PATCH /b', 'PATCH /b/activate']);
 		expect(there).toEqual([hook('b')]);
+	});
+
+	it('takes the secret and the address from the answer to its change', async () => {
+		there = [hook('b', { eventTypes: ['checkin.created'] })];
+		meanwhile = { signingSecret: 'newer secret' };
+		await expect(subscribe({ vendorId: `b ${target}` })).resolves.toEqual({
+			vendorId: `b ${target}`,
+			secret: 'newer secret',
+		});
+		there = [hook('b', { eventTypes: ['checkin.created'], active: false })];
+		meanwhile = mine;
+		await expect(subscribe({ vendorId: `b ${target}` })).rejects.toThrow(
+			'moved to another address',
+		);
+		// It is not turned on for the other address.
+		expect(calls).toEqual(['PATCH /b', 'PATCH /b']);
 	});
 
 	it('keeps the saved one and removes a second one', async () => {

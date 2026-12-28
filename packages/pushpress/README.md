@@ -40,7 +40,7 @@ A key that reaches several gyms needs the company ID of one of them.
 
 Sending email, SMS and push messages is not in this plugin, because PushPress keeps that for its own apps.
 
-To receive events on your own server, make the webhook with webhooks.create and save the signing secret from its reply as webhook_signature. Without a database, pass it to the plugin as webhookSecret instead, which works for the default tenant only. Deliveries without a valid signature are refused.
+To receive events on your own server, make the webhook with webhooks.create and save the signing secret from its reply as webhook_signature. Without a database, pass it to the plugin as webhookSecret instead, which works for the default tenant only, and not for calls that name an account. Deliveries without a valid signature are refused.
 
 PushPress signs what an event holds, not its type or its time. Before you act on the type alone, look the record up.
 

@@ -80,8 +80,16 @@ export async function subscribe(
 	const there = await pushpress.at(target);
 	const saved = there.find(({ id }) => save(id, target) === current?.vendorId);
 	const kept = saved ?? there[0] ?? (await pushpress.create(target, events));
-	if (events.some((event) => !kept.eventTypes.includes(event)))
-		await pushpress.update(kept.id, events);
+	let secret = kept.signingSecret;
+	if (events.some((event) => !kept.eventTypes.includes(event))) {
+		// The answer is newer than the list: someone can have changed the secret or the address since.
+		const now = await pushpress.update(kept.id, events);
+		if (now.url !== target)
+			throw new Error(
+				'PushPress webhook setup: the webhook was moved to another address at the same moment. Run the setup again.',
+			);
+		secret = now.signingSecret;
+	}
 	if (!kept.active) await pushpress.activate(kept.id);
 	// Without a saved one, a second one can belong to a setup that runs right now. Its secret may be the
 	// one that gets saved, so it stays. The next setup or disconnecting removes it.
@@ -89,7 +97,7 @@ export async function subscribe(
 		if (id !== kept.id)
 			// A second one only sends events twice, and the next setup tries again.
 			await pushpress.remove(id).catch(() => undefined);
-	return { vendorId: save(kept.id, target), secret: kept.signingSecret };
+	return { vendorId: save(kept.id, target), secret };
 }
 
 export async function unsubscribe(

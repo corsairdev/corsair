@@ -146,10 +146,8 @@ export async function before<T>(work: () => Promise<T>): Promise<T> {
 }
 
 /** Every field name a schema has, at any depth. Any other name was made up by the caller and can be personal. */
-export function fieldsOf(
-	schema: unknown,
-	found = new Set<string>(),
-): Set<string> {
+// Zod has no public type for the parts of a schema, so each part is looked up by name.
+export function fieldsOf(schema: Raw, found = new Set<string>()): Set<string> {
 	// Each kind of schema keeps its parts under another name.
 	const {
 		shape = {},
@@ -199,6 +197,25 @@ function* pairs(name: string, value: Raw): Generator<[string, string]> {
 	else yield [name, String(value)];
 }
 
+/** A file to send. What went wrong is told in our own words, because the address in the original ones can be private. */
+// An argument that passed FileInputSchema; here it is looked up by name.
+async function fileOf(value: Raw) {
+	try {
+		return await resolveFileInput(value as FileInput, {
+			maxBytes: 100 * MB,
+			httpsOnly: true,
+		});
+	} catch (error) {
+		const said = String(Object(error).message);
+		const status = /\((\d{3})\)/.exec(said)?.[1];
+		throw new Error(
+			/ larger than /.test(said)
+				? 'The file is larger than 100 MB.'
+				: `The file could not be read${status ? `, its address answered ${status}` : ''}. Give a public https address or the content as base64.`,
+		);
+	}
+}
+
 async function encode(
 	route: Route,
 	// Arguments are typed per operation; here they are looked up by name.
@@ -215,11 +232,7 @@ async function encode(
 		return JSON.stringify(whole ?? {});
 	}
 	if (route.body === 'raw') {
-		// The input schema for a raw body is FileInputSchema.
-		const file = await resolveFileInput(whole as FileInput, {
-			maxBytes: 100 * MB,
-			httpsOnly: true,
-		});
+		const file = await fileOf(whole);
 		headers['Content-Type'] = file.contentType;
 		return new Uint8Array(file.bytes);
 	}
@@ -237,16 +250,7 @@ async function encode(
 		}
 		const many = Array.isArray(value);
 		for (const item of many ? value : [value])
-			form.append(
-				many ? `${name}[]` : name,
-				// The input schema for a file field is FileInputSchema.
-				(
-					await resolveFileInput(item as FileInput, {
-						maxBytes: 100 * MB,
-						httpsOnly: true,
-					})
-				).file,
-			);
+			form.append(many ? `${name}[]` : name, (await fileOf(item)).file);
 	}
 	return form;
 }
@@ -400,7 +404,8 @@ export async function run(
 		checked(parse(text));
 		return text;
 	}
-	if (route.empty && /^\s*(?:"?No Content"?)?\s*$/.test(text)) return null;
+	if (route.empty && /^\s*(?:"No Content"|No Content)?\s*$/.test(text))
+		return null;
 	const data = parse(text);
 	if (data === undefined)
 		throw new Error(
