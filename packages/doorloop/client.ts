@@ -163,13 +163,10 @@ function saysItWorked(value: Unchecked, ids: readonly string[] = []): boolean {
 	// {"result":"error"} holds a word and no record.
 	if (Object.keys(record).length)
 		return (
-			own ||
-			(!blank(record) &&
-				!['result', 'state', 'outcome'].some((name) =>
-					/^(error|fail\w*|denied|rejected|refused)$/i.test(
-						String(record[name]),
-					),
-				))
+			!blank(record) &&
+			!['result', 'state', 'outcome'].some((name) =>
+				/^(error|fail\w*|denied|rejected|refused)$/i.test(String(record[name])),
+			)
 		);
 	const words = [status, message, detail]
 		.filter((item) => typeof item === 'string' && item)
@@ -216,7 +213,9 @@ function saysDone(
 			value.length > 0 && value.every((item) => saysDone(item, route, ids))
 		);
 	if (value === null || typeof value !== 'object' || Array.isArray(value))
-		return !route.empty || value === null || value === true;
+		// Nothing at all is only an answer where the reference shows no body. A change that is
+		// proven by a field of its reply isn't done without it.
+		return route.empty ? value === null || value === true : !route.tells;
 	const names = Object.entries(value)
 		.filter(([, item]) => item !== null && item !== false && item !== '')
 		.map(([name]) => name);
