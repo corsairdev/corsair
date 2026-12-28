@@ -8,6 +8,7 @@ import type {
 import { resolveFileInput, toFileOutput } from 'corsair/http';
 import {
 	DEFAULT_TIMEOUT_MS,
+	isSpentQuota,
 	LONG_TIMEOUT_MS,
 	sendPerplexityAiRequest,
 } from '../client';
@@ -46,6 +47,25 @@ const MAX_DOWNLOAD_BYTES = 25 * 1024 * 1024;
  * managed pricing never runs them, whatever Hub has a price for.
  */
 const STORED = /^(?:agent|monitors|skills|batches|files)\./;
+
+/**
+ * Operations Perplexity runs for an API key only. With a sign-in it answers
+ * "add credits", whatever the balance is (tested on every route, 2026-12-28).
+ */
+const KEY_ONLY = /^(?:monitors|skills|files|batches|models|orchestrator)\./;
+
+/** What really stops a sign-in there. The call is still made, so it works on the day Perplexity allows it. */
+function keyOnlyRefusal(
+	id: string,
+	authType: string | undefined,
+	error: unknown,
+) {
+	if (authType !== 'managed' || !KEY_ONLY.test(id)) return undefined;
+	if (!(error instanceof Error) || !isSpentQuota(error)) return undefined;
+	return new Error(
+		`perplexityai: Perplexity runs ${id} only with an API key, not with a sign-in. To use it, connect Perplexity with a key from https://console.perplexity.ai/project/keys. Adding credits doesn't help.`,
+	);
+}
 
 /** Answers and files can take minutes. Cut off early, an answer is lost and still billed. */
 const LONG_CALL = new Set([
@@ -296,9 +316,11 @@ export function createPerplexityAiOperation<Id extends PerplexityAiOperationId>(
 		const operation = perplexityAiOperation(id);
 		const options = await requestOptions(operation, fields);
 		// `unknown` until outputSchema(id) has checked it, just below.
-		const sent = await sendPerplexityAiRequest<unknown>(ctx.key, options, {
+		const sent = await sendPerplexityAiRequest<unknown>(ctx, options, {
 			secrets: carriedSecrets(fields),
 			timeoutMs: timeoutFor(id, fields),
+		}).catch((error: unknown) => {
+			throw keyOnlyRefusal(id, ctx.options?.authType, error) ?? error;
 		});
 		const result = answerOf(operation, sent, fields);
 		const parsed = outputSchema(id).safeParse(result);
