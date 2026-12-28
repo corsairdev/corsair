@@ -154,8 +154,14 @@ export function pictureFinder(html = '') {
 		},
 	);
 	const all = `${html}\n${decoded}`.replace(/\bcid:/gi, 'cid:');
-	return (cid: string | undefined) =>
-		cid !== undefined && all.includes(`cid:${cid}`);
+	return (cid: string | undefined) => {
+		if (!cid) return false;
+		const link = `cid:${cid}`;
+		for (let at = all.indexOf(link); at >= 0; at = all.indexOf(link, at + 1))
+			// Not the start of a longer id, such as map1 in map1-large.
+			if (!/[\w.@%+$-]/.test(all[at + link.length] ?? '')) return true;
+		return false;
+	};
 }
 
 const cidOf = (part: Part) => part.id?.replace(/^<|>$/g, '');

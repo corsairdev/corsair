@@ -211,7 +211,11 @@ async function claim(
 			'The draft changed, or another call began to send it, at this very moment. This call sent nothing. Look at the draft again.',
 			'busy',
 		);
-	if (result === 'unclear') throw new ICloudMailError(KEPT_MARK, 'marked');
+	if (result === 'unclear')
+		throw new ICloudMailError(
+			'This call sent nothing, but it could not tell whether another one did. Ask the owner. To send the draft anyway, save it with drafts.update and send the new one.',
+			'marked',
+		);
 }
 
 /** Takes the mark off a draft that did not go out. */

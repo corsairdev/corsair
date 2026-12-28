@@ -839,6 +839,16 @@ BEGIN:VCALENDAR
 		expect(cloud.delivered[1]?.raw).not.toContain('map1');
 	});
 
+	it('does not take a picture for another whose id starts the same', async () => {
+		cloud.add('INBOX', RICH.replace('cid:map1', 'cid:map1-large'));
+		const [mailed] = (await api().messages.list({})).messages;
+		await api().messages.reply({
+			messageId: mailed?.id as string,
+			text: 'Yes',
+		});
+		expect(cloud.delivered[0]?.raw).not.toContain('map.png');
+	});
+
 	it('knows a picture however its link is written', async () => {
 		const id = "map'1&2@example.com";
 		for (const link of [
@@ -857,6 +867,9 @@ BEGIN:VCALENDAR
 			const messageId = mailed?.id as string;
 			await api().messages.reply({ messageId, text: 'Yes' });
 			expect(cloud.delivered[0]?.raw).toMatch(/filename="?map\.png/);
+			expect(cloud.delivered[0]?.raw.toLowerCase()).toContain(
+				`content-id: <${id}>`,
+			);
 		}
 	});
 
@@ -1279,6 +1292,19 @@ describe('drafts', () => {
 		await expect(api().drafts.send({ messageId })).rejects.toThrow(
 			'nothing was sent',
 		);
+		expect(cloud.delivered).toHaveLength(0);
+	});
+
+	it('does not say that nobody sent a draft it could not mark', async () => {
+		const { messageId } = await api().drafts.create({
+			to: 'bo@example.com',
+			text: 'Once',
+		});
+		cloud.answers.STORE = 'NO [UNAVAILABLE] later';
+		await expect(api().drafts.send({ messageId })).rejects.toMatchObject({
+			status: 409,
+			message: expect.stringContaining('could not tell whether another one'),
+		});
 		expect(cloud.delivered).toHaveLength(0);
 	});
 
