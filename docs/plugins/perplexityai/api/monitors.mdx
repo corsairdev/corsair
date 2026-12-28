@@ -1,0 +1,1255 @@
+---
+title: "Perplexity API: Monitors"
+sidebarTitle: "Monitors"
+description: "Perplexity API reference for Monitors: 11 `perplexityai.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Perplexity API reference](/plugins/perplexityai/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`monitors.create`
+
+Start a monitor that runs on a schedule until it is paused or deleted: one search, up to 10 pages to watch for changes, or an agent task. Every run is billed: $0.001 per search run or page, an agent task as agent.create at its effort. The first run starts at once. Read findings with monitors.listRuns. With a webhook, send your own secret if the first delivery must be verified; without one, the answer holds a new secret, once.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.perplexityai.api.monitors.create({
+	name: 'TypeScript releases',
+	targets: [{ type: 'search', query: 'new TypeScript release' }],
+	schedule: { type: 'interval', interval: '1d' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idempotency_key` | `string` | No | Unique key for this create. A repeat with the same key and the same body returns the monitor that the first request created, in its current state and without the secret; the same key with a different body is a 400. |
+| `name` | `string` | Yes | — |
+| `goal` | `string` | No | Describe the changes you want the monitor to report. The goal is separate from the Search query or Agent task. |
+| `targets` | `object[]` | Yes | Use one of these target configurations: - One Search target. - One Agent target. - One to 10 Page targets with distinct URLs. Do not mix target types. |
+| `schedule` | `object` | Yes | — |
+| `webhook` | `object \| null` | No | — |
+| `metadata` | `object` | No | Up to 16 key value pairs; keys 1 to 64 characters, values up to 512 characters (Unicode code points, valid UTF-8). Echoed on every webhook. |
+| `allow_backfill` | `boolean` | No | Search targets only. When `true`, the first run searches without a time window and reports the best matches of any age. Later runs use the normal window. |
+
+<AccordionGroup>
+<Accordion title="targets full type">
+
+```text
+(
+  {
+    type: search,
+    query: string,
+    max_results?: number,
+    filters?: {
+      freshness?: (published | updated)[],
+      include_domains?: string[],
+      exclude_domains?: string[]
+    },
+    judge?: {
+      threshold?: number
+    }
+  } | {
+    type: page,
+    url: string,
+    judge?: {
+      threshold?: number
+    }
+  } | {
+    type: agent,
+    input: string,
+    effort?: string,
+    profile?: {
+      type: custom,
+      id: string,
+      version?: string
+    },
+    filters?: {
+      freshness?: (published | updated)[],
+      include_domains?: string[],
+      exclude_domains?: string[]
+    }
+  }
+)[]
+```
+</Accordion>
+
+<Accordion title="schedule full type">
+
+```text
+{
+  type: interval,
+  interval: string
+} | {
+  type: cron,
+  cron: string,
+  timezone?: string
+}
+```
+</Accordion>
+
+<Accordion title="webhook full type">
+
+```text
+{
+  url: string,
+  events?: (monitor.changes.detected | monitor.run.completed | monitor.paused | monitor.created)[],
+  secret?: string
+} | null | null
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Opaque ID with the prefix `mon_` |
+| `object` | `monitor \| string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `goal` | `string \| null` | No | The changes you want the monitor to report. The service returns an empty string if you do not set a goal. |
+| `targets` | `object[] \| null` | No | The targets for one monitor. An Agent monitor has exactly one target. |
+| `schedule` | `object \| null` | No | When a monitor runs. New types may be added. |
+| `webhook` | `object \| null` | No | — |
+| `metadata` | `object \| null` | No | Up to 16 key value pairs; keys 1 to 64 characters, values up to 512 characters (Unicode code points, valid UTF-8). Echoed on every webhook. |
+| `allow_backfill` | `boolean \| null` | No | Present and `true` when the monitor was created with `allow_backfill`. |
+| `status` | `active \| paused \| string \| null` | No | `active` monitors run on their schedule; `paused` ones don't run until resumed. Whether a run is in flight is `current_run_id`, not the status. New statuses may be added; treat an unknown one as not running on its schedule. |
+| `pause_reason` | `user \| insufficient_credits \| org_policy \| webhook_failing \| source_failing \| string \| null` | No | Only while `paused` |
+| `current_run_id` | `string \| null` | No | The queued or running run |
+| `next_run_at` | `string \| null` | No | Omitted while paused |
+| `last_run` | `object \| null` | No | The last finished run |
+| `created_at` | `string \| null` | No | RFC 3339 in UTC with whole seconds, for example `2026-11-12T09:00:41Z`. |
+| `updated_at` | `string \| null` | No | RFC 3339 in UTC with whole seconds, for example `2026-11-12T09:00:41Z`. |
+
+<AccordionGroup>
+<Accordion title="targets full type">
+
+```text
+(
+  {
+    type?: search | string | null,
+    query?: string | null,
+    max_results?: number | null,
+    filters?: any | null,
+    judge?: any | null
+  } | {
+    type?: page | string | null,
+    url?: string | null,
+    judge?: any | null
+  } | {
+    type?: agent | string | null,
+    input?: string | null,
+    effort?: string | null,
+    profile?: any | null,
+    filters?: any | null
+  } | null
+)[] | null
+```
+</Accordion>
+
+<Accordion title="schedule full type">
+
+```text
+{
+  type?: interval | string | null,
+  interval?: string | null
+} | {
+  type?: cron | string | null,
+  cron?: string | null,
+  timezone?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="webhook full type">
+
+```text
+{
+  url?: string | null,
+  events?: (monitor.changes.detected | monitor.run.completed | monitor.paused | monitor.created | string | null)[] | null,
+  secret?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="last_run full type">
+
+```text
+{
+  id?: string | null,
+  status?: queued | running | succeeded | failed | skipped | string | null,
+  change_count?: number | null,
+  finished_at?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`monitors.delete`
+
+Delete a monitor with its run history and saved state. This can't be undone; monitors.pause keeps them.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.perplexityai.api.monitors.delete({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `monitor_id` | `string` | Yes | Monitor identifier (mon_...) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `object` | `monitor \| string \| null` | No | — |
+| `deleted` | `boolean \| null` | No | — |
+
+
+
+---
+
+## get
+
+`monitors.get`
+
+Get a monitor: settings, status, next run and last finished run. A paused one says why in pause_reason.
+
+**Risk:** `read`
+
+```ts
+await corsair.perplexityai.api.monitors.get({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `monitor_id` | `string` | Yes | Monitor identifier (mon_...) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Opaque ID with the prefix `mon_` |
+| `object` | `monitor \| string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `goal` | `string \| null` | No | The changes you want the monitor to report. The service returns an empty string if you do not set a goal. |
+| `targets` | `object[] \| null` | No | The targets for one monitor. An Agent monitor has exactly one target. |
+| `schedule` | `object \| null` | No | When a monitor runs. New types may be added. |
+| `webhook` | `object \| null` | No | — |
+| `metadata` | `object \| null` | No | Up to 16 key value pairs; keys 1 to 64 characters, values up to 512 characters (Unicode code points, valid UTF-8). Echoed on every webhook. |
+| `allow_backfill` | `boolean \| null` | No | Present and `true` when the monitor was created with `allow_backfill`. |
+| `status` | `active \| paused \| string \| null` | No | `active` monitors run on their schedule; `paused` ones don't run until resumed. Whether a run is in flight is `current_run_id`, not the status. New statuses may be added; treat an unknown one as not running on its schedule. |
+| `pause_reason` | `user \| insufficient_credits \| org_policy \| webhook_failing \| source_failing \| string \| null` | No | Only while `paused` |
+| `current_run_id` | `string \| null` | No | The queued or running run |
+| `next_run_at` | `string \| null` | No | Omitted while paused |
+| `last_run` | `object \| null` | No | The last finished run |
+| `created_at` | `string \| null` | No | RFC 3339 in UTC with whole seconds, for example `2026-11-12T09:00:41Z`. |
+| `updated_at` | `string \| null` | No | RFC 3339 in UTC with whole seconds, for example `2026-11-12T09:00:41Z`. |
+
+<AccordionGroup>
+<Accordion title="targets full type">
+
+```text
+(
+  {
+    type?: search | string | null,
+    query?: string | null,
+    max_results?: number | null,
+    filters?: any | null,
+    judge?: any | null
+  } | {
+    type?: page | string | null,
+    url?: string | null,
+    judge?: any | null
+  } | {
+    type?: agent | string | null,
+    input?: string | null,
+    effort?: string | null,
+    profile?: any | null,
+    filters?: any | null
+  } | null
+)[] | null
+```
+</Accordion>
+
+<Accordion title="schedule full type">
+
+```text
+{
+  type?: interval | string | null,
+  interval?: string | null
+} | {
+  type?: cron | string | null,
+  cron?: string | null,
+  timezone?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="webhook full type">
+
+```text
+{
+  url?: string | null,
+  events?: (monitor.changes.detected | monitor.run.completed | monitor.paused | monitor.created | string | null)[] | null,
+  secret?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="last_run full type">
+
+```text
+{
+  id?: string | null,
+  status?: queued | running | succeeded | failed | skipped | string | null,
+  change_count?: number | null,
+  finished_at?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getRun
+
+`monitors.getRun`
+
+Get one run of a monitor: status, what it found and page errors.
+
+**Risk:** `read`
+
+```ts
+await corsair.perplexityai.api.monitors.getRun({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `monitor_id` | `string` | Yes | Monitor identifier (mon_...) |
+| `run_id` | `string` | Yes | Run identifier (run_...) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Opaque ID with the prefix `run_` |
+| `object` | `monitor.run \| string \| null` | No | — |
+| `monitor_id` | `string \| null` | No | — |
+| `trigger` | `schedule \| manual \| string \| null` | No | What started the run. New triggers may be added; accept unknown values. |
+| `status` | `queued \| running \| succeeded \| failed \| skipped \| string \| null` | No | `queued` is a manual run that has not started. `skipped` is a run that did not start, including a queued run cancelled by pausing the monitor. New statuses may be added; treat an unknown one as not finished. |
+| `window` | `object \| null` | No | Omitted while the run is `queued` |
+| `counts` | `object \| null` | No | — |
+| `usage` | `object \| null` | No | Search and Page runs report nonzero usage only when they succeed. A successful Search run counts as one run for billing. A successful Page run counts each fetched URL that qualifies. An Agent run can report an Agent API cost even if the run fails. |
+| `changes` | `object[] \| null` | No | — |
+| `target_errors` | `object[] \| null` | No | — |
+| `error` | `object \| null` | No | Only on `failed` and `skipped` runs |
+| `created_at` | `string \| null` | No | RFC 3339 in UTC with whole seconds, for example `2026-11-12T09:00:41Z`. |
+| `finished_at` | `string \| null` | No | Omitted until the run ends |
+
+<AccordionGroup>
+<Accordion title="window full type">
+
+```text
+{
+  from?: string | null,
+  to?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="counts full type">
+
+```text
+{
+  candidates?: number | null,
+  changes?: number | null,
+  errors?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="usage full type">
+
+```text
+{
+  fetched_urls?: number | null,
+  cost?: {
+    total_cost?: number | null,
+    currency?: USD | string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="changes full type">
+
+```text
+(
+  {
+    id?: string | null,
+    type?: search_result | string | null,
+    url?: string | null,
+    title?: string | null,
+    confidence?: number | null,
+    snippet?: string | null,
+    published_at?: string | null,
+    last_updated_at?: string | null
+  } | {
+    id?: string | null,
+    type?: page_change | string | null,
+    url?: string | null,
+    title?: string | null,
+    confidence?: number | null,
+    diff?: any | null,
+    previous_fetched_at?: string | null,
+    fetched_at?: string | null
+  } | {
+    id?: string | null,
+    type?: agent_update | string | null,
+    url?: string | null,
+    title?: string | null,
+    confidence?: number | null,
+    text?: string | null,
+    sources?: (any | null)[] | null
+  } | null
+)[] | null
+```
+</Accordion>
+
+<Accordion title="target_errors full type">
+
+```text
+(
+  {
+    type?: page | string | null,
+    url?: string | null,
+    code?: invalid_url | blocked | no_content | load_failed | timeout | fetch_unavailable | http_status | string | null,
+    status_code?: number | null,
+    message?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+
+<Accordion title="error full type">
+
+```text
+{
+  code?: gate_unavailable | detect_failed | judge_failed | source_failed | notify_failed | timed_out | string | null,
+  skip_reason?: user | insufficient_credits | org_policy | webhook_failing | source_failing | string | null,
+  message?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`monitors.list`
+
+List monitors, newest first.
+
+**Risk:** `read`
+
+```ts
+await corsair.perplexityai.api.monitors.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | Maximum number of objects to return. Values above 100 are treated as 100. |
+| `after` | `string` | No | Id to start after, the last `data[].id` of the previous page |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `list \| string \| null` | No | — |
+| `data` | `object[] \| null` | No | — |
+| `has_more` | `boolean \| null` | No | Pass the last `data[].id` as `after` for the next page |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+(
+  {
+    id?: string | null,
+    object?: monitor | string | null,
+    name?: string | null,
+    goal?: string | null,
+    targets?: (any | any | any | null)[] | null,
+    schedule?: any | any | null,
+    webhook?: {
+      url?: string | null,
+      events?: (monitor.changes.detected | monitor.run.completed | monitor.paused | monitor.created | string | null)[] | null,
+      secret?: string | null
+    } | null,
+    metadata?: {
+    } | null,
+    allow_backfill?: boolean | null,
+    status?: active | paused | string | null,
+    pause_reason?: user | insufficient_credits | org_policy | webhook_failing | source_failing | string | null,
+    current_run_id?: string | null,
+    next_run_at?: string | null,
+    last_run?: {
+      id?: string | null,
+      status?: queued | running | succeeded | failed | skipped | string | null,
+      change_count?: number | null,
+      finished_at?: string | null
+    } | null,
+    created_at?: string | null,
+    updated_at?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listRuns
+
+`monitors.listRuns`
+
+List a monitor's runs with what each found (changes) and page errors, newest first. Kept 90 days.
+
+**Risk:** `read`
+
+```ts
+await corsair.perplexityai.api.monitors.listRuns({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `monitor_id` | `string` | Yes | Monitor identifier (mon_...) |
+| `limit` | `number` | No | Maximum number of objects to return. Values above 100 are treated as 100. |
+| `after` | `string` | No | Id to start after, the last `data[].id` of the previous page |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `list \| string \| null` | No | — |
+| `data` | `object[] \| null` | No | — |
+| `has_more` | `boolean \| null` | No | Pass the last `data[].id` as `after` for the next page |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+(
+  {
+    id?: string | null,
+    object?: monitor.run | string | null,
+    monitor_id?: string | null,
+    trigger?: schedule | manual | string | null,
+    status?: queued | running | succeeded | failed | skipped | string | null,
+    window?: {
+      from?: string | null,
+      to?: string | null
+    } | null,
+    counts?: {
+      candidates?: number | null,
+      changes?: number | null,
+      errors?: number | null
+    } | null,
+    usage?: {
+      fetched_urls?: number | null,
+      cost?: any | null
+    } | null,
+    changes?: (any | any | any | null)[] | null,
+    target_errors?: (any | null)[] | null,
+    error?: {
+      code?: gate_unavailable | detect_failed | judge_failed | source_failed | notify_failed | timed_out | string | null,
+      skip_reason?: user | insufficient_credits | org_policy | webhook_failing | source_failing | string | null,
+      message?: string | null
+    } | null,
+    created_at?: string | null,
+    finished_at?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## pause
+
+`monitors.pause`
+
+Stop a monitor's scheduled runs and keep its state. A run already going finishes. State is kept 90 days.
+
+**Risk:** `write`
+
+```ts
+await corsair.perplexityai.api.monitors.pause({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `monitor_id` | `string` | Yes | Monitor identifier (mon_...) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Opaque ID with the prefix `mon_` |
+| `object` | `monitor \| string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `goal` | `string \| null` | No | The changes you want the monitor to report. The service returns an empty string if you do not set a goal. |
+| `targets` | `object[] \| null` | No | The targets for one monitor. An Agent monitor has exactly one target. |
+| `schedule` | `object \| null` | No | When a monitor runs. New types may be added. |
+| `webhook` | `object \| null` | No | — |
+| `metadata` | `object \| null` | No | Up to 16 key value pairs; keys 1 to 64 characters, values up to 512 characters (Unicode code points, valid UTF-8). Echoed on every webhook. |
+| `allow_backfill` | `boolean \| null` | No | Present and `true` when the monitor was created with `allow_backfill`. |
+| `status` | `active \| paused \| string \| null` | No | `active` monitors run on their schedule; `paused` ones don't run until resumed. Whether a run is in flight is `current_run_id`, not the status. New statuses may be added; treat an unknown one as not running on its schedule. |
+| `pause_reason` | `user \| insufficient_credits \| org_policy \| webhook_failing \| source_failing \| string \| null` | No | Only while `paused` |
+| `current_run_id` | `string \| null` | No | The queued or running run |
+| `next_run_at` | `string \| null` | No | Omitted while paused |
+| `last_run` | `object \| null` | No | The last finished run |
+| `created_at` | `string \| null` | No | RFC 3339 in UTC with whole seconds, for example `2026-11-12T09:00:41Z`. |
+| `updated_at` | `string \| null` | No | RFC 3339 in UTC with whole seconds, for example `2026-11-12T09:00:41Z`. |
+
+<AccordionGroup>
+<Accordion title="targets full type">
+
+```text
+(
+  {
+    type?: search | string | null,
+    query?: string | null,
+    max_results?: number | null,
+    filters?: any | null,
+    judge?: any | null
+  } | {
+    type?: page | string | null,
+    url?: string | null,
+    judge?: any | null
+  } | {
+    type?: agent | string | null,
+    input?: string | null,
+    effort?: string | null,
+    profile?: any | null,
+    filters?: any | null
+  } | null
+)[] | null
+```
+</Accordion>
+
+<Accordion title="schedule full type">
+
+```text
+{
+  type?: interval | string | null,
+  interval?: string | null
+} | {
+  type?: cron | string | null,
+  cron?: string | null,
+  timezone?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="webhook full type">
+
+```text
+{
+  url?: string | null,
+  events?: (monitor.changes.detected | monitor.run.completed | monitor.paused | monitor.created | string | null)[] | null,
+  secret?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="last_run full type">
+
+```text
+{
+  id?: string | null,
+  status?: queued | running | succeeded | failed | skipped | string | null,
+  change_count?: number | null,
+  finished_at?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## resume
+
+`monitors.resume`
+
+Start a paused monitor's schedule again from now. Missed runs are not made up. Every run is billed again.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.perplexityai.api.monitors.resume({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `monitor_id` | `string` | Yes | Monitor identifier (mon_...) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Opaque ID with the prefix `mon_` |
+| `object` | `monitor \| string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `goal` | `string \| null` | No | The changes you want the monitor to report. The service returns an empty string if you do not set a goal. |
+| `targets` | `object[] \| null` | No | The targets for one monitor. An Agent monitor has exactly one target. |
+| `schedule` | `object \| null` | No | When a monitor runs. New types may be added. |
+| `webhook` | `object \| null` | No | — |
+| `metadata` | `object \| null` | No | Up to 16 key value pairs; keys 1 to 64 characters, values up to 512 characters (Unicode code points, valid UTF-8). Echoed on every webhook. |
+| `allow_backfill` | `boolean \| null` | No | Present and `true` when the monitor was created with `allow_backfill`. |
+| `status` | `active \| paused \| string \| null` | No | `active` monitors run on their schedule; `paused` ones don't run until resumed. Whether a run is in flight is `current_run_id`, not the status. New statuses may be added; treat an unknown one as not running on its schedule. |
+| `pause_reason` | `user \| insufficient_credits \| org_policy \| webhook_failing \| source_failing \| string \| null` | No | Only while `paused` |
+| `current_run_id` | `string \| null` | No | The queued or running run |
+| `next_run_at` | `string \| null` | No | Omitted while paused |
+| `last_run` | `object \| null` | No | The last finished run |
+| `created_at` | `string \| null` | No | RFC 3339 in UTC with whole seconds, for example `2026-11-12T09:00:41Z`. |
+| `updated_at` | `string \| null` | No | RFC 3339 in UTC with whole seconds, for example `2026-11-12T09:00:41Z`. |
+
+<AccordionGroup>
+<Accordion title="targets full type">
+
+```text
+(
+  {
+    type?: search | string | null,
+    query?: string | null,
+    max_results?: number | null,
+    filters?: any | null,
+    judge?: any | null
+  } | {
+    type?: page | string | null,
+    url?: string | null,
+    judge?: any | null
+  } | {
+    type?: agent | string | null,
+    input?: string | null,
+    effort?: string | null,
+    profile?: any | null,
+    filters?: any | null
+  } | null
+)[] | null
+```
+</Accordion>
+
+<Accordion title="schedule full type">
+
+```text
+{
+  type?: interval | string | null,
+  interval?: string | null
+} | {
+  type?: cron | string | null,
+  cron?: string | null,
+  timezone?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="webhook full type">
+
+```text
+{
+  url?: string | null,
+  events?: (monitor.changes.detected | monitor.run.completed | monitor.paused | monitor.created | string | null)[] | null,
+  secret?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="last_run full type">
+
+```text
+{
+  id?: string | null,
+  status?: queued | running | succeeded | failed | skipped | string | null,
+  change_count?: number | null,
+  finished_at?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## run
+
+`monitors.run`
+
+Run a monitor once now, beside its schedule. Billed as one run. Follow it with monitors.getRun. Answers 409 while a run is going or the monitor is paused.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.perplexityai.api.monitors.run({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `monitor_id` | `string` | Yes | Monitor identifier (mon_...) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Opaque ID with the prefix `run_` |
+| `object` | `monitor.run \| string \| null` | No | — |
+| `monitor_id` | `string \| null` | No | — |
+| `trigger` | `schedule \| manual \| string \| null` | No | What started the run. New triggers may be added; accept unknown values. |
+| `status` | `queued \| running \| succeeded \| failed \| skipped \| string \| null` | No | `queued` is a manual run that has not started. `skipped` is a run that did not start, including a queued run cancelled by pausing the monitor. New statuses may be added; treat an unknown one as not finished. |
+| `window` | `object \| null` | No | Omitted while the run is `queued` |
+| `counts` | `object \| null` | No | — |
+| `usage` | `object \| null` | No | Search and Page runs report nonzero usage only when they succeed. A successful Search run counts as one run for billing. A successful Page run counts each fetched URL that qualifies. An Agent run can report an Agent API cost even if the run fails. |
+| `changes` | `object[] \| null` | No | — |
+| `target_errors` | `object[] \| null` | No | — |
+| `error` | `object \| null` | No | Only on `failed` and `skipped` runs |
+| `created_at` | `string \| null` | No | RFC 3339 in UTC with whole seconds, for example `2026-11-12T09:00:41Z`. |
+| `finished_at` | `string \| null` | No | Omitted until the run ends |
+
+<AccordionGroup>
+<Accordion title="window full type">
+
+```text
+{
+  from?: string | null,
+  to?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="counts full type">
+
+```text
+{
+  candidates?: number | null,
+  changes?: number | null,
+  errors?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="usage full type">
+
+```text
+{
+  fetched_urls?: number | null,
+  cost?: {
+    total_cost?: number | null,
+    currency?: USD | string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="changes full type">
+
+```text
+(
+  {
+    id?: string | null,
+    type?: search_result | string | null,
+    url?: string | null,
+    title?: string | null,
+    confidence?: number | null,
+    snippet?: string | null,
+    published_at?: string | null,
+    last_updated_at?: string | null
+  } | {
+    id?: string | null,
+    type?: page_change | string | null,
+    url?: string | null,
+    title?: string | null,
+    confidence?: number | null,
+    diff?: any | null,
+    previous_fetched_at?: string | null,
+    fetched_at?: string | null
+  } | {
+    id?: string | null,
+    type?: agent_update | string | null,
+    url?: string | null,
+    title?: string | null,
+    confidence?: number | null,
+    text?: string | null,
+    sources?: (any | null)[] | null
+  } | null
+)[] | null
+```
+</Accordion>
+
+<Accordion title="target_errors full type">
+
+```text
+(
+  {
+    type?: page | string | null,
+    url?: string | null,
+    code?: invalid_url | blocked | no_content | load_failed | timeout | fetch_unavailable | http_status | string | null,
+    status_code?: number | null,
+    message?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+
+<Accordion title="error full type">
+
+```text
+{
+  code?: gate_unavailable | detect_failed | judge_failed | source_failed | notify_failed | timed_out | string | null,
+  skip_reason?: user | insufficient_credits | org_policy | webhook_failing | source_failing | string | null,
+  message?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## testWebhook
+
+`monitors.testWebhook`
+
+Send one signed test event to a monitor's webhook address and return what the receiver answered.
+
+**Risk:** `write`
+
+```ts
+await corsair.perplexityai.api.monitors.testWebhook({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `monitor_id` | `string` | Yes | Monitor identifier (mon_...) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `monitor.webhook_test \| string \| null` | No | — |
+| `event_id` | `string \| null` | No | The test event's `id` and `webhook-id` header |
+| `delivered` | `boolean \| null` | No | The receiver answered 2xx |
+| `status_code` | `number \| null` | No | The receiver's HTTP status; omitted when it never answered |
+| `duration_ms` | `number \| null` | No | Time from sending to the answer or the failure |
+| `error` | `http_status \| timeout \| network_error \| tls_certificate \| blocked_address \| invalid_url \| send_failed \| string \| null` | No | Why the send failed; omitted when delivered. `http_status`: the receiver answered `status_code` (a 3xx too, since redirects are not followed). New values may be added. |
+
+
+
+---
+
+## update
+
+`monitors.update`
+
+Change a monitor. Each field sent replaces the whole old value (targets, schedule, webhook, metadata); fields left out stay. null clears goal, metadata or webhook. A shorter schedule or an agent target costs more. A new webhook secret works beside the old one for 24 hours.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.perplexityai.api.monitors.update({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `monitor_id` | `string` | Yes | Monitor identifier (mon_...) |
+| `name` | `string` | No | — |
+| `goal` | `string \| null` | No | Replace the goal without changing the Search query or Agent task. The service returns an empty string after you clear the goal. |
+| `targets` | `object[]` | No | Use one of these target configurations: - One Search target. - One Agent target. - One to 10 Page targets with distinct URLs. Do not mix target types. |
+| `schedule` | `object` | No | — |
+| `webhook` | `object \| null` | No | — |
+| `metadata` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="targets full type">
+
+```text
+(
+  {
+    type: search,
+    query: string,
+    max_results?: number,
+    filters?: {
+      freshness?: (published | updated)[],
+      include_domains?: string[],
+      exclude_domains?: string[]
+    },
+    judge?: {
+      threshold?: number
+    }
+  } | {
+    type: page,
+    url: string,
+    judge?: {
+      threshold?: number
+    }
+  } | {
+    type: agent,
+    input: string,
+    effort?: string,
+    profile?: {
+      type: custom,
+      id: string,
+      version?: string
+    },
+    filters?: {
+      freshness?: (published | updated)[],
+      include_domains?: string[],
+      exclude_domains?: string[]
+    }
+  }
+)[]
+```
+</Accordion>
+
+<Accordion title="schedule full type">
+
+```text
+{
+  type: interval,
+  interval: string
+} | {
+  type: cron,
+  cron: string,
+  timezone?: string
+}
+```
+</Accordion>
+
+<Accordion title="webhook full type">
+
+```text
+{
+  url: string,
+  events?: (monitor.changes.detected | monitor.run.completed | monitor.paused | monitor.created)[],
+  secret?: string
+} | null | null
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Opaque ID with the prefix `mon_` |
+| `object` | `monitor \| string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `goal` | `string \| null` | No | The changes you want the monitor to report. The service returns an empty string if you do not set a goal. |
+| `targets` | `object[] \| null` | No | The targets for one monitor. An Agent monitor has exactly one target. |
+| `schedule` | `object \| null` | No | When a monitor runs. New types may be added. |
+| `webhook` | `object \| null` | No | — |
+| `metadata` | `object \| null` | No | Up to 16 key value pairs; keys 1 to 64 characters, values up to 512 characters (Unicode code points, valid UTF-8). Echoed on every webhook. |
+| `allow_backfill` | `boolean \| null` | No | Present and `true` when the monitor was created with `allow_backfill`. |
+| `status` | `active \| paused \| string \| null` | No | `active` monitors run on their schedule; `paused` ones don't run until resumed. Whether a run is in flight is `current_run_id`, not the status. New statuses may be added; treat an unknown one as not running on its schedule. |
+| `pause_reason` | `user \| insufficient_credits \| org_policy \| webhook_failing \| source_failing \| string \| null` | No | Only while `paused` |
+| `current_run_id` | `string \| null` | No | The queued or running run |
+| `next_run_at` | `string \| null` | No | Omitted while paused |
+| `last_run` | `object \| null` | No | The last finished run |
+| `created_at` | `string \| null` | No | RFC 3339 in UTC with whole seconds, for example `2026-11-12T09:00:41Z`. |
+| `updated_at` | `string \| null` | No | RFC 3339 in UTC with whole seconds, for example `2026-11-12T09:00:41Z`. |
+
+<AccordionGroup>
+<Accordion title="targets full type">
+
+```text
+(
+  {
+    type?: search | string | null,
+    query?: string | null,
+    max_results?: number | null,
+    filters?: any | null,
+    judge?: any | null
+  } | {
+    type?: page | string | null,
+    url?: string | null,
+    judge?: any | null
+  } | {
+    type?: agent | string | null,
+    input?: string | null,
+    effort?: string | null,
+    profile?: any | null,
+    filters?: any | null
+  } | null
+)[] | null
+```
+</Accordion>
+
+<Accordion title="schedule full type">
+
+```text
+{
+  type?: interval | string | null,
+  interval?: string | null
+} | {
+  type?: cron | string | null,
+  cron?: string | null,
+  timezone?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="webhook full type">
+
+```text
+{
+  url?: string | null,
+  events?: (monitor.changes.detected | monitor.run.completed | monitor.paused | monitor.created | string | null)[] | null,
+  secret?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="last_run full type">
+
+```text
+{
+  id?: string | null,
+  status?: queued | running | succeeded | failed | skipped | string | null,
+  change_count?: number | null,
+  finished_at?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
