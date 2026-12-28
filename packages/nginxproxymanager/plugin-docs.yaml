@@ -1,0 +1,309 @@
+displayName: Nginx Proxy Manager
+domain: nginxproxymanager.com
+description: 'Look after Nginx Proxy Manager on your own server: put an app in your network online under a name
+  of yours, send names or paths somewhere else, get and renew certificates, decide who gets in with access lists,
+  open ports, and see in the logs why something does not work.'
+category: cloud
+readmeAuthLine: 'Use the address, the email and the password that you open Nginx Proxy Manager with in a browser,
+  such as https://npm.example.org. It has no API keys. Corsair has to reach your own server over HTTPS, with a certificate
+  it can check. For Corsair Cloud, that means from the internet, for example through a proxy host for port 81 or
+  a tunnel. Never open port 81 itself to the internet: it has no HTTPS. An access list with a password in front
+  of the address does not work, and neither does a user with two-factor sign-in, so make a user of its own for Corsair.'
+recommendedAuth: api_key
+connect:
+  fields:
+    base_url:
+      required: true
+      label: Server address
+      placeholder: https://npm.example.org
+    username:
+      required: true
+      label: Email
+      placeholder: The one you sign in with
+    api_key:
+      required: true
+      label: Password
+      placeholder: The password of this user
+  check:
+    op: account.get
+overviewNote: 'Use the address, the email and the password that you open Nginx Proxy Manager with in a browser,
+  such as https://npm.example.org. It has no API keys. Corsair has to reach your own server over HTTPS, with a certificate
+  it can check. For Corsair Cloud, that means from the internet, for example through a proxy host for port 81 or
+  a tunnel. Never open port 81 itself to the internet: it has no HTTPS. An access list with a password in front
+  of the address does not work, and neither does a user with two-factor sign-in, so make a user of its own for Corsair.
+
+
+  Made for Nginx Proxy Manager 2.17, tested on 2.17.1. What the login may do depends on its user: an admin can do
+  everything, others what their permissions say. Lists of users, changes and logs need an admin. For looking only,
+  make a user with the permission to view. Nginx Proxy Manager saves a change also when nginx cannot work with it,
+  and then takes the host offline. So each change is checked first and read again, online tells whether nginx took
+  it, and problem why not. Changes to the host, stream, access list, certificate and user that Corsair itself comes
+  through are refused, because they could cut the connection: make them in the browser. nginx directives can be
+  set for proxy hosts only, and only ordinary ones such as client_max_body_size. Passwords, keys and logins of DNS
+  providers are never shown. Fields without a value are left out of a reply. Times are those of the clock of the
+  server.
+
+
+  [Nginx Proxy Manager API reference](https://nginxproxymanager.com/guide/)'
+examples:
+  read:
+    path: proxyHosts.list
+    title: See which apps are online
+    args:
+      contains: example.org
+  write:
+    path: proxyHosts.create
+    title: Put an app online
+    args:
+      domain_names:
+      - app.example.org
+      forward_scheme: http
+      forward_host: 192.168.1.20
+      forward_port: 8080
+      access_list_id: 900003
+apiExamples:
+  auditLog.list:
+    args:
+      action: deleted
+      limit: 20
+  auditLog.get:
+    args:
+      entry_id: 120
+  logs.listSources:
+    args: {}
+  logs.read:
+    args:
+      source: proxy_host
+      host_id: 1
+      channel: error
+      lines: 50
+  accessLists.list:
+    args: {}
+  accessLists.create:
+    args:
+      name: Family
+      satisfy_any: false
+      users:
+      - username: kim
+        password: correct horse battery
+      rules:
+      - directive: allow
+        address: 192.168.1.0/24
+  accessLists.get:
+    args:
+      list_id: 3
+  accessLists.update:
+    args:
+      list_id: 900003
+      satisfy_any: false
+  accessLists.setRules:
+    args:
+      list_id: 900003
+      rules:
+      - directive: allow
+        address: 192.168.1.0/24
+  accessLists.saveUser:
+    args:
+      list_id: 900003
+      username: kim
+      password: correct horse battery
+  accessLists.removeUser:
+    args:
+      list_id: 900003
+      username: kim
+  accessLists.delete:
+    args:
+      list_id: 900003
+  certificates.list:
+    args:
+      expires_within_days: 30
+  certificates.request:
+    args:
+      domain_names:
+      - '*.example.org'
+      dns:
+        provider: cloudflare
+        credentials: dns_cloudflare_api_token = your-token
+  certificates.addCustom:
+    args:
+      name: Office certificate
+      certificate: '-----BEGIN CERTIFICATE-----
+
+        MIIB
+
+        -----END CERTIFICATE-----'
+      certificate_key: '-----BEGIN PRIVATE KEY-----
+
+        MIIE
+
+        -----END PRIVATE KEY-----'
+  certificates.listDnsProviders:
+    args: {}
+  certificates.get:
+    args:
+      certificate_id: 4
+  certificates.delete:
+    args:
+      certificate_id: 900004
+  certificates.renew:
+    args:
+      certificate_id: 900004
+  certificates.replaceCustom:
+    args:
+      certificate_id: 900004
+      certificate: '-----BEGIN CERTIFICATE-----
+
+        MIIB
+
+        -----END CERTIFICATE-----'
+      certificate_key: '-----BEGIN PRIVATE KEY-----
+
+        MIIE
+
+        -----END PRIVATE KEY-----'
+  proxyHosts.list:
+    args:
+      online: false
+  proxyHosts.create:
+    args:
+      domain_names:
+      - app.example.org
+      forward_scheme: http
+      forward_host: 192.168.1.20
+      forward_port: 8080
+      access_list_id: 900003
+  proxyHosts.get:
+    args:
+      host_id: 5
+  proxyHosts.update:
+    args:
+      host_id: 900005
+      forward_port: 8080
+      access_list_id: 900003
+      certificate_id: 900004
+      allow_websocket_upgrade: true
+  proxyHosts.saveLocation:
+    args:
+      host_id: 900005
+      path: /api
+      forward_port: 8081
+      access_list_id: 900003
+      forward_scheme: http
+      forward_host: 192.168.1.20
+  proxyHosts.deleteLocation:
+    args:
+      host_id: 900005
+      path: /api
+  proxyHosts.delete:
+    args:
+      host_id: 900005
+  proxyHosts.enable:
+    args:
+      host_id: 900005
+  proxyHosts.disable:
+    args:
+      host_id: 900005
+  redirectionHosts.list:
+    args: {}
+  redirectionHosts.create:
+    args:
+      domain_names:
+      - app.example.org
+      forward_scheme: auto
+      forward_domain_name: www.example.org
+      forward_http_code: 302
+      preserve_path: true
+  redirectionHosts.get:
+    args:
+      host_id: 5
+  redirectionHosts.update:
+    args:
+      host_id: 900005
+      forward_http_code: 302
+      certificate_id: 900004
+      preserve_path: true
+  redirectionHosts.delete:
+    args:
+      host_id: 900005
+  redirectionHosts.enable:
+    args:
+      host_id: 900005
+  redirectionHosts.disable:
+    args:
+      host_id: 900005
+  notFoundHosts.list:
+    args: {}
+  notFoundHosts.create:
+    args:
+      domain_names:
+      - app.example.org
+  notFoundHosts.get:
+    args:
+      host_id: 5
+  notFoundHosts.update:
+    args:
+      host_id: 900005
+      certificate_id: 900004
+      ssl_forced: true
+  notFoundHosts.delete:
+    args:
+      host_id: 900005
+  notFoundHosts.enable:
+    args:
+      host_id: 900005
+  notFoundHosts.disable:
+    args:
+      host_id: 900005
+  streams.list:
+    args: {}
+  streams.create:
+    args:
+      incoming_port: 5432
+      forwarding_host: 192.168.1.20
+      forwarding_port: 5432
+      tcp_forwarding: true
+      udp_forwarding: false
+  streams.get:
+    args:
+      stream_id: 5
+  streams.update:
+    args:
+      stream_id: 900005
+      forwarding_port: 5433
+      certificate_id: 900004
+  streams.delete:
+    args:
+      stream_id: 900005
+  streams.enable:
+    args:
+      stream_id: 900005
+  streams.disable:
+    args:
+      stream_id: 900005
+  server.getCounts:
+    args: {}
+  server.getVersion:
+    args: {}
+  users.list:
+    args: {}
+  users.get:
+    args:
+      user_id: 2
+  users.update:
+    args:
+      user_id: 900002
+      nickname: Kim
+  users.delete:
+    args:
+      user_id: 900002
+  users.setPermissions:
+    args:
+      user_id: 900002
+      proxy_hosts: view
+  defaultSite.get:
+    args: {}
+  defaultSite.set:
+    args:
+      page: congratulations
+  account.get:
+    args: {}

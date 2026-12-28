@@ -1,0 +1,3037 @@
+---
+title: "Nginx Proxy Manager API reference"
+sidebarTitle: "API"
+description: "API reference for Nginx Proxy Manager: every `nginxproxymanager.api.*` operation with input and output types."
+---
+
+<Info>
+**New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## Access Lists
+
+### create
+
+`accessLists.create`
+
+Makes an access list, which lets only some people or addresses in. It protects nothing until a proxy host uses it.
+
+**Risk:** `write`
+
+```ts
+await corsair.nginxproxymanager.api.accessLists.create({
+	name: 'Family',
+	satisfy_any: false,
+	users: [{ username: 'kim', password: 'correct horse battery' }],
+	rules: [{ directive: 'allow', address: '192.168.1.0/24' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Name |
+| `satisfy_any` | `boolean` | Yes | true lets in who has a password OR comes from an allowed address. false asks for both, if there are users and rules |
+| `pass_auth` | `boolean` | No | true hands the name and the password on to the app behind it. false if left out |
+| `users` | `object[]` | No | Who gets in with a password |
+| `rules` | `object[]` | No | Rules for addresses. The first one that fits counts, and who fits none is refused |
+
+<AccordionGroup>
+<Accordion title="users full type">
+
+```text
+{
+  username: string,
+  password: string
+}[]
+```
+</Accordion>
+
+<Accordion title="rules full type">
+
+```text
+{
+  directive: allow | deny,
+  address: string | string | string | string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `list_id` | `number \| string` | Yes | — |
+| `name` | `string \| number \| null` | No | — |
+| `satisfy_any` | `boolean \| number \| string \| null` | No | — |
+| `pass_auth` | `boolean \| number \| string \| null` | No | — |
+| `users` | `(string \| number)[] \| null` | No | — |
+| `rules` | `object[] \| null` | No | — |
+| `owner_id` | `number \| string \| null` | No | — |
+| `owner` | `string \| number \| null` | No | — |
+| `created_on` | `string \| number \| null` | No | — |
+| `modified_on` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="rules full type">
+
+```text
+{
+  directive?: string | number | null,
+  address?: string | number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### delete
+
+`accessLists.delete`
+
+Deletes an access list. It is refused while a proxy host uses it, because that host would then be open to everybody.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.nginxproxymanager.api.accessLists.delete({ list_id: 900003 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `list_id` | `string \| number` | Yes | Id of the access list |
+
+
+
+**Output:** `null`
+
+
+---
+
+### get
+
+`accessLists.get`
+
+Reads one access list: its rules in their order, the names of its users, and the proxy hosts that use it. Passwords are never shown.
+
+**Risk:** `read`
+
+```ts
+await corsair.nginxproxymanager.api.accessLists.get({ list_id: 3 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `list_id` | `string \| number` | Yes | Id of the access list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `list_id` | `number \| string \| null` | No | — |
+| `name` | `string \| number \| null` | No | — |
+| `satisfy_any` | `boolean \| number \| string \| null` | No | — |
+| `pass_auth` | `boolean \| number \| string \| null` | No | — |
+| `users` | `(string \| number)[] \| null` | No | — |
+| `rules` | `object[] \| null` | No | — |
+| `owner_id` | `number \| string \| null` | No | — |
+| `owner` | `string \| number \| null` | No | — |
+| `created_on` | `string \| number \| null` | No | — |
+| `modified_on` | `string \| number \| null` | No | — |
+| `proxy_hosts` | `object[] \| null` | No | — |
+| `hidden_proxy_hosts` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="rules full type">
+
+```text
+{
+  directive?: string | number | null,
+  address?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="proxy_hosts full type">
+
+```text
+{
+  host_id?: number | string | null,
+  domain_names?: (string | number)[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### list
+
+`accessLists.list`
+
+Lists the access lists, by name, with how many proxy hosts use each.
+
+**Risk:** `read`
+
+```ts
+await corsair.nginxproxymanager.api.accessLists.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contains` | `string` | No | Only those with this text in the name |
+| `limit` | `number` | No | Most access lists to give, 100 if left out |
+| `offset` | `number` | No | How many to skip |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `total` | `number \| string \| null` | No | — |
+| `access_lists` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="access_lists full type">
+
+```text
+{
+  list_id?: number | string | null,
+  name?: string | number | null,
+  satisfy_any?: boolean | number | string | null,
+  pass_auth?: boolean | number | string | null,
+  owner_id?: number | string | null,
+  owner?: string | number | null,
+  created_on?: string | number | null,
+  modified_on?: string | number | null,
+  users?: number | string | null,
+  rules?: number | string | null,
+  proxy_hosts?: number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### removeUser
+
+`accessLists.removeUser`
+
+Removes a user from an access list. When that was the last one, the address rules alone decide, and NO PASSWORD IS ASKED any more.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.nginxproxymanager.api.accessLists.removeUser({ list_id: 900003, username: 'kim' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `list_id` | `string \| number` | Yes | Id of the access list |
+| `username` | `string` | Yes | Name, as accessLists.get shows it |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `list_id` | `number \| string \| null` | No | — |
+| `name` | `string \| number \| null` | No | — |
+| `satisfy_any` | `boolean \| number \| string \| null` | No | — |
+| `pass_auth` | `boolean \| number \| string \| null` | No | — |
+| `users` | `(string \| number)[] \| null` | No | — |
+| `rules` | `JsonValue[] \| null` | No | — |
+| `owner_id` | `number \| string \| null` | No | — |
+| `owner` | `string \| number \| null` | No | — |
+| `created_on` | `string \| number \| null` | No | — |
+| `modified_on` | `string \| number \| null` | No | — |
+| `changed` | `boolean \| number \| string` | Yes | — |
+
+
+
+---
+
+### saveUser
+
+`accessLists.saveUser`
+
+Adds a user to an access list, or gives one a new password. The others stay.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.nginxproxymanager.api.accessLists.saveUser({ list_id: 900003, username: 'kim', password: 'correct horse battery' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `list_id` | `string \| number` | Yes | Id of the access list |
+| `username` | `string` | Yes | Name to sign in with |
+| `password` | `string` | Yes | Password, with 8 characters or more |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `list_id` | `number \| string \| null` | No | — |
+| `username` | `string \| number` | Yes | — |
+| `added` | `boolean \| number \| string \| null` | No | — |
+
+
+
+---
+
+### setRules
+
+`accessLists.setRules`
+
+Replaces the address rules of an access list. All proxy hosts that use it follow at once. Without rules and with users, a password alone lets in from everywhere.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.nginxproxymanager.api.accessLists.setRules({
+	list_id: 900003,
+	rules: [{ directive: 'allow', address: '192.168.1.0/24' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `list_id` | `string \| number` | Yes | Id of the access list |
+| `rules` | `object[]` | Yes | All rules, in their order. The first one that fits counts, and who fits none is refused. An empty list takes them away, which needs at least one user |
+
+<AccordionGroup>
+<Accordion title="rules full type">
+
+```text
+{
+  directive: allow | deny,
+  address: string | string | string | string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `list_id` | `number \| string \| null` | No | — |
+| `name` | `string \| number \| null` | No | — |
+| `satisfy_any` | `boolean \| number \| string \| null` | No | — |
+| `pass_auth` | `boolean \| number \| string \| null` | No | — |
+| `users` | `(string \| number)[] \| null` | No | — |
+| `rules` | `object[] \| null` | No | — |
+| `owner_id` | `number \| string \| null` | No | — |
+| `owner` | `string \| number \| null` | No | — |
+| `created_on` | `string \| number \| null` | No | — |
+| `modified_on` | `string \| number \| null` | No | — |
+| `changed` | `boolean \| number \| string` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="rules full type">
+
+```text
+{
+  directive?: string | number | null,
+  address?: string | number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### update
+
+`accessLists.update`
+
+Changes the name of an access list, or how its users and rules work together. All proxy hosts that use it follow at once.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.nginxproxymanager.api.accessLists.update({ list_id: 900003, satisfy_any: false });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `list_id` | `string \| number` | Yes | Id of the access list |
+| `name` | `string` | No | New name |
+| `satisfy_any` | `boolean` | No | true lets in who has a password OR comes from an allowed address. false asks for both, if there are users and rules |
+| `pass_auth` | `boolean` | No | true hands the name and the password on to the app behind it |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `list_id` | `number \| string \| null` | No | — |
+| `name` | `string \| number \| null` | No | — |
+| `satisfy_any` | `boolean \| number \| string \| null` | No | — |
+| `pass_auth` | `boolean \| number \| string \| null` | No | — |
+| `users` | `(string \| number)[] \| null` | No | — |
+| `rules` | `object[] \| null` | No | — |
+| `owner_id` | `number \| string \| null` | No | — |
+| `owner` | `string \| number \| null` | No | — |
+| `created_on` | `string \| number \| null` | No | — |
+| `modified_on` | `string \| number \| null` | No | — |
+| `changed` | `boolean \| number \| string` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="rules full type">
+
+```text
+{
+  directive?: string | number | null,
+  address?: string | number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Account
+
+### get
+
+`account.get`
+
+Reads which user is connected and what this user may do. Start here when something is refused.
+
+**Risk:** `read`
+
+```ts
+await corsair.nginxproxymanager.api.account.get({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id` | `number \| string \| null` | No | — |
+| `name` | `string \| number \| null` | No | — |
+| `nickname` | `string \| number \| null` | No | — |
+| `email` | `string \| number \| null` | No | — |
+| `admin` | `boolean \| number \| string \| null` | No | — |
+| `is_disabled` | `boolean \| number \| string \| null` | No | — |
+| `created_on` | `string \| number \| null` | No | — |
+| `modified_on` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## Audit Log
+
+### get
+
+`auditLog.get`
+
+Reads one change with the values that were saved. Passwords, keys and logins are left out.
+
+**Risk:** `read`
+
+```ts
+await corsair.nginxproxymanager.api.auditLog.get({ entry_id: 120 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `entry_id` | `string \| number` | Yes | Id of the change, from auditLog.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `entry_id` | `number \| string \| null` | No | — |
+| `at` | `string \| number \| null` | No | — |
+| `action` | `string \| number \| null` | No | — |
+| `object_type` | `string \| number \| null` | No | — |
+| `object_id` | `number \| string \| null` | No | — |
+| `object` | `string \| number \| null` | No | — |
+| `user_id` | `number \| string \| null` | No | — |
+| `user` | `string \| number \| null` | No | — |
+| `values` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="values full type">
+
+```text
+{
+  domain_names?: (string | number)[] | null,
+  forward_scheme?: string | number | null,
+  forward_host?: string | number | null,
+  forward_port?: number | string | null,
+  allow_websocket_upgrade?: boolean | number | string | null,
+  block_exploits?: boolean | number | string | null,
+  caching_enabled?: boolean | number | string | null,
+  trust_forwarded_proto?: boolean | number | string | null,
+  ssl_forced?: boolean | number | string | null,
+  http2_support?: boolean | number | string | null,
+  hsts_enabled?: boolean | number | string | null,
+  hsts_subdomains?: boolean | number | string | null,
+  locations?: {
+    path?: string | number | null,
+    forward_scheme?: string | number | null,
+    forward_host?: string | number | null,
+    forward_port?: number | string | null
+  }[] | null,
+  advanced_config?: string | number | null,
+  owner_id?: number | string | null,
+  owner?: string | number | null,
+  created_on?: string | number | null,
+  modified_on?: string | number | null,
+  name?: string | number | null,
+  nickname?: string | number | null,
+  email?: string | number | null,
+  admin?: boolean | number | string | null,
+  is_disabled?: boolean | number | string | null,
+  permissions?: {
+    visibility?: string | number | null,
+    proxy_hosts?: string | number | null,
+    redirection_hosts?: string | number | null,
+    dead_hosts?: string | number | null,
+    streams?: string | number | null,
+    access_lists?: string | number | null,
+    certificates?: string | number | null
+  } | null,
+  satisfy_any?: boolean | number | string | null,
+  pass_auth?: boolean | number | string | null,
+  users?: (string | number)[] | null,
+  rules?: {
+    directive?: string | number | null,
+    address?: string | number | null
+  }[] | null,
+  incoming_port?: number | string | null,
+  forwarding_host?: string | number | null,
+  forwarding_port?: number | string | null,
+  tcp_forwarding?: boolean | number | string | null,
+  udp_forwarding?: boolean | number | string | null,
+  forward_domain_name?: string | number | null,
+  forward_http_code?: number | string | null,
+  preserve_path?: boolean | number | string | null,
+  from?: string | number | null,
+  expires_on?: string | number | null,
+  dns_provider?: string | number | null,
+  access_list_id?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### list
+
+`auditLog.list`
+
+Lists who changed what, newest first. The server gives the last 100 changes only.
+
+**Risk:** `read`
+
+```ts
+await corsair.nginxproxymanager.api.auditLog.list({ action: 'deleted', limit: 20 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `action` | `created \| updated \| deleted \| enabled \| disabled \| renewed` | No | Only this kind of change |
+| `object_type` | `proxy-host \| redirection-host \| dead-host \| stream \| access-list \| certificate \| user` | No | Only changes to this kind of thing |
+| `user_id` | `number` | No | Only what this user did, from users.list |
+| `limit` | `number` | No | Most changes to give, 50 if left out |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `changes` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="changes full type">
+
+```text
+{
+  entry_id?: number | string | null,
+  at?: string | number | null,
+  action?: string | number | null,
+  object_type?: string | number | null,
+  object_id?: number | string | null,
+  object?: string | number | null,
+  user_id?: number | string | null,
+  user?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Certificates
+
+### addCustom
+
+`certificates.addCustom`
+
+Saves a certificate of your own with its key. No host uses it until you choose it there.
+
+**Risk:** `write`
+
+```ts
+await corsair.nginxproxymanager.api.certificates.addCustom({ name: 'Office certificate', certificate: '-----BEGIN CERTIFICATE-----\nMIIB\n-----END CERTIFICATE-----', certificate_key: '-----BEGIN PRIVATE KEY-----\nMIIE\n-----END PRIVATE KEY-----' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Name |
+| `certificate` | `string` | Yes | Text of the certificate |
+| `certificate_key` | `string` | Yes | Text of its private key, without a passphrase |
+| `intermediate_certificate` | `string` | No | Text of the certificates between it and the root, if you got any |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `certificate_id` | `number \| string` | Yes | — |
+| `name` | `string \| number \| null` | No | — |
+| `from` | `string \| number \| null` | No | — |
+| `domain_names` | `(string \| number)[] \| null` | No | — |
+| `expires_on` | `string \| number \| null` | No | — |
+| `in_use` | `boolean \| number \| string \| null` | No | — |
+| `owner_id` | `number \| string \| null` | No | — |
+| `owner` | `string \| number \| null` | No | — |
+| `created_on` | `string \| number \| null` | No | — |
+| `modified_on` | `string \| number \| null` | No | — |
+| `covers` | `(string \| number)[] \| null` | No | — |
+
+
+
+---
+
+### delete
+
+`certificates.delete`
+
+Deletes a certificate, and REVOKES it if it is from Let's Encrypt. It is refused while a host uses it.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.nginxproxymanager.api.certificates.delete({ certificate_id: 900004 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `certificate_id` | `string \| number` | Yes | Id of the certificate |
+
+
+
+**Output:** `null`
+
+
+---
+
+### get
+
+`certificates.get`
+
+Reads one certificate, with the hosts that use it.
+
+**Risk:** `read`
+
+```ts
+await corsair.nginxproxymanager.api.certificates.get({ certificate_id: 4 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `certificate_id` | `string \| number` | Yes | Id of the certificate |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `certificate_id` | `number \| string \| null` | No | — |
+| `name` | `string \| number \| null` | No | — |
+| `from` | `string \| number \| null` | No | — |
+| `domain_names` | `(string \| number)[] \| null` | No | — |
+| `expires_on` | `string \| number \| null` | No | — |
+| `in_use` | `boolean \| number \| string \| null` | No | — |
+| `proxy_hosts` | `object[] \| null` | No | — |
+| `owner_id` | `number \| string \| null` | No | — |
+| `owner` | `string \| number \| null` | No | — |
+| `created_on` | `string \| number \| null` | No | — |
+| `modified_on` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="proxy_hosts full type">
+
+```text
+{
+  host_id?: number | string | null,
+  domain_names?: (string | number)[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### list
+
+`certificates.list`
+
+Lists the certificates, by name, with their names, end and the hosts that use them. Keys and logins of DNS providers are never shown.
+
+**Risk:** `read`
+
+```ts
+await corsair.nginxproxymanager.api.certificates.list({ expires_within_days: 30 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contains` | `string` | No | Only those with this text in a name |
+| `expires_within_days` | `number` | No | Only those that end in so many days or have ended |
+| `limit` | `number` | No | Most certificates to give, 100 if left out |
+| `offset` | `number` | No | How many to skip |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `total` | `number \| string \| null` | No | — |
+| `certificates` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="certificates full type">
+
+```text
+{
+  certificate_id?: number | string | null,
+  name?: string | number | null,
+  from?: string | number | null,
+  domain_names?: (string | number)[] | null,
+  expires_on?: string | number | null,
+  in_use?: boolean | number | string | null,
+  owner_id?: number | string | null,
+  owner?: string | number | null,
+  created_on?: string | number | null,
+  modified_on?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### listDnsProviders
+
+`certificates.listDnsProviders`
+
+Lists the DNS providers that a certificate can be proven with, and what login each needs.
+
+**Risk:** `read`
+
+```ts
+await corsair.nginxproxymanager.api.certificates.listDnsProviders({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contains` | `string` | No | Only those with this text in the id or the name |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `providers` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="providers full type">
+
+```text
+{
+  provider?: string | number | null,
+  name?: string | number | null,
+  credentials?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### renew
+
+`certificates.renew`
+
+Renews a certificate of Let's Encrypt now. Nginx Proxy Manager does it by itself in the last 30 days, so this is for when that failed. Each one counts for the weekly limit.
+
+**Risk:** `write`
+
+```ts
+await corsair.nginxproxymanager.api.certificates.renew({ certificate_id: 900004 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `certificate_id` | `string \| number` | Yes | Id of the certificate |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `certificate_id` | `number \| string \| null` | No | — |
+| `name` | `string \| number \| null` | No | — |
+| `from` | `string \| number \| null` | No | — |
+| `domain_names` | `(string \| number)[] \| null` | No | — |
+| `expires_on` | `string \| number \| null` | No | — |
+| `in_use` | `boolean \| number \| string \| null` | No | — |
+| `proxy_hosts` | `object[] \| null` | No | — |
+| `owner_id` | `number \| string \| null` | No | — |
+| `owner` | `string \| number \| null` | No | — |
+| `created_on` | `string \| number \| null` | No | — |
+| `modified_on` | `string \| number \| null` | No | — |
+| `changed` | `boolean \| number \| string` | Yes | — |
+| `dns_provider` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="proxy_hosts full type">
+
+```text
+{
+  host_id?: number | string | null,
+  domain_names?: (string | number)[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### replaceCustom
+
+`certificates.replaceCustom`
+
+Puts a new certificate and key in the place of the present ones, for all hosts that use it. The old ones are gone.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.nginxproxymanager.api.certificates.replaceCustom({ certificate_id: 900004, certificate: '-----BEGIN CERTIFICATE-----\nMIIB\n-----END CERTIFICATE-----', certificate_key: '-----BEGIN PRIVATE KEY-----\nMIIE\n-----END PRIVATE KEY-----' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `certificate_id` | `string \| number` | Yes | Id of the certificate |
+| `certificate` | `string` | Yes | Text of the certificate |
+| `certificate_key` | `string` | Yes | Text of its private key, without a passphrase |
+| `intermediate_certificate` | `string` | No | Text of the certificates between it and the root, if you got any |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `certificate_id` | `number \| string \| null` | No | — |
+| `name` | `string \| number \| null` | No | — |
+| `from` | `string \| number \| null` | No | — |
+| `domain_names` | `(string \| number)[] \| null` | No | — |
+| `expires_on` | `string \| number \| null` | No | — |
+| `in_use` | `boolean \| number \| string \| null` | No | — |
+| `proxy_hosts` | `object[] \| null` | No | — |
+| `owner_id` | `number \| string \| null` | No | — |
+| `owner` | `string \| number \| null` | No | — |
+| `created_on` | `string \| number \| null` | No | — |
+| `modified_on` | `string \| number \| null` | No | — |
+| `covers` | `(string \| number)[] \| null` | No | — |
+| `uncovered_names` | `(string \| number)[] \| null` | No | — |
+| `changed` | `boolean \| number \| string` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="proxy_hosts full type">
+
+```text
+{
+  host_id?: number | string | null,
+  domain_names?: (string | number)[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### request
+
+`certificates.request`
+
+Gets a certificate from Let's Encrypt for one or more names, which accepts its terms and gives it the email of the connected user. It takes seconds to minutes, and hosts with these names are OFFLINE meanwhile. The names become public. Let's Encrypt limits how many you get in a week.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.nginxproxymanager.api.certificates.request({
+	domain_names: ['*.example.org'],
+	dns: { provider: 'cloudflare', credentials: 'dns_cloudflare_api_token = your-token' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `domain_names` | `string[]` | Yes | Names for it. Without dns they have to lead to this server on port 80. One with needs dns |
+| `key_type` | `rsa \| ecdsa` | No | Kind of key. ecdsa is smaller, rsa also works with very old devices. rsa if left out |
+| `dns` | `object` | No | Proves the names with a DNS record, in the place of a visit on port 80. The server then installs a small program for this provider from the internet |
+
+<AccordionGroup>
+<Accordion title="dns full type">
+
+```text
+{
+  provider: string,
+  credentials: string,
+  propagation_seconds?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `certificate_id` | `number \| string` | Yes | — |
+| `name` | `string \| number \| null` | No | — |
+| `from` | `string \| number \| null` | No | — |
+| `domain_names` | `(string \| number)[] \| null` | No | — |
+| `expires_on` | `string \| number \| null` | No | — |
+| `in_use` | `boolean \| number \| string \| null` | No | — |
+| `owner_id` | `number \| string \| null` | No | — |
+| `owner` | `string \| number \| null` | No | — |
+| `created_on` | `string \| number \| null` | No | — |
+| `modified_on` | `string \| number \| null` | No | — |
+| `dns_provider` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## Default Site
+
+### get
+
+`defaultSite.get`
+
+Reads what visitors see at a name that no host has.
+
+**Risk:** `read`
+
+```ts
+await corsair.nginxproxymanager.api.defaultSite.get({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `string \| number \| null` | No | — |
+| `html` | `string \| number \| null` | No | — |
+
+
+
+---
+
+### set
+
+`defaultSite.set`
+
+Changes what visitors see at a name that no host has: a page, an error, a redirection or HTML of your own.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.nginxproxymanager.api.defaultSite.set({ page: 'congratulations' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `404 \| 444 \| congratulations \| redirect \| html` | Yes | congratulations is the usual page of Nginx Proxy Manager, 404 says not found, 444 closes the connection without an answer, redirect sends visitors to redirect_url, html shows html |
+| `redirect_url` | `string` | No | Where to send visitors, for redirect |
+| `html` | `string` | No | The page, for html. It takes the place of the present one |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `string \| number \| null` | No | — |
+| `changed` | `boolean \| number \| string` | Yes | — |
+
+
+
+---
+
+## Logs
+
+### listSources
+
+`logs.listSources`
+
+Lists the hosts that have a log.
+
+**Risk:** `read`
+
+```ts
+await corsair.nginxproxymanager.api.logs.listSources({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sources` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="sources full type">
+
+```text
+{
+  source?: string | number | null,
+  host_id?: number | string | null,
+  name?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### read
+
+`logs.read`
+
+Reads the last lines of a log: of the server, of the requests for certificates, or of one host. Those of a host show who visited which page, so treat them as personal data. Logins, tokens and the values after a ? are shown as [hidden], but not a secret in a path.
+
+**Risk:** `read`
+
+```ts
+await corsair.nginxproxymanager.api.logs.read({
+	source: 'proxy_host',
+	host_id: 1,
+	channel: 'error',
+	lines: 50,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `source` | `system \| certificates \| proxy_host \| redirection_host \| not_found_host \| stream` | Yes | system is the server itself, certificates the requests for certificates, and the others one host or stream |
+| `host_id` | `number` | No | Id of the host or stream. The two logs of the server have none |
+| `channel` | `access \| error` | No | access has a line for each visit, error what went wrong. access if left out. Only for hosts |
+| `lines` | `number` | No | How many of the last lines to look at, 100 if left out |
+| `contains` | `string` | No | Only lines with this text, among those |
+| `level` | `info \| warn \| error \| debug` | No | Only this level, for system |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `lines` | `(string \| number)[] \| null` | No | — |
+| `exists` | `boolean \| number \| string \| null` | No | — |
+
+
+
+---
+
+## Not Found Hosts
+
+### create
+
+`notFoundHosts.create`
+
+Makes one or more names show a page saying that nothing is there.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.nginxproxymanager.api.notFoundHosts.create({
+	domain_names: ['app.example.org'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `domain_names` | `string[]` | Yes | Names that visitors use. Their DNS records have to lead to this server |
+| `certificate_id` | `number \| null` | No | Certificate for HTTPS, from certificates.list. Without one, only http:// is answered |
+| `ssl_forced` | `boolean` | No | true sends visitors of http:// to `https://`. It needs a certificate |
+| `http2_support` | `boolean` | No | Whether HTTP/2 is offered. It needs a certificate |
+| `hsts_enabled` | `boolean` | No | true tells browsers to use only HTTPS for this name for two years, and they remember it. It needs ssl_forced |
+| `hsts_subdomains` | `boolean` | No | The same for all names below it, also those on other servers. It needs hsts_enabled |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `host_id` | `number \| string` | Yes | — |
+| `domain_names` | `(string \| number)[] \| null` | No | — |
+| `enabled` | `boolean \| number \| string \| null` | No | — |
+| `online` | `boolean \| number \| string \| null` | No | — |
+| `ssl_forced` | `boolean \| number \| string \| null` | No | — |
+| `http2_support` | `boolean \| number \| string \| null` | No | — |
+| `hsts_enabled` | `boolean \| number \| string \| null` | No | — |
+| `hsts_subdomains` | `boolean \| number \| string \| null` | No | — |
+| `certificate_id` | `number \| string \| null` | No | — |
+| `certificate` | `object \| null` | No | — |
+| `owner_id` | `number \| string \| null` | No | — |
+| `owner` | `string \| number \| null` | No | — |
+| `created_on` | `string \| number \| null` | No | — |
+| `modified_on` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="certificate full type">
+
+```text
+{
+  certificate_id?: number | string | null,
+  name?: string | number | null,
+  expires_on?: string | number | null,
+  from?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### delete
+
+`notFoundHosts.delete`
+
+Deletes a 404 host. notFoundHosts.disable only switches it off.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.nginxproxymanager.api.notFoundHosts.delete({ host_id: 900005 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `host_id` | `string \| number` | Yes | Id of the host |
+
+
+
+**Output:** `null`
+
+
+---
+
+### disable
+
+`notFoundHosts.disable`
+
+Switches a 404 host off and keeps its settings. Its names then lead to the default page.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.nginxproxymanager.api.notFoundHosts.disable({ host_id: 900005 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `host_id` | `string \| number` | Yes | Id of the host |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `host_id` | `number \| string \| null` | No | — |
+| `domain_names` | `(string \| number)[] \| null` | No | — |
+| `enabled` | `boolean \| number \| string \| null` | No | — |
+| `ssl_forced` | `boolean \| number \| string \| null` | No | — |
+| `http2_support` | `boolean \| number \| string \| null` | No | — |
+| `hsts_enabled` | `boolean \| number \| string \| null` | No | — |
+| `hsts_subdomains` | `boolean \| number \| string \| null` | No | — |
+| `owner_id` | `number \| string \| null` | No | — |
+| `owner` | `string \| number \| null` | No | — |
+| `created_on` | `string \| number \| null` | No | — |
+| `modified_on` | `string \| number \| null` | No | — |
+| `changed` | `boolean \| number \| string` | Yes | — |
+
+
+
+---
+
+### enable
+
+`notFoundHosts.enable`
+
+Switches a 404 host on again.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.nginxproxymanager.api.notFoundHosts.enable({ host_id: 900005 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `host_id` | `string \| number` | Yes | Id of the host |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `host_id` | `number \| string \| null` | No | — |
+| `domain_names` | `(string \| number)[] \| null` | No | — |
+| `enabled` | `boolean \| number \| string \| null` | No | — |
+| `online` | `boolean \| number \| string \| null` | No | — |
+| `ssl_forced` | `boolean \| number \| string \| null` | No | — |
+| `http2_support` | `boolean \| number \| string \| null` | No | — |
+| `hsts_enabled` | `boolean \| number \| string \| null` | No | — |
+| `hsts_subdomains` | `boolean \| number \| string \| null` | No | — |
+| `owner_id` | `number \| string \| null` | No | — |
+| `owner` | `string \| number \| null` | No | — |
+| `created_on` | `string \| number \| null` | No | — |
+| `modified_on` | `string \| number \| null` | No | — |
+| `changed` | `boolean \| number \| string` | Yes | — |
+
+
+
+---
+
+### get
+
+`notFoundHosts.get`
+
+Reads one 404 host.
+
+**Risk:** `read`
+
+```ts
+await corsair.nginxproxymanager.api.notFoundHosts.get({ host_id: 5 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `host_id` | `string \| number` | Yes | Id of the host |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `host_id` | `number \| string \| null` | No | — |
+| `domain_names` | `(string \| number)[] \| null` | No | — |
+| `enabled` | `boolean \| number \| string \| null` | No | — |
+| `online` | `boolean \| number \| string \| null` | No | — |
+| `ssl_forced` | `boolean \| number \| string \| null` | No | — |
+| `http2_support` | `boolean \| number \| string \| null` | No | — |
+| `hsts_enabled` | `boolean \| number \| string \| null` | No | — |
+| `hsts_subdomains` | `boolean \| number \| string \| null` | No | — |
+| `owner_id` | `number \| string \| null` | No | — |
+| `owner` | `string \| number \| null` | No | — |
+| `created_on` | `string \| number \| null` | No | — |
+| `modified_on` | `string \| number \| null` | No | — |
+
+
+
+---
+
+### list
+
+`notFoundHosts.list`
+
+Lists the 404 hosts, by name. These are names that only show a page saying that nothing is there.
+
+**Risk:** `read`
+
+```ts
+await corsair.nginxproxymanager.api.notFoundHosts.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contains` | `string` | No | Only those with this text in a name |
+| `limit` | `number` | No | Most 404 hosts to give, 100 if left out |
+| `offset` | `number` | No | How many to skip |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `total` | `number \| string \| null` | No | — |
+| `hosts` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="hosts full type">
+
+```text
+{
+  host_id?: number | string | null,
+  domain_names?: (string | number)[] | null,
+  enabled?: boolean | number | string | null,
+  online?: boolean | number | string | null,
+  ssl_forced?: boolean | number | string | null,
+  http2_support?: boolean | number | string | null,
+  hsts_enabled?: boolean | number | string | null,
+  hsts_subdomains?: boolean | number | string | null,
+  owner?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### update
+
+`notFoundHosts.update`
+
+Changes a 404 host. Fields left out stay, a list replaces the present one. When nginx refuses the new values, the old ones are put back.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.nginxproxymanager.api.notFoundHosts.update({ host_id: 900005, certificate_id: 900004, ssl_forced: true });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `host_id` | `string \| number` | Yes | Id of the host |
+| `domain_names` | `string[]` | No | Names that visitors use. Their DNS records have to lead to this server. They replace the present ones |
+| `certificate_id` | `number \| null` | No | Certificate for HTTPS, from certificates.list. null takes it away, and HTTPS with it |
+| `ssl_forced` | `boolean` | No | true sends visitors of http:// to `https://`. It needs a certificate |
+| `http2_support` | `boolean` | No | Whether HTTP/2 is offered. It needs a certificate |
+| `hsts_enabled` | `boolean` | No | true tells browsers to use only HTTPS for this name for two years, and they remember it. It needs ssl_forced |
+| `hsts_subdomains` | `boolean` | No | The same for all names below it, also those on other servers. It needs hsts_enabled |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `host_id` | `number \| string \| null` | No | — |
+| `domain_names` | `(string \| number)[] \| null` | No | — |
+| `enabled` | `boolean \| number \| string \| null` | No | — |
+| `online` | `boolean \| number \| string \| null` | No | — |
+| `ssl_forced` | `boolean \| number \| string \| null` | No | — |
+| `http2_support` | `boolean \| number \| string \| null` | No | — |
+| `hsts_enabled` | `boolean \| number \| string \| null` | No | — |
+| `hsts_subdomains` | `boolean \| number \| string \| null` | No | — |
+| `owner_id` | `number \| string \| null` | No | — |
+| `owner` | `string \| number \| null` | No | — |
+| `created_on` | `string \| number \| null` | No | — |
+| `modified_on` | `string \| number \| null` | No | — |
+| `changed` | `boolean \| number \| string` | Yes | — |
+
+
+
+---
+
+## Proxy Hosts
+
+### create
+
+`proxyHosts.create`
+
+Makes a server in your network reachable under a name, at once. Without an access list, EVERYBODY WHO REACHES THIS SERVER GETS TO IT. The DNS record of the name is not made here.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.nginxproxymanager.api.proxyHosts.create({
+	domain_names: ['app.example.org'],
+	forward_scheme: 'http',
+	forward_host: '192.168.1.20',
+	forward_port: 8080,
+	access_list_id: 900003,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `domain_names` | `string[]` | Yes | Names that visitors use. Their DNS records have to lead to this server |
+| `forward_scheme` | `http \| https` | Yes | How nginx talks to your server, which is http for most apps in a home network |
+| `forward_host` | `string` | Yes | Your server: IP address, or a name that this server can find, such as the name of a container |
+| `forward_port` | `number` | Yes | Port of your server |
+| `access_list_id` | `number \| null` | Yes | Access list that decides who gets in, from accessLists.list. null lets EVERYBODY in who reaches this server |
+| `certificate_id` | `number \| null` | No | Certificate for HTTPS, from certificates.list. Without one, there is only http:// |
+| `ssl_forced` | `boolean` | No | true sends visitors of http:// to `https://`. It needs a certificate |
+| `http2_support` | `boolean` | No | Whether HTTP/2 is offered. It needs a certificate |
+| `hsts_enabled` | `boolean` | No | true tells browsers to use only HTTPS for this name for two years, and they remember it. It needs ssl_forced |
+| `hsts_subdomains` | `boolean` | No | The same for all names below it, also those on other servers. It needs hsts_enabled |
+| `allow_websocket_upgrade` | `boolean` | No | Whether WebSockets work, which many apps need, such as Home Assistant. true if left out |
+| `block_exploits` | `boolean` | No | Whether some usual attacks in addresses are blocked. true if left out |
+| `caching_enabled` | `boolean` | No | Whether nginx keeps copies of pictures, scripts and styles |
+| `trust_forwarded_proto` | `boolean` | No | true believes another proxy in front of this server that says whether a visitor used HTTPS |
+| `advanced_config` | `string` | No | Extra nginx directives for this host, one on each line, each with ; at its end, in the place of the present ones. Only those for sizes, times, buffers and compression are taken. An empty text takes them away |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `host_id` | `number \| string` | Yes | — |
+| `domain_names` | `(string \| number)[] \| null` | No | — |
+| `enabled` | `boolean \| number \| string \| null` | No | — |
+| `online` | `boolean \| number \| string \| null` | No | — |
+| `forward_scheme` | `string \| number \| null` | No | — |
+| `forward_host` | `string \| number \| null` | No | — |
+| `forward_port` | `number \| string \| null` | No | — |
+| `access_list_id` | `number \| string \| null` | No | — |
+| `access_list` | `string \| number \| null` | No | — |
+| `allow_websocket_upgrade` | `boolean \| number \| string \| null` | No | — |
+| `block_exploits` | `boolean \| number \| string \| null` | No | — |
+| `caching_enabled` | `boolean \| number \| string \| null` | No | — |
+| `trust_forwarded_proto` | `boolean \| number \| string \| null` | No | — |
+| `ssl_forced` | `boolean \| number \| string \| null` | No | — |
+| `http2_support` | `boolean \| number \| string \| null` | No | — |
+| `hsts_enabled` | `boolean \| number \| string \| null` | No | — |
+| `hsts_subdomains` | `boolean \| number \| string \| null` | No | — |
+| `locations` | `JsonValue[] \| null` | No | — |
+| `advanced_config` | `string \| number \| null` | No | — |
+| `owner_id` | `number \| string \| null` | No | — |
+| `owner` | `string \| number \| null` | No | — |
+| `created_on` | `string \| number \| null` | No | — |
+| `modified_on` | `string \| number \| null` | No | — |
+
+
+
+---
+
+### delete
+
+`proxyHosts.delete`
+
+Deletes a proxy host with all its settings, so its names stop working. proxyHosts.disable only takes it offline.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.nginxproxymanager.api.proxyHosts.delete({ host_id: 900005 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `host_id` | `string \| number` | Yes | Id of the host |
+
+
+
+**Output:** `null`
+
+
+---
+
+### deleteLocation
+
+`proxyHosts.deleteLocation`
+
+Takes the special rule for one path away, with its own access list and directives. The path then goes where the rest of the host goes.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.nginxproxymanager.api.proxyHosts.deleteLocation({ host_id: 900005, path: '/api' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `host_id` | `string \| number` | Yes | Id of the host |
+| `path` | `string` | Yes | The path, letter by letter as proxyHosts.get shows it |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `host_id` | `number \| string \| null` | No | — |
+| `changed` | `boolean \| number \| string` | Yes | — |
+| `locations` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="locations full type">
+
+```text
+{
+  path?: string | number | null,
+  forward_scheme?: string | number | null,
+  forward_host?: string | number | null,
+  forward_port?: number | string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### disable
+
+`proxyHosts.disable`
+
+Takes a proxy host offline and keeps its settings. Its names then lead to the default page.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.nginxproxymanager.api.proxyHosts.disable({ host_id: 900005 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `host_id` | `string \| number` | Yes | Id of the host |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `host_id` | `number \| string \| null` | No | — |
+| `domain_names` | `(string \| number)[] \| null` | No | — |
+| `enabled` | `boolean \| number \| string \| null` | No | — |
+| `forward_scheme` | `string \| number \| null` | No | — |
+| `forward_host` | `string \| number \| null` | No | — |
+| `forward_port` | `number \| string \| null` | No | — |
+| `allow_websocket_upgrade` | `boolean \| number \| string \| null` | No | — |
+| `block_exploits` | `boolean \| number \| string \| null` | No | — |
+| `caching_enabled` | `boolean \| number \| string \| null` | No | — |
+| `trust_forwarded_proto` | `boolean \| number \| string \| null` | No | — |
+| `ssl_forced` | `boolean \| number \| string \| null` | No | — |
+| `http2_support` | `boolean \| number \| string \| null` | No | — |
+| `hsts_enabled` | `boolean \| number \| string \| null` | No | — |
+| `hsts_subdomains` | `boolean \| number \| string \| null` | No | — |
+| `locations` | `object[] \| null` | No | — |
+| `advanced_config` | `string \| number \| null` | No | — |
+| `owner_id` | `number \| string \| null` | No | — |
+| `owner` | `string \| number \| null` | No | — |
+| `created_on` | `string \| number \| null` | No | — |
+| `modified_on` | `string \| number \| null` | No | — |
+| `changed` | `boolean \| number \| string` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="locations full type">
+
+```text
+{
+  path?: string | number | null,
+  forward_scheme?: string | number | null,
+  forward_host?: string | number | null,
+  forward_port?: number | string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### enable
+
+`proxyHosts.enable`
+
+Puts a proxy host that was switched off online again.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.nginxproxymanager.api.proxyHosts.enable({ host_id: 900005 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `host_id` | `string \| number` | Yes | Id of the host |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `host_id` | `number \| string \| null` | No | — |
+| `domain_names` | `(string \| number)[] \| null` | No | — |
+| `enabled` | `boolean \| number \| string \| null` | No | — |
+| `online` | `boolean \| number \| string \| null` | No | — |
+| `forward_scheme` | `string \| number \| null` | No | — |
+| `forward_host` | `string \| number \| null` | No | — |
+| `forward_port` | `number \| string \| null` | No | — |
+| `allow_websocket_upgrade` | `boolean \| number \| string \| null` | No | — |
+| `block_exploits` | `boolean \| number \| string \| null` | No | — |
+| `caching_enabled` | `boolean \| number \| string \| null` | No | — |
+| `trust_forwarded_proto` | `boolean \| number \| string \| null` | No | — |
+| `ssl_forced` | `boolean \| number \| string \| null` | No | — |
+| `http2_support` | `boolean \| number \| string \| null` | No | — |
+| `hsts_enabled` | `boolean \| number \| string \| null` | No | — |
+| `hsts_subdomains` | `boolean \| number \| string \| null` | No | — |
+| `locations` | `object[] \| null` | No | — |
+| `advanced_config` | `string \| number \| null` | No | — |
+| `owner_id` | `number \| string \| null` | No | — |
+| `owner` | `string \| number \| null` | No | — |
+| `created_on` | `string \| number \| null` | No | — |
+| `modified_on` | `string \| number \| null` | No | — |
+| `changed` | `boolean \| number \| string` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="locations full type">
+
+```text
+{
+  path?: string | number | null,
+  forward_scheme?: string | number | null,
+  forward_host?: string | number | null,
+  forward_port?: number | string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### get
+
+`proxyHosts.get`
+
+Reads one proxy host with its locations and its own nginx directives. Secrets in these are shown as [hidden].
+
+**Risk:** `read`
+
+```ts
+await corsair.nginxproxymanager.api.proxyHosts.get({ host_id: 5 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `host_id` | `string \| number` | Yes | Id of the host |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `host_id` | `number \| string \| null` | No | — |
+| `domain_names` | `(string \| number)[] \| null` | No | — |
+| `enabled` | `boolean \| number \| string \| null` | No | — |
+| `online` | `boolean \| number \| string \| null` | No | — |
+| `forward_scheme` | `string \| number \| null` | No | — |
+| `forward_host` | `string \| number \| null` | No | — |
+| `forward_port` | `number \| string \| null` | No | — |
+| `access_list_id` | `number \| string \| null` | No | — |
+| `access_list` | `string \| number \| null` | No | — |
+| `access_list_skipped` | `boolean \| number \| string \| null` | No | — |
+| `allow_websocket_upgrade` | `boolean \| number \| string \| null` | No | — |
+| `block_exploits` | `boolean \| number \| string \| null` | No | — |
+| `caching_enabled` | `boolean \| number \| string \| null` | No | — |
+| `trust_forwarded_proto` | `boolean \| number \| string \| null` | No | — |
+| `ssl_forced` | `boolean \| number \| string \| null` | No | — |
+| `http2_support` | `boolean \| number \| string \| null` | No | — |
+| `hsts_enabled` | `boolean \| number \| string \| null` | No | — |
+| `hsts_subdomains` | `boolean \| number \| string \| null` | No | — |
+| `locations` | `JsonValue[] \| null` | No | — |
+| `advanced_config` | `string \| number \| null` | No | — |
+| `owner_id` | `number \| string \| null` | No | — |
+| `owner` | `string \| number \| null` | No | — |
+| `created_on` | `string \| number \| null` | No | — |
+| `modified_on` | `string \| number \| null` | No | — |
+
+
+
+---
+
+### list
+
+`proxyHosts.list`
+
+Lists the proxy hosts, by name: which names lead to which server, with their certificate, access list and settings, and whether they are online.
+
+**Risk:** `read`
+
+```ts
+await corsair.nginxproxymanager.api.proxyHosts.list({ online: false });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contains` | `string` | No | Only those with this text in a name or in the server they lead to |
+| `online` | `boolean` | No | false gives only those that are switched on but do not work, true only those that work |
+| `limit` | `number` | No | Most proxy hosts to give, 100 if left out |
+| `offset` | `number` | No | How many to skip |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `total` | `number \| string \| null` | No | — |
+| `hosts` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="hosts full type">
+
+```text
+{
+  host_id?: number | string | null,
+  domain_names?: (string | number)[] | null,
+  enabled?: boolean | number | string | null,
+  online?: boolean | number | string | null,
+  forward_scheme?: string | number | null,
+  forward_host?: string | number | null,
+  forward_port?: number | string | null,
+  allow_websocket_upgrade?: boolean | number | string | null,
+  block_exploits?: boolean | number | string | null,
+  caching_enabled?: boolean | number | string | null,
+  trust_forwarded_proto?: boolean | number | string | null,
+  ssl_forced?: boolean | number | string | null,
+  http2_support?: boolean | number | string | null,
+  hsts_enabled?: boolean | number | string | null,
+  hsts_subdomains?: boolean | number | string | null,
+  owner?: string | number | null,
+  locations?: (string | number)[] | null,
+  has_advanced_config?: boolean | number | string | null,
+  access_list_id?: number | string | null,
+  access_list?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### saveLocation
+
+`proxyHosts.saveLocation`
+
+Sends one path of a proxy host to another server, or changes where it goes. Other paths stay. When nginx refuses it, such as for a server name that it cannot find, the old values are put back.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.nginxproxymanager.api.proxyHosts.saveLocation({
+	host_id: 900005,
+	path: '/api',
+	forward_port: 8081,
+	access_list_id: 900003,
+	forward_scheme: 'http',
+	forward_host: '192.168.1.20',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `host_id` | `string \| number` | Yes | Id of the host |
+| `path` | `string` | Yes | The path. Everything below it goes there too. = /path is this one alone, ~ begins a regular expression, and / is all that has no rule of its own |
+| `forward_scheme` | `http \| https` | No | How nginx talks to your server, which is http for most apps in a home network. A new path needs it |
+| `forward_host` | `string` | No | Your server: IP address, or a name that this server can find, such as the name of a container. A new path needs it |
+| `forward_port` | `number` | No | Port of your server. A new path needs it |
+| `forward_path` | `string \| null` | No | Path on your server that takes the place of this one. null keeps the path as it is |
+| `access_list_id` | `number \| null` | No | Access list that decides who gets in, from accessLists.list. It holds for this path in the place of that of the host. null goes back to that of the host |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `host_id` | `number \| string \| null` | No | — |
+| `changed` | `boolean \| number \| string` | Yes | — |
+| `locations` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="locations full type">
+
+```text
+{
+  path?: string | number | null,
+  forward_scheme?: string | number | null,
+  forward_host?: string | number | null,
+  forward_port?: number | string | null,
+  forward_path?: string | number | null,
+  access_list_id?: number | string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### update
+
+`proxyHosts.update`
+
+Changes a proxy host. Fields left out stay, a list replaces the present one. When nginx refuses the new values, the old ones are put back.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.nginxproxymanager.api.proxyHosts.update({
+	host_id: 900005,
+	forward_port: 8080,
+	access_list_id: 900003,
+	certificate_id: 900004,
+	allow_websocket_upgrade: true,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `host_id` | `string \| number` | Yes | Id of the host |
+| `domain_names` | `string[]` | No | Names that visitors use. Their DNS records have to lead to this server. They replace the present ones |
+| `forward_scheme` | `http \| https` | No | How nginx talks to your server, which is http for most apps in a home network |
+| `forward_host` | `string` | No | Your server: IP address, or a name that this server can find, such as the name of a container |
+| `forward_port` | `number` | No | Port of your server |
+| `access_list_id` | `number \| null` | No | Access list that decides who gets in, from accessLists.list. null takes it away and lets EVERYBODY in |
+| `certificate_id` | `number \| null` | No | Certificate for HTTPS, from certificates.list. null takes it away, and HTTPS with it |
+| `ssl_forced` | `boolean` | No | true sends visitors of http:// to `https://`. It needs a certificate |
+| `http2_support` | `boolean` | No | Whether HTTP/2 is offered. It needs a certificate |
+| `hsts_enabled` | `boolean` | No | true tells browsers to use only HTTPS for this name for two years, and they remember it. It needs ssl_forced |
+| `hsts_subdomains` | `boolean` | No | The same for all names below it, also those on other servers. It needs hsts_enabled |
+| `allow_websocket_upgrade` | `boolean` | No | Whether WebSockets work, which many apps need, such as Home Assistant |
+| `block_exploits` | `boolean` | No | Whether some usual attacks in addresses are blocked |
+| `caching_enabled` | `boolean` | No | Whether nginx keeps copies of pictures, scripts and styles |
+| `trust_forwarded_proto` | `boolean` | No | true believes another proxy in front of this server that says whether a visitor used HTTPS |
+| `advanced_config` | `string` | No | Extra nginx directives for this host, one on each line, each with ; at its end, in the place of the present ones. Only those for sizes, times, buffers and compression are taken. An empty text takes them away |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `host_id` | `number \| string \| null` | No | — |
+| `domain_names` | `(string \| number)[] \| null` | No | — |
+| `enabled` | `boolean \| number \| string \| null` | No | — |
+| `online` | `boolean \| number \| string \| null` | No | — |
+| `forward_scheme` | `string \| number \| null` | No | — |
+| `forward_host` | `string \| number \| null` | No | — |
+| `forward_port` | `number \| string \| null` | No | — |
+| `allow_websocket_upgrade` | `boolean \| number \| string \| null` | No | — |
+| `block_exploits` | `boolean \| number \| string \| null` | No | — |
+| `caching_enabled` | `boolean \| number \| string \| null` | No | — |
+| `trust_forwarded_proto` | `boolean \| number \| string \| null` | No | — |
+| `ssl_forced` | `boolean \| number \| string \| null` | No | — |
+| `http2_support` | `boolean \| number \| string \| null` | No | — |
+| `hsts_enabled` | `boolean \| number \| string \| null` | No | — |
+| `hsts_subdomains` | `boolean \| number \| string \| null` | No | — |
+| `locations` | `object[] \| null` | No | — |
+| `advanced_config` | `string \| number \| null` | No | — |
+| `owner_id` | `number \| string \| null` | No | — |
+| `owner` | `string \| number \| null` | No | — |
+| `created_on` | `string \| number \| null` | No | — |
+| `modified_on` | `string \| number \| null` | No | — |
+| `changed` | `boolean \| number \| string` | Yes | — |
+| `access_list_id` | `number \| string \| null` | No | — |
+| `access_list` | `string \| number \| null` | No | — |
+| `access_list_skipped` | `boolean \| number \| string \| null` | No | — |
+| `certificate_id` | `number \| string \| null` | No | — |
+| `certificate` | `object \| null` | No | — |
+| `uncovered_names` | `(string \| number)[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="locations full type">
+
+```text
+{
+  path?: string | number | null,
+  forward_scheme?: string | number | null,
+  forward_host?: string | number | null,
+  forward_port?: number | string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="certificate full type">
+
+```text
+{
+  certificate_id?: number | string | null,
+  name?: string | number | null,
+  expires_on?: string | number | null,
+  from?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Redirection Hosts
+
+### create
+
+`redirectionHosts.create`
+
+Sends visitors of one or more names to another site, at once.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.nginxproxymanager.api.redirectionHosts.create({
+	domain_names: ['app.example.org'],
+	forward_scheme: 'auto',
+	forward_domain_name: 'www.example.org',
+	forward_http_code: 302,
+	preserve_path: true,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `domain_names` | `string[]` | Yes | Names that visitors use. Their DNS records have to lead to this server |
+| `forward_scheme` | `auto \| http \| https` | Yes | auto keeps the one that the visitor used |
+| `forward_domain_name` | `string` | Yes | Where to send them, such as www.example.org |
+| `forward_http_code` | `301 \| 302 \| 303 \| 307 \| 308` | Yes | 301 and 308 are for good, and browsers remember them. 302, 303 and 307 are for now |
+| `preserve_path` | `boolean` | Yes | true keeps the path, so /a leads to /a there |
+| `certificate_id` | `number \| null` | No | Certificate for HTTPS, from certificates.list. Without one, only http:// is answered |
+| `ssl_forced` | `boolean` | No | true sends visitors of http:// to `https://`. It needs a certificate |
+| `http2_support` | `boolean` | No | Whether HTTP/2 is offered. It needs a certificate |
+| `hsts_enabled` | `boolean` | No | true tells browsers to use only HTTPS for this name for two years, and they remember it. It needs ssl_forced |
+| `hsts_subdomains` | `boolean` | No | The same for all names below it, also those on other servers. It needs hsts_enabled |
+| `block_exploits` | `boolean` | No | Whether some usual attacks in addresses are blocked |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `host_id` | `number \| string` | Yes | — |
+| `domain_names` | `(string \| number)[] \| null` | No | — |
+| `enabled` | `boolean \| number \| string \| null` | No | — |
+| `online` | `boolean \| number \| string \| null` | No | — |
+| `forward_scheme` | `string \| number \| null` | No | — |
+| `forward_domain_name` | `string \| number \| null` | No | — |
+| `forward_http_code` | `number \| string \| null` | No | — |
+| `preserve_path` | `boolean \| number \| string \| null` | No | — |
+| `block_exploits` | `boolean \| number \| string \| null` | No | — |
+| `ssl_forced` | `boolean \| number \| string \| null` | No | — |
+| `http2_support` | `boolean \| number \| string \| null` | No | — |
+| `hsts_enabled` | `boolean \| number \| string \| null` | No | — |
+| `hsts_subdomains` | `boolean \| number \| string \| null` | No | — |
+| `certificate_id` | `number \| string \| null` | No | — |
+| `certificate` | `object \| null` | No | — |
+| `owner_id` | `number \| string \| null` | No | — |
+| `owner` | `string \| number \| null` | No | — |
+| `created_on` | `string \| number \| null` | No | — |
+| `modified_on` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="certificate full type">
+
+```text
+{
+  certificate_id?: number | string | null,
+  name?: string | number | null,
+  expires_on?: string | number | null,
+  from?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### delete
+
+`redirectionHosts.delete`
+
+Deletes a redirection. redirectionHosts.disable only switches it off.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.nginxproxymanager.api.redirectionHosts.delete({ host_id: 900005 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `host_id` | `string \| number` | Yes | Id of the host |
+
+
+
+**Output:** `null`
+
+
+---
+
+### disable
+
+`redirectionHosts.disable`
+
+Switches a redirection off and keeps its settings.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.nginxproxymanager.api.redirectionHosts.disable({ host_id: 900005 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `host_id` | `string \| number` | Yes | Id of the host |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `host_id` | `number \| string \| null` | No | — |
+| `domain_names` | `(string \| number)[] \| null` | No | — |
+| `enabled` | `boolean \| number \| string \| null` | No | — |
+| `forward_scheme` | `string \| number \| null` | No | — |
+| `forward_domain_name` | `string \| number \| null` | No | — |
+| `forward_http_code` | `number \| string \| null` | No | — |
+| `preserve_path` | `boolean \| number \| string \| null` | No | — |
+| `block_exploits` | `boolean \| number \| string \| null` | No | — |
+| `ssl_forced` | `boolean \| number \| string \| null` | No | — |
+| `http2_support` | `boolean \| number \| string \| null` | No | — |
+| `hsts_enabled` | `boolean \| number \| string \| null` | No | — |
+| `hsts_subdomains` | `boolean \| number \| string \| null` | No | — |
+| `owner_id` | `number \| string \| null` | No | — |
+| `owner` | `string \| number \| null` | No | — |
+| `created_on` | `string \| number \| null` | No | — |
+| `modified_on` | `string \| number \| null` | No | — |
+| `changed` | `boolean \| number \| string` | Yes | — |
+
+
+
+---
+
+### enable
+
+`redirectionHosts.enable`
+
+Switches a redirection on again.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.nginxproxymanager.api.redirectionHosts.enable({ host_id: 900005 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `host_id` | `string \| number` | Yes | Id of the host |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `host_id` | `number \| string \| null` | No | — |
+| `domain_names` | `(string \| number)[] \| null` | No | — |
+| `enabled` | `boolean \| number \| string \| null` | No | — |
+| `online` | `boolean \| number \| string \| null` | No | — |
+| `forward_scheme` | `string \| number \| null` | No | — |
+| `forward_domain_name` | `string \| number \| null` | No | — |
+| `forward_http_code` | `number \| string \| null` | No | — |
+| `preserve_path` | `boolean \| number \| string \| null` | No | — |
+| `block_exploits` | `boolean \| number \| string \| null` | No | — |
+| `ssl_forced` | `boolean \| number \| string \| null` | No | — |
+| `http2_support` | `boolean \| number \| string \| null` | No | — |
+| `hsts_enabled` | `boolean \| number \| string \| null` | No | — |
+| `hsts_subdomains` | `boolean \| number \| string \| null` | No | — |
+| `owner_id` | `number \| string \| null` | No | — |
+| `owner` | `string \| number \| null` | No | — |
+| `created_on` | `string \| number \| null` | No | — |
+| `modified_on` | `string \| number \| null` | No | — |
+| `changed` | `boolean \| number \| string` | Yes | — |
+
+
+
+---
+
+### get
+
+`redirectionHosts.get`
+
+Reads one redirection.
+
+**Risk:** `read`
+
+```ts
+await corsair.nginxproxymanager.api.redirectionHosts.get({ host_id: 5 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `host_id` | `string \| number` | Yes | Id of the host |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `host_id` | `number \| string \| null` | No | — |
+| `domain_names` | `(string \| number)[] \| null` | No | — |
+| `enabled` | `boolean \| number \| string \| null` | No | — |
+| `online` | `boolean \| number \| string \| null` | No | — |
+| `forward_scheme` | `string \| number \| null` | No | — |
+| `forward_domain_name` | `string \| number \| null` | No | — |
+| `forward_http_code` | `number \| string \| null` | No | — |
+| `preserve_path` | `boolean \| number \| string \| null` | No | — |
+| `block_exploits` | `boolean \| number \| string \| null` | No | — |
+| `ssl_forced` | `boolean \| number \| string \| null` | No | — |
+| `http2_support` | `boolean \| number \| string \| null` | No | — |
+| `hsts_enabled` | `boolean \| number \| string \| null` | No | — |
+| `hsts_subdomains` | `boolean \| number \| string \| null` | No | — |
+| `owner_id` | `number \| string \| null` | No | — |
+| `owner` | `string \| number \| null` | No | — |
+| `created_on` | `string \| number \| null` | No | — |
+| `modified_on` | `string \| number \| null` | No | — |
+
+
+
+---
+
+### list
+
+`redirectionHosts.list`
+
+Lists the redirections, by name: which names send visitors where.
+
+**Risk:** `read`
+
+```ts
+await corsair.nginxproxymanager.api.redirectionHosts.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contains` | `string` | No | Only those with this text in a name or in the place they lead to |
+| `limit` | `number` | No | Most redirections to give, 100 if left out |
+| `offset` | `number` | No | How many to skip |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `total` | `number \| string \| null` | No | — |
+| `hosts` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="hosts full type">
+
+```text
+{
+  host_id?: number | string | null,
+  domain_names?: (string | number)[] | null,
+  enabled?: boolean | number | string | null,
+  online?: boolean | number | string | null,
+  forward_scheme?: string | number | null,
+  forward_domain_name?: string | number | null,
+  forward_http_code?: number | string | null,
+  preserve_path?: boolean | number | string | null,
+  block_exploits?: boolean | number | string | null,
+  ssl_forced?: boolean | number | string | null,
+  http2_support?: boolean | number | string | null,
+  hsts_enabled?: boolean | number | string | null,
+  hsts_subdomains?: boolean | number | string | null,
+  owner?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### update
+
+`redirectionHosts.update`
+
+Changes a redirection. Fields left out stay, a list replaces the present one. When nginx refuses the new values, the old ones are put back.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.nginxproxymanager.api.redirectionHosts.update({
+	host_id: 900005,
+	forward_http_code: 302,
+	certificate_id: 900004,
+	preserve_path: true,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `host_id` | `string \| number` | Yes | Id of the host |
+| `domain_names` | `string[]` | No | Names that visitors use. Their DNS records have to lead to this server. They replace the present ones |
+| `forward_scheme` | `auto \| http \| https` | No | auto keeps the one that the visitor used |
+| `forward_domain_name` | `string` | No | Where to send them, such as www.example.org |
+| `forward_http_code` | `301 \| 302 \| 303 \| 307 \| 308` | No | 301 and 308 are for good, and browsers remember them. 302, 303 and 307 are for now |
+| `preserve_path` | `boolean` | No | true keeps the path, so /a leads to /a there |
+| `certificate_id` | `number \| null` | No | Certificate for HTTPS, from certificates.list. null takes it away, and HTTPS with it |
+| `ssl_forced` | `boolean` | No | true sends visitors of http:// to `https://`. It needs a certificate |
+| `http2_support` | `boolean` | No | Whether HTTP/2 is offered. It needs a certificate |
+| `hsts_enabled` | `boolean` | No | true tells browsers to use only HTTPS for this name for two years, and they remember it. It needs ssl_forced |
+| `hsts_subdomains` | `boolean` | No | The same for all names below it, also those on other servers. It needs hsts_enabled |
+| `block_exploits` | `boolean` | No | Whether some usual attacks in addresses are blocked |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `host_id` | `number \| string \| null` | No | — |
+| `domain_names` | `(string \| number)[] \| null` | No | — |
+| `enabled` | `boolean \| number \| string \| null` | No | — |
+| `online` | `boolean \| number \| string \| null` | No | — |
+| `forward_scheme` | `string \| number \| null` | No | — |
+| `forward_domain_name` | `string \| number \| null` | No | — |
+| `forward_http_code` | `number \| string \| null` | No | — |
+| `preserve_path` | `boolean \| number \| string \| null` | No | — |
+| `block_exploits` | `boolean \| number \| string \| null` | No | — |
+| `ssl_forced` | `boolean \| number \| string \| null` | No | — |
+| `http2_support` | `boolean \| number \| string \| null` | No | — |
+| `hsts_enabled` | `boolean \| number \| string \| null` | No | — |
+| `hsts_subdomains` | `boolean \| number \| string \| null` | No | — |
+| `owner_id` | `number \| string \| null` | No | — |
+| `owner` | `string \| number \| null` | No | — |
+| `created_on` | `string \| number \| null` | No | — |
+| `modified_on` | `string \| number \| null` | No | — |
+| `changed` | `boolean \| number \| string` | Yes | — |
+
+
+
+---
+
+## Server
+
+### getCounts
+
+`server.getCounts`
+
+Counts the proxy hosts, redirections, streams and 404 hosts.
+
+**Risk:** `read`
+
+```ts
+await corsair.nginxproxymanager.api.server.getCounts({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `proxy_hosts` | `number \| string \| null` | No | — |
+| `redirection_hosts` | `number \| string \| null` | No | — |
+| `streams` | `number \| string \| null` | No | — |
+| `not_found_hosts` | `number \| string \| null` | No | — |
+
+
+
+---
+
+### getVersion
+
+`server.getVersion`
+
+Reads the version of Nginx Proxy Manager, and whether there is a newer one. The server asks GitHub for that.
+
+**Risk:** `read`
+
+```ts
+await corsair.nginxproxymanager.api.server.getVersion({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `version` | `string \| number \| null` | No | — |
+| `latest_version` | `string \| number \| null` | No | — |
+| `update_available` | `boolean \| number \| string \| null` | No | — |
+
+
+
+---
+
+## Streams
+
+### create
+
+`streams.create`
+
+Opens a port and sends all that comes in to a server in your network, at once and WITHOUT A PASSWORD. With Docker, the container also has to publish the port. online says that nginx accepts it, not that the port was free.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.nginxproxymanager.api.streams.create({
+	incoming_port: 5432,
+	forwarding_host: '192.168.1.20',
+	forwarding_port: 5432,
+	tcp_forwarding: true,
+	udp_forwarding: false,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `incoming_port` | `number` | Yes | Port to open on this server. 80, 81, 443 and 3000 are its own for TCP |
+| `forwarding_host` | `string \| string` | Yes | Server to send it to: IP address, or a name that this server can find |
+| `forwarding_port` | `number` | Yes | Port of that server |
+| `tcp_forwarding` | `boolean` | Yes | Whether TCP goes through |
+| `udp_forwarding` | `boolean` | Yes | Whether UDP goes through |
+| `certificate_id` | `number \| null` | No | Certificate for HTTPS, from certificates.list. nginx then speaks TLS on this port. For TCP only |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `stream_id` | `number \| string` | Yes | — |
+| `enabled` | `boolean \| number \| string \| null` | No | — |
+| `online` | `boolean \| number \| string \| null` | No | — |
+| `incoming_port` | `number \| string \| null` | No | — |
+| `forwarding_host` | `string \| number \| null` | No | — |
+| `forwarding_port` | `number \| string \| null` | No | — |
+| `tcp_forwarding` | `boolean \| number \| string \| null` | No | — |
+| `udp_forwarding` | `boolean \| number \| string \| null` | No | — |
+| `owner_id` | `number \| string \| null` | No | — |
+| `owner` | `string \| number \| null` | No | — |
+| `created_on` | `string \| number \| null` | No | — |
+| `modified_on` | `string \| number \| null` | No | — |
+
+
+
+---
+
+### delete
+
+`streams.delete`
+
+Deletes a stream, so its port closes. streams.disable only closes it.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.nginxproxymanager.api.streams.delete({ stream_id: 900005 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `stream_id` | `string \| number` | Yes | Id of the stream |
+
+
+
+**Output:** `null`
+
+
+---
+
+### disable
+
+`streams.disable`
+
+Closes the port of a stream and keeps its settings.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.nginxproxymanager.api.streams.disable({ stream_id: 900005 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `stream_id` | `string \| number` | Yes | Id of the stream |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `stream_id` | `number \| string \| null` | No | — |
+| `enabled` | `boolean \| number \| string \| null` | No | — |
+| `incoming_port` | `number \| string \| null` | No | — |
+| `forwarding_host` | `string \| number \| null` | No | — |
+| `forwarding_port` | `number \| string \| null` | No | — |
+| `tcp_forwarding` | `boolean \| number \| string \| null` | No | — |
+| `udp_forwarding` | `boolean \| number \| string \| null` | No | — |
+| `owner_id` | `number \| string \| null` | No | — |
+| `owner` | `string \| number \| null` | No | — |
+| `created_on` | `string \| number \| null` | No | — |
+| `modified_on` | `string \| number \| null` | No | — |
+| `changed` | `boolean \| number \| string` | Yes | — |
+
+
+
+---
+
+### enable
+
+`streams.enable`
+
+Opens the port of a stream again.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.nginxproxymanager.api.streams.enable({ stream_id: 900005 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `stream_id` | `string \| number` | Yes | Id of the stream |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `stream_id` | `number \| string \| null` | No | — |
+| `enabled` | `boolean \| number \| string \| null` | No | — |
+| `online` | `boolean \| number \| string \| null` | No | — |
+| `incoming_port` | `number \| string \| null` | No | — |
+| `forwarding_host` | `string \| number \| null` | No | — |
+| `forwarding_port` | `number \| string \| null` | No | — |
+| `tcp_forwarding` | `boolean \| number \| string \| null` | No | — |
+| `udp_forwarding` | `boolean \| number \| string \| null` | No | — |
+| `owner_id` | `number \| string \| null` | No | — |
+| `owner` | `string \| number \| null` | No | — |
+| `created_on` | `string \| number \| null` | No | — |
+| `modified_on` | `string \| number \| null` | No | — |
+| `changed` | `boolean \| number \| string` | Yes | — |
+
+
+
+---
+
+### get
+
+`streams.get`
+
+Reads one stream.
+
+**Risk:** `read`
+
+```ts
+await corsair.nginxproxymanager.api.streams.get({ stream_id: 5 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `stream_id` | `string \| number` | Yes | Id of the stream |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `stream_id` | `number \| string \| null` | No | — |
+| `enabled` | `boolean \| number \| string \| null` | No | — |
+| `online` | `boolean \| number \| string \| null` | No | — |
+| `incoming_port` | `number \| string \| null` | No | — |
+| `forwarding_host` | `string \| number \| null` | No | — |
+| `forwarding_port` | `number \| string \| null` | No | — |
+| `tcp_forwarding` | `boolean \| number \| string \| null` | No | — |
+| `udp_forwarding` | `boolean \| number \| string \| null` | No | — |
+| `owner_id` | `number \| string \| null` | No | — |
+| `owner` | `string \| number \| null` | No | — |
+| `created_on` | `string \| number \| null` | No | — |
+| `modified_on` | `string \| number \| null` | No | — |
+
+
+
+---
+
+### list
+
+`streams.list`
+
+Lists the streams, by port: which TCP or UDP ports lead to which server.
+
+**Risk:** `read`
+
+```ts
+await corsair.nginxproxymanager.api.streams.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contains` | `string` | No | Only those with this text in a port or in the server they lead to |
+| `limit` | `number` | No | Most streams to give, 100 if left out |
+| `offset` | `number` | No | How many to skip |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `total` | `number \| string \| null` | No | — |
+| `streams` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="streams full type">
+
+```text
+{
+  stream_id?: number | string | null,
+  enabled?: boolean | number | string | null,
+  online?: boolean | number | string | null,
+  incoming_port?: number | string | null,
+  forwarding_host?: string | number | null,
+  forwarding_port?: number | string | null,
+  tcp_forwarding?: boolean | number | string | null,
+  udp_forwarding?: boolean | number | string | null,
+  owner?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### update
+
+`streams.update`
+
+Changes a stream. Fields left out stay. When nginx refuses the new values, the old ones are put back.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.nginxproxymanager.api.streams.update({ stream_id: 900005, forwarding_port: 5433, certificate_id: 900004 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `stream_id` | `string \| number` | Yes | Id of the stream |
+| `incoming_port` | `number` | No | Port to open on this server. 80, 81, 443 and 3000 are its own for TCP |
+| `forwarding_host` | `string \| string` | No | Server to send it to: IP address, or a name that this server can find |
+| `forwarding_port` | `number` | No | Port of that server |
+| `tcp_forwarding` | `boolean` | No | Whether TCP goes through |
+| `udp_forwarding` | `boolean` | No | Whether UDP goes through |
+| `certificate_id` | `number \| null` | No | Certificate for HTTPS, from certificates.list. null takes it away, and TLS with it |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `stream_id` | `number \| string \| null` | No | — |
+| `enabled` | `boolean \| number \| string \| null` | No | — |
+| `online` | `boolean \| number \| string \| null` | No | — |
+| `incoming_port` | `number \| string \| null` | No | — |
+| `forwarding_host` | `string \| number \| null` | No | — |
+| `forwarding_port` | `number \| string \| null` | No | — |
+| `tcp_forwarding` | `boolean \| number \| string \| null` | No | — |
+| `udp_forwarding` | `boolean \| number \| string \| null` | No | — |
+| `certificate_id` | `number \| string \| null` | No | — |
+| `certificate` | `object \| null` | No | — |
+| `owner_id` | `number \| string \| null` | No | — |
+| `owner` | `string \| number \| null` | No | — |
+| `created_on` | `string \| number \| null` | No | — |
+| `modified_on` | `string \| number \| null` | No | — |
+| `changed` | `boolean \| number \| string` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="certificate full type">
+
+```text
+{
+  certificate_id?: number | string | null,
+  name?: string | number | null,
+  expires_on?: string | number | null,
+  from?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Users
+
+### delete
+
+`users.delete`
+
+Deletes a user, who is out at once. The hosts and certificates of this user stay and go on working.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.nginxproxymanager.api.users.delete({ user_id: 900002 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id` | `string \| number` | Yes | Id of the user |
+
+
+
+**Output:** `null`
+
+
+---
+
+### get
+
+`users.get`
+
+Reads one user, and whether the sign-in asks for a second factor.
+
+**Risk:** `read`
+
+```ts
+await corsair.nginxproxymanager.api.users.get({ user_id: 2 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id` | `string \| number` | Yes | Id of the user |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id` | `number \| string \| null` | No | — |
+| `name` | `string \| number \| null` | No | — |
+| `nickname` | `string \| number \| null` | No | — |
+| `email` | `string \| number \| null` | No | — |
+| `admin` | `boolean \| number \| string \| null` | No | — |
+| `is_disabled` | `boolean \| number \| string \| null` | No | — |
+| `permissions` | `object \| null` | No | — |
+| `created_on` | `string \| number \| null` | No | — |
+| `modified_on` | `string \| number \| null` | No | — |
+| `two_factor` | `boolean \| number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="permissions full type">
+
+```text
+{
+  visibility?: string | number | null,
+  proxy_hosts?: string | number | null,
+  redirection_hosts?: string | number | null,
+  dead_hosts?: string | number | null,
+  streams?: string | number | null,
+  access_lists?: string | number | null,
+  certificates?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### list
+
+`users.list`
+
+Lists the users of Nginx Proxy Manager, by name, with their role and permissions.
+
+**Risk:** `read`
+
+```ts
+await corsair.nginxproxymanager.api.users.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contains` | `string` | No | Only those with this text in the name or the email |
+| `limit` | `number` | No | Most users to give, 100 if left out |
+| `offset` | `number` | No | How many to skip |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `total` | `number \| string \| null` | No | — |
+| `users` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="users full type">
+
+```text
+{
+  user_id?: number | string | null,
+  name?: string | number | null,
+  nickname?: string | number | null,
+  email?: string | number | null,
+  admin?: boolean | number | string | null,
+  is_disabled?: boolean | number | string | null,
+  permissions?: {
+    visibility?: string | number | null,
+    proxy_hosts?: string | number | null,
+    redirection_hosts?: string | number | null,
+    dead_hosts?: string | number | null,
+    streams?: string | number | null,
+    access_lists?: string | number | null,
+    certificates?: string | number | null
+  } | null,
+  created_on?: string | number | null,
+  modified_on?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### setPermissions
+
+`users.setPermissions`
+
+Changes what a user may see and change. Fields left out stay. It only counts for users who are not admins.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.nginxproxymanager.api.users.setPermissions({ user_id: 900002, proxy_hosts: 'view' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id` | `string \| number` | Yes | Id of the user |
+| `visibility` | `user \| all` | No | user shows only what the user has made, and proxy_host_ids. all shows what everybody has made |
+| `proxy_hosts` | `hidden \| view \| manage` | No | What the user may do with proxy hosts. hidden shows nothing |
+| `redirection_hosts` | `hidden \| view \| manage` | No | What the user may do with redirections. hidden shows nothing |
+| `dead_hosts` | `hidden \| view \| manage` | No | What the user may do with 404 hosts. hidden shows nothing |
+| `streams` | `hidden \| view \| manage` | No | What the user may do with streams. hidden shows nothing |
+| `access_lists` | `hidden \| view \| manage` | No | What the user may do with access lists. hidden shows nothing |
+| `certificates` | `hidden \| view \| manage` | No | What the user may do with certificates. hidden shows nothing |
+| `proxy_host_ids` | `number[]` | No | Proxy hosts of others that the user may see too, or change with proxy_hosts manage. They replace the present ones, and only count with visibility user |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id` | `number \| string \| null` | No | — |
+| `name` | `string \| number \| null` | No | — |
+| `nickname` | `string \| number \| null` | No | — |
+| `email` | `string \| number \| null` | No | — |
+| `admin` | `boolean \| number \| string \| null` | No | — |
+| `is_disabled` | `boolean \| number \| string \| null` | No | — |
+| `permissions` | `object \| null` | No | — |
+| `created_on` | `string \| number \| null` | No | — |
+| `modified_on` | `string \| number \| null` | No | — |
+| `changed` | `boolean \| number \| string` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="permissions full type">
+
+```text
+{
+  visibility?: string | number | null,
+  proxy_hosts?: string | number | null,
+  redirection_hosts?: string | number | null,
+  dead_hosts?: string | number | null,
+  streams?: string | number | null,
+  access_lists?: string | number | null,
+  certificates?: string | number | null,
+  proxy_host_ids?: (number | string)[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### update
+
+`users.update`
+
+Changes the name, email or role of a user, or shuts the user out. Fields left out stay. An admin can do everything. A user who is switched off is out at once.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.nginxproxymanager.api.users.update({ user_id: 900002, nickname: 'Kim' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id` | `string \| number` | Yes | Id of the user |
+| `name` | `string` | No | New full name |
+| `nickname` | `string` | No | New short name |
+| `email` | `string` | No | New email, which is also the name to sign in with |
+| `admin` | `boolean` | No | true lets the user change EVERYTHING, also users. false goes by the permissions |
+| `is_disabled` | `boolean` | No | true shuts the user out at once |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id` | `number \| string \| null` | No | — |
+| `name` | `string \| number \| null` | No | — |
+| `nickname` | `string \| number \| null` | No | — |
+| `email` | `string \| number \| null` | No | — |
+| `admin` | `boolean \| number \| string \| null` | No | — |
+| `is_disabled` | `boolean \| number \| string \| null` | No | — |
+| `created_on` | `string \| number \| null` | No | — |
+| `modified_on` | `string \| number \| null` | No | — |
+| `changed` | `boolean \| number \| string` | Yes | — |
+| `permissions` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="permissions full type">
+
+```text
+{
+  visibility?: string | number | null,
+  proxy_hosts?: string | number | null,
+  redirection_hosts?: string | number | null,
+  dead_hosts?: string | number | null,
+  streams?: string | number | null,
+  access_lists?: string | number | null,
+  certificates?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
