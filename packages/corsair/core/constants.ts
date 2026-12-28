@@ -1034,6 +1034,7 @@ export const BaseProviders = [
 	'krea',
 	'kroger',
 	'kustomer',
+	'kvcore',
 	'labs64netlicensing',
 	'lagrowthmachine',
 	'landbot',
@@ -3008,6 +3009,7 @@ export const ProviderDisplayNames = {
 	krea: 'Krea',
 	kroger: 'Kroger',
 	kustomer: 'Kustomer',
+	kvcore: 'BoldTrail (kvCORE)',
 	labs64netlicensing: 'Labs64 NetLicensing',
 	lagrowthmachine: 'La Growth Machine',
 	landbot: 'Landbot',
@@ -4989,6 +4991,7 @@ export type AllProviders =
 	| 'krea'
 	| 'kroger'
 	| 'kustomer'
+	| 'kvcore'
 	| 'labs64netlicensing'
 	| 'lagrowthmachine'
 	| 'landbot'
