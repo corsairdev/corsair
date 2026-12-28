@@ -23,7 +23,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'destructive',
 		description:
-			'Add a lead. PushPress can only add leads this way, not members. Its automatic emails go out: to the admins of the gym, to the lead, and to the person given in assignedToStaffId. Look with customers.list and the email first, since PushPress does not say what it does with an address it already has.',
+			'Add a lead. PushPress can only add leads this way, not members. Its automatic emails go out: to the admins of the gym, to the lead, and to the person given in assignedToStaffId. If the gym uses PushPress Grow, this can also start automatic emails and texts to this address and phone number. Look with customers.list and the email first: the PushPress app refuses an address that someone has already, and it is not known what the API does.',
 	},
 	'customers.get': {
 		method: 'GET',
@@ -47,12 +47,6 @@ export const routes = {
 		riskLevel: 'destructive',
 		description:
 			'Save where a person came from when they signed up. It is added next to earlier records, and the API can neither change nor delete it.',
-	},
-	'customers.getAttribution': {
-		method: 'GET',
-		path: '/attributions/attributions/{attributionId}',
-		riskLevel: 'read',
-		description: 'Get one record of where a person came from.',
 	},
 	'classes.list': {
 		method: 'GET',
@@ -112,7 +106,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'destructive',
 		description:
-			'Invite people to an event. They can then see and book an event that is by invitation only.',
+			'Invite people to an event. They can then see and book an event that is by invitation only. It is not known whether PushPress sends them a message about it.',
 	},
 	'invitations.get': {
 		method: 'GET',
@@ -126,7 +120,7 @@ export const routes = {
 		empty: true,
 		riskLevel: 'destructive',
 		description:
-			'Take back an invitation. The person can no longer book an event that is by invitation only.',
+			'Take back an invitation to an event. A booking the person has already made may stay: look with reservations.list.',
 	},
 	'appointments.get': {
 		method: 'GET',

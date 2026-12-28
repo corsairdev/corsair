@@ -869,7 +869,7 @@ await corsair.pushpress.api.customers.addAttribution({ customerId: '7b0f6a3e-51c
 
 `customers.create`
 
-Add a lead. PushPress can only add leads this way, not members. Its automatic emails go out: to the admins of the gym, to the lead, and to the person given in assignedToStaffId. Look with customers.list and the email first, since PushPress does not say what it does with an address it already has.
+Add a lead. PushPress can only add leads this way, not members. Its automatic emails go out: to the admins of the gym, to the lead, and to the person given in assignedToStaffId. If the gym uses PushPress Grow, this can also start automatic emails and texts to this address and phone number. Look with customers.list and the email first: the PushPress app refuses an address that someone has already, and it is not known what the API does.
 
 **Risk:** `destructive`
 
@@ -881,15 +881,15 @@ await corsair.pushpress.api.customers.create({ email: 'sam@example.org' });
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `email` | `string` | Yes | Email address of the lead |
+| `email` | `string` | Yes | Email address of the lead. Automatic messages go there, so for a child give the one of a parent |
 | `name` | `object` | No | first, last and nickname. null when there is no nickname |
-| `phone` | `string` | No | Phone number |
+| `phone` | `string` | No | Phone number. Automatic texts can go there, so for a child give the one of a parent |
 | `assignedToStaffId` | `string \| number` | No | The staff member who looks after the lead: an ID from customers.list with the role coach or admin. They get an email |
 | `address` | `object` | No | line1, line2, city, state, zip and country. An empty text for a part you do not have |
 | `emergencyContact` | `object` | No | name, phone and relationship |
 | `dob` | `string` | No | Birthday |
 | `gender` | `male \| female` | No | Leave it out if it is neither or not known |
-| `account` | `object` | No | type primary for an own account, which is also what comes when this is left out. type linked with primaryCustomerId for someone whose bills another person pays, such as a child |
+| `account` | `object` | No | type primary for an own account, which is also what comes when this is left out. type linked with primaryCustomerId for someone whose bills another person pays. For a child give the phone of a parent, and the email of a parent with a plus, such as parent+child@example.com. All messages go there |
 
 <AccordionGroup>
 <Accordion title="name full type">
@@ -1048,44 +1048,6 @@ await corsair.pushpress.api.customers.get({ customerId: '7b0f6a3e-51c4-4c0e-9d1a
 ```
 </Accordion>
 </AccordionGroup>
-
-
-
----
-
-### getAttribution
-
-`customers.getAttribution`
-
-Get one record of where a person came from.
-
-**Risk:** `read`
-
-```ts
-await corsair.pushpress.api.customers.getAttribution({ attributionId: '7b0f6a3e-51c4-4c0e-9d1a-000000000013' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `attributionId` | `string \| number` | Yes | Attribution ID |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `customerId` | `string \| number \| null` | No | — |
-| `companyId` | `string \| number \| null` | No | — |
-| `event` | `string \| number \| null` | No | — |
-| `referer` | `string \| number \| null` | No | — |
-| `utmSource` | `string \| number \| null` | No | — |
-| `utmMedium` | `string \| number \| null` | No | — |
-| `utmCampaign` | `string \| number \| null` | No | — |
-| `utmContent` | `string \| number \| null` | No | — |
-| `utmTerm` | `string \| number \| null` | No | — |
 
 
 
@@ -1549,7 +1511,7 @@ await corsair.pushpress.api.events.list({});
 
 `invitations.create`
 
-Invite people to an event. They can then see and book an event that is by invitation only.
+Invite people to an event. They can then see and book an event that is by invitation only. It is not known whether PushPress sends them a message about it.
 
 **Risk:** `destructive`
 
@@ -1589,7 +1551,7 @@ await corsair.pushpress.api.invitations.create({
 
 `invitations.delete`
 
-Take back an invitation. The person can no longer book an event that is by invitation only.
+Take back an invitation to an event. A booking the person has already made may stay: look with reservations.list.
 
 **Risk:** `destructive`
 
@@ -2144,7 +2106,7 @@ await corsair.pushpress.api.webhooks.update({
 | `id` | `string \| number` | Yes | — |
 | `url` | `string \| number \| null` | No | — |
 | `appId` | `string \| number \| null` | No | — |
-| `eventTypes` | `(string \| number)[] \| null` | No | — |
+| `eventTypes` | `(string \| number)[]` | Yes | — |
 | `active` | `boolean \| number \| string \| null` | No | — |
 
 

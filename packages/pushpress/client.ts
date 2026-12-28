@@ -6,6 +6,7 @@ import { run } from './transport';
 type Id = keyof typeof routes;
 
 const MEANS: Record<number, string> = {
+	400: 'the request was not accepted. A key that reaches several gyms needs the company ID',
 	401: 'the API key was not accepted. It can be wrong, expired or deleted',
 	403: 'the API key may not do this, or does not reach this gym',
 };
@@ -43,6 +44,20 @@ export async function send(
 ) {
 	const route: Route = routes[id];
 	const result = await run(id, route, target(resolved), args, problem);
+	if (id === 'invitations.create' && Array.isArray(result)) {
+		const asked = Object(args.customerIds).length;
+		if (result.length < asked) {
+			// The rows hold nothing else that could be shown.
+			const made = result
+				.map((row) => Object(row).id)
+				.filter((one) => typeof one === 'string' && /^[\w-]{1,64}$/.test(one))
+				.slice(0, 20);
+			throw new Error(
+				`PushPress invited ${result.length} of ${asked}. Look with invitations.list before you invite again.` +
+					(made.length ? ` New invitations: ${made.join(', ')}.` : ''),
+			);
+		}
+	}
 	if (id === 'webhooks.list') {
 		const { data } = Object(result);
 		// Anything but a list is refused by the output schema.

@@ -89,7 +89,11 @@ export const pushpressEndpointInputSchemas = {
 			.describe('Only the person with this email address'),
 	}),
 	'customers.create': z.strictObject({
-		email: z.email().describe('Email address of the lead'),
+		email: z
+			.email()
+			.describe(
+				'Email address of the lead. Automatic messages go there, so for a child give the one of a parent',
+			),
 		name: z
 			.strictObject({
 				first: z.string().min(1),
@@ -98,7 +102,13 @@ export const pushpressEndpointInputSchemas = {
 			})
 			.optional()
 			.describe('first, last and nickname. null when there is no nickname'),
-		phone: z.string().min(1).optional().describe('Phone number'),
+		phone: z
+			.string()
+			.min(1)
+			.optional()
+			.describe(
+				'Phone number. Automatic texts can go there, so for a child give the one of a parent',
+			),
 		assignedToStaffId: id
 			.optional()
 			.describe(
@@ -140,7 +150,7 @@ export const pushpressEndpointInputSchemas = {
 			])
 			.optional()
 			.describe(
-				'type primary for an own account, which is also what comes when this is left out. type linked with primaryCustomerId for someone whose bills another person pays, such as a child',
+				'type primary for an own account, which is also what comes when this is left out. type linked with primaryCustomerId for someone whose bills another person pays. For a child give the phone of a parent, and the email of a parent with a plus, such as parent+child@example.com. All messages go there',
 			),
 	}),
 	'customers.get': z.strictObject({
@@ -198,9 +208,6 @@ export const pushpressEndpointInputSchemas = {
 			.min(1)
 			.optional()
 			.describe('IP address of the person'),
-	}),
-	'customers.getAttribution': z.strictObject({
-		attributionId: segment.describe('Attribution ID'),
 	}),
 	'classes.list': z.strictObject({
 		page: z
@@ -704,17 +711,6 @@ export const pushpressEndpointOutputSchemas = {
 	}),
 	'customers.addAttribution': z.looseObject({
 		customerId: id,
-		companyId: id.nullish(),
-		event: text.nullish(),
-		referer: text.nullish(),
-		utmSource: text.nullish(),
-		utmMedium: text.nullish(),
-		utmCampaign: text.nullish(),
-		utmContent: text.nullish(),
-		utmTerm: text.nullish(),
-	}),
-	'customers.getAttribution': z.looseObject({
-		customerId: id.nullish(),
 		companyId: id.nullish(),
 		event: text.nullish(),
 		referer: text.nullish(),
@@ -1289,7 +1285,7 @@ export const pushpressEndpointOutputSchemas = {
 		id: text,
 		url: text.nullish(),
 		appId: text.nullish(),
-		eventTypes: z.array(text).nullish(),
+		eventTypes: z.array(text).min(1),
 		active: flag.nullish(),
 	}),
 	'webhooks.delete': z.null(),

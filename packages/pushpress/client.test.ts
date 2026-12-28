@@ -213,6 +213,44 @@ it('takes app events with an app', () => {
 });
 
 it.each([
+	[
+		[],
+		'PushPress invited 0 of 3. Look with invitations.list before you invite again.',
+	],
+	[
+		[{ id: 'in1' }],
+		'PushPress invited 1 of 3. Look with invitations.list before you invite again. New invitations: in1.',
+	],
+])('says when only some people were invited: %j', async (rows, words) => {
+	mock.mockResolvedValueOnce(Response.json(rows, { status: 201 }));
+	const error = await failure(
+		api.invitations.create({
+			eventId: 'ev1',
+			customerIds: ['cu1', 'cu2', 'cu3'],
+		}),
+	);
+	expect(error.message).toBe(words);
+	expect(error).not.toHaveProperty('status');
+});
+
+it.each(['', 'No Content', '"No Content"'])(
+	'takes %j for a change that worked',
+	async (body) => {
+		mock.mockResolvedValueOnce(new Response(body));
+		await expect(
+			api.invitations.delete({ invitationId: 'in1' }),
+		).resolves.toBeNull();
+	},
+);
+
+it('does not take another word for a change that worked', async () => {
+	mock.mockResolvedValueOnce(new Response('"Not found"'));
+	const error = await failure(api.invitations.delete({ invitationId: 'in1' }));
+	expect(error.message).toContain('Check the outcome before retrying.');
+});
+
+it.each([
+	[400, 'needs the company ID'],
 	[401, 'the API key was not accepted'],
 	[403, 'does not reach this gym'],
 ])('explains a %i', async (status, words) => {

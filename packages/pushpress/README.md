@@ -28,7 +28,7 @@ const result = await corsair.pushpress.api.classes.list({"startsAfter": 17960832
 
 The API shows most of the gym and changes little: it adds leads and event invitations. Members, plans, classes, bookings and payments are changed in PushPress itself.
 
-customers.create is not silent. PushPress emails the admins of the gym, the lead, and the staff member you assign.
+customers.create is not silent. PushPress emails the admins of the gym, the lead, and the staff member you assign. If the gym uses PushPress Grow, automatic emails and texts to the lead can follow. For a child, use the phone and the email of a parent.
 
 Dates are seconds since 1970. Lists come in pages of 10 unless you give limit. Go on with page until a page comes back shorter than limit. checkins.listAppointments goes on with next.
 
@@ -40,7 +40,7 @@ A key that reaches several gyms needs the company ID of one of them.
 
 Sending email, SMS and push messages is not in this plugin, because PushPress keeps that for its own apps.
 
-To receive events on your own server, make the webhook with webhooks.create and save the signing secret from its reply as webhook_signature. Without a database, pass it to the plugin as webhookSecret instead. Deliveries without a valid signature are refused.
+To receive events on your own server, make the webhook with webhooks.create and save the signing secret from its reply as webhook_signature. Without a database, pass it to the plugin as webhookSecret instead, which works for the default tenant only. Deliveries without a valid signature are refused.
 
 PushPress signs what an event holds, not its type or its time. Before you act on the type alone, look the record up.
 

@@ -37,32 +37,44 @@ const events = {
 type Event = keyof typeof events;
 
 const descriptions: Record<(typeof events)[Event], string> = {
-	'appointment.scheduled': 'An appointment was made.',
-	'appointment.rescheduled': 'An appointment got another time.',
-	'appointment.noShowed': 'A person did not come to an appointment.',
+	'appointment.scheduled':
+		'An appointment was made. PushPress does not sign the kind of event, so look the record up before you act on it.',
+	'appointment.rescheduled':
+		'An appointment got another time. PushPress does not sign the kind of event, so look the record up before you act on it.',
+	'appointment.noShowed':
+		'A person did not come to an appointment. PushPress does not sign the kind of event, so look the record up before you act on it.',
 	'appointment.canceled':
-		'An appointment was canceled. lateCancel says whether it was late.',
+		'An appointment was canceled. lateCancel says whether it was late. PushPress does not sign the kind of event, so look the record up before you act on it.',
 	'checkin.created':
-		'A person checked in to a class, an event, an appointment or open hours.',
-	'checkin.updated': 'A check-in was changed.',
+		'A person checked in to a class, an event, an appointment or open hours. PushPress does not sign the kind of event, so look the record up before you act on it.',
+	'checkin.updated':
+		'A check-in was changed. PushPress does not sign the kind of event, so look the record up before you act on it.',
 	'checkin.failed':
-		'A person was refused at check-in. checkins.getClass gives the reason.',
-	'checkin.deleted': 'A check-in was deleted.',
-	'class.canceled': 'A class was canceled.',
-	'customer.created': 'A person was added, such as a lead or a member.',
-	'customer.detailsChanged': 'The details of a person changed.',
+		'A person was refused at check-in. checkins.getClass gives the reason. PushPress does not sign the kind of event, so look the record up before you act on it.',
+	'checkin.deleted':
+		'A check-in was deleted. PushPress does not sign the kind of event, so look the record up before you act on it.',
+	'class.canceled':
+		'A class was canceled. PushPress does not sign the kind of event, so look the record up before you act on it.',
+	'customer.created':
+		'A person was added, such as a lead or a member. PushPress does not sign the kind of event, so look the record up before you act on it.',
+	'customer.detailsChanged':
+		'The details of a person changed. PushPress does not sign the kind of event, so look the record up before you act on it.',
 	'customer.statusChanged':
-		'The status of a person changed, such as from lead to member.',
-	'customer.deleted': 'A person was deleted.',
-	'enrollment.created': 'A person was put on a plan.',
+		'The status of a person changed, such as from lead to member. PushPress does not sign the kind of event, so look the record up before you act on it.',
+	'customer.deleted':
+		'A person was deleted. PushPress does not sign the kind of event, so look the record up before you act on it.',
+	'enrollment.created':
+		'A person was put on a plan. PushPress does not sign the kind of event, so look the record up before you act on it.',
 	'enrollment.statusChanged':
-		'An enrollment got another state, such as paused or canceled.',
+		'An enrollment got another state, such as paused or canceled. PushPress does not sign the kind of event, so look the record up before you act on it.',
 	'enrollment.deleted':
-		'An enrollment was deleted, most often because the first payment failed. Only its ID comes.',
-	'reservation.created': 'A person booked a class or an event.',
+		'An enrollment was deleted, most often because the first payment failed. Only its ID comes. PushPress does not sign the kind of event, so look the record up before you act on it.',
+	'reservation.created':
+		'A person booked a class or an event. PushPress does not sign the kind of event, so look the record up before you act on it.',
 	'reservation.waitlisted':
-		'A person came on the waitlist of a class or an event.',
-	'reservation.canceled': 'A reservation was canceled.',
+		'A person came on the waitlist of a class or an event. PushPress does not sign the kind of event, so look the record up before you act on it.',
+	'reservation.canceled':
+		'A reservation was canceled. PushPress does not sign the kind of event, so look the record up before you act on it.',
 };
 
 // Only the event and the id are required: one odd field must not lose the event.

@@ -90,7 +90,6 @@ export const endpoints = {
 		get: operation('customers.get'),
 		listAttributions: operation('customers.listAttributions'),
 		addAttribution: operation('customers.addAttribution'),
-		getAttribution: operation('customers.getAttribution'),
 	},
 	classes: {
 		list: operation('classes.list'),

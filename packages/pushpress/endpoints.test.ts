@@ -380,7 +380,6 @@ it('uses options only for the default account and refuses a broken key', async (
 
 const PATHS: Partial<Record<Id, readonly string[]>> = {
 	'customers.get': ['customerId'],
-	'customers.getAttribution': ['attributionId'],
 	'classes.get': ['classId'],
 	'classes.getType': ['typeId'],
 	'events.get': ['eventId'],
