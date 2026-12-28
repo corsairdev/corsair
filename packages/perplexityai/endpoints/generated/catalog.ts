@@ -197,7 +197,7 @@ export const perplexityAiGeneratedEndpointMeta = {
 	},
 	'agent.research': {
 		description:
-			"Do deep research on a question: many searches, reading the pages, then a report with sources. It takes one to several minutes, so it comes back at once as a job: wait for the job, or read agent.getAnswer until status is completed. Don't start it twice. It searches and reads the web and can't act on it. A report costs about 5 to 30 cents, more with a large model or more steps.",
+			"Do deep research on a question: many searches, reading the pages, then a report with sources. It takes one to several minutes, so it comes back at once as a job: wait for the job, or read agent.getAnswer until status is completed. Don't start it twice. It searches and reads the web and can't act on it. A report usually costs 2 to 30 cents, more with a large model or more steps.",
 		riskLevel: 'read',
 		job: {
 			idPath: 'id',
