@@ -93,11 +93,9 @@ function saysNo(value: Unchecked, empty = false) {
 	if ('success' in value && typeof value.success === 'boolean')
 		return !value.success;
 	const bare = Object.keys(value).every((k) => REFUSAL.includes(k));
-	// {"status":"error","message":"..."} refuses. A status alone can be the one field that
-	// somebody asked for.
+	// {"status":"error","message":"..."} refuses. A record can have a status of its own.
 	if (
 		bare &&
-		Object.keys(value).length > 1 &&
 		'status' in value &&
 		/^(error|fail\w*|denied|refused)$/i.test(String(value.status))
 	)
@@ -414,9 +412,10 @@ export async function send(
 type Caller = { key: string };
 // An ID can be text or a number, in either place.
 const recordId = z.union([z.string().min(1), z.number().int().positive()]);
+// Each place counts on its own: an odd one doesn't hide the other.
 const placed = z.object({
-	pipeline_id: recordId.nullish(),
-	pipeline: z.object({ id: recordId }).nullish(),
+	pipeline_id: recordId.nullish().catch(undefined),
+	pipeline: z.object({ id: recordId }).nullish().catch(undefined),
 });
 const pipelineOf = (deal: Unchecked) => {
 	const found = placed.safeParse(deal).data;

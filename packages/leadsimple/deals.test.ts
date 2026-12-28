@@ -29,6 +29,7 @@ it.each([
 	{ pipeline: { id: 'p1' } },
 	{ pipeline: { id: 123 } },
 	{ pipeline_id: null, pipeline: { id: 123 } },
+	{ pipeline_id: 'p1', pipeline: {} },
 ])('reads the pipeline of a deal from %j', async (place) => {
 	const spy = mock()
 		.mockResolvedValueOnce(Response.json({ id: 'd1', ...place }))
@@ -38,12 +39,17 @@ it.each([
 	expect(sent(spy)).toContainEqual(['pipeline_id', String(id)]);
 });
 it('says so when the deal is in another pipeline afterwards', async () => {
-	mock()
-		.mockResolvedValueOnce(Response.json({ id: 'd1', pipeline_id: 123 }))
-		.mockResolvedValueOnce(Response.json({ id: 'd1', pipeline: { id: 124 } }));
-	await expect(
-		endpoints.deals.update(ctx, { deal_id: 'd1', body: { name: 'Sam' } }),
-	).rejects.toThrow('now in the pipeline 124 and was in 123 before');
+	for (const moved of [
+		{ pipeline: { id: 124 } },
+		{ pipeline_id: 124, pipeline: {} },
+	]) {
+		mock()
+			.mockResolvedValueOnce(Response.json({ id: 'd1', pipeline_id: 123 }))
+			.mockResolvedValueOnce(Response.json({ id: 'd1', ...moved }));
+		await expect(
+			endpoints.deals.update(ctx, { deal_id: 'd1', body: { name: 'Sam' } }),
+		).rejects.toThrow('now in the pipeline 124 and was in 123 before');
+	}
 });
 it.each([{}, [], { id: 'd1', pipeline_id: null }])(
 	'changes nothing when the deal reads as %j',

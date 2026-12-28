@@ -132,6 +132,19 @@ it('takes the request examples in the reference', () => {
 		expect([id, input.safeParse(args).error?.issues]).toEqual([id, undefined]);
 	}
 });
+it('takes arguments again that a framework has parsed already', () => {
+	const all = [
+		...examples.requests,
+		...cases.map((c): [string, Json] => [c.id, c.args]),
+	];
+	for (const [id, args] of all) {
+		const { input } = endpointSchemas[id as keyof typeof endpointSchemas];
+		expect([id, input.safeParse(input.parse(args)).error?.issues]).toEqual([
+			id,
+			undefined,
+		]);
+	}
+});
 
 it('refuses a malformed token before a request and never repeats it', async () => {
 	const spy = mock();
@@ -275,6 +288,7 @@ it('does not return a refusal inside a 200 as a record', async () => {
 			[{ success: false }, 400],
 			[{ error: { code: 'no_stock', message: 'private' } }, 400],
 			[{ status: 'error', message: 'private' }, 400],
+			[{ status: 'failed' }, 400],
 		] as const) {
 			mock().mockResolvedValueOnce(Response.json(body));
 			const error = await refusal(c);
