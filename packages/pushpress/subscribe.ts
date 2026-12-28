@@ -51,8 +51,8 @@ function client(resolved: string) {
 		},
 		create: async (url: string, eventTypes: string[]) =>
 			hook.parse(await ask('POST', '/webhooks', { url, eventTypes })),
-		update: (id: string, eventTypes: string[]) =>
-			ask('PATCH', '/webhooks/{id}', { id, eventTypes }),
+		update: async (id: string, eventTypes: string[]) =>
+			hook.parse(await ask('PATCH', '/webhooks/{id}', { id, eventTypes })),
 		activate: (id: string) => ask('PATCH', '/webhooks/{id}/activate', { id }),
 		async remove(id: string) {
 			try {
@@ -67,9 +67,6 @@ function client(resolved: string) {
 // The saved ID holds the address too, so a webhook of someone else is never touched.
 const save = (id: string, url: string) => `${id} ${url}`;
 
-/** Time for another setup at the same moment to save its webhook too. */
-const SETTLE = 1500;
-
 /**
  * One webhook carries all events. A working one is kept, and only what it lacks is changed.
  * PushPress makes the signing secret.
@@ -80,21 +77,15 @@ export async function subscribe(
 	events: string[],
 ): Promise<WebhookSubscription> {
 	const pushpress = client(ctx.key);
-	let there = await pushpress.at(target);
-	if (!there.length) {
-		const made = await pushpress.create(target, events);
-		await new Promise((done) => setTimeout(done, SETTLE));
-		there = await pushpress.at(target);
-		if (!there.some(({ id }) => id === made.id)) there.push(made);
-	}
-	// Two setups at the same moment see the same webhooks, so both keep the same one.
-	there.sort((a, b) => (a.id < b.id ? -1 : 1));
-	const kept =
-		there.find(({ id }) => save(id, target) === current?.vendorId) ?? there[0]!;
+	const there = await pushpress.at(target);
+	const saved = there.find(({ id }) => save(id, target) === current?.vendorId);
+	const kept = saved ?? there[0] ?? (await pushpress.create(target, events));
 	if (events.some((event) => !kept.eventTypes.includes(event)))
 		await pushpress.update(kept.id, events);
 	if (!kept.active) await pushpress.activate(kept.id);
-	for (const { id } of there)
+	// Without a saved one, a second one can belong to a setup that runs right now. Its secret may be the
+	// one that gets saved, so it stays. The next setup or disconnecting removes it.
+	for (const { id } of saved ? there : [])
 		if (id !== kept.id)
 			// A second one only sends events twice, and the next setup tries again.
 			await pushpress.remove(id).catch(() => undefined);

@@ -44,7 +44,7 @@ export const routes = {
 		method: 'POST',
 		path: '/attributions/attributions',
 		body: 'json',
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
 			'Save where a person came from when they signed up. It is added next to earlier records, and the API can neither change nor delete it.',
 	},

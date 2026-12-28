@@ -392,14 +392,25 @@ describe('setting up a webhook', () => {
 	it('works when the second one cannot be removed', async () => {
 		there = [hook('b'), hook('c')];
 		failing = 'DELETE /c';
-		await expect(subscribe()).resolves.toEqual(saved('b'));
+		await expect(subscribe({ vendorId: `b ${target}` })).resolves.toEqual(
+			saved('b'),
+		);
+		expect(calls).toEqual(['DELETE /c']);
 	});
 
-	it('agrees with another setup at the same moment', async () => {
+	it('leaves the webhook of another setup at the same moment', async () => {
 		there = [];
 		late = [hook('later')];
+		await expect(subscribe()).resolves.toEqual(saved('new'));
+		expect(ids()).toEqual(['later', 'new']);
+		// A setup that starts before either is saved keeps both too.
 		await expect(subscribe()).resolves.toEqual(saved('later'));
-		expect(ids()).toEqual(['later']);
+		expect(calls).toEqual(['POST ']);
+		// The next one knows which of them counts.
+		await expect(subscribe({ vendorId: `new ${target}` })).resolves.toEqual(
+			saved('new'),
+		);
+		expect(ids()).toEqual(['new']);
 	});
 
 	it('removes every one at its own address, and no other', async () => {
