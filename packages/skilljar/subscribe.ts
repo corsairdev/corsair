@@ -78,8 +78,8 @@ function client(resolved: string) {
 		},
 		create: async (form: Record<string, Raw>) =>
 			hook.parse(await ask('POST', '/webhooks', form)),
-		update: (id: string, form: Record<string, Raw>) =>
-			ask('PATCH', '/webhooks/{id}', { id, ...form }),
+		update: async (id: string, form: Record<string, Raw>) =>
+			hook.parse(await ask('PATCH', '/webhooks/{id}', { id, ...form })),
 		async remove(id: string) {
 			try {
 				await ask('DELETE', '/webhooks/{id}', { id });
@@ -119,8 +119,14 @@ export async function subscribe(
 		const { id } = await skilljar.create({ target_url: target, ...form });
 		return { vendorId: save(id, target) };
 	}
-	if (!kept.active || kept.event_type || !sends(kept, secret))
-		await skilljar.update(kept.id, form);
+	if (!kept.active || kept.event_type || !sends(kept, secret)) {
+		const now = await skilljar.update(kept.id, form);
+		// The others stay until this one works.
+		if (now.active === false)
+			throw new Error(
+				'Skilljar webhook setup: the webhook could not be switched on.',
+			);
+	}
 	for (const { id } of there)
 		if (id !== kept.id)
 			// A second one only sends events twice, and the next setup tries again.

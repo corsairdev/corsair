@@ -56,10 +56,10 @@ const CONTENT = {
 } as const;
 /** Without a type, as in an update, only one kind of content can be meant. */
 const fits = (
-	args: { type?: string } & { [K in keyof typeof CONTENT]?: string },
+	args: { type?: string } & { [K in keyof typeof CONTENT]?: string | null },
 ) => {
 	const kinds = Object.entries(CONTENT)
-		.filter(([name]) => args[name as keyof typeof CONTENT] !== undefined)
+		.filter(([name]) => args[name as keyof typeof CONTENT] != null)
 		.map(([, kind]) => kind);
 	return (
 		kinds.length < 2 &&
@@ -1240,14 +1240,19 @@ export const skilljarEndpointInputSchemas = {
 				.optional()
 				.describe('For type HTML: the content'),
 			content_asset_id: key
+				.nullable()
 				.optional()
-				.describe('For type ASSET: an ID from assets.list'),
+				.describe('For type ASSET: an ID from assets.list. null takes it off'),
 			content_quiz_id: key
+				.nullable()
 				.optional()
-				.describe('For type QUIZ: an ID from quizzes.list'),
+				.describe('For type QUIZ: an ID from quizzes.list. null takes it off'),
 			content_web_package_id: key
+				.nullable()
 				.optional()
-				.describe('For type WEB_PACKAGE: an ID from webPackages.list'),
+				.describe(
+					'For type WEB_PACKAGE: an ID from webPackages.list. null takes it off',
+				),
 			description_html: z.string().optional().describe('Description as HTML'),
 			optional: z.boolean().optional().describe('true lets students skip it'),
 			display_fullscreen: z

@@ -73,7 +73,7 @@ export async function send(
 		route,
 		target(resolved),
 		// Without a page Skilljar answers this one list in another form.
-		id === 'students.list' ? { page: 1, ...args } : args,
+		id === 'students.list' ? { ...args, page: args.page ?? 1 } : args,
 		problem,
 	);
 	// Skilljar answers this before it has added anyone, and does not say with what. It proves nothing.

@@ -43,8 +43,10 @@ it('always names a page for students, because the answer has another form withou
 	mock.mockImplementation(async () => Response.json({ results: [{ user }] }));
 	await api.students.list({ email: 'sam@example.org' });
 	await api.students.list({ page: 3 });
+	await api.students.list({ page: undefined });
 	expect(sent(0).url.search).toBe('?email=sam%40example.org&page=1');
 	expect(sent(1).url.search).toBe('?page=3');
+	expect(sent(2).url.search).toBe('?page=1');
 });
 
 describe('what signs a student in', () => {
@@ -172,6 +174,11 @@ it.each<[string, keyof typeof schemas, object]>([
 		'new content without a type',
 		'lessons.update',
 		{ lesson_id: 'l1', content_quiz_id: 'q1' },
+	],
+	[
+		'content taken off',
+		'lessons.update',
+		{ lesson_id: 'l1', content_asset_id: null, content_quiz_id: 'q1' },
 	],
 	[
 		'a free text question',
