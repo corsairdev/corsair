@@ -95,10 +95,13 @@ function saysNo(
 	// error or success: false still refuses.
 	const own = names.every((name) => asked.includes(name));
 	const bare = names.every((k) => REFUSAL.includes(k));
+	// A frame around a record has a status of its own too. An error there can be about a
+	// part of the record, so it is no refusal.
+	const frame = names.every((k) => k === 'data' || REFUSAL.includes(k));
 	// {"status":"error","message":"..."} refuses, also beside success: true. A record can
 	// have a status of its own.
 	if (
-		bare &&
+		frame &&
 		!own &&
 		'status' in value &&
 		/^(error|fail\w*|denied|refused)$/i.test(String(value.status))
@@ -218,7 +221,7 @@ function saysDone(
 			!(Number(at(value, 'code')) >= 400) &&
 			(ids.includes(String(at(value, 'id'))) ||
 				(!/^(error|fail\w*)$/i.test(String(at(value, 'status'))) &&
-					!/\b(not?|unable|fail\w*|error\w*|invalid|denied|forbidden|cannot)\b|n['’]t\b/i.test(
+					!/\b(not?|unable|fail\w*|error\w*|refus\w*|invalid|denied|forbidden|cannot)\b|n['’]t\b/i.test(
 						String(
 							(typeof value === 'string' ? value : at(value, 'message')) ?? '',
 						),
@@ -349,6 +352,27 @@ async function readBody(response: Response) {
 		chunks.push(value);
 	}
 	return Buffer.concat(chunks);
+}
+
+// The text of a note or a message can come back with it. It is about the customer and not
+// about the request, so it isn't read for a refusal.
+function withoutEcho(value: Unchecked, asked: Unchecked): Unchecked {
+	const sent = at(asked, 'message');
+	if (typeof sent !== 'string' || !value || typeof value !== 'object')
+		return value;
+	if (Array.isArray(value))
+		return value.map((item) => withoutEcho(item, asked));
+	return Object.fromEntries(
+		Object.entries(value)
+			.filter(
+				([name, item]) =>
+					name !== 'message' || String(item).trim() !== sent.trim(),
+			)
+			.map(([name, item]) => [
+				name,
+				name === 'data' ? withoutEcho(item, asked) : item,
+			]),
+	);
 }
 
 export async function send(
@@ -519,10 +543,11 @@ export async function send(
 						", but its reply couldn't be read." +
 						warning,
 		);
+	const answer = withoutEcho(value, content);
 	const ids = [...route.path.matchAll(/\{(\w+)\}/g)].map(([, name]) =>
 		String(args[name!]),
 	);
-	if (route.riskLevel !== 'read' && !saysDone(value, route, ids))
+	if (route.riskLevel !== 'read' && !saysDone(answer, route, ids))
 		throw new Error(
 			'Clientify answered ' + id + ' in a way it does not document.' + warning,
 		);

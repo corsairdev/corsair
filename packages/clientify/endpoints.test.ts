@@ -241,6 +241,8 @@ it('takes any answer to a new quote status for done, unless it names an error', 
 			'{"status":"payed"}',
 			'Estado cambiado.',
 			'"Estado cambiado."',
+			'"rejected"',
+			'{"message":"rejected"}',
 			'{"id":1}',
 		]) {
 			mock().mockResolvedValueOnce(new Response(body));
@@ -257,6 +259,8 @@ it('takes any answer to a new quote status for done, unless it names an error', 
 			'Error: permission denied',
 			'"Error: permission denied"',
 			'"Not saved"',
+			'"Request refused"',
+			'{"message":"Request refused"}',
 			'<html>',
 		]) {
 			mock().mockResolvedValueOnce(new Response(body));
@@ -300,6 +304,37 @@ it('returns a failed status that somebody asked for', async () => {
 		mock().mockResolvedValueOnce(Response.json(body));
 		const refused = call('campaigns.get', { campaign_id: 1, fields: ['name'] });
 		await expect(refused).rejects.toThrow('campaigns.get failed with 400');
+	}
+});
+it('does not read the text of a note or a message for a refusal', async () => {
+	const text = 'El cliente no quiere llamadas';
+	const note = () =>
+		call('conversations.addNote', {
+			conversation_id: 1,
+			body: { message: text },
+		});
+	const start = () =>
+		call('conversations.start', {
+			body: { channel_id: 12, contact_id: 5, message: text },
+		});
+	for (const run of [note, start]) {
+		for (const body of [
+			{ id: 77, message: text },
+			{ id: 77, message: text + '\n' },
+			{ data: { id: 77, message: text } },
+		]) {
+			mock().mockResolvedValueOnce(Response.json(body));
+			expect(await run()).toEqual(body);
+		}
+		// Any other text is an answer of Clientify.
+		for (const body of [
+			{ id: 77, message: 'No enviado' },
+			{ message: 'Not sent' },
+			{ id: 77, message: text, error: 'private' },
+		]) {
+			mock().mockResolvedValueOnce(Response.json(body));
+			await expect(run()).rejects.toThrow('Check the outcome before retrying');
+		}
 	}
 });
 it('reads a history as a page or as a list, and nothing else', async () => {
