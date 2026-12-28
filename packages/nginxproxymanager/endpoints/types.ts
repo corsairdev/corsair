@@ -1418,6 +1418,7 @@ export const nginxproxymanagerEndpointOutputSchemas = {
 				forwarding_port: count.nullish(),
 				tcp_forwarding: flag.nullish(),
 				udp_forwarding: flag.nullish(),
+				certificate_id: count.nullish(),
 				forward_domain_name: text.nullish(),
 				forward_http_code: count.nullish(),
 				preserve_path: flag.nullish(),

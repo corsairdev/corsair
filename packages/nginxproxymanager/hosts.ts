@@ -320,12 +320,14 @@ async function save(group: Group, now: Loose, wanted: Loose, tools: Tools) {
 		return tools.unsure('it shows other values than those sent');
 	if (!stuck && !broken) return { ...host(group, after), changed: true };
 	const reason = stuck ? await tools.stuck() : refusal(after);
-	// What somebody else has saved since then stays.
-	if (!saved && !same(old, after))
+	// Reading the log takes a moment, and what somebody else has saved since then stays.
+	const last = stuck ? await readHost(group, now.id, tools) : after;
+	const ours = same(sent, last);
+	if (!ours && !same(old, last))
 		return tools.unsure(
 			`${reason}, and somebody else changed the same values meanwhile`,
 		);
-	if (saved || broken) await tools.change('PUT', target, old);
+	if (ours || broken) await tools.change('PUT', target, old);
 	const end = await readHost(group, now.id, tools);
 	if (same(old, end) && (stuck || state(end).online !== false))
 		return tools.undone(reason, 'The old settings were put back');

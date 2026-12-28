@@ -29,7 +29,7 @@ export const routes = {
 		query: ['source', 'host_id', 'channel', 'lines', 'contains', 'level'],
 		riskLevel: 'read',
 		description:
-			'Reads the last lines of a log: of the server, of the requests for certificates, or of one host. Those of a host show who visited which page, so treat them as personal data. Logins, tokens and the values after a ? are shown as [hidden], but not a secret in a path.',
+			'Reads the last lines of a log: of the server, of the requests for certificates, or of one host. Those of a host show who visited which page, so treat them as personal data. Logins, tokens, email addresses and the values after a ? are shown as [hidden], but not a secret in a path.',
 	},
 	'accessLists.list': {
 		method: 'GET',

@@ -897,6 +897,23 @@ describe('hosts', () => {
 		expect(wrote()).toHaveLength(1);
 	});
 
+	it('leaves alone what somebody else has changed while the log was read', async () => {
+		first = (at) => {
+			if (at.startsWith('GET /logs/tail'))
+				Object.assign(lists[PROXY]![1], { forward_port: 10 });
+			if (at !== `PUT ${PROXY}/2`) return undefined;
+			Object.assign(lists[PROXY]![1], { forward_port: 9 });
+			return no(500, 'Internal Error');
+		};
+		await unclear(
+			'proxyHosts.update',
+			{ host_id: 2, forward_port: 9 },
+			'somebody else changed the same values',
+		);
+		expect(lists[PROXY]![1]).toMatchObject({ forward_port: 10 });
+		expect(wrote()).toHaveLength(1);
+	});
+
 	it('says which paths an access list does not hold for', async () => {
 		Object.assign(lists[PROXY]![1], {
 			access_list_id: 0,
@@ -2371,6 +2388,31 @@ describe('changes and logs', () => {
 			await run('auditLog.get', { entry_id: 9 }),
 			await run('auditLog.get', { entry_id: 8 }),
 		];
+		// The server keeps what was sent, also an id as text.
+		for (const [kept, shown] of [
+			['4', 4],
+			[4, 4],
+			['0', undefined],
+			['new', undefined],
+		]) {
+			lists['/audit-log']!.push({
+				id: 7,
+				created_on: '2026-12-27 08:00:00',
+				user_id: 1,
+				object_type: 'dead-host',
+				object_id: 1,
+				action: 'created',
+				meta: {
+					domain_names: ['a.example.org'],
+					certificate_id: kept,
+					access_list_id: '3',
+				},
+			});
+			expect(
+				(await run('auditLog.get', { entry_id: 7 })).values.certificate_id,
+			).toBe(shown);
+			lists['/audit-log']!.pop();
+		}
 		expect(one.values).toEqual({
 			name: 'app.example.org',
 			from: 'lets_encrypt',

@@ -48,6 +48,8 @@ export const HIDDEN = '[hidden]';
 const NAMED =
 	/(?:pass(?:word|wd|phrase|code)?|pwd|secret|token|[\w-]{0,40}key|access[_-]?key|credentials?|authorization|cookie|signature|\bhint)[\w-]{0,40}["']?\s{0,3}[:=]\s*/i;
 const BEARER = /\b(?:bearer|basic|digest)\s+(?=\S)/i;
+const EMAIL =
+	/[\p{L}\d._%+'-]{1,64}(?:@|%40)(?:[\p{L}\d-]{1,63}\.){1,8}\p{L}[\p{L}\d-]{1,62}/giu;
 const MOST = 2000;
 
 /** Hides the login and the values after a ? in an address, also in one that is not written well. */
@@ -72,7 +74,7 @@ const KEY_PART = /^\s*[A-Za-z0-9+/]{40,}={0,2}\s*$/;
 /** The last one, which is as short as it comes. */
 const KEY_END = /^\s*[A-Za-z0-9+/]+={0,2}\s*$/;
 
-/** One line of a log or of a configuration, without logins, tokens and the values after a ?. */
+/** One line of a log or of a configuration, without logins, tokens, email addresses and the values after a ?. */
 export function line(raw: string) {
 	// Nobody reads more of a line, and looking through it all would take long.
 	const text = raw
@@ -82,7 +84,8 @@ export function line(raw: string) {
 		.map((word) =>
 			/^eyJ[\w-]+\./.test(word.replace(/^\W+/, '')) ? HIDDEN : bare(word),
 		)
-		.join('');
+		.join('')
+		.replace(EMAIL, HIDDEN);
 	const ends = [NAMED, BEARER, PEM]
 		.map((words) => words.exec(text))
 		.filter((found) => found !== null)
@@ -180,8 +183,9 @@ export const KINDS = {
 } as const satisfies Record<string, Kind>;
 export type Group = keyof typeof KINDS;
 
-/** 0 stands for none. */
-const some = (id: Raw) => (typeof id === 'number' && id > 0 ? id : undefined);
+/** 0 stands for none. The list of changes can have an id as text. */
+const some = (id: Raw) =>
+	/^[1-9]\d{0,14}$/.test(String(id)) ? Number(id) : undefined;
 
 /** Whether a name of a certificate stands for this one. A * stands for one part. */
 const stands = (pattern: string, name: string) =>
