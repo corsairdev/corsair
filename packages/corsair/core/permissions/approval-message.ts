@@ -37,6 +37,22 @@ export function usesManualApprovalConfig(
 	);
 }
 
+/**
+ * Whether the approval link or message carries the token to whoever decides.
+ * It approves the call until it expires, so it is logged only when nothing else hands it over.
+ */
+export function approvalTokenIsDelivered(input: {
+	permissionsOptions?: CorsairPermissionsOptions;
+	manual?: CorsairManualConfig;
+	hub?: HubConfig;
+}): boolean {
+	// The same order as resolveAsyncApprovalMessage: a manual config wins over Hub, even without an address.
+	if (input.permissionsOptions?.formatAsyncMessage) return true;
+	if (usesManualApprovalConfig(input.manual))
+		return Boolean(input.manual?.approvalBaseUrl?.trim());
+	return Boolean(input.hub);
+}
+
 export function buildManualApprovalUrl(
 	approvalBaseUrl: string,
 	token: string,

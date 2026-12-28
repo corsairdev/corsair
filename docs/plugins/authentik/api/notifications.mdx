@@ -1,0 +1,88 @@
+---
+title: "authentik API: Notifications"
+sidebarTitle: "Notifications"
+description: "authentik API reference for Notifications: 2 `authentik.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [authentik API reference](/plugins/authentik/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## list
+
+`notifications.list`
+
+Lists the notifications authentik shows the user of the token, newest first. events.get with the eventId shows what happened.
+
+**Risk:** `read`
+
+```ts
+await corsair.authentik.api.notifications.list({ unread: true });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `unread` | `boolean` | No | true for unread ones, false for the others |
+| `page` | `number` | No | Page number, from 1 |
+| `limit` | `number` | No | Records on one page. Left out, 25. The server may allow fewer |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `notifications` | `object[]` | Yes | — |
+| `total` | `number \| string \| null` | No | — |
+| `page` | `number \| string \| null` | No | — |
+| `pages` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="notifications full type">
+
+```text
+{
+  id: string,
+  severity?: string | number | null,
+  text?: string | number | null,
+  read?: boolean | number | string | null,
+  created?: string | number | null,
+  eventId?: string | number | null,
+  action?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## markAllRead
+
+`notifications.markAllRead`
+
+Marks all notifications of the user of the token as read.
+
+**Risk:** `write`
+
+```ts
+await corsair.authentik.api.notifications.markAllRead({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `done` | `true` | Yes | — |
+
+
+
+---
+

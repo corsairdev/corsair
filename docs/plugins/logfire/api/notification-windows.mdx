@@ -1,0 +1,237 @@
+---
+title: "Pydantic Logfire API: Notification Windows"
+sidebarTitle: "Notification Windows"
+description: "Pydantic Logfire API reference for Notification Windows: 4 `logfire.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Pydantic Logfire API reference](/plugins/logfire/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`notificationWindows.create`
+
+Create a notification window. It counts once an alert uses it.
+
+**Risk:** `write`
+
+```ts
+await corsair.logfire.api.notificationWindows.create({
+	body: {
+		label: 'Office hours',
+		timezone: 'Europe/London',
+		windows: [{
+			days: [1, 2, 3, 4, 5],
+			start_time: '09:00',
+			end_time: '17:00',
+		}],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  label: string,
+  timezone: string,
+  windows: {
+    days: number[],
+    start_time: string,
+    end_time: string
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+| `organization_id` | `number \| string \| null` | No | — |
+| `label` | `string \| null` | No | — |
+| `timezone` | `string \| null` | No | — |
+| `windows` | `object[]` | Yes | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="windows full type">
+
+```text
+{
+  days?: (number | string)[] | null,
+  start_time?: string | null,
+  end_time?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`notificationWindows.delete`
+
+Delete a notification window. Alerts that used it then notify at all times.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.logfire.api.notificationWindows.delete({ schedule_id: '7c0a9f3e-1f5d-4f0b-8a55-0c5f3c1a7e21' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `schedule_id` | `number \| string` | Yes | — |
+
+
+
+**Output:** `null`
+
+
+---
+
+## get
+
+`notificationWindows.get`
+
+Read a notification window, the hours in which a channel may be used. Alerts show the IDs as schedule_id.
+
+**Risk:** `read`
+
+```ts
+await corsair.logfire.api.notificationWindows.get({ schedule_id: '7c0a9f3e-1f5d-4f0b-8a55-0c5f3c1a7e21' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `schedule_id` | `number \| string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+| `organization_id` | `number \| string \| null` | No | — |
+| `label` | `string \| null` | No | — |
+| `timezone` | `string \| null` | No | — |
+| `windows` | `object[]` | Yes | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="windows full type">
+
+```text
+{
+  days?: (number | string)[] | null,
+  start_time?: string | null,
+  end_time?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`notificationWindows.update`
+
+Change a notification window. Alerts outside the new hours do not notify through it.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.logfire.api.notificationWindows.update({
+	schedule_id: '7c0a9f3e-1f5d-4f0b-8a55-0c5f3c1a7e21',
+	body: {
+		windows: [{
+			days: [1, 2, 3, 4, 5],
+			start_time: '08:00',
+			end_time: '18:00',
+		}],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `schedule_id` | `number \| string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  label?: string,
+  timezone?: string,
+  windows?: {
+    days: number[],
+    start_time: string,
+    end_time: string
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+| `organization_id` | `number \| string \| null` | No | — |
+| `label` | `string \| null` | No | — |
+| `timezone` | `string \| null` | No | — |
+| `windows` | `object[]` | Yes | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="windows full type">
+
+```text
+{
+  days?: (number | string)[] | null,
+  start_time?: string | null,
+  end_time?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

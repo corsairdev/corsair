@@ -1,0 +1,200 @@
+---
+title: "ReadMe API: Search"
+sidebarTitle: "Search"
+description: "ReadMe API reference for Search: 3 `readme.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [ReadMe API reference](/plugins/readme/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## listSections
+
+`search.listSections`
+
+List the sections of your own that the docs have, beside guides and reference.
+
+**Risk:** `read`
+
+```ts
+await corsair.readme.api.search.listSections({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `version` | `string` | No | The version to search within. For enterprise, this only applies to the current project. |
+| `projects` | `string[]` | No | Limit to only these projects in an Enterprise group. If omitted, all child projects with the appropriate permissions are covered. This parameter is only applicable to Enterprise projects. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `total` | `number \| string \| null` | No | — |
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  directory?: string | null,
+  icon?: string | null,
+  kind?: string | null,
+  name?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## query
+
+`search.query`
+
+Search the docs for words. Find a page here before you read or change it.
+
+**Risk:** `read`
+
+```ts
+await corsair.readme.api.search.query({ query: 'rate limit', page: 1, per_page: 10 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `query` | `string` | Yes | The plain text search query used to search across the project. |
+| `include_breadcrumbs` | `boolean` | No | Include category and page titles, and the page icon, for each result when available. |
+| `section` | `string` | No | guides, reference, or a section of your own from search.listSections. |
+| `version` | `string` | No | The version to search within. For enterprise, this only applies to the current project. |
+| `projects` | `string[]` | No | Limit search to only these projects in an Enterprise group. If omitted, all child projects with the appropriate permissions are searched. This parameter is only applicable to Enterprise projects. |
+| `page` | `number` | No | Used to specify further pages (starts at 1). The product of `page` and `per_page` may not exceed 1000. The default is 1. |
+| `per_page` | `number` | No | Number of items to include in pagination (up to 50). The default is 15. |
+| `include_counts` | `boolean` | No | Return `section_hit_counts` alongside the results: how many matches this query has in each section. Cannot be combined with `section`, which narrows the query the counts describe. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `total` | `number \| string \| null` | No | — |
+| `page` | `number \| string \| null` | No | — |
+| `per_page` | `number \| string \| null` | No | — |
+| `paging` | `object \| null` | No | — |
+| `data` | `object[]` | Yes | — |
+| `section_hit_counts` | `Record<string, number \| string> \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="paging full type">
+
+```text
+{
+  next?: string | null,
+  previous?: string | null,
+  first?: string | null,
+  last?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  url?: {
+    full?: string | null,
+    relative?: string | null
+  } | null,
+  title?: string | null,
+  breadcrumbs?: string[] | null,
+  icon?: string | null,
+  excerpt?: string | null,
+  highlights?: {
+    value?: string | null,
+    type?: string | null
+  }[] | null,
+  slug?: string | null,
+  section?: string | null,
+  version?: string | null,
+  project?: {
+    subdomain?: string | null,
+    name?: string | null
+  } | null,
+  api?: {
+    method?: string | null,
+    action?: string | null
+  } | null,
+  link?: {
+    url?: string | null,
+    new_tab?: boolean | null
+  } | null,
+  uri?: string | null,
+  oas_matches?: {
+    name?: string | null,
+    section?: string | null,
+    status_code?: string | null
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## suggestPages
+
+`search.suggestPages`
+
+Find pages for an address that does not exist, such as a broken link.
+
+**Risk:** `read`
+
+```ts
+await corsair.readme.api.search.suggestPages({ pathname: '/docs/geting-started' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pathname` | `string` | Yes | The missing Hub path to find similar pages for. Query strings are ignored. |
+| `version` | `string` | No | The version to search within. Defaults to the project's stable version. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `total` | `number \| string \| null` | No | — |
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  title?: string | null,
+  url?: {
+    relative?: string | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

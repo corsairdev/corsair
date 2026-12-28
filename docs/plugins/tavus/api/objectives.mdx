@@ -1,0 +1,229 @@
+---
+title: "Tavus API: Objectives"
+sidebarTitle: "Objectives"
+description: "Tavus API reference for Objectives: 5 `tavus.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Tavus API reference](/plugins/tavus/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`objectives.create`
+
+Makes objectives. A PAL follows them once pals.update gives it their id.
+
+**Risk:** `write`
+
+```ts
+await corsair.tavus.api.objectives.create({
+	objectives: [{ objective_name: 'ask_if_new_patient', objective_prompt: 'Ask the patient if they are new or have been here before' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `objectives` | `object[]` | Yes | Goals, which can lead from one to the next |
+
+<AccordionGroup>
+<Accordion title="objectives full type">
+
+```text
+{
+  objective_name: string,
+  objective_prompt: string,
+  confirmation_mode?: auto | manual,
+  output_variables?: string[],
+  modality?: verbal | visual,
+  next_conditional_objectives?: Record<string, string>,
+  next_required_objective?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `objectives_id` | `string \| number` | Yes | — |
+| `objective_name` | `string \| number \| null` | No | — |
+| `status` | `string \| number \| null` | No | — |
+| `created_at` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## delete
+
+`objectives.delete`
+
+Deletes an objective for good.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.tavus.api.objectives.delete({ objectives_id: 'o12345' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `objectives_id` | `string \| number` | Yes | Objective, from objectives.list |
+
+
+
+**Output:** `null`
+
+
+---
+
+## get
+
+`objectives.get`
+
+Gives one objective.
+
+**Risk:** `read`
+
+```ts
+await corsair.tavus.api.objectives.get({ objectives_id: 'o12345' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `objectives_id` | `string \| number` | Yes | Objective, from objectives.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  objective_name?: string | number | null,
+  objective_prompt?: string | number | null,
+  confirmation_mode?: string | number | null,
+  output_variables?: (string | number)[] | null,
+  modality?: string | number | null,
+  next_conditional_objectives?: Record<string, string | number> | null,
+  next_required_objective?: string | number | null,
+  callback_url?: string | number | null,
+  created_at?: string | number | null,
+  updated_at?: string | number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`objectives.list`
+
+Lists objectives: goals of a conversation.
+
+**Risk:** `read`
+
+```ts
+await corsair.tavus.api.objectives.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | Records on a page, up to 100. Left out, 10 |
+| `page` | `number` | No | Page. The first one is 1 |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `total_count` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  objectives_id?: string | number | null,
+  objective_name?: string | number | null,
+  objective_prompt?: string | number | null,
+  confirmation_mode?: string | number | null,
+  output_variables?: (string | number)[] | null,
+  modality?: string | number | null,
+  next_conditional_objectives?: Record<string, string | number> | null,
+  next_required_objective?: string | number | null,
+  callback_url?: string | number | null,
+  created_at?: string | number | null,
+  updated_at?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`objectives.update`
+
+Changes an objective for every PAL that has it. Fields left out stay.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.tavus.api.objectives.update({ objectives_id: 'o12345', objective_prompt: 'Ask the patient if they are new' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `objectives_id` | `string \| number` | Yes | Objective, from objectives.list |
+| `objective_name` | `string` | No | Name without spaces |
+| `objective_prompt` | `string` | No | What to find out or reach |
+| `confirmation_mode` | `auto \| manual` | No | manual asks the person to confirm it |
+| `output_variables` | `string[]` | No | Values to collect. They replace the old ones |
+| `modality` | `verbal \| visual` | No | visual: reached by what the PAL sees |
+| `next_conditional_objectives` | `Record<string, string>` | No | Names of the goals that can come next, each with its condition |
+| `next_required_objective` | `string` | No | Name of the goal that comes next |
+| `clear` | `(next_required_objective \| next_conditional_objectives)[]` | No | Settings to empty |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string` | Yes | — |
+
+
+
+---
+

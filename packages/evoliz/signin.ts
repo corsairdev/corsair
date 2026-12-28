@@ -1,0 +1,89 @@
+import { createHash } from 'node:crypto';
+import { ApiError } from 'corsair/http';
+import { z } from 'zod';
+import type { Token } from './tokens';
+import { tokenStore } from './tokens';
+
+export type Credentials = { publicKey: string; secretKey: string };
+/** One token for each pair of credentials. */
+const tokens = tokenStore(500);
+
+const place = (credentials: Credentials) =>
+	createHash('sha256').update(JSON.stringify(credentials)).digest('hex');
+
+export const tokenFor = (id: string, credentials: Credentials) =>
+	tokens.get(place(credentials), () => signIn(id, credentials));
+
+/** Forgets a refused token, unless another call has replaced it already. */
+export const forget = (credentials: Credentials, value: string) =>
+	tokens.forget(place(credentials), value);
+
+function failure(
+	id: string,
+	status: number,
+	words: string,
+	wait?: string | null,
+) {
+	const seconds = wait
+		? Number.isFinite(Number(wait))
+			? Number(wait)
+			: (Date.parse(wait) - Date.now()) / 1000
+		: Number.NaN;
+	return new ApiError(
+		{ method: 'POST', url: id },
+		{
+			url: id,
+			ok: false,
+			status,
+			statusText: 'Request failed',
+			body: undefined,
+		},
+		`Evoliz ${id} failed (${status}): ${words}.`,
+		{
+			retryAfter: Number.isFinite(seconds)
+				? Math.max(0, seconds * 1000)
+				: undefined,
+		},
+	);
+}
+
+const granted = z.object({ access_token: z.string().regex(/^[!-~]+$/) });
+// Evoliz lets a token live for 20 minutes. Its docs show the end of it with and without a time zone, so the plugin counts by itself.
+const LIFE = 18 * 60_000;
+
+async function signIn(
+	id: string,
+	{ publicKey, secretKey }: Credentials,
+): Promise<Token> {
+	const started = Date.now();
+	const response = await fetch('https://www.evoliz.io/api/v1/login', {
+		method: 'POST',
+		headers: {
+			Accept: 'application/json',
+			'Content-Type': 'application/json',
+		},
+		body: JSON.stringify({ public_key: publicKey, secret_key: secretKey }),
+		redirect: 'error',
+		signal: AbortSignal.timeout(30_000),
+	}).catch(() => {
+		// The cause can hold the request.
+		throw new Error(
+			`Evoliz ${id}: the sign-in did not answer. Nothing was changed.`,
+		);
+	});
+	if (response.status === 429 || response.status >= 500)
+		throw failure(
+			id,
+			response.status,
+			'the sign-in refused for now. Nothing was changed, so try again later',
+			response.headers.get('Retry-After'),
+		);
+	if (!response.ok)
+		throw failure(id, 401, 'the public key or secret key was not accepted');
+	const token = granted.safeParse(await response.json().catch(() => undefined));
+	if (!token.success)
+		throw new Error(
+			`Evoliz ${id}: the sign-in gave no token. Nothing was changed.`,
+		);
+	return { value: token.data.access_token, until: started + LIFE };
+}

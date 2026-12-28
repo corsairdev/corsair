@@ -109,9 +109,23 @@ export type PluginConnectField = {
 
 /** What a plugin's connect form asks for, and how a pasted key is tried before it is saved. */
 export type PluginConnect = {
+	/** Where a person gets the key: the page, the words that link to it, and what to do there. A form shows it above the boxes. */
+	key_help?: {
+		url: string;
+		label: string;
+		steps: string;
+		/** The vendor's own instructions, when `url` is the page that makes the key. */
+		guide?: { url: string; label: string };
+	};
+	/** What a person must know before the app's own sign-in, such as a plan it asks for. */
+	sign_in_note?: string;
 	fields?: Record<string, PluginConnectField>;
 	/** Fields that sign in by themselves, such as an app's ID and secret: the form takes the key or all of these. */
 	instead_of_key?: string[];
+	/** Reads run with nothing stored. `ready`: add the app as it is. `choice`: show the form, with a way past it. */
+	without_key?: 'ready' | 'choice';
+	/** Beside `without_key`: the operations that need the key, by name or by group (`editing.*`). All others run without. */
+	needs_key?: string[];
 	/** A read that needs the key, or `none`: why a key can't be tried. */
 	check?:
 		| {

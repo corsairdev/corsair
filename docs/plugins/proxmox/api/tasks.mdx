@@ -1,0 +1,178 @@
+---
+title: "Proxmox VE API: Tasks"
+sidebarTitle: "Tasks"
+description: "Proxmox VE API reference for Tasks: 4 `proxmox.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Proxmox VE API reference](/plugins/proxmox/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`tasks.get`
+
+Reads whether a task still runs, or how it ended.
+
+**Risk:** `read`
+
+```ts
+await corsair.proxmox.api.tasks.get({ task_id: 'UPID:pve1:0004F2A1:01B2C3D4:6B31B205:vzdump:101:corsair@pve!agent:' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `task_id` | `string` | Yes | Id of the task, from tasks.list or from the answer of a change |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `task_id` | `string \| number \| null` | No | — |
+| `kind` | `string \| number \| null` | No | — |
+| `about` | `string \| number \| null` | No | — |
+| `node` | `string \| number \| null` | No | — |
+| `user` | `string \| number \| null` | No | — |
+| `started_at` | `string \| number \| null` | No | — |
+| `state` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## list
+
+`tasks.list`
+
+Lists what the server did and does, the newest of a page first: starts, backups, copies and the like, with who asked for it and how it ended. Tasks that still run are on the earlier pages, so one of them can be older than what a later page has.
+
+**Risk:** `read`
+
+```ts
+await corsair.proxmox.api.tasks.list({ state: 'failed', limit: 20 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `node` | `string` | No | Only this node. All nodes that are online if left out |
+| `vmid` | `number` | No | Only tasks of this guest |
+| `state` | `running \| ok \| warnings \| failed` | No | Only those that run, or ended like this |
+| `kind` | `string` | No | Only this kind, such as qmstart, vzstart, vzdump, qmclone or download |
+| `user` | `string` | No | Only what this user started, such as root@pam |
+| `since` | `string` | No | Only those that began after this time |
+| `until` | `string` | No | Only those that began before this time |
+| `limit` | `number` | No | Most tasks to give, 50 if left out |
+| `offset` | `number` | No | How many to skip |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `total` | `number \| string \| null` | No | — |
+| `tasks` | `object[] \| null` | No | — |
+| `unread_nodes` | `JsonValue[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="tasks full type">
+
+```text
+{
+  task_id?: string | number | null,
+  kind?: string | number | null,
+  about?: string | number | null,
+  node?: string | number | null,
+  user?: string | number | null,
+  started_at?: string | number | null,
+  ended_at?: string | number | null,
+  state?: string | number | null,
+  reason?: string | number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## readLog
+
+`tasks.readLog`
+
+Reads the last lines of the log of a task, which say why it failed.
+
+**Risk:** `read`
+
+```ts
+await corsair.proxmox.api.tasks.readLog({ task_id: 'UPID:pve1:0004F2A1:01B2C3D4:6B31B205:vzdump:101:corsair@pve!agent:' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `task_id` | `string` | Yes | Id of the task, from tasks.list or from the answer of a change |
+| `lines` | `number` | No | How many of the last lines to give, 100 if left out |
+| `contains` | `string` | No | Only lines with this text, among the last 5000 |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `task_id` | `string \| number \| null` | No | — |
+| `total` | `number \| string \| null` | No | — |
+| `lines` | `(string \| number)[] \| null` | No | — |
+
+
+
+---
+
+## stop
+
+`tasks.stop`
+
+Stops a task that runs. What it had begun stays half done, so a guest can stay locked.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.proxmox.api.tasks.stop({ task_id: 'UPID:pve1:0004F2A1:01B2C3D4:6B31B205:vzdump:900101:corsair@pve!agent:' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `task_id` | `string` | Yes | Id of the task, from tasks.list or from the answer of a change |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `task_id` | `string \| number \| null` | No | — |
+| `kind` | `string \| number \| null` | No | — |
+| `about` | `string \| number \| null` | No | — |
+| `node` | `string \| number \| null` | No | — |
+| `user` | `string \| number \| null` | No | — |
+| `started_at` | `string \| number \| null` | No | — |
+| `state` | `string \| number \| null` | No | — |
+| `reason` | `string \| number \| null` | No | — |
+| `changed` | `boolean \| number \| string` | Yes | — |
+
+
+
+---
+

@@ -106,7 +106,7 @@ pnpm add @corsair-dev/polar
 | `orders.getReceipt` | `polar.api.orders.getReceipt` | `destructive` | Get a presigned URL to download an order's receipt PDF. Returns url. Scope: orders:read. The url is a presigned link to the receipt PDF that works for whoever has it. |
 | `orders.list` | `polar.api.orders.list` | `read` | List orders. Filters: organization_id, product_id, product_billing_type, discount_id, customer_id, external_customer_id, checkout_id, subscription_id, status, created_after, created_before, sorting, metadata. Scope: orders:read. |
 | `orders.update` | `polar.api.orders.update` | `write` | Update an order. Body: billing_name, billing_address. Scope: orders:write. |
-| `organizations.create` | `polar.api.organizations.create` | `write` | Creates an organization owned by the signed-in user. Needs an oauth_2 connection: an organization access token can't create organizations. Body: name (required), slug (required), avatar_url, legal_entity, email, website, socials, details, country, feature_settings, and more. Scope: organizations:write. |
+| `organizations.create` | `polar.api.organizations.create` | `write` | Creates an organization owned by the signed-in user. Needs a sign-in (managed or oauth_2): an organization access token can't create organizations. Body: name (required), slug (required), avatar_url, legal_entity, email, website, socials, details, country, feature_settings, and more. Scope: organizations:write. |
 | `organizations.get` | `polar.api.organizations.get` | `read` | Get an organization by ID. Returns created_at, modified_at, id, name, slug, avatar_url, proration_behavior, allow_customer_updates, email, website, socials, status…. Scope: organizations:read or organizations:write. |
 | `organizations.list` | `polar.api.organizations.list` | `read` | List organizations. Filters: slug, sorting. Scope: organizations:read or organizations:write. |
 | `organizations.update` | `polar.api.organizations.update` | `destructive` | Update an organization. Body: name, avatar_url, email, website, socials, details, country, feature_settings, subscription_settings, customer_email_settings, and more. Scope: organizations:write. Can turn on automatic acceptance of disputes below an amount (each one conceded like disputes.accept), enforce SSO for members (who are locked out without it), turn customer emails off and change how plan changes are prorated and billed. |
@@ -136,7 +136,7 @@ pnpm add @corsair-dev/polar
 
 ## Auth
 
-Auth: API key, OAuth 2.0 (default API key). Set `authType` on the plugin factory to pick one.
+A Polar organization access token by default. Use `polar({ authType: 'managed' })` to let people sign in with Polar through Corsair Hub (production only), or `polar({ authType: 'oauth_2' })` for your own Polar OAuth app.
 
 ## Webhooks
 

@@ -1,0 +1,4606 @@
+{
+  "id": "appcues",
+  "displayName": "Appcues",
+  "description": "Publish Appcues flows, checklists, banners and surveys, manage segments, and look up what your users did.",
+  "npmPackageName": "@corsair-dev/appcues",
+  "authTypes": ["api_key"],
+  "recommendedAuth": "api_key",
+  "counts": {
+    "api": 74,
+    "webhooks": 15,
+    "db": 0
+  },
+  "category": "marketing",
+  "auth": [
+    {
+      "authType": "api_key",
+      "integrationFields": [],
+      "accountFields": [
+        "api_key",
+        "webhook_signature",
+        "api_secret",
+        "account_id",
+        "region"
+      ]
+    }
+  ],
+  "connect": {
+    "fields": {
+      "api_key": {
+        "label": "API key",
+        "required": true
+      },
+      "api_secret": {
+        "label": "API secret",
+        "required": true
+      },
+      "account_id": {
+        "label": "Account ID",
+        "required": true,
+        "example": "17434"
+      },
+      "region": {
+        "label": "Region",
+        "needed_for": "accounts in the EU region",
+        "example": "eu"
+      }
+    },
+    "check": {
+      "op": "flows.list"
+    }
+  },
+  "api": [
+    {
+      "path": "appcues.api.banners.get",
+      "shortPath": "banners.get",
+      "description": "Get one Banner with its status and settings.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "banner_id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Banner ID, from banners.list."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "account_id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "app_id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "contains_localized_blocks",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "created_by",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "experiment",
+            "optional": true,
+            "type": "JsonValue | null"
+          },
+          {
+            "key": "frequency",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "locked_for_localization",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "platform",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "preview_url",
+            "optional": true,
+            "type": "JsonValue | null"
+          },
+          {
+            "key": "public_name",
+            "optional": true,
+            "type": "JsonValue | null"
+          },
+          {
+            "key": "published",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "published_at",
+            "optional": true,
+            "type": "JsonValue | null"
+          },
+          {
+            "key": "schema_version",
+            "optional": true,
+            "type": "JsonValue | null"
+          },
+          {
+            "key": "state",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "steps",
+            "optional": true,
+            "type": "{}[] | null"
+          },
+          {
+            "key": "tag_ids",
+            "optional": true,
+            "type": "JsonValue[] | null"
+          },
+          {
+            "key": "tags",
+            "optional": true,
+            "type": "Record<string, JsonValue> | null"
+          },
+          {
+            "key": "theme",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "traits",
+            "optional": true,
+            "type": "JsonValue[] | null"
+          },
+          {
+            "key": "type",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "updated_at",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "updated_by",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "url",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "appcues.api.banners.list",
+      "shortPath": "banners.list",
+      "description": "List Banners, drafts and published ones.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ account_id?: string | number | null, app_id?: string | number | null, contains_localized_blocks?: boolean | null, created_at?: number | string | null, created_by?: string | number | null, experiment?: JsonValue | null, frequency?: string | null, id: string | number, locked_for_localization?: boolean | null, name?: string | null, platform?: string | null, preview_url?: JsonValue | null, public_name?: JsonValue | null, published?: boolean | null, published_at?: JsonValue | null, schema_version?: JsonValue | null, state?: string | null, steps?: {}[] | null, tag_ids?: JsonValue[] | null, tags?: Record<string, JsonValue> | null, theme?: string | null, traits?: JsonValue[] | null, type?: string | null, updated_at?: number | string | null, updated_by?: string | number | null, url?: string | null }[]"
+      }
+    },
+    {
+      "path": "appcues.api.banners.publish",
+      "shortPath": "banners.publish",
+      "description": "Publish a Banner, so users who match its targeting see it. If it is live and has edits that aren't live yet, this may put them live, so check it in Appcues first.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "banner_id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Banner ID, from banners.list."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "title",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "appcues.api.banners.unpublish",
+      "shortPath": "banners.unpublish",
+      "description": "Unpublish a Banner, so users stop seeing it. Unpublishing one that is not live is harmless.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "banner_id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Banner ID, from banners.list."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "title",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "appcues.api.checklists.get",
+      "shortPath": "checklists.get",
+      "description": "Get one Checklist with its status and settings.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "checklist_id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Checklist ID, from checklists.list."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "cloned_by",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "cloned_from",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "completion_flow_id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "created_by",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "internal_name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "intro_flow_id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "is_sequential",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "items",
+            "optional": true,
+            "type": "Record<string, JsonValue> | null"
+          },
+          {
+            "key": "published",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "published_at",
+            "optional": true,
+            "type": "JsonValue | null"
+          },
+          {
+            "key": "published_by",
+            "optional": true,
+            "type": "JsonValue | null"
+          },
+          {
+            "key": "state",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "title",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "type",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "unpublished_at",
+            "optional": true,
+            "type": "JsonValue | null"
+          },
+          {
+            "key": "unpublished_by",
+            "optional": true,
+            "type": "JsonValue | null"
+          },
+          {
+            "key": "updated_at",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "updated_by",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "appcues.api.checklists.list",
+      "shortPath": "checklists.list",
+      "description": "List Checklists, drafts and published ones.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ cloned_by?: string | number | null, cloned_from?: string | null, completion_flow_id?: string | number | null, created_at?: number | string | null, created_by?: string | number | null, id: string | number, internal_name?: string | null, intro_flow_id?: string | number | null, is_sequential?: boolean | null, items?: Record<string, JsonValue> | null, published?: boolean | null, published_at?: JsonValue | null, published_by?: JsonValue | null, state?: string | null, title?: string | null, type?: string | null, unpublished_at?: JsonValue | null, unpublished_by?: JsonValue | null, updated_at?: number | string | null, updated_by?: string | number | null }[]"
+      }
+    },
+    {
+      "path": "appcues.api.checklists.publish",
+      "shortPath": "checklists.publish",
+      "description": "Publish a Checklist, so users who match its targeting see it. If it is live and has edits that aren't live yet, this may put them live, so check it in Appcues first.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "checklist_id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Checklist ID, from checklists.list."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "title",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "appcues.api.checklists.unpublish",
+      "shortPath": "checklists.unpublish",
+      "description": "Unpublish a Checklist, so users stop seeing it. Unpublishing one that is not live is harmless.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "checklist_id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Checklist ID, from checklists.list."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "title",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "appcues.api.embeds.get",
+      "shortPath": "embeds.get",
+      "description": "Get one embed with its status and settings.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "embed_id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Embed ID, from embeds.list."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "account_id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "app_id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "contains_localized_blocks",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "created_by",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "experiment",
+            "optional": true,
+            "type": "JsonValue | null"
+          },
+          {
+            "key": "frequency",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "locked_for_localization",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "platform",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "preview_url",
+            "optional": true,
+            "type": "JsonValue | null"
+          },
+          {
+            "key": "public_name",
+            "optional": true,
+            "type": "JsonValue | null"
+          },
+          {
+            "key": "published",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "published_at",
+            "optional": true,
+            "type": "JsonValue | null"
+          },
+          {
+            "key": "schema_version",
+            "optional": true,
+            "type": "JsonValue | null"
+          },
+          {
+            "key": "state",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "steps",
+            "optional": true,
+            "type": "{}[] | null"
+          },
+          {
+            "key": "tag_ids",
+            "optional": true,
+            "type": "JsonValue[] | null"
+          },
+          {
+            "key": "tags",
+            "optional": true,
+            "type": "Record<string, JsonValue> | null"
+          },
+          {
+            "key": "theme",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "traits",
+            "optional": true,
+            "type": "JsonValue[] | null"
+          },
+          {
+            "key": "type",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "updated_at",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "updated_by",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "url",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "appcues.api.embeds.list",
+      "shortPath": "embeds.list",
+      "description": "List Embeds, drafts and published ones.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ account_id?: string | number | null, app_id?: string | number | null, contains_localized_blocks?: boolean | null, created_at?: number | string | null, created_by?: string | number | null, experiment?: JsonValue | null, frequency?: string | null, id: string | number, locked_for_localization?: boolean | null, name?: string | null, platform?: string | null, preview_url?: JsonValue | null, public_name?: JsonValue | null, published?: boolean | null, published_at?: JsonValue | null, schema_version?: JsonValue | null, state?: string | null, steps?: {}[] | null, tag_ids?: JsonValue[] | null, tags?: Record<string, JsonValue> | null, theme?: string | null, traits?: JsonValue[] | null, type?: string | null, updated_at?: number | string | null, updated_by?: string | number | null, url?: string | null }[]"
+      }
+    },
+    {
+      "path": "appcues.api.embeds.publish",
+      "shortPath": "embeds.publish",
+      "description": "Publish an embed, so users who match its targeting see it. If it is live and has edits that aren't live yet, this may put them live, so check it in Appcues first.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "embed_id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Embed ID, from embeds.list."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "title",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "appcues.api.embeds.unpublish",
+      "shortPath": "embeds.unpublish",
+      "description": "Unpublish an embed, so users stop seeing it. Unpublishing one that is not live is harmless.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "embed_id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Embed ID, from embeds.list."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "title",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "appcues.api.exports.emailEvents",
+      "shortPath": "exports.emailEvents",
+      "description": "Export the events of a period and email a link to the file. The link works for a week.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ email: string | string[], format: csv | json, conditions: JsonValue[][], start_time: string | string | number, end_time?: string | string | number, time_zone?: string | number, limit?: number, offset?: number }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "job_id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "job_url",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "title",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "appcues.api.exports.events",
+      "shortPath": "exports.events",
+      "description": "Export the events of a period to a file. No email is sent. Keep the period under a month and leave out appcues:page_view and appcues:profile_update unless you need them. Runs in the background: get the file from jobs.get with the returned job_id.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ format: csv | json, conditions: JsonValue[][], start_time: string | string | number, end_time?: string | string | number, time_zone?: string | number, limit?: number, offset?: number }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "job_id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "job_url",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "title",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "appcues.api.filteringRules.get",
+      "shortPath": "filteringRules.get",
+      "description": "Get the list of profile properties, events and group properties that Appcues may store or must drop. An account without rules answers not found.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "account_id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "type",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "profile_rules",
+            "optional": true,
+            "type": "string[] | null"
+          },
+          {
+            "key": "event_rules",
+            "optional": true,
+            "type": "string[] | null"
+          },
+          {
+            "key": "group_rules",
+            "optional": true,
+            "type": "string[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "appcues.api.filteringRules.replace",
+      "shortPath": "filteringRules.replace",
+      "description": "Replace all ingestion filtering rules of the account. Rules you leave out are gone, so read filteringRules.get first. With allow, Appcues drops everything that is not listed.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "mode",
+            "optional": false,
+            "type": "allow | deny | allow_pattern | deny_pattern",
+            "description": "allow stores only what is listed. deny drops what is listed. The pattern forms take regular expressions."
+          },
+          {
+            "key": "rows",
+            "optional": false,
+            "type": "{ type: profile | event | group, value: string }[]",
+            "description": "The complete new list."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "account_id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "type",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "profile_rules",
+            "optional": true,
+            "type": "string[] | null"
+          },
+          {
+            "key": "event_rules",
+            "optional": true,
+            "type": "string[] | null"
+          },
+          {
+            "key": "group_rules",
+            "optional": true,
+            "type": "string[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "appcues.api.flows.get",
+      "shortPath": "flows.get",
+      "description": "Get one classic Flow with its status and settings.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "flow_id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Classic Flow ID, from flows.list."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "published",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "frequency",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "updated_at",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "published_at",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "created_by",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "updated_by",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "url",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "tag_ids",
+            "optional": true,
+            "type": "(string | null)[] | null"
+          },
+          {
+            "key": "tags",
+            "optional": true,
+            "type": "Record<string, JsonValue> | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "appcues.api.flows.list",
+      "shortPath": "flows.list",
+      "description": "List classic Flows, drafts and published ones. Flows made in the new builder are in flowsV2.list.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id: string | number, name?: string | null, published?: boolean | null, frequency?: string | null, created_at?: string | null, updated_at?: string | null, published_at?: string | null, created_by?: string | number | null, updated_by?: string | number | null, url?: string | null, tag_ids?: (string | null)[] | null, tags?: Record<string, JsonValue> | null }[]"
+      }
+    },
+    {
+      "path": "appcues.api.flows.publish",
+      "shortPath": "flows.publish",
+      "description": "Publish a classic Flow, so users who match its targeting see it. If it is live and has edits that aren't live yet, this may put them live, so check it in Appcues first.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "flow_id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Classic Flow ID, from flows.list."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "title",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "appcues.api.flows.unpublish",
+      "shortPath": "flows.unpublish",
+      "description": "Unpublish a classic Flow, so users stop seeing it. Unpublishing one that is not live is harmless.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "flow_id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Classic Flow ID, from flows.list."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "title",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "appcues.api.flowsV2.get",
+      "shortPath": "flowsV2.get",
+      "description": "Get one Flow 2.0 with its status and settings.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "flow_id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Flow 2.0 ID, from flowsV2.list."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "account_id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "app_id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "contains_localized_blocks",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "created_by",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "experiment",
+            "optional": true,
+            "type": "JsonValue | null"
+          },
+          {
+            "key": "frequency",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "locked_for_localization",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "platform",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "preview_url",
+            "optional": true,
+            "type": "JsonValue | null"
+          },
+          {
+            "key": "public_name",
+            "optional": true,
+            "type": "JsonValue | null"
+          },
+          {
+            "key": "published",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "published_at",
+            "optional": true,
+            "type": "JsonValue | null"
+          },
+          {
+            "key": "schema_version",
+            "optional": true,
+            "type": "JsonValue | null"
+          },
+          {
+            "key": "state",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "steps",
+            "optional": true,
+            "type": "{}[] | null"
+          },
+          {
+            "key": "tag_ids",
+            "optional": true,
+            "type": "JsonValue[] | null"
+          },
+          {
+            "key": "tags",
+            "optional": true,
+            "type": "Record<string, JsonValue> | null"
+          },
+          {
+            "key": "theme",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "traits",
+            "optional": true,
+            "type": "JsonValue[] | null"
+          },
+          {
+            "key": "type",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "updated_at",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "updated_by",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "url",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "appcues.api.flowsV2.list",
+      "shortPath": "flowsV2.list",
+      "description": "List Flows 2.0, drafts and published ones. Classic Flows are in flows.list.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ account_id?: string | number | null, app_id?: string | number | null, contains_localized_blocks?: boolean | null, created_at?: number | string | null, created_by?: string | number | null, experiment?: JsonValue | null, frequency?: string | null, id: string | number, locked_for_localization?: boolean | null, name?: string | null, platform?: string | null, preview_url?: JsonValue | null, public_name?: JsonValue | null, published?: boolean | null, published_at?: JsonValue | null, schema_version?: JsonValue | null, state?: string | null, steps?: {}[] | null, tag_ids?: JsonValue[] | null, tags?: Record<string, JsonValue> | null, theme?: string | null, traits?: JsonValue[] | null, type?: string | null, updated_at?: number | string | null, updated_by?: string | number | null, url?: string | null }[]"
+      }
+    },
+    {
+      "path": "appcues.api.flowsV2.publish",
+      "shortPath": "flowsV2.publish",
+      "description": "Publish a Flow 2.0, so users who match its targeting see it. If it is live and has edits that aren't live yet, this may put them live, so check it in Appcues first.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "flow_id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Flow 2.0 ID, from flowsV2.list."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "title",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "appcues.api.flowsV2.unpublish",
+      "shortPath": "flowsV2.unpublish",
+      "description": "Unpublish a Flow 2.0, so users stop seeing it. Unpublishing one that is not live is harmless.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "flow_id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Flow 2.0 ID, from flowsV2.list."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "title",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "appcues.api.groups.addUsers",
+      "shortPath": "groups.addUsers",
+      "description": "Put users in a group. This updates each user's profile at once. The account's workflows and live experiences may react, and can message the user.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "group_id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Group ID, as your app sends it to Appcues."
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ user_ids: (string | number)[] }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "title",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "appcues.api.groups.getProfile",
+      "shortPath": "groups.getProfile",
+      "description": "Get every property Appcues holds about one group, such as a customer company.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "group_id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Group ID, as your app sends it to Appcues."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "Record<string, JsonValue>"
+      }
+    },
+    {
+      "path": "appcues.api.groups.updateProfile",
+      "shortPath": "groups.updateProfile",
+      "description": "Set properties on a group's profile. A property that exists is overwritten. They count for targeting at once. An ID that doesn't exist yet creates a new group. The account's workflows and live experiences may react, and can message the user.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "group_id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Group ID, as your app sends it to Appcues."
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "Record<string, JsonValue>",
+            "description": "Property names and values to set."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "title",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "appcues.api.imports.events",
+      "shortPath": "imports.events",
+      "description": "Record many events at once. Details go in attributes, or straight in the row. Appcues has no call to take events back. The account's workflows and live experiences may react, and can message the user. Runs in the background: check jobs.get with the returned job_id. One call takes up to 20 MB.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "rows",
+            "optional": false,
+            "type": "{ user_id?: string | number, group_id?: string | number, name: string, timestamp: string, attributes?: Record<string, JsonValue>, context?: { url?: string } }[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "job_id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "job_url",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "title",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "appcues.api.imports.groups",
+      "shortPath": "imports.groups",
+      "description": "Set properties on many groups at once, one row per group. A property that exists is overwritten, and Appcues can't bring the old value back. IDs that don't exist yet create new groups. The account's workflows and live experiences may react, and can message the user. Runs in the background: check jobs.get with the returned job_id. One call takes up to 20 MB.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "rows",
+            "optional": false,
+            "type": "{ group_id: string | number }[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "job_id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "job_url",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "title",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "appcues.api.imports.profiles",
+      "shortPath": "imports.profiles",
+      "description": "Set properties on many users at once, one row per user. A property that exists is overwritten, and Appcues can't bring the old value back. IDs that don't exist yet create new users. The account's workflows and live experiences may react, and can message the user. Runs in the background: check jobs.get with the returned job_id. One call takes up to 20 MB.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "rows",
+            "optional": false,
+            "type": "{ user_id: string | number }[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "job_id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "job_url",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "title",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "appcues.api.jobs.get",
+      "shortPath": "jobs.get",
+      "description": "See whether a background job is IN_PROGRESS, COMPLETED or FAILED, and what it did. A finished export has its file here.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "job_id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Job ID, from the call that started it or from jobs.list."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "events",
+            "optional": true,
+            "type": "{ attributes?: Record<string, JsonValue> | null, name?: string | null, timestamp?: string | null }[] | null"
+          },
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "started_at",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "url",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "appcues.api.jobs.list",
+      "shortPath": "jobs.list",
+      "description": "List recent imports, exports and other background jobs with their status.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ events?: { attributes?: Record<string, JsonValue> | null, name?: string | null, timestamp?: string | null }[] | null, id: string | number, name?: string | null, started_at?: string | null, status?: string | null, url?: string | null }[]"
+      }
+    },
+    {
+      "path": "appcues.api.launchpads.get",
+      "shortPath": "launchpads.get",
+      "description": "Get one Launchpad with its status and settings.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "launchpad_id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Launchpad ID, from launchpads.list."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "account_id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "app_id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "contains_localized_blocks",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "created_by",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "experiment",
+            "optional": true,
+            "type": "JsonValue | null"
+          },
+          {
+            "key": "frequency",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "locked_for_localization",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "platform",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "preview_url",
+            "optional": true,
+            "type": "JsonValue | null"
+          },
+          {
+            "key": "public_name",
+            "optional": true,
+            "type": "JsonValue | null"
+          },
+          {
+            "key": "published",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "published_at",
+            "optional": true,
+            "type": "JsonValue | null"
+          },
+          {
+            "key": "schema_version",
+            "optional": true,
+            "type": "JsonValue | null"
+          },
+          {
+            "key": "state",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "steps",
+            "optional": true,
+            "type": "{}[] | null"
+          },
+          {
+            "key": "tag_ids",
+            "optional": true,
+            "type": "JsonValue[] | null"
+          },
+          {
+            "key": "tags",
+            "optional": true,
+            "type": "Record<string, JsonValue> | null"
+          },
+          {
+            "key": "theme",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "traits",
+            "optional": true,
+            "type": "JsonValue[] | null"
+          },
+          {
+            "key": "type",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "updated_at",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "updated_by",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "url",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "appcues.api.launchpads.list",
+      "shortPath": "launchpads.list",
+      "description": "List Launchpads, drafts and published ones.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ account_id?: string | number | null, app_id?: string | number | null, contains_localized_blocks?: boolean | null, created_at?: number | string | null, created_by?: string | number | null, experiment?: JsonValue | null, frequency?: string | null, id: string | number, locked_for_localization?: boolean | null, name?: string | null, platform?: string | null, preview_url?: JsonValue | null, public_name?: JsonValue | null, published?: boolean | null, published_at?: JsonValue | null, schema_version?: JsonValue | null, state?: string | null, steps?: {}[] | null, tag_ids?: JsonValue[] | null, tags?: Record<string, JsonValue> | null, theme?: string | null, traits?: JsonValue[] | null, type?: string | null, updated_at?: number | string | null, updated_by?: string | number | null, url?: string | null }[]"
+      }
+    },
+    {
+      "path": "appcues.api.launchpads.publish",
+      "shortPath": "launchpads.publish",
+      "description": "Publish a Launchpad, so users who match its targeting see it. If it is live and has edits that aren't live yet, this may put them live, so check it in Appcues first.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "launchpad_id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Launchpad ID, from launchpads.list."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "title",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "appcues.api.launchpads.unpublish",
+      "shortPath": "launchpads.unpublish",
+      "description": "Unpublish a Launchpad, so users stop seeing it. Unpublishing one that is not live is harmless.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "launchpad_id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Launchpad ID, from launchpads.list."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "title",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "appcues.api.mobile.get",
+      "shortPath": "mobile.get",
+      "description": "Get one mobile experience with its status and settings.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "mobile_id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Mobile experience ID, from mobile.list."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "account_id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "app_id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "created_by",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "frequency",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "locked_for_localization",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "platform",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "preview_url",
+            "optional": true,
+            "type": "JsonValue | null"
+          },
+          {
+            "key": "published",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "published_at",
+            "optional": true,
+            "type": "JsonValue | null"
+          },
+          {
+            "key": "state",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "steps",
+            "optional": true,
+            "type": "{}[] | null"
+          },
+          {
+            "key": "tag_ids",
+            "optional": true,
+            "type": "JsonValue[] | null"
+          },
+          {
+            "key": "tags",
+            "optional": true,
+            "type": "Record<string, JsonValue> | null"
+          },
+          {
+            "key": "theme",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "traits",
+            "optional": true,
+            "type": "JsonValue[] | null"
+          },
+          {
+            "key": "type",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "updated_at",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "updated_by",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "url",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "appcues.api.mobile.list",
+      "shortPath": "mobile.list",
+      "description": "List mobile experiences, drafts and published ones.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ account_id?: string | number | null, app_id?: string | number | null, created_at?: number | string | null, created_by?: string | number | null, frequency?: string | null, id: string | number, locked_for_localization?: boolean | null, name?: string | null, platform?: string | null, preview_url?: JsonValue | null, published?: boolean | null, published_at?: JsonValue | null, state?: string | null, steps?: {}[] | null, tag_ids?: JsonValue[] | null, tags?: Record<string, JsonValue> | null, theme?: string | null, traits?: JsonValue[] | null, type?: string | null, updated_at?: number | string | null, updated_by?: string | number | null, url?: string | null }[]"
+      }
+    },
+    {
+      "path": "appcues.api.mobile.publish",
+      "shortPath": "mobile.publish",
+      "description": "Publish a mobile experience, so users who match its targeting see it. If it is live and has edits that aren't live yet, this may put them live, so check it in Appcues first.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "mobile_id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Mobile experience ID, from mobile.list."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "title",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "appcues.api.mobile.unpublish",
+      "shortPath": "mobile.unpublish",
+      "description": "Unpublish a mobile experience, so users stop seeing it. Unpublishing one that is not live is harmless.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "mobile_id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Mobile experience ID, from mobile.list."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "title",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "appcues.api.nps.get",
+      "shortPath": "nps.get",
+      "description": "Get one NPS 2.0 survey with its status and settings.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "nps_id",
+            "optional": false,
+            "type": "string | number",
+            "description": "NPS 2.0 survey ID, from nps.list."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "account_id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "app_id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "contains_localized_blocks",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "created_by",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "experiment",
+            "optional": true,
+            "type": "JsonValue | null"
+          },
+          {
+            "key": "frequency",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "locked_for_localization",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "platform",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "preview_url",
+            "optional": true,
+            "type": "JsonValue | null"
+          },
+          {
+            "key": "public_name",
+            "optional": true,
+            "type": "JsonValue | null"
+          },
+          {
+            "key": "published",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "published_at",
+            "optional": true,
+            "type": "JsonValue | null"
+          },
+          {
+            "key": "schema_version",
+            "optional": true,
+            "type": "JsonValue | null"
+          },
+          {
+            "key": "state",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "steps",
+            "optional": true,
+            "type": "{}[] | null"
+          },
+          {
+            "key": "tag_ids",
+            "optional": true,
+            "type": "JsonValue[] | null"
+          },
+          {
+            "key": "tags",
+            "optional": true,
+            "type": "Record<string, JsonValue> | null"
+          },
+          {
+            "key": "theme",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "traits",
+            "optional": true,
+            "type": "JsonValue[] | null"
+          },
+          {
+            "key": "type",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "updated_at",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "updated_by",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "url",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "appcues.api.nps.list",
+      "shortPath": "nps.list",
+      "description": "List NPS 2.0 surveys, drafts and published ones.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ account_id?: string | number | null, app_id?: string | number | null, contains_localized_blocks?: boolean | null, created_at?: number | string | null, created_by?: string | number | null, experiment?: JsonValue | null, frequency?: string | null, id: string | number, locked_for_localization?: boolean | null, name?: string | null, platform?: string | null, preview_url?: JsonValue | null, public_name?: JsonValue | null, published?: boolean | null, published_at?: JsonValue | null, schema_version?: JsonValue | null, state?: string | null, steps?: {}[] | null, tag_ids?: JsonValue[] | null, tags?: Record<string, JsonValue> | null, theme?: string | null, traits?: JsonValue[] | null, type?: string | null, updated_at?: number | string | null, updated_by?: string | number | null, url?: string | null }[]"
+      }
+    },
+    {
+      "path": "appcues.api.nps.publish",
+      "shortPath": "nps.publish",
+      "description": "Publish an NPS 2.0 survey, so users who match its targeting see it. If it is live and has edits that aren't live yet, this may put them live, so check it in Appcues first.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "nps_id",
+            "optional": false,
+            "type": "string | number",
+            "description": "NPS 2.0 survey ID, from nps.list."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "title",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "appcues.api.nps.unpublish",
+      "shortPath": "nps.unpublish",
+      "description": "Unpublish an NPS 2.0 survey, so users stop seeing it. Unpublishing one that is not live is harmless.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "nps_id",
+            "optional": false,
+            "type": "string | number",
+            "description": "NPS 2.0 survey ID, from nps.list."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "title",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "appcues.api.pins.get",
+      "shortPath": "pins.get",
+      "description": "Get one Pin with its status and settings.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "pin_id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Pin ID, from pins.list."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "account_id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "app_id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "created_by",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "frequency",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "locked_for_localization",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "platform",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "preview_url",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "published",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "published_at",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "state",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "steps",
+            "optional": true,
+            "type": "{}[] | null"
+          },
+          {
+            "key": "tag_ids",
+            "optional": true,
+            "type": "JsonValue[] | null"
+          },
+          {
+            "key": "tags",
+            "optional": true,
+            "type": "Record<string, JsonValue> | null"
+          },
+          {
+            "key": "theme",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "traits",
+            "optional": true,
+            "type": "JsonValue[] | null"
+          },
+          {
+            "key": "type",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "updated_at",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "updated_by",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "url",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "appcues.api.pins.list",
+      "shortPath": "pins.list",
+      "description": "List Pins, drafts and published ones.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ account_id?: string | number | null, app_id?: string | number | null, created_at?: number | string | null, created_by?: string | number | null, frequency?: string | null, id: string | number, locked_for_localization?: boolean | null, name?: string | null, platform?: string | null, preview_url?: string | null, published?: boolean | null, published_at?: number | string | null, state?: string | null, steps?: {}[] | null, tag_ids?: JsonValue[] | null, tags?: Record<string, JsonValue> | null, theme?: string | null, traits?: JsonValue[] | null, type?: string | null, updated_at?: number | string | null, updated_by?: string | number | null, url?: string | null }[]"
+      }
+    },
+    {
+      "path": "appcues.api.pins.publish",
+      "shortPath": "pins.publish",
+      "description": "Publish a Pin, so users who match its targeting see it. If it is live and has edits that aren't live yet, this may put them live, so check it in Appcues first.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "pin_id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Pin ID, from pins.list."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "title",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "appcues.api.pins.unpublish",
+      "shortPath": "pins.unpublish",
+      "description": "Unpublish a Pin, so users stop seeing it. Unpublishing one that is not live is harmless.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "pin_id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Pin ID, from pins.list."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "title",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "appcues.api.screenshots.get",
+      "shortPath": "screenshots.get",
+      "description": "Download screenshots of the steps of a flow or other experience as a ZIP file. Only drafts have them.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "resource_id",
+            "optional": false,
+            "type": "string | number",
+            "description": "ID of a flow or other experience that is still a draft."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "contentBase64",
+            "optional": true,
+            "type": "string",
+            "description": "The file, base64-encoded. Missing when the file came back as text or contentOmitted is set."
+          },
+          {
+            "key": "text",
+            "optional": true,
+            "type": "string",
+            "description": "The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8."
+          },
+          {
+            "key": "contentType",
+            "optional": false,
+            "type": "string",
+            "description": "Media type of the file, for example application/pdf."
+          },
+          {
+            "key": "byteLength",
+            "optional": false,
+            "type": "number",
+            "description": "Size of the file in bytes."
+          },
+          {
+            "key": "filename",
+            "optional": true,
+            "type": "string",
+            "description": "The file name, when known."
+          },
+          {
+            "key": "contentOmitted",
+            "optional": true,
+            "type": "not_requested | over_limit",
+            "description": "Set when the content was left out: the caller did not ask for it, or the file was over the limit."
+          },
+          {
+            "key": "fileId",
+            "optional": true,
+            "type": "string",
+            "description": "Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a file id (fil_…): pass it to another app wherever that app takes a file URL, or read its text a page at a time with corsair.files.api files.text."
+          },
+          {
+            "key": "sourceUrl",
+            "optional": true,
+            "type": "string",
+            "description": "The app's own short-lived link to this file, when it gives one. Anyone holding it can download the file until sourceUrlExpiresAt."
+          },
+          {
+            "key": "sourceUrlExpiresAt",
+            "optional": true,
+            "type": "string",
+            "description": "When sourceUrl stops working (ISO 8601), when the app says. Missing when the app gives no time."
+          }
+        ]
+      }
+    },
+    {
+      "path": "appcues.api.sdkKeys.create",
+      "shortPath": "sdkKeys.create",
+      "description": "Create a key that signs end users in to the Appcues SDK. The reply is the only place this plugin shows the key. An account can have five.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ tag: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "account_id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "key",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "tag",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "inserted_at",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "updated_at",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "appcues.api.sdkKeys.list",
+      "shortPath": "sdkKeys.list",
+      "description": "List the keys that sign end users in to the Appcues SDK. The keys themselves are left out.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id: string | number, account_id?: string | number | null, key?: string | null, tag?: string | null, inserted_at?: string | null, updated_at?: string | null }[]"
+      }
+    },
+    {
+      "path": "appcues.api.sdkKeys.remove",
+      "shortPath": "sdkKeys.remove",
+      "description": "Delete an SDK key. Apps that still sign users in with it are refused.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "sdk_key_id",
+            "optional": false,
+            "type": "string | number",
+            "description": "SDK key ID, from sdkKeys.list."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "account_id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "key",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "tag",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "inserted_at",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "updated_at",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "appcues.api.sdkKeys.update",
+      "shortPath": "sdkKeys.update",
+      "description": "Change the tag of an SDK key.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "sdk_key_id",
+            "optional": false,
+            "type": "string | number",
+            "description": "SDK key ID, from sdkKeys.list."
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ tag: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "account_id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "key",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "tag",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "inserted_at",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "updated_at",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "appcues.api.security.disableEnforcement",
+      "shortPath": "security.disableEnforcement",
+      "description": "Accept SDK requests that carry no signature again.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "appcues.api.security.disableSecureIngest",
+      "shortPath": "security.disableSecureIngest",
+      "description": "Turn off secure data ingest for the account. Appcues doesn't say what this does to apps that already send data, so ask your developers first.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "appcues.api.security.enableEnforcement",
+      "shortPath": "security.enableEnforcement",
+      "description": "Require every SDK request to carry a valid SDK key signature. Apps that send none stop working with Appcues.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "appcues.api.security.enableSecureIngest",
+      "shortPath": "security.enableSecureIngest",
+      "description": "Turn on secure data ingest for the account. Appcues doesn't say what this does to apps that already send data, so ask your developers first.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "appcues.api.segments.addUsers",
+      "shortPath": "segments.addUsers",
+      "description": "Add users to a segment by ID. Users who are already in it are left alone. Live experiences that target the segment can start showing to them. Runs in the background: check jobs.get with the returned job_id.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "segment_id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Segment ID, from segments.list."
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ user_ids: (string | number)[] }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "job_id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "job_url",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "title",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "appcues.api.segments.create",
+      "shortPath": "segments.create",
+      "description": "Create an empty segment. Fill it with segments.addUsers.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ name: string, description?: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "created_by",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "updated_at",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "updated_by",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "url",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "appcues.api.segments.emailMembers",
+      "shortPath": "segments.emailMembers",
+      "description": "Export the members of a segment and email a link to the file.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "segment_id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Segment ID, from segments.list."
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ email: string, property_names?: string[], format?: csv | json }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "job_id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "job_url",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "title",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "appcues.api.segments.exportMembers",
+      "shortPath": "segments.exportMembers",
+      "description": "Export the members of a segment to a file. No email is sent. Runs in the background: get the file from jobs.get with the returned job_id.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "segment_id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Segment ID, from segments.list."
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ property_names?: string[], format?: csv | json }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "job_id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "job_url",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "title",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "appcues.api.segments.get",
+      "shortPath": "segments.get",
+      "description": "Get one segment. Its members come from segments.exportMembers.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "segment_id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Segment ID, from segments.list."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "created_by",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "updated_at",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "updated_by",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "url",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "appcues.api.segments.list",
+      "shortPath": "segments.list",
+      "description": "List user segments with their names and descriptions.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ created_at?: string | null, created_by?: string | number | null, description?: string | null, id: string | number, name?: string | null, updated_at?: string | null, updated_by?: string | number | null, url?: string | null }[]"
+      }
+    },
+    {
+      "path": "appcues.api.segments.remove",
+      "shortPath": "segments.remove",
+      "description": "Permanently delete a segment. Check first which experiences target it.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "segment_id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Segment ID, from segments.list."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "title",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "appcues.api.segments.removeUsers",
+      "shortPath": "segments.removeUsers",
+      "description": "Take users out of a segment that were added by ID. Users who match the segment by its rules stay in it. Runs in the background: check jobs.get with the returned job_id.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "segment_id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Segment ID, from segments.list."
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ user_ids: (string | number)[] }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "job_id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "job_url",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "title",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "appcues.api.segments.update",
+      "shortPath": "segments.update",
+      "description": "Rename a segment or change its description. Who is in it stays the same.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "segment_id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Segment ID, from segments.list."
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ name?: string, description?: string }",
+            "description": "Send a name, a description or both."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "created_by",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "updated_at",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "updated_by",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "url",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "appcues.api.tags.get",
+      "shortPath": "tags.get",
+      "description": "Get one tag.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "tag_id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Tag ID, from tags.list or the tag_ids of an experience."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "created_by",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "updated_at",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "updated_by",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "url",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "appcues.api.tags.list",
+      "shortPath": "tags.list",
+      "description": "List the tags used on experiences.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ created_at?: string | null, created_by?: string | number | null, id: string | number, name?: string | null, updated_at?: string | null, updated_by?: string | number | null, url?: string | null }[]"
+      }
+    },
+    {
+      "path": "appcues.api.users.deleteProfile",
+      "shortPath": "users.deleteProfile",
+      "description": "Permanently delete a user's profile. The user can then see one-time flows and dismissed banners again, and their checklists start over. Their past activity stays in analytics. Runs in the background.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "user_id",
+            "optional": false,
+            "type": "string | number",
+            "description": "End user ID, as your app sends it to Appcues."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "job_id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "job_url",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "title",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "appcues.api.users.getProfile",
+      "shortPath": "users.getProfile",
+      "description": "Get every property Appcues holds about one end user.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "user_id",
+            "optional": false,
+            "type": "string | number",
+            "description": "End user ID, as your app sends it to Appcues."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "Record<string, JsonValue>"
+      }
+    },
+    {
+      "path": "appcues.api.users.listEvents",
+      "shortPath": "users.listEvents",
+      "description": "List what one user did most recently, survey scores and feedback included.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "user_id",
+            "optional": false,
+            "type": "string | number",
+            "description": "End user ID, as your app sends it to Appcues."
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "How many events to return, newest first. Appcues returns 100 if you leave it out, and has no next page: ask for more with a higher limit, or use exports.events."
+          },
+          {
+            "key": "time_zone",
+            "optional": true,
+            "type": "string | number",
+            "description": "Time zone of the timestamps, such as -04:00 or minutes from UTC (-240). UTC if you leave it out."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ name: string, timestamp?: string | number | null, user_id?: string | number | null, attributes?: Record<string, JsonValue> | null }[]"
+      }
+    },
+    {
+      "path": "appcues.api.users.requestGdprDeletion",
+      "shortPath": "users.requestGdprDeletion",
+      "description": "Schedule users for GDPR deletion. This is permanent, and Appcues gives no job to follow it.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ users: (string | number)[] }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "title",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "appcues.api.users.trackEvent",
+      "shortPath": "users.trackEvent",
+      "description": "Record an event for a user. It counts for targeting at once and shows in analytics after a few minutes. Appcues has no call to take an event back. The account's workflows and live experiences may react, and can message the user.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "user_id",
+            "optional": false,
+            "type": "string | number",
+            "description": "End user ID, as your app sends it to Appcues."
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ name: string, timestamp: string, attributes?: Record<string, JsonValue>, context?: { url?: string }, group_id?: string | number }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "title",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "appcues.api.users.updateProfile",
+      "shortPath": "users.updateProfile",
+      "description": "Set properties on a user's profile. A property that exists is overwritten. They count for targeting at once. An ID that doesn't exist yet creates a new user. The account's workflows and live experiences may react, and can message the user.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "user_id",
+            "optional": false,
+            "type": "string | number",
+            "description": "End user ID, as your app sends it to Appcues."
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "Record<string, JsonValue>",
+            "description": "Property names and values to set."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "title",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    }
+  ],
+  "webhooks": [
+    {
+      "path": "appcues.webhooks.checklists.completed",
+      "shortPath": "checklists.completed",
+      "description": "A user completed every item of a Checklist.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "kind",
+            "optional": false,
+            "type": "appcues:checklist_completed"
+          },
+          {
+            "key": "eventId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "occurredAt",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "userId",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "groupId",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "flowId",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "checklistId",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "itemId",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "experienceId",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "experienceType",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "stepId",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "stepChildId",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "interactionType",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      },
+      "responseType": "{ kind: appcues:flow_started | appcues:flow_completed | appcues:flow_skipped | appcues:step_interacted | appcues:form_submitted | appcues:checklist_shown | appcues:checklist_item_completed | appcues:checklist_completed | appcues:checklist_skipped | appcues:nps_survey_started | appcues:nps_score | appcues:nps_feedback | appcues:v2:experience_started | appcues:v2:experience_dismissed | appcues:v2:step_interaction, eventId: string, occurredAt?: number | null, userId?: number | string | null, groupId?: number | string | null, flowId?: number | string | null, checklistId?: number | string | null, itemId?: number | string | null, experienceId?: number | string | null, experienceType?: string | null, stepId?: number | string | null, stepChildId?: number | string | null, interactionType?: string | null }",
+      "usageExample": "appcues({\n    webhookHooks: {\n        checklists: {\n            completed: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "appcues.webhooks.checklists.itemCompleted",
+      "shortPath": "checklists.itemCompleted",
+      "description": "A user completed a Checklist item.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "kind",
+            "optional": false,
+            "type": "appcues:checklist_item_completed"
+          },
+          {
+            "key": "eventId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "occurredAt",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "userId",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "groupId",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "flowId",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "checklistId",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "itemId",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "experienceId",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "experienceType",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "stepId",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "stepChildId",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "interactionType",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      },
+      "responseType": "{ kind: appcues:flow_started | appcues:flow_completed | appcues:flow_skipped | appcues:step_interacted | appcues:form_submitted | appcues:checklist_shown | appcues:checklist_item_completed | appcues:checklist_completed | appcues:checklist_skipped | appcues:nps_survey_started | appcues:nps_score | appcues:nps_feedback | appcues:v2:experience_started | appcues:v2:experience_dismissed | appcues:v2:step_interaction, eventId: string, occurredAt?: number | null, userId?: number | string | null, groupId?: number | string | null, flowId?: number | string | null, checklistId?: number | string | null, itemId?: number | string | null, experienceId?: number | string | null, experienceType?: string | null, stepId?: number | string | null, stepChildId?: number | string | null, interactionType?: string | null }",
+      "usageExample": "appcues({\n    webhookHooks: {\n        checklists: {\n            itemCompleted: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "appcues.webhooks.checklists.shown",
+      "shortPath": "checklists.shown",
+      "description": "A user saw a Checklist.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "kind",
+            "optional": false,
+            "type": "appcues:checklist_shown"
+          },
+          {
+            "key": "eventId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "occurredAt",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "userId",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "groupId",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "flowId",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "checklistId",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "itemId",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "experienceId",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "experienceType",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "stepId",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "stepChildId",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "interactionType",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      },
+      "responseType": "{ kind: appcues:flow_started | appcues:flow_completed | appcues:flow_skipped | appcues:step_interacted | appcues:form_submitted | appcues:checklist_shown | appcues:checklist_item_completed | appcues:checklist_completed | appcues:checklist_skipped | appcues:nps_survey_started | appcues:nps_score | appcues:nps_feedback | appcues:v2:experience_started | appcues:v2:experience_dismissed | appcues:v2:step_interaction, eventId: string, occurredAt?: number | null, userId?: number | string | null, groupId?: number | string | null, flowId?: number | string | null, checklistId?: number | string | null, itemId?: number | string | null, experienceId?: number | string | null, experienceType?: string | null, stepId?: number | string | null, stepChildId?: number | string | null, interactionType?: string | null }",
+      "usageExample": "appcues({\n    webhookHooks: {\n        checklists: {\n            shown: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "appcues.webhooks.checklists.skipped",
+      "shortPath": "checklists.skipped",
+      "description": "A user closed a Checklist before completing it.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "kind",
+            "optional": false,
+            "type": "appcues:checklist_skipped"
+          },
+          {
+            "key": "eventId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "occurredAt",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "userId",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "groupId",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "flowId",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "checklistId",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "itemId",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "experienceId",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "experienceType",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "stepId",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "stepChildId",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "interactionType",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      },
+      "responseType": "{ kind: appcues:flow_started | appcues:flow_completed | appcues:flow_skipped | appcues:step_interacted | appcues:form_submitted | appcues:checklist_shown | appcues:checklist_item_completed | appcues:checklist_completed | appcues:checklist_skipped | appcues:nps_survey_started | appcues:nps_score | appcues:nps_feedback | appcues:v2:experience_started | appcues:v2:experience_dismissed | appcues:v2:step_interaction, eventId: string, occurredAt?: number | null, userId?: number | string | null, groupId?: number | string | null, flowId?: number | string | null, checklistId?: number | string | null, itemId?: number | string | null, experienceId?: number | string | null, experienceType?: string | null, stepId?: number | string | null, stepChildId?: number | string | null, interactionType?: string | null }",
+      "usageExample": "appcues({\n    webhookHooks: {\n        checklists: {\n            skipped: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "appcues.webhooks.experiences.dismissed",
+      "shortPath": "experiences.dismissed",
+      "description": "A user closed a Banner.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "kind",
+            "optional": false,
+            "type": "appcues:v2:experience_dismissed"
+          },
+          {
+            "key": "eventId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "occurredAt",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "userId",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "groupId",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "flowId",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "checklistId",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "itemId",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "experienceId",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "experienceType",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "stepId",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "stepChildId",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "interactionType",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      },
+      "responseType": "{ kind: appcues:flow_started | appcues:flow_completed | appcues:flow_skipped | appcues:step_interacted | appcues:form_submitted | appcues:checklist_shown | appcues:checklist_item_completed | appcues:checklist_completed | appcues:checklist_skipped | appcues:nps_survey_started | appcues:nps_score | appcues:nps_feedback | appcues:v2:experience_started | appcues:v2:experience_dismissed | appcues:v2:step_interaction, eventId: string, occurredAt?: number | null, userId?: number | string | null, groupId?: number | string | null, flowId?: number | string | null, checklistId?: number | string | null, itemId?: number | string | null, experienceId?: number | string | null, experienceType?: string | null, stepId?: number | string | null, stepChildId?: number | string | null, interactionType?: string | null }",
+      "usageExample": "appcues({\n    webhookHooks: {\n        experiences: {\n            dismissed: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "appcues.webhooks.experiences.interacted",
+      "shortPath": "experiences.interacted",
+      "description": "A user clicked a Pin or a button in a mobile Flow. interactionType says which.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "kind",
+            "optional": false,
+            "type": "appcues:v2:step_interaction"
+          },
+          {
+            "key": "eventId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "occurredAt",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "userId",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "groupId",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "flowId",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "checklistId",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "itemId",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "experienceId",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "experienceType",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "stepId",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "stepChildId",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "interactionType",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      },
+      "responseType": "{ kind: appcues:flow_started | appcues:flow_completed | appcues:flow_skipped | appcues:step_interacted | appcues:form_submitted | appcues:checklist_shown | appcues:checklist_item_completed | appcues:checklist_completed | appcues:checklist_skipped | appcues:nps_survey_started | appcues:nps_score | appcues:nps_feedback | appcues:v2:experience_started | appcues:v2:experience_dismissed | appcues:v2:step_interaction, eventId: string, occurredAt?: number | null, userId?: number | string | null, groupId?: number | string | null, flowId?: number | string | null, checklistId?: number | string | null, itemId?: number | string | null, experienceId?: number | string | null, experienceType?: string | null, stepId?: number | string | null, stepChildId?: number | string | null, interactionType?: string | null }",
+      "usageExample": "appcues({\n    webhookHooks: {\n        experiences: {\n            interacted: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "appcues.webhooks.experiences.started",
+      "shortPath": "experiences.started",
+      "description": "A user saw a mobile Flow.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "kind",
+            "optional": false,
+            "type": "appcues:v2:experience_started"
+          },
+          {
+            "key": "eventId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "occurredAt",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "userId",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "groupId",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "flowId",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "checklistId",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "itemId",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "experienceId",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "experienceType",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "stepId",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "stepChildId",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "interactionType",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      },
+      "responseType": "{ kind: appcues:flow_started | appcues:flow_completed | appcues:flow_skipped | appcues:step_interacted | appcues:form_submitted | appcues:checklist_shown | appcues:checklist_item_completed | appcues:checklist_completed | appcues:checklist_skipped | appcues:nps_survey_started | appcues:nps_score | appcues:nps_feedback | appcues:v2:experience_started | appcues:v2:experience_dismissed | appcues:v2:step_interaction, eventId: string, occurredAt?: number | null, userId?: number | string | null, groupId?: number | string | null, flowId?: number | string | null, checklistId?: number | string | null, itemId?: number | string | null, experienceId?: number | string | null, experienceType?: string | null, stepId?: number | string | null, stepChildId?: number | string | null, interactionType?: string | null }",
+      "usageExample": "appcues({\n    webhookHooks: {\n        experiences: {\n            started: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "appcues.webhooks.flows.buttonClicked",
+      "shortPath": "flows.buttonClicked",
+      "description": "A user clicked a button or link in a classic Flow. Read users.listEvents for the details.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "kind",
+            "optional": false,
+            "type": "appcues:step_interacted"
+          },
+          {
+            "key": "eventId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "occurredAt",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "userId",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "groupId",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "flowId",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "checklistId",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "itemId",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "experienceId",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "experienceType",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "stepId",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "stepChildId",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "interactionType",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      },
+      "responseType": "{ kind: appcues:flow_started | appcues:flow_completed | appcues:flow_skipped | appcues:step_interacted | appcues:form_submitted | appcues:checklist_shown | appcues:checklist_item_completed | appcues:checklist_completed | appcues:checklist_skipped | appcues:nps_survey_started | appcues:nps_score | appcues:nps_feedback | appcues:v2:experience_started | appcues:v2:experience_dismissed | appcues:v2:step_interaction, eventId: string, occurredAt?: number | null, userId?: number | string | null, groupId?: number | string | null, flowId?: number | string | null, checklistId?: number | string | null, itemId?: number | string | null, experienceId?: number | string | null, experienceType?: string | null, stepId?: number | string | null, stepChildId?: number | string | null, interactionType?: string | null }",
+      "usageExample": "appcues({\n    webhookHooks: {\n        flows: {\n            buttonClicked: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "appcues.webhooks.flows.completed",
+      "shortPath": "flows.completed",
+      "description": "A user finished a classic Flow.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "kind",
+            "optional": false,
+            "type": "appcues:flow_completed"
+          },
+          {
+            "key": "eventId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "occurredAt",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "userId",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "groupId",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "flowId",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "checklistId",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "itemId",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "experienceId",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "experienceType",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "stepId",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "stepChildId",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "interactionType",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      },
+      "responseType": "{ kind: appcues:flow_started | appcues:flow_completed | appcues:flow_skipped | appcues:step_interacted | appcues:form_submitted | appcues:checklist_shown | appcues:checklist_item_completed | appcues:checklist_completed | appcues:checklist_skipped | appcues:nps_survey_started | appcues:nps_score | appcues:nps_feedback | appcues:v2:experience_started | appcues:v2:experience_dismissed | appcues:v2:step_interaction, eventId: string, occurredAt?: number | null, userId?: number | string | null, groupId?: number | string | null, flowId?: number | string | null, checklistId?: number | string | null, itemId?: number | string | null, experienceId?: number | string | null, experienceType?: string | null, stepId?: number | string | null, stepChildId?: number | string | null, interactionType?: string | null }",
+      "usageExample": "appcues({\n    webhookHooks: {\n        flows: {\n            completed: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "appcues.webhooks.flows.formSubmitted",
+      "shortPath": "flows.formSubmitted",
+      "description": "A user sent a form in a classic Flow. The answers are not passed on. Read users.listEvents for the details.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "kind",
+            "optional": false,
+            "type": "appcues:form_submitted"
+          },
+          {
+            "key": "eventId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "occurredAt",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "userId",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "groupId",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "flowId",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "checklistId",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "itemId",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "experienceId",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "experienceType",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "stepId",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "stepChildId",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "interactionType",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      },
+      "responseType": "{ kind: appcues:flow_started | appcues:flow_completed | appcues:flow_skipped | appcues:step_interacted | appcues:form_submitted | appcues:checklist_shown | appcues:checklist_item_completed | appcues:checklist_completed | appcues:checklist_skipped | appcues:nps_survey_started | appcues:nps_score | appcues:nps_feedback | appcues:v2:experience_started | appcues:v2:experience_dismissed | appcues:v2:step_interaction, eventId: string, occurredAt?: number | null, userId?: number | string | null, groupId?: number | string | null, flowId?: number | string | null, checklistId?: number | string | null, itemId?: number | string | null, experienceId?: number | string | null, experienceType?: string | null, stepId?: number | string | null, stepChildId?: number | string | null, interactionType?: string | null }",
+      "usageExample": "appcues({\n    webhookHooks: {\n        flows: {\n            formSubmitted: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "appcues.webhooks.flows.skipped",
+      "shortPath": "flows.skipped",
+      "description": "A user closed or skipped a classic Flow.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "kind",
+            "optional": false,
+            "type": "appcues:flow_skipped"
+          },
+          {
+            "key": "eventId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "occurredAt",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "userId",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "groupId",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "flowId",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "checklistId",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "itemId",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "experienceId",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "experienceType",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "stepId",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "stepChildId",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "interactionType",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      },
+      "responseType": "{ kind: appcues:flow_started | appcues:flow_completed | appcues:flow_skipped | appcues:step_interacted | appcues:form_submitted | appcues:checklist_shown | appcues:checklist_item_completed | appcues:checklist_completed | appcues:checklist_skipped | appcues:nps_survey_started | appcues:nps_score | appcues:nps_feedback | appcues:v2:experience_started | appcues:v2:experience_dismissed | appcues:v2:step_interaction, eventId: string, occurredAt?: number | null, userId?: number | string | null, groupId?: number | string | null, flowId?: number | string | null, checklistId?: number | string | null, itemId?: number | string | null, experienceId?: number | string | null, experienceType?: string | null, stepId?: number | string | null, stepChildId?: number | string | null, interactionType?: string | null }",
+      "usageExample": "appcues({\n    webhookHooks: {\n        flows: {\n            skipped: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "appcues.webhooks.flows.started",
+      "shortPath": "flows.started",
+      "description": "A user saw the first step of a classic Flow.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "kind",
+            "optional": false,
+            "type": "appcues:flow_started"
+          },
+          {
+            "key": "eventId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "occurredAt",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "userId",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "groupId",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "flowId",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "checklistId",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "itemId",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "experienceId",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "experienceType",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "stepId",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "stepChildId",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "interactionType",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      },
+      "responseType": "{ kind: appcues:flow_started | appcues:flow_completed | appcues:flow_skipped | appcues:step_interacted | appcues:form_submitted | appcues:checklist_shown | appcues:checklist_item_completed | appcues:checklist_completed | appcues:checklist_skipped | appcues:nps_survey_started | appcues:nps_score | appcues:nps_feedback | appcues:v2:experience_started | appcues:v2:experience_dismissed | appcues:v2:step_interaction, eventId: string, occurredAt?: number | null, userId?: number | string | null, groupId?: number | string | null, flowId?: number | string | null, checklistId?: number | string | null, itemId?: number | string | null, experienceId?: number | string | null, experienceType?: string | null, stepId?: number | string | null, stepChildId?: number | string | null, interactionType?: string | null }",
+      "usageExample": "appcues({\n    webhookHooks: {\n        flows: {\n            started: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "appcues.webhooks.nps.feedbackGiven",
+      "shortPath": "nps.feedbackGiven",
+      "description": "A user wrote feedback in a classic NPS survey. Read users.listEvents for the details.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "kind",
+            "optional": false,
+            "type": "appcues:nps_feedback"
+          },
+          {
+            "key": "eventId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "occurredAt",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "userId",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "groupId",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "flowId",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "checklistId",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "itemId",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "experienceId",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "experienceType",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "stepId",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "stepChildId",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "interactionType",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      },
+      "responseType": "{ kind: appcues:flow_started | appcues:flow_completed | appcues:flow_skipped | appcues:step_interacted | appcues:form_submitted | appcues:checklist_shown | appcues:checklist_item_completed | appcues:checklist_completed | appcues:checklist_skipped | appcues:nps_survey_started | appcues:nps_score | appcues:nps_feedback | appcues:v2:experience_started | appcues:v2:experience_dismissed | appcues:v2:step_interaction, eventId: string, occurredAt?: number | null, userId?: number | string | null, groupId?: number | string | null, flowId?: number | string | null, checklistId?: number | string | null, itemId?: number | string | null, experienceId?: number | string | null, experienceType?: string | null, stepId?: number | string | null, stepChildId?: number | string | null, interactionType?: string | null }",
+      "usageExample": "appcues({\n    webhookHooks: {\n        nps: {\n            feedbackGiven: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "appcues.webhooks.nps.scored",
+      "shortPath": "nps.scored",
+      "description": "A user gave a classic NPS score. Read users.listEvents for the details.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "kind",
+            "optional": false,
+            "type": "appcues:nps_score"
+          },
+          {
+            "key": "eventId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "occurredAt",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "userId",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "groupId",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "flowId",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "checklistId",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "itemId",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "experienceId",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "experienceType",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "stepId",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "stepChildId",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "interactionType",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      },
+      "responseType": "{ kind: appcues:flow_started | appcues:flow_completed | appcues:flow_skipped | appcues:step_interacted | appcues:form_submitted | appcues:checklist_shown | appcues:checklist_item_completed | appcues:checklist_completed | appcues:checklist_skipped | appcues:nps_survey_started | appcues:nps_score | appcues:nps_feedback | appcues:v2:experience_started | appcues:v2:experience_dismissed | appcues:v2:step_interaction, eventId: string, occurredAt?: number | null, userId?: number | string | null, groupId?: number | string | null, flowId?: number | string | null, checklistId?: number | string | null, itemId?: number | string | null, experienceId?: number | string | null, experienceType?: string | null, stepId?: number | string | null, stepChildId?: number | string | null, interactionType?: string | null }",
+      "usageExample": "appcues({\n    webhookHooks: {\n        nps: {\n            scored: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "appcues.webhooks.nps.started",
+      "shortPath": "nps.started",
+      "description": "A user saw a classic NPS survey.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "kind",
+            "optional": false,
+            "type": "appcues:nps_survey_started"
+          },
+          {
+            "key": "eventId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "occurredAt",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "userId",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "groupId",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "flowId",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "checklistId",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "itemId",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "experienceId",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "experienceType",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "stepId",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "stepChildId",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "interactionType",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      },
+      "responseType": "{ kind: appcues:flow_started | appcues:flow_completed | appcues:flow_skipped | appcues:step_interacted | appcues:form_submitted | appcues:checklist_shown | appcues:checklist_item_completed | appcues:checklist_completed | appcues:checklist_skipped | appcues:nps_survey_started | appcues:nps_score | appcues:nps_feedback | appcues:v2:experience_started | appcues:v2:experience_dismissed | appcues:v2:step_interaction, eventId: string, occurredAt?: number | null, userId?: number | string | null, groupId?: number | string | null, flowId?: number | string | null, checklistId?: number | string | null, itemId?: number | string | null, experienceId?: number | string | null, experienceType?: string | null, stepId?: number | string | null, stepChildId?: number | string | null, interactionType?: string | null }",
+      "usageExample": "appcues({\n    webhookHooks: {\n        nps: {\n            started: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    }
+  ],
+  "db": []
+}

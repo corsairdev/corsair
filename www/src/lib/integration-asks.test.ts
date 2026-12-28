@@ -15,6 +15,7 @@ describe('integrationAsks', () => {
 			'slack',
 			'whoop',
 			'googledrive',
+			'splitwise',
 		]) {
 			const asks = integrationAsks(id);
 			assert.ok(asks.length >= 3 && asks.length <= 4, id);

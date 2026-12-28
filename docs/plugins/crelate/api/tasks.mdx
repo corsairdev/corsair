@@ -1,0 +1,578 @@
+---
+title: "Crelate API: Tasks"
+sidebarTitle: "Tasks"
+description: "Crelate API reference for Tasks: 5 `crelate.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Crelate API reference](/plugins/crelate/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`tasks.create`
+
+Create a task.
+
+**Risk:** `write`
+
+```ts
+await corsair.crelate.api.tasks.create({
+	Display: 'Send the contract',
+	ParentId: { EntityName: 'Contacts', Id: '62bae789-24c8-4407-3f13-deab8172db08' },
+	When: '2027-06-01T12:00:00Z',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Display` | `string` | Yes | Free-form plaintext information about a task such as notes, reminders, or outcome of a task. |
+| `ExternalPrimaryKey` | `string \| null` | No | The external Id of a record. Not guaranteed to be globally unique. |
+| `Owners` | `object[] \| null` | No | The people who own the record, one as the primary owner. This decides who owns the record. |
+| `ParentId` | `object` | Yes | The parent record a task is associated with. |
+| `RegardingId` | `object \| null` | No | The job a task is regarding. |
+| `When` | `string \| string` | Yes | For a scheduled task, when it occurs in UTC time. |
+
+<AccordionGroup>
+<Accordion title="Owners full type">
+
+```text
+{
+  Id: string | number,
+  IsPrimary: boolean,
+  Title?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="ParentId full type">
+
+```text
+{
+  EntityName: string,
+  Id: string | number,
+  Title?: string | null
+}
+```
+</Accordion>
+
+<Accordion title="RegardingId full type">
+
+```text
+{
+  Id: string | number,
+  Title?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Data` | `string \| number` | Yes | — |
+| `Errors` | `object[] \| null` | No | — |
+| `Metadata` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="Errors full type">
+
+```text
+{
+  AdditionalData?: Record<string, JsonValue | null> | null,
+  Code?: number | string | null,
+  HelpLink?: string | number | null,
+  Message?: string | number | null,
+  Status?: string | number | null,
+  Type?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="Metadata full type">
+
+```text
+{
+  CorrelationId?: string | number | null,
+  Links?: {
+    First?: {
+      Href?: string | number | null
+    } | null,
+    Last?: {
+      Href?: string | number | null
+    } | null,
+    Next?: {
+      Href?: string | number | null
+    } | null,
+    Prev?: {
+      Href?: string | number | null
+    } | null,
+    Self?: {
+      Href?: string | number | null
+    } | null
+  } | null,
+  MoreRecords?: boolean | number | string | null,
+  TimeStamp?: string | number | null,
+  TotalRecords?: number | string | null,
+  Url?: string | number | null,
+  Verb?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`tasks.delete`
+
+Delete a task for good.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.crelate.api.tasks.delete({ id: '62bae789-24c8-4407-3f13-deab8172db08' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | The GUID to delete. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Data` | `boolean \| number \| string` | Yes | — |
+| `Errors` | `object[] \| null` | No | — |
+| `Metadata` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="Errors full type">
+
+```text
+{
+  AdditionalData?: Record<string, JsonValue | null> | null,
+  Code?: number | string | null,
+  HelpLink?: string | number | null,
+  Message?: string | number | null,
+  Status?: string | number | null,
+  Type?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="Metadata full type">
+
+```text
+{
+  CorrelationId?: string | number | null,
+  Links?: {
+    First?: {
+      Href?: string | number | null
+    } | null,
+    Last?: {
+      Href?: string | number | null
+    } | null,
+    Next?: {
+      Href?: string | number | null
+    } | null,
+    Prev?: {
+      Href?: string | number | null
+    } | null,
+    Self?: {
+      Href?: string | number | null
+    } | null
+  } | null,
+  MoreRecords?: boolean | number | string | null,
+  TimeStamp?: string | number | null,
+  TotalRecords?: number | string | null,
+  Url?: string | number | null,
+  Verb?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`tasks.get`
+
+Get one task.
+
+**Risk:** `read`
+
+```ts
+await corsair.crelate.api.tasks.get({ id: '62bae789-24c8-4407-3f13-deab8172db08' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | The GUID of the record to retrieve. |
+| `fields` | `string[]` | No | Names of the fields to return. Left out, all of them come back. |
+| `total_count` | `boolean` | No | Count all matching records too, in Metadata.TotalRecords. |
+| `filter_operator` | `and \| or` | No | The logical operator to use when combining filters. Supported values are: and, or. Only one value may be specified; the default value is and if not specified. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Data` | `object \| null` | Yes | — |
+| `Errors` | `object[] \| null` | No | — |
+| `Metadata` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="Data full type">
+
+```text
+{
+  Announced?: boolean | number | string | null,
+  CreatedById?: {
+    Id?: string | number | null,
+    Title?: string | number | null
+  } | null,
+  CreatedOn?: string | number | null,
+  CreatedOnSystem?: string | number | null,
+  Display?: string | number | null,
+  ExternalPrimaryKey?: string | number | null,
+  Id?: string | number | null,
+  ModifiedOn?: string | number | null,
+  Owners?: {
+    Id?: string | number | null,
+    IsPrimary?: boolean | number | string | null,
+    Title?: string | number | null
+  }[] | null,
+  ParentId?: {
+    EntityName?: string | number | null,
+    Id?: string | number | null,
+    Title?: string | number | null
+  } | null,
+  Pinned?: boolean | number | string | null,
+  RegardingId?: {
+    Id?: string | number | null,
+    Title?: string | number | null
+  } | null,
+  UpdatedById?: {
+    Id?: string | number | null,
+    Title?: string | number | null
+  } | null,
+  When?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="Errors full type">
+
+```text
+{
+  AdditionalData?: Record<string, JsonValue | null> | null,
+  Code?: number | string | null,
+  HelpLink?: string | number | null,
+  Message?: string | number | null,
+  Status?: string | number | null,
+  Type?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="Metadata full type">
+
+```text
+{
+  CorrelationId?: string | number | null,
+  Links?: {
+    First?: {
+      Href?: string | number | null
+    } | null,
+    Last?: {
+      Href?: string | number | null
+    } | null,
+    Next?: {
+      Href?: string | number | null
+    } | null,
+    Prev?: {
+      Href?: string | number | null
+    } | null,
+    Self?: {
+      Href?: string | number | null
+    } | null
+  } | null,
+  MoreRecords?: boolean | number | string | null,
+  TimeStamp?: string | number | null,
+  TotalRecords?: number | string | null,
+  Url?: string | number | null,
+  Verb?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`tasks.list`
+
+List tasks.
+
+**Risk:** `read`
+
+```ts
+await corsair.crelate.api.tasks.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `announced` | `boolean` | No | The announcement status to filter on. |
+| `completed` | `boolean` | No | Whether only incomplete or only complete Task should be retrieved. |
+| `external_primary_keys` | `string[]` | No | External Primary Keys of Tasks to filter on. |
+| `ids` | `(string \| number)[]` | No | List of comma-separated Ids to filter on. |
+| `limit` | `number` | No | Records per page, at most 200. Default: 100. |
+| `modified_after` | `string \| string` | No | Tasks that have been modified after this date. |
+| `modified_before` | `string \| string` | No | Tasks that have been modified before this date. |
+| `offset` | `number` | No | Number of records to offset the retrieve by. Highly recommended to set a sort_by if setting this |
+| `owner_id` | `string \| number` | No | The owner of the Tasks. |
+| `owner_ids` | `(string \| number)[]` | No | List of comma-separated owner (user) Ids to filter on. |
+| `owner_is_primary` | `boolean` | No | Whether the owner is the primary owner of the Tasks. When provided, owner_id must also be provided. |
+| `parent_id` | `string \| number` | No | The Id of the parent record to retrieve Tasks for. |
+| `pinned` | `boolean` | No | The pinned status to filter on. |
+| `recent` | `number` | No | Tasks that have been modified in the last recent minutes. |
+| `sort_by` | `string[]` | No | Comma separated sort options. Each option is an attribute with an optional direction e.g. "FirstName asc". Default direction of ascending if not provided |
+| `when` | `string \| string` | No | The date and time when Tasks are due or scheduled for. |
+| `when_after` | `string \| string` | No | Tasks whose own activity date is after this date. |
+| `when_before` | `string \| string` | No | Tasks whose own activity date is before this date. |
+| `fields` | `string[]` | No | Names of the fields to return. Left out, all of them come back. |
+| `total_count` | `boolean` | No | Count all matching records too, in Metadata.TotalRecords. |
+| `filter_operator` | `and \| or` | No | The logical operator to use when combining filters. Supported values are: and, or. Only one value may be specified; the default value is and if not specified. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Data` | `object[] \| null` | Yes | — |
+| `Errors` | `object[] \| null` | No | — |
+| `Metadata` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="Data full type">
+
+```text
+{
+  Announced?: boolean | number | string | null,
+  CreatedById?: {
+    Id?: string | number | null,
+    Title?: string | number | null
+  } | null,
+  CreatedOn?: string | number | null,
+  CreatedOnSystem?: string | number | null,
+  Display?: string | number | null,
+  ExternalPrimaryKey?: string | number | null,
+  Id?: string | number | null,
+  ModifiedOn?: string | number | null,
+  Owners?: {
+    Id?: string | number | null,
+    IsPrimary?: boolean | number | string | null,
+    Title?: string | number | null
+  }[] | null,
+  ParentId?: {
+    EntityName?: string | number | null,
+    Id?: string | number | null,
+    Title?: string | number | null
+  } | null,
+  Pinned?: boolean | number | string | null,
+  RegardingId?: {
+    Id?: string | number | null,
+    Title?: string | number | null
+  } | null,
+  UpdatedById?: {
+    Id?: string | number | null,
+    Title?: string | number | null
+  } | null,
+  When?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="Errors full type">
+
+```text
+{
+  AdditionalData?: Record<string, JsonValue | null> | null,
+  Code?: number | string | null,
+  HelpLink?: string | number | null,
+  Message?: string | number | null,
+  Status?: string | number | null,
+  Type?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="Metadata full type">
+
+```text
+{
+  CorrelationId?: string | number | null,
+  Links?: {
+    First?: {
+      Href?: string | number | null
+    } | null,
+    Last?: {
+      Href?: string | number | null
+    } | null,
+    Next?: {
+      Href?: string | number | null
+    } | null,
+    Prev?: {
+      Href?: string | number | null
+    } | null,
+    Self?: {
+      Href?: string | number | null
+    } | null
+  } | null,
+  MoreRecords?: boolean | number | string | null,
+  TimeStamp?: string | number | null,
+  TotalRecords?: number | string | null,
+  Url?: string | number | null,
+  Verb?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`tasks.update`
+
+Change a task. Only what you send changes.
+
+**Risk:** `write`
+
+```ts
+await corsair.crelate.api.tasks.update({ id: '62bae789-24c8-4407-3f13-deab8172db08', Display: 'Send the contract' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | The Id of the Task to update. |
+| `Display` | `string \| null` | No | Free-form plaintext information about a task such as notes, reminders, or outcome of a task. |
+| `ExternalPrimaryKey` | `string \| null` | No | The external Id of a record. Not guaranteed to be globally unique. |
+| `Owners` | `object[] \| null` | No | The people who own the record, one as the primary owner. This decides who owns the record. |
+| `RegardingId` | `object \| null` | No | The job a task is regarding. |
+| `When` | `string \| string \| null` | No | For a scheduled task, when it occurs in UTC time. |
+
+<AccordionGroup>
+<Accordion title="Owners full type">
+
+```text
+{
+  Id: string | number,
+  IsPrimary: boolean,
+  Title?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="RegardingId full type">
+
+```text
+{
+  Id: string | number,
+  Title?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Data` | `boolean \| number \| string` | Yes | — |
+| `Errors` | `object[] \| null` | No | — |
+| `Metadata` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="Errors full type">
+
+```text
+{
+  AdditionalData?: Record<string, JsonValue | null> | null,
+  Code?: number | string | null,
+  HelpLink?: string | number | null,
+  Message?: string | number | null,
+  Status?: string | number | null,
+  Type?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="Metadata full type">
+
+```text
+{
+  CorrelationId?: string | number | null,
+  Links?: {
+    First?: {
+      Href?: string | number | null
+    } | null,
+    Last?: {
+      Href?: string | number | null
+    } | null,
+    Next?: {
+      Href?: string | number | null
+    } | null,
+    Prev?: {
+      Href?: string | number | null
+    } | null,
+    Self?: {
+      Href?: string | number | null
+    } | null
+  } | null,
+  MoreRecords?: boolean | number | string | null,
+  TimeStamp?: string | number | null,
+  TotalRecords?: number | string | null,
+  Url?: string | number | null,
+  Verb?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

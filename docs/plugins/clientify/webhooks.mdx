@@ -1,0 +1,891 @@
+---
+title: "Clientify webhooks"
+sidebarTitle: "Webhooks"
+description: "Clientify incoming webhooks in Corsair: the event paths to subscribe to, the payload each event carries, and the response data."
+robots: "noindex"
+---
+
+The Clientify plugin handles incoming webhooks. Point your provider’s subscription URL at your Corsair HTTP handler (see [Overview](/plugins/clientify/overview) for setup context and the exact URL shape).
+
+<Info>
+**New to Corsair?** See [webhooks](/concepts/webhooks) and [hooks](/concepts/hooks).
+</Info>
+
+## Webhook map
+
+- `companies`
+  - `deleted` (`companies.deleted`)
+  - `saved` (`companies.saved`)
+- `contacts`
+  - `deleted` (`contacts.deleted`)
+  - `saved` (`contacts.saved`)
+- `deals`
+  - `deleted` (`deals.deleted`)
+  - `saved` (`deals.saved`)
+- `products`
+  - `deleted` (`products.deleted`)
+  - `saved` (`products.saved`)
+- `quotes`
+  - `deleted` (`quotes.deleted`)
+  - `saved` (`quotes.saved`)
+- `tasks`
+  - `deleted` (`tasks.deleted`)
+  - `saved` (`tasks.saved`)
+
+## HTTP handler setup
+
+```ts app/api/webhook/route.ts
+import { processWebhook } from "corsair";
+import { corsair } from "@/server/corsair";
+
+export async function POST(request: Request) {
+    const headers = Object.fromEntries(request.headers);
+    // With multiTenancy, give each tenant its own URL (/api/webhook?tenantId=acme):
+    // the query says whose account, secret and hooks handle the delivery.
+    const query = Object.fromEntries(new URL(request.url).searchParams);
+    // The raw text, not request.json(): signatures are checked over the exact bytes sent.
+    const body = await request.text();
+    const result = await processWebhook(corsair, headers, body, query);
+    if (!result.plugin) {
+        return Response.json({ success: false }, { status: 404 });
+    }
+    // Preserve explicit refusals such as 401. A refusal without a status defaults to 400.
+    const status =
+        result.response?.success === false ? (result.response.statusCode ?? 400) : 200;
+    return Response.json(result.response ?? { success: true }, {
+        status,
+        headers: result.responseHeaders,
+    });
+}
+```
+
+## Events
+
+## Companies
+
+### Deleted
+
+`companies.deleted`
+
+One of the companies was deleted.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `hook` | `object` | Yes | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="hook full type">
+
+```text
+{
+  id?: number | null,
+  event: string
+}
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  id: number | string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: string,
+  id: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+clientify({
+    webhookHooks: {
+        companies: {
+            deleted: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Saved
+
+`companies.saved`
+
+One of the companies was created or changed. Read it again before you act on it.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `hook` | `object` | Yes | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="hook full type">
+
+```text
+{
+  id?: number | null,
+  event: string
+}
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  id: number | string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: string,
+  id: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+clientify({
+    webhookHooks: {
+        companies: {
+            saved: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Contacts
+
+### Deleted
+
+`contacts.deleted`
+
+One of the contacts was deleted.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `hook` | `object` | Yes | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="hook full type">
+
+```text
+{
+  id?: number | null,
+  event: string
+}
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  id: number | string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: string,
+  id: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+clientify({
+    webhookHooks: {
+        contacts: {
+            deleted: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Saved
+
+`contacts.saved`
+
+One of the contacts was created or changed. Read it again before you act on it.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `hook` | `object` | Yes | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="hook full type">
+
+```text
+{
+  id?: number | null,
+  event: string
+}
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  id: number | string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: string,
+  id: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+clientify({
+    webhookHooks: {
+        contacts: {
+            saved: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Deals
+
+### Deleted
+
+`deals.deleted`
+
+One of the deals was deleted.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `hook` | `object` | Yes | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="hook full type">
+
+```text
+{
+  id?: number | null,
+  event: string
+}
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  id: number | string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: string,
+  id: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+clientify({
+    webhookHooks: {
+        deals: {
+            deleted: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Saved
+
+`deals.saved`
+
+One of the deals was created or changed. Read it again before you act on it.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `hook` | `object` | Yes | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="hook full type">
+
+```text
+{
+  id?: number | null,
+  event: string
+}
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  id: number | string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: string,
+  id: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+clientify({
+    webhookHooks: {
+        deals: {
+            saved: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Products
+
+### Deleted
+
+`products.deleted`
+
+One of the products was deleted.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `hook` | `object` | Yes | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="hook full type">
+
+```text
+{
+  id?: number | null,
+  event: string
+}
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  id: number | string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: string,
+  id: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+clientify({
+    webhookHooks: {
+        products: {
+            deleted: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Saved
+
+`products.saved`
+
+One of the products was created or changed. Read it again before you act on it.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `hook` | `object` | Yes | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="hook full type">
+
+```text
+{
+  id?: number | null,
+  event: string
+}
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  id: number | string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: string,
+  id: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+clientify({
+    webhookHooks: {
+        products: {
+            saved: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Quotes
+
+### Deleted
+
+`quotes.deleted`
+
+One of the quotes was deleted.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `hook` | `object` | Yes | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="hook full type">
+
+```text
+{
+  id?: number | null,
+  event: string
+}
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  id: number | string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: string,
+  id: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+clientify({
+    webhookHooks: {
+        quotes: {
+            deleted: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Saved
+
+`quotes.saved`
+
+One of the quotes was created or changed. Read it again before you act on it.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `hook` | `object` | Yes | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="hook full type">
+
+```text
+{
+  id?: number | null,
+  event: string
+}
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  id: number | string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: string,
+  id: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+clientify({
+    webhookHooks: {
+        quotes: {
+            saved: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Tasks
+
+### Deleted
+
+`tasks.deleted`
+
+One of the tasks was deleted.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `hook` | `object` | Yes | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="hook full type">
+
+```text
+{
+  id?: number | null,
+  event: string
+}
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  id: number | string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: string,
+  id: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+clientify({
+    webhookHooks: {
+        tasks: {
+            deleted: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Saved
+
+`tasks.saved`
+
+One of the tasks was created or changed. Read it again before you act on it.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `hook` | `object` | Yes | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="hook full type">
+
+```text
+{
+  id?: number | null,
+  event: string
+}
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  id: number | string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: string,
+  id: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+clientify({
+    webhookHooks: {
+        tasks: {
+            saved: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+

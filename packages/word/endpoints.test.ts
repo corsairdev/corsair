@@ -1,4 +1,5 @@
 import { createCorsair } from 'corsair/core';
+import type { ApiError } from 'corsair/http';
 import { strFromU8, unzipSync } from 'fflate';
 import { createDocument, WordDocument } from './docx';
 import { shareId } from './drive';
@@ -1009,5 +1010,116 @@ describe('errors from Graph', () => {
 			status: 400,
 			body: { error: { message: 'The request is malformed.' } },
 		});
+	});
+});
+
+describe('fixes shared with the PowerPoint plugin', () => {
+	it('keeps what OneDrive answered when it refuses a save or a name', async () => {
+		const item = add('Taken.docx', createDocument('one'));
+		await expect(
+			client().documents.create({ path: 'Taken', markdown: 'x' }),
+		).rejects.toMatchObject({
+			status: 409,
+			message: expect.stringContaining('already exists'),
+			body: { error: { code: 'nameAlreadyExists' } },
+		});
+		const realFetch = globalThis.fetch as jest.Mock;
+		const inner = realFetch.getMockImplementation() as typeof fetch;
+		realFetch.mockImplementation(async (...args: Parameters<typeof fetch>) => {
+			if (args[1]?.method === 'PUT') item.version += 1;
+			return inner(...args);
+		});
+		const refused = await client()
+			.documents.replaceText({ itemId: item.id, find: 'one', replace: 'two' })
+			.catch((e: unknown) => e);
+		expect(refused).toMatchObject({
+			status: 412,
+			message: expect.stringContaining('changed by someone else'),
+			body: { error: { code: 'resourceModified' } },
+			cause: { status: 412, body: { error: { code: 'resourceModified' } } },
+		});
+		// The document that was being saved is not handed on with the error.
+		const { request, cause } = refused as ApiError & { cause: ApiError };
+		expect(request.method).toBe('PUT');
+		expect(request).not.toHaveProperty('body');
+		expect(cause.request).not.toHaveProperty('body');
+	});
+
+	it('refuses a path that names a folder', async () => {
+		await expect(
+			client().documents.create({ path: 'Reports/', markdown: 'x' }),
+		).rejects.toThrow('names a folder');
+		const { id } = add('T.docx', createDocument('{{a}}'));
+		await expect(
+			client().documents.fillTemplate({
+				itemId: id,
+				values: { a: 'b' },
+				saveAs: { path: 'Out/', conflictBehavior: 'replace' },
+			}),
+		).rejects.toThrow('names a folder');
+		expect(calls.filter((c) => c.method === 'PUT')).toEqual([]);
+	});
+
+	it.each(['$skiptoken', 'skipToken'])(
+		'gives the next page from a link that spells it %s',
+		async (name) => {
+			jest.spyOn(globalThis, 'fetch').mockImplementation(async () =>
+				respond(200, {
+					value: [],
+					'@odata.nextLink': `https://graph.microsoft.com/v1.0/x?${name}=page2`,
+				}),
+			);
+			const list = await client().documents.list({ query: 'plan' });
+			expect(list.nextCursor).toBe('page2');
+			// Graph takes the name in any case.
+			await client().documents.list({ query: 'plan', cursor: list.nextCursor });
+			const next = new URL(
+				String((globalThis.fetch as jest.Mock).mock.calls.at(-1)?.[0]),
+			);
+			expect(next.searchParams.get('$skiptoken')).toBe('page2');
+		},
+	);
+
+	it('refuses an unknown field by name and place, and keeps values out', async () => {
+		const { id } = add('U.docx', createDocument('one\n\none'));
+		// A JavaScript caller can pass anything. "block" would have been left
+		// out, and the text replaced in the whole document.
+		const bad = (call: Promise<unknown>) =>
+			call.then(
+				() => 'did not fail',
+				(e: Error) => e.message,
+			);
+		const c = client();
+		expect(
+			await bad(
+				c.documents.replaceText({
+					itemId: id,
+					block: 1,
+					find: 'one',
+					replace: 'X',
+				} as never),
+			),
+		).toContain('Unrecognized key: "block"');
+		const file = { base64: 'eA==', filename: 'a.docx' };
+		expect(
+			await bad(
+				c.files.edit({
+					file,
+					edits: [
+						{ action: 'replaceText', find: 'a', replace: 'b' },
+						{ action: 'updateParagraph', block: 0 },
+					],
+				} as never),
+			),
+		).toContain('edits[1].text:');
+		expect(
+			await bad(
+				c.documents.fillTemplate({
+					itemId: id,
+					values: { secretName: 5 },
+				} as never),
+			),
+		).not.toContain('secretName');
+		expect(calls).toEqual([]);
 	});
 });

@@ -1,0 +1,1048 @@
+[
+  {
+    "id": "account.get",
+    "method": "GET",
+    "url": "https://rest.method.me/api/v1/me",
+    "args": {},
+    "response": {
+      "userId": 4,
+      "userName": "sam@example.org"
+    }
+  },
+  {
+    "id": "tables.list",
+    "method": "GET",
+    "url": "https://rest.method.me/api/v1/tables",
+    "args": {},
+    "response": {
+      "count": 6,
+      "value": [
+        {
+          "name": "Activity",
+          "source": "Method",
+          "canCreate": true,
+          "canUpdate": true,
+          "canDelete": true
+        },
+        {
+          "name": "Contacts",
+          "source": "Method",
+          "canCreate": true,
+          "canUpdate": true,
+          "canDelete": true
+        },
+        {
+          "name": "Customer",
+          "source": "QuickBooks",
+          "canCreate": true,
+          "canUpdate": true,
+          "canDelete": true
+        },
+        {
+          "name": "Invoice",
+          "source": "QuickBooks",
+          "canCreate": true,
+          "canUpdate": true,
+          "canDelete": true
+        },
+        {
+          "name": "Company",
+          "source": "QuickBooks",
+          "canCreate": false,
+          "canUpdate": false,
+          "canDelete": false
+        },
+        {
+          "name": "Shoes",
+          "source": "Custom",
+          "canCreate": true,
+          "canUpdate": true,
+          "canDelete": true
+        }
+      ]
+    }
+  },
+  {
+    "id": "tables.getFields",
+    "method": "GET",
+    "url": "https://rest.method.me/api/v1/tables/Invoice/fields",
+    "args": {
+      "table": "Invoice"
+    },
+    "response": {
+      "name": "Invoice",
+      "source": "QuickBooks",
+      "canCreate": true,
+      "canUpdate": true,
+      "canDelete": true,
+      "fields": [
+        {
+          "name": "ARAccount",
+          "type": "DropDown",
+          "description": "Accounts receivable account for this transaction.",
+          "required": false,
+          "unique": false,
+          "creatable": true,
+          "mutable": true,
+          "maxSize": null,
+          "defaultValue": null,
+          "references": "Account",
+          "referencesField": "FullName",
+          "source": "QuickBooks"
+        },
+        {
+          "name": "Customer",
+          "type": "DropDown",
+          "description": "The customer this invoice is billed to.",
+          "required": true,
+          "unique": false,
+          "creatable": true,
+          "mutable": true,
+          "maxSize": null,
+          "defaultValue": null,
+          "references": "Customer",
+          "referencesField": "Name",
+          "source": "QuickBooks"
+        },
+        {
+          "name": "Customer_RecordID",
+          "type": "DropDown",
+          "description": null,
+          "required": true,
+          "unique": false,
+          "creatable": true,
+          "mutable": true,
+          "maxSize": null,
+          "defaultValue": null,
+          "references": "Customer",
+          "referencesField": "Name",
+          "source": "Method"
+        },
+        {
+          "name": "DueDate",
+          "type": "DateTime",
+          "description": "Date payment is due.",
+          "required": false,
+          "unique": false,
+          "creatable": true,
+          "mutable": true,
+          "maxSize": null,
+          "defaultValue": null,
+          "references": null,
+          "referencesField": null,
+          "source": "QuickBooks"
+        },
+        {
+          "name": "Memo",
+          "type": "Text",
+          "description": null,
+          "required": false,
+          "unique": false,
+          "creatable": true,
+          "mutable": true,
+          "maxSize": 4095,
+          "defaultValue": null,
+          "references": null,
+          "referencesField": null,
+          "source": "QuickBooks"
+        },
+        {
+          "name": "RefNumber",
+          "type": "Text",
+          "description": "Invoice number.",
+          "required": false,
+          "unique": true,
+          "creatable": true,
+          "mutable": true,
+          "maxSize": 21,
+          "defaultValue": null,
+          "references": null,
+          "referencesField": null,
+          "source": "QuickBooks"
+        },
+        {
+          "name": "TotalAmount",
+          "type": "Money",
+          "description": "Total of all line items, including tax.",
+          "required": false,
+          "unique": false,
+          "creatable": false,
+          "mutable": false,
+          "maxSize": null,
+          "defaultValue": null,
+          "references": null,
+          "referencesField": null,
+          "source": "QuickBooks"
+        }
+      ]
+    }
+  },
+  {
+    "id": "records.query",
+    "method": "GET",
+    "url": "https://rest.method.me/api/v1/tables/Contacts?select=RecordID%2CFirstName%2CLastName%2CPhone%2CEmail&filter=FirstName+eq+%27Amy%27&orderby=RecordID+desc&top=2",
+    "args": {
+      "table": "Contacts",
+      "select": ["RecordID", "FirstName", "LastName", "Phone", "Email"],
+      "filter": "FirstName eq 'Amy'",
+      "orderby": "RecordID desc",
+      "top": 2
+    },
+    "response": {
+      "count": 2,
+      "nextLink": "https://rest.method.me/v1/tables/Contacts?skip=2&top=2&select=RecordID,FirstName,LastName,Phone,Email&filter=FirstName eq 'Amy'&orderby=RecordID desc",
+      "value": [
+        {
+          "RecordID": 7,
+          "FirstName": "Amy",
+          "PortalPassword": "secret"
+        },
+        {
+          "RecordID": 3,
+          "FirstName": "Amy"
+        }
+      ]
+    },
+    "result": {
+      "count": 2,
+      "nextLink": "https://rest.method.me/v1/tables/Contacts?skip=2&top=2&select=RecordID,FirstName,LastName,Phone,Email&filter=FirstName eq 'Amy'&orderby=RecordID desc",
+      "value": [
+        {
+          "RecordID": 7,
+          "FirstName": "Amy"
+        },
+        {
+          "RecordID": 3,
+          "FirstName": "Amy"
+        }
+      ]
+    }
+  },
+  {
+    "id": "records.get",
+    "method": "GET",
+    "url": "https://rest.method.me/api/v1/tables/Contacts/5",
+    "args": {
+      "table": "Contacts",
+      "recordId": 5
+    },
+    "response": {
+      "RecordID": 5,
+      "FirstName": "David",
+      "LastName": "Henderson",
+      "Email": "david@landscaping.com",
+      "Phone": "1112223333",
+      "PortalPassword": null
+    },
+    "result": {
+      "RecordID": 5,
+      "FirstName": "David",
+      "LastName": "Henderson",
+      "Email": "david@landscaping.com",
+      "Phone": "1112223333"
+    }
+  },
+  {
+    "id": "records.count",
+    "method": "GET",
+    "url": "https://rest.method.me/api/v1/tables/Contacts/count?filter=BillAddressCountry+eq+%27Canada%27",
+    "args": {
+      "table": "Contacts",
+      "filter": "BillAddressCountry eq 'Canada'"
+    },
+    "response": 12
+  },
+  {
+    "id": "leads.create",
+    "method": "POST",
+    "url": "https://rest.method.me/api/v1/tables/Customer",
+    "args": {
+      "body": {
+        "Name": "Jane Smith",
+        "FirstName": "Jane",
+        "LastName": "Smith",
+        "Email": "jane.smith@example.com",
+        "Phone": "555-123-4567",
+        "LeadStatus": "Open",
+        "AssignedTo_RecordID": 4,
+        "IsActive": true
+      }
+    },
+    "response": 22,
+    "body": {
+      "IsLeadStatusOnly": true,
+      "Name": "Jane Smith",
+      "FirstName": "Jane",
+      "LastName": "Smith",
+      "Email": "jane.smith@example.com",
+      "Phone": "555-123-4567",
+      "LeadStatus": "Open",
+      "AssignedTo_RecordID": 4,
+      "IsActive": true
+    },
+    "before": [
+      {
+        "method": "GET",
+        "url": "https://rest.method.me/api/v1/tables/Customer/fields",
+        "response": {
+          "name": "Customer",
+          "source": "Method",
+          "canCreate": true,
+          "canUpdate": true,
+          "canDelete": true,
+          "fields": [
+            {
+              "name": "Name",
+              "type": "Text",
+              "creatable": true,
+              "mutable": true
+            },
+            {
+              "name": "FirstName",
+              "type": "Text",
+              "creatable": true,
+              "mutable": true
+            },
+            {
+              "name": "LastName",
+              "type": "Text",
+              "creatable": true,
+              "mutable": true
+            },
+            {
+              "name": "Email",
+              "type": "Text",
+              "creatable": true,
+              "mutable": true
+            },
+            {
+              "name": "Phone",
+              "type": "Text",
+              "creatable": true,
+              "mutable": true
+            },
+            {
+              "name": "LeadStatus",
+              "type": "Text",
+              "creatable": true,
+              "mutable": true
+            },
+            {
+              "name": "AssignedTo_RecordID",
+              "type": "Text",
+              "creatable": true,
+              "mutable": true
+            },
+            {
+              "name": "IsActive",
+              "type": "Text",
+              "creatable": true,
+              "mutable": true
+            },
+            {
+              "name": "IsLeadStatusOnly",
+              "type": "Text",
+              "creatable": true,
+              "mutable": true
+            }
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "id": "contacts.create",
+    "method": "POST",
+    "url": "https://rest.method.me/api/v1/tables/Contacts",
+    "args": {
+      "body": {
+        "Email": "david@landscaping.com",
+        "FirstName": "David",
+        "LastName": "Henderson",
+        "Phone": "1112223333",
+        "Entity_RecordID": 22
+      }
+    },
+    "response": 22,
+    "body": {
+      "Email": "david@landscaping.com",
+      "FirstName": "David",
+      "LastName": "Henderson",
+      "Phone": "1112223333",
+      "Entity_RecordID": 22
+    },
+    "before": [
+      {
+        "method": "GET",
+        "url": "https://rest.method.me/api/v1/tables/Contacts/fields",
+        "response": {
+          "name": "Contacts",
+          "source": "Method",
+          "canCreate": true,
+          "canUpdate": true,
+          "canDelete": true,
+          "fields": [
+            {
+              "name": "RecordID",
+              "type": "Text",
+              "creatable": false,
+              "mutable": false
+            },
+            {
+              "name": "FirstName",
+              "type": "Text",
+              "creatable": true,
+              "mutable": true
+            },
+            {
+              "name": "LastName",
+              "type": "Text",
+              "creatable": true,
+              "mutable": true
+            },
+            {
+              "name": "Email",
+              "type": "Text",
+              "creatable": true,
+              "mutable": true
+            },
+            {
+              "name": "Phone",
+              "type": "Text",
+              "creatable": true,
+              "mutable": true
+            },
+            {
+              "name": "Note",
+              "type": "Text",
+              "creatable": true,
+              "mutable": true
+            },
+            {
+              "name": "IsActive",
+              "type": "Text",
+              "creatable": true,
+              "mutable": true
+            },
+            {
+              "name": "Name",
+              "type": "Text",
+              "creatable": true,
+              "mutable": true
+            },
+            {
+              "name": "Entity_RecordID",
+              "type": "Text",
+              "creatable": true,
+              "mutable": true
+            }
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "id": "contacts.update",
+    "method": "PATCH",
+    "url": "https://rest.method.me/api/v1/tables/Contacts/5",
+    "args": {
+      "recordId": 5,
+      "body": {
+        "LastName": "Anderson",
+        "Note": "LastName modified and set active",
+        "IsActive": true
+      }
+    },
+    "response": null,
+    "body": {
+      "LastName": "Anderson",
+      "Note": "LastName modified and set active",
+      "IsActive": true
+    },
+    "before": [
+      {
+        "method": "GET",
+        "url": "https://rest.method.me/api/v1/tables/Contacts/fields",
+        "response": {
+          "name": "Contacts",
+          "source": "Method",
+          "canCreate": true,
+          "canUpdate": true,
+          "canDelete": true,
+          "fields": [
+            {
+              "name": "RecordID",
+              "type": "Text",
+              "creatable": false,
+              "mutable": false
+            },
+            {
+              "name": "FirstName",
+              "type": "Text",
+              "creatable": true,
+              "mutable": true
+            },
+            {
+              "name": "LastName",
+              "type": "Text",
+              "creatable": true,
+              "mutable": true
+            },
+            {
+              "name": "Email",
+              "type": "Text",
+              "creatable": true,
+              "mutable": true
+            },
+            {
+              "name": "Phone",
+              "type": "Text",
+              "creatable": true,
+              "mutable": true
+            },
+            {
+              "name": "Note",
+              "type": "Text",
+              "creatable": true,
+              "mutable": true
+            },
+            {
+              "name": "IsActive",
+              "type": "Text",
+              "creatable": true,
+              "mutable": true
+            },
+            {
+              "name": "Name",
+              "type": "Text",
+              "creatable": true,
+              "mutable": true
+            },
+            {
+              "name": "Entity_RecordID",
+              "type": "Text",
+              "creatable": true,
+              "mutable": true
+            }
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "id": "activities.create",
+    "method": "POST",
+    "url": "https://rest.method.me/api/v1/tables/Activity",
+    "args": {
+      "body": {
+        "ActivityType_RecordID": 3,
+        "Comments": "Interested in a quote for spring landscaping.",
+        "Contacts_RecordID": 31,
+        "Entity_RecordID": 22,
+        "AssignedTo_RecordID": 4,
+        "ActivityStatus_RecordID": 1,
+        "DueDateStart": "2026-06-17T14:30:00"
+      }
+    },
+    "response": 22,
+    "body": {
+      "ActivityType_RecordID": 3,
+      "Comments": "Interested in a quote for spring landscaping.",
+      "Contacts_RecordID": 31,
+      "Entity_RecordID": 22,
+      "AssignedTo_RecordID": 4,
+      "ActivityStatus_RecordID": 1,
+      "DueDateStart": "2026-06-17T14:30:00"
+    },
+    "before": [
+      {
+        "method": "GET",
+        "url": "https://rest.method.me/api/v1/tables/Activity/fields",
+        "response": {
+          "name": "Activity",
+          "source": "Method",
+          "canCreate": true,
+          "canUpdate": true,
+          "canDelete": true,
+          "fields": [
+            {
+              "name": "ActivityType_RecordID",
+              "type": "Text",
+              "creatable": true,
+              "mutable": true
+            },
+            {
+              "name": "Comments",
+              "type": "Text",
+              "creatable": true,
+              "mutable": true
+            },
+            {
+              "name": "Contacts_RecordID",
+              "type": "Text",
+              "creatable": true,
+              "mutable": true
+            },
+            {
+              "name": "Entity_RecordID",
+              "type": "Text",
+              "creatable": true,
+              "mutable": true
+            },
+            {
+              "name": "AssignedTo_RecordID",
+              "type": "Text",
+              "creatable": true,
+              "mutable": true
+            },
+            {
+              "name": "ActivityStatus_RecordID",
+              "type": "Text",
+              "creatable": true,
+              "mutable": true
+            },
+            {
+              "name": "DueDateStart",
+              "type": "Text",
+              "creatable": true,
+              "mutable": true
+            },
+            {
+              "name": "ActivityType",
+              "type": "Text",
+              "creatable": true,
+              "mutable": true
+            }
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "id": "activities.update",
+    "method": "PATCH",
+    "url": "https://rest.method.me/api/v1/tables/Activity/5",
+    "args": {
+      "recordId": 5,
+      "body": {
+        "Comments": "Called back, wants a visit",
+        "ActivityStatus_RecordID": 2
+      }
+    },
+    "response": null,
+    "body": {
+      "Comments": "Called back, wants a visit",
+      "ActivityStatus_RecordID": 2
+    },
+    "before": [
+      {
+        "method": "GET",
+        "url": "https://rest.method.me/api/v1/tables/Activity/fields",
+        "response": {
+          "name": "Activity",
+          "source": "Method",
+          "canCreate": true,
+          "canUpdate": true,
+          "canDelete": true,
+          "fields": [
+            {
+              "name": "ActivityType_RecordID",
+              "type": "Text",
+              "creatable": true,
+              "mutable": true
+            },
+            {
+              "name": "Comments",
+              "type": "Text",
+              "creatable": true,
+              "mutable": true
+            },
+            {
+              "name": "Contacts_RecordID",
+              "type": "Text",
+              "creatable": true,
+              "mutable": true
+            },
+            {
+              "name": "Entity_RecordID",
+              "type": "Text",
+              "creatable": true,
+              "mutable": true
+            },
+            {
+              "name": "AssignedTo_RecordID",
+              "type": "Text",
+              "creatable": true,
+              "mutable": true
+            },
+            {
+              "name": "ActivityStatus_RecordID",
+              "type": "Text",
+              "creatable": true,
+              "mutable": true
+            },
+            {
+              "name": "DueDateStart",
+              "type": "Text",
+              "creatable": true,
+              "mutable": true
+            },
+            {
+              "name": "ActivityType",
+              "type": "Text",
+              "creatable": true,
+              "mutable": true
+            }
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "id": "records.create",
+    "method": "POST",
+    "url": "https://rest.method.me/api/v1/tables/Invoice",
+    "args": {
+      "table": "Invoice",
+      "body": {
+        "Customer_RecordID": 1234,
+        "TxnDate": "2026-05-26T00:00Z",
+        "__InvoiceLine": [
+          {
+            "Item_RecordID": 88,
+            "Quantity": 1,
+            "Rate": 400
+          },
+          {
+            "Item_RecordID": 88,
+            "Quantity": 3,
+            "Rate": 500
+          }
+        ]
+      }
+    },
+    "response": 22,
+    "body": {
+      "Customer_RecordID": 1234,
+      "TxnDate": "2026-05-26T00:00Z",
+      "__InvoiceLine": [
+        {
+          "Item_RecordID": 88,
+          "Quantity": 1,
+          "Rate": 400
+        },
+        {
+          "Item_RecordID": 88,
+          "Quantity": 3,
+          "Rate": 500
+        }
+      ]
+    },
+    "before": [
+      {
+        "method": "GET",
+        "url": "https://rest.method.me/api/v1/tables/Invoice/fields",
+        "response": {
+          "name": "Invoice",
+          "source": "Method",
+          "canCreate": true,
+          "canUpdate": true,
+          "canDelete": true,
+          "fields": [
+            {
+              "name": "Customer_RecordID",
+              "type": "Text",
+              "creatable": true,
+              "mutable": true
+            },
+            {
+              "name": "TxnDate",
+              "type": "Text",
+              "creatable": true,
+              "mutable": true
+            },
+            {
+              "name": "RecordID",
+              "type": "Text",
+              "creatable": false,
+              "mutable": false
+            },
+            {
+              "name": "DueDate",
+              "type": "Text",
+              "creatable": true,
+              "mutable": true
+            },
+            {
+              "name": "Amount",
+              "type": "Text",
+              "creatable": false,
+              "mutable": false
+            }
+          ]
+        }
+      },
+      {
+        "method": "GET",
+        "url": "https://rest.method.me/api/v1/tables/InvoiceLine/fields",
+        "response": {
+          "name": "InvoiceLine",
+          "source": "Method",
+          "canCreate": true,
+          "canUpdate": true,
+          "canDelete": true,
+          "fields": [
+            {
+              "name": "Item_RecordID",
+              "type": "Text",
+              "creatable": true,
+              "mutable": true
+            },
+            {
+              "name": "Quantity",
+              "type": "Text",
+              "creatable": true,
+              "mutable": true
+            },
+            {
+              "name": "Rate",
+              "type": "Text",
+              "creatable": true,
+              "mutable": true
+            },
+            {
+              "name": "Desc",
+              "type": "Text",
+              "creatable": true,
+              "mutable": true
+            },
+            {
+              "name": "RecordID",
+              "type": "Text",
+              "creatable": false,
+              "mutable": false
+            }
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "id": "records.update",
+    "method": "PATCH",
+    "url": "https://rest.method.me/api/v1/tables/Invoice/5",
+    "args": {
+      "table": "Invoice",
+      "recordId": 5,
+      "body": {
+        "TxnDate": "2026-05-26T00:00Z",
+        "__InvoiceLine": [
+          {
+            "RecordID": 91,
+            "Quantity": 2
+          },
+          {
+            "Item_RecordID": 92,
+            "Quantity": 2,
+            "Rate": 100
+          }
+        ]
+      }
+    },
+    "response": null,
+    "body": {
+      "TxnDate": "2026-05-26T00:00Z",
+      "__InvoiceLine": [
+        {
+          "RecordID": 91,
+          "Quantity": 2
+        },
+        {
+          "Item_RecordID": 92,
+          "Quantity": 2,
+          "Rate": 100
+        }
+      ]
+    },
+    "before": [
+      {
+        "method": "GET",
+        "url": "https://rest.method.me/api/v1/tables/Invoice/fields",
+        "response": {
+          "name": "Invoice",
+          "source": "Method",
+          "canCreate": true,
+          "canUpdate": true,
+          "canDelete": true,
+          "fields": [
+            {
+              "name": "Customer_RecordID",
+              "type": "Text",
+              "creatable": true,
+              "mutable": true
+            },
+            {
+              "name": "TxnDate",
+              "type": "Text",
+              "creatable": true,
+              "mutable": true
+            },
+            {
+              "name": "RecordID",
+              "type": "Text",
+              "creatable": false,
+              "mutable": false
+            },
+            {
+              "name": "DueDate",
+              "type": "Text",
+              "creatable": true,
+              "mutable": true
+            },
+            {
+              "name": "Amount",
+              "type": "Text",
+              "creatable": false,
+              "mutable": false
+            }
+          ]
+        }
+      },
+      {
+        "method": "GET",
+        "url": "https://rest.method.me/api/v1/tables/InvoiceLine/fields",
+        "response": {
+          "name": "InvoiceLine",
+          "source": "Method",
+          "canCreate": true,
+          "canUpdate": true,
+          "canDelete": true,
+          "fields": [
+            {
+              "name": "Item_RecordID",
+              "type": "Text",
+              "creatable": true,
+              "mutable": true
+            },
+            {
+              "name": "Quantity",
+              "type": "Text",
+              "creatable": true,
+              "mutable": true
+            },
+            {
+              "name": "Rate",
+              "type": "Text",
+              "creatable": true,
+              "mutable": true
+            },
+            {
+              "name": "Desc",
+              "type": "Text",
+              "creatable": true,
+              "mutable": true
+            },
+            {
+              "name": "RecordID",
+              "type": "Text",
+              "creatable": false,
+              "mutable": false
+            }
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "id": "records.delete",
+    "method": "DELETE",
+    "url": "https://rest.method.me/api/v1/tables/Contacts/5",
+    "args": {
+      "table": "Contacts",
+      "recordId": 5
+    },
+    "response": null
+  },
+  {
+    "id": "records.sync",
+    "method": "POST",
+    "url": "https://rest.method.me/api/v1/tables/Invoice/10/Sync",
+    "args": {
+      "table": "Invoice",
+      "recordId": 10
+    },
+    "response": null
+  },
+  {
+    "id": "files.list",
+    "method": "GET",
+    "url": "https://rest.method.me/api/v1/files?table=Contacts&recordId=4",
+    "args": {
+      "table": "Contacts",
+      "recordId": 4
+    },
+    "response": [
+      {
+        "id": "75902df4-3248-40b2-925a-7594d5c03cfb",
+        "filename": "report.pdf",
+        "fileExtension": "pdf",
+        "size": 216363,
+        "createdBy": "MethodSupport MethodSupport",
+        "modifiedBy": "MethodSupport MethodSupport",
+        "createdDate": "2026-12-27T21:25:44.7246349Z",
+        "lastModifiedDate": "2026-12-27T21:25:44.7246351Z",
+        "tenantId": 1,
+        "links": null
+      },
+      {
+        "id": "2a46b878-c11c-4268-9dc0-823f80cc87a5",
+        "filename": "profile.pdf",
+        "fileExtension": "pdf",
+        "size": 25000,
+        "createdBy": "MethodSupport MethodSupport",
+        "modifiedBy": "MethodSupport MethodSupport",
+        "createdDate": "2026-12-27T21:25:44.7246368Z",
+        "lastModifiedDate": "2026-12-27T21:25:44.7246369Z",
+        "tenantId": 1,
+        "links": null
+      }
+    ]
+  },
+  {
+    "id": "files.getUrl",
+    "method": "GET",
+    "url": "https://rest.method.me/api/v1/files/9a14f324-59df-44b5-af1e-c7689b891b54/url",
+    "args": {
+      "fileId": "9a14f324-59df-44b5-af1e-c7689b891b54"
+    },
+    "response": "https://files.example.org/report.pdf?sig=abc"
+  },
+  {
+    "id": "files.setAttachToEmail",
+    "method": "PUT",
+    "url": "https://rest.method.me/api/v1/files/9a14f324-59df-44b5-af1e-c7689b891b54/link",
+    "args": {
+      "fileId": "9a14f324-59df-44b5-af1e-c7689b891b54",
+      "body": {
+        "tableName": "Contacts",
+        "recordId": 4,
+        "attachToEmail": false
+      }
+    },
+    "response": null,
+    "body": {
+      "tableName": "Contacts",
+      "recordId": 4,
+      "attachToEmail": false
+    }
+  },
+  {
+    "id": "files.delete",
+    "method": "DELETE",
+    "url": "https://rest.method.me/api/v1/files/9a14f324-59df-44b5-af1e-c7689b891b54",
+    "args": {
+      "fileId": "9a14f324-59df-44b5-af1e-c7689b891b54"
+    },
+    "response": null
+  }
+]

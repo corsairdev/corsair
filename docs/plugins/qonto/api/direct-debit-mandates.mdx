@@ -1,0 +1,350 @@
+---
+title: "Qonto API: Direct Debit Mandates"
+sidebarTitle: "Direct Debit Mandates"
+description: "Qonto API reference for Direct Debit Mandates: 5 `qonto.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Qonto API reference](/plugins/qonto/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## cancel
+
+`directDebitMandates.cancel`
+
+Cancel a mandate. The client cannot be debited with it any more. The reply can still show the old state: read it again.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.qonto.api.directDebitMandates.cancel({ direct_debit_mandate_id: 'a1b2c3' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `direct_debit_mandate_id` | `number \| string` | Yes | The SEPA Direct Debit mandate ID |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## create
+
+`directDebitMandates.create`
+
+Ask a client for permission to debit their account by SEPA. The reply has the link to sign it, and send_mandate_signature_email emails it to them. It debits nothing and plans nothing: payment_info is only shown to the client when they sign. Use directDebitSubscriptions.create to collect.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.qonto.api.directDebitMandates.create({
+	body: {
+		direct_debit_mandate: { client_id: '497f6eca-6276-4993-bfeb-53cbbbba6f08', send_mandate_signature_email: true },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  direct_debit_mandate: {
+    client_id: number | string,
+    payment_info?: {
+      first_payment: {
+        collection_date: string,
+        amount: {
+          value: string,
+          currency: EUR
+        },
+        reference: string
+      },
+      notify_client: boolean,
+      schedule_type: one_off | weekly | monthly | quarterly | yearly | custom,
+      schedule_custom_interval?: number,
+      schedule_custom_unit?: weeks | months | years,
+      schedule_total_collection_count: number | null
+    },
+    send_mandate_signature_email: boolean
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `direct_debit_mandate` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="direct_debit_mandate full type">
+
+```text
+{
+  id?: number | string | null,
+  unique_mandate_reference?: string | null,
+  client_id?: number | string | null,
+  status?: string | null,
+  is_cancelable?: boolean | null,
+  mandate_signature_date?: string | null,
+  schedule_type?: string | null,
+  notify_client?: boolean | null,
+  payment_info?: {
+    first_payment?: {
+      collection_date?: string | null,
+      amount?: {
+        value?: string | null,
+        currency?: string | null
+      } | null,
+      reference?: string | null
+    } | null,
+    notify_client?: boolean | null,
+    schedule_type?: string | null,
+    schedule_custom_interval?: number | string | null,
+    schedule_custom_unit?: string | null,
+    schedule_total_collection_count?: number | string | null
+  } | null,
+  sign_url?: string | null,
+  iban?: string | null,
+  created_at?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`directDebitMandates.get`
+
+Read one mandate. The link to sign it is left out: see directDebitMandates.revealSignUrl.
+
+**Risk:** `read`
+
+```ts
+await corsair.qonto.api.directDebitMandates.get({ direct_debit_mandate_id: 'a1b2c3' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `direct_debit_mandate_id` | `number \| string` | Yes | The SEPA Direct Debit mandate ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `direct_debit_mandate` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="direct_debit_mandate full type">
+
+```text
+{
+  id?: number | string | null,
+  unique_mandate_reference?: string | null,
+  client_id?: number | string | null,
+  status?: string | null,
+  is_cancelable?: boolean | null,
+  mandate_signature_date?: string | null,
+  schedule_type?: string | null,
+  notify_client?: boolean | null,
+  payment_info?: {
+    first_payment?: {
+      collection_date?: string | null,
+      amount?: {
+        value?: string | null,
+        currency?: string | null
+      } | null,
+      reference?: string | null
+    } | null,
+    notify_client?: boolean | null,
+    schedule_type?: string | null,
+    schedule_custom_interval?: number | string | null,
+    schedule_custom_unit?: string | null,
+    schedule_total_collection_count?: number | string | null
+  } | null,
+  sign_url?: string | null,
+  iban?: string | null,
+  created_at?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`directDebitMandates.list`
+
+List the SEPA direct debit mandates of the clients. Links that open without a sign-in are left out.
+
+**Risk:** `read`
+
+```ts
+await corsair.qonto.api.directDebitMandates.list({ page: 1, per_page: 20 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | Page number for pagination. Must be greater than 0. The default is 1. |
+| `per_page` | `number` | No | Number of records per page. Must be between 1 and 100. The default is 100. |
+| `client_id` | `number \| string` | No | Filter mandates by client ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `direct_debit_mandates` | `object[]` | Yes | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="direct_debit_mandates full type">
+
+```text
+{
+  id?: number | string | null,
+  unique_mandate_reference?: string | null,
+  client_id?: number | string | null,
+  status?: string | null,
+  is_cancelable?: boolean | null,
+  mandate_signature_date?: string | null,
+  schedule_type?: string | null,
+  notify_client?: boolean | null,
+  payment_info?: {
+    first_payment?: {
+      collection_date?: string | null,
+      amount?: {
+        value?: string | null,
+        currency?: string | null
+      } | null,
+      reference?: string | null
+    } | null,
+    notify_client?: boolean | null,
+    schedule_type?: string | null,
+    schedule_custom_interval?: number | string | null,
+    schedule_custom_unit?: string | null,
+    schedule_total_collection_count?: number | string | null
+  } | null,
+  sign_url?: string | null,
+  iban?: string | null,
+  created_at?: string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  current_page?: number | string | null,
+  next_page?: number | string | null,
+  prev_page?: number | string | null,
+  total_pages?: number | string | null,
+  total_count?: number | string | null,
+  per_page?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## revealSignUrl
+
+`directDebitMandates.revealSignUrl`
+
+Read one mandate with the link to sign it. Whoever has the link can sign for the client.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.qonto.api.directDebitMandates.revealSignUrl({ direct_debit_mandate_id: 'a1b2c3' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `direct_debit_mandate_id` | `number \| string` | Yes | The SEPA Direct Debit mandate ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `direct_debit_mandate` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="direct_debit_mandate full type">
+
+```text
+{
+  id?: number | string | null,
+  unique_mandate_reference?: string | null,
+  client_id?: number | string | null,
+  status?: string | null,
+  is_cancelable?: boolean | null,
+  mandate_signature_date?: string | null,
+  schedule_type?: string | null,
+  notify_client?: boolean | null,
+  payment_info?: {
+    first_payment?: {
+      collection_date?: string | null,
+      amount?: {
+        value?: string | null,
+        currency?: string | null
+      } | null,
+      reference?: string | null
+    } | null,
+    notify_client?: boolean | null,
+    schedule_type?: string | null,
+    schedule_custom_interval?: number | string | null,
+    schedule_custom_unit?: string | null,
+    schedule_total_collection_count?: number | string | null
+  } | null,
+  sign_url?: string | null,
+  iban?: string | null,
+  created_at?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

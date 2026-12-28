@@ -1,0 +1,694 @@
+---
+title: "LeadSimple API: Reports"
+sidebarTitle: "Reports"
+description: "LeadSimple API reference for Reports: 7 `leadsimple.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [LeadSimple API reference](/plugins/leadsimple/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## dealAging
+
+`reports.dealAging`
+
+Count deals by age, for each source or user.
+
+**Risk:** `read`
+
+```ts
+await corsair.leadsimple.api.reports.dealAging({
+	body: {
+		group_by: 'sources',
+		filters: {
+			created_at: [1790812800, 1793491200],
+			status: 'won',
+		},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  filters?: {
+    closed_at?: [
+      number,
+      number
+    ],
+    created_at?: [
+      number,
+      number
+    ],
+    last_touched_at?: [
+      number,
+      number
+    ],
+    status?: active | passive | won | lost | invalid
+  },
+  group_by: sources | users
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object \| object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data: {
+    0-7 days?: number | string | null,
+    31-90 days?: number | string | null,
+    8-30 days?: number | string | null,
+    91-365 days?: number | string | null,
+    id?: number | string | null,
+    name?: string | null,
+    never?: string | number | boolean | null,
+    older?: number | string | null,
+    total?: string | number | boolean | null
+  }[],
+  meta?: {
+    page_number?: number | string | null,
+    per_page?: number | string | null,
+    total_count?: number | string | null,
+    total_pages?: number | string | null,
+    total_count_exact?: boolean | null
+  } | null
+} | {
+  0-7 days?: number | string | null,
+  31-90 days?: number | string | null,
+  8-30 days?: number | string | null,
+  91-365 days?: number | string | null,
+  id?: number | string | null,
+  name?: string | null,
+  never?: string | number | boolean | null,
+  older?: number | string | null,
+  total?: string | number | boolean | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## dealCost
+
+`reports.dealCost`
+
+Add up the cost or value of deals, for each source or user.
+
+**Risk:** `read`
+
+```ts
+await corsair.leadsimple.api.reports.dealCost({
+	body: {
+		group_by: 'sources',
+		filters: {
+			created_at: [1790812800, 1793491200],
+			status: 'won',
+		},
+		metric: 'cost_per_lead',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  filters?: {
+    closed_at?: [
+      number,
+      number
+    ],
+    created_at?: [
+      number,
+      number
+    ],
+    last_touched_at?: [
+      number,
+      number
+    ],
+    status?: active | passive | won | lost | invalid
+  },
+  group_by: sources | users,
+  metric: costs | cost_per_lead | cost_per_valid_lead | cost_per_conversion | values | value_per_conversion | profit
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object \| object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data: {
+    id?: number | string | null,
+    name?: string | null,
+    total?: string | number | boolean | null
+  }[],
+  meta?: {
+    page_number?: number | string | null,
+    per_page?: number | string | null,
+    total_count?: number | string | null,
+    total_pages?: number | string | null,
+    total_count_exact?: boolean | null
+  } | null
+} | {
+  id?: number | string | null,
+  name?: string | null,
+  total?: string | number | boolean | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## dealCostByMonth
+
+`reports.dealCostByMonth`
+
+Add up the cost of deals for each month of a year, for each source or user.
+
+**Risk:** `read`
+
+```ts
+await corsair.leadsimple.api.reports.dealCostByMonth({
+	body: {
+		group_by: 'sources',
+		filters: {
+			created_at: [1790812800, 1793491200],
+			status: 'won',
+		},
+		year: 2026,
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  filters?: {
+    closed_at?: [
+      number,
+      number
+    ],
+    created_at?: [
+      number,
+      number
+    ],
+    last_touched_at?: [
+      number,
+      number
+    ],
+    status?: active | passive | won | lost | invalid
+  },
+  group_by: sources | users,
+  year: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object \| object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data: {
+    apr?: string | null,
+    aug?: string | null,
+    dec?: string | null,
+    feb?: string | null,
+    id?: number | string | null,
+    jan?: string | null,
+    jul?: string | null,
+    jun?: string | null,
+    mar?: string | null,
+    may?: string | null,
+    name?: string | null,
+    nov?: string | null,
+    oct?: string | null,
+    sep?: string | null
+  }[],
+  meta?: {
+    page_number?: number | string | null,
+    per_page?: number | string | null,
+    total_count?: number | string | null,
+    total_pages?: number | string | null,
+    total_count_exact?: boolean | null
+  } | null
+} | {
+  apr?: string | null,
+  aug?: string | null,
+  dec?: string | null,
+  feb?: string | null,
+  id?: number | string | null,
+  jan?: string | null,
+  jul?: string | null,
+  jun?: string | null,
+  mar?: string | null,
+  may?: string | null,
+  name?: string | null,
+  nov?: string | null,
+  oct?: string | null,
+  sep?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## dealPersistence
+
+`reports.dealPersistence`
+
+Count how often deals were followed up, for each source or user.
+
+**Risk:** `read`
+
+```ts
+await corsair.leadsimple.api.reports.dealPersistence({
+	body: {
+		group_by: 'sources',
+		filters: {
+			created_at: [1790812800, 1793491200],
+			status: 'won',
+		},
+		field: 'num_outbound_touches',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  field: num_touches | num_outbound_touches | num_outbound_calls | num_outbound_emails | num_outbound_touches_to_close,
+  filters?: {
+    closed_at?: [
+      number,
+      number
+    ],
+    created_at?: [
+      number,
+      number
+    ],
+    last_touched_at?: [
+      number,
+      number
+    ],
+    status?: active | passive | won | lost | invalid
+  },
+  group_by: sources | users
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object \| object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data: {
+    1-2?: number | string | null,
+    11-20?: number | string | null,
+    21+?: number | string | null,
+    3-5?: number | string | null,
+    6-10?: number | string | null,
+    id?: number | string | null,
+    name?: string | null,
+    no?: number | string | null,
+    total?: string | number | boolean | null
+  }[],
+  meta?: {
+    page_number?: number | string | null,
+    per_page?: number | string | null,
+    total_count?: number | string | null,
+    total_pages?: number | string | null,
+    total_count_exact?: boolean | null
+  } | null
+} | {
+  1-2?: number | string | null,
+  11-20?: number | string | null,
+  21+?: number | string | null,
+  3-5?: number | string | null,
+  6-10?: number | string | null,
+  id?: number | string | null,
+  name?: string | null,
+  no?: number | string | null,
+  total?: string | number | boolean | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## dealStatus
+
+`reports.dealStatus`
+
+Count deals by status: active, passive, won, lost and invalid, for each source or user.
+
+**Risk:** `read`
+
+```ts
+await corsair.leadsimple.api.reports.dealStatus({
+	body: {
+		group_by: 'sources',
+		filters: {
+			created_at: [1790812800, 1793491200],
+			status: 'won',
+		},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  filters?: {
+    closed_at?: [
+      number,
+      number
+    ],
+    created_at?: [
+      number,
+      number
+    ],
+    last_touched_at?: [
+      number,
+      number
+    ],
+    status?: active | passive | won | lost | invalid
+  },
+  group_by: sources | users
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object \| object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data: {
+    active?: number | string | null,
+    id?: number | string | null,
+    invalid?: number | string | null,
+    lost?: number | string | null,
+    name?: string | null,
+    passive?: number | string | null,
+    total?: string | number | boolean | null,
+    won?: number | string | null
+  }[],
+  meta?: {
+    page_number?: number | string | null,
+    per_page?: number | string | null,
+    total_count?: number | string | null,
+    total_pages?: number | string | null,
+    total_count_exact?: boolean | null
+  } | null
+} | {
+  active?: number | string | null,
+  id?: number | string | null,
+  invalid?: number | string | null,
+  lost?: number | string | null,
+  name?: string | null,
+  passive?: number | string | null,
+  total?: string | number | boolean | null,
+  won?: number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## dealTimeToClose
+
+`reports.dealTimeToClose`
+
+Count deals by how long they took to close, for each source or user.
+
+**Risk:** `read`
+
+```ts
+await corsair.leadsimple.api.reports.dealTimeToClose({
+	body: {
+		group_by: 'sources',
+		filters: {
+			created_at: [1790812800, 1793491200],
+			status: 'won',
+		},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  filters?: {
+    closed_at?: [
+      number,
+      number
+    ],
+    created_at?: [
+      number,
+      number
+    ],
+    last_touched_at?: [
+      number,
+      number
+    ],
+    status?: active | passive | won | lost | invalid
+  },
+  group_by: sources | users
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object \| object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data: {
+    1-7 days?: number | string | null,
+    30-90 days?: number | string | null,
+    7-30 days?: number | string | null,
+    90-180 days?: number | string | null,
+    id?: number | string | null,
+    longer?: number | string | null,
+    name?: string | null,
+    never?: string | number | boolean | null,
+    total?: string | number | boolean | null
+  }[],
+  meta?: {
+    page_number?: number | string | null,
+    per_page?: number | string | null,
+    total_count?: number | string | null,
+    total_pages?: number | string | null,
+    total_count_exact?: boolean | null
+  } | null
+} | {
+  1-7 days?: number | string | null,
+  30-90 days?: number | string | null,
+  7-30 days?: number | string | null,
+  90-180 days?: number | string | null,
+  id?: number | string | null,
+  longer?: number | string | null,
+  name?: string | null,
+  never?: string | number | boolean | null,
+  total?: string | number | boolean | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## dealTimeToContact
+
+`reports.dealTimeToContact`
+
+Count deals by how long it took until somebody contacted them, for each source or user.
+
+**Risk:** `read`
+
+```ts
+await corsair.leadsimple.api.reports.dealTimeToContact({
+	body: {
+		group_by: 'sources',
+		filters: {
+			created_at: [1790812800, 1793491200],
+			status: 'won',
+		},
+		field: 'time_to_first_touch',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  field: time_to_first_touch | time_to_first_call | time_to_first_email,
+  filters?: {
+    closed_at?: [
+      number,
+      number
+    ],
+    created_at?: [
+      number,
+      number
+    ],
+    last_touched_at?: [
+      number,
+      number
+    ],
+    status?: active | passive | won | lost | invalid
+  },
+  group_by: sources | users
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object \| object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data: {
+    0-3 minutes?: number | string | null,
+    1-3 hours?: number | string | null,
+    15 min - 1 hr?: number | string | null,
+    3-15 minutes?: number | string | null,
+    id?: number | string | null,
+    longer?: number | string | null,
+    name?: string | null,
+    never?: string | number | boolean | null,
+    total?: string | number | boolean | null
+  }[],
+  meta?: {
+    page_number?: number | string | null,
+    per_page?: number | string | null,
+    total_count?: number | string | null,
+    total_pages?: number | string | null,
+    total_count_exact?: boolean | null
+  } | null
+} | {
+  0-3 minutes?: number | string | null,
+  1-3 hours?: number | string | null,
+  15 min - 1 hr?: number | string | null,
+  3-15 minutes?: number | string | null,
+  id?: number | string | null,
+  longer?: number | string | null,
+  name?: string | null,
+  never?: string | number | boolean | null,
+  total?: string | number | boolean | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

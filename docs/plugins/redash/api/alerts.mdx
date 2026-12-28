@@ -1,0 +1,491 @@
+---
+title: "Redash API: Alerts"
+sidebarTitle: "Alerts"
+description: "Redash API reference for Alerts: 10 `redash.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Redash API reference](/plugins/redash/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`alerts.create`
+
+Makes an alert that watches one value in the result of a query. It is checked each time the query runs, so the query needs a schedule: queries.setSchedule. Nobody gets a message before alerts.subscribe.
+
+**Risk:** `write`
+
+```ts
+await corsair.redash.api.alerts.create({
+	queryId: 900012,
+	name: 'Revenue is low',
+	column: 'revenue',
+	operator: '<',
+	value: 1000,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `queryId` | `number` | Yes | Id of the query, from queries.list |
+| `name` | `string` | Yes | Name |
+| `column` | `string` | Yes | Column of the result to look at |
+| `selector` | `first \| min \| max` | No | Which row counts: the first, or the one with the smallest or largest value. Left out, first |
+| `operator` | `> \| >= \| < \| <= \| == \| !=` | Yes | How the value in the result has to compare with value for the alert to go off |
+| `value` | `number \| string` | Yes | What to compare with. A text only goes with == and != |
+| `remindEverySeconds` | `number` | No | While it stays triggered, send again after this many seconds. 0 sends once until it is fine again. Left out, 0 |
+| `subject` | `string` | No | Own subject of the message, with &#123;&#123;ALERT_NAME&#125;&#125;, &#123;&#123;ALERT_STATUS&#125;&#125;, &#123;&#123;QUERY_NAME&#125;&#125; or &#123;&#123;QUERY_RESULT_VALUE&#125;&#125; |
+| `body` | `string` | No | Own text of the message, with the same names |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `alert` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="alert full type">
+
+```text
+{
+  id: number,
+  name?: string | number | null,
+  url: string,
+  state?: string | number | null,
+  queryId?: number | string | null,
+  queryName?: string | number | null,
+  column?: string | number | null,
+  selector?: string | number | null,
+  operator?: string | number | null,
+  value?: JsonValue | null,
+  muted?: boolean | number | string | null,
+  remindEverySeconds?: number | string | null,
+  last_triggered_at?: string | number | null,
+  user?: {
+    id: number,
+    name?: string | number | null,
+    email?: string | number | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`alerts.delete`
+
+Deletes an alert with its subscriptions for good.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.redash.api.alerts.delete({ alertId: 900007 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `alertId` | `number` | Yes | Id of the alert, from alerts.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `deleted` | `true` | Yes | — |
+
+
+
+---
+
+## get
+
+`alerts.get`
+
+Shows an alert: what it watches, its state and the text it sends.
+
+**Risk:** `read`
+
+```ts
+await corsair.redash.api.alerts.get({ alertId: 7 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `alertId` | `number` | Yes | Id of the alert, from alerts.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `alert` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="alert full type">
+
+```text
+{
+  id: number,
+  name?: string | number | null,
+  url: string,
+  state?: string | number | null,
+  queryId?: number | string | null,
+  queryName?: string | number | null,
+  column?: string | number | null,
+  selector?: string | number | null,
+  operator?: string | number | null,
+  value?: JsonValue | null,
+  muted?: boolean | number | string | null,
+  remindEverySeconds?: number | string | null,
+  last_triggered_at?: string | number | null,
+  user?: {
+    id: number,
+    name?: string | number | null,
+    email?: string | number | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`alerts.list`
+
+Lists the alerts on queries of the data sources this user has a group for.
+
+**Risk:** `read`
+
+```ts
+await corsair.redash.api.alerts.list({ state: 'triggered' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `queryId` | `number` | No | Only alerts on this query |
+| `state` | `ok \| triggered \| unknown` | No | Only these. unknown means it was never checked, or the column was not in the result |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `alerts` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="alerts full type">
+
+```text
+{
+  id: number,
+  name?: string | number | null,
+  url: string,
+  state?: string | number | null,
+  queryId?: number | string | null,
+  queryName?: string | number | null,
+  column?: string | number | null,
+  selector?: string | number | null,
+  operator?: string | number | null,
+  value?: JsonValue | null,
+  muted?: boolean | number | string | null,
+  remindEverySeconds?: number | string | null,
+  last_triggered_at?: string | number | null,
+  user?: {
+    id: number,
+    name?: string | number | null,
+    email?: string | number | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listSubscribers
+
+`alerts.listSubscribers`
+
+Lists who or what gets the messages of an alert: a user by email, or a destination such as a Slack channel.
+
+**Risk:** `read`
+
+```ts
+await corsair.redash.api.alerts.listSubscribers({ alertId: 7 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `alertId` | `number` | Yes | Id of the alert, from alerts.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `subscriptions` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="subscriptions full type">
+
+```text
+{
+  id: number,
+  user?: {
+    id: number,
+    name?: string | number | null,
+    email?: string | number | null
+  } | null,
+  destination?: {
+    id: number,
+    name?: string | number | null,
+    type?: string | number | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## mute
+
+`alerts.mute`
+
+Keeps an alert from sending messages until alerts.unmute. It is still checked.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.redash.api.alerts.mute({ alertId: 900007 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `alertId` | `number` | Yes | Id of the alert, from alerts.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `done` | `true` | Yes | — |
+
+
+
+---
+
+## subscribe
+
+`alerts.subscribe`
+
+Sends the messages of an alert to a destination from now on, or by email to the user the key belongs to. When that is so already, nothing changes.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.redash.api.alerts.subscribe({ alertId: 900007, destinationId: 900002 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `alertId` | `number` | Yes | Id of the alert, from alerts.list |
+| `destinationId` | `number` | No | Id of the destination, from destinations.list. Left out, the user the key belongs to |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `subscription` | `object` | Yes | — |
+| `created` | `boolean` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="subscription full type">
+
+```text
+{
+  id: number,
+  user?: {
+    id: number,
+    name?: string | number | null,
+    email?: string | number | null
+  } | null,
+  destination?: {
+    id: number,
+    name?: string | number | null,
+    type?: string | number | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## unmute
+
+`alerts.unmute`
+
+Lets a muted alert send messages again.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.redash.api.alerts.unmute({ alertId: 900007 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `alertId` | `number` | Yes | Id of the alert, from alerts.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `done` | `true` | Yes | — |
+
+
+
+---
+
+## unsubscribe
+
+`alerts.unsubscribe`
+
+Ends one subscription of an alert, so that this user or destination gets no more messages.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.redash.api.alerts.unsubscribe({ alertId: 900007, subscriptionId: 900005 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `alertId` | `number` | Yes | Id of the alert, from alerts.list |
+| `subscriptionId` | `number` | Yes | Id of the subscription, from alerts.listSubscribers |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `deleted` | `true` | Yes | — |
+
+
+
+---
+
+## update
+
+`alerts.update`
+
+Changes an alert. What is left out stays.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.redash.api.alerts.update({ alertId: 900007, value: 500 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `alertId` | `number` | Yes | Id of the alert, from alerts.list |
+| `name` | `string` | No | Name |
+| `column` | `string` | No | Column of the result to look at |
+| `selector` | `first \| min \| max` | No | Which row counts: the first, or the one with the smallest or largest value |
+| `operator` | `> \| >= \| < \| <= \| == \| !=` | No | How the value in the result has to compare with value for the alert to go off |
+| `value` | `number \| string` | No | What to compare with. A text only goes with == and != |
+| `remindEverySeconds` | `number` | No | While it stays triggered, send again after this many seconds. 0 sends once until it is fine again |
+| `subject` | `string \| null` | No | Own subject of the message, with &#123;&#123;ALERT_NAME&#125;&#125;, &#123;&#123;ALERT_STATUS&#125;&#125;, &#123;&#123;QUERY_NAME&#125;&#125; or &#123;&#123;QUERY_RESULT_VALUE&#125;&#125;. null brings back the standard one |
+| `body` | `string \| null` | No | Own text of the message, with the same names. null brings back the standard one |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `alert` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="alert full type">
+
+```text
+{
+  id: number,
+  name?: string | number | null,
+  url: string,
+  state?: string | number | null,
+  queryId?: number | string | null,
+  queryName?: string | number | null,
+  column?: string | number | null,
+  selector?: string | number | null,
+  operator?: string | number | null,
+  value?: JsonValue | null,
+  muted?: boolean | number | string | null,
+  remindEverySeconds?: number | string | null,
+  last_triggered_at?: string | number | null,
+  user?: {
+    id: number,
+    name?: string | number | null,
+    email?: string | number | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

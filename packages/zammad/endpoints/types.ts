@@ -869,8 +869,14 @@ export const zammadEndpointInputSchemas = {
 			condition: map.describe(
 				'All of these must match. Fields with an operator and a value',
 			),
-			page: z.number().int().min(1).optional(),
-			per_page: z.number().int().min(1).max(200).optional(),
+			page: z.number().int().min(1).optional().describe('Starts at 1'),
+			per_page: z
+				.number()
+				.int()
+				.min(1)
+				.max(200)
+				.optional()
+				.describe('50 without it, 200 at most. A shorter page is the last one'),
 			sort_by: z.string().optional().describe('Field to sort by'),
 			order_by: z.enum(['asc', 'desc']).optional(),
 		})
@@ -1098,8 +1104,25 @@ export const zammadEndpointInputSchemas = {
 	}),
 	'tags.search': z.strictObject({
 		term: z.string().describe('Part of the tag'),
+		limit: z
+			.number()
+			.int()
+			.min(1)
+			.optional()
+			.describe(
+				'10 without it. There are no pages, so ask for more when you get as many as this',
+			),
 	}),
-	'tags.listAll': z.strictObject({}),
+	'tags.listAll': z.strictObject({
+		limit: z
+			.number()
+			.int()
+			.min(1)
+			.optional()
+			.describe(
+				'5000 without it. There are no pages, so ask for more when you get as many as this',
+			),
+	}),
 	'tags.create': z.strictObject({ name: z.string() }),
 	'tags.rename': z.strictObject({ id: segment, name: z.string() }),
 	'tags.delete': z.strictObject({ id: segment }),
@@ -1197,22 +1220,42 @@ export const zammadEndpointInputSchemas = {
 	'timeReports.byActivity': z.strictObject({
 		year: segment,
 		month: segment,
-		limit: z.number().int().min(1).optional().describe('Only the last ones'),
+		limit: z
+			.number()
+			.int()
+			.min(1)
+			.optional()
+			.describe('Only the last ones. All of them without it'),
 	}),
 	'timeReports.byTicket': z.strictObject({
 		year: segment,
 		month: segment,
-		limit: z.number().int().min(1).optional().describe('Only the last ones'),
+		limit: z
+			.number()
+			.int()
+			.min(1)
+			.optional()
+			.describe('Only the last ones. All of them without it'),
 	}),
 	'timeReports.byCustomer': z.strictObject({
 		year: segment,
 		month: segment,
-		limit: z.number().int().min(1).optional().describe('Only the last ones'),
+		limit: z
+			.number()
+			.int()
+			.min(1)
+			.optional()
+			.describe('Only the last ones. All of them without it'),
 	}),
 	'timeReports.byOrganization': z.strictObject({
 		year: segment,
 		month: segment,
-		limit: z.number().int().min(1).optional().describe('Only the last ones'),
+		limit: z
+			.number()
+			.int()
+			.min(1)
+			.optional()
+			.describe('Only the last ones. All of them without it'),
 	}),
 	'timeTypes.list': z.strictObject({
 		page: z.number().int().min(1).optional().describe('Starts at 1'),
@@ -2828,7 +2871,23 @@ export const zammadEndpointInputSchemas = {
 			])
 			.optional()
 			.describe('Only this kind'),
-		limit: z.number().int().min(1).max(100).optional(),
+		page: z
+			.number()
+			.int()
+			.min(1)
+			.optional()
+			.describe(
+				'Starts at 1. Stop after a page shorter than limit, because Zammad fails on one after the end',
+			),
+		limit: z
+			.number()
+			.int()
+			.min(1)
+			.max(100)
+			.optional()
+			.describe(
+				'100 without it, 100 at most. Zammad looks at 99 times as many hits of each kind, so a small limit can miss some',
+			),
 	}),
 	'knowledgeBase.update': z
 		.strictObject({
@@ -3008,7 +3067,13 @@ export const zammadEndpointInputSchemas = {
 			.min(1)
 			.max(100)
 			.optional()
-			.describe('10 without it'),
+			.describe('How many of each kind. 10 without it, 100 at most'),
+		offset: z
+			.number()
+			.int()
+			.min(0)
+			.optional()
+			.describe('Skip this many of each kind, to read on'),
 	}),
 	'auditLogs.list': z.strictObject({
 		page: z.number().int().min(1).optional().describe('Starts at 1'),

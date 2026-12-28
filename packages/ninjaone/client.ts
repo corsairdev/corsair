@@ -102,7 +102,7 @@ export function ninjaoneApiError(
 			? top.code
 			: clean(top?.errorCode ?? top?.error ?? top?.code);
 	const reasonText =
-		clean(top?.message ?? top?.error_description) ||
+		clean(top?.message ?? top?.error_description ?? top?.resultCode) ||
 		(typeof body === 'string' && !body.trimStart().startsWith('<')
 			? clean(body)
 			: '') ||

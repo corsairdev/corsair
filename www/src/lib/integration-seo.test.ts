@@ -72,6 +72,19 @@ describe('integrationMetaTitle', () => {
 });
 
 describe('integrationMetaDescription', () => {
+	it('says an app needs no key, within the length a search result shows', () => {
+		for (const name of [
+			'Wikipedia',
+			'Hacker News',
+			'Internet Archive',
+			'npm',
+		]) {
+			const text = integrationMetaDescription(name, 38, 'no_key');
+			assert.match(text, /free with no key/);
+			assert.ok(text.length <= 160, `${name}: ${text.length}`);
+		}
+	});
+
 	it('stays within 160 characters and mentions the operation count', () => {
 		for (const name of ['Gmail', 'Accredible Certificates Suite']) {
 			const text = integrationMetaDescription(name, 23);

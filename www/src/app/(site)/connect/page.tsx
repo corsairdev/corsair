@@ -25,7 +25,6 @@ import {
 	CHATGPT_LISTING_URL,
 	CLAIM_HREF,
 	CURSOR_DIRECTORY_URL,
-	hubMeSignInUrl,
 } from '@/lib/site-links';
 import { socialMetadata } from '@/lib/social-metadata';
 
@@ -296,10 +295,7 @@ export default async function ConnectPage() {
 				}
 				title="Add your MCP URL to any AI agent"
 				lede="Your MCP URL, such as https://yourname.lug.dev/work, works in every client below. Install Corsair from a client's own directory, or paste your URL into its config. After you claim your URL, Corsair Hub shows the same steps with your URL and key filled in."
-				ctas={[
-					{ label: 'Claim your URL', href: CLAIM_HREF },
-					{ label: 'Already have one? Sign in', href: hubMeSignInUrl() },
-				]}
+				ctas={[{ label: 'Claim your URL', href: CLAIM_HREF }]}
 				width="wide"
 			>
 				<nav aria-label="Clients" className="mt-8 flex flex-wrap gap-2">

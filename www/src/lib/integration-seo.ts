@@ -48,17 +48,26 @@ export function integrationMetaTitle(displayName: string, id?: string) {
 export function integrationMetaDescription(
 	displayName: string,
 	toolCount: number,
-	signIn: 'handled' | 'no_account' | 'yours' = 'yours',
+	signIn: 'handled' | 'no_account' | 'no_key' | 'yours' = 'yours',
 ) {
 	const how =
 		signIn === 'handled'
 			? 'sign-in handled'
 			: signIn === 'no_account'
 				? `no ${displayName} account needed`
-				: 'keys encrypted';
+				: signIn === 'no_key'
+					? 'free with no key'
+					: 'keys encrypted';
 	const tools = `${toolCount} ${displayName} ${toolCount === 1 ? 'operation' : 'operations'}`;
 	const candidates = [
 		`Connect ${displayName} to Claude, ChatGPT, Cursor and other AI agents with Corsair's MCP server: ${tools}, ${how}, and approval before risky actions.`,
+		// The one fact people search for on these pages, so it outlives the rest.
+		...(signIn === 'no_key'
+			? [
+					`Connect ${displayName} to Claude, ChatGPT and Cursor with Corsair's MCP server: ${tools}, ${how}, and approval before risky actions.`,
+					`Connect ${displayName} to Claude, ChatGPT and Cursor with Corsair's MCP server: ${tools}, ${how}.`,
+				]
+			: []),
 		`Connect ${displayName} to Claude, ChatGPT and Cursor with Corsair's MCP server: ${tools} and approval before risky actions.`,
 	];
 	return (

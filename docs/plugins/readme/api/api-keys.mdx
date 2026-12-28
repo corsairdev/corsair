@@ -1,0 +1,244 @@
+---
+title: "ReadMe API: Api Keys"
+sidebarTitle: "Api Keys"
+description: "ReadMe API reference for Api Keys: 4 `readme.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [ReadMe API reference](/plugins/readme/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## delete
+
+`apiKeys.delete`
+
+Delete an API key. Everything that uses it stops at once, this connection too when it is its own key. It cannot be undone.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.readme.api.apiKeys.delete({ subdomain: 'acme', api_key_id: 'example-api-key-id' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `subdomain` | `number \| string` | Yes | From project.get. |
+| `api_key_id` | `number \| string` | Yes | The unique identifier for your API key. |
+
+
+
+**Output:** `null`
+
+
+---
+
+## get
+
+`apiKeys.get`
+
+Read the label, scopes and last use of one API key. The key itself is left out.
+
+**Risk:** `read`
+
+```ts
+await corsair.readme.api.apiKeys.get({ subdomain: 'acme', api_key_id: '65b0c1d2e3f4a5b6c7d8e9f0' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `subdomain` | `number \| string` | Yes | From project.get. |
+| `api_key_id` | `number \| string` | Yes | The unique identifier for your API key. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  token?: string | null,
+  label?: string | null,
+  scopes?: string[] | null,
+  created_by?: {
+    type?: string | null,
+    email?: string | null
+  } | {
+    type?: string | null,
+    key_id?: number | string | null,
+    key_suffix?: string | null
+  } | {
+    type?: string | null,
+    process?: string | null
+  } | null,
+  last_accessed_on?: string | null,
+  created_at?: string | null,
+  uri?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`apiKeys.list`
+
+List the API keys of the project with label, scopes and last use. The keys themselves are left out.
+
+**Risk:** `read`
+
+```ts
+await corsair.readme.api.apiKeys.list({ subdomain: 'acme', page: 1, per_page: 10 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `subdomain` | `number \| string` | Yes | From project.get. |
+| `page` | `number` | No | Used to specify further pages (starts at 1). The default is 1. |
+| `per_page` | `number` | No | Number of items to include in pagination (up to 100, defaults to 10). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `total` | `number \| string \| null` | No | — |
+| `page` | `number \| string \| null` | No | — |
+| `per_page` | `number \| string \| null` | No | — |
+| `paging` | `object \| null` | No | — |
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="paging full type">
+
+```text
+{
+  next?: string | null,
+  previous?: string | null,
+  first?: string | null,
+  last?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  token?: string | null,
+  label?: string | null,
+  scopes?: string[] | null,
+  created_by?: {
+    type?: string | null,
+    email?: string | null
+  } | {
+    type?: string | null,
+    key_id?: number | string | null,
+    key_suffix?: string | null
+  } | {
+    type?: string | null,
+    process?: string | null
+  } | null,
+  last_accessed_on?: string | null,
+  created_at?: string | null,
+  uri?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## rename
+
+`apiKeys.rename`
+
+Give an API key another label.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.readme.api.apiKeys.rename({
+	subdomain: 'acme',
+	api_key_id: 'example-api-key-id',
+	body: { label: 'Build server' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `subdomain` | `number \| string` | Yes | From project.get. |
+| `api_key_id` | `number \| string` | Yes | The unique identifier for your API key. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  label: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  token?: string | null,
+  label?: string | null,
+  scopes?: string[] | null,
+  created_by?: {
+    type?: string | null,
+    email?: string | null
+  } | {
+    type?: string | null,
+    key_id?: number | string | null,
+    key_suffix?: string | null
+  } | {
+    type?: string | null,
+    process?: string | null
+  } | null,
+  last_accessed_on?: string | null,
+  created_at?: string | null,
+  uri?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

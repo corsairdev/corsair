@@ -1,0 +1,296 @@
+---
+title: "CockroachDB API: Encryption"
+sidebarTitle: "Encryption"
+description: "CockroachDB API reference for Encryption: 4 `cockroachdb.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [CockroachDB API reference](/plugins/cockroachdb/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## enable
+
+`encryption.enable`
+
+Encrypt a cluster with your own keys. If CockroachDB can't reach a key, the data can't be read.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.cockroachdb.api.encryption.enable({
+	cluster_id: '9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d',
+	body: {
+		region_specs: [{
+			region: 'us-east-1',
+			key_spec: { type: 'AWS_KMS', uri: 'arn:aws:kms:us-east-1:123456789012:key/1', auth_principal: 'arn:aws:iam::123456789012:role/crdb' },
+		}],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cluster_id` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  region_specs: {
+    key_spec?: {
+      auth_principal?: string,
+      type?: AWS_KMS | GCP_CLOUD_KMS | NULL_KMS | AZURE_KEY_VAULT,
+      uri?: string
+    },
+    region?: string
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `region_infos` | `object[] \| null` | No | — |
+| `status` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="region_infos full type">
+
+```text
+{
+  key_infos?: {
+    created_at?: string | null,
+    spec?: {
+      auth_principal?: string | null,
+      type?: string | null,
+      uri?: string | null
+    } | null,
+    status?: string | null,
+    updated_at?: string | null,
+    user_message?: string | null
+  }[] | null,
+  region?: string | null,
+  status?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`encryption.get`
+
+Read the state of a cluster's own encryption keys.
+
+**Risk:** `read`
+
+```ts
+await corsair.cockroachdb.api.encryption.get({ cluster_id: '9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cluster_id` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `region_infos` | `object[] \| null` | No | — |
+| `status` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="region_infos full type">
+
+```text
+{
+  key_infos?: {
+    created_at?: string | null,
+    spec?: {
+      auth_principal?: string | null,
+      type?: string | null,
+      uri?: string | null
+    } | null,
+    status?: string | null,
+    updated_at?: string | null,
+    user_message?: string | null
+  }[] | null,
+  region?: string | null,
+  status?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## revoke
+
+`encryption.revoke`
+
+Revoke CockroachDB's use of your encryption keys. The cluster and its data can no longer be read.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.cockroachdb.api.encryption.revoke({
+	cluster_id: '9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d',
+	body: { action: 'REVOKE' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cluster_id` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  action: REVOKE
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `region_infos` | `object[] \| null` | No | — |
+| `status` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="region_infos full type">
+
+```text
+{
+  key_infos?: {
+    created_at?: string | null,
+    spec?: {
+      auth_principal?: string | null,
+      type?: string | null,
+      uri?: string | null
+    } | null,
+    status?: string | null,
+    updated_at?: string | null,
+    user_message?: string | null
+  }[] | null,
+  region?: string | null,
+  status?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`encryption.update`
+
+Change the encryption keys of a cluster's regions.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.cockroachdb.api.encryption.update({
+	cluster_id: '9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d',
+	body: {
+		region_specs: [{
+			region: 'us-east-1',
+			key_spec: { type: 'AWS_KMS', uri: 'arn:aws:kms:us-east-1:123456789012:key/1', auth_principal: 'arn:aws:iam::123456789012:role/crdb' },
+		}],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cluster_id` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  region_specs: {
+    key_spec?: {
+      auth_principal?: string,
+      type?: AWS_KMS | GCP_CLOUD_KMS | NULL_KMS | AZURE_KEY_VAULT,
+      uri?: string
+    },
+    region?: string
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `region_infos` | `object[] \| null` | No | — |
+| `status` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="region_infos full type">
+
+```text
+{
+  key_infos?: {
+    created_at?: string | null,
+    spec?: {
+      auth_principal?: string | null,
+      type?: string | null,
+      uri?: string | null
+    } | null,
+    status?: string | null,
+    updated_at?: string | null,
+    user_message?: string | null
+  }[] | null,
+  region?: string | null,
+  status?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

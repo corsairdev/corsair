@@ -21,8 +21,8 @@ const ASKS: Record<string, string[]> = {
 	fitbit: [
 		'How many steps did I take each day last week?',
 		'Show my sleep records for the last 3 nights.',
-		'Which devices are paired to my account?',
-		'Log 500 ml of water for today.',
+		'What was my resting heart rate each day this week?',
+		'List my workouts from last month and tell me which was the longest.',
 	],
 	github: [
 		'List open pull requests in acme/website and summarize what each one changes.',
@@ -59,6 +59,12 @@ const ASKS: Record<string, string[]> = {
 		'Read the Launch plan doc and list its open questions.',
 		'Create a folder called Client notes.',
 		'Share the Launch plan doc with maria@example.com as a viewer.',
+	],
+	splitwise: [
+		'Who owes me money on Splitwise, and how much?',
+		'Add a $64 dinner to the Lisbon trip group and split it equally.',
+		"List last month's expenses in the Flat 4B group.",
+		'Show the balances in the Lisbon trip group.',
 	],
 };
 

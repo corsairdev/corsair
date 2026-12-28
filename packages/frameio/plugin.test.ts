@@ -40,6 +40,7 @@ describe('frameio plugin', () => {
 		expect(plugin.authConfig).toEqual({
 			api_key: { account: ['account_id', 'workspace_id'] },
 			oauth_2: { account: ['account_id', 'workspace_id'] },
+			managed: { account: ['account_id', 'workspace_id'] },
 		});
 	});
 

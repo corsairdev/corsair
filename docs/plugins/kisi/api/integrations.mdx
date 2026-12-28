@@ -1,0 +1,329 @@
+---
+title: "Kisi API: Integrations"
+sidebarTitle: "Integrations"
+description: "Kisi API reference for Integrations: 5 `kisi.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Kisi API reference](/plugins/kisi/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`integrations.create`
+
+Connect another system, by type: import people from it, or send events to an address with event_webhook. The type decides which fields it needs.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.kisi.api.integrations.create({ name: 'Example', type: 'active_directory_user_import' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | The name of the integration |
+| `enabled` | `boolean` | No | Whether the integration is enabled |
+| `type` | `active_directory_user_import \| braxos_elevator \| event_webhook \| jumpcloud_user_import` | Yes | The type of the integration |
+| `active_directory_group_id` | `string \| number` | No | The group ID of the Active Directory |
+| `active_directory_tenant_id` | `string \| number` | No | The tenant ID of the Active Directory |
+| `active_directory_user_email_property` | `mail \| userPrincipalName` | No | Which property match against when importing users |
+| `group_id` | `string \| number \| null` | No | The group ID of the integration |
+| `import_members_only` | `boolean` | No | Whether users should be imported to the place or organization, without adding them to a group |
+| `place_id` | `string \| number` | No | The place ID of the integration |
+| `api_key` | `string` | No | The Braxos API key |
+| `url` | `string` | No | The URL to call when events are triggered |
+| `enabled_events` | `(access_key.create \| access_key.destroy \| amenity.create \| amenity.destroy \| amenity.update \| apple_pass.destroy \| apple_pass_instance.destroy \| apple_pass_instance.resume \| apple_pass_instance.suspend \| beacon.update \| booking.cancel \| booking.create \| camera.create \| camera.destroy \| camera.import \| camera_lock.create \| camera_lock.destroy \| camera.rate_limited \| camera_snapshot_set.create \| camera.update \| card.activate_with_token \| card.activate \| card.assign \| card.create \| card.deactivate \| card.deassign \| card.destroy \| card.update \| communication_policy.update \| controller.assign \| controller.deassign \| controller_input.closed \| controller_input_connection.create \| controller_input_connection.destroy \| controller_input_connection.update \| controller_input.opened \| controller_input.tamper \| controller_input.triggered \| controller.reboot \| controller_relay_connection.create \| controller_relay_connection.destroy \| controller_relay_connection.update \| controller.tamper \| controller.update \| controller.wiegand_board_connect \| controller.wiegand_board_disconnect \| controller_wiegand_connection.create \| controller_wiegand_connection.destroy \| controller_wiegand_connection.excessive_pin_attempts \| controller_wiegand_connection.update \| csv_card_import.create \| csv_user_import.create \| custom_role.create \| custom_role.destroy \| custom_role.update \| elevator.create \| elevator.destroy \| elevator.permit \| elevator_stop.cancel_lockdown \| elevator_stop.create \| elevator_stop.destroy \| elevator_stop.lock_down \| elevator_stop.scheduled_permit_ended \| elevator_stop.scheduled_permit_started \| elevator_stop.update \| elevator.update \| event_retention_policy.create \| event_retention_policy.destroy \| event_retention_policy.update \| face_credential.create \| face_credential.destroy \| face_credential.enroll \| face_photo.create \| floor.create \| floor.destroy \| floor.update \| group.create \| group.destroy \| group_elevator_stop.create \| group_elevator_stop.destroy \| group_link.create \| group_link.destroy \| group_lock.create \| group_lock.destroy \| group_terminal.create \| group_terminal.destroy \| group.update \| group_zone.create \| group_zone.destroy \| guest.create \| guest.destroy \| incident.create \| incident_policy.create \| incident_policy.destroy \| incident_policy_subscription.create \| incident_policy_subscription.destroy \| incident_policy_subscription.update \| incident_policy.update \| incident.update \| integration.create \| integration.destroy \| integration.disable_due_to_error \| integration.update \| integration.warn_due_to_error \| intercom.answer_call \| intercom.assign \| intercom_assignment.create \| intercom_assignment.destroy \| intercom_completed_call.create \| intercom.deassign \| intercom.dismiss_call \| intercom.finish_call \| intercom.initiate_streaming \| intercom.miss_call \| intercom.timeout_call \| intercom.trigger_call \| intercom.update \| invite.create \| kiosk.assign \| kiosk.deassign \| kiosk_shortcut.create \| kiosk_shortcut.destroy \| kiosk.update \| lock.cancel_lockdown \| lock.closed \| lock.create \| lock.destroy \| lock.first_to_arrive \| lock.forced_open \| lock.held_open \| lock.last_to_leave \| lock.lock_down \| lock.locked \| lock.opened \| lock.scheduled_unlock_ended \| lock.scheduled_unlock_started \| lock.tailgate \| lock.unlock \| lock.update \| login.create \| login.destroy \| login.promote \| login.resolve \| marketplace_app_share.create \| marketplace_app_share.destroy \| marketplace_installation.create \| marketplace_installation.destroy \| marketplace_installation.update \| marketplace_shortcut.create \| marketplace_shortcut.destroy \| marketplace_shortcut.update \| member.create \| member.destroy \| member.update \| third_party_hf_uid_read_configuration.create \| third_party_hf_uid_read_configuration.destroy \| mifare_classic_data_block_configuration.create \| mifare_classic_data_block_configuration.destroy \| mifare_desfire_extra_application_configuration.create \| mifare_desfire_master_key_configuration.create \| mobile_cache_policy.update \| mobile_cache_policy.invalidate \| organization.accept_transfer \| organization.cancel_transfer \| organization.create \| organization.generate_next_certificate \| organization.reject_transfer \| organization.request_transfer \| organization.reset_scim_token \| organization.rotate_certificate \| organization.update \| place.cancel_lockdown \| place_card.create \| place_card.destroy \| place.create \| place.destroy \| place.lock_down \| place.occupancy_rate_limit_reach \| place.update \| reader.access \| reader.assign \| reader.deassign \| reader.reboot \| reader.reset_tamper \| reader.tamper \| reader.update \| report.create \| report.destroy \| report.download \| report.finish \| role_assignment.create \| role_assignment.destroy \| role_assignment.update \| schedule.create \| schedule.destroy \| schedule.update \| scheduled_report.create \| scheduled_report.destroy \| scheduled_report.update \| share.create \| share.destroy \| share.update \| subscription.update \| team.create \| team.destroy \| team_membership.create \| team_membership.destroy \| team.update \| terminal.create \| terminal.destroy \| terminal.trigger \| terminal.update \| user.activate_2fa \| user.create_backup_codes \| user.create_password \| user.create \| user.deactivate_2fa \| user.destroy \| user.destroy_face_photos \| user.show_confirmation \| user.update_password \| user.update \| visualization_page_reporter.create \| visualization_page_reporter.destroy \| visualization_page_reporter.update \| visualization_page_share.create \| visualization_page_share.destroy \| wireless_lock.battery_warning \| wireless_lock.closed \| wireless_lock_connection.create \| wireless_lock_connection.destroy \| wireless_lock_connection.update \| wireless_lock.disenroll \| wireless_lock.locked \| wireless_lock.opened \| wireless_lock.tampered \| wireless_lock.unlocked \| wireless_lock.update \| zone.create \| zone.destroy \| zone.external_mode_override \| zone.override \| zone.policy_activate \| zone.policy_override \| zone.policy_transition \| zone.policy_violate \| zone.reset \| zone.update)[]` | No | The event types for which the webhook would be enabled. |
+| `signature_key` | `string` | No | The key to use for webhook payload signatures. We build and attach the signature as follows: - Take the body - Calculate the HMAC-SHA256 MAC using the body as payload and the signature key as key - Set the "X-Signature" header to sha256= |
+| `jumpcloud_organization_id` | `string \| number \| null` | No | The ID of the organization in JumpCloud to import from. Required for multi-tenant JumpCloud users. |
+| `jumpcloud_group_id` | `string \| number \| null` | No | The ID of the group in JumpCloud to import from. Required to enable integration |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `resource_type` | `string \| number \| null` | No | — |
+| `name` | `string \| number \| null` | No | — |
+| `type` | `string \| number \| null` | No | — |
+| `enabled` | `boolean \| number \| string \| null` | No | — |
+| `disabled_due_to_error` | `boolean \| number \| string \| null` | No | — |
+| `disabled_due_to_error_at` | `string \| number \| null` | No | — |
+| `created_at` | `string \| number \| null` | No | — |
+| `updated_at` | `string \| number \| null` | No | — |
+| `organization_id` | `string \| number \| null` | No | — |
+| `organization` | `object \| null` | No | — |
+| `place_id` | `string \| number \| null` | No | — |
+| `place` | `object \| null` | No | — |
+| `active_directory_tenant_id` | `string \| number \| null` | No | — |
+| `active_directory_group_id` | `string \| number \| null` | No | — |
+| `active_directory_user_email_property` | `string \| number \| null` | No | — |
+| `import_members_only` | `boolean \| number \| string \| null` | No | — |
+| `group_id` | `string \| number \| null` | No | — |
+| `group` | `object \| null` | No | — |
+| `url` | `string \| number \| null` | No | — |
+| `enabled_events` | `(string \| number)[] \| null` | No | — |
+| `jumpcloud_group_id` | `string \| number \| null` | No | — |
+| `jumpcloud_organization_id` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="organization full type">
+
+```text
+{
+  id?: string | number | null,
+  resource_type?: string | number | null,
+  name?: string | number | null,
+  domain?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="place full type">
+
+```text
+{
+  id?: string | number | null,
+  resource_type?: string | number | null,
+  name?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="group full type">
+
+```text
+{
+  id?: string | number | null,
+  resource_type?: string | number | null,
+  name?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`integrations.delete`
+
+Delete an integration. It stops at once.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.kisi.api.integrations.delete({ id: 5678 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | The ID of the object |
+
+
+
+**Output:** `null`
+
+
+---
+
+## get
+
+`integrations.get`
+
+Get one integration. Only the host of its address is shown, and keys are left out.
+
+**Risk:** `read`
+
+```ts
+await corsair.kisi.api.integrations.get({ id: 5678 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | The ID of the object |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `resource_type` | `string \| number \| null` | No | — |
+| `name` | `string \| number \| null` | No | — |
+| `type` | `string \| number \| null` | No | — |
+| `enabled` | `boolean \| number \| string \| null` | No | — |
+| `disabled_due_to_error` | `boolean \| number \| string \| null` | No | — |
+| `disabled_due_to_error_at` | `string \| number \| null` | No | — |
+| `created_at` | `string \| number \| null` | No | — |
+| `updated_at` | `string \| number \| null` | No | — |
+| `organization_id` | `string \| number \| null` | No | — |
+| `organization` | `object \| null` | No | — |
+| `place_id` | `string \| number \| null` | No | — |
+| `place` | `object \| null` | No | — |
+| `active_directory_tenant_id` | `string \| number \| null` | No | — |
+| `active_directory_group_id` | `string \| number \| null` | No | — |
+| `active_directory_user_email_property` | `string \| number \| null` | No | — |
+| `import_members_only` | `boolean \| number \| string \| null` | No | — |
+| `group_id` | `string \| number \| null` | No | — |
+| `group` | `object \| null` | No | — |
+| `url` | `string \| number \| null` | No | — |
+| `enabled_events` | `(string \| number)[] \| null` | No | — |
+| `jumpcloud_group_id` | `string \| number \| null` | No | — |
+| `jumpcloud_organization_id` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="organization full type">
+
+```text
+{
+  id?: string | number | null,
+  resource_type?: string | number | null,
+  name?: string | number | null,
+  domain?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="place full type">
+
+```text
+{
+  id?: string | number | null,
+  resource_type?: string | number | null,
+  name?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="group full type">
+
+```text
+{
+  id?: string | number | null,
+  resource_type?: string | number | null,
+  name?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`integrations.list`
+
+List integrations.
+
+**Risk:** `read`
+
+```ts
+await corsair.kisi.api.integrations.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ids` | `string` | No | Filter by object IDs |
+| `query` | `string` | No | Filter by a freetext string. Properties searched: name |
+| `place_id` | `string \| number` | No | Filter by place ID |
+| `scope` | `organization \| place` | No | Filter by scope |
+| `group_id` | `string \| number` | No | Filter by group ID |
+| `enabled` | `boolean` | No | Filter by enabled |
+| `limit` | `number` | No | The number of rows, at most 250. The plugin asks for 250 when you give none. Defaults to 250. |
+| `offset` | `number` | No | The number of objects to offset |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | number | null,
+  resource_type?: string | number | null,
+  name?: string | number | null,
+  type?: string | number | null,
+  enabled?: boolean | number | string | null,
+  disabled_due_to_error?: boolean | number | string | null,
+  disabled_due_to_error_at?: string | number | null,
+  created_at?: string | number | null,
+  updated_at?: string | number | null,
+  organization_id?: string | number | null,
+  organization?: {
+    id?: string | number | null,
+    resource_type?: string | number | null,
+    name?: string | number | null,
+    domain?: string | number | null
+  } | null,
+  place_id?: string | number | null,
+  place?: {
+    id?: string | number | null,
+    resource_type?: string | number | null,
+    name?: string | number | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`integrations.update`
+
+Change an integration. Only what you send changes.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.kisi.api.integrations.update({ id: 5678, name: 'Main entrance' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | The ID of the object |
+| `name` | `string` | No | The name of the integration |
+| `enabled` | `boolean` | No | Whether the integration is enabled |
+| `active_directory_group_id` | `string \| number` | No | The group ID of the Active Directory |
+| `active_directory_tenant_id` | `string \| number` | No | The tenant ID of the Active Directory |
+| `active_directory_user_email_property` | `mail \| userPrincipalName` | No | Which property match against when importing users |
+| `group_id` | `string \| number \| null` | No | The group ID of the integration |
+| `import_members_only` | `boolean` | No | Whether users should be imported to the place or organization, without adding them to a group |
+| `place_id` | `string \| number` | No | The place ID of the integration |
+| `api_key` | `string` | No | The Braxos API key |
+| `url` | `string` | No | The URL to call when events are triggered |
+| `enabled_events` | `(access_key.create \| access_key.destroy \| amenity.create \| amenity.destroy \| amenity.update \| apple_pass.destroy \| apple_pass_instance.destroy \| apple_pass_instance.resume \| apple_pass_instance.suspend \| beacon.update \| booking.cancel \| booking.create \| camera.create \| camera.destroy \| camera.import \| camera_lock.create \| camera_lock.destroy \| camera.rate_limited \| camera_snapshot_set.create \| camera.update \| card.activate_with_token \| card.activate \| card.assign \| card.create \| card.deactivate \| card.deassign \| card.destroy \| card.update \| communication_policy.update \| controller.assign \| controller.deassign \| controller_input.closed \| controller_input_connection.create \| controller_input_connection.destroy \| controller_input_connection.update \| controller_input.opened \| controller_input.tamper \| controller_input.triggered \| controller.reboot \| controller_relay_connection.create \| controller_relay_connection.destroy \| controller_relay_connection.update \| controller.tamper \| controller.update \| controller.wiegand_board_connect \| controller.wiegand_board_disconnect \| controller_wiegand_connection.create \| controller_wiegand_connection.destroy \| controller_wiegand_connection.excessive_pin_attempts \| controller_wiegand_connection.update \| csv_card_import.create \| csv_user_import.create \| custom_role.create \| custom_role.destroy \| custom_role.update \| elevator.create \| elevator.destroy \| elevator.permit \| elevator_stop.cancel_lockdown \| elevator_stop.create \| elevator_stop.destroy \| elevator_stop.lock_down \| elevator_stop.scheduled_permit_ended \| elevator_stop.scheduled_permit_started \| elevator_stop.update \| elevator.update \| event_retention_policy.create \| event_retention_policy.destroy \| event_retention_policy.update \| face_credential.create \| face_credential.destroy \| face_credential.enroll \| face_photo.create \| floor.create \| floor.destroy \| floor.update \| group.create \| group.destroy \| group_elevator_stop.create \| group_elevator_stop.destroy \| group_link.create \| group_link.destroy \| group_lock.create \| group_lock.destroy \| group_terminal.create \| group_terminal.destroy \| group.update \| group_zone.create \| group_zone.destroy \| guest.create \| guest.destroy \| incident.create \| incident_policy.create \| incident_policy.destroy \| incident_policy_subscription.create \| incident_policy_subscription.destroy \| incident_policy_subscription.update \| incident_policy.update \| incident.update \| integration.create \| integration.destroy \| integration.disable_due_to_error \| integration.update \| integration.warn_due_to_error \| intercom.answer_call \| intercom.assign \| intercom_assignment.create \| intercom_assignment.destroy \| intercom_completed_call.create \| intercom.deassign \| intercom.dismiss_call \| intercom.finish_call \| intercom.initiate_streaming \| intercom.miss_call \| intercom.timeout_call \| intercom.trigger_call \| intercom.update \| invite.create \| kiosk.assign \| kiosk.deassign \| kiosk_shortcut.create \| kiosk_shortcut.destroy \| kiosk.update \| lock.cancel_lockdown \| lock.closed \| lock.create \| lock.destroy \| lock.first_to_arrive \| lock.forced_open \| lock.held_open \| lock.last_to_leave \| lock.lock_down \| lock.locked \| lock.opened \| lock.scheduled_unlock_ended \| lock.scheduled_unlock_started \| lock.tailgate \| lock.unlock \| lock.update \| login.create \| login.destroy \| login.promote \| login.resolve \| marketplace_app_share.create \| marketplace_app_share.destroy \| marketplace_installation.create \| marketplace_installation.destroy \| marketplace_installation.update \| marketplace_shortcut.create \| marketplace_shortcut.destroy \| marketplace_shortcut.update \| member.create \| member.destroy \| member.update \| third_party_hf_uid_read_configuration.create \| third_party_hf_uid_read_configuration.destroy \| mifare_classic_data_block_configuration.create \| mifare_classic_data_block_configuration.destroy \| mifare_desfire_extra_application_configuration.create \| mifare_desfire_master_key_configuration.create \| mobile_cache_policy.update \| mobile_cache_policy.invalidate \| organization.accept_transfer \| organization.cancel_transfer \| organization.create \| organization.generate_next_certificate \| organization.reject_transfer \| organization.request_transfer \| organization.reset_scim_token \| organization.rotate_certificate \| organization.update \| place.cancel_lockdown \| place_card.create \| place_card.destroy \| place.create \| place.destroy \| place.lock_down \| place.occupancy_rate_limit_reach \| place.update \| reader.access \| reader.assign \| reader.deassign \| reader.reboot \| reader.reset_tamper \| reader.tamper \| reader.update \| report.create \| report.destroy \| report.download \| report.finish \| role_assignment.create \| role_assignment.destroy \| role_assignment.update \| schedule.create \| schedule.destroy \| schedule.update \| scheduled_report.create \| scheduled_report.destroy \| scheduled_report.update \| share.create \| share.destroy \| share.update \| subscription.update \| team.create \| team.destroy \| team_membership.create \| team_membership.destroy \| team.update \| terminal.create \| terminal.destroy \| terminal.trigger \| terminal.update \| user.activate_2fa \| user.create_backup_codes \| user.create_password \| user.create \| user.deactivate_2fa \| user.destroy \| user.destroy_face_photos \| user.show_confirmation \| user.update_password \| user.update \| visualization_page_reporter.create \| visualization_page_reporter.destroy \| visualization_page_reporter.update \| visualization_page_share.create \| visualization_page_share.destroy \| wireless_lock.battery_warning \| wireless_lock.closed \| wireless_lock_connection.create \| wireless_lock_connection.destroy \| wireless_lock_connection.update \| wireless_lock.disenroll \| wireless_lock.locked \| wireless_lock.opened \| wireless_lock.tampered \| wireless_lock.unlocked \| wireless_lock.update \| zone.create \| zone.destroy \| zone.external_mode_override \| zone.override \| zone.policy_activate \| zone.policy_override \| zone.policy_transition \| zone.policy_violate \| zone.reset \| zone.update)[]` | No | The event types for which the webhook would be enabled. |
+| `signature_key` | `string` | No | The key to use for webhook payload signatures. We build and attach the signature as follows: - Take the body - Calculate the HMAC-SHA256 MAC using the body as payload and the signature key as key - Set the "X-Signature" header to sha256= |
+| `jumpcloud_organization_id` | `string \| number \| null` | No | The ID of the organization in JumpCloud to import from. Required for multi-tenant JumpCloud users. |
+| `jumpcloud_group_id` | `string \| number \| null` | No | The ID of the group in JumpCloud to import from. Required to enable integration |
+
+
+
+**Output:** `null`
+
+
+---
+

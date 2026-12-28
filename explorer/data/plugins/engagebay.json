@@ -1,0 +1,4918 @@
+{
+  "id": "engagebay",
+  "displayName": "EngageBay",
+  "description": "CRM, marketing and helpdesk of EngageBay: contacts, companies, deals, tasks, tickets, products, lists, sequences and broadcasts.",
+  "npmPackageName": "@corsair-dev/engagebay",
+  "authTypes": ["api_key"],
+  "defaultAuthType": "api_key",
+  "recommendedAuth": "api_key",
+  "counts": {
+    "api": 75,
+    "webhooks": 0,
+    "db": 0
+  },
+  "docsUrl": "https://github.com/engagebay/restapi",
+  "category": "crm",
+  "auth": [
+    {
+      "authType": "api_key",
+      "integrationFields": [],
+      "accountFields": ["api_key", "webhook_signature"]
+    }
+  ],
+  "connect": {
+    "fields": {
+      "api_key": {
+        "required": true,
+        "label": "REST API key"
+      }
+    },
+    "check": {
+      "op": "users.getProfile"
+    }
+  },
+  "api": [
+    {
+      "path": "engagebay.api.broadcasts.send",
+      "shortPath": "broadcasts.send",
+      "description": "Email a template at once to up to 100 addresses. Write only to people who agreed to get email: EngageBay bans unsolicited bulk email, and does not say if people who unsubscribed are left out. contacts.getByEmail shows an unsubscribeList. Sending it again emails everybody again. The API has no list of broadcasts, so after an error people have to look in EngageBay before anyone sends again.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "recipients",
+            "optional": false,
+            "type": "number",
+            "description": "How many addresses emailIds has. It has to match, so that everybody sees how many people get the email."
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ emailIds: string[], template_id: number | string, from_email: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "engagebay.api.companies.addContact",
+      "shortPath": "companies.addContact",
+      "description": "Link a contact to a company. The API can not take the link away again.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "companyId",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "contactId",
+            "optional": false,
+            "type": "number | string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "engagebay.api.companies.addContactByEmail",
+      "shortPath": "companies.addContactByEmail",
+      "description": "Link the contact with an email address to a company. The API can not take the link away again.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "companyId",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "contactEmail",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "engagebay.api.companies.create",
+      "shortPath": "companies.create",
+      "description": "Create a company. EngageBay does not say what happens when there is one with the same name or website, so search first. Automations of the account can start on this. EngageBay can raise the fee of the plan when the account holds more data.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ name: string, url?: string, properties: { name: string, value: string, type?: SYSTEM | CUSTOM, field_type?: TEXT | DATE | LIST | CHECKBOX | TEXTAREA | NUMBER | FORMULA | MULTICHECKBOX | URL | CURRENCY | PHONE | FILE | TAX, subtype?: string, is_searchable?: boolean }[], score?: number, tags?: ({ tag: string } | string)[], contactIds?: (number | string)[], companyIds?: (number | string)[], owner_id?: number | string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "name_sort",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "url",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "created_time",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "updated_time",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "properties",
+            "optional": true,
+            "type": "{ name?: string | null, value?: string | null, field_type?: string | null, is_searchable?: boolean | null, type?: string | null }[] | null"
+          },
+          {
+            "key": "tags",
+            "optional": true,
+            "type": "JsonValue[] | null"
+          },
+          {
+            "key": "contactIds",
+            "optional": true,
+            "type": "JsonValue[] | null"
+          },
+          {
+            "key": "entiy_group_name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "owner_id",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "owner",
+            "optional": true,
+            "type": "{ id?: number | string | null, email?: string | null, name?: string | null } | null"
+          },
+          {
+            "key": "importedEntity",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "forceCreate",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "companyIds",
+            "optional": true,
+            "type": "JsonValue[] | null"
+          },
+          {
+            "key": "count",
+            "optional": true,
+            "type": "number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "engagebay.api.companies.delete",
+      "shortPath": "companies.delete",
+      "description": "Delete a company. It stays in the Trash of EngageBay for 30 days, where people can bring it back. Then it is gone for good.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number | string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "engagebay.api.companies.get",
+      "shortPath": "companies.get",
+      "description": "Read one company.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number | string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "name_sort",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "url",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "created_time",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "updated_time",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "properties",
+            "optional": true,
+            "type": "{ name?: string | null, value?: string | null, field_type?: string | null, is_searchable?: boolean | null, type?: string | null }[] | null"
+          },
+          {
+            "key": "tags",
+            "optional": true,
+            "type": "JsonValue[] | null"
+          },
+          {
+            "key": "contactIds",
+            "optional": true,
+            "type": "JsonValue[] | null"
+          },
+          {
+            "key": "entiy_group_name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "owner_id",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "owner",
+            "optional": true,
+            "type": "{ id?: number | string | null, email?: string | null, name?: string | null } | null"
+          },
+          {
+            "key": "importedEntity",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "forceCreate",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "companyIds",
+            "optional": true,
+            "type": "JsonValue[] | null"
+          },
+          {
+            "key": "count",
+            "optional": true,
+            "type": "number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "engagebay.api.companies.list",
+      "shortPath": "companies.list",
+      "description": "List companies. The last record of a page has the cursor of the next one.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "page_size",
+            "optional": true,
+            "type": "number",
+            "description": "How many to return, 100 at most."
+          },
+          {
+            "key": "sort_key",
+            "optional": true,
+            "type": "created_time | -created_time | updated_time | -updated_time",
+            "description": "A minus in front puts the newest first."
+          },
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "string",
+            "description": "From the last record of the page before. A last record without one means there are no more."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id: number | string, name?: string | null, name_sort?: string | null, url?: string | null, created_time?: number | string | null, updated_time?: number | string | null, properties?: { name?: string | null, value?: string | null, field_type?: string | null, is_searchable?: boolean | null, type?: string | null }[] | null, tags?: JsonValue[] | null, contactIds?: JsonValue[] | null, entiy_group_name?: string | null, owner_id?: number | string | null, owner?: { id?: number | string | null, email?: string | null, name?: string | null } | null, importedEntity?: boolean | null, forceCreate?: boolean | null, companyIds?: JsonValue[] | null, count?: number | string | null }[]"
+      }
+    },
+    {
+      "path": "engagebay.api.companies.search",
+      "shortPath": "companies.search",
+      "description": "Search companies for a word in the fields EngageBay itself has, not in custom fields. At most 100 come back. There is no second page.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "q",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "page_size",
+            "optional": true,
+            "type": "number",
+            "description": "How many to return, 100 at most."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id: number | string, name?: string | null, name_sort?: string | null, url?: string | null, created_time?: number | string | null, updated_time?: number | string | null, properties?: { name?: string | null, value?: string | null, field_type?: string | null, is_searchable?: boolean | null, type?: string | null }[] | null, tags?: JsonValue[] | null, contactIds?: JsonValue[] | null, entiy_group_name?: string | null, owner_id?: number | string | null, owner?: { id?: number | string | null, email?: string | null, name?: string | null } | null, importedEntity?: boolean | null, forceCreate?: boolean | null, companyIds?: JsonValue[] | null, count?: number | string | null }[]"
+      }
+    },
+    {
+      "path": "engagebay.api.companies.update",
+      "shortPath": "companies.update",
+      "description": "Change or add fields of a company. Fields you leave out stay. A phone or email of the same subtype is replaced. A field cannot be removed, but an empty text may empty it. Automations of the account can start on this.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ id: number | string, properties: { name: string, value: string, type?: SYSTEM | CUSTOM, field_type?: TEXT | DATE | LIST | CHECKBOX | TEXTAREA | NUMBER | FORMULA | MULTICHECKBOX | URL | CURRENCY | PHONE | FILE | TAX, subtype?: string, is_searchable?: boolean }[] }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "name_sort",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "url",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "created_time",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "updated_time",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "properties",
+            "optional": true,
+            "type": "{ name?: string | null, value?: string | null, field_type?: string | null, is_searchable?: boolean | null, type?: string | null }[] | null"
+          },
+          {
+            "key": "tags",
+            "optional": true,
+            "type": "JsonValue[] | null"
+          },
+          {
+            "key": "contactIds",
+            "optional": true,
+            "type": "JsonValue[] | null"
+          },
+          {
+            "key": "entiy_group_name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "owner_id",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "owner",
+            "optional": true,
+            "type": "{ id?: number | string | null, email?: string | null, name?: string | null } | null"
+          },
+          {
+            "key": "importedEntity",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "forceCreate",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "companyIds",
+            "optional": true,
+            "type": "JsonValue[] | null"
+          },
+          {
+            "key": "count",
+            "optional": true,
+            "type": "number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "engagebay.api.contacts.addScore",
+      "shortPath": "contacts.addScore",
+      "description": "Add to or change the lead score of a contact. EngageBay does not say if the number is added or replaces the score, so read the contact before and after, and do not send it twice. Automations of the account can start on this and message the contact.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "email",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "score",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "engagebay.api.contacts.addTags",
+      "shortPath": "contacts.addTags",
+      "description": "Put tags on a contact. The tags it has stay. Automations of the account can start on this and message the contact.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "contactId",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ tag: string }[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "engagebay.api.contacts.addTagsByEmail",
+      "shortPath": "contacts.addTagsByEmail",
+      "description": "Put tags on the contact with an email address. The tags it has stay. Automations of the account can start on this and message the contact.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "email",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "tags",
+            "optional": false,
+            "type": "string[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "engagebay.api.contacts.create",
+      "shortPath": "contacts.create",
+      "description": "Create a contact. EngageBay tells contacts apart by their email address, so look with contacts.getByEmail first. The contact can then get broadcasts of the account. Automations of the account can start on this and message the contact. EngageBay can raise the fee of the plan when the account holds more data.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ score?: number, properties: { name: string, value: string, type?: SYSTEM | CUSTOM, field_type?: TEXT | DATE | LIST | CHECKBOX | TEXTAREA | NUMBER | FORMULA | MULTICHECKBOX | URL | CURRENCY | PHONE | FILE | TAX, subtype?: string, is_searchable?: boolean }[], tags?: ({ tag: string } | string)[], owner_id?: number | string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "owner_id",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "email",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "score",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "created_time",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "updated_time",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "companyIds",
+            "optional": true,
+            "type": "(number | string)[] | null"
+          },
+          {
+            "key": "properties",
+            "optional": true,
+            "type": "{ name?: string | null, value?: string | null, field_type?: string | null, is_searchable?: boolean | null, type?: string | null }[] | null"
+          },
+          {
+            "key": "listIds",
+            "optional": true,
+            "type": "(number | string)[] | null"
+          },
+          {
+            "key": "tags",
+            "optional": true,
+            "type": "{ tag?: string | null, assigned_time?: number | string | null }[] | null"
+          },
+          {
+            "key": "emailBounceStatus",
+            "optional": true,
+            "type": "JsonValue[] | null"
+          },
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "firstname",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "lastname",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "fullname",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "name_sort",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "sources",
+            "optional": true,
+            "type": "{ type?: string | null, subscribed_on?: number | string | null, status?: string | null, custom?: number | string | null, id?: number | string | null }[] | null"
+          },
+          {
+            "key": "contactIds",
+            "optional": true,
+            "type": "JsonValue[] | null"
+          },
+          {
+            "key": "owner",
+            "optional": true,
+            "type": "{ id?: number | string | null, email?: string | null, name?: string | null } | null"
+          },
+          {
+            "key": "entiy_group_name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "broadcastIds",
+            "optional": true,
+            "type": "JsonValue[] | null"
+          },
+          {
+            "key": "openedLinks",
+            "optional": true,
+            "type": "JsonValue[] | null"
+          },
+          {
+            "key": "emailProperties",
+            "optional": true,
+            "type": "JsonValue[] | null"
+          },
+          {
+            "key": "unsubscribeList",
+            "optional": true,
+            "type": "JsonValue[] | null"
+          },
+          {
+            "key": "importedEntity",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "forceCreate",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "forceUpdate",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "count",
+            "optional": true,
+            "type": "number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "engagebay.api.contacts.createBatch",
+      "shortPath": "contacts.createBatch",
+      "description": "Create up to 100 contacts in the background. Success means that EngageBay took the list, not that the contacts are there: look with contacts.getByEmail some minutes later, one call for each. EngageBay does not say if someone who is a contact already is skipped, changed or added twice, so look for them first. Only one batch can run at a time. Automations of the account can start on this and message the contact. EngageBay can raise the fee of the plan when the account holds more data.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ contacts: { score?: number, properties: { name: string, value: string, type?: SYSTEM | CUSTOM, field_type?: TEXT | DATE | LIST | CHECKBOX | TEXTAREA | NUMBER | FORMULA | MULTICHECKBOX | URL | CURRENCY | PHONE | FILE | TAX, subtype?: string, is_searchable?: boolean }[], tags?: ({ tag: string } | string)[], owner_id?: number | string }[] }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "engagebay.api.contacts.delete",
+      "shortPath": "contacts.delete",
+      "description": "Delete a contact. It stays in the Trash of EngageBay for 30 days, where people can bring it back. Then it is gone for good.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number | string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "engagebay.api.contacts.get",
+      "shortPath": "contacts.get",
+      "description": "Read one contact.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number | string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "owner_id",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "email",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "score",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "created_time",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "updated_time",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "companyIds",
+            "optional": true,
+            "type": "(number | string)[] | null"
+          },
+          {
+            "key": "properties",
+            "optional": true,
+            "type": "{ name?: string | null, value?: string | null, field_type?: string | null, is_searchable?: boolean | null, type?: string | null }[] | null"
+          },
+          {
+            "key": "listIds",
+            "optional": true,
+            "type": "(number | string)[] | null"
+          },
+          {
+            "key": "tags",
+            "optional": true,
+            "type": "{ tag?: string | null, assigned_time?: number | string | null }[] | null"
+          },
+          {
+            "key": "emailBounceStatus",
+            "optional": true,
+            "type": "JsonValue[] | null"
+          },
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "firstname",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "lastname",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "fullname",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "name_sort",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "sources",
+            "optional": true,
+            "type": "{ type?: string | null, subscribed_on?: number | string | null, status?: string | null, custom?: number | string | null, id?: number | string | null }[] | null"
+          },
+          {
+            "key": "contactIds",
+            "optional": true,
+            "type": "JsonValue[] | null"
+          },
+          {
+            "key": "owner",
+            "optional": true,
+            "type": "{ id?: number | string | null, email?: string | null, name?: string | null } | null"
+          },
+          {
+            "key": "entiy_group_name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "broadcastIds",
+            "optional": true,
+            "type": "JsonValue[] | null"
+          },
+          {
+            "key": "openedLinks",
+            "optional": true,
+            "type": "JsonValue[] | null"
+          },
+          {
+            "key": "emailProperties",
+            "optional": true,
+            "type": "JsonValue[] | null"
+          },
+          {
+            "key": "unsubscribeList",
+            "optional": true,
+            "type": "JsonValue[] | null"
+          },
+          {
+            "key": "importedEntity",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "forceCreate",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "forceUpdate",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "count",
+            "optional": true,
+            "type": "number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "engagebay.api.contacts.getByEmail",
+      "shortPath": "contacts.getByEmail",
+      "description": "Find the contact with an email address. Capital letters count. The answer is null when EngageBay returns nobody.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "email",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "owner_id",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "email",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "score",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "created_time",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "updated_time",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "companyIds",
+            "optional": true,
+            "type": "(number | string)[] | null"
+          },
+          {
+            "key": "properties",
+            "optional": true,
+            "type": "{ name?: string | null, value?: string | null, field_type?: string | null, is_searchable?: boolean | null, type?: string | null }[] | null"
+          },
+          {
+            "key": "listIds",
+            "optional": true,
+            "type": "(number | string)[] | null"
+          },
+          {
+            "key": "tags",
+            "optional": true,
+            "type": "{ tag?: string | null, assigned_time?: number | string | null }[] | null"
+          },
+          {
+            "key": "emailBounceStatus",
+            "optional": true,
+            "type": "JsonValue[] | null"
+          },
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "firstname",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "lastname",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "fullname",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "name_sort",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "sources",
+            "optional": true,
+            "type": "{ type?: string | null, subscribed_on?: number | string | null, status?: string | null, custom?: number | string | null, id?: number | string | null }[] | null"
+          },
+          {
+            "key": "contactIds",
+            "optional": true,
+            "type": "JsonValue[] | null"
+          },
+          {
+            "key": "owner",
+            "optional": true,
+            "type": "{ id?: number | string | null, email?: string | null, name?: string | null } | null"
+          },
+          {
+            "key": "entiy_group_name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "broadcastIds",
+            "optional": true,
+            "type": "JsonValue[] | null"
+          },
+          {
+            "key": "openedLinks",
+            "optional": true,
+            "type": "JsonValue[] | null"
+          },
+          {
+            "key": "emailProperties",
+            "optional": true,
+            "type": "JsonValue[] | null"
+          },
+          {
+            "key": "unsubscribeList",
+            "optional": true,
+            "type": "JsonValue[] | null"
+          },
+          {
+            "key": "importedEntity",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "forceCreate",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "forceUpdate",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "count",
+            "optional": true,
+            "type": "number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "engagebay.api.contacts.list",
+      "shortPath": "contacts.list",
+      "description": "List contacts. The last record of a page has the cursor of the next one.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "page_size",
+            "optional": true,
+            "type": "number",
+            "description": "How many to return, 100 at most."
+          },
+          {
+            "key": "sort_key",
+            "optional": true,
+            "type": "created_time | -created_time | updated_time | -updated_time",
+            "description": "A minus in front puts the newest first."
+          },
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "string",
+            "description": "From the last record of the page before. A last record without one means there are no more."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id: number | string, owner_id?: number | string | null, name?: string | null, email?: string | null, score?: number | string | null, created_time?: number | string | null, updated_time?: number | string | null, status?: string | null, companyIds?: (number | string)[] | null, properties?: { name?: string | null, value?: string | null, field_type?: string | null, is_searchable?: boolean | null, type?: string | null }[] | null, listIds?: (number | string)[] | null, tags?: { tag?: string | null, assigned_time?: number | string | null }[] | null, emailBounceStatus?: JsonValue[] | null, cursor?: string | null, firstname?: string | null, lastname?: string | null, fullname?: string | null, name_sort?: string | null, sources?: { type?: string | null, subscribed_on?: number | string | null, status?: string | null, custom?: number | string | null, id?: number | string | null }[] | null, contactIds?: JsonValue[] | null, owner?: { id?: number | string | null, email?: string | null, name?: string | null } | null, entiy_group_name?: string | null, broadcastIds?: JsonValue[] | null, openedLinks?: JsonValue[] | null, emailProperties?: JsonValue[] | null, unsubscribeList?: JsonValue[] | null, importedEntity?: boolean | null, forceCreate?: boolean | null, forceUpdate?: boolean | null, count?: number | string | null }[]"
+      }
+    },
+    {
+      "path": "engagebay.api.contacts.listCalls",
+      "shortPath": "contacts.listCalls",
+      "description": "List the calls with a contact, with the address of the recording where there is one. The last record of a page has the cursor of the next one.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "contact_id",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "page_size",
+            "optional": true,
+            "type": "number",
+            "description": "How many to return, 100 at most."
+          },
+          {
+            "key": "sort_key",
+            "optional": true,
+            "type": "created_time | -created_time | updated_time | -updated_time",
+            "description": "A minus in front puts the newest first."
+          },
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "string",
+            "description": "From the last record of the page before. A last record without one means there are no more."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id: number | string, created_time?: number | string | null, contact_id?: number | string | null, call_id?: number | string | null, duration?: number | string | null, status?: string | null, status_legacy?: string | null, to_number?: string | null, from_number?: string | null, account_id?: number | string | null, caller_type?: string | null, started_at?: number | string | null, recording_url?: string | null, isManualEntry?: boolean | null, owner_id?: number | string | null, notes?: JsonValue[] | null, note?: { force?: boolean | null, syncIds?: JsonValue[] | null, type?: string | null, createFollowUpTask?: boolean | null } | null, addNote?: boolean | null, forceUpdate?: boolean | null, sendNotificationsTo?: JsonValue[] | null, isVoicemail?: boolean | null, callType?: string | null, reflectStatus?: boolean | null, call_cost?: number | string | null, inActive?: boolean | null }[]"
+      }
+    },
+    {
+      "path": "engagebay.api.contacts.listNotes",
+      "shortPath": "contacts.listNotes",
+      "description": "List the notes on a contact. The text of a note is HTML. The last record of a page has the cursor of the next one.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "contactId",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "page_size",
+            "optional": true,
+            "type": "number",
+            "description": "How many to return, 100 at most."
+          },
+          {
+            "key": "sort_key",
+            "optional": true,
+            "type": "created_time | -created_time | updated_time | -updated_time",
+            "description": "A minus in front puts the newest first."
+          },
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "string",
+            "description": "From the last record of the page before. A last record without one means there are no more."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id: number | string, parentId?: number | string | null, subject?: string | null, content?: string | null, force?: boolean | null, syncIds?: JsonValue[] | null, owner_id?: number | string | null, type?: string | null, created_time?: number | string | null, updated_time?: number | string | null, source?: string | null, createFollowUpTask?: boolean | null }[]"
+      }
+    },
+    {
+      "path": "engagebay.api.contacts.listTags",
+      "shortPath": "contacts.listTags",
+      "description": "List the tags of a contact.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "contactId",
+            "optional": false,
+            "type": "number | string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ tag: string, assigned_time?: number | string | null, created_time?: number | string | null }[]"
+      }
+    },
+    {
+      "path": "engagebay.api.contacts.listTagsByEmail",
+      "shortPath": "contacts.listTagsByEmail",
+      "description": "List the tags of the contact with an email address.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "email",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ tag: string, assigned_time?: number | string | null, created_time?: number | string | null }[]"
+      }
+    },
+    {
+      "path": "engagebay.api.contacts.removeTags",
+      "shortPath": "contacts.removeTags",
+      "description": "Take tags off a contact. Automations of the account can start on this and message the contact.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "contactId",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ tag: string }[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "engagebay.api.contacts.removeTagsByEmail",
+      "shortPath": "contacts.removeTagsByEmail",
+      "description": "Take tags off the contact with an email address. A tag it does not have is passed over. Automations of the account can start on this and message the contact.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "email",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "tags",
+            "optional": false,
+            "type": "string[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "engagebay.api.contacts.search",
+      "shortPath": "contacts.search",
+      "description": "Search contacts for a word in the fields EngageBay itself has, not in custom fields. At most 100 come back. There is no second page.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "q",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "page_size",
+            "optional": true,
+            "type": "number",
+            "description": "How many to return, 100 at most."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id: number | string, owner_id?: number | string | null, name?: string | null, email?: string | null, score?: number | string | null, created_time?: number | string | null, updated_time?: number | string | null, status?: string | null, companyIds?: (number | string)[] | null, properties?: { name?: string | null, value?: string | null, field_type?: string | null, is_searchable?: boolean | null, type?: string | null }[] | null, listIds?: (number | string)[] | null, tags?: { tag?: string | null, assigned_time?: number | string | null }[] | null, emailBounceStatus?: JsonValue[] | null, cursor?: string | null, firstname?: string | null, lastname?: string | null, fullname?: string | null, name_sort?: string | null, sources?: { type?: string | null, subscribed_on?: number | string | null, status?: string | null, custom?: number | string | null, id?: number | string | null }[] | null, contactIds?: JsonValue[] | null, owner?: { id?: number | string | null, email?: string | null, name?: string | null } | null, entiy_group_name?: string | null, broadcastIds?: JsonValue[] | null, openedLinks?: JsonValue[] | null, emailProperties?: JsonValue[] | null, unsubscribeList?: JsonValue[] | null, importedEntity?: boolean | null, forceCreate?: boolean | null, forceUpdate?: boolean | null, count?: number | string | null }[]"
+      }
+    },
+    {
+      "path": "engagebay.api.contacts.setOwner",
+      "shortPath": "contacts.setOwner",
+      "description": "Give a contact to another user of the account. Automations of the account can start on this and message the contact.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "subscriberId",
+            "optional": false,
+            "type": "number | string",
+            "description": "The ID of the contact."
+          },
+          {
+            "key": "ownerEmail",
+            "optional": false,
+            "type": "string",
+            "description": "The email address of the user, from users.list."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "owner_id",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "email",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "score",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "created_time",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "updated_time",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "companyIds",
+            "optional": true,
+            "type": "(number | string)[] | null"
+          },
+          {
+            "key": "properties",
+            "optional": true,
+            "type": "{ name?: string | null, value?: string | null, field_type?: string | null, is_searchable?: boolean | null, type?: string | null }[] | null"
+          },
+          {
+            "key": "listIds",
+            "optional": true,
+            "type": "(number | string)[] | null"
+          },
+          {
+            "key": "tags",
+            "optional": true,
+            "type": "{ tag?: string | null, assigned_time?: number | string | null }[] | null"
+          },
+          {
+            "key": "emailBounceStatus",
+            "optional": true,
+            "type": "JsonValue[] | null"
+          },
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "firstname",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "lastname",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "fullname",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "name_sort",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "sources",
+            "optional": true,
+            "type": "{ type?: string | null, subscribed_on?: number | string | null, status?: string | null, custom?: number | string | null, id?: number | string | null }[] | null"
+          },
+          {
+            "key": "contactIds",
+            "optional": true,
+            "type": "JsonValue[] | null"
+          },
+          {
+            "key": "owner",
+            "optional": true,
+            "type": "{ id?: number | string | null, email?: string | null, name?: string | null } | null"
+          },
+          {
+            "key": "entiy_group_name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "broadcastIds",
+            "optional": true,
+            "type": "JsonValue[] | null"
+          },
+          {
+            "key": "openedLinks",
+            "optional": true,
+            "type": "JsonValue[] | null"
+          },
+          {
+            "key": "emailProperties",
+            "optional": true,
+            "type": "JsonValue[] | null"
+          },
+          {
+            "key": "unsubscribeList",
+            "optional": true,
+            "type": "JsonValue[] | null"
+          },
+          {
+            "key": "importedEntity",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "forceCreate",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "forceUpdate",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "count",
+            "optional": true,
+            "type": "number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "engagebay.api.contacts.update",
+      "shortPath": "contacts.update",
+      "description": "Change or add fields of a contact. Fields you leave out stay. A phone, website or email of the same subtype is replaced. A field cannot be removed, but an empty text may empty it. The score and tags have calls of their own. After a new primary email address, emails go there. Automations of the account can start on this and message the contact.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ id: number | string, properties: { name: string, value: string, type?: SYSTEM | CUSTOM, field_type?: TEXT | DATE | LIST | CHECKBOX | TEXTAREA | NUMBER | FORMULA | MULTICHECKBOX | URL | CURRENCY | PHONE | FILE | TAX, subtype?: string, is_searchable?: boolean }[] }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "owner_id",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "email",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "score",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "created_time",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "updated_time",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "companyIds",
+            "optional": true,
+            "type": "(number | string)[] | null"
+          },
+          {
+            "key": "properties",
+            "optional": true,
+            "type": "{ name?: string | null, value?: string | null, field_type?: string | null, is_searchable?: boolean | null, type?: string | null }[] | null"
+          },
+          {
+            "key": "listIds",
+            "optional": true,
+            "type": "(number | string)[] | null"
+          },
+          {
+            "key": "tags",
+            "optional": true,
+            "type": "{ tag?: string | null, assigned_time?: number | string | null }[] | null"
+          },
+          {
+            "key": "emailBounceStatus",
+            "optional": true,
+            "type": "JsonValue[] | null"
+          },
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "firstname",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "lastname",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "fullname",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "name_sort",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "sources",
+            "optional": true,
+            "type": "{ type?: string | null, subscribed_on?: number | string | null, status?: string | null, custom?: number | string | null, id?: number | string | null }[] | null"
+          },
+          {
+            "key": "contactIds",
+            "optional": true,
+            "type": "JsonValue[] | null"
+          },
+          {
+            "key": "owner",
+            "optional": true,
+            "type": "{ id?: number | string | null, email?: string | null, name?: string | null } | null"
+          },
+          {
+            "key": "entiy_group_name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "broadcastIds",
+            "optional": true,
+            "type": "JsonValue[] | null"
+          },
+          {
+            "key": "openedLinks",
+            "optional": true,
+            "type": "JsonValue[] | null"
+          },
+          {
+            "key": "emailProperties",
+            "optional": true,
+            "type": "JsonValue[] | null"
+          },
+          {
+            "key": "unsubscribeList",
+            "optional": true,
+            "type": "JsonValue[] | null"
+          },
+          {
+            "key": "importedEntity",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "forceCreate",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "forceUpdate",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "count",
+            "optional": true,
+            "type": "number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "engagebay.api.customFields.create",
+      "shortPath": "customFields.create",
+      "description": "Add a field to contacts, companies, deals or tickets. The reference does not show how to give the choices of a LIST or MULTICHECKBOX, so people add those in EngageBay.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ scope: CONTACT | DEAL | COMPANY | TICKET, field_label: string, field_description: string, field_type: TEXT | TEXTAREA | DATE | CHECKBOX | LIST | NUMBER | MULTICHECKBOX, is_required?: boolean | true | false, is_searchable?: boolean | true | false }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "field_type",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "version",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "field_label",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "field_label_case_sensitive",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "saveSilent",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "field_description",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "field_data",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "is_required",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "is_searchable",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "showInFilter",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "created_time",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "updated_time",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "scope",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "position",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "field_name",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "engagebay.api.customFields.list",
+      "shortPath": "customFields.list",
+      "description": "List the fields that people added to contacts, companies, deals or tickets.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "type",
+            "optional": false,
+            "type": "CONTACT | DEAL | COMPANY | TICKET"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id: number | string, field_type?: string | null, version?: string | null, field_label?: string | null, field_label_case_sensitive?: string | null, saveSilent?: boolean | null, field_description?: string | null, field_data?: string | null, is_required?: boolean | null, is_searchable?: boolean | null, showInFilter?: boolean | null, created_time?: number | string | null, updated_time?: number | string | null, scope?: string | null, position?: number | string | null, field_name?: string | null }[]"
+      }
+    },
+    {
+      "path": "engagebay.api.customFields.update",
+      "shortPath": "customFields.update",
+      "description": "Change a custom field. The plugin reads it first and sends it back whole, because EngageBay does not say what happens to fields that are left out. EngageBay does not say what happens to the values that are saved, for example after a new type. The choices of a LIST or MULTICHECKBOX stay as they are: people change those in EngageBay.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ id: number | string, scope: CONTACT | DEAL | COMPANY | TICKET, field_label?: string, field_description?: string, field_type?: TEXT | TEXTAREA | DATE | CHECKBOX | LIST | NUMBER | MULTICHECKBOX, is_required?: boolean | true | false, is_searchable?: boolean | true | false }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "field_type",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "version",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "field_label",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "field_label_case_sensitive",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "saveSilent",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "field_description",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "field_data",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "is_required",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "is_searchable",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "showInFilter",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "created_time",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "updated_time",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "scope",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "position",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "field_name",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "engagebay.api.deals.create",
+      "shortPath": "deals.create",
+      "description": "Create a deal. To link it to a contact use deals.createForContact. Automations of the account can start on this and message the contact of the deal.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ name: string, amount: number, track_name?: string, track_id?: number | string, milestoneLabelName: string, description?: string, currency_type?: string, closed_date?: string, tags?: ({ tag: string } | string)[], owner_id?: number | string, properties?: { name: string, value: string, type?: SYSTEM | CUSTOM, field_type?: TEXT | DATE | LIST | CHECKBOX | TEXTAREA | NUMBER | FORMULA | MULTICHECKBOX | URL | CURRENCY | PHONE | FILE | TAX, subtype?: string, is_searchable?: boolean }[] }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "amount",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "closed_date",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "track_id",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "milestoneLabelName",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "tags",
+            "optional": true,
+            "type": "{ tag?: string | null, assigned_time?: number | string | null }[] | null"
+          },
+          {
+            "key": "properties",
+            "optional": true,
+            "type": "{ name?: string | null, value?: string | null, field_type?: string | null, is_searchable?: boolean | null, type?: string | null }[] | null"
+          },
+          {
+            "key": "probability",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "owner",
+            "optional": true,
+            "type": "{ id?: number | string | null, email?: string | null, name?: string | null, profile_img_url?: string | null } | null"
+          },
+          {
+            "key": "name_sort",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "contact_ids",
+            "optional": true,
+            "type": "(number | string)[] | null"
+          },
+          {
+            "key": "company_ids",
+            "optional": true,
+            "type": "JsonValue[] | null"
+          },
+          {
+            "key": "deal_ids",
+            "optional": true,
+            "type": "JsonValue[] | null"
+          },
+          {
+            "key": "entiy_group_name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "milestoneActualName",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "created_time",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "currency_type",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "subscribers",
+            "optional": true,
+            "type": "{ id?: number | string | null, email?: string | null, name?: string | null }[] | null"
+          },
+          {
+            "key": "companies",
+            "optional": true,
+            "type": "JsonValue[] | null"
+          },
+          {
+            "key": "owner_id",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "updated_time",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "count",
+            "optional": true,
+            "type": "number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "engagebay.api.deals.createForContact",
+      "shortPath": "deals.createForContact",
+      "description": "Create a deal for the contact with an email address. Automations of the account can start on this and message the contact of the deal.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "email",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ name: string, amount: number, track_name?: string, track_id?: number | string, milestoneLabelName: string, description?: string, currency_type?: string, closed_date?: string, tags?: ({ tag: string } | string)[], owner_id?: number | string, properties?: { name: string, value: string, type?: SYSTEM | CUSTOM, field_type?: TEXT | DATE | LIST | CHECKBOX | TEXTAREA | NUMBER | FORMULA | MULTICHECKBOX | URL | CURRENCY | PHONE | FILE | TAX, subtype?: string, is_searchable?: boolean }[] }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "amount",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "closed_date",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "track_id",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "milestoneLabelName",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "tags",
+            "optional": true,
+            "type": "{ tag?: string | null, assigned_time?: number | string | null }[] | null"
+          },
+          {
+            "key": "properties",
+            "optional": true,
+            "type": "{ name?: string | null, value?: string | null, field_type?: string | null, is_searchable?: boolean | null, type?: string | null }[] | null"
+          },
+          {
+            "key": "probability",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "owner",
+            "optional": true,
+            "type": "{ id?: number | string | null, email?: string | null, name?: string | null, profile_img_url?: string | null } | null"
+          },
+          {
+            "key": "name_sort",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "contact_ids",
+            "optional": true,
+            "type": "(number | string)[] | null"
+          },
+          {
+            "key": "company_ids",
+            "optional": true,
+            "type": "JsonValue[] | null"
+          },
+          {
+            "key": "deal_ids",
+            "optional": true,
+            "type": "JsonValue[] | null"
+          },
+          {
+            "key": "entiy_group_name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "milestoneActualName",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "created_time",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "currency_type",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "subscribers",
+            "optional": true,
+            "type": "{ id?: number | string | null, email?: string | null, name?: string | null }[] | null"
+          },
+          {
+            "key": "companies",
+            "optional": true,
+            "type": "JsonValue[] | null"
+          },
+          {
+            "key": "owner_id",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "updated_time",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "count",
+            "optional": true,
+            "type": "number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "engagebay.api.deals.delete",
+      "shortPath": "deals.delete",
+      "description": "Delete a deal. It stays in the Trash of EngageBay for 30 days, where people can bring it back. Then it is gone for good.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number | string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "engagebay.api.deals.get",
+      "shortPath": "deals.get",
+      "description": "Read one deal. closed_date is in seconds.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number | string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "amount",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "closed_date",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "track_id",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "milestoneLabelName",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "tags",
+            "optional": true,
+            "type": "{ tag?: string | null, assigned_time?: number | string | null }[] | null"
+          },
+          {
+            "key": "properties",
+            "optional": true,
+            "type": "{ name?: string | null, value?: string | null, field_type?: string | null, is_searchable?: boolean | null, type?: string | null }[] | null"
+          },
+          {
+            "key": "probability",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "owner",
+            "optional": true,
+            "type": "{ id?: number | string | null, email?: string | null, name?: string | null, profile_img_url?: string | null } | null"
+          },
+          {
+            "key": "name_sort",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "contact_ids",
+            "optional": true,
+            "type": "(number | string)[] | null"
+          },
+          {
+            "key": "company_ids",
+            "optional": true,
+            "type": "JsonValue[] | null"
+          },
+          {
+            "key": "deal_ids",
+            "optional": true,
+            "type": "JsonValue[] | null"
+          },
+          {
+            "key": "entiy_group_name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "milestoneActualName",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "created_time",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "currency_type",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "subscribers",
+            "optional": true,
+            "type": "{ id?: number | string | null, email?: string | null, name?: string | null }[] | null"
+          },
+          {
+            "key": "companies",
+            "optional": true,
+            "type": "JsonValue[] | null"
+          },
+          {
+            "key": "owner_id",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "updated_time",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "count",
+            "optional": true,
+            "type": "number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "engagebay.api.deals.list",
+      "shortPath": "deals.list",
+      "description": "List the deals of one track. Without track_id only those of the default track come back, so go through tracks.list for all deals. The last record of a page has the cursor of the next one.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "page_size",
+            "optional": true,
+            "type": "number",
+            "description": "How many to return, 100 at most."
+          },
+          {
+            "key": "sort_key",
+            "optional": true,
+            "type": "created_time | -created_time | updated_time | -updated_time",
+            "description": "A minus in front puts the newest first."
+          },
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "string",
+            "description": "From the last record of the page before. A last record without one means there are no more."
+          },
+          {
+            "key": "track_id",
+            "optional": true,
+            "type": "number | string",
+            "description": "From tracks.list."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id: number | string, name?: string | null, amount?: number | string | null, closed_date?: number | string | null, track_id?: number | string | null, milestoneLabelName?: string | null, tags?: { tag?: string | null, assigned_time?: number | string | null }[] | null, properties?: { name?: string | null, value?: string | null, field_type?: string | null, is_searchable?: boolean | null, type?: string | null }[] | null, probability?: number | string | null, owner?: { id?: number | string | null, email?: string | null, name?: string | null, profile_img_url?: string | null } | null, name_sort?: string | null, contact_ids?: (number | string)[] | null, company_ids?: JsonValue[] | null, deal_ids?: JsonValue[] | null, entiy_group_name?: string | null, milestoneActualName?: string | null, created_time?: number | string | null, currency_type?: string | null, subscribers?: { id?: number | string | null, email?: string | null, name?: string | null }[] | null, companies?: JsonValue[] | null, owner_id?: number | string | null, updated_time?: number | string | null, count?: number | string | null }[]"
+      }
+    },
+    {
+      "path": "engagebay.api.deals.moveToMilestone",
+      "shortPath": "deals.moveToMilestone",
+      "description": "Move a deal to a milestone, in the same track or another one. Won and Lost are milestones too. Automations of the account can start on this and message the contact of the deal.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ id: number | string, track_id: number | string, milestoneLabelName: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "amount",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "closed_date",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "track_id",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "milestoneLabelName",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "tags",
+            "optional": true,
+            "type": "{ tag?: string | null, assigned_time?: number | string | null }[] | null"
+          },
+          {
+            "key": "properties",
+            "optional": true,
+            "type": "{ name?: string | null, value?: string | null, field_type?: string | null, is_searchable?: boolean | null, type?: string | null }[] | null"
+          },
+          {
+            "key": "probability",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "owner",
+            "optional": true,
+            "type": "{ id?: number | string | null, email?: string | null, name?: string | null, profile_img_url?: string | null } | null"
+          },
+          {
+            "key": "name_sort",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "contact_ids",
+            "optional": true,
+            "type": "(number | string)[] | null"
+          },
+          {
+            "key": "company_ids",
+            "optional": true,
+            "type": "JsonValue[] | null"
+          },
+          {
+            "key": "deal_ids",
+            "optional": true,
+            "type": "JsonValue[] | null"
+          },
+          {
+            "key": "entiy_group_name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "milestoneActualName",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "created_time",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "currency_type",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "subscribers",
+            "optional": true,
+            "type": "{ id?: number | string | null, email?: string | null, name?: string | null }[] | null"
+          },
+          {
+            "key": "companies",
+            "optional": true,
+            "type": "JsonValue[] | null"
+          },
+          {
+            "key": "owner_id",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "updated_time",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "count",
+            "optional": true,
+            "type": "number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "engagebay.api.deals.search",
+      "shortPath": "deals.search",
+      "description": "Search deals for a word in their name or amount, in all tracks. At most 100 come back. There is no second page.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "q",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "page_size",
+            "optional": true,
+            "type": "number",
+            "description": "How many to return, 100 at most."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id: number | string, name?: string | null, amount?: number | string | null, closed_date?: number | string | null, track_id?: number | string | null, milestoneLabelName?: string | null, tags?: { tag?: string | null, assigned_time?: number | string | null }[] | null, properties?: { name?: string | null, value?: string | null, field_type?: string | null, is_searchable?: boolean | null, type?: string | null }[] | null, probability?: number | string | null, owner?: { id?: number | string | null, email?: string | null, name?: string | null, profile_img_url?: string | null } | null, name_sort?: string | null, contact_ids?: (number | string)[] | null, company_ids?: JsonValue[] | null, deal_ids?: JsonValue[] | null, entiy_group_name?: string | null, milestoneActualName?: string | null, created_time?: number | string | null, currency_type?: string | null, subscribers?: { id?: number | string | null, email?: string | null, name?: string | null }[] | null, companies?: JsonValue[] | null, owner_id?: number | string | null, updated_time?: number | string | null, count?: number | string | null }[]"
+      }
+    },
+    {
+      "path": "engagebay.api.deals.update",
+      "shortPath": "deals.update",
+      "description": "Change the name, amount, description, currency, close date, owner or links of a deal. The plugin reads it first and sends it back whole, because EngageBay does not say what happens to fields that are left out. When that read does not show the linked contacts and companies, ask the person for them: without them the links could be lost. Look at the close date and the description afterwards: EngageBay does not say in which form it takes the date here, and does not show the description in its examples. Use deals.moveToMilestone for another milestone. Automations of the account can start on this and message the contact of the deal.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ id: number | string, name?: string, amount?: number, description?: string, currency_type?: string, closed_date?: number | string, owner_id?: number | string, contact_ids?: (number | string)[], company_ids?: (number | string)[] }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "amount",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "closed_date",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "track_id",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "milestoneLabelName",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "tags",
+            "optional": true,
+            "type": "{ tag?: string | null, assigned_time?: number | string | null }[] | null"
+          },
+          {
+            "key": "properties",
+            "optional": true,
+            "type": "{ name?: string | null, value?: string | null, field_type?: string | null, is_searchable?: boolean | null, type?: string | null }[] | null"
+          },
+          {
+            "key": "probability",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "owner",
+            "optional": true,
+            "type": "{ id?: number | string | null, email?: string | null, name?: string | null, profile_img_url?: string | null } | null"
+          },
+          {
+            "key": "name_sort",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "contact_ids",
+            "optional": true,
+            "type": "(number | string)[] | null"
+          },
+          {
+            "key": "company_ids",
+            "optional": true,
+            "type": "JsonValue[] | null"
+          },
+          {
+            "key": "deal_ids",
+            "optional": true,
+            "type": "JsonValue[] | null"
+          },
+          {
+            "key": "entiy_group_name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "milestoneActualName",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "created_time",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "currency_type",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "subscribers",
+            "optional": true,
+            "type": "{ id?: number | string | null, email?: string | null, name?: string | null }[] | null"
+          },
+          {
+            "key": "companies",
+            "optional": true,
+            "type": "JsonValue[] | null"
+          },
+          {
+            "key": "owner_id",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "updated_time",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "count",
+            "optional": true,
+            "type": "number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "engagebay.api.deals.updateFields",
+      "shortPath": "deals.updateFields",
+      "description": "Change or add custom fields of a deal. Fields you leave out stay. A field cannot be removed, but an empty text may empty it. For the name, amount or date use deals.update. Automations of the account can start on this and message the contact of the deal.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ id: number | string, properties: { name: string, value: string, type?: SYSTEM | CUSTOM, field_type?: TEXT | DATE | LIST | CHECKBOX | TEXTAREA | NUMBER | FORMULA | MULTICHECKBOX | URL | CURRENCY | PHONE | FILE | TAX, subtype?: string, is_searchable?: boolean }[] }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "amount",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "closed_date",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "track_id",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "milestoneLabelName",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "tags",
+            "optional": true,
+            "type": "{ tag?: string | null, assigned_time?: number | string | null }[] | null"
+          },
+          {
+            "key": "properties",
+            "optional": true,
+            "type": "{ name?: string | null, value?: string | null, field_type?: string | null, is_searchable?: boolean | null, type?: string | null }[] | null"
+          },
+          {
+            "key": "probability",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "owner",
+            "optional": true,
+            "type": "{ id?: number | string | null, email?: string | null, name?: string | null, profile_img_url?: string | null } | null"
+          },
+          {
+            "key": "name_sort",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "contact_ids",
+            "optional": true,
+            "type": "(number | string)[] | null"
+          },
+          {
+            "key": "company_ids",
+            "optional": true,
+            "type": "JsonValue[] | null"
+          },
+          {
+            "key": "deal_ids",
+            "optional": true,
+            "type": "JsonValue[] | null"
+          },
+          {
+            "key": "entiy_group_name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "milestoneActualName",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "created_time",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "currency_type",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "subscribers",
+            "optional": true,
+            "type": "{ id?: number | string | null, email?: string | null, name?: string | null }[] | null"
+          },
+          {
+            "key": "companies",
+            "optional": true,
+            "type": "JsonValue[] | null"
+          },
+          {
+            "key": "owner_id",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "updated_time",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "count",
+            "optional": true,
+            "type": "number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "engagebay.api.events.create",
+      "shortPath": "events.create",
+      "description": "Add an event to the calendar of a user. Times go in seconds here, although the lists show milliseconds. EngageBay does not say if a linked contact gets an email about it. Bookings through a calendar link do send confirmations and reminders. Automations of the account can start on this.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ name: string, start_time: number | string, end_time: number | string, owner_id: number | string, contact_id?: number | string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "owner_id",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "created_time",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "start_time",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "end_time",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "user_data",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "color",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "user_time_zone",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "subscriber_id",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "source_type",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "contact_ids",
+            "optional": true,
+            "type": "(number | string)[] | null"
+          },
+          {
+            "key": "company_ids",
+            "optional": true,
+            "type": "JsonValue[] | null"
+          },
+          {
+            "key": "deal_ids",
+            "optional": true,
+            "type": "JsonValue[] | null"
+          },
+          {
+            "key": "event_ids",
+            "optional": true,
+            "type": "JsonValue[] | null"
+          },
+          {
+            "key": "subscribers",
+            "optional": true,
+            "type": "JsonValue[] | null"
+          },
+          {
+            "key": "companies",
+            "optional": true,
+            "type": "JsonValue[] | null"
+          },
+          {
+            "key": "deals",
+            "optional": true,
+            "type": "JsonValue[] | null"
+          },
+          {
+            "key": "owner",
+            "optional": true,
+            "type": "{ id?: number | string | null, email?: string | null, name?: string | null } | null"
+          },
+          {
+            "key": "entiy_group_name",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "engagebay.api.events.list",
+      "shortPath": "events.list",
+      "description": "List the calendar events between two times. All times here are in milliseconds. created_time is in seconds.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "start_time",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "end_time",
+            "optional": false,
+            "type": "number | string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id: number | string, owner_id?: number | string | null, created_time?: number | string | null, start_time?: number | string | null, end_time?: number | string | null, user_data?: string | null, color?: string | null, name?: string | null, user_time_zone?: string | null, subscriber_id?: number | string | null, source_type?: string | null, contact_ids?: (number | string)[] | null, company_ids?: JsonValue[] | null, deal_ids?: JsonValue[] | null, event_ids?: JsonValue[] | null, subscribers?: JsonValue[] | null, companies?: JsonValue[] | null, deals?: JsonValue[] | null, owner?: { id?: number | string | null, email?: string | null, name?: string | null } | null, entiy_group_name?: string | null }[]"
+      }
+    },
+    {
+      "path": "engagebay.api.events.listForContact",
+      "shortPath": "events.listForContact",
+      "description": "List the calendar events of a contact, by date. Times are in milliseconds.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "contactId",
+            "optional": false,
+            "type": "number | string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id: number | string, owner_id?: number | string | null, created_time?: number | string | null, start_time?: number | string | null, end_time?: number | string | null, user_data?: string | null, color?: string | null, name?: string | null, user_time_zone?: string | null, subscriber_id?: number | string | null, source_type?: string | null, contact_ids?: (number | string)[] | null, company_ids?: JsonValue[] | null, deal_ids?: JsonValue[] | null, event_ids?: JsonValue[] | null, subscribers?: JsonValue[] | null, companies?: JsonValue[] | null, deals?: JsonValue[] | null, owner?: { id?: number | string | null, email?: string | null, name?: string | null } | null, entiy_group_name?: string | null }[]"
+      }
+    },
+    {
+      "path": "engagebay.api.events.update",
+      "shortPath": "events.update",
+      "description": "Change a calendar event. EngageBay does not say if fields you leave out are kept, and there is no call to read one event. So take the event from events.list and send back every field of it that this call takes: name, owner_id, source_type, created_time, contact_ids, company_ids, deal_ids, event_ids, subscriber_id, color, user_data and user_time_zone. Divide start_time and end_time by 1000 and round down. EngageBay does not say if a linked contact gets an email about it. Bookings through a calendar link do send confirmations and reminders.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ id: number | string, name: string, start_time: number | string, end_time: number | string, owner_id: number | string, source_type: string, created_time: number | string, contact_ids: (number | string)[], company_ids: (number | string)[], deal_ids: (number | string)[], event_ids?: (number | string)[], subscriber_id: number | string | null, color?: string, user_data?: string, user_time_zone?: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "owner_id",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "created_time",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "start_time",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "end_time",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "user_data",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "color",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "user_time_zone",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "subscriber_id",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "source_type",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "contact_ids",
+            "optional": true,
+            "type": "(number | string)[] | null"
+          },
+          {
+            "key": "company_ids",
+            "optional": true,
+            "type": "JsonValue[] | null"
+          },
+          {
+            "key": "deal_ids",
+            "optional": true,
+            "type": "JsonValue[] | null"
+          },
+          {
+            "key": "event_ids",
+            "optional": true,
+            "type": "JsonValue[] | null"
+          },
+          {
+            "key": "subscribers",
+            "optional": true,
+            "type": "JsonValue[] | null"
+          },
+          {
+            "key": "companies",
+            "optional": true,
+            "type": "JsonValue[] | null"
+          },
+          {
+            "key": "deals",
+            "optional": true,
+            "type": "JsonValue[] | null"
+          },
+          {
+            "key": "owner",
+            "optional": true,
+            "type": "{ id?: number | string | null, email?: string | null, name?: string | null } | null"
+          },
+          {
+            "key": "entiy_group_name",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "engagebay.api.forms.addContact",
+      "shortPath": "forms.addContact",
+      "description": "Put a contact on a form, as if they had filled it in. A form can send an email to confirm the address and an automatic answer, and automations can start on it.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "email",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "formId",
+            "optional": false,
+            "type": "number | string",
+            "description": "From forms.list."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "engagebay.api.forms.list",
+      "shortPath": "forms.list",
+      "description": "List the web forms, with their HTML and settings.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id: number | string, name?: string | null, alias_name?: string | null, owner_id?: number | string | null, created_time?: number | string | null, updated_time?: number | string | null, formHtml?: string | null, form_attributes?: string | null, enable_whitelabel?: boolean | null, form_style?: string | null, version?: string | null, incentiveEmail?: { send_incentive?: boolean | null, incentive_email_subject?: string | null, incentive_email_message_one?: string | null } | null, thumbnail?: string | null, formStats?: { id?: number | string | null, formId?: number | string | null, totalVisitors?: number | string | null, uniqueVisitors?: number | string | null, totalContacts?: number | string | null } | null }[]"
+      }
+    },
+    {
+      "path": "engagebay.api.lists.addContact",
+      "shortPath": "lists.addContact",
+      "description": "Add a contact to a static list. Emails that are planned for the list go to the contact too. The API can not take the contact off the list again: people do that in EngageBay. Automations of the account can start on this and message the contact.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "email",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "listId",
+            "optional": false,
+            "type": "number | string",
+            "description": "From lists.list."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "engagebay.api.lists.list",
+      "shortPath": "lists.list",
+      "description": "List the contact lists. A list with rules is a smart list, which EngageBay fills by itself.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ rules?: JsonValue[] | null, or_rules?: JsonValue[] | null, id: number | string, owner_id?: number | string | null, name?: string | null, created_time?: number | string | null, updated_time?: number | string | null, owner?: { id?: number | string | null, email?: string | null, name?: string | null } | null }[]"
+      }
+    },
+    {
+      "path": "engagebay.api.notes.create",
+      "shortPath": "notes.create",
+      "description": "Add a note to a contact, company or deal. The text can be HTML. A name after @ would email that user, so it is refused. Automations of the account can start on this.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ parentId: number | string, subject: string, content?: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "parentId",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "subject",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "content",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "force",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "syncIds",
+            "optional": true,
+            "type": "JsonValue[] | null"
+          },
+          {
+            "key": "owner_id",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "type",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "created_time",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "updated_time",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "source",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "createFollowUpTask",
+            "optional": true,
+            "type": "boolean | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "engagebay.api.products.addToContact",
+      "shortPath": "products.addToContact",
+      "description": "Note on a contact that they have a product. Automations of the account can start on this.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "contactId",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ productId: number | string, isSubscribed: boolean, subscribedOn?: number | string, interval?: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "engagebay.api.products.create",
+      "shortPath": "products.create",
+      "description": "Create a product.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ name: string, price?: number, currency?: string, discount_type?: PERCENTAGE | AMOUNT, discount?: number, description?: string, image_url?: string | \"\", owner_id?: number | string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "image_url",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "created_time",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "updated_time",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "owner_id",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "quantity",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "price",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "discount_type",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "discount",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "currency",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "properties",
+            "optional": true,
+            "type": "JsonValue[] | null"
+          },
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "engagebay.api.products.delete",
+      "shortPath": "products.delete",
+      "description": "Delete a product. Products are not among the records that EngageBay keeps in the Trash, so count on losing it for good.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number | string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "engagebay.api.products.get",
+      "shortPath": "products.get",
+      "description": "Read one product.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number | string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "image_url",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "created_time",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "updated_time",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "owner_id",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "quantity",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "price",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "discount_type",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "discount",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "currency",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "properties",
+            "optional": true,
+            "type": "JsonValue[] | null"
+          },
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "engagebay.api.products.getByName",
+      "shortPath": "products.getByName",
+      "description": "Read the product with a name.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "productName",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "image_url",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "created_time",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "updated_time",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "owner_id",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "quantity",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "price",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "discount_type",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "discount",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "currency",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "properties",
+            "optional": true,
+            "type": "JsonValue[] | null"
+          },
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "engagebay.api.products.list",
+      "shortPath": "products.list",
+      "description": "List products. The last record of a page has the cursor of the next one.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "page_size",
+            "optional": true,
+            "type": "number",
+            "description": "How many to return, 100 at most."
+          },
+          {
+            "key": "sort_key",
+            "optional": true,
+            "type": "created_time | -created_time | updated_time | -updated_time",
+            "description": "A minus in front puts the newest first."
+          },
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "string",
+            "description": "From the last record of the page before. A last record without one means there are no more."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id: number | string, name?: string | null, description?: string | null, image_url?: string | null, created_time?: number | string | null, updated_time?: number | string | null, owner_id?: number | string | null, quantity?: number | string | null, price?: number | string | null, discount_type?: string | null, discount?: number | string | null, currency?: string | null, properties?: JsonValue[] | null, cursor?: string | null }[]"
+      }
+    },
+    {
+      "path": "engagebay.api.products.removeFromContact",
+      "shortPath": "products.removeFromContact",
+      "description": "Take a product off a contact. Its subscription date and interval go with it. The product itself stays.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "contactId",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "productId",
+            "optional": false,
+            "type": "number | string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "engagebay.api.products.replace",
+      "shortPath": "products.replace",
+      "description": "Replace a product. EngageBay empties every field that is left out, so all of them are required: read the product first and send back what stays.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ name: string, price: number, currency: string, discount_type: PERCENTAGE | AMOUNT, discount: number, description: string, image_url: string | \"\", owner_id: number | string, properties: { name: string, value: string, type?: SYSTEM | CUSTOM, field_type?: TEXT | DATE | LIST | CHECKBOX | TEXTAREA | NUMBER | FORMULA | MULTICHECKBOX | URL | CURRENCY | PHONE | FILE | TAX, subtype?: string, is_searchable?: boolean }[], quantity: number | null }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "image_url",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "created_time",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "updated_time",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "owner_id",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "quantity",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "price",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "discount_type",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "discount",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "currency",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "properties",
+            "optional": true,
+            "type": "JsonValue[] | null"
+          },
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "engagebay.api.products.update",
+      "shortPath": "products.update",
+      "description": "Change the name, price, quantity or custom fields of a product. Fields you leave out stay. Nothing can be removed here. For the discount, currency, picture or description use products.replace.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ id: number | string, name?: string, price?: number | string, quantity?: number, properties?: { name: string, value: string, type?: SYSTEM | CUSTOM, field_type?: TEXT | DATE | LIST | CHECKBOX | TEXTAREA | NUMBER | FORMULA | MULTICHECKBOX | URL | CURRENCY | PHONE | FILE | TAX, subtype?: string, is_searchable?: boolean }[] }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "image_url",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "created_time",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "updated_time",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "owner_id",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "quantity",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "price",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "discount_type",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "discount",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "currency",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "properties",
+            "optional": true,
+            "type": "JsonValue[] | null"
+          },
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "engagebay.api.sequences.addContact",
+      "shortPath": "sequences.addContact",
+      "description": "Put a contact into an email sequence. EngageBay then sends them the emails of the sequence by itself. No call takes them out again: that is done in EngageBay.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "email",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "sequenceId",
+            "optional": false,
+            "type": "number | string",
+            "description": "The API does not list sequences, so the person has to give the ID."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "engagebay.api.tags.create",
+      "shortPath": "tags.create",
+      "description": "Add a tag to the account. One that is there already is not added twice.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ tag: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "engagebay.api.tags.list",
+      "shortPath": "tags.list",
+      "description": "List the tags of the account.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ tag: string, assigned_time?: number | string | null, created_time?: number | string | null }[]"
+      }
+    },
+    {
+      "path": "engagebay.api.tasks.create",
+      "shortPath": "tasks.create",
+      "description": "Create a task. The account can be set to email its owner about it. Automations of the account can start on this.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ name: string, type: string, task_milestone: string, description?: string, closed_date?: number | string, is_due?: boolean, owner_id?: number | string, contact_ids?: (number | string)[], company_ids?: (number | string)[], deal_ids?: (number | string)[] }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "owner_id",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "entiy_group_name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "is_due",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "name_sort",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "type",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "created_time",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "updated_time",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "closed_date",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "task_milestone",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "queue_id",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "owner",
+            "optional": true,
+            "type": "{ id?: number | string | null, email?: string | null, name?: string | null } | null"
+          },
+          {
+            "key": "contact_ids",
+            "optional": true,
+            "type": "JsonValue[] | null"
+          },
+          {
+            "key": "company_ids",
+            "optional": true,
+            "type": "JsonValue[] | null"
+          },
+          {
+            "key": "deal_ids",
+            "optional": true,
+            "type": "JsonValue[] | null"
+          },
+          {
+            "key": "task_ids",
+            "optional": true,
+            "type": "JsonValue[] | null"
+          },
+          {
+            "key": "subscribers",
+            "optional": true,
+            "type": "JsonValue[] | null"
+          },
+          {
+            "key": "companies",
+            "optional": true,
+            "type": "JsonValue[] | null"
+          },
+          {
+            "key": "deals",
+            "optional": true,
+            "type": "JsonValue[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "engagebay.api.tasks.delete",
+      "shortPath": "tasks.delete",
+      "description": "Delete a task. It stays in the Trash of EngageBay for 30 days, where people can bring it back. Then it is gone for good.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number | string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "engagebay.api.tasks.get",
+      "shortPath": "tasks.get",
+      "description": "Read one task. closed_date is when it is due, in seconds.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number | string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "owner_id",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "entiy_group_name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "is_due",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "name_sort",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "type",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "created_time",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "updated_time",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "closed_date",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "task_milestone",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "queue_id",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "owner",
+            "optional": true,
+            "type": "{ id?: number | string | null, email?: string | null, name?: string | null } | null"
+          },
+          {
+            "key": "contact_ids",
+            "optional": true,
+            "type": "JsonValue[] | null"
+          },
+          {
+            "key": "company_ids",
+            "optional": true,
+            "type": "JsonValue[] | null"
+          },
+          {
+            "key": "deal_ids",
+            "optional": true,
+            "type": "JsonValue[] | null"
+          },
+          {
+            "key": "task_ids",
+            "optional": true,
+            "type": "JsonValue[] | null"
+          },
+          {
+            "key": "subscribers",
+            "optional": true,
+            "type": "JsonValue[] | null"
+          },
+          {
+            "key": "companies",
+            "optional": true,
+            "type": "JsonValue[] | null"
+          },
+          {
+            "key": "deals",
+            "optional": true,
+            "type": "JsonValue[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "engagebay.api.tasks.list",
+      "shortPath": "tasks.list",
+      "description": "List tasks. closed_date is when a task is due, in seconds. The last record of a page has the cursor of the next one.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "page_size",
+            "optional": true,
+            "type": "number",
+            "description": "How many to return, 100 at most."
+          },
+          {
+            "key": "sort_key",
+            "optional": true,
+            "type": "created_time | -created_time | updated_time | -updated_time",
+            "description": "A minus in front puts the newest first."
+          },
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "string",
+            "description": "From the last record of the page before. A last record without one means there are no more."
+          },
+          {
+            "key": "taskStatus",
+            "optional": true,
+            "type": "string",
+            "description": "One of not_started, in_progress, waiting, completed and deferred, or a status that people added."
+          },
+          {
+            "key": "taskType",
+            "optional": true,
+            "type": "string",
+            "description": "TODO, EMAIL or CALL, or a type that people added. ALL for every type."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id: number | string, owner_id?: number | string | null, entiy_group_name?: string | null, is_due?: boolean | null, name?: string | null, description?: string | null, name_sort?: string | null, type?: string | null, created_time?: number | string | null, updated_time?: number | string | null, closed_date?: number | string | null, task_milestone?: string | null, queue_id?: number | string | null, owner?: { id?: number | string | null, email?: string | null, name?: string | null } | null, contact_ids?: JsonValue[] | null, company_ids?: JsonValue[] | null, deal_ids?: JsonValue[] | null, task_ids?: JsonValue[] | null, subscribers?: JsonValue[] | null, companies?: JsonValue[] | null, deals?: JsonValue[] | null }[]"
+      }
+    },
+    {
+      "path": "engagebay.api.tasks.update",
+      "shortPath": "tasks.update",
+      "description": "Change a task, or set its status. The plugin reads it first and sends it back whole, because EngageBay does not say what happens to fields that are left out. When that read does not show the linked contacts and companies, ask the person for them: without them the links could be lost. The account can be set to email a new owner. Automations of the account can start on this.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ id: number | string, name?: string, type?: string, task_milestone?: string, description?: string, closed_date?: number | string, is_due?: boolean, owner_id?: number | string, contact_ids?: (number | string)[], company_ids?: (number | string)[], deal_ids?: (number | string)[] }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "owner_id",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "entiy_group_name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "is_due",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "name_sort",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "type",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "created_time",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "updated_time",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "closed_date",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "task_milestone",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "queue_id",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "owner",
+            "optional": true,
+            "type": "{ id?: number | string | null, email?: string | null, name?: string | null } | null"
+          },
+          {
+            "key": "contact_ids",
+            "optional": true,
+            "type": "JsonValue[] | null"
+          },
+          {
+            "key": "company_ids",
+            "optional": true,
+            "type": "JsonValue[] | null"
+          },
+          {
+            "key": "deal_ids",
+            "optional": true,
+            "type": "JsonValue[] | null"
+          },
+          {
+            "key": "task_ids",
+            "optional": true,
+            "type": "JsonValue[] | null"
+          },
+          {
+            "key": "subscribers",
+            "optional": true,
+            "type": "JsonValue[] | null"
+          },
+          {
+            "key": "companies",
+            "optional": true,
+            "type": "JsonValue[] | null"
+          },
+          {
+            "key": "deals",
+            "optional": true,
+            "type": "JsonValue[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "engagebay.api.tickets.create",
+      "shortPath": "tickets.create",
+      "description": "Open a ticket for a customer. EngageBay and the automations of the account can email the requester about it.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ requester_name: string, requester_email: string, subject: string, html_body: string, group_id: number | string, assignee_id?: number | string, type?: number, priority?: number, status?: number, tags?: ({ tag: string } | string)[] }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "requester_name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "requester_email",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "subscriber_id",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "subject",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "source",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "created_by",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "priority",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "type",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "assigned_to",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "group_id",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "created_time",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "is_spam",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "updated_time",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "public_notes_count",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "private_notes_count",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "tags",
+            "optional": true,
+            "type": "JsonValue[] | null"
+          },
+          {
+            "key": "reopens_count",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "automationStatus",
+            "optional": true,
+            "type": "JsonValue[] | null"
+          },
+          {
+            "key": "html_body",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "last_note_id",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "subscriber",
+            "optional": true,
+            "type": "{ id?: number | string | null, email?: string | null, name?: string | null } | null"
+          },
+          {
+            "key": "properties",
+            "optional": true,
+            "type": "JsonValue[] | null"
+          },
+          {
+            "key": "references",
+            "optional": true,
+            "type": "string[] | null"
+          },
+          {
+            "key": "forceUpdate",
+            "optional": true,
+            "type": "boolean | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "engagebay.api.tickets.delete",
+      "shortPath": "tickets.delete",
+      "description": "Delete a ticket. Tickets are not among the records that EngageBay keeps in the Trash, so count on losing it for good.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number | string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "engagebay.api.tickets.get",
+      "shortPath": "tickets.get",
+      "description": "Read one ticket.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number | string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "requester_name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "requester_email",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "subscriber_id",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "subject",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "source",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "created_by",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "priority",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "type",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "assigned_to",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "group_id",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "created_time",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "is_spam",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "updated_time",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "public_notes_count",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "private_notes_count",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "tags",
+            "optional": true,
+            "type": "JsonValue[] | null"
+          },
+          {
+            "key": "reopens_count",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "automationStatus",
+            "optional": true,
+            "type": "JsonValue[] | null"
+          },
+          {
+            "key": "html_body",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "last_note_id",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "subscriber",
+            "optional": true,
+            "type": "{ id?: number | string | null, email?: string | null, name?: string | null } | null"
+          },
+          {
+            "key": "properties",
+            "optional": true,
+            "type": "JsonValue[] | null"
+          },
+          {
+            "key": "references",
+            "optional": true,
+            "type": "string[] | null"
+          },
+          {
+            "key": "forceUpdate",
+            "optional": true,
+            "type": "boolean | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "engagebay.api.tickets.list",
+      "shortPath": "tickets.list",
+      "description": "List tickets. The numbers of status, priority and type are not explained in the reference: read a ticket whose state you know. The last record of a page has the cursor of the next one.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "page_size",
+            "optional": true,
+            "type": "number",
+            "description": "How many to return, 100 at most."
+          },
+          {
+            "key": "sort_key",
+            "optional": true,
+            "type": "created_time | -created_time | updated_time | -updated_time",
+            "description": "A minus in front puts the newest first."
+          },
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "string",
+            "description": "From the last record of the page before. A last record without one means there are no more."
+          },
+          {
+            "key": "filter_id",
+            "optional": true,
+            "type": "number | string",
+            "description": "A saved view of tickets. The rows do not show if it was applied."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id: number | string, requester_name?: string | null, requester_email?: string | null, subscriber_id?: number | string | null, subject?: string | null, source?: string | null, created_by?: string | null, status?: number | string | null, priority?: number | string | null, type?: number | string | null, assigned_to?: string | null, group_id?: number | string | null, created_time?: number | string | null, is_spam?: boolean | null, updated_time?: number | string | null, public_notes_count?: number | string | null, private_notes_count?: number | string | null, tags?: JsonValue[] | null, reopens_count?: number | string | null, automationStatus?: JsonValue[] | null, html_body?: string | null, last_note_id?: number | string | null, subscriber?: { id?: number | string | null, email?: string | null, name?: string | null } | null, properties?: JsonValue[] | null, references?: string[] | null, forceUpdate?: boolean | null }[]"
+      }
+    },
+    {
+      "path": "engagebay.api.tracks.create",
+      "shortPath": "tracks.create",
+      "description": "Create a deal track with its milestones, in the order you give them.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ name: string, milestones: { labelName: string, labelActualName: string, probability: number | string, color?: string, isWon?: boolean, isLost?: boolean }[] }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "milestones",
+            "optional": true,
+            "type": "{ labelName?: string | null, labelActualName?: string | null, isWon?: boolean | null, isLost?: boolean | null, color?: string | null, probability?: number | string | null }[] | null"
+          },
+          {
+            "key": "isDefault",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "created_time",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "updated_time",
+            "optional": true,
+            "type": "number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "engagebay.api.tracks.get",
+      "shortPath": "tracks.get",
+      "description": "Read one deal track with its milestones.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number | string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "milestones",
+            "optional": true,
+            "type": "{ labelName?: string | null, labelActualName?: string | null, isWon?: boolean | null, isLost?: boolean | null, color?: string | null, probability?: number | string | null }[] | null"
+          },
+          {
+            "key": "isDefault",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "created_time",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "updated_time",
+            "optional": true,
+            "type": "number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "engagebay.api.tracks.list",
+      "shortPath": "tracks.list",
+      "description": "List the deal tracks (pipelines) with their milestones. Two tracks can have a milestone of the same name.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id: number | string, name?: string | null, milestones?: { labelName?: string | null, labelActualName?: string | null, isWon?: boolean | null, isLost?: boolean | null, color?: string | null, probability?: number | string | null }[] | null, isDefault?: boolean | null, created_time?: number | string | null, updated_time?: number | string | null }[]"
+      }
+    },
+    {
+      "path": "engagebay.api.tracks.update",
+      "shortPath": "tracks.update",
+      "description": "Rename a deal track or change its milestones. A list of milestones replaces the saved one: take it from tracks.get and keep every milestone that has deals. EngageBay does not say what happens to the deals of one that is missing. The plugin reads it first and sends it back whole, because EngageBay does not say what happens to fields that are left out.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ id: number | string, name?: string, milestones?: { labelName: string, labelActualName: string, probability: number | string, color?: string, isWon?: boolean, isLost?: boolean }[] }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "milestones",
+            "optional": true,
+            "type": "{ labelName?: string | null, labelActualName?: string | null, isWon?: boolean | null, isLost?: boolean | null, color?: string | null, probability?: number | string | null }[] | null"
+          },
+          {
+            "key": "isDefault",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "created_time",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "updated_time",
+            "optional": true,
+            "type": "number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "engagebay.api.users.getProfile",
+      "shortPath": "users.getProfile",
+      "description": "Read whose key this connection uses.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "email",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "engagebay.api.users.list",
+      "shortPath": "users.list",
+      "description": "List the users of the account. Records and tasks belong to one of them.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id: number | string, domain_id?: number | string | null, email?: string | null, name?: string | null, created_time?: number | string | null, updated_time?: number | string | null, is_admin?: boolean | null, is_verified?: boolean | null, is_owner?: boolean | null, job_title?: string | null, role?: string | null, phone_number?: string | null, language?: string | null, time_zone?: string | null, time_zone_offset?: number | string | null, loggedin_time?: number | string | null, is_signup_process_completed?: boolean | null, profile_img_url?: string | null, category?: string | null, signupSource?: string | null, domainId?: number | string | null }[]"
+      }
+    }
+  ],
+  "webhooks": [],
+  "db": []
+}

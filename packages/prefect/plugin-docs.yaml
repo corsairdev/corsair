@@ -1,0 +1,1366 @@
+displayName: Prefect
+domain: prefect.io
+description: Watch Prefect Cloud flow runs, read their logs, start deployments, and manage schedules, work pools and automations.
+category: developer
+readmeAuthLine: In Prefect Cloud, open your profile, then API keys, and create one. A service account key works too. Then
+  open the workspace in your browser and copy its address.
+recommendedAuth: api_key
+connect:
+  fields:
+    api_key:
+      label: API key
+      required: true
+    workspace:
+      label: Workspace address
+      required: true
+      example: https://app.prefect.cloud/account/0d4e5ab6-8f9e-4a7b-9c1d-2e3f4a5b6c7d/workspace/7c9e6679-7425-40de-944b-e07fc1f90ae7/dashboard
+  check:
+    op: flows.list
+overviewNote: 'In Prefect Cloud, open your profile, then API keys, and create one. A service account key works too. Then open
+  the workspace in your browser and copy its address.
+
+
+  One connection covers one workspace. The address holds the account and workspace IDs, so any page of the workspace works.
+
+
+  Start with deployments.list to find what can run, then deployments.run to start it. Follow the run with flowRuns.get and
+  logs.list. To stop a run, use flowRuns.setState with type `CANCELLING`. That is a request: a worker has to act on it.
+
+
+  Most lists take `limit` and `offset` in the body, and return at most 200 rows, also when you leave `limit` out. Some return
+  fewer: each operation says so. An empty list can mean a mistyped name or ID in the filter, because one that matches nothing
+  gives no error. Filters look like `{"flow_runs":{"state":{"type":{"any_":["FAILED"]}}}}`. events.list, resources.list and
+  assets.search return `next_page` instead: pass it to the matching nextPage call.
+
+
+  Prefect shows secret block fields as asterisks. This plugin never asks for the real values.
+
+
+  A key can do what its owner''s role allows. Teams, service accounts, roles, SLAs and audit events depend on your Prefect
+  plan.
+
+
+  [API reference](https://docs.prefect.io/v3/api-ref/rest-api/cloud)'
+examples:
+  read:
+    path: flows.list
+    title: Check the connection
+    args: {}
+apiExamples:
+  account.get:
+    args: {}
+  account.update:
+    args:
+      body:
+        name: Acme Data
+        billing_email: billing@example.org
+  account.getSettings:
+    args: {}
+  account.updateSettings:
+    args:
+      body:
+        ai_log_summaries: true
+  account.listDomains:
+    args: {}
+  account.replaceDomains:
+    args:
+      body:
+        domain_names:
+        - example.org
+  account.getUsageLimits:
+    args: {}
+  account.getUsage:
+    args: {}
+  rateLimits.getStatus:
+    args: {}
+  rateLimits.getUsage:
+    args: {}
+  rateLimits.getApiUsage:
+    args:
+      since: '2026-12-01T10:00:00Z'
+      until: '2026-12-01T10:00:00Z'
+      group_by: sample
+  rateLimits.getEventUsage:
+    args:
+      since: '2026-12-01T10:00:00Z'
+      until: '2026-12-01T10:00:00Z'
+      group_by: sample
+  rateLimits.listAllocations:
+    args: {}
+  rateLimits.saveAllocations:
+    args:
+      body:
+        allocations:
+        - workspace_id: 7c9e6679-7425-40de-944b-e07fc1f90ae7
+          rate_limit_percentage: 40
+  billing.get:
+    args: {}
+  billing.getRestrictions:
+    args: {}
+  billing.getAlertThresholds:
+    args: {}
+  billing.saveAlertThresholds:
+    args:
+      body:
+        alert_kind: credit_balance
+        thresholds:
+        - 50
+        - 10
+  billing.updateSlots:
+    args:
+      body:
+        additional_user_slots: 2
+        additional_workspace_slots: 0
+  teams.list:
+    args:
+      body:
+        limit: 50
+        offset: 0
+  teams.get:
+    args:
+      id: 9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d
+  teams.create:
+    args:
+      body:
+        name: Data platform
+        description: Runs the pipelines
+  teams.update:
+    args:
+      id: 9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d
+      body:
+        name: Data platform
+        description: Runs the pipelines
+  teams.remove:
+    args:
+      id: 9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d
+  teams.addMembers:
+    args:
+      id: 9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d
+      body:
+        members:
+        - member_id: 3b1f8e40-2f4c-4d57-8f43-5ad0f2e7c911
+          member_type: user
+  teams.removeMember:
+    args:
+      team_id: 9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d
+      actor_id: 3b1f8e40-2f4c-4d57-8f43-5ad0f2e7c911
+  members.list:
+    args:
+      body:
+        limit: 50
+        offset: 0
+  members.count:
+    args:
+      body: {}
+  members.get:
+    args:
+      id: 9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d
+  members.getByUser:
+    args:
+      user_id: 9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d
+  members.getByServiceAccount:
+    args:
+      bot_id: 9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d
+  members.updateRole:
+    args:
+      id: 9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d
+      body:
+        account_role_id: 3b1f8e40-2f4c-4d57-8f43-5ad0f2e7c911
+  members.setActive:
+    args:
+      id: 9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d
+      body:
+        active: false
+  members.remove:
+    args:
+      id: 9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d
+  accountRoles.list:
+    args:
+      body:
+        limit: 50
+        offset: 0
+  accountRoles.get:
+    args:
+      id: 9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d
+  invitations.list:
+    args:
+      body:
+        limit: 50
+        offset: 0
+  invitations.get:
+    args:
+      id: 9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d
+  invitations.create:
+    args:
+      body:
+      - email: sam@example.org
+        account_role_id: 3b1f8e40-2f4c-4d57-8f43-5ad0f2e7c911
+  invitations.revoke:
+    args:
+      id: 9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d
+  serviceAccounts.list:
+    args:
+      body:
+        limit: 50
+        offset: 0
+  serviceAccounts.get:
+    args:
+      id: 9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d
+  serviceAccounts.create:
+    args:
+      body:
+        name: ci
+        api_key_expiration: '2027-12-01T00:00:00Z'
+        account_role_id: 3b1f8e40-2f4c-4d57-8f43-5ad0f2e7c911
+  serviceAccounts.update:
+    args:
+      id: 9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d
+      body:
+        name: ci-deploys
+  serviceAccounts.remove:
+    args:
+      id: 9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d
+  serviceAccounts.rotateKey:
+    args:
+      id: 9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d
+      body:
+        old_key_expires_in_seconds: 3600
+  serviceAccounts.listKeys:
+    args:
+      id: 9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d
+  serviceAccounts.removeKey:
+    args:
+      id: 9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d
+      api_key_id: 3b1f8e40-2f4c-4d57-8f43-5ad0f2e7c911
+  workspaces.list:
+    args:
+      body:
+        limit: 50
+        offset: 0
+  workspaces.get:
+    args: {}
+  workspaces.create:
+    args:
+      body:
+        name: Staging
+        handle: staging
+        description: Tests before production
+  workspaces.update:
+    args:
+      body:
+        description: Production pipelines
+  workspaces.getSettings:
+    args: {}
+  workspaces.updateSettings:
+    args:
+      body:
+        inherit_default_result_storage: false
+        default_result_storage_block_id: 9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d
+  workspaceRoles.list:
+    args:
+      body:
+        limit: 50
+        offset: 0
+  workspaceRoles.get:
+    args:
+      id: 9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d
+  workspaceRoles.create:
+    args:
+      body:
+        name: Operator
+        scopes:
+        - see_flows
+        - run_deployments
+  workspaceRoles.update:
+    args:
+      id: 9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d
+      body:
+        scopes:
+        - see_flows
+        - run_deployments
+        - run_flows
+  workspaceRoles.remove:
+    args:
+      id: 9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d
+  workspaceRoles.listScopes:
+    args: {}
+  access.listUsers:
+    args:
+      body:
+        limit: 50
+        offset: 0
+  access.saveUser:
+    args:
+      body:
+      - user_id: 9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d
+        workspace_role_id: 3b1f8e40-2f4c-4d57-8f43-5ad0f2e7c911
+  access.removeUser:
+    args:
+      id: 9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d
+  access.listServiceAccounts:
+    args:
+      body:
+        limit: 50
+        offset: 0
+  access.saveServiceAccount:
+    args:
+      body:
+      - bot_id: 9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d
+        workspace_role_id: 3b1f8e40-2f4c-4d57-8f43-5ad0f2e7c911
+  access.removeServiceAccount:
+    args:
+      id: 9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d
+  access.listTeams:
+    args:
+      body:
+        limit: 50
+        offset: 0
+  access.saveTeams:
+    args:
+      body:
+      - team_id: 9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d
+        workspace_role_id: 3b1f8e40-2f4c-4d57-8f43-5ad0f2e7c911
+  access.removeTeam:
+    args:
+      team_id: 9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d
+  me.get:
+    args: {}
+  me.listAccounts:
+    args: {}
+  me.listWorkspaces:
+    args: {}
+  me.listScopes:
+    args: {}
+  flows.list:
+    args:
+      body:
+        deployments:
+          id:
+            any_:
+            - 9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d
+        flow_runs:
+          state:
+            type:
+              any_:
+              - FAILED
+        sort: NAME_ASC
+        limit: 50
+        offset: 0
+  flows.count:
+    args:
+      body:
+        deployments:
+          id:
+            any_:
+            - 9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d
+        flow_runs:
+          state:
+            type:
+              any_:
+              - FAILED
+  flows.get:
+    args:
+      id: 9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d
+  flows.getByName:
+    args:
+      name: daily-etl
+  flows.create:
+    args:
+      body:
+        name: daily-etl
+        tags:
+        - etl
+  flows.update:
+    args:
+      id: 9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d
+      body:
+        tags:
+        - etl
+        - daily
+  flows.archive:
+    args:
+      id: 9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d
+  flows.unarchive:
+    args:
+      id: 9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d
+  flows.remove:
+    args:
+      id: 9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d
+  flows.archiveMany:
+    args:
+      body:
+        flows:
+          name:
+            any_:
+            - old-etl
+        limit: 20
+  flows.unarchiveMany:
+    args:
+      body:
+        flows:
+          name:
+            any_:
+            - old-etl
+        limit: 20
+  flows.removeMany:
+    args:
+      body:
+        flows:
+          name:
+            any_:
+            - old-etl
+        limit: 20
+  deployments.list:
+    args:
+      body:
+        deployments:
+          id:
+            any_:
+            - 9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d
+        flow_runs:
+          state:
+            type:
+              any_:
+              - FAILED
+        sort: CREATED_DESC
+        limit: 50
+        offset: 0
+  deployments.count:
+    args:
+      body:
+        deployments:
+          id:
+            any_:
+            - 9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d
+        flow_runs:
+          state:
+            type:
+              any_:
+              - FAILED
+  deployments.get:
+    args:
+      id: 9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d
+  deployments.getByName:
+    args:
+      flow_name: daily-etl
+      deployment_name: production
+  deployments.run:
+    args:
+      id: 9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d
+      body:
+        parameters:
+          date: '2026-12-01'
+        tags:
+        - manual
+        idempotency_key: etl-2026-12-01
+  deployments.runMany:
+    args:
+      id: 9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d
+      body:
+      - parameters:
+          date: '2026-12-01'
+        idempotency_key: etl-2026-12-01
+      - parameters:
+          date: '2026-12-02'
+        idempotency_key: etl-2026-12-02
+  deployments.create:
+    args:
+      body:
+        name: production
+        flow_id: 9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d
+        work_pool_name: my-pool
+        entrypoint: flows/etl.py:daily_etl
+        parameters:
+          full: false
+        schedules:
+        - active: true
+          schedule:
+            cron: 0 6 * * *
+            timezone: America/New_York
+        tags:
+        - etl
+  deployments.update:
+    args:
+      id: 9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d
+      body:
+        parameters:
+          full: true
+        concurrency_limit: 1
+  deployments.pause:
+    args:
+      id: 9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d
+  deployments.resume:
+    args:
+      id: 9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d
+  deployments.remove:
+    args:
+      id: 9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d
+  deployments.removeMany:
+    args:
+      body:
+        deployments:
+          name:
+            any_:
+            - old-etl
+        limit: 20
+  deployments.scheduleRuns:
+    args:
+      id: 9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d
+      body:
+        start_time: '2026-12-01T00:00:00Z'
+        end_time: '2026-12-03T00:00:00Z'
+        max_runs: 5
+  deployments.branch:
+    args:
+      id: 9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d
+      body:
+        branch: new-source
+        options:
+          schedule_handling: remove
+  schedules.list:
+    args:
+      id: 9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d
+  schedules.create:
+    args:
+      id: 9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d
+      body:
+      - active: true
+        schedule:
+          cron: 0 6 * * *
+          timezone: America/New_York
+  schedules.update:
+    args:
+      id: 9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d
+      schedule_id: 3b1f8e40-2f4c-4d57-8f43-5ad0f2e7c911
+      body:
+        active: false
+  schedules.remove:
+    args:
+      id: 9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d
+      schedule_id: 3b1f8e40-2f4c-4d57-8f43-5ad0f2e7c911
+  deploymentVersions.list:
+    args:
+      id: 9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d
+      body:
+        page: 1
+        limit: 50
+  deploymentVersions.get:
+    args:
+      id: 9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d
+      version_id: 3b1f8e40-2f4c-4d57-8f43-5ad0f2e7c911
+  deploymentVersions.promote:
+    args:
+      id: 9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d
+      version_id: 3b1f8e40-2f4c-4d57-8f43-5ad0f2e7c911
+      body:
+        reason: Rolled back a bad release
+  deploymentVersions.remove:
+    args:
+      id: 9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d
+      version_id: 3b1f8e40-2f4c-4d57-8f43-5ad0f2e7c911
+  deployments.getAccess:
+    args:
+      id: 9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d
+  deployments.replaceAccess:
+    args:
+      id: 9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d
+      body:
+        access_control:
+          manage_actor_ids:
+          - 9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d
+          run_actor_ids:
+          - 9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d
+          view_actor_ids:
+          - '*'
+  flowRuns.list:
+    args:
+      body:
+        deployments:
+          id:
+            any_:
+            - 9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d
+        flow_runs:
+          state:
+            type:
+              any_:
+              - FAILED
+        sort: START_TIME_DESC
+        limit: 50
+        offset: 0
+  flowRuns.count:
+    args:
+      body:
+        deployments:
+          id:
+            any_:
+            - 9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d
+        flow_runs:
+          state:
+            type:
+              any_:
+              - FAILED
+  flowRuns.get:
+    args:
+      id: 9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d
+  flowRuns.getHistory:
+    args:
+      body:
+        history_start: '2026-12-01T00:00:00Z'
+        history_end: '2026-12-08T00:00:00Z'
+        history_interval_seconds: 86400
+  flowRuns.getLateness:
+    args:
+      body:
+        deployments:
+          id:
+            any_:
+            - 9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d
+        flow_runs:
+          state:
+            type:
+              any_:
+              - FAILED
+  flowRuns.getGraph:
+    args:
+      id: 9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d
+  flowRuns.listArtifacts:
+    args:
+      id: 9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d
+  flowRuns.listEvents:
+    args:
+      flow_run_id: 9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d
+  flowRuns.listStates:
+    args:
+      flow_run_id: 9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d
+  flowRuns.update:
+    args:
+      id: 9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d
+      body:
+        parameters:
+          date: '2026-12-02'
+  flowRuns.updateDetails:
+    args:
+      id: 9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d
+      body:
+        name: backfill-1
+        tags:
+        - backfill
+  flowRuns.updateLabels:
+    args:
+      id: 9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d
+      body:
+        team: data
+  flowRuns.setState:
+    args:
+      id: 9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d
+      body:
+        state:
+          type: CANCELLING
+          message: Stopped by Corsair
+  flowRuns.setStateMany:
+    args:
+      body:
+        flow_runs:
+          state:
+            type:
+              any_:
+              - SCHEDULED
+          tags:
+            all_:
+            - backfill
+        state:
+          type: CANCELLING
+          message: Stopped by Corsair
+        limit: 50
+  flowRuns.resume:
+    args:
+      id: 9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d
+      body:
+        run_input:
+          approved: true
+  flowRuns.remove:
+    args:
+      id: 9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d
+  flowRuns.removeMany:
+    args:
+      body:
+        flow_runs:
+          state:
+            type:
+              any_:
+              - CANCELLED
+          start_time:
+            before_: '2026-01-01T00:00:00Z'
+        limit: 50
+  flowRunInputs.list:
+    args:
+      id: 9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d
+      body:
+        prefix: approval
+        limit: 10
+  flowRunInputs.get:
+    args:
+      id: 9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d
+      key: approval
+  flowRunInputs.create:
+    args:
+      id: 9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d
+      body:
+        key: approval
+        value: '{"approved":true}'
+  flowRunInputs.remove:
+    args:
+      id: 9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d
+      key: approval
+  flowRuns.getTokenUsage:
+    args:
+      body:
+        flow_run_ids:
+        - 9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d
+  taskRuns.list:
+    args:
+      body:
+        deployments:
+          id:
+            any_:
+            - 9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d
+        flow_runs:
+          state:
+            type:
+              any_:
+              - FAILED
+        sort: EXPECTED_START_TIME_DESC
+        limit: 50
+        offset: 0
+  taskRuns.count:
+    args:
+      body:
+        deployments:
+          id:
+            any_:
+            - 9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d
+        flow_runs:
+          state:
+            type:
+              any_:
+              - FAILED
+  taskRuns.get:
+    args:
+      id: 9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d
+  taskRuns.getHistory:
+    args:
+      body:
+        history_start: '2026-12-01T00:00:00Z'
+        history_end: '2026-12-08T00:00:00Z'
+        history_interval_seconds: 86400
+  taskRuns.listArtifacts:
+    args:
+      id: 9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d
+  taskRuns.listStates:
+    args:
+      task_run_id: 9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d
+  taskRuns.rename:
+    args:
+      id: 9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d
+      body:
+        name: load-orders
+  taskRuns.remove:
+    args:
+      id: 9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d
+  logs.list:
+    args:
+      body:
+        logs:
+          flow_run_id:
+            any_:
+            - 9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d
+          level:
+            ge_: 30
+        sort: TIMESTAMP_ASC
+        limit: 50
+        offset: 0
+  logs.summarize:
+    args:
+      flow_run_id: 9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d
+  traces.get:
+    args:
+      trace_id: 4bf92f3577b34da6a3ce929d0e0e4736
+  traces.findByRun:
+    args:
+      run_id: 9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d
+  metrics.getFlowRun:
+    args:
+      flow_run_id: 9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d
+  metrics.listFlowRunNames:
+    args:
+      flow_run_id: 9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d
+  managedExecution.getUsage:
+    args: {}
+  managedExecution.get:
+    args: {}
+  artifacts.list:
+    args:
+      body:
+        limit: 50
+        offset: 0
+  artifacts.listLatest:
+    args:
+      body:
+        limit: 50
+        offset: 0
+  artifacts.count:
+    args:
+      body: {}
+  artifacts.get:
+    args:
+      id: 9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d
+  artifacts.getLatest:
+    args:
+      key: daily-report
+  artifacts.create:
+    args:
+      body:
+        key: daily-report
+        type: markdown
+        data: '# 14 rows loaded'
+        description: Morning load
+  artifacts.update:
+    args:
+      id: 9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d
+      body:
+        description: Morning load, checked
+  artifacts.remove:
+    args:
+      id: 9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d
+  workPools.list:
+    args:
+      body:
+        limit: 50
+        offset: 0
+  workPools.count:
+    args:
+      body: {}
+  workPools.get:
+    args:
+      name: my-pool
+  workPools.listTypes:
+    args: {}
+  workPools.create:
+    args:
+      body:
+        name: my-pool
+        type: docker
+        concurrency_limit: 10
+  workPools.update:
+    args:
+      name: my-pool
+      body:
+        is_paused: true
+  workPools.remove:
+    args:
+      name: my-pool
+  workPools.getConcurrency:
+    args:
+      name: my-pool
+      body:
+        page: 1
+        limit: 50
+  workPools.getAccess:
+    args:
+      name: my-pool
+  workPools.replaceAccess:
+    args:
+      name: my-pool
+      body:
+        access_control:
+          manage_actor_ids:
+          - 9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d
+          run_actor_ids:
+          - 9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d
+          view_actor_ids:
+          - '*'
+  workers.list:
+    args:
+      work_pool_name: my-pool
+      body:
+        limit: 50
+        offset: 0
+  workers.remove:
+    args:
+      work_pool_name: my-pool
+      name: worker-1
+  workQueues.list:
+    args:
+      work_pool_name: my-pool
+      body:
+        limit: 50
+        offset: 0
+  workQueues.get:
+    args:
+      work_pool_name: my-pool
+      name: high
+  workQueues.create:
+    args:
+      work_pool_name: my-pool
+      body:
+        name: high
+        priority: 1
+        concurrency_limit: 5
+  workQueues.update:
+    args:
+      work_pool_name: my-pool
+      name: high
+      body:
+        is_paused: true
+  workQueues.remove:
+    args:
+      work_pool_name: my-pool
+      name: high
+  workQueues.getStatus:
+    args:
+      id: 9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d
+  automations.list:
+    args:
+      body:
+        limit: 50
+        offset: 0
+  automations.count:
+    args:
+      body: {}
+  automations.get:
+    args:
+      id: 9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d
+  automations.listByResource:
+    args:
+      resource_id: prefect.deployment.9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d
+  automations.create:
+    args:
+      body:
+        name: Tell us when the load fails
+        trigger:
+          type: event
+          posture: Reactive
+          expect:
+          - prefect.flow-run.Failed
+          match:
+            prefect.resource.id: prefect.flow-run.*
+          threshold: 1
+          within: 0
+        actions:
+        - type: send-notification
+          block_document_id: 9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d
+          subject: Load failed
+          body: '{{ flow_run.name }} failed'
+        enabled: true
+  automations.replace:
+    args:
+      id: 9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d
+      body:
+        name: Tell us when the load fails
+        trigger:
+          type: event
+          posture: Reactive
+          expect:
+          - prefect.flow-run.Failed
+          match:
+            prefect.resource.id: prefect.flow-run.*
+          threshold: 1
+          within: 0
+        actions:
+        - type: send-notification
+          block_document_id: 9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d
+          subject: Load failed
+          body: '{{ flow_run.name }} failed'
+        enabled: true
+  automations.setEnabled:
+    args:
+      id: 9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d
+      body:
+        enabled: false
+  automations.remove:
+    args:
+      id: 9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d
+  managedAutomations.list:
+    args: {}
+  managedAutomations.listTypes:
+    args: {}
+  managedAutomations.save:
+    args:
+      automation_type: run-notifications-failed
+      body:
+        enabled: true
+  managedAutomations.remove:
+    args:
+      automation_type: run-notifications-failed
+  slas.list:
+    args:
+      body:
+        limit: 50
+        offset: 0
+  slas.get:
+    args:
+      sla_id: 9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d
+  slas.create:
+    args:
+      body:
+        name: Done in an hour
+        duration: 3600
+        severity: high
+        owner_resource: prefect.deployment.9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d
+  slas.setEnabled:
+    args:
+      sla_id: 9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d
+      body:
+        enabled: false
+  slas.remove:
+    args:
+      sla_id: 9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d
+  webhooks.list:
+    args:
+      body:
+        limit: 50
+        offset: 0
+  webhooks.get:
+    args:
+      webhook_id: 9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d
+  webhooks.create:
+    args:
+      body:
+        name: GitHub pushes
+        template: '{"event":"github.push","resource":{"prefect.resource.id":"github.{{ body.repository.id }}"}}'
+        service_account_id: 3b1f8e40-2f4c-4d57-8f43-5ad0f2e7c911
+        enabled: true
+  webhooks.replace:
+    args:
+      webhook_id: 9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d
+      body:
+        name: GitHub pushes
+        template: '{"event":"github.push","resource":{"prefect.resource.id":"github.{{ body.repository.id }}"}}'
+        service_account_id: 3b1f8e40-2f4c-4d57-8f43-5ad0f2e7c911
+        enabled: true
+  webhooks.setEnabled:
+    args:
+      webhook_id: 9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d
+      body:
+        enabled: false
+  webhooks.rotate:
+    args:
+      webhook_id: 9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d
+  webhooks.remove:
+    args:
+      webhook_id: 9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d
+  events.list:
+    args:
+      body:
+        filter:
+          occurred:
+            since: '2026-12-01T00:00:00Z'
+            until: '2026-12-02T00:00:00Z'
+          event:
+            prefix:
+            - prefect.flow-run.
+        limit: 50
+  events.nextPage:
+    args:
+      pageToken: eyJwYWdlIjoyfQ
+  events.count:
+    args:
+      countable: day
+      body:
+        time_unit: day
+        time_interval: 1
+        filter:
+          occurred:
+            since: '2026-12-01T00:00:00Z'
+            until: '2026-12-02T00:00:00Z'
+          event:
+            prefix:
+            - prefect.flow-run.
+  events.listAccount:
+    args:
+      body:
+        filter:
+          occurred:
+            since: '2026-12-01T00:00:00Z'
+            until: '2026-12-02T00:00:00Z'
+          event:
+            prefix:
+            - prefect.flow-run.
+        limit: 50
+  events.nextAccountPage:
+    args:
+      pageToken: eyJwYWdlIjoyfQ
+  events.create:
+    args:
+      body:
+      - id: 9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d
+        occurred: '2026-12-01T10:00:00Z'
+        event: orders.loaded
+        resource:
+          prefect.resource.id: orders.2026-12-01
+        payload:
+          rows: 14
+  tags.list:
+    args: {}
+  tags.remove:
+    args:
+      tag: old
+  resources.list:
+    args:
+      body:
+        limit: 50
+  resources.nextPage:
+    args:
+      pageToken: eyJwYWdlIjoyfQ
+  assets.list:
+    args: {}
+  assets.get:
+    args:
+      key: s3://bucket/orders
+  assets.search:
+    args:
+      body:
+        limit: 50
+  assets.nextPage:
+    args:
+      pageToken: eyJwYWdlIjoyfQ
+  assets.getNeighbors:
+    args:
+      key: s3://bucket/orders
+  assets.listMaterializations:
+    args:
+      key: s3://bucket/orders
+  assets.remove:
+    args:
+      key: s3://bucket/orders
+  variables.list:
+    args:
+      body:
+        limit: 50
+        offset: 0
+  variables.count:
+    args:
+      body: {}
+  variables.getByName:
+    args:
+      name: batch_size
+  variables.get:
+    args:
+      id: 9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d
+  variables.create:
+    args:
+      body:
+        name: batch_size
+        value: 500
+        tags:
+        - etl
+  variables.update:
+    args:
+      id: 9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d
+      body:
+        value: 1000
+  variables.updateByName:
+    args:
+      name: batch_size
+      body:
+        value: 1000
+  variables.remove:
+    args:
+      id: 9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d
+  variables.removeByName:
+    args:
+      name: batch_size
+  concurrencyLimits.list:
+    args:
+      body:
+        limit: 50
+        offset: 0
+  concurrencyLimits.get:
+    args:
+      id_or_name: warehouse
+  concurrencyLimits.create:
+    args:
+      body:
+        name: warehouse
+        limit: 5
+  concurrencyLimits.update:
+    args:
+      id_or_name: warehouse
+      body:
+        active_slots: 0
+  concurrencyLimits.remove:
+    args:
+      id_or_name: warehouse
+  tagLimits.list:
+    args:
+      body:
+        limit: 50
+        offset: 0
+  tagLimits.get:
+    args:
+      tag: database
+  tagLimits.save:
+    args:
+      body:
+        tag: database
+        concurrency_limit: 10
+  tagLimits.reset:
+    args:
+      tag: database
+      body: {}
+  tagLimits.remove:
+    args:
+      tag: database
+  blockTypes.list:
+    args:
+      body:
+        limit: 50
+        offset: 0
+  blockTypes.get:
+    args:
+      slug: slack-webhook
+  blockTypes.listSchemas:
+    args:
+      body:
+        limit: 50
+        offset: 0
+  blocks.list:
+    args:
+      body:
+        block_types:
+          slug:
+            any_:
+            - slack-webhook
+        limit: 50
+        offset: 0
+  blocks.count:
+    args:
+      body: {}
+  blocks.get:
+    args:
+      id: 9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d
+  blocks.getByName:
+    args:
+      slug: slack-webhook
+      block_document_name: alerts
+  blocks.create:
+    args:
+      body:
+        name: alerts
+        block_type_id: 9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d
+        block_schema_id: 3b1f8e40-2f4c-4d57-8f43-5ad0f2e7c911
+        data:
+          url: https://hooks.example.org/T0/B0
+  blocks.update:
+    args:
+      id: 9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d
+      body:
+        data:
+          url: https://hooks.example.org/T0/B1
+        merge_existing_data: true
+  blocks.remove:
+    args:
+      id: 9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d
+  blocks.getAccess:
+    args:
+      id: 9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d
+  blocks.replaceAccess:
+    args:
+      id: 9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d
+      body:
+        access_control:
+          manage_actor_ids:
+          - 9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d
+          view_actor_ids:
+          - '*'
+  savedSearches.list:
+    args:
+      body:
+        limit: 50
+        offset: 0
+  savedSearches.save:
+    args:
+      body:
+        name: Failed today
+        filters:
+        - object: flow_run
+          property: state
+          type: state
+          operation: any_
+          value:
+          - FAILED
+  savedSearches.remove:
+    args:
+      id: 9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d
+  publications.list:
+    args: {}
+  publications.get:
+    args:
+      publication_id: 9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d
+  publications.listSubscribers:
+    args:
+      publication_id: 9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d
+  publications.create:
+    args:
+      body:
+        event:
+        - orders.loaded
+  publications.update:
+    args:
+      publication_id: 9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d
+      body:
+        enabled: false
+  publications.remove:
+    args:
+      publication_id: 9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d
+  subscriptions.list:
+    args: {}
+  subscriptions.get:
+    args:
+      subscription_id: 9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d
+  subscriptions.create:
+    args:
+      body:
+        publication_id: 9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d
+        event:
+        - orders.loaded
+  subscriptions.update:
+    args:
+      subscription_id: 9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d
+      body:
+        enabled: false
+  subscriptions.remove:
+    args:
+      subscription_id: 9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d
+  agentSessions.list:
+    args:
+      body:
+        limit: 50
+  agentSessions.getSummary:
+    args:
+      session_id: 9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d
+  agentSessions.getStatus:
+    args:
+      session_id: 9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d
+  agentSessions.listActivity:
+    args:
+      session_id: 9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d
+  executionPlans.listRuns:
+    args:
+      body:
+        range:
+          start: '2026-12-01T00:00:00Z'
+          end: '2026-12-08T00:00:00Z'
+        filters:
+          workflow_ids:
+          - 9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d
+        limit: 50
+  executionPlans.countRuns:
+    args:
+      body:
+        range:
+          start: '2026-12-01T00:00:00Z'
+          end: '2026-12-08T00:00:00Z'
+        filters:
+          workflow_ids:
+          - 9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d

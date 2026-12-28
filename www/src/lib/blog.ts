@@ -5,6 +5,7 @@ import { unstable_cache } from 'next/cache';
 import { db } from '@/db';
 import { blogPost } from '@/db/blog-schema';
 import { postImages } from '@/lib/blog-blocks';
+import { draftOf } from '@/lib/blog-draft';
 import type { BlogFaq } from '@/lib/blog-seo';
 
 export type BlogPostMeta = {
@@ -175,10 +176,10 @@ export async function getPostBySlug(slug: string): Promise<BlogPost | null> {
 	)();
 }
 
-/** A post as it is saved now, a draft too. Only for its preview. */
+/** A post as it was last saved, with what is only a draft. Only for its preview. */
 export async function getSavedPost(slug: string): Promise<BlogPost | null> {
 	const [row] = await db.select().from(blogPost).where(eq(blogPost.slug, slug));
-	return row ? toPost(row) : null;
+	return row ? toPost(draftOf(row) ?? row) : null;
 }
 
 /** The posts to build ahead of time. */

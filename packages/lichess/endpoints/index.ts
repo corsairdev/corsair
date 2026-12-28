@@ -305,6 +305,7 @@ const operations = {
 		({ username, ...query }) => ({
 			path: `api/team/of/${segment(username)}`,
 			query,
+			auth: true,
 		}),
 		'read',
 	),

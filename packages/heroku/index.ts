@@ -10,6 +10,7 @@ import type {
 	RequiredPluginEndpointMeta,
 } from 'corsair/core';
 import { AuthMissingError, getOAuthAccessToken } from 'corsair/core';
+import { resolveManagedAccessToken } from 'corsair/hub';
 import { endpointMeta, endpointSchemas, endpoints } from './endpoints';
 import { errorHandlers } from './error-handlers';
 import { HerokuSchema } from './schema';
@@ -25,11 +26,17 @@ import {
 export const herokuAuthConfig = {
 	api_key: {},
 	oauth_2: {},
+	managed: {},
 } as const satisfies PluginAuthConfig;
 
 export type HerokuPluginOptions = {
-	authType?: PickAuth<'api_key' | 'oauth_2'>;
-	/** Heroku API key. A stored account key takes precedence. */
+	/**
+	 * `api_key` (default): an account's own API key. `oauth_2`: people sign in
+	 * through your own Heroku OAuth client. `managed`: they sign in through
+	 * Corsair Hub, which holds the client and renews the token.
+	 */
+	authType?: PickAuth<'api_key' | 'oauth_2' | 'managed'>;
+	/** Heroku API key. A stored account key takes precedence. `managed` ignores it. */
 	key?: string;
 	/** Fallback signing secret for the default tenant without an explicit account. */
 	webhookSecret?: string;
@@ -135,6 +142,17 @@ export function heroku<const T extends HerokuPluginOptions>(
 				return secret;
 			}
 			if (source !== 'endpoint') return '';
+			// Corsair's Heroku client issued the token. A missing connection never
+			// falls back to the key option, which is someone's own account.
+			if (options.authType === 'managed' || ctx.authType === 'managed') {
+				if (ctx.authType !== 'managed' || !ctx.keys)
+					throw new AuthMissingError('heroku', 'managed');
+				const token = await storedValue(() =>
+					resolveManagedAccessToken(ctx, 'heroku'),
+				);
+				if (!token) throw new AuthMissingError('heroku', 'managed');
+				return token;
+			}
 			if (ctx.authType === 'oauth_2') {
 				if (!ctx.keys) throw new AuthMissingError('heroku', 'oauth_2');
 				return getOAuthAccessToken(ctx, {

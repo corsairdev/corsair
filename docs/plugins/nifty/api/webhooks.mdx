@@ -1,0 +1,504 @@
+---
+title: "Nifty API: Webhooks"
+sidebarTitle: "Webhooks"
+description: "Nifty API reference for Webhooks: 9 `nifty.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Nifty API reference](/plugins/nifty/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`webhooks.create`
+
+Send events of the workspace to an address. The signing secret is returned only here.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.nifty.api.webhooks.create({
+	name: 'Example',
+	url: 'https://example.com/resource',
+	events: ['task.created', 'task.updated', 'project.*'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Human-readable label for this endpoint, shown in the integrations UI. |
+| `url` | `string` | Yes | The HTTPS endpoint each matching event is POSTed to. Verifying a delivery. Every request carries an X-Webhook-Signature header of the form t= ,v1= , where the hex is an HMAC-SHA256 of $&#123;t&#125;.$&#123;rawBody&#125; keyed with this webhook's secret. Reject a request whose t is more than 300 seconds away from your own clock: that window is what stops a captured request being replayed at you. Delivery semantics. |
+| `events` | `string[]` | Yes | Event names such as task.created, or patterns in which each * stands for one part: task.* covers task.created, and task.*.* covers task.assignees.added. A * alone stands for every event. An entry takes up to four of them. |
+| `apiVersion` | `latest \| 2026-03-20` | No | Which payload format your endpoint receives, echoed back to you as the X-Api-Version request header. Defaults to latest. latest and 2026-03-20 deliver the same body and are frozen: neither changes format. |
+| `active` | `boolean` | No | Whether deliveries are attempted. Set it false to pause the webhook without deleting it. The server also flips it false by itself after 10 consecutive failed deliveries; any success resets that counter. |
+| `idempotencyKey` | `string` | No | Repeats of a call with the same key within 10 minutes do the work once. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `createdAt` | `string \| number \| null` | No | — |
+| `updatedAt` | `string \| number \| null` | No | — |
+| `createdByActorId` | `string \| number \| null` | No | — |
+| `updatedByActorId` | `string \| number \| null` | No | — |
+| `createdByActorType` | `string \| number \| null` | No | — |
+| `updatedByActorType` | `string \| number \| null` | No | — |
+| `purgeAt` | `string \| number \| null` | No | — |
+| `deletedById` | `string \| number \| null` | No | — |
+| `name` | `string \| number \| null` | No | — |
+| `url` | `string \| number \| null` | No | — |
+| `events` | `(string \| number)[] \| null` | No | — |
+| `apiVersion` | `string \| number \| null` | No | — |
+| `active` | `boolean \| number \| string \| null` | No | — |
+| `createdById` | `string \| number \| null` | No | — |
+| `lastDeliveredAt` | `string \| number \| null` | No | — |
+| `failCount` | `number \| string \| null` | No | — |
+| `secret` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## delete
+
+`webhooks.delete`
+
+Move a webhook to the trash. It stops at once. For 30 days webhooks.restore brings it back.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.nifty.api.webhooks.delete({ id: 'KfS0ha8P' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Id of the Webhook. |
+| `idempotencyKey` | `string` | No | Repeats of a call with the same key within 10 minutes do the work once. |
+
+
+
+**Output:** `null`
+
+
+---
+
+## get
+
+`webhooks.get`
+
+Get one webhook. Of its address only the host is shown.
+
+**Risk:** `read`
+
+```ts
+await corsair.nifty.api.webhooks.get({ id: 'KfS0ha8P' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Id of the Webhook. |
+| `expand` | `(createdByActor \| updatedByActor)[]` | No | Related records to return inline instead of only their ids. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `createdAt` | `string \| number \| null` | No | — |
+| `updatedAt` | `string \| number \| null` | No | — |
+| `createdByActorId` | `string \| number \| null` | No | — |
+| `updatedByActorId` | `string \| number \| null` | No | — |
+| `createdByActorType` | `string \| number \| null` | No | — |
+| `updatedByActorType` | `string \| number \| null` | No | — |
+| `purgeAt` | `string \| number \| null` | No | — |
+| `deletedById` | `string \| number \| null` | No | — |
+| `name` | `string \| number \| null` | No | — |
+| `url` | `string \| number \| null` | No | — |
+| `events` | `(string \| number)[] \| null` | No | — |
+| `apiVersion` | `string \| number \| null` | No | — |
+| `active` | `boolean \| number \| string \| null` | No | — |
+| `createdById` | `string \| number \| null` | No | — |
+| `lastDeliveredAt` | `string \| number \| null` | No | — |
+| `failCount` | `number \| string \| null` | No | — |
+| `createdByActor` | `object \| null` | No | — |
+| `updatedByActor` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="createdByActor full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="updatedByActor full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`webhooks.list`
+
+List webhooks. Of an address only the host is shown.
+
+**Risk:** `read`
+
+```ts
+await corsair.nifty.api.webhooks.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sort` | `name \| createdAt \| -name \| -createdAt` | No | Field to sort by. Put - in front for the opposite order. Default: -createdAt. |
+| `cursor` | `string` | No | nextCursor of the page before. |
+| `limit` | `number` | No | Rows per page, 1 to 200. Default: 50. |
+| `includeTotal` | `boolean` | No | Count all matching rows too, in total. |
+| `expand` | `(createdByActor \| updatedByActor)[]` | No | Related records to return inline instead of only their ids. |
+| `purgeAtIsSet` | `boolean` | No | true finds records that have it. |
+| `purgeAtFrom` | `string` | No | At or after this. |
+| `purgeAtTo` | `string` | No | At or before this. |
+| `name` | `string` | No | — |
+| `nameContains` | `string` | No | Contains this text. |
+| `nameStartsWith` | `string` | No | Starts with this text. |
+| `active` | `boolean` | No | — |
+| `url` | `string` | No | — |
+| `createdAtFrom` | `string` | No | At or after this. |
+| `createdAtTo` | `string` | No | At or before this. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `total` | `number \| string \| null` | No | — |
+| `limit` | `number \| string \| null` | No | — |
+| `hasMore` | `boolean \| number \| string \| null` | No | — |
+| `nextCursor` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  createdAt?: string | number | null,
+  updatedAt?: string | number | null,
+  createdByActorId?: string | number | null,
+  updatedByActorId?: string | number | null,
+  createdByActorType?: string | number | null,
+  updatedByActorType?: string | number | null,
+  purgeAt?: string | number | null,
+  deletedById?: string | number | null,
+  name?: string | number | null,
+  url?: string | number | null,
+  events?: (string | number)[] | null,
+  apiVersion?: string | number | null,
+  active?: boolean | number | string | null,
+  createdById?: string | number | null,
+  lastDeliveredAt?: string | number | null,
+  failCount?: number | string | null,
+  createdByActor?: {
+    id?: string | number | null,
+    name?: string | number | null
+  } | null,
+  updatedByActor?: {
+    id?: string | number | null,
+    name?: string | number | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listDeliveries
+
+`webhooks.listDeliveries`
+
+List the latest delivery attempts of a webhook, kept for 30 days.
+
+**Risk:** `read`
+
+```ts
+await corsair.nifty.api.webhooks.listDeliveries({ id: 'KfS0ha8P' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Id of the Webhook. |
+| `limit` | `number` | No | Rows per page, 1 to 100. Default: 25. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `limit` | `number \| string \| null` | No | — |
+| `hasMore` | `boolean \| number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  webhookId?: string | number | null,
+  eventType?: string | number | null,
+  status?: string | number | null,
+  responseStatus?: number | string | null,
+  durationMs?: number | string | null,
+  error?: string | number | null,
+  createdAt?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## restore
+
+`webhooks.restore`
+
+Bring a deleted webhook back. It sends events again.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.nifty.api.webhooks.restore({ id: 'KfS0ha8P' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Id of the Webhook. |
+| `idempotencyKey` | `string` | No | Repeats of a call with the same key within 10 minutes do the work once. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `createdAt` | `string \| number \| null` | No | — |
+| `updatedAt` | `string \| number \| null` | No | — |
+| `createdByActorId` | `string \| number \| null` | No | — |
+| `updatedByActorId` | `string \| number \| null` | No | — |
+| `createdByActorType` | `string \| number \| null` | No | — |
+| `updatedByActorType` | `string \| number \| null` | No | — |
+| `purgeAt` | `string \| number \| null` | No | — |
+| `deletedById` | `string \| number \| null` | No | — |
+| `name` | `string \| number \| null` | No | — |
+| `url` | `string \| number \| null` | No | — |
+| `events` | `(string \| number)[] \| null` | No | — |
+| `apiVersion` | `string \| number \| null` | No | — |
+| `active` | `boolean \| number \| string \| null` | No | — |
+| `createdById` | `string \| number \| null` | No | — |
+| `lastDeliveredAt` | `string \| number \| null` | No | — |
+| `failCount` | `number \| string \| null` | No | — |
+
+
+
+---
+
+## rotateSecret
+
+`webhooks.rotateSecret`
+
+Replace the signing secret of a webhook. The old one stops at once, so the receiver needs the new one, which is returned only here. Do not use it on the webhook named Corsair.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.nifty.api.webhooks.rotateSecret({ id: 'KfS0ha8P' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Id of the Webhook. |
+| `idempotencyKey` | `string` | No | Repeats of a call with the same key within 10 minutes do the work once. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `createdAt` | `string \| number \| null` | No | — |
+| `updatedAt` | `string \| number \| null` | No | — |
+| `createdByActorId` | `string \| number \| null` | No | — |
+| `updatedByActorId` | `string \| number \| null` | No | — |
+| `createdByActorType` | `string \| number \| null` | No | — |
+| `updatedByActorType` | `string \| number \| null` | No | — |
+| `purgeAt` | `string \| number \| null` | No | — |
+| `deletedById` | `string \| number \| null` | No | — |
+| `name` | `string \| number \| null` | No | — |
+| `url` | `string \| number \| null` | No | — |
+| `events` | `(string \| number)[] \| null` | No | — |
+| `apiVersion` | `string \| number \| null` | No | — |
+| `active` | `boolean \| number \| string \| null` | No | — |
+| `createdById` | `string \| number \| null` | No | — |
+| `lastDeliveredAt` | `string \| number \| null` | No | — |
+| `failCount` | `number \| string \| null` | No | — |
+| `secret` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## test
+
+`webhooks.test`
+
+Send a test event to the address of a webhook.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.nifty.api.webhooks.test({ id: 'KfS0ha8P' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Id of the Webhook. |
+| `idempotencyKey` | `string` | No | Repeats of a call with the same key within 10 minutes do the work once. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idempotentReplay` | `boolean \| number \| string \| null` | No | — |
+| `delivered` | `boolean \| number \| string \| null` | No | — |
+| `statusCode` | `number \| string \| null` | No | — |
+| `error` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## update
+
+`webhooks.update`
+
+Change a webhook, pause it, or switch it on again with active. The events you send become the whole list.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.nifty.api.webhooks.update({ id: 'KfS0ha8P', active: true });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Id of the Webhook. |
+| `name` | `string` | No | Human-readable label for this endpoint, shown in the integrations UI. |
+| `url` | `string` | No | The HTTPS endpoint each matching event is POSTed to. Verifying a delivery. Every request carries an X-Webhook-Signature header of the form t= ,v1= , where the hex is an HMAC-SHA256 of $&#123;t&#125;.$&#123;rawBody&#125; keyed with this webhook's secret. Reject a request whose t is more than 300 seconds away from your own clock: that window is what stops a captured request being replayed at you. Delivery semantics. |
+| `events` | `string[]` | No | Event names such as task.created, or patterns in which each * stands for one part: task.* covers task.created, and task.*.* covers task.assignees.added. A * alone stands for every event. An entry takes up to four of them. |
+| `apiVersion` | `latest \| 2026-03-20` | No | Which payload format your endpoint receives, echoed back to you as the X-Api-Version request header. Defaults to latest. latest and 2026-03-20 deliver the same body and are frozen: neither changes format. |
+| `active` | `boolean` | No | Whether deliveries are attempted. Set it false to pause the webhook without deleting it. The server also flips it false by itself after 10 consecutive failed deliveries; any success resets that counter. |
+| `expectedUpdatedAt` | `string` | No | Optional concurrency guard: the updatedAt you last read. If the resource has changed since, the update is rejected with 409 instead of overwriting the other writer. Re-read, re-derive your change from the current values, and retry with the fresh updatedAt. |
+| `idempotencyKey` | `string` | No | Repeats of a call with the same key within 10 minutes do the work once. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `createdAt` | `string \| number \| null` | No | — |
+| `updatedAt` | `string \| number \| null` | No | — |
+| `createdByActorId` | `string \| number \| null` | No | — |
+| `updatedByActorId` | `string \| number \| null` | No | — |
+| `createdByActorType` | `string \| number \| null` | No | — |
+| `updatedByActorType` | `string \| number \| null` | No | — |
+| `purgeAt` | `string \| number \| null` | No | — |
+| `deletedById` | `string \| number \| null` | No | — |
+| `name` | `string \| number \| null` | No | — |
+| `url` | `string \| number \| null` | No | — |
+| `events` | `(string \| number)[] \| null` | No | — |
+| `apiVersion` | `string \| number \| null` | No | — |
+| `active` | `boolean \| number \| string \| null` | No | — |
+| `createdById` | `string \| number \| null` | No | — |
+| `lastDeliveredAt` | `string \| number \| null` | No | — |
+| `failCount` | `number \| string \| null` | No | — |
+| `createdByActor` | `object \| null` | No | — |
+| `updatedByActor` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="createdByActor full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="updatedByActor full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

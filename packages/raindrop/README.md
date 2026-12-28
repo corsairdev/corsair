@@ -64,7 +64,7 @@ pnpm add @corsair-dev/raindrop
 
 ## Auth
 
-Auth: API key, OAuth 2.0 (default API key). Set `authType` on the plugin factory to pick one.
+A Raindrop.io test token by default, which reaches only the account that made it. Use `raindrop({ authType: 'managed' })` to let people sign in with Raindrop.io through Corsair Hub, or `raindrop({ authType: 'oauth_2' })` for your own Raindrop.io app.
 
 ## Webhooks
 

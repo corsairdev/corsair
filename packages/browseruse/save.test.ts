@@ -114,7 +114,8 @@ afterAll(() => {
 let sqlite: InstanceType<typeof Database>;
 
 beforeEach(() => {
-	routes = {};
+	// The region of a key is found with a read before its first call.
+	routes = { '/api/v4/browsers': () => ({ items: [] }) };
 	sqlite = new Database(':memory:');
 	sqlite.exec(TABLES);
 });

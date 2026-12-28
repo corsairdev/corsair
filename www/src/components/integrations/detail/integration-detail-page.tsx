@@ -1,5 +1,6 @@
 import { WorksWithSection } from '@/components/integrations/combo/works-with-section';
 import { IntegrationDetailHero } from '@/components/integrations/detail/integration-detail-hero';
+import { IntegrationFactsSection } from '@/components/integrations/detail/integration-facts-section';
 import { IntegrationFaqSection } from '@/components/integrations/detail/integration-faq-section';
 import { IntegrationMcpSetup } from '@/components/integrations/detail/integration-mcp-setup';
 import { IntegrationToolsSection } from '@/components/integrations/detail/integration-tools-section';
@@ -9,6 +10,7 @@ import type { ReadingTocItem } from '@/components/site/reading/reading-toc';
 import { APP_FAQS } from '@/data/app-faqs';
 import { clientPagesFor, getClientPage } from '@/lib/client-pages';
 import { getWorksWith } from '@/lib/combined-integrations';
+import { connectFacts } from '@/lib/connect-facts';
 import type { ConnectMethod } from '@/lib/connect-method';
 import { permissionsAnswer } from '@/lib/connect-method';
 import { integrationAsks } from '@/lib/integration-asks';
@@ -32,8 +34,8 @@ import { featuredOperationIds, useCasesForApp } from '@/lib/use-cases';
 // for the rest, so no page grows with its operation count.
 const MAX_TOOLS_ON_PAGE = 300;
 
-// Order: how to connect first, then what the app can do (prompts, then every
-// tool), then related apps and questions.
+// Order: how to connect first, what to know before you do, then what the app
+// can do (prompts, then every tool), then related apps and questions.
 /** Operations the app's client guides use, as featured fallbacks. */
 async function guideOperationIds(appId: string): Promise<string[]> {
 	const guide = clientPagesFor(appId)[0];
@@ -91,6 +93,9 @@ export async function IntegrationDetailPage({
 	const triggerTotal = countActions(triggers);
 	const toc: ReadingTocItem[] = [
 		{ id: 'connect', label: 'Setup' },
+		...(connectFacts(integration.id).length
+			? [{ id: 'before-you-connect', label: 'What to know' }]
+			: []),
 		...(hasUseCases ? [{ id: 'use-cases', label: 'Prompts' }] : []),
 		...(toolTotal + triggerTotal > 0
 			? [{ id: 'tools', label: 'Tools', count: toolTotal }]
@@ -126,6 +131,10 @@ export async function IntegrationDetailPage({
 				<IntegrationMcpSetup
 					integration={integration}
 					connectMethod={connectMethod}
+				/>
+				<IntegrationFactsSection
+					integrationId={integration.id}
+					displayName={integration.displayName}
 				/>
 				<IntegrationUseCasesSection
 					integrationId={integration.id}

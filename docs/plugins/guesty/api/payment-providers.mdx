@@ -1,0 +1,229 @@
+---
+title: "Guesty API: Payment Providers"
+sidebarTitle: "Payment Providers"
+description: "Guesty API reference for Payment Providers: 6 `guesty.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Guesty API reference](/plugins/guesty/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## assignListings
+
+`paymentProviders.assignListings`
+
+Assign listings to a Stripe payment processing account, so that payments collected for those listings are processed through it.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.guesty.api.paymentProviders.assignListings({
+	id: 'acct_19nmQxLYcJ0oiNhY',
+	body: {
+		listingIds: ['5df48488228c7b0073a5e0b9'],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | Stripe payment provider |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  listingIds: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `syncedAt` | `string \| null` | No | — |
+| `lastPendingPaymentDate` | `string \| null` | No | — |
+| `listings` | `string[] \| null` | No | — |
+| `pendingPaymentsCount` | `number \| string \| null` | No | — |
+| `paymentMethodsCount` | `number \| string \| null` | No | — |
+| `providerAccountId` | `number \| string \| null` | No | — |
+| `isDefault` | `boolean \| null` | No | — |
+| `providerType` | `string \| null` | No | — |
+| `connectedBy` | `string \| null` | No | — |
+| `accountName` | `string \| null` | No | — |
+| `defaultCurrency` | `string \| null` | No | — |
+| `statsLastUpdated` | `string \| null` | No | — |
+
+
+
+---
+
+## get
+
+`paymentProviders.get`
+
+Read one payment provider.
+
+**Risk:** `read`
+
+```ts
+await corsair.guesty.api.paymentProviders.get({ providerId: '5ee77a05825236b6d5aab005' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `providerId` | `number \| string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_id` | `number \| string \| null` | No | — |
+| `accountName` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `isDefault` | `boolean \| null` | No | — |
+| `listingsCount` | `number \| string \| null` | No | — |
+| `paymentMethodsCount` | `number \| string \| null` | No | — |
+
+
+
+---
+
+## getDefault
+
+`paymentProviders.getDefault`
+
+Read the default payment provider of the account.
+
+**Risk:** `read`
+
+```ts
+await corsair.guesty.api.paymentProviders.getDefault({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `JsonValue`
+
+
+---
+
+## getForListing
+
+`paymentProviders.getForListing`
+
+Read which payment provider a listing uses.
+
+**Risk:** `read`
+
+```ts
+await corsair.guesty.api.paymentProviders.getForListing({ listingId: 'a1b2c3' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `includeInactiveProviders` | `boolean` | No | include inactive providers in the response. |
+| `listingId` | `number \| string` | Yes | listing id |
+| `fields` | `string` | No | Selection of fields, separated by space. When null retrieve the main properties of the object. We recommend always specifying the specific fields you'd like to receive to ensure that you get them. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `paymentProviderId` | `number \| string \| null` | No | — |
+| `fallbackToDefault` | `boolean \| null` | No | — |
+| `_id` | `number \| string \| null` | No | — |
+| `accountName` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `isDefault` | `boolean \| null` | No | — |
+| `listingsCount` | `number \| string \| null` | No | — |
+| `paymentMethodsCount` | `number \| string \| null` | No | — |
+
+
+
+---
+
+## getStats
+
+`paymentProviders.getStats`
+
+Read how many listings each payment provider serves.
+
+**Risk:** `read`
+
+```ts
+await corsair.guesty.api.paymentProviders.getStats({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `limit` | `number \| string \| null` | No | — |
+| `skip` | `number \| string \| null` | No | — |
+| `total` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  _id?: number | string | null,
+  accountName?: string | null,
+  status?: string | null,
+  isDefault?: boolean | null,
+  listingsCount?: number | string | null,
+  paymentMethodsCount?: number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getSummary
+
+`paymentProviders.getSummary`
+
+Read a summary of the payment providers of the account.
+
+**Risk:** `read`
+
+```ts
+await corsair.guesty.api.paymentProviders.getSummary({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `JsonValue`
+
+
+---
+

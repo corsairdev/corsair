@@ -1,0 +1,90 @@
+---
+title: "Practice Better API: Journal Entries"
+sidebarTitle: "Journal Entries"
+description: "Practice Better API reference for Journal Entries: 1 `practicebetter.api.*` operation with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Practice Better API reference](/plugins/practicebetter/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## list
+
+`journalEntries.list`
+
+List what clients wrote or tracked in their journals: food, mood, sleep, activity and data from devices. Give the clients in records. null means that there is nothing.
+
+**Risk:** `read`
+
+```ts
+await corsair.practicebetter.api.journalEntries.list({
+	records: ['example'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `after_id` | `string \| number` | No | Give what comes after this id. |
+| `before_id` | `string \| number` | No | Give what comes before this id. In a list with the newest first, this is the next page: give the last id you have. |
+| `entrydate_eq` | `string` | No | Only on exactly this day. |
+| `entrydate_gte` | `string` | No | Only from this day on. |
+| `entrydate_lte` | `string` | No | Only up to this day. |
+| `journals` | `string[]` | No | Filter the entries created within these journal IDs. |
+| `limit` | `number` | No | How many to give, 100 at most. Left out, it is 100. |
+| `records` | `string[]` | Yes | Only these clients: their record ids. |
+| `types` | `string[]` | No | The types of entries to retrieve. Possible values are activity applehealthlifestyle applehealthnutrition bowel cronometerdiaryfood cronometerdiarymetric fitbit garmin ouraring foodintake foodintakesummary foodsnapshot measurements mood note sleep water weightchange. measurements is an alias of weightchange and returns the same entries. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `count` | `number \| string \| null` | No | — |
+| `hasMore` | `boolean \| number \| string \| null` | No | — |
+| `items` | `object[]` | Yes | — |
+| `reviewableEntries` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  clientRecordId?: string | number | null,
+  comments?: {
+    category?: string | number | null,
+    comment?: string | number | null,
+    creator?: {
+      emailAddress?: string | number | null,
+      id?: string | number | null
+    } | null,
+    dateCreated?: string | number | null,
+    entryId?: string | number | null,
+    id?: string | number | null,
+    mealTime?: string | number | null
+  }[] | null,
+  dateCreated?: string | number | null,
+  dateModified?: string | number | null,
+  entryDate?: string | number | null,
+  entryDateTime?: string | number | null,
+  id?: string | number | null,
+  journalId?: string | number | null,
+  review?: {
+    dateCreated?: string | number | null,
+    id?: string | number | null,
+    notes?: string | number | null
+  } | null,
+  reviewed?: boolean | number | string | null,
+  timeZone?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
