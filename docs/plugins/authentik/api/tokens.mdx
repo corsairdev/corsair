@@ -1,0 +1,162 @@
+---
+title: "authentik API: Tokens"
+sidebarTitle: "Tokens"
+description: "authentik API reference for Tokens: 3 `authentik.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [authentik API reference](/plugins/authentik/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`tokens.create`
+
+Makes an API token or app password with which a program can act as a user. It does not come back here: copy it at tokenPage, under its identifier.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.authentik.api.tokens.create({
+	identifier: 'backup-script',
+	userId: 900012,
+	kind: 'app_password',
+	description: 'Nightly backup',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `identifier` | `string` | Yes | Name of the token, only letters, digits, - and _ |
+| `userId` | `number` | Yes | User it acts as, from users.list |
+| `kind` | `api \| app_password` | Yes | api for the API of authentik, app_password to sign in where a browser cannot, such as LDAP |
+| `description` | `string` | No | What it is for |
+| `expiring` | `boolean` | No | Whether it ends one day. Left out, true, after the time set in authentik |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `token` | `object` | Yes | — |
+| `tokenPage` | `string` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="token full type">
+
+```text
+{
+  identifier: string,
+  kind?: string | number | null,
+  description?: string | number | null,
+  user?: {
+    id: number,
+    username?: string | number | null,
+    name?: string | number | null,
+    email?: string | number | null
+  } | null,
+  expires?: string | number | null,
+  expiring?: boolean | number | string | null,
+  managed?: string | number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`tokens.delete`
+
+Deletes a token for good. What uses it stops working at once. API tokens of the user this connection belongs to are refused, since this may be one of them, and so are the ones authentik made for itself.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.authentik.api.tokens.delete({ token: 'backup-script' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `token` | `string` | Yes | Identifier of the token, from tokens.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `deleted` | `true` | Yes | — |
+
+
+
+---
+
+## list
+
+`tokens.list`
+
+Lists API tokens, app passwords and the like, with their users and when they end. The tokens themselves never come back.
+
+**Risk:** `read`
+
+```ts
+await corsair.authentik.api.tokens.list({ kind: 'api' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `username` | `string` | No | Only of this user |
+| `kind` | `api \| app_password \| recovery \| verification` | No | Kind of token |
+| `search` | `string` | No | Words in identifier, username or description |
+| `page` | `number` | No | Page number, from 1 |
+| `limit` | `number` | No | Records on one page. Left out, 25. The server may allow fewer |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tokens` | `object[]` | Yes | — |
+| `total` | `number \| string \| null` | No | — |
+| `page` | `number \| string \| null` | No | — |
+| `pages` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="tokens full type">
+
+```text
+{
+  identifier: string,
+  kind?: string | number | null,
+  description?: string | number | null,
+  user?: {
+    id: number,
+    username?: string | number | null,
+    name?: string | number | null,
+    email?: string | number | null
+  } | null,
+  expires?: string | number | null,
+  expiring?: boolean | number | string | null,
+  managed?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
