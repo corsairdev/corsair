@@ -285,6 +285,21 @@ describe('messages.search', () => {
 		expect(await subjects({ text: 'smörgåsbord' })).toEqual(['X']);
 	});
 
+	it('finds the newest among thousands of older ones filed later', async () => {
+		cloud.add('Archive', mail({ subject: 'Bill new' }), { date: new Date() });
+		for (let n = 0; n < 1_100; n++)
+			cloud.add('Archive', mail({ subject: `Bill ${n}` }), {
+				date: new Date('2020-01-05T10:00:00Z'),
+			});
+		const search = (input: object) =>
+			api().messages.search({ subject: 'bill', limit: 1, ...input });
+		const found = await search({ mailbox: 'archive' });
+		expect(found.messages[0]?.subject).toBe('Bill new');
+		expect(found.total).toBe(1_101);
+		const older = await search({ mailbox: 'archive', before: '2020-06-01' });
+		expect(older).toMatchObject({ total: 1_100, messages: [{}] });
+	});
+
 	it('goes by the date mail came, not by when it was filed', async () => {
 		for (const n of [5, 6, 7])
 			cloud.add('Archive', mail({ subject: `Old ${n}` }), {
@@ -448,9 +463,14 @@ JVBERi0xLjQK
 			status: 404,
 		});
 		cloud.box('INBOX').uidValidity++;
-		await expect(api().messages.get({ messageId })).rejects.toThrow(
-			'numbered that mailbox again',
-		);
+		await expect(api().messages.get({ messageId })).rejects.toMatchObject({
+			status: 404,
+			body: {
+				error: {
+					message: expect.stringContaining('numbered that mailbox again'),
+				},
+			},
+		});
 		await expect(api().messages.get({ messageId: '42' })).rejects.toThrow(
 			'not a message id',
 		);
@@ -498,6 +518,13 @@ describe('sending', () => {
 			bcc: [{ email: 'eve@example.com' }],
 			internetMessageId: sent.internetMessageId,
 			attachments: [{ filename: 'plan.pdf', contentType: 'application/pdf' }],
+		});
+	});
+
+	it('signs with the name on earlier mail, also one sent as bare UTF-8', async () => {
+		cloud.add('Sent Messages', mail({ from: `Åsa Öberg <${EMAIL}>` }));
+		await expect(api().account.get({})).resolves.toMatchObject({
+			name: 'Åsa Öberg',
 		});
 	});
 
@@ -608,6 +635,22 @@ describe('sending', () => {
 		expect(cloud.box('INBOX').messages[0]?.flags.has('\\Answered')).toBe(true);
 	});
 
+	it('marks no other message when the mailbox was numbered again', async () => {
+		cloud.add('INBOX', mail());
+		const { messages } = await api().messages.list({});
+		const push = cloud.delivered.push.bind(cloud.delivered);
+		cloud.delivered.push = (sent) => {
+			cloud.box('INBOX').uidValidity++;
+			return push(sent);
+		};
+		await api().messages.reply({
+			messageId: messages[0]?.id as string,
+			text: 'Yes',
+		});
+		expect(cloud.delivered).toHaveLength(1);
+		expect([...(cloud.box('INBOX').messages[0]?.flags ?? [])]).toEqual([]);
+	});
+
 	it('answers everyone but the owner', async () => {
 		cloud.add('INBOX', RICH);
 		await api().messages.reply({
@@ -690,7 +733,7 @@ BEGIN:VCALENDAR
 		await expect(
 			api().messages.send({ to: 'bo@example.com', subject: 'Hi', text: 'x' }),
 		).rejects.toMatchObject({
-			status: 503,
+			status: 429,
 			message: expect.stringContaining('Nothing was sent'),
 		});
 	});
@@ -981,6 +1024,78 @@ describe('drafts', () => {
 			'rejected',
 		]);
 		expect(cloud.delivered).toHaveLength(1);
+	});
+
+	it('never sends a draft again when the first try may have gone out', async () => {
+		const { messageId } = await api().drafts.create({
+			to: 'bo@example.com',
+			text: 'Once',
+		});
+		cloud.hangUpAt = 'end';
+		await expect(api().drafts.send({ messageId })).rejects.toMatchObject({
+			status: 504,
+		});
+		cloud.hangUpAt = null;
+		await expect(api().drafts.send({ messageId })).rejects.toMatchObject({
+			status: 409,
+			message: expect.stringContaining('may have sent that draft'),
+		});
+		expect(cloud.delivered).toHaveLength(0);
+		const again = await api().drafts.update({ messageId });
+		await api().drafts.send({ messageId: again.messageId });
+		expect(cloud.delivered).toHaveLength(1);
+	});
+
+	it('sends a draft after a try that never got out', async () => {
+		const { messageId } = await api().drafts.create({
+			to: 'bo@example.com',
+			text: 'Once',
+		});
+		cloud.hangUpAt = 'RCPT';
+		await expect(api().drafts.send({ messageId })).rejects.toMatchObject({
+			status: 429,
+			message: expect.stringContaining('Nothing was sent'),
+		});
+		cloud.hangUpAt = null;
+		await api().drafts.send({ messageId });
+		expect(cloud.delivered).toHaveLength(1);
+		expect(cloud.box('Drafts').messages).toHaveLength(0);
+	});
+
+	it('keeps the draft when there is no copy in Sent, and sends it once', async () => {
+		const { messageId } = await api().drafts.create({
+			to: ['bo@example.com', 'gone@example.com'],
+			text: 'Once',
+		});
+		cloud.refuse.add('gone@example.com');
+		cloud.answers.APPEND = 'NO [OVERQUOTA] full';
+		await expect(api().drafts.send({ messageId })).resolves.toMatchObject({
+			savedToSent: false,
+			draftKept: true,
+			rejected: ['gone@example.com'],
+		});
+		await expect(api().drafts.send({ messageId })).rejects.toThrow(
+			'was sent before',
+		);
+		expect(cloud.delivered).toHaveLength(1);
+		expect(cloud.box('Drafts').messages).toHaveLength(1);
+	});
+
+	it('does not change a draft while it is being sent', async () => {
+		const { messageId } = await api().drafts.create({
+			to: 'bo@example.com',
+			text: 'Once',
+		});
+		const [sent, changed] = await Promise.allSettled([
+			api().drafts.send({ messageId }),
+			api().drafts.update({ messageId, text: 'Twice' }),
+		]);
+		expect(sent.status).toBe('fulfilled');
+		expect(changed).toMatchObject({
+			status: 'rejected',
+			reason: { status: 429 },
+		});
+		expect(cloud.box('Drafts').messages).toHaveLength(0);
 	});
 
 	it('says so when a sent draft could not be taken away', async () => {

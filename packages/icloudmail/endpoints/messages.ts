@@ -341,7 +341,10 @@ export const messages = {
 				const sent = await deliver(client, key, op, boxes, written);
 				// The arrow mail apps show. The answer is out, so this may fail quietly.
 				const mark = async () => {
-					await open(client, ref.mailbox, { write: true });
+					await open(client, ref.mailbox, {
+						write: true,
+						uidValidity: ref.uidValidity,
+					});
 					await client.messageFlagsAdd([ref.uid], ['\\Answered'], {
 						uid: true,
 					});

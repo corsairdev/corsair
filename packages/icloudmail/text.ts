@@ -8,13 +8,15 @@ export function decodeTransfer(
 ): Buffer {
 	switch (encoding?.toLowerCase()) {
 		case 'base64': {
-			const clean = bytes.toString('latin1').replace(/[^A-Za-z0-9+/]/g, '');
+			const clean = bytes.toString('latin1').replace(/[^A-Za-z0-9+/=]/g, '');
+			// Whole groups of four: the padding of the last one counts.
 			const end = partial ? clean.length - (clean.length % 4) : clean.length;
-			return Buffer.from(clean.slice(0, end), 'base64');
+			return Buffer.from(clean.slice(0, end).replaceAll('=', ''), 'base64');
 		}
 		case 'quoted-printable': {
 			let text = bytes.toString('latin1');
-			if (partial) text = text.replace(/=[^\n]{0,2}$/, '');
+			// A "=C" that lost its second half goes; a whole "=C3" stays.
+			if (partial) text = text.replace(/=[\dA-Fa-f\r]?$/, '');
 			// Line by line: spaces at a line's end are padding, and a last "=" joins the next line.
 			const lines = text.split(/\r?\n/).map((line, i, all) => {
 				const kept = line.trimEnd();

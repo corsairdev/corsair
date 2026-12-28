@@ -1,3 +1,4 @@
+import { ApiError } from 'corsair/http';
 import type { FetchMessageObject, ImapFlow } from 'imapflow';
 import type { Letter } from '../compose';
 import { replyTo } from '../compose';
@@ -104,8 +105,47 @@ async function removeDraft(
 	return done ?? false;
 }
 
-/** Drafts being sent right now, so that two calls at once don't both send one. */
-const sending = new Set<string>();
+/** Drafts a call is working on, so that none is sent twice at once, or while it changes. */
+const busy = new Set<string>();
+
+async function alone<T>(
+	key: string,
+	draft: string,
+	work: () => Promise<T>,
+): Promise<T> {
+	const claim = `${key} ${draft}`;
+	if (busy.has(claim))
+		throw new ICloudMailError(
+			'Another call is working on that draft right now. Wait for it to end.',
+			'busy',
+		);
+	busy.add(claim);
+	try {
+		return await work();
+	} finally {
+		busy.delete(claim);
+	}
+}
+
+/**
+ * RFC 5550's marks on a draft that is being sent, and on one that was. They stay
+ * with the message, so they also stop a retry after this process has died.
+ */
+const SENDING = '$SubmitPending';
+const SENT = '$Submitted';
+
+function notSentBefore({ flags }: FetchMessageObject) {
+	if (flags?.has(SENT))
+		throw new ICloudMailError(
+			'That draft was sent before and is only still here, so it was not sent again.',
+			'sent_before',
+		);
+	if (flags?.has(SENDING))
+		throw new ICloudMailError(
+			'An earlier call may have sent that draft, so it was not sent again. Ask the owner. To send it anyway, save it with drafts.update and send the new one.',
+			'sent_before',
+		);
+}
 
 export const drafts = {
 	create: operation({
@@ -158,59 +198,88 @@ export const drafts = {
 			const attachments =
 				input.attachments && (await resolveAttachments(input.attachments));
 			const ref = parseMessageId(input.messageId);
-			return withImap(key, 'drafts.update', async (client) => {
-				const { source } = await openDraft(client, 'drafts.update', ref);
-				const { messageId: _old, ...draft } = await parseMessage(source);
-				const rewritten = input.text !== undefined || input.html !== undefined;
-				const from = {
-					address: who.from?.email ?? draft.from.address,
-					name: input.fromName ?? who.from?.name ?? draft.from.name,
-				};
-				const saved = await saveDraft(client, ref.mailbox, {
-					...draft,
-					from: from.address
-						? from
-						: { ...from, address: readLogin(key).email },
-					...(input.to !== undefined ? { to: who.to } : {}),
-					...(input.cc !== undefined ? { cc: who.cc } : {}),
-					...(input.bcc !== undefined ? { bcc: who.bcc } : {}),
-					...(who.replyTo ? { replyTo: who.replyTo } : {}),
-					...(input.subject !== undefined ? { subject: input.subject } : {}),
-					...(rewritten ? { text: input.text, html: input.html } : {}),
-					...(attachments ? { attachments } : {}),
+			const change = () =>
+				withImap(key, 'drafts.update', async (client) => {
+					const { source } = await openDraft(client, 'drafts.update', ref);
+					const { messageId: _old, ...draft } = await parseMessage(source);
+					const rewritten =
+						input.text !== undefined || input.html !== undefined;
+					const from = {
+						address: who.from?.email ?? draft.from.address,
+						name: input.fromName ?? who.from?.name ?? draft.from.name,
+					};
+					const saved = await saveDraft(client, ref.mailbox, {
+						...draft,
+						from: from.address
+							? from
+							: { ...from, address: readLogin(key).email },
+						...(input.to !== undefined ? { to: who.to } : {}),
+						...(input.cc !== undefined ? { cc: who.cc } : {}),
+						...(input.bcc !== undefined ? { bcc: who.bcc } : {}),
+						...(who.replyTo ? { replyTo: who.replyTo } : {}),
+						...(input.subject !== undefined ? { subject: input.subject } : {}),
+						...(rewritten ? { text: input.text, html: input.html } : {}),
+						...(attachments ? { attachments } : {}),
+					});
+					const draftRemoved = await removeDraft(client, ref);
+					return { ...saved, ...(draftRemoved ? {} : { oldDraftKept: true }) };
 				});
-				const draftRemoved = await removeDraft(client, ref);
-				return { ...saved, ...(draftRemoved ? {} : { oldDraftKept: true }) };
-			});
+			return alone(key, input.messageId, change);
 		},
 	}),
 	send: operation({
 		...schemas.draftsSend,
 		riskLevel: 'destructive',
 		description: 'Send a draft as it is and take it out of Drafts',
-		run: async (key, input) => {
-			const claim = `${key} ${input.messageId}`;
-			if (sending.has(claim))
-				throw new ICloudMailError(
-					'That draft is being sent by another call right now.',
-					'busy',
-				);
-			sending.add(claim);
-			return withImap(key, 'drafts.send', async (client) => {
-				const op = 'drafts.send';
-				const ref = parseMessageId(input.messageId);
-				const { source } = await openDraft(client, op, ref);
-				const written = await fromDraft(source);
-				if (!written.envelope.from)
-					throw new ICloudMailError(
-						'The draft has no sender. Give it one with drafts.update.',
-						'invalid',
+		run: (key, input) => {
+			const op = 'drafts.send';
+			const send = () =>
+				withImap(key, op, async (client) => {
+					const ref = parseMessageId(input.messageId);
+					const { message, source } = await openDraft(client, op, ref);
+					notSentBefore(message);
+					const written = await fromDraft(source);
+					if (!written.envelope.from)
+						throw new ICloudMailError(
+							'The draft has no sender. Give it one with drafts.update.',
+							'invalid',
+						);
+					const boxes = await mailboxes(client);
+					const one = [ref.uid];
+					if (!(await client.messageFlagsAdd(one, [SENDING], { uid: true })))
+						throw new ICloudMailError(
+							'iCloud Mail did not take the mark that keeps a draft from going out twice. Nothing was sent. Try again.',
+							'not_sent',
+						);
+					const sent = await deliver(client, key, op, boxes, written).catch(
+						async (error) => {
+							// Below 500 nothing went out, so the draft may be sent again.
+							if (error instanceof ApiError && error.status < 500)
+								await within(
+									2_000,
+									client
+										.messageFlagsRemove(one, [SENDING], { uid: true })
+										.catch(() => false),
+								);
+							throw error;
+						},
 					);
-				const boxes = await mailboxes(client);
-				const sent = await deliver(client, key, op, boxes, written);
-				const draftRemoved = await removeDraft(client, ref);
-				return { ...sent, ...(draftRemoved ? {} : { draftKept: true }) };
-			}).finally(() => sending.delete(claim));
+					// Without a copy in Sent, the draft is the only one the owner has.
+					if (sent.savedToSent && (await removeDraft(client, ref))) return sent;
+					const mark = async () => {
+						await open(client, ref.mailbox, {
+							write: true,
+							uidValidity: ref.uidValidity,
+						});
+						await client.messageFlagsAdd(one, [SENT], { uid: true });
+					};
+					await within(
+						2_000,
+						mark().catch(() => {}),
+					);
+					return { ...sent, draftKept: true };
+				});
+			return alone(key, input.messageId, send);
 		},
 	}),
 	delete: operation({
@@ -218,22 +287,24 @@ export const drafts = {
 		riskLevel: 'write',
 		description: 'Throw a draft away. It goes to the trash',
 		run: (key, input) =>
-			withImap(key, 'drafts.delete', async (client) => {
-				const ref = parseMessageId(input.messageId);
-				await openDraft(client, 'drafts.delete', ref);
-				const trash = pathFor(await mailboxes(client), 'trash');
-				changing(client);
-				const moved =
-					trash &&
-					(client.capabilities.has('MOVE') ||
-						client.capabilities.has('UIDPLUS')) &&
-					(await client.messageMove([ref.uid], trash, { uid: true }));
-				if (!moved)
-					throw new ICloudMailError(
-						'iCloud Mail did not move the draft to the trash.',
-						'refused',
-					);
-				return { deleted: true as const };
-			}),
+			alone(key, input.messageId, () =>
+				withImap(key, 'drafts.delete', async (client) => {
+					const ref = parseMessageId(input.messageId);
+					await openDraft(client, 'drafts.delete', ref);
+					const trash = pathFor(await mailboxes(client), 'trash');
+					changing(client);
+					const moved =
+						trash &&
+						(client.capabilities.has('MOVE') ||
+							client.capabilities.has('UIDPLUS')) &&
+						(await client.messageMove([ref.uid], trash, { uid: true }));
+					if (!moved)
+						throw new ICloudMailError(
+							'iCloud Mail did not move the draft to the trash.',
+							'refused',
+						);
+					return { deleted: true as const };
+				}),
+			),
 	}),
 };

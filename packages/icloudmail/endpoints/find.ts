@@ -1,4 +1,4 @@
-import type { SearchObject } from 'imapflow';
+import type { ImapFlow, SearchObject } from 'imapflow';
 import type { z } from 'zod';
 import { ICloudMailError, withImap } from '../connection';
 import { parseMessageId } from '../ids';
@@ -25,10 +25,32 @@ const USUAL = 25;
 /** Mailboxes one search opens: each takes a few round trips, and a host stops a call that runs too long. */
 const MAX_MAILBOXES = 20;
 /**
- * Hits in one mailbox whose dates are compared. A mailbox is in the order mail
- * was put there, which for an archive says little about when it came.
+ * Hits whose dates are asked for in one go. A mailbox is in the order mail was
+ * put there, which for an archive says little about when it came.
  */
 const MAX_DATED = 1_000;
+/** Days back that a search with more hits than that looks, until it has enough. */
+const WINDOWS = [1, 7, 30, 180, 730, 3_650];
+const DAY_MS = 86_400_000;
+
+/** The hits among which the newest `limit` are, without asking each of 50,000 for its date. */
+async function recent(
+	client: ImapFlow,
+	op: string,
+	query: SearchObject & { since?: string; before?: string },
+	uids: number[],
+	limit: number,
+): Promise<number[]> {
+	if (uids.length <= MAX_DATED) return uids;
+	const end = query.before ? Date.parse(query.before) : Date.now();
+	for (const days of WINDOWS) {
+		const since = new Date(end - days * DAY_MS).toISOString().slice(0, 10);
+		if (query.since && since <= query.since) break;
+		const found = await find(client, op, { ...query, since });
+		if (found.length >= limit) return found;
+	}
+	return uids;
+}
 
 export const list = (key: string, input: Input<'messagesList'>) =>
 	withImap(key, 'messages.list', async (client) => {
@@ -75,7 +97,7 @@ export const list = (key: string, input: Input<'messagesList'>) =>
 
 export const search = (key: string, input: Input<'messagesSearch'>) =>
 	withImap(key, 'messages.search', async (client) => {
-		const query: SearchObject = {
+		const query = {
 			...(input.text ? { text: input.text } : {}),
 			...(input.from ? { from: input.from } : {}),
 			...(input.to ? { to: input.to } : {}),
@@ -109,13 +131,16 @@ export const search = (key: string, input: Input<'messagesSearch'>) =>
 			if (uids.length === 0) continue;
 			validity.set(path, uidValidity);
 			total += uids.length;
-			const dates = await client.fetchAll(
-				uids.slice(-MAX_DATED),
-				{ uid: true, internalDate: true },
-				{ uid: true },
-			);
-			for (const { uid, internalDate } of dates)
-				hits.push({ path, uid, at: new Date(internalDate ?? 0).getTime() });
+			const dated = await recent(client, 'messages.search', query, uids, limit);
+			for (let i = 0; i < dated.length; i += MAX_DATED) {
+				const dates = await client.fetchAll(
+					dated.slice(i, i + MAX_DATED),
+					{ uid: true, internalDate: true },
+					{ uid: true },
+				);
+				for (const { uid, internalDate } of dates)
+					hits.push({ path, uid, at: new Date(internalDate ?? 0).getTime() });
+			}
 		}
 		const newest = hits.sort((a, b) => b.at - a.at).slice(0, limit);
 		const found = new Map<string, Summary>();
@@ -170,7 +195,12 @@ export const thread = (key: string, input: Input<'messagesGetThread'>) =>
 		);
 		const messages = new Map<string, Summary>();
 		for (const path of paths) {
-			const { uidValidity, exists } = await open(client, path);
+			// The message itself is added by its number, so that must still be the same one.
+			const { uidValidity, exists } = await open(
+				client,
+				path,
+				path === ref.mailbox ? { uidValidity: ref.uidValidity } : {},
+			);
 			if (exists === 0) continue;
 			const uids = await find(client, op, query);
 			if (path === ref.mailbox && !uids.includes(ref.uid)) uids.push(ref.uid);

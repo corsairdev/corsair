@@ -35,6 +35,20 @@ describe('decoding', () => {
 		).toBe('caf\u00c3');
 	});
 
+	it('keeps the end of a short part that came whole', () => {
+		for (const word of ['Hello', 'Hi', 'H', 'Hej då', '日本語'])
+			expect(
+				decodeTransfer(
+					bytes(Buffer.from(word).toString('base64')),
+					'base64',
+					true,
+				).toString(),
+			).toBe(word);
+		expect(
+			decodeTransfer(bytes('caf=C3=A9'), 'quoted-printable', true).toString(),
+		).toBe('café');
+	});
+
 	it('reads old charsets, and one nobody knows as UTF-8', () => {
 		expect(decodeCharset(bytes('caf\u00e9'), 'ISO-8859-1')).toBe('café');
 		expect(

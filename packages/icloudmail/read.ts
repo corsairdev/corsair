@@ -246,7 +246,10 @@ const PEOPLE = ['from', 'to', 'cc', 'replyTo'] as const;
  * iCloud's summary of a message has "*" for every byte that a sender put in a
  * header unmarked: "r**ksm**rg**s". The header itself is whole, so read that.
  */
-async function mendHeaders(client: ImapFlow, messages: FetchMessageObject[]) {
+export async function mendHeaders(
+	client: ImapFlow,
+	messages: FetchMessageObject[],
+) {
 	const broken = messages.filter(({ envelope }) =>
 		[
 			envelope?.subject,
@@ -269,6 +272,8 @@ async function mendHeaders(client: ImapFlow, messages: FetchMessageObject[]) {
 			[from ?? [], to ?? [], cc ?? [], replyTo ?? []]
 				.flat()
 				.flatMap((one) => one.group ?? one)
+				// Mail to oneself has the address twice, and the second time without a name.
+				.filter(({ name }) => name)
 				.map(({ address, name }) => [address, name]),
 		);
 		for (const field of PEOPLE)

@@ -24,14 +24,51 @@ const MAX_WAIT_MS = 10_000;
  */
 const MAX_CONNECTIONS = 5;
 
-/** A request the plugin refuses itself, or a server it could not reach. */
-export class ICloudMailError extends Error {
+/**
+ * What each refusal answers with. Core reads a 4xx as "nothing was changed" and
+ * gives the owner's approval back; after a 5xx the call may have run.
+ */
+const REFUSALS = {
+	invalid: [400, 'Bad Request'],
+	built_in: [400, 'Bad Request'],
+	unsafe: [400, 'Bad Request'],
+	no_mailbox: [404, 'Not Found'],
+	no_attachment: [404, 'Not Found'],
+	stale: [404, 'Not Found'],
+	exists: [409, 'Conflict'],
+	not_a_draft: [409, 'Conflict'],
+	sent_before: [409, 'Conflict'],
+	too_large: [413, 'Too Large'],
+	busy: [429, 'Try Again Later'],
+	not_sent: [429, 'Try Again Later'],
+	internal: [500, 'Plugin Error'],
+	refused: [502, 'Bad Gateway'],
+	unconfirmed: [502, 'Bad Gateway'],
+	network: [504, 'No Answer'],
+} as const satisfies Record<string, readonly [number, string]>;
+
+/**
+ * A request the plugin refuses itself, or a server it could not reach. It is an
+ * ApiError because core and Hub hide the words of any other error, and these say
+ * whether a message went out.
+ */
+export class ICloudMailError extends ApiError {
 	constructor(
 		message: string,
-		public readonly code: string,
+		public readonly code: keyof typeof REFUSALS,
 	) {
-		super(message);
-		this.name = 'ICloudMailError';
+		const [status, statusText] = REFUSALS[code];
+		super(
+			{ method: 'POST', url: 'icloudmail' },
+			{
+				url: 'icloudmail',
+				ok: false,
+				status,
+				statusText,
+				body: { error: { code, message } },
+			},
+			message,
+		);
 	}
 }
 
@@ -102,8 +139,9 @@ const IMAP_CODES: Record<string, [number, string, string]> = {
 		"The account's iCloud storage is full, so iCloud Mail did not save this.",
 	],
 	LIMIT: [429, 'Too Many Requests', 'iCloud Mail is limiting this account.'],
-	CANNOT: [403, 'Forbidden', 'iCloud Mail does not allow this.'],
-	NOPERM: [403, 'Forbidden', 'iCloud Mail does not allow this.'],
+	// Not 403: Hub reads that as a permission the owner could grant.
+	CANNOT: [400, 'Bad Request', 'iCloud Mail does not allow this.'],
+	NOPERM: [400, 'Bad Request', 'iCloud Mail does not allow this.'],
 	UNAVAILABLE: [
 		503,
 		'Service Unavailable',
@@ -130,8 +168,7 @@ export function imapFailure(
 	error: unknown,
 	write: boolean,
 ): unknown {
-	if (error instanceof ICloudMailError || error instanceof ApiError)
-		return error;
+	if (error instanceof ApiError) return error;
 	const failure: MailFailure =
 		typeof error === 'object' && error !== null ? error : {};
 	if (
@@ -184,16 +221,14 @@ export function smtpFailure(
 			`iCloud Mail would not send this.${refusal(failure.response)}`,
 		);
 	if (responseCode && responseCode >= 400)
-		return apiError(
-			op,
-			503,
-			'Service Unavailable',
+		return new ICloudMailError(
 			`iCloud Mail is not taking messages right now.${NOT_SENT} Wait a few minutes.`,
+			'not_sent',
 		);
 	if (!code) return error;
 	return new ICloudMailError(
 		`Lost the connection to iCloud Mail during ${op}.${handedOver ? MAYBE_SENT : NOT_SENT}`,
-		'network',
+		handedOver ? 'network' : 'not_sent',
 	);
 }
 
@@ -329,7 +364,7 @@ export async function sendRaw(
 	if (left < CALL_MS - LAST_SEND_MS)
 		throw new ICloudMailError(
 			`iCloud Mail was too slow for ${op}.${NOT_SENT} Try again.`,
-			'slow',
+			'not_sent',
 		);
 	const { email, password } = readLogin(key);
 	const { default: SMTPConnection } = await import(

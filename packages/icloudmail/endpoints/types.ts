@@ -456,7 +456,7 @@ export const schemas = {
 				.boolean()
 				.optional()
 				.describe(
-					'It was sent, but is still in Drafts. Delete it and do not send it again.',
+					'It was sent, but is still in Drafts. With savedToSent false it is the only copy, so keep it. Otherwise delete it. It can not be sent again.',
 				),
 		}),
 	},

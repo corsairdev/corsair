@@ -3,7 +3,7 @@ import { resolveFileInput } from 'corsair/http';
 import type { FetchMessageObject, ImapFlow } from 'imapflow';
 import { ICloudMailError } from './connection';
 import type { Address } from './read';
-import { addresses, references } from './read';
+import { addresses, mendHeaders, references } from './read';
 import { escapeHtml, htmlToText } from './text';
 
 /** iCloud takes 28,319,744 bytes as sent, and a file grows by 37% on the way. */
@@ -295,8 +295,10 @@ export async function identity(
 	const box = await client.mailboxOpen(sentPath, { readOnly: true });
 	if (box.exists === 0) return known;
 	const recent = await client.fetchAll(`${Math.max(1, box.exists - 49)}:*`, {
+		uid: true,
 		envelope: true,
 	});
+	await mendHeaders(client, recent);
 	for (const message of recent.reverse())
 		for (const { name, email } of addresses(message.envelope?.from)) {
 			const address = email.toLowerCase();
