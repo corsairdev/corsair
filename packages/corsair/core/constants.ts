@@ -1049,6 +1049,7 @@ export const BaseProviders = [
 	'leadmagic',
 	'leadocean',
 	'leadsforge',
+	'leadsimple',
 	'leapsome',
 	'learnworlds',
 	'leewou',
@@ -3022,6 +3023,7 @@ export const ProviderDisplayNames = {
 	leadmagic: 'LeadMagic',
 	leadocean: 'LeadOcean',
 	leadsforge: 'LeadsForge',
+	leadsimple: 'LeadSimple',
 	leapsome: 'Leapsome',
 	learnworlds: 'LearnWorlds',
 	leewou: 'Leewou',
@@ -5002,6 +5004,7 @@ export type AllProviders =
 	| 'leadmagic'
 	| 'leadocean'
 	| 'leadsforge'
+	| 'leadsimple'
 	| 'leapsome'
 	| 'learnworlds'
 	| 'leewou'
