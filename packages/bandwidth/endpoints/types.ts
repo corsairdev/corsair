@@ -62,7 +62,7 @@ const callee = z
 	.max(1024)
 	.refine(
 		callable,
-		'Write a whole number with + and the country code, or a SIP address. Emergency, short and premium numbers are not taken',
+		'Write a whole number with + and the country code, or a SIP address. Emergency and premium numbers are not taken, nor a short one outside a SIP address',
 	);
 // An address that came back with its path hidden can't be saved.
 const hook = z
@@ -86,7 +86,7 @@ const bxml = z
 	)
 	.refine(
 		callsOnlyReachable,
-		'A transfer or a forward needs a whole number with + and the country code. Emergency, short and premium numbers are not taken',
+		'A transfer or a forward needs a whole number with + and the country code, or a SIP address. Emergency and premium numbers are not taken, nor a short one outside a SIP address',
 	);
 // Six fields. One of day-of-month and day-of-week is ?, and the year is *.
 const cron = z.string().refine((v) => {
@@ -8866,6 +8866,9 @@ const tagsUpdateOutput = z.looseObject({
 					}),
 				)
 				.nullish(),
+			tagName: z.string().nullish(),
+			tagValue: z.string().nullish(),
+			phoneNumbers: z.array(z.string()).nullish(),
 		})
 		.nullish(),
 	errors: z

@@ -41,6 +41,7 @@ it.each([
 	...[
 		'sip:1001@pbx.example.org',
 		'sip:1000@pbx.example.org',
+		'sip:411@pbx.example.org',
 		'sip:9112@pbx.example.org',
 	],
 	...[

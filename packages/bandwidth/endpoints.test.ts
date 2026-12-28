@@ -158,6 +158,25 @@ it('takes the reply examples in the reference', () => {
 		expect([id, output.safeParse(body).error?.issues]).toEqual([id, undefined]);
 	}
 });
+// The schema alone would not show that a change in this form is taken for done.
+it('reads the reply examples in the reference through the operation', async () => {
+	const failed: string[] = [];
+	for (const [id, body] of examples.replies) {
+		const c = cases.find((x) => x.id === id)!;
+		if (byId[id]!.binary) continue;
+		// A list with pages goes out as {items} and comes in without it.
+		const sent = byId[id]!.next ? (body as Json).items! : body;
+		answer(
+			c,
+			reply(sent, {
+				...(c.status ? { status: c.status } : {}),
+				...(c.replyHeaders ? { headers: c.replyHeaders } : {}),
+			}),
+		);
+		await call(id, c.args).catch((error: Error) => failed.push(error.message));
+	}
+	expect(failed).toEqual([]);
+});
 
 it('keeps path values inside their segment', async () => {
 	const spy = mock();
@@ -6429,6 +6448,70 @@ it('takes an order that failed for a failure', async () => {
 		),
 	);
 	expect((await refusal(c)).message).toContain('failed it');
+});
+it('takes a change of a reputation group for done as the reference shows it', async () => {
+	const group = cases.find((x) => x.id === 'reputation.updateGroup')!;
+	const links = [{ href: '/groups/26', rel: 'get-group', method: 'GET' }];
+	for (const body of [
+		{ links, errors: [] },
+		{ links, data: null },
+		{ data: { groupId: 26 }, links: [], errors: [] },
+	]) {
+		mock().mockResolvedValueOnce(Response.json(body));
+		expect(await call(group.id, group.args)).toEqual(body);
+	}
+	for (const body of [
+		{ links, errors: [{ code: 50100 }] },
+		{ links: [], errors: [] },
+		{ errors: [], message: 'ok' },
+	]) {
+		mock().mockResolvedValueOnce(Response.json(body));
+		const error = await refusal(group);
+		expect([error.status, error.message]).toEqual([
+			undefined,
+			expect.stringContaining('Check the outcome'),
+		]);
+	}
+	const numbers = ['+19195551000'];
+	const change = (action: string) =>
+		call('reputation.setNumbers', {
+			body: {
+				action,
+				phoneNumbers: numbers,
+				...(action === 'ADD' ? { groupId: 26 } : {}),
+			},
+		});
+	mock().mockResolvedValueOnce(
+		Response.json({
+			data: { action: 'REMOVE', updatedPhoneNumbers: numbers },
+			links: [],
+			errors: [],
+		}),
+	);
+	expect(await change('REMOVE')).toMatchObject({
+		data: { updatedPhoneNumbers: numbers },
+	});
+	// Not one of them was added.
+	mock().mockResolvedValueOnce(
+		Response.json({
+			data: { action: 'ADD', groupId: 26, updatedPhoneNumbers: [] },
+			links: [],
+			errors: [{ code: 50105 }],
+		}),
+	);
+	await expect(change('ADD')).rejects.toThrow('Check the outcome');
+	// The schema of a tag change and its samples differ.
+	const tag = cases.find((x) => x.id === 'tags.update')!;
+	mock().mockResolvedValueOnce(
+		Response.json({
+			data: { tagName: 'team', tagValue: 'north', phoneNumbers: numbers },
+			links: [],
+			errors: [],
+		}),
+	);
+	expect(await call(tag.id, tag.args)).toMatchObject({
+		data: { phoneNumbers: numbers },
+	});
 });
 it('does not take links without a record for done', async () => {
 	for (const id of [

@@ -67,6 +67,8 @@ export type Route = {
 	xml?: string;
 	/** The header that names the next page. link is an address with a pageToken in it. */
 	next?: 'link' | 'Continuation-Token';
+	/** Links in the reply show that it is done, as long as no error stands beside them. */
+	linked?: true;
 	/** Filters whose list of values stands in brackets: [VERIFIED,ERROR]. */
 	bracketed?: readonly string[];
 	/** The reply is a file. */
@@ -870,7 +872,7 @@ export const routes = {
 		riskLevel: 'destructive',
 		description:
 			'Put a tag on numbers with MOVE, or take it off with REMOVE. MOVE replaces another value they have for the same tag.',
-		tells: ['data.tags'],
+		tells: ['data.tags', 'data.phoneNumbers'],
 	},
 	'tags.delete': {
 		method: 'DELETE',
@@ -1084,6 +1086,7 @@ export const routes = {
 		description:
 			'Change the name, description or purpose of a group. Carriers see the purpose.',
 		tells: ['data.groupId'],
+		linked: true,
 	},
 	'reputation.deleteGroup': {
 		method: 'DELETE',
@@ -1101,7 +1104,7 @@ export const routes = {
 		riskLevel: 'destructive',
 		description:
 			'Add numbers to a group or take them out. Taken out, they are no longer watched. updatedPhoneNumbers shows which ones worked. Bandwidth charges for it.',
-		tells: ['data.groupId'],
+		tells: ['data.updatedPhoneNumbers'],
 	},
 	'account.get': {
 		method: 'GET',

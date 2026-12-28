@@ -1,6 +1,7 @@
 // Which numbers and addresses a call or a text may go to. Bandwidth doesn't say where
-// a call to an emergency number ends, and no agent should place one. Short service
-// numbers and US premium numbers are left out with them.
+// a call to an emergency number ends, and no agent should place one. US premium
+// numbers are left out with them, and short service numbers where a phone number stands.
+// In a SIP address a short one is an extension: only the server behind it knows it.
 
 /** Emergency and crisis numbers around the world. */
 const EMERGENCY = [

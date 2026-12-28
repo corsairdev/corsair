@@ -160,6 +160,13 @@ function saysDone(value: Unchecked, route: Route): boolean {
 			Object.values(value).every((item) => item === null) &&
 			Boolean(route.empty || route.mayBeEmpty)
 		);
+	// Links come beside errors too, so they show it only on their own.
+	if (
+		route.linked &&
+		shows(at(value, 'links')) &&
+		!Object.keys(Object(at(value, 'errors'))).length
+	)
+		return true;
 	return (
 		!route.tells ||
 		route.tells.some((path) =>
