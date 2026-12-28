@@ -1,0 +1,266 @@
+---
+title: "impact.com API: Brand Custom Fields"
+sidebarTitle: "Brand Custom Fields"
+description: "impact.com API reference for Brand Custom Fields: 5 `impact.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [impact.com API reference](/plugins/impact/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`brandCustomFields.create`
+
+Create a custom field for survey questions. A list to choose from needs its options in Enumerations. Neither the type nor the options can be changed later.
+
+**Risk:** `write`
+
+```ts
+await corsair.impact.api.brandCustomFields.create({
+	ProgramId: 'example-program-id',
+	body: { Name: 'Name', DisplayType: 'Paragraph' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ProgramId` | `number \| string` | Yes | — |
+| `body` | `object` | Yes | — |
+| `BrandId` | `number \| string` | No | Only for an agency: the ID of the brand to work for, from agencyBrands.list. |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  Name: string,
+  Description?: string,
+  DisplayType: Paragraph | Multi-select | Dropdown list | Single-select | Date picker | Number | File,
+  Enumerations?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Status` | `string \| null` | No | — |
+| `Body` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="Body full type">
+
+```text
+{
+  Id?: number | string | null,
+  Name?: string | null,
+  Description?: string | null,
+  DisplayType?: string | null,
+  Enumerations?: {
+    Id?: number | string | null,
+    Value?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`brandCustomFields.delete`
+
+Delete a custom field with every answer that was collected through it. Partners can no longer fill in a survey that uses it. It cannot be undone.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.impact.api.brandCustomFields.delete({ ProgramId: 'example-program-id', CustomFieldId: 'example-custom-field-id' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ProgramId` | `number \| string` | Yes | — |
+| `CustomFieldId` | `number \| string` | Yes | — |
+| `BrandId` | `number \| string` | No | Only for an agency: the ID of the brand to work for, from agencyBrands.list. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Status` | `string \| null` | No | — |
+
+
+
+---
+
+## get
+
+`brandCustomFields.get`
+
+Read one custom field.
+
+**Risk:** `read`
+
+```ts
+await corsair.impact.api.brandCustomFields.get({ ProgramId: '1017', CustomFieldId: '71' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ProgramId` | `number \| string` | Yes | — |
+| `CustomFieldId` | `number \| string` | Yes | — |
+| `BrandId` | `number \| string` | No | Only for an agency: the ID of the brand to work for, from agencyBrands.list. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Id` | `number \| string \| null` | No | — |
+| `Name` | `string \| null` | No | — |
+| `Description` | `string \| null` | No | — |
+| `DisplayType` | `string \| null` | No | — |
+| `Enumerations` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="Enumerations full type">
+
+```text
+{
+  Id?: number | string | null,
+  Value?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`brandCustomFields.list`
+
+List the custom fields that survey questions use.
+
+**Risk:** `read`
+
+```ts
+await corsair.impact.api.brandCustomFields.list({ ProgramId: '1017', Page: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ProgramId` | `number \| string` | Yes | — |
+| `Query` | `string` | No | Search query to filter by custom field name or ID. |
+| `DisplayTypes` | `string[]` | No | Filter by display types. See the DisplayType field for accepted values. |
+| `Page` | `number` | No | The first page is 1. |
+| `PageSize` | `number` | No | Records on a page. The usual size is 1000. |
+| `BrandId` | `number \| string` | No | Only for an agency: the ID of the brand to work for, from agencyBrands.list. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `CustomFields` | `object[]` | Yes | — |
+| `@page` | `string \| null` | No | — |
+| `@numpages` | `string \| null` | No | — |
+| `@pagesize` | `string \| null` | No | — |
+| `@total` | `string \| null` | No | — |
+| `@nextpageuri` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="CustomFields full type">
+
+```text
+{
+  Id?: number | string | null,
+  Name?: string | null,
+  Description?: string | null,
+  DisplayType?: string | null,
+  Enumerations?: {
+    Id?: number | string | null,
+    Value?: string | null
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`brandCustomFields.update`
+
+Change the name or the description of a custom field.
+
+**Risk:** `write`
+
+```ts
+await corsair.impact.api.brandCustomFields.update({
+	ProgramId: 'example-program-id',
+	CustomFieldId: 'example-custom-field-id',
+	body: { Name: 'Audience size' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ProgramId` | `number \| string` | Yes | — |
+| `CustomFieldId` | `number \| string` | Yes | — |
+| `body` | `object` | Yes | — |
+| `BrandId` | `number \| string` | No | Only for an agency: the ID of the brand to work for, from agencyBrands.list. |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  Name?: string,
+  Description?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Status` | `string \| null` | No | — |
+
+
+
+---
+
