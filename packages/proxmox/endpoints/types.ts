@@ -2542,7 +2542,16 @@ export const proxmoxEndpointOutputSchemas = {
 		settings: z
 			.array(z.looseObject({ setting: text.nullish(), value: text.nullish() }))
 			.nullish(),
-		pending: z.array(open).nullish(),
+		pending: z
+			.array(
+				z.looseObject({
+					setting: text.nullish(),
+					now: text.nullish(),
+					next: text.nullish(),
+					removed: flag.nullish(),
+				}),
+			)
+			.nullish(),
 	}),
 	'guests.updateSettings': z.looseObject({
 		vmid: count.nullish(),

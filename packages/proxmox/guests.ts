@@ -768,6 +768,8 @@ async function snapshots(id: Id, args: Loose, tools: Tools): Promise<Raw> {
 			'there is no snapshot of this name. guests.listSnapshots shows them',
 			404,
 		);
+	// Somebody can have put another guest in its place while the snapshots were read.
+	await tools.same(guest);
 	if (id === 'guests.deleteSnapshot') {
 		const task = await tools.run('DELETE', path);
 		if (

@@ -210,13 +210,20 @@ export class Tools {
 		const { vmid: asked, guest_name } = this.args;
 		if (this.sure || guest_name === undefined || Number(asked) !== guest.vmid)
 			return guest;
-		// Whoever approves a change sees only what was sent, so the name stands beside the number. The list can be 10 seconds old.
-		if (called(await this.config(guest), kind, guest.vmid) !== guest_name)
-			this.stop(
-				`${vmid} has another name than guest_name. guests.list shows it`,
-			);
+		await this.same(guest);
 		this.sure = true;
 		return guest;
+	}
+
+	/** Whoever approves a change sees only what was sent, so the name stands beside the number. The list can be 10 seconds old. */
+	async same(guest: Guest) {
+		if (
+			called(await this.config(guest), guest.kind, guest.vmid) !==
+			this.args.guest_name
+		)
+			this.stop(
+				`${guest.vmid} has another name than guest_name. guests.list shows it`,
+			);
 	}
 
 	/** Whether a guest runs. A virtual machine can also be paused. */
@@ -427,6 +434,11 @@ export class Tools {
 				note: `It was made, but it did not start${reason ? `: ${reason}` : ''}. tasks.list with this vmid shows more`,
 			};
 		if (state && status === 'running') return { status };
+		if (state === 'unknown')
+			return {
+				status,
+				note: 'It was made, but the server does not say how its start ended. tasks.list with this vmid shows more',
+			};
 		if (state && status === undefined)
 			return { status, note: 'It started. guests.get shows whether it runs' };
 		if (state)
@@ -629,6 +641,13 @@ export class Tools {
 			: this.stop(
 					'there are several nodes. Say which one with node. nodes.list shows them',
 				);
+	}
+
+	/** The nodes that have a storage of this name, as far as this token may see. */
+	async places(name: Raw) {
+		return (await this.rows('/cluster/resources', { type: 'storage' }))
+			.filter((one) => one.storage === name)
+			.map(({ node }) => node);
 	}
 
 	/** Where a storage can be reached. The same name can be another disk on each node, which only a job for all nodes wants. */

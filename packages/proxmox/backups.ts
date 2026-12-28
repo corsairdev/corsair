@@ -447,6 +447,15 @@ const fits = (now: Loose, args: Loose) => {
 	);
 };
 
+/** Whether a job saves a guest. */
+const covers =
+	({ vmids, pool, except_vmids }: Loose) =>
+	(one: Loose) =>
+		strings(vmids).length
+			? strings(vmids).includes(String(one.vmid))
+			: !strings(except_vmids).includes(String(one.vmid)) &&
+				(!pool || one.pool === pool);
+
 export async function jobs(id: Id, args: Loose, tools: Tools): Promise<Raw> {
 	const look = () => tools.rows('/cluster/backup');
 	if (id === 'backupJobs.list') return { jobs: (await look()).map(job) };
@@ -468,14 +477,15 @@ export async function jobs(id: Id, args: Loose, tools: Tools): Promise<Raw> {
 		const node =
 			(args.node === undefined ? before.node : args.node) ?? undefined;
 		const name = args.storage ?? before.storage;
-		const there =
-			name !== undefined &&
-			(args.storage !== undefined || args.node !== undefined)
+		const moves = args.storage !== undefined || args.node !== undefined;
+		const reach =
+			moves && name !== undefined
 				? (await tools.storage(name, node, 'backup', node === undefined)).nodes
 				: undefined;
 		const listed = args.vmids ?? args.except_vmids;
+		const chooses = (listed ?? args.pool ?? args.all_guests) !== undefined;
 		const guests =
-			listed !== undefined || (there && node === undefined)
+			listed !== undefined || ((moves || chooses) && node === undefined)
 				? await tools.guests()
 				: [];
 		const known = new Set(guests.map(({ vmid }) => Number(vmid)));
@@ -486,25 +496,24 @@ export async function jobs(id: Id, args: Loose, tools: Tools): Promise<Raw> {
 			tools.stop(
 				`there is no virtual machine or container ${missing} that this token may see`,
 			);
-		if (!there || node !== undefined) return;
-		// Each node saves its own guests, so each one that has some of this job needs the storage.
-		const which: Loose = [
-			args.vmids,
-			args.except_vmids,
-			args.pool,
-			args.all_guests,
-		].some((one) => one !== undefined)
-			? args
-			: job(before);
-		const [only, except] = [strings(which.vmids), strings(which.except_vmids)];
-		const lost = guests.find(
-			(one) =>
-				!there.includes(one.node) &&
-				(only.length
-					? only.includes(String(one.vmid))
-					: !except.includes(String(one.vmid)) &&
-						(!which.pool || one.pool === which.pool)),
+		if (name === undefined || node !== undefined) return;
+		// Each node saves its own guests, so each one that has some of this job needs the storage. Exceptions stay until others are given.
+		const old = job(before);
+		const next =
+			args.vmids || args.pool
+				? args
+				: {
+						...(args.all_guests ? {} : old),
+						except_vmids: args.except_vmids ?? old.except_vmids,
+					};
+		const fresh = guests.filter(
+			(one) => covers(next)(one) && (moves || !covers(old)(one)),
 		);
+		const there = reach ?? (fresh.length ? await tools.places(name) : []);
+		// A storage that this token may not see says nothing.
+		const lost = there.length
+			? fresh.find((one) => !there.includes(one.node))
+			: undefined;
 		if (lost)
 			tools.stop(
 				`${lost.node} has no storage of this name that this token may see, and the job covers guest ${lost.vmid} there. Choose another storage, or say which node`,

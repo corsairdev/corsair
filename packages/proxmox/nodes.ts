@@ -449,6 +449,7 @@ export async function nodes(id: Id, args: Loose, tools: Tools): Promise<Raw> {
 					if (error instanceof Error && /too large/.test(error.message))
 						tools.stop(
 							'the log has too much in this time. Choose a later since or an earlier until',
+							413,
 						);
 					throw error;
 				});
@@ -502,8 +503,10 @@ export async function tasks(id: Id, args: Loose, tools: Tools): Promise<Raw> {
 				userfilter: args.user,
 				since: seconds(args.since),
 				until: seconds(args.until),
-				start: 0,
-				limit: Number(limit) + Number(offset),
+				// The tasks of several nodes have to be put in one order first.
+				...(names.length === 1
+					? { start: offset, limit }
+					: { start: 0, limit: Number(limit) + Number(offset) }),
 			});
 			const unread: string[] = [];
 			const found: Loose[] = [];
@@ -524,7 +527,10 @@ export async function tasks(id: Id, args: Loose, tools: Tools): Promise<Raw> {
 			);
 			return {
 				total,
-				tasks: found.slice(Number(offset), Number(offset) + Number(limit)),
+				tasks:
+					names.length === 1
+						? found
+						: found.slice(Number(offset), Number(offset) + Number(limit)),
 				unread_nodes: unread,
 			};
 		}

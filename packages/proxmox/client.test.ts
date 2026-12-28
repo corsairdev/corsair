@@ -457,6 +457,7 @@ function serve(
 						node: one.node,
 						status: one.status,
 						name: one.config.name ?? one.config.hostname,
+						pool: one.pool,
 						hastate: one.ha,
 					}))
 				: stores,
@@ -531,6 +532,7 @@ function serve(
 						(one.type === query.get('typefilter') &&
 							one.id === query.get('vmid')),
 				)
+				.slice(Number(query.get('start') ?? 0))
 				.slice(0, Number(query.get('limit'))),
 			{ total: tasks.length },
 		);
@@ -577,8 +579,15 @@ function serve(
 	if (job) {
 		const one = jobs.find((each) => each.id === job);
 		const { delete: gone, ...values } = body;
-		if (values.vmid || values.pool || values.all)
-			for (const name of ['vmid', 'pool', 'all', 'exclude']) delete one[name];
+		// Exceptions stay when the job covers all guests again.
+		for (const name of values.vmid
+			? ['pool', 'all', 'exclude']
+			: values.all
+				? ['vmid', 'pool']
+				: values.pool
+					? ['vmid', 'all', 'exclude']
+					: [])
+			delete one[name];
 		for (const name of String(gone ?? '').split(',')) delete one[name];
 		return done(Object.assign(one, values));
 	}
@@ -853,6 +862,46 @@ describe('tasks', () => {
 					'the list could not be read',
 				);
 		}
+	});
+
+	it('asks one node for one page only, and puts those of several in one order', async () => {
+		for (let one = 0; one < 9; one += 1) {
+			clock += 1000;
+			begin('vzdump', one);
+		}
+		const about = (found: Loose) => found.tasks.map((one: Loose) => one.about);
+		const asked = () =>
+			calls
+				.filter(({ at }) => /\/tasks$/.test(at))
+				.map(({ query }) => [query.get('start'), query.get('limit')]);
+		const page = await run('tasks.list', { offset: 6, limit: 2 });
+		expect([page.total, about(page)]).toEqual([9, ['2', '1']]);
+		expect(
+			about(await run('tasks.list', { node: 'pve1', offset: 8, limit: 5 })),
+		).toEqual(['0']);
+		expect(asked()).toEqual([
+			['6', '2'],
+			['8', '5'],
+		]);
+		nodes = ['pve1', 'pve2'];
+		calls = [];
+		const other = tasks.filter((_, at) => at % 2);
+		const own = tasks.filter((_, at) => !(at % 2));
+		first = (at) =>
+			/\/pve[12]\/tasks$/.test(at)
+				? reply(at.includes('pve2') ? other : own, {
+						total: at.includes('pve2') ? other.length : own.length,
+					})
+				: undefined;
+		expect(about(await run('tasks.list', { offset: 2, limit: 3 }))).toEqual([
+			'6',
+			'5',
+			'4',
+		]);
+		expect(asked()).toEqual([
+			['0', '5'],
+			['0', '5'],
+		]);
 	});
 
 	it('does not wait for ever', async () => {
@@ -1303,6 +1352,16 @@ describe('settings', () => {
 			changed: false,
 			pending: [{ setting: 'cores', now: '1', next: '4' }],
 		});
+		const { pending } = outputs['guests.getConfig'].parse(
+			await run('guests.getConfig', { vmid: 100 }),
+		);
+		const waits: string | number | null | undefined = pending?.[0]?.next;
+		expect(waits).toBe('4');
+		// What is declared is checked too.
+		expect(
+			outputs['guests.getConfig'].safeParse({ pending: [{ setting: {} }] })
+				.success,
+		).toBe(false);
 		expect(wrote()).toEqual([]);
 	});
 
@@ -1462,6 +1521,19 @@ describe('making, copying and deleting', () => {
 			(await run('vms.create', { ...NEW, vmid: 107, disk_gb: 8, start: true }))
 				.note,
 		).toBe('It started. guests.get shows whether it runs');
+		// The server lost the end of the task, and the guest cannot be seen either.
+		ends.qmstart = '';
+		first = (at) => {
+			if (at.endsWith('/108/status/current'))
+				throw new TypeError('fetch failed');
+			return undefined;
+		};
+		expect(
+			await run('vms.create', { ...NEW, vmid: 108, disk_gb: 8, start: true }),
+		).toMatchObject({
+			changed: true,
+			note: 'It was made, but the server does not say how its start ended. tasks.list with this vmid shows more',
+		});
 	});
 
 	it('leaves the original alone while it is copied', async () => {
@@ -1749,6 +1821,19 @@ describe('snapshots', () => {
 			'guests.deleteSnapshot',
 		] as const)
 			await refused(id, { ...N, guest_name: 'win' }, 'another name', 400, 1);
+		// Another guest gets the number while the snapshots are read.
+		for (const id of [
+			'guests.rollbackSnapshot',
+			'guests.deleteSnapshot',
+		] as const) {
+			first = (at) => {
+				if (at.endsWith('/snapshot')) all[101]!.config.name = 'win';
+				return undefined;
+			};
+			await refused(id, N, 'another name', 400, 1);
+			all[101]!.config.name = 'web1';
+		}
+		first = () => undefined;
 		expect((await run('guests.deleteSnapshot', N)).changed).toBe(true);
 		expect(taken('guests.createSnapshot', { ...V, snapshot: 'current' })).toBe(
 			false,
@@ -2256,6 +2341,70 @@ describe('backups', () => {
 		).toBe(true);
 	});
 
+	it('looks at the storage for guests that are new in a job, and only for those', async () => {
+		const K = { job_id: 'backup-one' };
+		all[108] = vm(108, 'far', { node: 'pve4', pool: 'lab' });
+		all[109] = vm(109, 'far too', { node: 'pve4' });
+		const why =
+			'pve4 has no storage of this name that this token may see, and the job covers guest 108 there';
+		for (const more of [
+			{ vmids: [101, 108] },
+			{ pool: 'lab' },
+			{ all_guests: true },
+			{ all_guests: true, except_vmids: [109] },
+		])
+			await refused('backupJobs.update', { ...K, ...more }, why);
+		expect(
+			(
+				await run('backupJobs.update', {
+					...K,
+					all_guests: true,
+					except_vmids: [108, 109],
+				})
+			).changed,
+		).toBe(true);
+		// Sent again without its exceptions, which stay.
+		for (const more of [
+			{ all_guests: true },
+			{ all_guests: true, storage: 'local' },
+		])
+			expect(await run('backupJobs.update', { ...K, ...more })).toMatchObject({
+				except_vmids: [108, 109],
+				changed: false,
+			});
+		expect(
+			await run('backupJobs.update', {
+				...K,
+				all_guests: true,
+				comment: 'Later',
+			}),
+		).toMatchObject({ except_vmids: [108, 109], changed: true });
+		await refused(
+			'backupJobs.update',
+			{ ...K, except_vmids: [109] },
+			why,
+			400,
+			2,
+		);
+		// One that is in the job already does not stop another change, and neither does a storage that this token may not see.
+		jobs[0]!.exclude = '103';
+		expect(
+			(await run('backupJobs.update', { ...K, except_vmids: [101] })).changed,
+		).toBe(true);
+		// The exceptions of a job for a pool say nothing about guests outside it.
+		Object.assign(jobs[0]!, { exclude: '109', pool: 'lab', all: undefined });
+		all[108]!.pool = undefined;
+		expect(
+			(await run('backupJobs.update', { ...K, except_vmids: [101] })).changed,
+		).toBe(true);
+		all[108]!.pool = 'lab';
+		Object.assign(jobs[0]!, { exclude: '108', pool: undefined, all: 1 });
+		jobs[0]!.storage = 'hidden';
+		expect(
+			(await run('backupJobs.update', { ...K, except_vmids: [109] })).changed,
+		).toBe(true);
+	});
+
 	it('keeps jobs as they are but for the values given', async () => {
 		const J = {
 			schedule: '03:00',
@@ -2456,9 +2605,11 @@ describe('programs in a guest, and logs', () => {
 				? new Response(' '.repeat(26 * 1024 * 1024))
 				: undefined;
 		expect(
-			(await failure('nodes.readLog', { since: '2020-01-01T00:00:00Z' }))
-				.message,
-		).toContain('Choose a later since');
+			await failure('nodes.readLog', { since: '2020-01-01T00:00:00Z' }),
+		).toMatchObject({
+			status: 413,
+			message: expect.stringContaining('Choose a later since'),
+		});
 	});
 });
 
