@@ -543,6 +543,7 @@ export const routes = {
 		method: 'POST',
 		path: '/events/emails',
 		body: 'json',
+		tells: 'requestId',
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:

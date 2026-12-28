@@ -516,15 +516,20 @@ test('the history of a contact hides the values of hidden fields', async () => {
 });
 
 test('an email that was asked for has an id to follow it by', async () => {
-	serve(() => Response.json({ status: 'IN-PROGRESS' }));
-	await expect(
-		connect().emails.send({
-			event: { id: 'e1' },
-			email: { id: 'm1' },
-			attendees: ['a1'],
-			resendToPreviousRecipients: false,
-		}),
-	).rejects.toThrow('Check the outcome before retrying.');
+	for (const reply of [
+		{ status: 'IN-PROGRESS' },
+		{ requestId: '', status: 'IN-PROGRESS' },
+	]) {
+		serve(() => Response.json(reply));
+		await expect(
+			connect().emails.send({
+				event: { id: 'e1' },
+				email: { id: 'm1' },
+				attendees: ['a1'],
+				resendToPreviousRecipients: false,
+			}),
+		).rejects.toThrow('Check the outcome before retrying.');
+	}
 	expect(
 		mock.mock.calls.some(([address]) =>
 			String(address).endsWith('/ea/events/emails'),
