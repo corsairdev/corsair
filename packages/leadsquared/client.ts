@@ -78,10 +78,13 @@ function saysNo(value: Unchecked, empty = false) {
 	if (!value || typeof value !== 'object' || Array.isArray(value)) return false;
 	const names = Object.keys(value);
 	const bare = names.every((k) => REFUSAL.includes(k));
+	// A frame around a record has a status of its own too. An error there can be about a
+	// part of the record, so it is no refusal.
+	const frame = names.every((k) => k === 'data' || REFUSAL.includes(k));
 	// {"status":"error","message":"..."} refuses, also beside success: true. A record can
 	// have a status of its own.
 	if (
-		bare &&
+		frame &&
 		'status' in value &&
 		/^(error|fail\w*|denied|refused)$/i.test(String(value.status))
 	)
@@ -209,12 +212,13 @@ function rightRegion(value: Unchecked) {
 		'. The account is in the region ' + region + ', so its API host is ' + host
 	);
 }
-// LeadSquared answers an ordinary refusal with 500 and the type of the mistake. Only a
-// fault of its own stays a 500.
+// LeadSquared answers an ordinary refusal with 500 and the type of the mistake, which
+// starts with MX. Any other type is a fault of its own, and the change may have run.
 function realStatus(status: number, value: Unchecked) {
 	const type = status === 500 ? errorCode(value) : undefined;
 	if (
 		typeof type !== 'string' ||
+		!/^MX/.test(type) ||
 		/internal|unknown|unhandled|unexpected|timeout|database|sql|unavailable|system/i.test(
 			type,
 		)
@@ -290,9 +294,11 @@ async function readBody(response: Response) {
 // reply, and would have to search for it. Whatever isn't shaped like an ID stays out.
 const withId = (advice: string, value: Unchecked) =>
 	advice.replace(/\{([\w|]+)\}/g, (_, names: string) => {
-		const name = names.split('|').find((path) => proves(value, path));
-		const id = name ? String(at(value, name)) : '';
-		return /^[\w-]{1,64}$/.test(id) ? id : 'of this lead';
+		const ids = names
+			.split('|')
+			.filter((path) => proves(value, path))
+			.map((path) => String(at(value, path)));
+		return ids.find((id) => /^[\w-]{1,64}$/.test(id)) ?? 'of this lead';
 	});
 
 export async function send(
@@ -418,9 +424,11 @@ export async function send(
 	}
 	const refused = response.ok && saysNo(value, route.empty);
 	if (!response.ok || refused) {
-		const status = refused
-			? innerStatus(value)
-			: realStatus(response.status, value);
+		// Its own error inside a 200 is read like one with 500.
+		const status =
+			refused && typeof at(value, 'Status') !== 'string'
+				? innerStatus(value)
+				: realStatus(refused ? 500 : response.status, value);
 		const message =
 			'LeadSquared ' +
 			id +
@@ -459,11 +467,15 @@ export async function send(
 						", but its reply couldn't be read." +
 						warning,
 		);
+	// LeadSquared names the type of its error beside a status of 1 too.
+	const type = shortCode(at(value, 'ExceptionType'), key);
 	if (route.riskLevel !== 'read' && !saysDone(value, route))
 		throw new Error(
 			'LeadSquared answered ' +
 				id +
-				' in a way it does not document.' +
+				(type
+					? ' with an error' + type + '.'
+					: ' in a way it does not document.') +
 				warning,
 		);
 	const other = saved(content, value, route);
@@ -473,6 +485,7 @@ export async function send(
 				id +
 				', but in its reply ' +
 				other +
+				type +
 				'. ' +
 				withId(
 					route.advice ?? 'Read the record first, and do not send this again.',

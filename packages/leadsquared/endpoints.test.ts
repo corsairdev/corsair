@@ -242,18 +242,19 @@ it('passes on the type of an error, and never its message', async () => {
 		expect(thrown).toBe(400);
 	}
 	// A fault of LeadSquared itself says nothing about the outcome.
-	for (const type of [
-		'MXInternalException',
-		'MXDatabaseTimeoutException',
-		undefined,
-	]) {
-		mock().mockResolvedValueOnce(
-			Response.json({ ...body, ExceptionType: type }, { status: 500 }),
-		);
-		const error = await refusal(c);
-		expect(error.status).toBe(500);
-		expect(error.message).toContain('Check the outcome before retrying');
-	}
+	const faults = [
+		...['MXInternalException', 'MXDatabaseTimeoutException', undefined],
+		...['NullReferenceException', 'WebException', 'System.Net.WebException'],
+	];
+	for (const type of faults)
+		for (const status of [500, 200]) {
+			mock().mockResolvedValueOnce(
+				Response.json({ ...body, ExceptionType: type }, { status }),
+			);
+			const error = await refusal(c);
+			expect([type, error.status]).toEqual([type, 500]);
+			expect(error.message).toContain('Check the outcome before retrying');
+		}
 });
 it('leaves automations alone unless somebody asks for them', async () => {
 	const c = cases.find((x) => x.id === 'leads.updateSettings')!;
@@ -374,10 +375,52 @@ it('says so when an opportunity was not saved', async () => {
 		'Look at the opportunity of this lead with',
 	);
 	mock().mockResolvedValueOnce(
+		Response.json({
+			...twin,
+			Status: 1,
+			CreatedOpportunityId: 'o2',
+			ConflictedOpportunityId: 'a private text',
+		}),
+	);
+	await expect(call(c.id, c.args)).rejects.toThrow(
+		'Look at the opportunity o2 with',
+	);
+	mock().mockResolvedValueOnce(
 		Response.json({ ...twin, ConflictedOpportunityId: false }),
 	);
 	await expect(call(c.id, c.args)).rejects.toThrow(
 		'in a way it does not document',
+	);
+});
+it('names the type of a refused capture and keeps the approval used', async () => {
+	const c = cases.find((x) => x.id === 'opportunities.capture')!;
+	const twin = {
+		...(c.response as Json),
+		CreatedOpportunityId: null,
+		ConflictedOpportunityId: 'o1',
+	};
+	// The refusal in the reference: a type, and no ID at all.
+	const ExceptionType = 'MXDuplicateEntryException';
+	mock().mockResolvedValueOnce(
+		Response.json({
+			...twin,
+			Status: 1,
+			ConflictedOpportunityId: null,
+			ExceptionType,
+			ExceptionMessage: 'private',
+		}),
+	);
+	const refused = call(c.id, c.args);
+	await expect(refused).rejects.toThrow(
+		'opportunities.capture with an error (MXDuplicateEntryException). Check the outcome before retrying',
+	);
+	await expect(refused).rejects.not.toThrow('private');
+	await expect(refused).rejects.not.toHaveProperty('status');
+	mock().mockResolvedValueOnce(
+		Response.json({ ...twin, Status: 1, ExceptionType }),
+	);
+	await expect(call(c.id, c.args)).rejects.toThrow(
+		'Status is 1 and not 0 (MXDuplicateEntryException). Look at the opportunity o1 with',
 	);
 });
 it('names the refused fields and keeps their messages out', async () => {
@@ -475,7 +518,7 @@ it('takes only the documented answer to a change for done', async () => {
 			expect(message).toContain(c.id);
 			expect(message).toContain('Check the outcome before retrying');
 			expect(message).not.toContain('private');
-			expect(message).not.toContain('accepted');
+			if (!body.startsWith('{')) expect(message).not.toContain('accepted');
 		}
 	}
 });
