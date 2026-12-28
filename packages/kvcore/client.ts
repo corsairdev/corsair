@@ -102,8 +102,9 @@ const WORKED =
 const FAILED =
 	/\b(not|no|none|nothing|nobody|never|neither|nor|zero|0|without|unable|un(success|chang|sav|sent|deliver)\w*|fail\w*|error\w*|invalid|denied|reject\w*|refus\w*|declined|forbidden|cannot|skipped|ignored|partial\w*|except|but|however)\b|\b(is|was|are|were|do|does|did|has|have|had|ca|wo|could|would|should)n(['’ʼ`]|&#0*39;|&apos;|&rsquo;)?t\b/i;
 // A record has a status of its own, such as "Offer rejected" or "Not started", so beside
-// one only these words mean the request.
-const DENIED = /^(error|fail(ed|ure)?|denied|refused)$/i;
+// one only these words mean the request, or a "not" right before the change itself.
+const DENIED =
+	/^(error|fail(ed|ure)?|denied|refused)$|\b(not|(is|was|are|were|do|does|did|has|have|had|ca|wo|could|would|should)n(['’ʼ`]|&#0*39;|&apos;|&rsquo;)?t)\s+(deleted|removed|saved|updated|created|added|changed)\b/i;
 // Nothing in it: {}, [], {"id":0} or {"data":{}}.
 const blank = (value: Unchecked): boolean =>
 	value && typeof value === 'object'
