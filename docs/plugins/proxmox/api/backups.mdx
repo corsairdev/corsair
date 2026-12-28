@@ -13,7 +13,7 @@ Part of the [Proxmox VE API reference](/plugins/proxmox/api), which lists every 
 
 `backups.create`
 
-Makes a backup of a guest now. Older backups stay. Mode stop shuts the guest down for a moment, and suspend pauses it.
+Makes a backup of a guest now. Older backups stay. Mode stop shuts the guest down for a moment, and suspend pauses it. It fails when the storage keeps only so many and they are all there.
 
 **Risk:** `destructive`
 
@@ -229,7 +229,7 @@ await corsair.proxmox.api.backups.list({ vmid: 101 });
 
 `backups.restore`
 
-Makes a guest from a backup: a new one, or in the place of a present one, which LOSES ALL ITS DISKS with overwrite.
+Makes a guest from a backup: a new one, or in the place of a present one, which LOSES ALL ITS DISKS with overwrite. A copy has the same addresses and names inside as its original, so change those before both run. start_at_boot in the answer says whether it will also start together with the node.
 
 **Risk:** `destructive` · **Irreversible**
 
@@ -249,11 +249,12 @@ await corsair.proxmox.api.backups.restore({
 | `file_id` | `string` | Yes | Backup, from backups.list |
 | `overwrite` | `boolean` | Yes | true DELETES THE PRESENT GUEST with this vmid and all its disks first. false makes a new guest |
 | `vmid` | `number` | No | Id for the new guest, or the guest to overwrite. The next free one if left out, for a new guest |
-| `name` | `string \| ""` | No | Present name of the guest to overwrite, to make sure that it is the right one |
+| `guest_name` | `string \| string` | No | Present name of the guest to overwrite, to make sure that it is the right one. The backup has to be of a guest with the same name |
+| `privileged` | `true` | No | true says that the backup is of a privileged container, whose root is ROOT ON THE NODE TOO, if it breaks out. Needed for such a backup |
 | `storage` | `string` | No | Storage for the disks. A container needs it. The storages in the backup if left out |
 | `new_mac_addresses` | `boolean` | No | Whether the network cards get new addresses. If left out, they do when the original guest is still there |
-| `start` | `boolean` | No | true starts it afterwards. false if left out |
-| `node` | `string` | No | Node for a new guest. The one where the backup is if left out |
+| `start` | `boolean` | No | true starts it afterwards. false if left out. Not while the original runs |
+| `node` | `string` | No | Node for a new guest. Needed when several can reach the backup, otherwise the one where it is |
 
 
 
@@ -270,6 +271,7 @@ await corsair.proxmox.api.backups.restore({
 | `task_id` | `string \| number \| null` | No | — |
 | `name` | `string \| number \| null` | No | — |
 | `status` | `string \| number \| null` | No | — |
+| `start_at_boot` | `boolean \| number \| string \| null` | No | — |
 
 
 

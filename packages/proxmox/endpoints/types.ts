@@ -37,6 +37,8 @@ const guestName = z
 		new RegExp(`^${LABEL}(?:\\.${LABEL})*$`),
 		'Give a name such as web1, with letters, numbers and - only',
 	);
+/** The list of the server shows a virtual machine without a name as "VM 101". */
+const presentName = z.union([guestName, z.string().regex(/^VM \d{3,9}$/)]);
 const snapshot = z
 	.string()
 	.max(40)
@@ -599,11 +601,16 @@ export const proxmoxEndpointInputSchemas = {
 			.describe(
 				'Id for the new guest, or the guest to overwrite. The next free one if left out, for a new guest',
 			),
-		name: z
-			.union([guestName, z.literal('')])
+		guest_name: presentName
 			.optional()
 			.describe(
-				'Present name of the guest to overwrite, to make sure that it is the right one',
+				'Present name of the guest to overwrite, to make sure that it is the right one. The backup has to be of a guest with the same name',
+			),
+		privileged: z
+			.literal(true)
+			.optional()
+			.describe(
+				'true says that the backup is of a privileged container, whose root is ROOT ON THE NODE TOO, if it breaks out. Needed for such a backup',
 			),
 		storage: storage
 			.optional()
@@ -619,22 +626,22 @@ export const proxmoxEndpointInputSchemas = {
 		start: z
 			.boolean()
 			.optional()
-			.describe('true starts it afterwards. false if left out'),
+			.describe(
+				'true starts it afterwards. false if left out. Not while the original runs',
+			),
 		node: node
 			.optional()
 			.describe(
-				'Node for a new guest. The one where the backup is if left out',
+				'Node for a new guest. Needed when several can reach the backup, otherwise the one where it is',
 			),
 	}),
 	'guests.delete': z.strictObject({
 		vmid: vmid.describe(
 			'Id of the virtual machine or container, from guests.list',
 		),
-		name: z
-			.union([guestName, z.literal('')])
-			.describe(
-				'Name of the guest, to make sure that it is the right one. An empty text if it has none',
-			),
+		guest_name: presentName.describe(
+			'Name of the guest as guests.list shows it, to make sure that it is the right one',
+		),
 		remove_from_jobs: z
 			.boolean()
 			.optional()
@@ -650,6 +657,9 @@ export const proxmoxEndpointInputSchemas = {
 	'guests.addFirewallRule': z.strictObject({
 		vmid: vmid.describe(
 			'Id of the virtual machine or container, from guests.list',
+		),
+		guest_name: presentName.describe(
+			'Name of the guest as guests.list shows it, to make sure that it is the right one',
 		),
 		direction: z
 			.enum(['in', 'out'])
@@ -803,6 +813,9 @@ export const proxmoxEndpointInputSchemas = {
 			vmid: vmid.describe(
 				'Id of the virtual machine or container, from guests.list',
 			),
+			guest_name: presentName.describe(
+				'Name of the guest as guests.list shows it, to make sure that it is the right one',
+			),
 			enabled: z
 				.boolean()
 				.optional()
@@ -856,7 +869,7 @@ export const proxmoxEndpointInputSchemas = {
 				.describe('How loud the log is about outgoing traffic'),
 		})
 		.refine(
-			({ vmid: _0, ...rest }) =>
+			({ vmid: _0, guest_name: _1, ...rest }) =>
 				Object.values(rest).some((value) => value !== undefined),
 			'Give at least one value to change',
 		),
@@ -873,6 +886,9 @@ export const proxmoxEndpointInputSchemas = {
 	'vms.runCommand': z.strictObject({
 		vmid: vmid.describe(
 			'Id of the virtual machine or container, from guests.list',
+		),
+		guest_name: presentName.describe(
+			'Name of the guest as guests.list shows it, to make sure that it is the right one',
 		),
 		command: z
 			.array(z.string().max(20_000))
@@ -921,6 +937,9 @@ export const proxmoxEndpointInputSchemas = {
 		.strictObject({
 			vmid: vmid.describe(
 				'Id of the virtual machine or container, from guests.list',
+			),
+			guest_name: presentName.describe(
+				'Name of the guest as guests.list shows it, to make sure that it is the right one',
 			),
 			name: guestName.optional().describe('New name'),
 			description: z
@@ -1049,7 +1068,7 @@ export const proxmoxEndpointInputSchemas = {
 				),
 		})
 		.refine(
-			({ vmid: _0, ...rest }) =>
+			({ vmid: _0, guest_name: _1, ...rest }) =>
 				Object.values(rest).some((value) => value !== undefined),
 			'Give at least one value to change',
 		),
@@ -1079,11 +1098,17 @@ export const proxmoxEndpointInputSchemas = {
 		vmid: vmid.describe(
 			'Id of the virtual machine or container, from guests.list',
 		),
+		guest_name: presentName.describe(
+			'Name of the guest as guests.list shows it, to make sure that it is the right one',
+		),
 		slot: diskSlot.describe('Place of the disk, from guests.getConfig'),
 	}),
 	'vms.setCdrom': z.strictObject({
 		vmid: vmid.describe(
 			'Id of the virtual machine or container, from guests.list',
+		),
+		guest_name: presentName.describe(
+			'Name of the guest as guests.list shows it, to make sure that it is the right one',
 		),
 		iso: file
 			.nullable()
@@ -1098,6 +1123,9 @@ export const proxmoxEndpointInputSchemas = {
 		.strictObject({
 			vmid: vmid.describe(
 				'Id of the virtual machine or container, from guests.list',
+			),
+			guest_name: presentName.describe(
+				'Name of the guest as guests.list shows it, to make sure that it is the right one',
 			),
 			slot: cardSlot
 				.optional()
@@ -1151,7 +1179,7 @@ export const proxmoxEndpointInputSchemas = {
 				.describe('Gateway of a container for ipv6'),
 		})
 		.refine(
-			({ vmid: _0, slot: _1, ...rest }) =>
+			({ vmid: _0, slot: _1, guest_name: _2, ...rest }) =>
 				Object.values(rest).some((value) => value !== undefined),
 			'Give at least one value to change',
 		),
@@ -1159,6 +1187,9 @@ export const proxmoxEndpointInputSchemas = {
 		.strictObject({
 			vmid: vmid.describe(
 				'Id of the virtual machine or container, from guests.list',
+			),
+			guest_name: presentName.describe(
+				'Name of the guest as guests.list shows it, to make sure that it is the right one',
 			),
 			user: loginName
 				.nullable()
@@ -1208,7 +1239,7 @@ export const proxmoxEndpointInputSchemas = {
 				),
 		})
 		.refine(
-			({ vmid: _0, ...rest }) =>
+			({ vmid: _0, guest_name: _1, ...rest }) =>
 				Object.values(rest).some((value) => value !== undefined),
 			'Give at least one value to change',
 		)
@@ -1233,15 +1264,24 @@ export const proxmoxEndpointInputSchemas = {
 		vmid: vmid.describe(
 			'Id of the virtual machine or container, from guests.list',
 		),
+		guest_name: presentName.describe(
+			'Name of the guest as guests.list shows it, to make sure that it is the right one',
+		),
 	}),
 	'vms.reset': z.strictObject({
 		vmid: vmid.describe(
 			'Id of the virtual machine or container, from guests.list',
 		),
+		guest_name: presentName.describe(
+			'Name of the guest as guests.list shows it, to make sure that it is the right one',
+		),
 	}),
 	'guests.shutdown': z.strictObject({
 		vmid: vmid.describe(
 			'Id of the virtual machine or container, from guests.list',
+		),
+		guest_name: presentName.describe(
+			'Name of the guest as guests.list shows it, to make sure that it is the right one',
 		),
 		timeout_seconds: z
 			.number()
@@ -1263,6 +1303,9 @@ export const proxmoxEndpointInputSchemas = {
 		vmid: vmid.describe(
 			'Id of the virtual machine or container, from guests.list',
 		),
+		guest_name: presentName.describe(
+			'Name of the guest as guests.list shows it, to make sure that it is the right one',
+		),
 		timeout_seconds: z
 			.number()
 			.int()
@@ -1277,6 +1320,9 @@ export const proxmoxEndpointInputSchemas = {
 		.strictObject({
 			vmid: vmid.describe(
 				'Id of the virtual machine or container, from guests.list',
+			),
+			guest_name: presentName.describe(
+				'Name of the guest as guests.list shows it, to make sure that it is the right one',
 			),
 			to_disk: z
 				.boolean()
@@ -1329,6 +1375,9 @@ export const proxmoxEndpointInputSchemas = {
 		vmid: vmid.describe(
 			'Id of the virtual machine or container, from guests.list',
 		),
+		guest_name: presentName.describe(
+			'Name of the guest as guests.list shows it, to make sure that it is the right one',
+		),
 		slot: movableSlot.describe('Place of the disk, from guests.getConfig'),
 		storage: storage.describe('Storage to move it to'),
 		delete_original: z
@@ -1341,6 +1390,9 @@ export const proxmoxEndpointInputSchemas = {
 	'guests.migrate': z.strictObject({
 		vmid: vmid.describe(
 			'Id of the virtual machine or container, from guests.list',
+		),
+		guest_name: presentName.describe(
+			'Name of the guest as guests.list shows it, to make sure that it is the right one',
 		),
 		target_node: node.describe('Node to move it to, from nodes.list'),
 		while_running: z
@@ -1356,6 +1408,9 @@ export const proxmoxEndpointInputSchemas = {
 	'guests.resizeDisk': z.strictObject({
 		vmid: vmid.describe(
 			'Id of the virtual machine or container, from guests.list',
+		),
+		guest_name: presentName.describe(
+			'Name of the guest as guests.list shows it, to make sure that it is the right one',
 		),
 		slot: diskSlot.describe('Place of the disk, from guests.getConfig'),
 		size_gb: z
@@ -1390,11 +1445,9 @@ export const proxmoxEndpointInputSchemas = {
 		snapshot: snapshot.describe(
 			'Name of the snapshot, from guests.listSnapshots',
 		),
-		name: z
-			.union([guestName, z.literal('')])
-			.describe(
-				'Name of the guest, to make sure that it is the right one. An empty text if it has none',
-			),
+		guest_name: presentName.describe(
+			'Name of the guest as guests.list shows it, to make sure that it is the right one',
+		),
 	}),
 	'guests.rollbackSnapshot': z.strictObject({
 		vmid: vmid.describe(
@@ -1403,11 +1456,9 @@ export const proxmoxEndpointInputSchemas = {
 		snapshot: snapshot.describe(
 			'Name of the snapshot, from guests.listSnapshots',
 		),
-		name: z
-			.union([guestName, z.literal('')])
-			.describe(
-				'Name of the guest, to make sure that it is the right one. An empty text if it has none',
-			),
+		guest_name: presentName.describe(
+			'Name of the guest as guests.list shows it, to make sure that it is the right one',
+		),
 		start: z
 			.boolean()
 			.optional()
@@ -1419,11 +1470,9 @@ export const proxmoxEndpointInputSchemas = {
 		vmid: vmid.describe(
 			'Id of the virtual machine or container, from guests.list',
 		),
-		name: z
-			.union([guestName, z.literal('')])
-			.describe(
-				'Name of the guest, to make sure that it is the right one. An empty text if it has none',
-			),
+		guest_name: presentName.describe(
+			'Name of the guest as guests.list shows it, to make sure that it is the right one',
+		),
 	}),
 	'containers.create': z
 		.strictObject({
@@ -1492,12 +1541,6 @@ export const proxmoxEndpointInputSchemas = {
 				.max(50)
 				.optional()
 				.describe('Public SSH keys of those who may sign in as root'),
-			privileged: z
-				.boolean()
-				.optional()
-				.describe(
-					'true makes root in the container ROOT ON THE NODE TOO, if it breaks out. Only for software that needs it. false if left out',
-				),
 			nesting: z
 				.boolean()
 				.optional()
@@ -1539,6 +1582,9 @@ export const proxmoxEndpointInputSchemas = {
 	'guests.removeNetwork': z.strictObject({
 		vmid: vmid.describe(
 			'Id of the virtual machine or container, from guests.list',
+		),
+		guest_name: presentName.describe(
+			'Name of the guest as guests.list shows it, to make sure that it is the right one',
 		),
 		slot: cardSlot.describe('Card, from guests.getConfig'),
 	}),
@@ -2060,9 +2106,11 @@ export const proxmoxEndpointOutputSchemas = {
 		except_vmids: z.array(count).nullish(),
 		storage: text.nullish(),
 		mode: text.nullish(),
-		keep: z.looseObject({ all: flag.nullish() }).nullish(),
+		keep: z
+			.looseObject({ all: flag.nullish(), last: count.nullish() })
+			.nullish(),
 		changed: flag,
-		pool: text.nullish(),
+		vmids: z.array(count).nullish(),
 	}),
 	'backupJobs.delete': z.looseObject({
 		job_id: text.nullish(),
@@ -2182,6 +2230,7 @@ export const proxmoxEndpointOutputSchemas = {
 		task_id: text.nullish(),
 		name: text.nullish(),
 		status: text.nullish(),
+		start_at_boot: flag.nullish(),
 	}),
 	'guests.delete': z.looseObject({
 		vmid: count.nullish(),
@@ -2436,7 +2485,22 @@ export const proxmoxEndpointOutputSchemas = {
 		name: text.nullish(),
 		kind: text.nullish(),
 		node: text.nullish(),
-		points: z.array(open).nullish(),
+		points: z
+			.array(
+				z.looseObject({
+					at: text.nullish(),
+					disk_used_bytes: count.nullish(),
+					disk_write_bytes_per_second: count.nullish(),
+					cpu_percent: count.nullish(),
+					network_in_bytes_per_second: count.nullish(),
+					disk_total_bytes: count.nullish(),
+					disk_read_bytes_per_second: count.nullish(),
+					network_out_bytes_per_second: count.nullish(),
+					memory_used_bytes: count.nullish(),
+					memory_total_bytes: count.nullish(),
+				}),
+			)
+			.nullish(),
 	}),
 	'guests.getConfig': z.looseObject({
 		vmid: count.nullish(),
@@ -2691,6 +2755,7 @@ export const proxmoxEndpointOutputSchemas = {
 		changed: flag,
 		done: flag.nullish(),
 		task_id: text.nullish(),
+		start_at_boot: flag.nullish(),
 	}),
 	'guests.moveDisk': z.looseObject({
 		vmid: count.nullish(),
@@ -2746,8 +2811,8 @@ export const proxmoxEndpointOutputSchemas = {
 				created_at: text.nullish(),
 				with_memory: flag.nullish(),
 				latest: flag.nullish(),
-				after: text.nullish(),
 				description: text.nullish(),
+				after: text.nullish(),
 			}),
 		),
 	}),

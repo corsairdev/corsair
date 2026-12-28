@@ -1,3 +1,4 @@
+import { isIP, isIPv4 } from 'node:net';
 import type { Raw } from './transport';
 
 // What the server sends has passed no schema yet; it is checked by the output schema after this.
@@ -81,6 +82,9 @@ const NAMED =
 const BEARER =
 	/\b(?:bearer|basic|digest)\s+(?=\S)|\b(?:PVEAPIToken|PVEAuthCookie|PBSAPIToken)=/i;
 const PEM = /-----BEGIN [A-Z ]+-----/;
+/** What stands behind the options of a program: --password x, curl -u name:x, sshpass -p x, user=name%x. */
+const OPTION =
+	/(?:^|\s)--?[\w-]{0,40}(?:pass(?:word|wd|phrase|code)?|pwd|secret|token|key)[\w-]{0,40}\s+(?=\S)|\s(?:-u|--user|--proxy-user)[\s=]{0,3}[^\s:]{1,100}:(?=\S)|\bsshpass\s+-p\s{0,3}|(?:\buser(?:name)?=|\s-U\s{0,3})[^\s%]{1,100}%(?=\S)/i;
 const MOST = 2000;
 
 /** Hides the login and the values after a ? in an address, also in one that is not written well. */
@@ -110,7 +114,7 @@ export function line(raw: string) {
 			/^eyJ[\w-]+\./.test(word.replace(/^\W+/, '')) ? HIDDEN : bare(word),
 		)
 		.join('');
-	const ends = [NAMED, BEARER, PEM]
+	const ends = [NAMED, BEARER, PEM, OPTION]
 		.map((names) => names.exec(text))
 		.filter((found) => found !== null)
 		.map((found) => found.index + found[0].length);
@@ -511,6 +515,67 @@ export const job = (one: Loose): Loose => ({
 	keep: keeps(one['prune-backups']),
 	comment: one.comment,
 });
+
+/** An address as a number. The last digits of a long one do not count here. */
+function amount(address: string): number {
+	if (isIPv4(address))
+		return address.split('.').reduce((sum, one) => sum * 256 + Number(one), 0);
+	const groups = (half: string): number[] =>
+		half
+			.split(':')
+			.filter(Boolean)
+			.flatMap((one) =>
+				isIPv4(one)
+					? [Math.floor(amount(one) / 65536), amount(one) % 65536]
+					: [Number.parseInt(one, 16)],
+			);
+	const [start = '', end] = address.split('::');
+	const [before, after] = [groups(start), groups(end ?? '')];
+	return [
+		...before,
+		...new Array(Math.max(0, 8 - before.length - after.length)).fill(0),
+		...after,
+	].reduce((sum, one) => sum * 65536 + one, 0);
+}
+/** Whether addresses take in half the internet or more, such as 0.0.0.0/0, or 0.0.0.0/1 and 128.0.0.0/1. What a name stands for is not known here. */
+export function everywhere(text: Raw) {
+	const ranges = words(text).flatMap((one) => {
+		const [from = '', to] = one.split('-');
+		const [address = '', length] = from.split('/');
+		const kind = isIP(address);
+		if (!kind) return [];
+		const start = amount(address);
+		const size =
+			length === undefined
+				? 1
+				: 2 ** ((kind === 4 ? 32 : 128) - Number(length));
+		return [
+			{
+				kind,
+				start: length === undefined ? start : Math.floor(start / size) * size,
+				end:
+					to && isIP(to)
+						? amount(to) + 1
+						: (length === undefined ? start : Math.floor(start / size) * size) +
+							size,
+			},
+		];
+	});
+	// All public addresses of IPv6 are in an eighth of them.
+	return [
+		[4, 2 ** 31],
+		[6, 2 ** 125],
+	].some(([kind, much]) => {
+		let [covered, reached] = [0, 0];
+		for (const { start, end } of ranges
+			.filter((one) => one.kind === kind)
+			.sort((one, other) => one.start - other.start)) {
+			covered += Math.max(0, end - Math.max(start, reached));
+			reached = Math.max(reached, end);
+		}
+		return covered >= much!;
+	});
+}
 
 /** One rule of the firewall of a guest. */
 export const rule = (one: Loose): Loose => ({

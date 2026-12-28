@@ -432,14 +432,26 @@ export async function nodes(id: Id, args: Loose, tools: Tools): Promise<Raw> {
 			};
 		default: {
 			const { lines = 100, contains, program, since, until } = args;
-			const range = since !== undefined || until !== undefined;
 			const filtered = contains !== undefined || program !== undefined;
-			const found = await tools.read(
-				`${path}/journal`,
-				range
-					? { since: seconds(since), until: seconds(until) }
-					: { lastentries: filtered ? 5000 : Number(lines) + 1 },
-			);
+			// Without a beginning, the server would read from the first line on.
+			const found = await tools
+				.read(`${path}/journal`, {
+					since: seconds(since),
+					until: seconds(until),
+					lastentries:
+						since === undefined
+							? filtered
+								? 5000
+								: Number(lines) + 1
+							: undefined,
+				})
+				.catch((error) => {
+					if (error instanceof Error && /too large/.test(error.message))
+						tools.stop(
+							'the log has too much in this time. Choose a later since or an earlier until',
+						);
+					throw error;
+				});
 			if (!Array.isArray(found)) return tools.stop('the log could not be read');
 			// The first and the last line are places in the log, for reading on.
 			const rows = found

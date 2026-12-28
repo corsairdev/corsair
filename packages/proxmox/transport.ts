@@ -237,6 +237,21 @@ async function encode(
 	return form;
 }
 
+/** Why a connection was not made: nobody could check who the server is. The cause can hold the address, so only its code is read. */
+function certificate(error: unknown) {
+	const code = String(
+		((error as { cause?: { code?: unknown } } | undefined)?.cause ?? {}).code,
+	);
+	if (code === 'CERT_HAS_EXPIRED') return 'has expired';
+	if (code === 'ERR_TLS_CERT_ALTNAME_INVALID')
+		return 'is for another name than the one in the address';
+	return /^(?:DEPTH_ZERO_SELF_SIGNED_CERT|SELF_SIGNED_CERT_IN_CHAIN|UNABLE_TO_(?:VERIFY_LEAF_SIGNATURE|GET_ISSUER_CERT(?:_LOCALLY)?))$/.test(
+		code,
+	)
+		? 'is not one that others can check, like the one that Proxmox VE comes with. It needs one from Let’s Encrypt, or a tunnel or a reverse proxy in front of it'
+		: undefined;
+}
+
 /** Sends one operation. The arguments have passed that operation's input schema. */
 export async function run(
 	id: string,
@@ -285,7 +300,15 @@ export async function run(
 			redirect: 'error',
 			signal: AbortSignal.timeout(route.timeout ?? 60_000),
 		});
-	} catch {
+	} catch (error) {
+		const why = certificate(error);
+		if (why)
+			throw fault(
+				id,
+				route.method,
+				400,
+				`the certificate of the server ${why}.${reads ? '' : ' Nothing was changed.'}`,
+			);
 		// The cause can hold the address and headers, so it is not passed on.
 		const words = `no answer from the server.${warning}`;
 		throw reads

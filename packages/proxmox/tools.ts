@@ -2,7 +2,18 @@ import { ApiError } from 'corsair/http';
 import type { routes as Routes } from './endpoints/routes';
 import { routes } from './endpoints/routes';
 import type { Kind, Loose } from './shapes';
-import { given, list, record, said, task, tidy, waits, whole } from './shapes';
+import {
+	backupOf,
+	given,
+	list,
+	record,
+	said,
+	task,
+	tidy,
+	waits,
+	whole,
+	yes,
+} from './shapes';
 import type { Raw, Route } from './transport';
 import { fault, ProxmoxAPIError } from './transport';
 
@@ -34,6 +45,10 @@ export const place = (name: Raw) => {
 	return encodeURIComponent(text);
 };
 
+/** The name of a guest. The list of the server shows one without a name as "VM 101" or "CT101". */
+export const called = ({ name, hostname }: Loose, kind: Kind, vmid: number) =>
+	String(name ?? hostname ?? (kind === 'vm' ? `VM ${vmid}` : `CT${vmid}`));
+
 /** The entries of a list. One that is no record means that the list cannot be trusted. */
 export const entries = (found: Raw) =>
 	Array.isArray(found) &&
@@ -46,8 +61,11 @@ export class Tools {
 	private readonly start = Date.now();
 	/** Whether something was changed, or may have been. From then on, no error may look as if nothing was. */
 	private changed = false;
+	/** Whether the guest was seen to be the one that is meant. */
+	private sure = false;
 	constructor(
 		readonly id: Id,
+		private readonly args: Loose,
 		/** Sends one request of this operation. Its reply is checked by the output schema later. */
 		readonly call: (sent: Loose, route: Partial<Route>) => Promise<Raw>,
 	) {}
@@ -181,14 +199,24 @@ export class Tools {
 					? `${vmid} is a container, and this is for virtual machines only`
 					: `${vmid} is a virtual machine, and this is for containers only`,
 			);
-		return {
+		const guest = {
 			vmid: Number(vmid),
 			kind,
 			node: String(one.node),
 			name: String(one.name ?? ''),
 			path: `/nodes/${place(one.node)}/${kind === 'vm' ? 'qemu' : 'lxc'}/${vmid}`,
 			ha: Boolean(one.hastate),
-		};
+		} as const;
+		const { vmid: asked, guest_name } = this.args;
+		if (this.sure || guest_name === undefined || Number(asked) !== guest.vmid)
+			return guest;
+		// Whoever approves a change sees only what was sent, so the name stands beside the number. The list can be 10 seconds old.
+		if (called(await this.config(guest), kind, guest.vmid) !== guest_name)
+			this.stop(
+				`${vmid} has another name than guest_name. guests.list shows it`,
+			);
+		this.sure = true;
+		return guest;
 	}
 
 	/** Whether a guest runs. A virtual machine can also be paused. */
@@ -257,7 +285,9 @@ export class Tools {
 		} catch (error) {
 			if (error instanceof ProxmoxAPIError)
 				this.unsure(
-					'the server gave no clear answer. That also happens when there is no such program in the virtual machine',
+					/time(?:d )?-?out|closed connection/i.test(error.message)
+						? 'the agent in the virtual machine did not answer in time. THE PROGRAM MAY STILL RUN, now or later'
+						: 'the server gave no clear answer. That also happens when there is no such program in the virtual machine',
 				);
 			throw error;
 		}
@@ -484,19 +514,99 @@ export class Tools {
 			);
 	}
 
-	/** The next free id for a guest, or the one given when nobody has it. */
-	async free(vmid: Raw) {
-		if (vmid === undefined) {
-			const next = whole(await this.read('/cluster/nextid'));
-			return (
-				next ?? this.stop('the server gave no free id. Choose one with vmid')
-			);
+	/** The storages that take backups, for each node that has them. */
+	async backupPlaces() {
+		return (await this.rows('/cluster/resources', { type: 'storage' })).filter(
+			(one) => String(one.content).split(',').includes('backup'),
+		);
+	}
+
+	/** The backups in these storages, and the storages that could not be read. */
+	async backups(places: Loose[], vmid?: Raw, timeout?: number) {
+		const seen = new Set<string>();
+		const unread: Loose[] = [];
+		const found: { one: Loose; storage: Raw; node: Raw }[] = [];
+		let problem: unknown;
+		for (const { storage, node, shared, status } of places) {
+			const once = yes(shared) ? String(storage) : `${node}/${storage}`;
+			if (seen.has(once)) continue;
+			try {
+				if (status !== 'available')
+					throw new Error('The storage is not available');
+				const rows = await this.rows(
+					`/nodes/${place(node)}/storage/${place(storage)}/content`,
+					{ content: 'backup', vmid },
+					timeout && this.rest,
+				);
+				found.push(...rows.map((one) => ({ one, storage, node })));
+				seen.add(once);
+			} catch (error) {
+				problem = error;
+				unread.push({ storage, node });
+			}
 		}
-		if ((await this.guests()).some((one) => Number(one.vmid) === Number(vmid)))
+		return {
+			found,
+			unread: unread.filter(({ storage }) => !seen.has(String(storage))),
+			problem,
+		};
+	}
+
+	/**
+	 * The next free id for a guest, or the one given when nobody has it. The server knows backups only by the kind and
+	 * the id of their guest. So those of an earlier guest would count as the new one's, and be deleted in their turn.
+	 */
+	async free(
+		vmid: Raw,
+		kind: Kind,
+		own?: number,
+	): Promise<{ vmid: number; unread_storages?: Loose[] }> {
+		const taken = 'Choose another vmid, or leave it out';
+		if (
+			vmid !== undefined &&
+			(await this.guests()).some((one) => Number(one.vmid) === Number(vmid))
+		)
 			this.stop(
-				`${vmid} belongs to another virtual machine or container. Choose another vmid, or leave it out`,
+				`${vmid} belongs to another virtual machine or container. ${taken}`,
 			);
-		return Number(vmid);
+		const { found, unread } = await this.backups(
+			await this.backupPlaces(),
+			vmid,
+			PATIENCE,
+		);
+		const old = new Map(
+			found
+				.map(({ one, storage }) => [backupOf(one.volid), storage] as const)
+				.flatMap(([of, storage]) =>
+					of?.kind === kind ? [[of.vmid, storage]] : [],
+				),
+		);
+		const unread_storages = unread.length ? unread : undefined;
+		if (vmid !== undefined) {
+			// A guest that comes back from its own backup may have its old id.
+			if (Number(vmid) !== own && old.has(Number(vmid)))
+				this.stop(
+					`${old.get(Number(vmid))} still has backups of an earlier guest ${vmid}. They would count as those of the new one, and backup jobs would delete them in their turn. ${taken}`,
+				);
+			return { vmid: Number(vmid), unread_storages };
+		}
+		const next =
+			whole(await this.read('/cluster/nextid')) ??
+			this.stop('the server gave no free id. Choose one with vmid');
+		for (let one = next; one < next + 1000; one += 1) {
+			// The server also knows guests that this token may not see.
+			if (
+				!old.has(one) &&
+				(one === next ||
+					(await this.maybe(() =>
+						this.read('/cluster/nextid', { vmid: one }),
+					)) !== undefined)
+			)
+				return { vmid: one, unread_storages };
+		}
+		return this.stop(
+			'all the next ids have backups of earlier guests. Choose one with vmid',
+		);
 	}
 
 	/** The nodes that answer. */

@@ -64,13 +64,14 @@ const address = ({ ipv4, gateway4, ipv6, gateway6 }: Loose) =>
 
 /** What the server has made, as far as it is there already. */
 async function made(
-	vmid: number,
+	{ vmid, unread_storages }: Awaited<ReturnType<Tools['free']>>,
 	start: Raw,
 	task: Parameters<typeof TASK>[0],
 	tools: Tools,
 	more: Loose,
 ) {
-	if (!task.done) return { vmid, ...more, changed: true, ...TASK(task) };
+	if (!task.done)
+		return { vmid, ...more, changed: true, ...TASK(task), unread_storages };
 	const guest = await tools.again(
 		() => tools.guest(vmid),
 		'the new guest is not in the list',
@@ -82,6 +83,7 @@ async function made(
 		changed: true,
 		...TASK(task),
 		...(await tools.born(guest, task.task_id, start)),
+		unread_storages,
 	};
 }
 
@@ -108,9 +110,9 @@ async function vm(args: Loose, tools: Tools): Promise<Raw> {
 	} = args;
 	await tools.storage(storage, node, 'images');
 	await tools.bridge(bridge, node);
-	const vmid = await tools.free(args.vmid);
+	const id = await tools.free(args.vmid, 'vm');
 	const body = {
-		vmid,
+		vmid: id.vmid,
 		name,
 		cores,
 		memory: memory_mb,
@@ -149,7 +151,7 @@ async function vm(args: Loose, tools: Tools): Promise<Raw> {
 				}),
 	};
 	return made(
-		vmid,
+		id,
 		args.start,
 		await tools.run('POST', `/nodes/${node}/qemu`, body),
 		tools,
@@ -170,7 +172,6 @@ async function container(args: Loose, tools: Tools): Promise<Raw> {
 		cores,
 		memory_mb,
 		swap_mb = 512,
-		privileged = false,
 		nesting,
 		ipv4 = 'dhcp',
 		gateway4,
@@ -184,16 +185,17 @@ async function container(args: Loose, tools: Tools): Promise<Raw> {
 	} = args;
 	await tools.storage(storage, node, 'rootdir');
 	await tools.bridge(bridge, node);
-	const vmid = await tools.free(args.vmid);
+	const id = await tools.free(args.vmid, 'container');
 	const body = {
-		vmid,
+		vmid: id.vmid,
 		hostname: name,
 		ostemplate: template,
 		rootfs: `${storage}:${disk_gb}`,
 		cores,
 		memory: memory_mb,
 		swap: swap_mb,
-		unprivileged: privileged ? 0 : 1,
+		// Root in any other container is root on the node too, if it breaks out.
+		unprivileged: 1,
 		features: nesting ? 'nesting=1' : undefined,
 		net0:
 			bridge === undefined
@@ -220,7 +222,7 @@ async function container(args: Loose, tools: Tools): Promise<Raw> {
 		start: on(args.start),
 	};
 	return made(
-		vmid,
+		id,
 		args.start,
 		await tools.run('POST', `/nodes/${node}/lxc`, body),
 		tools,

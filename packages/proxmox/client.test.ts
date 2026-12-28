@@ -38,6 +38,8 @@ let calls: {
 	auth: string | null;
 }[];
 let clock: number;
+/** The settings in a backup. */
+let saved: string;
 const realTimeout = globalThis.setTimeout;
 
 const wrote = () =>
@@ -50,8 +52,22 @@ const reply = (data: unknown, more: object = {}) =>
 const done = (_: unknown) => reply(null);
 const no = (status: number, message: string, errors?: object) =>
 	Response.json({ data: null, message: `${message}\n`, errors }, { status });
+/** Fills in the name of the guest where an operation asks for it. Tests about the name give one themselves. */
+const named = (id: Id, args: Loose) => {
+	const guest = all[args.vmid];
+	const asks = inputs[id]
+		.safeParse(args)
+		.error?.issues.some(({ path }) => path[0] === 'guest_name');
+	return asks && guest && !('guest_name' in args)
+		? { ...args, guest_name: guest.config.name ?? guest.config.hostname }
+		: args;
+};
 const run = async (id: Id, args: object = {}) => {
-	const result = await send(options, id, inputs[id].parse(args) as Loose);
+	const result = await send(
+		options,
+		id,
+		inputs[id].parse(named(id, args)) as Loose,
+	);
 	expect(outputs[id].safeParse(result).error).toBeUndefined();
 	// Each operation has its own type; the tests look at single fields.
 	return result as Loose;
@@ -61,7 +77,7 @@ const failure = async (
 	args: object = {},
 	as = options,
 ): Promise<ApiError | ProxmoxAPIError> =>
-	send(as, id, inputs[id].parse(args) as Loose).then(
+	send(as, id, inputs[id].parse(named(id, args)) as Loose).then(
 		() => {
 			throw new Error('The call was expected to fail');
 		},
@@ -104,7 +120,8 @@ const kept = async (id: Id, args: object, why: string) => {
 	expect(reason.message).toContain('Nothing of this change is left');
 	expect('status' in reason).toBe(false);
 };
-const taken = (id: Id, args: object) => inputs[id].safeParse(args).success;
+const taken = (id: Id, args: object) =>
+	inputs[id].safeParse(named(id, args)).success;
 
 const vm = (vmid: number, name: string, more: object = {}) => ({
 	vmid,
@@ -151,6 +168,8 @@ beforeEach(() => {
 	ends = {};
 	apply = () => undefined;
 	clock = 1_800_000_000_000;
+	saved =
+		'name: web1\ncipassword: $5$hush\nscsi0: local-lvm:vm-101-disk-0,size=32G\n';
 	all = {
 		100: vm(100, 'win', { status: 'running' }),
 		101: vm(101, 'web1'),
@@ -442,7 +461,10 @@ function serve(
 					}))
 				: stores,
 		);
-	if (path === '/cluster/nextid') return reply('105');
+	if (path === '/cluster/nextid')
+		return all[Number(query.get('vmid'))]
+			? no(400, 'Parameter verification failed.', { vmid: 'VM exists already' })
+			: reply(query.get('vmid') ?? '105');
 	if (path === '/cluster/firewall/options') return reply({ enable: 0 });
 	if (path === '/nodes')
 		return reply(nodes.map((node) => ({ node, status: 'online' })));
@@ -515,7 +537,9 @@ function serve(
 	if (path === '/nodes/pve1/storage/local/content')
 		return reply(
 			files.filter(
-				(one) => !query.get('content') || one.content === query.get('content'),
+				(one) =>
+					(!query.get('content') || one.content === query.get('content')) &&
+					(!query.get('vmid') || String(one.vmid) === query.get('vmid')),
 			),
 		);
 	const [, file] =
@@ -537,10 +561,7 @@ function serve(
 				size: 7,
 			}),
 		);
-	if (path === '/nodes/pve1/vzdump/extractconfig')
-		return reply(
-			'name: web1\ncipassword: $5$hush\nscsi0: local-lvm:vm-101-disk-0,size=32G\n',
-		);
+	if (path === '/nodes/pve1/vzdump/extractconfig') return reply(saved);
 	if (path === '/nodes/pve1/journal')
 		return reply([
 			's=0a;i=1',
@@ -721,6 +742,46 @@ describe('what the server refuses', () => {
 		},
 	);
 
+	it.each([
+		"VM 101 qga command 'guest-exec' failed - got timeout",
+		'client closed connection',
+		'response is bigger than 1048576 bytes',
+		'got lock timeout - aborting command',
+	])(
+		'does not know how a change ended when the server gave up on it: %s',
+		async (words) => {
+			on('POST /nodes/pve1/qemu/101/status/start', () => no(500, words));
+			await unclear('guests.start', V, words);
+		},
+	);
+
+	it.each([
+		"can't lock file '/run/lock/qemu-server/lock-101.conf' - got timeout",
+		'error with cfs lock: got lock request timeout',
+		'unable to connect to VM 101 qga socket - timeout after 31 retries',
+	])('knows that nothing began: %s', async (words) => {
+		on('POST /nodes/pve1/qemu/101/status/start', () => no(500, words));
+		await refused('guests.start', V, words, 400, 1);
+	});
+
+	it.each([
+		['UNABLE_TO_VERIFY_LEAF_SIGNATURE', 'is not one that others can check'],
+		['DEPTH_ZERO_SELF_SIGNED_CERT', 'is not one that others can check'],
+		['CERT_HAS_EXPIRED', 'has expired'],
+		['ERR_TLS_CERT_ALTNAME_INVALID', 'is for another name'],
+	])('says that the certificate was not accepted: %s', async (code, words) => {
+		first = () => {
+			throw new TypeError('fetch failed', {
+				cause: Object.assign(new Error('https://pve.example.org'), { code }),
+			});
+		};
+		const reason = await failure('account.get');
+		expect(reason).toMatchObject({ status: 400 });
+		expect(reason.message).toContain(`the certificate of the server ${words}`);
+		expect(reason.message).not.toContain('pve.example.org');
+		await refused('guests.start', V, words);
+	});
+
 	it('does not know it either when the server could not begin the task, or names none', async () => {
 		on('POST /nodes/pve1/qemu/101/status/start', () =>
 			no(500, 'unable to fork worker - no memory'),
@@ -900,6 +961,64 @@ describe('power', () => {
 			'no virtual machine or container 999',
 			404,
 		);
+	});
+});
+
+describe('the name beside the number', () => {
+	it.each([
+		['guests.stop', {}],
+		['guests.shutdown', {}],
+		['guests.reboot', {}],
+		['vms.reset', {}],
+		['vms.suspend', {}],
+		['vms.runCommand', { command: ['reboot'] }],
+		['guests.migrate', { target_node: 'pve2' }],
+		['guests.detachDisk', { slot: 'scsi0' }],
+		['guests.moveDisk', { slot: 'scsi0', storage: 'local-lvm' }],
+		['guests.resizeDisk', { slot: 'scsi0', size_gb: 64 }],
+		['guests.setNetwork', { slot: 'net0', bridge: 'vmbr0' }],
+		['guests.removeNetwork', { slot: 'net0' }],
+		['guests.updateSettings', { cores: 2 }],
+		['vms.setCdrom', { iso: null }],
+		['vms.setCloudInit', { user: 'kim', drive_storage: 'local-lvm' }],
+		['guests.setFirewall', { enabled: true, policy_in: 'DROP' }],
+		[
+			'guests.addFirewallRule',
+			{ direction: 'in', action: 'DROP', enabled: true, macro: 'SSH' },
+		],
+		['guests.delete', {}],
+		['guests.convertToTemplate', {}],
+	] as const)('%s wants it, and it has to fit', async (id, args) => {
+		expect(inputs[id].safeParse({ ...V, ...args }).success).toBe(false);
+		await refused(
+			id,
+			{ ...V, ...args, guest_name: 'win' },
+			'has another name than guest_name',
+		);
+	});
+
+	it('asks for more than the name', () => {
+		for (const id of [
+			'guests.updateSettings',
+			'guests.setNetwork',
+			'guests.setFirewall',
+			'vms.setCloudInit',
+		] as const)
+			expect(inputs[id].safeParse({ ...V, guest_name: 'web1' }).success).toBe(
+				false,
+			);
+	});
+
+	it('takes what the list shows for a guest without one', async () => {
+		all[101]!.config.name = undefined;
+		all[103]!.config.hostname = undefined;
+		await refused('guests.stop', { ...V, guest_name: 'web1' }, 'another name');
+		expect(
+			(await run('guests.stop', { ...V, guest_name: 'VM 101' })).changed,
+		).toBe(false);
+		expect(
+			(await run('guests.stop', { vmid: 103, guest_name: 'CT103' })).changed,
+		).toBe(false);
 	});
 });
 
@@ -1383,6 +1502,85 @@ describe('making, copying and deleting', () => {
 		).toBe(false);
 	});
 
+	it('gives no id that an earlier guest still has backups of', async () => {
+		const of = (kind: string, vmid: number) =>
+			files.push({
+				volid: `local:backup/vzdump-${kind}-${vmid}-2026_12_01-03_00_00.tar.zst`,
+				content: 'backup',
+				vmid,
+				size: 5,
+			});
+		of('qemu', 105);
+		of('qemu', 107);
+		of('lxc', 106);
+		all[106] = ct(106, 'db2');
+		expect((await run('vms.create', { ...NEW, disk_gb: 8 })).vmid).toBe(108);
+		// Backups are kept apart by the kind of their guest.
+		expect(
+			(
+				await run('containers.create', {
+					...NEW,
+					template: 'local:vztmpl/a.tar.zst',
+					disk_gb: 8,
+				})
+			).vmid,
+		).toBe(105);
+		calls = [];
+		await refused(
+			'vms.create',
+			{ ...NEW, disk_gb: 8, vmid: 107 },
+			'local still has backups of an earlier guest 107',
+		);
+		await refused(
+			'guests.clone',
+			{ ...V, name: 'web6', new_vmid: 107 },
+			'backups of an earlier guest 107',
+		);
+	});
+
+	it('says which storages it could not look into for backups', async () => {
+		stores.push({
+			storage: 'nas',
+			node: 'pve1',
+			status: 'unknown',
+			content: 'backup',
+			shared: 1,
+		});
+		expect(await run('vms.create', { ...NEW, disk_gb: 8 })).toMatchObject({
+			vmid: 105,
+			unread_storages: [{ storage: 'nas', node: 'pve1' }],
+		});
+		expect(
+			(await run('guests.clone', { ...V, name: 'web6', new_vmid: 109 }))
+				.unread_storages,
+		).toEqual([{ storage: 'nas', node: 'pve1' }]);
+	});
+
+	it('makes no privileged container, and says what starts with the node', async () => {
+		await run('containers.create', {
+			...NEW,
+			template: 'local:vztmpl/a.tar.zst',
+			disk_gb: 8,
+		});
+		expect(wrote()[0]!.body.unprivileged).toBe(1);
+		expect(
+			inputs['containers.create'].safeParse({
+				...NEW,
+				template: 'local:vztmpl/a.tar.zst',
+				disk_gb: 8,
+				privileged: true,
+			}).success,
+		).toBe(false);
+		expect(
+			(await run('guests.clone', { ...V, name: 'web6' })).start_at_boot,
+		).toBe(false);
+		all[101]!.config.onboot = 1;
+		expect(
+			(await run('guests.clone', { ...V, name: 'web7', new_vmid: 109 }))
+				.start_at_boot,
+		).toBe(true);
+	});
+
 	it('gives two new guests at the same time two ids', async () => {
 		first = (at) =>
 			at === 'GET /cluster/nextid'
@@ -1396,15 +1594,26 @@ describe('making, copying and deleting', () => {
 	});
 
 	it('deletes only the guest that is meant, and only when it is off', async () => {
-		await refused('guests.delete', { ...V, name: 'web2' }, 'has another name');
-		await refused('guests.delete', { vmid: 100, name: 'win' }, 'is not off');
+		await refused(
+			'guests.delete',
+			{ ...V, guest_name: 'web2' },
+			'has another name',
+		);
+		await refused(
+			'guests.delete',
+			{ vmid: 100, guest_name: 'win' },
+			'is not off',
+		);
 		all[101]!.config.protection = 1;
-		await refused('guests.delete', { ...V, name: 'web1' }, 'is protected');
+		await refused(
+			'guests.delete',
+			{ ...V, guest_name: 'web1' },
+			'is protected',
+		);
 		all[101]!.config.protection = 0;
-		expect(await run('guests.delete', { ...V, name: 'web1' })).toMatchObject({
-			changed: true,
-			done: true,
-		});
+		expect(
+			await run('guests.delete', { ...V, guest_name: 'web1' }),
+		).toMatchObject({ changed: true, done: true });
 		const last = calls.find(({ at }) => at.startsWith('DELETE'))!;
 		expect(Object.fromEntries(last.query)).toEqual({
 			purge: '0',
@@ -1419,32 +1628,34 @@ describe('making, copying and deleting', () => {
 				: undefined;
 		await unclear(
 			'guests.delete',
-			{ ...V, name: 'web1' },
+			{ ...V, guest_name: 'web1' },
 			'the guest is still there',
 		);
 	});
 
 	it('makes templates of both kinds', async () => {
 		expect(
-			(await run('guests.convertToTemplate', { ...V, name: 'web1' })).changed,
+			(await run('guests.convertToTemplate', { ...V, guest_name: 'web1' }))
+				.changed,
 		).toBe(true);
 		expect(
-			(await run('guests.convertToTemplate', { ...V, name: 'web1' })).changed,
+			(await run('guests.convertToTemplate', { ...V, guest_name: 'web1' }))
+				.changed,
 		).toBe(false);
 		// The server does not name the task of a container.
 		expect(
-			await run('guests.convertToTemplate', { vmid: 103, name: 'db1' }),
+			await run('guests.convertToTemplate', { vmid: 103, guest_name: 'db1' }),
 		).toMatchObject({ changed: true, done: true });
 		await refused(
 			'guests.convertToTemplate',
-			{ vmid: 100, name: 'win' },
+			{ vmid: 100, guest_name: 'win' },
 			'is not off',
 			400,
 			2,
 		);
 		await refused(
 			'guests.convertToTemplate',
-			{ vmid: 100, name: 'web1' },
+			{ vmid: 100, guest_name: 'web1' },
 			'another name',
 			400,
 			2,
@@ -1506,7 +1717,7 @@ describe('making, copying and deleting', () => {
 describe('snapshots', () => {
 	it('makes and deletes them', async () => {
 		const S = { ...V, snapshot: 'before-update' };
-		const N = { ...S, name: 'web1' };
+		const N = { ...S, guest_name: 'web1' };
 		await refused(
 			'guests.createSnapshot',
 			{ ...S, with_memory: true },
@@ -1537,7 +1748,7 @@ describe('snapshots', () => {
 			'guests.rollbackSnapshot',
 			'guests.deleteSnapshot',
 		] as const)
-			await refused(id, { ...N, name: 'win' }, 'another name', 400, 1);
+			await refused(id, { ...N, guest_name: 'win' }, 'another name', 400, 1);
 		expect((await run('guests.deleteSnapshot', N)).changed).toBe(true);
 		expect(taken('guests.createSnapshot', { ...V, snapshot: 'current' })).toBe(
 			false,
@@ -1549,6 +1760,27 @@ describe('firewall', () => {
 	const IN = { ...V, direction: 'in', action: 'ACCEPT', enabled: true };
 	it('adds, changes, moves and deletes rules', async () => {
 		await refused('guests.addFirewallRule', IN, 'for all traffic');
+		for (const source of [
+			'0.0.0.0/0',
+			'::/0',
+			'0.0.0.0/1,128.0.0.0/1',
+			'128.0.0.0/2,0.0.0.0/2',
+			'0.0.0.0-255.255.255.255',
+			'1.0.0.0-223.255.255.255',
+			'2000::/3',
+			'10.0.0.1,0::0/0',
+		]) {
+			await refused(
+				'guests.addFirewallRule',
+				{ ...IN, source },
+				'for all traffic',
+			);
+			await refused(
+				'guests.addFirewallRule',
+				{ ...IN, destination: source },
+				'for all traffic',
+			);
+		}
 		await run('guests.addFirewallRule', { ...IN, macro: 'SSH' });
 		const { digest } = await run('guests.addFirewallRule', {
 			...IN,
@@ -1603,15 +1835,40 @@ describe('firewall', () => {
 			moveto: 2,
 			digest: expect.not.stringMatching(digest),
 		});
+		const { rules } = await run('guests.deleteFirewallRule', {
+			...V,
+			position: '1',
+			digest: changed.digest,
+		});
+		expect(rules).toHaveLength(1);
+		const now = await run('guests.getFirewall', V);
+		await refused(
+			'guests.updateFirewallRule',
+			{
+				...V,
+				position: 0,
+				digest: now.digest,
+				macro: null,
+				source: '0.0.0.0/0',
+			},
+			'for all traffic',
+			400,
+			3,
+		);
+	});
+
+	it.each([
+		'10.0.0.0/8',
+		'192.168.1.0/24,10.0.0.5-10.0.0.9',
+		'2001:db8::/32',
+		'::ffff:10.0.0.1',
+		'office',
+		'+trusted',
+		'0.0.0.0/2',
+	])('takes a rule for %s', async (source) => {
 		expect(
-			(
-				await run('guests.deleteFirewallRule', {
-					...V,
-					position: '1',
-					digest: changed.digest,
-				})
-			).rules,
-		).toHaveLength(1);
+			(await run('guests.addFirewallRule', { ...IN, source })).changed,
+		).toBe(true);
 	});
 
 	it('goes by the rules, not by how many there are', async () => {
@@ -1738,11 +1995,11 @@ describe('backups', () => {
 		await refused(
 			'backups.restore',
 			{ ...F, vmid: 101 },
-			'has to be the present name',
+			'guest_name has to be the present name',
 		);
 		await refused(
 			'backups.restore',
-			{ ...F, vmid: 103, name: 'db1' },
+			{ ...F, vmid: 103, guest_name: 'db1' },
 			'is not one',
 		);
 		await refused(
@@ -1752,37 +2009,155 @@ describe('backups', () => {
 		);
 		await refused(
 			'backups.restore',
-			{ ...F, overwrite: false, name: 'web1' },
+			{ ...F, overwrite: false, guest_name: 'web1' },
 			'only for a guest that is overwritten',
 		);
 		all[101]!.status = 'running';
 		await refused(
 			'backups.restore',
-			{ ...F, vmid: 101, name: 'web1' },
+			{ ...F, vmid: 101, guest_name: 'web1' },
 			'is not off',
 		);
 		all[101]!.status = 'stopped';
 		ends.restore = "backup belongs to another guest: its uid 'a' differs";
 		await kept(
 			'backups.restore',
-			{ ...F, vmid: 101, name: 'web1' },
+			{ ...F, vmid: 101, guest_name: 'web1' },
 			'of another guest than the one that is 101 now',
 		);
 		ends.restore = 'no space left';
 		await unclear(
 			'backups.restore',
-			{ ...F, vmid: 101, name: 'web1' },
+			{ ...F, vmid: 101, guest_name: 'web1' },
 			'the task failed: no space left',
 		);
 		ends = {};
 		expect(
-			await run('backups.restore', { ...F, vmid: 101, name: 'web1' }),
+			await run('backups.restore', { ...F, vmid: 101, guest_name: 'web1' }),
 		).toMatchObject({ vmid: 101, changed: true });
 		expect(wrote().at(-1)!.body).toMatchObject({
 			force: 1,
 			unique: 0,
 			start: 0,
 		});
+	});
+
+	it('does not overwrite a guest with the backup of another one', async () => {
+		const F = {
+			file_id: BACKUP,
+			overwrite: true,
+			vmid: 101,
+			guest_name: 'web1',
+		};
+		saved = 'name: web-old\nscsi0: local-lvm:vm-101-disk-0,size=32G\n';
+		await refused(
+			'backups.restore',
+			F,
+			'this backup is of web-old, and 101 is web1 now',
+		);
+		saved = 'scsi0: local-lvm:vm-101-disk-0,size=32G\n';
+		await refused(
+			'backups.restore',
+			F,
+			'this backup is of VM 101, and 101 is web1 now',
+		);
+		first = (at) =>
+			at.endsWith('/extractconfig')
+				? no(500, 'unable to extract configuration from backup')
+				: undefined;
+		await refused(
+			'backups.restore',
+			F,
+			'the settings in this backup could not be read',
+		);
+	});
+
+	it('does not start a copy while its original runs', async () => {
+		const C = { file_id: BACKUP, overwrite: false, start: true };
+		all[101]!.status = 'running';
+		await refused('backups.restore', C, '101, the original, is not off');
+		all[101]!.status = 'paused';
+		await refused('backups.restore', C, '101, the original, is not off');
+		all[101]!.status = 'stopped';
+		saved += 'onboot: 1\n';
+		// The list shows a new guest without its name for a while.
+		first = (at) =>
+			at === 'GET /cluster/resources' &&
+			calls.at(-1)!.query.get('type') === 'vm'
+				? reply(
+						Object.values(all).map(({ vmid, type, node, status, config }) => ({
+							vmid,
+							type,
+							node,
+							status,
+							name: vmid === 105 ? 'VM 105' : (config.name ?? config.hostname),
+						})),
+					)
+				: undefined;
+		expect(await run('backups.restore', C)).toMatchObject({
+			vmid: 105,
+			name: 'web1',
+			status: 'running',
+			start_at_boot: true,
+		});
+	});
+
+	it('brings a privileged container back only with a yes', async () => {
+		const file_id = 'local:backup/vzdump-lxc-103-2026_12_01-03_00_00.tar.zst';
+		files.push({ volid: file_id, content: 'backup', vmid: 103, size: 5 });
+		const C = { file_id, overwrite: false, storage: 'local-lvm' };
+		saved = 'hostname: db1\nrootfs: local-lvm:vm-103-disk-0,size=8G\n';
+		await refused('backups.restore', C, 'ROOT ON THE NODE TOO');
+		expect(
+			(await run('backups.restore', { ...C, privileged: true })).changed,
+		).toBe(true);
+		calls = [];
+		saved += 'unprivileged: 1\n';
+		await refused(
+			'backups.restore',
+			{ ...C, privileged: true },
+			'not of a privileged container',
+		);
+		await refused(
+			'backups.restore',
+			{ file_id: BACKUP, overwrite: false, privileged: true },
+			'for containers only',
+		);
+		first = (at) =>
+			at.endsWith('/extractconfig')
+				? no(500, 'unable to extract configuration from backup')
+				: undefined;
+		await refused(
+			'backups.restore',
+			C,
+			'nobody knows whether the container is privileged',
+		);
+	});
+
+	it('wants to know the node when several can reach a backup', async () => {
+		stores = stores.filter(({ storage }) => storage !== 'local');
+		for (const node of ['pve1', 'pve2'])
+			stores.push({
+				storage: 'local',
+				node,
+				status: 'available',
+				content: 'backup',
+				shared: 1,
+			});
+		await refused(
+			'backups.restore',
+			{ file_id: BACKUP, overwrite: false },
+			'several nodes can reach this backup',
+		);
+		expect(
+			(
+				await run('backups.restore', {
+					file_id: BACKUP,
+					overwrite: false,
+					node: 'pve1',
+				})
+			).node,
+		).toBe('pve1');
 	});
 
 	it('gives a copy beside its original new addresses', async () => {
@@ -1833,6 +2208,52 @@ describe('backups', () => {
 			'no such file',
 			404,
 		);
+	});
+
+	it('changes no job that does not say which backups stay', async () => {
+		const K = { job_id: 'backup-one' };
+		Reflect.deleteProperty(jobs[0]!, 'prune-backups');
+		jobs[0]!.enabled = 0;
+		stores.push({
+			storage: 'nas',
+			node: 'pve1',
+			status: 'available',
+			content: 'backup',
+			shared: 1,
+		});
+		for (const more of [
+			{ enabled: true },
+			{ storage: 'nas' },
+			{ vmids: [100] },
+			{ all_guests: true },
+			{ storage: 'nas', enabled: true },
+		])
+			await refused(
+				'backupJobs.update',
+				{ ...K, ...more },
+				'goes by the rule of the storage and may DELETE OLDER ONES',
+			);
+		// These bring no other backups under the rule.
+		expect(
+			(
+				await run('backupJobs.update', {
+					...K,
+					comment: 'Later',
+					storage: 'local',
+					vmids: [103, 101],
+				})
+			).keep,
+		).toBeUndefined();
+		expect(
+			await run('backupJobs.update', {
+				...K,
+				enabled: true,
+				keep: { all: true },
+			}),
+		).toMatchObject({ enabled: true, keep: { all: true }, changed: true });
+		expect(
+			(await run('backupJobs.update', { ...K, storage: 'nas' })).changed,
+		).toBe(true);
 	});
 
 	it('keeps jobs as they are but for the values given', async () => {
@@ -1966,6 +2387,28 @@ describe('programs in a guest, and logs', () => {
 			{ ...V, command: ['nothing'] },
 			'no such program in the virtual machine',
 		);
+		// The agent has the program by now, and starts it when it gets to it.
+		first = (at) =>
+			at.endsWith('/agent/exec')
+				? no(500, "VM 101 qga command 'guest-exec' failed - got timeout")
+				: undefined;
+		await unclear(
+			'vms.runCommand',
+			{ ...V, command: ['reboot'] },
+			'THE PROGRAM MAY STILL RUN',
+		);
+		calls = [];
+		first = (at) =>
+			at.endsWith('/agent/exec')
+				? no(500, 'QEMU guest agent is not running')
+				: undefined;
+		await refused(
+			'vms.runCommand',
+			{ ...V, command: ['reboot'] },
+			'QEMU guest agent is not running',
+			400,
+			1,
+		);
 	});
 
 	it('explains that a result can only be read once', async () => {
@@ -1995,13 +2438,35 @@ describe('programs in a guest, and logs', () => {
 		expect(calls.at(-1)!.query.get('lastentries')).toBe('2');
 		expect((await run('nodes.readLog', { lines: 2 })).more).toBe(false);
 	});
+
+	it('does not read a log from its first line on', async () => {
+		const sent = () => Object.fromEntries(calls.at(-1)!.query);
+		await run('nodes.readLog', { lines: 5, until: '2026-12-27T11:00:00Z' });
+		expect(sent()).toEqual({ until: '1798369200', lastentries: '6' });
+		await run('nodes.readLog', {
+			contains: 'fine',
+			until: '2026-12-27T11:00:00Z',
+		});
+		expect(sent().lastentries).toBe('5000');
+		// The server takes a number of lines only without a beginning.
+		await run('nodes.readLog', { since: '2026-12-27T10:00:00Z' });
+		expect(sent()).toEqual({ since: '1798365600' });
+		first = (at) =>
+			at.endsWith('/journal')
+				? new Response(' '.repeat(26 * 1024 * 1024))
+				: undefined;
+		expect(
+			(await failure('nodes.readLog', { since: '2020-01-01T00:00:00Z' }))
+				.message,
+		).toContain('Choose a later since');
+	});
 });
 
 describe('inputs', () => {
 	it.each([
 		['guests.get', { vmid: 99 }],
 		['guests.get', { vmid: '101/../100' }],
-		['guests.deleteSnapshot', { ...V, name: 'web1', snapshot: '../x' }],
+		['guests.deleteSnapshot', { ...V, guest_name: 'web1', snapshot: '../x' }],
 		['backups.delete', { file_id: 'local:backup/../x' }],
 		['backupJobs.delete', { job_id: 'a/b' }],
 		['vms.setCloudInit', { ...V, password: '[hidden]' }],

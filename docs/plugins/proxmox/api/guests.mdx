@@ -67,6 +67,7 @@ Adds a rule to the firewall of a guest, in front of all others. The first rule t
 ```ts
 await corsair.proxmox.api.guests.addFirewallRule({
 	vmid: 900101,
+	guest_name: 'web1',
 	direction: 'in',
 	action: 'ACCEPT',
 	enabled: true,
@@ -80,6 +81,7 @@ await corsair.proxmox.api.guests.addFirewallRule({
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `vmid` | `number` | Yes | Id of the virtual machine or container, from guests.list |
+| `guest_name` | `string \| string` | Yes | Name of the guest as guests.list shows it, to make sure that it is the right one |
 | `direction` | `in \| out` | Yes | in is traffic to the guest, out is traffic from it |
 | `action` | `ACCEPT \| DROP \| REJECT` | Yes | What happens to it. REJECT says no, DROP says nothing |
 | `enabled` | `boolean` | Yes | Whether the rule counts. false only keeps it for later |
@@ -150,7 +152,7 @@ await corsair.proxmox.api.guests.addFirewallRule({
 
 `guests.attachDisk`
 
-Puts an unused disk of a guest back in use, with what is on it.
+Puts an unused disk of a guest back in use, with what is on it. If the machine is to start from it, set boot_order with guests.updateSettings too.
 
 **Risk:** `write`
 
@@ -196,7 +198,7 @@ await corsair.proxmox.api.guests.attachDisk({ vmid: 900101, unused_slot: 'unused
 
 `guests.clone`
 
-Makes a new guest from a guest, a template or a snapshot. Both have the same addresses and names inside, so change those before both run.
+Makes a new guest from a guest, a template or a snapshot. Both have the same addresses and names inside, so change those before both run. start_at_boot in the answer says whether it will also start together with the node.
 
 **Risk:** `write`
 
@@ -232,6 +234,7 @@ await corsair.proxmox.api.guests.clone({ vmid: 900101, name: 'web2', new_vmid: 9
 | `changed` | `boolean \| number \| string` | Yes | — |
 | `done` | `boolean \| number \| string \| null` | No | — |
 | `task_id` | `string \| number \| null` | No | — |
+| `start_at_boot` | `boolean \| number \| string \| null` | No | — |
 
 
 
@@ -246,7 +249,7 @@ Turns a guest into a template to make others from. It can never start again, and
 **Risk:** `destructive` · **Irreversible**
 
 ```ts
-await corsair.proxmox.api.guests.convertToTemplate({ vmid: 900101, name: 'old-test' });
+await corsair.proxmox.api.guests.convertToTemplate({ vmid: 900101, guest_name: 'old-test' });
 ```
 
 **Input**
@@ -254,7 +257,7 @@ await corsair.proxmox.api.guests.convertToTemplate({ vmid: 900101, name: 'old-te
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `vmid` | `number` | Yes | Id of the virtual machine or container, from guests.list |
-| `name` | `string \| ""` | Yes | Name of the guest, to make sure that it is the right one. An empty text if it has none |
+| `guest_name` | `string \| string` | Yes | Name of the guest as guests.list shows it, to make sure that it is the right one |
 
 
 
@@ -318,12 +321,12 @@ await corsair.proxmox.api.guests.createSnapshot({ vmid: 900101, snapshot: 'befor
 
 `guests.delete`
 
-Deletes a guest with ALL ITS DISKS, its snapshots, its firewall rules and its permissions. Its backups stay. It has to be off, and name has to fit.
+Deletes a guest with ALL ITS DISKS, its snapshots, its firewall rules and its permissions. Its backups stay. It has to be off. A new guest with the same id would share its backups, so backup jobs would delete them in their turn.
 
 **Risk:** `destructive` · **Irreversible**
 
 ```ts
-await corsair.proxmox.api.guests.delete({ vmid: 900101, name: 'old-test' });
+await corsair.proxmox.api.guests.delete({ vmid: 900101, guest_name: 'old-test' });
 ```
 
 **Input**
@@ -331,7 +334,7 @@ await corsair.proxmox.api.guests.delete({ vmid: 900101, name: 'old-test' });
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `vmid` | `number` | Yes | Id of the virtual machine or container, from guests.list |
-| `name` | `string \| ""` | Yes | Name of the guest, to make sure that it is the right one. An empty text if it has none |
+| `guest_name` | `string \| string` | Yes | Name of the guest as guests.list shows it, to make sure that it is the right one |
 | `remove_from_jobs` | `boolean` | No | true also takes it out of backup jobs, replication and high availability. A backup job for this guest alone is deleted then |
 
 
@@ -433,7 +436,7 @@ Deletes a snapshot. The guest stays as it is.
 **Risk:** `destructive` · **Irreversible**
 
 ```ts
-await corsair.proxmox.api.guests.deleteSnapshot({ vmid: 900101, snapshot: 'before-update', name: 'old-test' });
+await corsair.proxmox.api.guests.deleteSnapshot({ vmid: 900101, snapshot: 'before-update', guest_name: 'old-test' });
 ```
 
 **Input**
@@ -442,7 +445,7 @@ await corsair.proxmox.api.guests.deleteSnapshot({ vmid: 900101, snapshot: 'befor
 |------|------|----------|-------------|
 | `vmid` | `number` | Yes | Id of the virtual machine or container, from guests.list |
 | `snapshot` | `string` | Yes | Name of the snapshot, from guests.listSnapshots |
-| `name` | `string \| ""` | Yes | Name of the guest, to make sure that it is the right one. An empty text if it has none |
+| `guest_name` | `string \| string` | Yes | Name of the guest as guests.list shows it, to make sure that it is the right one |
 
 
 
@@ -505,12 +508,12 @@ await corsair.proxmox.api.guests.deleteUnusedDisk({ vmid: 900101, slot: 'unused0
 
 `guests.detachDisk`
 
-Takes a disk out of a guest and keeps what is on it. It is then an unused disk of the guest, which guests.attachDisk puts back.
+Takes a disk out of a guest and keeps what is on it. It is then an unused disk of the guest, which guests.attachDisk puts back. One that the machine starts from also leaves boot_order, and does not come back there by itself.
 
 **Risk:** `destructive`
 
 ```ts
-await corsair.proxmox.api.guests.detachDisk({ vmid: 900101, slot: 'scsi1' });
+await corsair.proxmox.api.guests.detachDisk({ vmid: 900101, guest_name: 'web1', slot: 'scsi1' });
 ```
 
 **Input**
@@ -518,6 +521,7 @@ await corsair.proxmox.api.guests.detachDisk({ vmid: 900101, slot: 'scsi1' });
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `vmid` | `number` | Yes | Id of the virtual machine or container, from guests.list |
+| `guest_name` | `string \| string` | Yes | Name of the guest as guests.list shows it, to make sure that it is the right one |
 | `slot` | `string` | Yes | Place of the disk, from guests.getConfig |
 
 
@@ -825,7 +829,27 @@ await corsair.proxmox.api.guests.getMetrics({ vmid: 101, period: 'day' });
 | `name` | `string \| number \| null` | No | — |
 | `kind` | `string \| number \| null` | No | — |
 | `node` | `string \| number \| null` | No | — |
-| `points` | `JsonValue[] \| null` | No | — |
+| `points` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="points full type">
+
+```text
+{
+  at?: string | number | null,
+  disk_used_bytes?: number | string | null,
+  disk_write_bytes_per_second?: number | string | null,
+  cpu_percent?: number | string | null,
+  network_in_bytes_per_second?: number | string | null,
+  disk_total_bytes?: number | string | null,
+  disk_read_bytes_per_second?: number | string | null,
+  network_out_bytes_per_second?: number | string | null,
+  memory_used_bytes?: number | string | null,
+  memory_total_bytes?: number | string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
 
 
 
@@ -933,8 +957,8 @@ await corsair.proxmox.api.guests.listSnapshots({ vmid: 101 });
   created_at?: string | number | null,
   with_memory?: boolean | number | string | null,
   latest?: boolean | number | string | null,
-  after?: string | number | null,
-  description?: string | number | null
+  description?: string | number | null,
+  after?: string | number | null
 }[]
 ```
 </Accordion>
@@ -953,7 +977,7 @@ Moves a guest to another node of the cluster. A container that runs is shut down
 **Risk:** `destructive`
 
 ```ts
-await corsair.proxmox.api.guests.migrate({ vmid: 900101, target_node: 'pve2' });
+await corsair.proxmox.api.guests.migrate({ vmid: 900101, guest_name: 'web1', target_node: 'pve2' });
 ```
 
 **Input**
@@ -961,6 +985,7 @@ await corsair.proxmox.api.guests.migrate({ vmid: 900101, target_node: 'pve2' });
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `vmid` | `number` | Yes | Id of the virtual machine or container, from guests.list |
+| `guest_name` | `string \| string` | Yes | Name of the guest as guests.list shows it, to make sure that it is the right one |
 | `target_node` | `string` | Yes | Node to move it to, from nodes.list |
 | `while_running` | `boolean` | No | true also moves a guest that runs. A virtual machine goes on meanwhile, a container is started again |
 | `target_storage` | `string` | No | Storage there, if the present one is not there |
@@ -993,7 +1018,12 @@ Moves a disk to another storage. A virtual machine can run meanwhile, a containe
 **Risk:** `destructive`
 
 ```ts
-await corsair.proxmox.api.guests.moveDisk({ vmid: 900101, slot: 'scsi0', storage: 'local-lvm' });
+await corsair.proxmox.api.guests.moveDisk({
+	vmid: 900101,
+	guest_name: 'web1',
+	slot: 'scsi0',
+	storage: 'local-lvm',
+});
 ```
 
 **Input**
@@ -1001,6 +1031,7 @@ await corsair.proxmox.api.guests.moveDisk({ vmid: 900101, slot: 'scsi0', storage
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `vmid` | `number` | Yes | Id of the virtual machine or container, from guests.list |
+| `guest_name` | `string \| string` | Yes | Name of the guest as guests.list shows it, to make sure that it is the right one |
 | `slot` | `string` | Yes | Place of the disk, from guests.getConfig |
 | `storage` | `string` | Yes | Storage to move it to |
 | `delete_original` | `boolean` | No | true deletes the old copy after the move. false keeps it as an unused disk, also if left out |
@@ -1040,7 +1071,7 @@ Shuts a guest down in order and starts it again, which also puts waiting changes
 **Risk:** `destructive`
 
 ```ts
-await corsair.proxmox.api.guests.reboot({ vmid: 900101 });
+await corsair.proxmox.api.guests.reboot({ vmid: 900101, guest_name: 'web1' });
 ```
 
 **Input**
@@ -1048,6 +1079,7 @@ await corsair.proxmox.api.guests.reboot({ vmid: 900101 });
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `vmid` | `number` | Yes | Id of the virtual machine or container, from guests.list |
+| `guest_name` | `string \| string` | Yes | Name of the guest as guests.list shows it, to make sure that it is the right one |
 | `timeout_seconds` | `number` | No | How long the guest may take, in seconds. 180 for a virtual machine and 60 for a container if left out |
 
 
@@ -1078,7 +1110,7 @@ Takes a network card out of a guest.
 **Risk:** `destructive`
 
 ```ts
-await corsair.proxmox.api.guests.removeNetwork({ vmid: 900101, slot: 'net1' });
+await corsair.proxmox.api.guests.removeNetwork({ vmid: 900101, guest_name: 'web1', slot: 'net1' });
 ```
 
 **Input**
@@ -1086,6 +1118,7 @@ await corsair.proxmox.api.guests.removeNetwork({ vmid: 900101, slot: 'net1' });
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `vmid` | `number` | Yes | Id of the virtual machine or container, from guests.list |
+| `guest_name` | `string \| string` | Yes | Name of the guest as guests.list shows it, to make sure that it is the right one |
 | `slot` | `string` | Yes | Card, from guests.getConfig |
 
 
@@ -1115,7 +1148,12 @@ Makes a disk larger, which cannot be undone. The system in a virtual machine sti
 **Risk:** `destructive` · **Irreversible**
 
 ```ts
-await corsair.proxmox.api.guests.resizeDisk({ vmid: 900101, slot: 'scsi0', size_gb: 64 });
+await corsair.proxmox.api.guests.resizeDisk({
+	vmid: 900101,
+	guest_name: 'web1',
+	slot: 'scsi0',
+	size_gb: 64,
+});
 ```
 
 **Input**
@@ -1123,6 +1161,7 @@ await corsair.proxmox.api.guests.resizeDisk({ vmid: 900101, slot: 'scsi0', size_
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `vmid` | `number` | Yes | Id of the virtual machine or container, from guests.list |
+| `guest_name` | `string \| string` | Yes | Name of the guest as guests.list shows it, to make sure that it is the right one |
 | `slot` | `string` | Yes | Place of the disk, from guests.getConfig |
 | `size_gb` | `number` | Yes | New size in GB, which has to be larger |
 
@@ -1160,7 +1199,7 @@ Puts a guest back to a snapshot. ALL THAT CHANGED SINCE THEN IS LOST, also its s
 **Risk:** `destructive` · **Irreversible**
 
 ```ts
-await corsair.proxmox.api.guests.rollbackSnapshot({ vmid: 900101, snapshot: 'before-update', name: 'old-test' });
+await corsair.proxmox.api.guests.rollbackSnapshot({ vmid: 900101, snapshot: 'before-update', guest_name: 'old-test' });
 ```
 
 **Input**
@@ -1169,7 +1208,7 @@ await corsair.proxmox.api.guests.rollbackSnapshot({ vmid: 900101, snapshot: 'bef
 |------|------|----------|-------------|
 | `vmid` | `number` | Yes | Id of the virtual machine or container, from guests.list |
 | `snapshot` | `string` | Yes | Name of the snapshot, from guests.listSnapshots |
-| `name` | `string \| ""` | Yes | Name of the guest, to make sure that it is the right one. An empty text if it has none |
+| `guest_name` | `string \| string` | Yes | Name of the guest as guests.list shows it, to make sure that it is the right one |
 | `start` | `boolean` | No | true starts the guest afterwards. With the memory kept, it runs in any case |
 
 
@@ -1201,7 +1240,7 @@ Switches the firewall of a guest on or off, or changes how it treats traffic tha
 **Risk:** `destructive`
 
 ```ts
-await corsair.proxmox.api.guests.setFirewall({ vmid: 900101, log_level_in: 'info' });
+await corsair.proxmox.api.guests.setFirewall({ vmid: 900101, guest_name: 'web1', log_level_in: 'info' });
 ```
 
 **Input**
@@ -1209,6 +1248,7 @@ await corsair.proxmox.api.guests.setFirewall({ vmid: 900101, log_level_in: 'info
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `vmid` | `number` | Yes | Id of the virtual machine or container, from guests.list |
+| `guest_name` | `string \| string` | Yes | Name of the guest as guests.list shows it, to make sure that it is the right one |
 | `enabled` | `boolean` | No | Whether the firewall of this guest works. It also has to be on for the whole cluster, and for each card |
 | `policy_in` | `ACCEPT \| DROP \| REJECT` | No | What happens to incoming traffic that fits no rule |
 | `policy_out` | `ACCEPT \| DROP \| REJECT` | No | What happens to outgoing traffic that fits no rule |
@@ -1267,12 +1307,17 @@ await corsair.proxmox.api.guests.setFirewall({ vmid: 900101, log_level_in: 'info
 
 `guests.setNetwork`
 
-Adds a network card, or changes one. Fields left out stay. The wrong bridge or VLAN takes the guest off the network at once.
+Adds a network card, or changes one. Fields left out stay. The wrong bridge or VLAN takes the guest off the network at once. For a virtual machine with cloud-init, a new hardware address makes it NEW at the next start: other SSH host keys, and all updates are installed unless upgrade_packages is false.
 
 **Risk:** `destructive`
 
 ```ts
-await corsair.proxmox.api.guests.setNetwork({ vmid: 900101, bridge: 'vmbr0', vlan: 20 });
+await corsair.proxmox.api.guests.setNetwork({
+	vmid: 900101,
+	guest_name: 'web1',
+	bridge: 'vmbr0',
+	vlan: 20,
+});
 ```
 
 **Input**
@@ -1280,6 +1325,7 @@ await corsair.proxmox.api.guests.setNetwork({ vmid: 900101, bridge: 'vmbr0', vla
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `vmid` | `number` | Yes | Id of the virtual machine or container, from guests.list |
+| `guest_name` | `string \| string` | Yes | Name of the guest as guests.list shows it, to make sure that it is the right one |
 | `slot` | `string` | No | Card to change, such as net0. A new card if left out |
 | `bridge` | `string` | No | Bridge that it is connected to, from nodes.listNetworks |
 | `vlan` | `number \| null` | No | VLAN. null takes it away |
@@ -1328,7 +1374,7 @@ Asks a guest to shut down in order, and waits for it. If Corsair reaches Proxmox
 **Risk:** `destructive`
 
 ```ts
-await corsair.proxmox.api.guests.shutdown({ vmid: 900101 });
+await corsair.proxmox.api.guests.shutdown({ vmid: 900101, guest_name: 'web1' });
 ```
 
 **Input**
@@ -1336,6 +1382,7 @@ await corsair.proxmox.api.guests.shutdown({ vmid: 900101 });
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `vmid` | `number` | Yes | Id of the virtual machine or container, from guests.list |
+| `guest_name` | `string \| string` | Yes | Name of the guest as guests.list shows it, to make sure that it is the right one |
 | `timeout_seconds` | `number` | No | How long the guest may take, in seconds. 180 for a virtual machine and 60 for a container if left out |
 | `force_after_timeout` | `boolean` | No | true cuts the power when the time is over. false leaves it running then |
 
@@ -1404,7 +1451,7 @@ Cuts the power of a guest at once, so what it has not saved is lost. guests.shut
 **Risk:** `destructive`
 
 ```ts
-await corsair.proxmox.api.guests.stop({ vmid: 900101 });
+await corsair.proxmox.api.guests.stop({ vmid: 900101, guest_name: 'web1' });
 ```
 
 **Input**
@@ -1412,6 +1459,7 @@ await corsair.proxmox.api.guests.stop({ vmid: 900101 });
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `vmid` | `number` | Yes | Id of the virtual machine or container, from guests.list |
+| `guest_name` | `string \| string` | Yes | Name of the guest as guests.list shows it, to make sure that it is the right one |
 
 
 
@@ -1524,13 +1572,14 @@ await corsair.proxmox.api.guests.updateFirewallRule({
 
 `guests.updateSettings`
 
-Changes settings of a guest. Fields left out stay, null takes one away. Some only count after the next start: pending shows them.
+Changes settings of a guest. Fields left out stay, null takes one away. Some only count after the next start: pending shows them. For a virtual machine with cloud-init, a new name makes it NEW at the next start: other SSH host keys, and all updates are installed unless upgrade_packages is false.
 
 **Risk:** `destructive`
 
 ```ts
 await corsair.proxmox.api.guests.updateSettings({
 	vmid: 900101,
+	guest_name: 'web1',
 	tags: ['web'],
 });
 ```
@@ -1540,6 +1589,7 @@ await corsair.proxmox.api.guests.updateSettings({
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `vmid` | `number` | Yes | Id of the virtual machine or container, from guests.list |
+| `guest_name` | `string \| string` | Yes | Name of the guest as guests.list shows it, to make sure that it is the right one |
 | `name` | `string` | No | New name |
 | `description` | `string` | No | Notes. An empty text takes them away |
 | `tags` | `string[]` | No | Tags, in the place of the present ones. An empty list takes them away |

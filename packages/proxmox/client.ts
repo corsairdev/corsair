@@ -46,6 +46,12 @@ export function token(username: string, key: string) {
 }
 const NAME = /^[^\s:/!=]+@[A-Za-z][\w.-]*![A-Za-z][\w.-]*$/;
 
+/** The server gave up waiting for something, or was cut off from it. What it had begun can still happen. */
+const UNCLEAR =
+	/worker|unable to fork|time(?:d )?-?out|closed connection|response is bigger/i;
+/** It never got its turn, or found nobody to talk to, so it had not begun. */
+const WAITED = /can't lock file|lock request timeout|unable to connect/i;
+
 /** What was refused, in the words of the server. It names guests, nodes and storages by their ids. */
 function refusal(status: number, body: Raw) {
 	const { message, errors } = record(body);
@@ -103,7 +109,11 @@ export async function send(resolved: string, id: Id, args: Loose) {
 					`the node does not answer.${reads ? '' : NOTHING}`,
 				);
 			// The server says no with 500 too. It checks a request before it starts a task, so nothing was done then.
-			if (status === 500 && words && !/worker|unable to fork/i.test(words))
+			if (
+				status === 500 &&
+				words &&
+				(reads || !UNCLEAR.test(words) || WAITED.test(words))
+			)
 				throw no(
 					reads && /does not exist|no such/i.test(words) ? 404 : 400,
 					`${words}.${reads ? '' : NOTHING}`,
@@ -118,7 +128,7 @@ export async function send(resolved: string, id: Id, args: Loose) {
 			throw error;
 		}
 	};
-	const tools = new Tools(id, async (sent, route) => {
+	const tools = new Tools(id, args, async (sent, route) => {
 		try {
 			return await ask(sent, route);
 		} catch (error) {

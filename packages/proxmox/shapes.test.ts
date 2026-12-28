@@ -5,6 +5,7 @@ import {
 	card,
 	disk,
 	disks,
+	everywhere,
 	job,
 	joined,
 	keeping,
@@ -366,6 +367,18 @@ describe('tasks, numbers and logs', () => {
 			'GET /api with Authorization: [hidden]',
 		],
 		['got eyJhbGciOi.hush.hush here', 'got [hidden] here'],
+		[
+			'sudo: root : COMMAND=/usr/bin/x --password hush --verbose',
+			'sudo: root : COMMAND=/usr/bin/x --password [hidden]',
+		],
+		['/usr/bin/x --api-token hush', '/usr/bin/x --api-token [hidden]'],
+		['curl -u kim:hush https://example.org', 'curl -u kim:[hidden]'],
+		['sshpass -p hush ssh kim@example.org', 'sshpass -p [hidden]'],
+		['mount -o user=kim%hush //nas/x', 'mount -o user=kim%[hidden]'],
+		[
+			'ls -u /var/log: 5 files, user=kim, 40% full',
+			'ls -u /var/log: 5 files, user=kim, 40% full',
+		],
 		['a usual line about vm 101', 'a usual line about vm 101'],
 		['token expired', 'token expired'],
 		['\u001b[31mred\u001b[0m', 'red'],
@@ -427,4 +440,26 @@ describe('tasks, numbers and logs', () => {
 		expect(said('\ncan not do this.\n  at line 5\n')).toBe('can not do this');
 		expect(said({})).toBeUndefined();
 	});
+});
+
+it('knows how much of the internet addresses take in', () => {
+	for (const text of [
+		'0.0.0.0/0',
+		'64.0.0.0/2 128.0.0.0/2',
+		'::/0',
+		'2000::/3',
+		'0.0.0.0-200.0.0.0',
+	])
+		expect(everywhere(text)).toBe(true);
+	for (const text of [
+		'0.0.0.0/2',
+		'0.0.0.0/2,0.0.0.0/2',
+		'10.0.0.0/8',
+		'fd00::/8',
+		'2001:db8::1-2001:db8::9',
+		'office',
+		'+dc/all',
+		undefined,
+	])
+		expect(everywhere(text)).toBe(false);
 });

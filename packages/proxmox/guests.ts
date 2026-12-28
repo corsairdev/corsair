@@ -4,6 +4,7 @@ import {
 	card,
 	disk,
 	disks,
+	everywhere,
 	given,
 	holds,
 	joined,
@@ -28,14 +29,6 @@ import {
 import type { Guest, Id, Task, Tools } from './tools';
 import { OLD, TASK } from './tools';
 import type { Raw } from './transport';
-
-/** Whoever approves a call sees the name in it, and not only a number. */
-function named(vmid: Raw, { name, hostname }: Loose, given: Raw, tools: Tools) {
-	if ((given ?? '') !== String(name ?? hostname ?? ''))
-		tools.stop(
-			`${vmid} has another name than the one given. guests.getConfig shows it`,
-		);
-}
 
 const about = ({ vmid, kind, node, name }: Guest): Loose => ({
 	vmid,
@@ -197,6 +190,7 @@ const plain = (value: Raw) =>
 function wanted(guest: Guest, args: Loose, config: Loose, tools: Tools) {
 	const {
 		vmid: _,
+		guest_name: __,
 		tags,
 		startup,
 		cpu_type,
@@ -774,7 +768,6 @@ async function snapshots(id: Id, args: Loose, tools: Tools): Promise<Raw> {
 			'there is no snapshot of this name. guests.listSnapshots shows them',
 			404,
 		);
-	named(args.vmid, await tools.config(guest), args.name, tools);
 	if (id === 'guests.deleteSnapshot') {
 		const task = await tools.run('DELETE', path);
 		if (
@@ -790,6 +783,11 @@ async function snapshots(id: Id, args: Loose, tools: Tools): Promise<Raw> {
 	return { snapshot, ...(await ended(guest, task, tools)) };
 }
 
+/** Whether a rule holds for a part of the traffic only. */
+const narrow = (source: Raw, destination: Raw, ...others: Raw[]) =>
+	[source, destination].some(
+		(one) => (one ?? undefined) !== undefined && !everywhere(one),
+	) || others.some((one) => (one ?? undefined) !== undefined);
 const RULE: Record<string, string> = {
 	enabled: 'enable',
 	direction: 'type',
@@ -893,14 +891,9 @@ async function firewall(id: Id, args: Loose, tools: Tools): Promise<Raw> {
 		Object.values(RULE).every((key) => plain(one[key]) === plain(other[key]));
 	if (id === 'guests.addFirewallRule') {
 		const body = sent(RULE, args);
-		if (
-			![args.source, args.destination, args.protocol, args.macro].some(
-				(value) => value !== undefined,
-			) &&
-			args.direction !== 'group'
-		)
+		if (!narrow(args.source, args.destination, args.protocol, args.macro))
 			tools.stop(
-				'this rule would hold for all traffic. Give at least one of source, destination, protocol and macro, or set the policy with guests.setFirewall',
+				'this rule would hold for all traffic. Give a protocol, a macro, or a source or destination that is not half the internet, or set the policy with guests.setFirewall',
 			);
 		// The same rule can stand there more than once, so what counts is one more of them.
 		const like = (all: Loose[]) =>
@@ -957,13 +950,11 @@ async function firewall(id: Id, args: Loose, tools: Tools): Promise<Raw> {
 		),
 	};
 	if (
-		![next.source, next.dest, next.proto, next.macro].some(
-			(value) => value !== undefined,
-		) &&
+		!narrow(next.source, next.dest, next.proto, next.macro) &&
 		next.type !== 'group'
 	)
 		tools.stop(
-			'this rule would then hold for all traffic. Leave at least one of source, destination, protocol and macro',
+			'this rule would then hold for all traffic. Leave a protocol, a macro, or a source or destination that is not half the internet',
 		);
 	if (place !== undefined && place >= rules.length)
 		tools.stop(
@@ -1212,14 +1203,17 @@ export async function guests(id: Id, args: Loose, tools: Tools): Promise<Raw> {
 				description,
 				name,
 			} = args;
-			const { template } = await tools.config(guest);
+			const { template, onboot } = await tools.config(guest);
 			if (full_copy === false && !yes(template))
 				tools.stop(
 					'only a template can have small copies. Leave full_copy out',
 				);
 			if (to !== undefined && yes(template) && !full_copy)
 				tools.stop('storage is for a full copy only. Set full_copy');
-			const newid = await tools.free(args.new_vmid);
+			const { vmid: newid, unread_storages } = await tools.free(
+				args.new_vmid,
+				guest.kind,
+			);
 			const task = await tools.run('POST', `${guest.path}/clone`, {
 				newid,
 				[guest.kind === 'vm' ? 'name' : 'hostname']: name,
@@ -1241,14 +1235,15 @@ export async function guests(id: Id, args: Loose, tools: Tools): Promise<Raw> {
 				kind: guest.kind,
 				node: target_node ?? guest.node,
 				copy_of: guest.vmid,
+				start_at_boot: yes(onboot),
 				changed: true,
 				...TASK(task),
+				unread_storages,
 			};
 		}
 		case 'guests.convertToTemplate': {
 			const guest = await tools.guest(args.vmid);
 			const config = await tools.config(guest);
-			named(args.vmid, config, args.name, tools);
 			if (yes(config.template))
 				return { ...about(guest), changed: false, done: true };
 			if ((await tools.state(guest)).status !== 'stopped')
@@ -1266,7 +1261,6 @@ export async function guests(id: Id, args: Loose, tools: Tools): Promise<Raw> {
 		case 'guests.delete': {
 			const guest = await tools.guest(args.vmid);
 			const config = await tools.config(guest);
-			named(args.vmid, config, args.name, tools);
 			if (
 				!['stopped', 'hibernated'].includes((await tools.state(guest)).status)
 			)

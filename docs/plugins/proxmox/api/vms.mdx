@@ -195,7 +195,7 @@ Presses the reset button of a virtual machine, so what it has not saved is lost.
 **Risk:** `destructive`
 
 ```ts
-await corsair.proxmox.api.vms.reset({ vmid: 900101 });
+await corsair.proxmox.api.vms.reset({ vmid: 900101, guest_name: 'web1' });
 ```
 
 **Input**
@@ -203,6 +203,7 @@ await corsair.proxmox.api.vms.reset({ vmid: 900101 });
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `vmid` | `number` | Yes | Id of the virtual machine or container, from guests.list |
+| `guest_name` | `string \| string` | Yes | Name of the guest as guests.list shows it, to make sure that it is the right one |
 
 
 
@@ -264,13 +265,14 @@ await corsair.proxmox.api.vms.resume({ vmid: 900101 });
 
 `vms.runCommand`
 
-Runs a program in a virtual machine AS ITS ADMINISTRATOR (root), and waits up to 10 seconds for the end. It can change or delete everything there. It needs the QEMU guest agent.
+Runs a program in a virtual machine AS ITS ADMINISTRATOR (root), and waits up to 10 seconds for the end. When the answer is not clear, it may still run, so look before you send it again. It can change or delete everything there. It needs the QEMU guest agent.
 
 **Risk:** `destructive` · **Irreversible**
 
 ```ts
 await corsair.proxmox.api.vms.runCommand({
 	vmid: 900101,
+	guest_name: 'web1',
 	command: ['df', '-h'],
 });
 ```
@@ -280,6 +282,7 @@ await corsair.proxmox.api.vms.runCommand({
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `vmid` | `number` | Yes | Id of the virtual machine or container, from guests.list |
+| `guest_name` | `string \| string` | Yes | Name of the guest as guests.list shows it, to make sure that it is the right one |
 | `command` | `string[]` | Yes | The program and each of its arguments on its own. For pipes and the like, use a shell: ["/bin/sh", "-c", "df -h \| head"] |
 | `input` | `string` | No | Text that the program reads from its input |
 
@@ -310,7 +313,7 @@ Puts an ISO image into the CD drive of a virtual machine, or takes it out. A mac
 **Risk:** `destructive`
 
 ```ts
-await corsair.proxmox.api.vms.setCdrom({ vmid: 900101, iso: 'local:iso/debian-13.iso' });
+await corsair.proxmox.api.vms.setCdrom({ vmid: 900101, guest_name: 'web1', iso: 'local:iso/debian-13.iso' });
 ```
 
 **Input**
@@ -318,6 +321,7 @@ await corsair.proxmox.api.vms.setCdrom({ vmid: 900101, iso: 'local:iso/debian-13
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `vmid` | `number` | Yes | Id of the virtual machine or container, from guests.list |
+| `guest_name` | `string \| string` | Yes | Name of the guest as guests.list shows it, to make sure that it is the right one |
 | `iso` | `string \| null` | Yes | ISO image, from storages.listContent with kind iso. null takes the present one out |
 | `slot` | `string` | No | Drive, from guests.getConfig. The first one if left out |
 
@@ -342,12 +346,17 @@ await corsair.proxmox.api.vms.setCdrom({ vmid: 900101, iso: 'local:iso/debian-13
 
 `vms.setCloudInit`
 
-Changes the user, the password, the SSH keys and the address that cloud-init sets up in a virtual machine at its next start.
+Changes the user, the password, the SSH keys and the address that cloud-init sets up in a virtual machine at its next start. ANY CHANGE makes the machine new for cloud-init, so it also gets OTHER SSH HOST KEYS then, and installs all updates unless upgrade_packages is false.
 
 **Risk:** `destructive`
 
 ```ts
-await corsair.proxmox.api.vms.setCloudInit({ vmid: 900101, user: 'kim' });
+await corsair.proxmox.api.vms.setCloudInit({
+	vmid: 900101,
+	guest_name: 'web1',
+	user: 'kim',
+	drive_storage: 'local-lvm',
+});
 ```
 
 **Input**
@@ -355,6 +364,7 @@ await corsair.proxmox.api.vms.setCloudInit({ vmid: 900101, user: 'kim' });
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `vmid` | `number` | Yes | Id of the virtual machine or container, from guests.list |
+| `guest_name` | `string \| string` | Yes | Name of the guest as guests.list shows it, to make sure that it is the right one |
 | `user` | `string \| null` | No | Name to sign in with. null goes back to the usual one of the image |
 | `password` | `string` | No | Password of this user. Keys are safer |
 | `ssh_keys` | `string[]` | No | Public SSH keys of those who may sign in, in the place of the present ones. An empty list takes them away |
@@ -391,7 +401,7 @@ Pauses a virtual machine, so nobody can reach it. to_disk saves its memory and s
 **Risk:** `destructive`
 
 ```ts
-await corsair.proxmox.api.vms.suspend({ vmid: 900101, to_disk: false });
+await corsair.proxmox.api.vms.suspend({ vmid: 900101, guest_name: 'web1', to_disk: false });
 ```
 
 **Input**
@@ -399,6 +409,7 @@ await corsair.proxmox.api.vms.suspend({ vmid: 900101, to_disk: false });
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `vmid` | `number` | Yes | Id of the virtual machine or container, from guests.list |
+| `guest_name` | `string \| string` | Yes | Name of the guest as guests.list shows it, to make sure that it is the right one |
 | `to_disk` | `boolean` | No | true saves the memory to a disk and switches the machine off. false only pauses it, also if left out |
 | `storage` | `string` | No | Storage for the memory, with to_disk |
 

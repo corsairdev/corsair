@@ -14,7 +14,7 @@ export const routes = {
 		path: '/api2/json/cluster/backup',
 		riskLevel: 'read',
 		description:
-			'Lists the jobs that make backups by themselves: when, of which guests, where to, and how many are kept.',
+			'Lists the jobs that make backups by themselves: when, of which guests, where to, and how many are kept. A job without keep goes by the rule of its storage, which can delete older backups as well.',
 	},
 	'backupJobs.create': {
 		method: 'POST',
@@ -32,7 +32,7 @@ export const routes = {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
-			'Changes a backup job. Fields left out stay. A smaller keep DELETES OLDER BACKUPS at the next run.',
+			'Changes a backup job. Fields left out stay. A smaller keep DELETES OLDER BACKUPS at the next run, and so does another storage, or other guests, for the backups that are there.',
 	},
 	'backupJobs.delete': {
 		method: 'DELETE',
@@ -110,16 +110,16 @@ export const routes = {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
-			'Makes a guest from a backup: a new one, or in the place of a present one, which LOSES ALL ITS DISKS with overwrite.',
+			'Makes a guest from a backup: a new one, or in the place of a present one, which LOSES ALL ITS DISKS with overwrite. A copy has the same addresses and names inside as its original, so change those before both run. start_at_boot in the answer says whether it will also start together with the node.',
 	},
 	'guests.delete': {
 		method: 'DELETE',
 		path: '/api2/json/nodes/{node}/qemu/{vmid}',
-		query: ['name', 'remove_from_jobs'],
+		query: ['guest_name', 'remove_from_jobs'],
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
-			'Deletes a guest with ALL ITS DISKS, its snapshots, its firewall rules and its permissions. Its backups stay. It has to be off, and name has to fit.',
+			'Deletes a guest with ALL ITS DISKS, its snapshots, its firewall rules and its permissions. Its backups stay. It has to be off. A new guest with the same id would share its backups, so backup jobs would delete them in their turn.',
 	},
 	'guests.getFirewall': {
 		method: 'GET',
@@ -180,7 +180,7 @@ export const routes = {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
-			'Runs a program in a virtual machine AS ITS ADMINISTRATOR (root), and waits up to 10 seconds for the end. It can change or delete everything there. It needs the QEMU guest agent.',
+			'Runs a program in a virtual machine AS ITS ADMINISTRATOR (root), and waits up to 10 seconds for the end. When the answer is not clear, it may still run, so look before you send it again. It can change or delete everything there. It needs the QEMU guest agent.',
 	},
 	'vms.getCommandResult': {
 		method: 'GET',
@@ -211,7 +211,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'destructive',
 		description:
-			'Changes settings of a guest. Fields left out stay, null takes one away. Some only count after the next start: pending shows them.',
+			'Changes settings of a guest. Fields left out stay, null takes one away. Some only count after the next start: pending shows them. For a virtual machine with cloud-init, a new name makes it NEW at the next start: other SSH host keys, and all updates are installed unless upgrade_packages is false.',
 	},
 	'guests.addDisk': {
 		method: 'POST',
@@ -227,7 +227,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'destructive',
 		description:
-			'Takes a disk out of a guest and keeps what is on it. It is then an unused disk of the guest, which guests.attachDisk puts back.',
+			'Takes a disk out of a guest and keeps what is on it. It is then an unused disk of the guest, which guests.attachDisk puts back. One that the machine starts from also leaves boot_order, and does not come back there by itself.',
 	},
 	'vms.setCdrom': {
 		method: 'POST',
@@ -243,7 +243,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'destructive',
 		description:
-			'Adds a network card, or changes one. Fields left out stay. The wrong bridge or VLAN takes the guest off the network at once.',
+			'Adds a network card, or changes one. Fields left out stay. The wrong bridge or VLAN takes the guest off the network at once. For a virtual machine with cloud-init, a new hardware address makes it NEW at the next start: other SSH host keys, and all updates are installed unless upgrade_packages is false.',
 	},
 	'vms.setCloudInit': {
 		method: 'PUT',
@@ -251,7 +251,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'destructive',
 		description:
-			'Changes the user, the password, the SSH keys and the address that cloud-init sets up in a virtual machine at its next start.',
+			'Changes the user, the password, the SSH keys and the address that cloud-init sets up in a virtual machine at its next start. ANY CHANGE makes the machine new for cloud-init, so it also gets OTHER SSH HOST KEYS then, and installs all updates unless upgrade_packages is false.',
 	},
 	'guests.get': {
 		method: 'GET',
@@ -269,6 +269,7 @@ export const routes = {
 	'guests.stop': {
 		method: 'POST',
 		path: '/api2/json/nodes/{node}/qemu/{vmid}/status/stop',
+		body: 'json',
 		riskLevel: 'destructive',
 		description:
 			'Cuts the power of a guest at once, so what it has not saved is lost. guests.shutdown is the gentle way.',
@@ -276,6 +277,7 @@ export const routes = {
 	'vms.reset': {
 		method: 'POST',
 		path: '/api2/json/nodes/{node}/qemu/{vmid}/status/reset',
+		body: 'json',
 		riskLevel: 'destructive',
 		description:
 			'Presses the reset button of a virtual machine, so what it has not saved is lost. guests.reboot is the gentle way.',
@@ -316,7 +318,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'write',
 		description:
-			'Makes a new guest from a guest, a template or a snapshot. Both have the same addresses and names inside, so change those before both run.',
+			'Makes a new guest from a guest, a template or a snapshot. Both have the same addresses and names inside, so change those before both run. start_at_boot in the answer says whether it will also start together with the node.',
 	},
 	'guests.moveDisk': {
 		method: 'POST',
@@ -360,7 +362,7 @@ export const routes = {
 	'guests.deleteSnapshot': {
 		method: 'DELETE',
 		path: '/api2/json/nodes/{node}/qemu/{vmid}/snapshot/{snapshot}',
-		query: ['name'],
+		query: ['guest_name'],
 		riskLevel: 'destructive',
 		irreversible: true,
 		description: 'Deletes a snapshot. The guest stays as it is.',
@@ -404,7 +406,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'write',
 		description:
-			'Puts an unused disk of a guest back in use, with what is on it.',
+			'Puts an unused disk of a guest back in use, with what is on it. If the machine is to start from it, set boot_order with guests.updateSettings too.',
 	},
 	'guests.deleteUnusedDisk': {
 		method: 'PUT',
@@ -421,7 +423,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'destructive',
 		description:
-			'Makes a backup of a guest now. Older backups stay. Mode stop shuts the guest down for a moment, and suspend pauses it.',
+			'Makes a backup of a guest now. Older backups stay. Mode stop shuts the guest down for a moment, and suspend pauses it. It fails when the storage keeps only so many and they are all there.',
 	},
 	'backups.getConfig': {
 		method: 'GET',

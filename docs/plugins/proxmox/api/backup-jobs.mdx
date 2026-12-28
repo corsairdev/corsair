@@ -159,7 +159,7 @@ await corsair.proxmox.api.backupJobs.delete({ job_id: 'backup-1a2b3c4d-5e6f' });
 
 `backupJobs.list`
 
-Lists the jobs that make backups by themselves: when, of which guests, where to, and how many are kept.
+Lists the jobs that make backups by themselves: when, of which guests, where to, and how many are kept. A job without keep goes by the rule of its storage, which can delete older backups as well.
 
 **Risk:** `read`
 
@@ -246,7 +246,7 @@ await corsair.proxmox.api.backupJobs.listUncoveredGuests({});
 
 `backupJobs.update`
 
-Changes a backup job. Fields left out stay. A smaller keep DELETES OLDER BACKUPS at the next run.
+Changes a backup job. Fields left out stay. A smaller keep DELETES OLDER BACKUPS at the next run, and so does another storage, or other guests, for the backups that are there.
 
 **Risk:** `destructive` · **Irreversible**
 
@@ -304,14 +304,15 @@ await corsair.proxmox.api.backupJobs.update({ job_id: 'backup-1a2b3c4d-5e6f', sc
 | `mode` | `string \| number \| null` | No | — |
 | `keep` | `object \| null` | No | — |
 | `changed` | `boolean \| number \| string` | Yes | — |
-| `pool` | `string \| number \| null` | No | — |
+| `vmids` | `(number \| string)[] \| null` | No | — |
 
 <AccordionGroup>
 <Accordion title="keep full type">
 
 ```text
 {
-  all?: boolean | number | string | null
+  all?: boolean | number | string | null,
+  last?: number | string | null
 } | null
 ```
 </Accordion>

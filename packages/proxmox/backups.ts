@@ -4,6 +4,7 @@ import {
 	given,
 	job,
 	keeping,
+	line,
 	part,
 	record,
 	settings,
@@ -12,7 +13,7 @@ import {
 	yes,
 } from './shapes';
 import type { Id, Tools } from './tools';
-import { place, TASK } from './tools';
+import { called, place, TASK } from './tools';
 import type { Raw } from './transport';
 
 /** The storage that a file is in stands in front of its name. */
@@ -20,12 +21,18 @@ const storageOf = (file: Raw) => String(file).split(':')[0];
 
 /** A file of a storage, and where it can be reached. */
 export async function file(args: Loose, tools: Tools) {
-	const { storage, node } = await tools.storage(
+	const { storage, node, shared, nodes } = await tools.storage(
 		storageOf(args.file_id),
 		args.node,
 	);
 	const at = `/nodes/${place(node)}/storage/${place(storage)}/content`;
-	return { storage, node, at, path: `${at}/${place(args.file_id)}` };
+	return {
+		storage,
+		node,
+		several: shared && nodes.length > 1,
+		at,
+		path: `${at}/${place(args.file_id)}`,
+	};
 }
 
 /** Whether a storage has a file. */
@@ -48,11 +55,8 @@ const backup = (one: Loose, storage: Raw, node: Raw): Loose => {
 
 /** The backups in all storages that take them, the newest first. */
 async function all(args: Loose, tools: Tools): Promise<Raw> {
-	const places = (
-		await tools.rows('/cluster/resources', { type: 'storage' })
-	).filter(
+	const places = (await tools.backupPlaces()).filter(
 		(one) =>
-			String(one.content).split(',').includes('backup') &&
 			(args.storage === undefined || one.storage === args.storage) &&
 			(args.node === undefined || one.node === args.node),
 	);
@@ -60,27 +64,15 @@ async function all(args: Loose, tools: Tools): Promise<Raw> {
 		tools.stop(
 			'there is no storage of this name for backups that this token may see. storages.list shows them',
 		);
-	const seen = new Set<string>();
-	const unread: Loose[] = [];
-	const found: Loose[] = [];
-	for (const { storage, node, shared, status } of places) {
-		const once = yes(shared) ? String(storage) : `${node}/${storage}`;
-		if (seen.has(once)) continue;
-		try {
-			if (status !== 'available')
-				throw new Error('The storage is not available');
-			const rows = await tools.rows(
-				`/nodes/${place(node)}/storage/${place(storage)}/content`,
-				{ content: 'backup', vmid: args.vmid },
-			);
-			found.push(...rows.map((one) => backup(one, storage, node)));
-			seen.add(once);
-		} catch (error) {
-			if (places.length === 1) throw error;
-			unread.push({ storage, node });
-		}
-	}
-	const missing = unread.filter(({ storage }) => !seen.has(String(storage)));
+	const {
+		found: rows,
+		unread,
+		problem,
+	} = await tools.backups(places, args.vmid);
+	if (places.length === 1 && unread.length) throw problem;
+	const found = rows.map(({ one, storage, node }) =>
+		backup(one, storage, node),
+	);
 	return {
 		...part(
 			'backups',
@@ -91,7 +83,7 @@ async function all(args: Loose, tools: Tools): Promise<Raw> {
 			),
 			args,
 		),
-		unread_storages: missing,
+		unread_storages: unread,
 	};
 }
 
@@ -165,6 +157,9 @@ async function make(args: Loose, tools: Tools): Promise<Raw> {
 		: tools.unsure('the new backup is not in the storage');
 }
 
+const within = (node: string, volume: Raw, tools: Tools) =>
+	tools.read(`/nodes/${place(node)}/vzdump/extractconfig`, { volume });
+
 async function restore(args: Loose, tools: Tools): Promise<Raw> {
 	const of =
 		backupOf(args.file_id) ??
@@ -175,26 +170,48 @@ async function restore(args: Loose, tools: Tools): Promise<Raw> {
 	if (of.kind === 'container' && storage === undefined)
 		tools.stop('a container needs storage, the place for its disks');
 	const old = overwrite ? await tools.guest(args.vmid) : undefined;
+	if (args.privileged && of.kind === 'vm')
+		tools.stop('privileged is for containers only');
 	if (old && args.node !== undefined && args.node !== old.node)
 		tools.stop(`the guest to overwrite is on another node, ${old.node}`);
 	const from = await file(
 		{ file_id: args.file_id, node: old?.node ?? args.node },
 		tools,
 	);
+	if (!old && args.node === undefined && from.several)
+		tools.stop(
+			'several nodes can reach this backup. Say with node where the new guest is to be',
+		);
 	if (!(await there(from.at, args.file_id, tools, { content: 'backup' })))
 		tools.stop(
 			'there is no such backup in this storage. backups.list shows them',
 			404,
 		);
+	const text = await tools.maybe(() => within(from.node, args.file_id, tools));
+	const saved = typeof text === 'string' ? read(text) : undefined;
 	if (old) {
 		if (old.kind !== of.kind)
 			tools.stop(
 				`the backup is of a ${of.kind === 'vm' ? 'virtual machine' : 'container'}, and ${args.vmid} is not one`,
 			);
-		const { name, hostname, protection } = await tools.config(old);
-		if (args.name !== String(name ?? hostname ?? ''))
+		if (args.guest_name === undefined)
 			tools.stop(
-				`name has to be the present name of the guest that is overwritten. guests.getConfig shows it`,
+				'guest_name has to be the present name of the guest that is overwritten. guests.list shows it',
+			);
+		const config = await tools.config(old);
+		const { protection } = config;
+		// An id can have belonged to another guest before, and the server does not always notice.
+		if (!saved)
+			return tools.stop(
+				'the settings in this backup could not be read, so nobody knows whether it is of this guest. Restore it as a new guest with overwrite false',
+			);
+		const [was, is] = [
+			called(saved, of.kind, of.vmid),
+			called(config, old.kind, old.vmid),
+		];
+		if (was !== is)
+			tools.stop(
+				`this backup is of ${line(was).slice(0, 100)}, and ${old.vmid} is ${is} now. Restore it as a new guest with overwrite false. A guest that only has a new name can get its old one back first`,
 			);
 		if (!['stopped', 'hibernated'].includes((await tools.state(old)).status))
 			tools.stop('the guest to overwrite is not off. guests.shutdown stops it');
@@ -202,10 +219,39 @@ async function restore(args: Loose, tools: Tools): Promise<Raw> {
 			tools.stop(
 				'the guest to overwrite is protected. guests.updateSettings takes protection away',
 			);
-	} else if (args.name !== undefined)
-		tools.stop('name is only for a guest that is overwritten');
-	const guests = old ? [] : await tools.guests();
-	const vmid = old?.vmid ?? (await tools.free(args.vmid));
+	} else if (args.guest_name !== undefined)
+		tools.stop('guest_name is only for a guest that is overwritten');
+	if (of.kind === 'container') {
+		if (!saved)
+			return tools.stop(
+				'the settings in this backup could not be read, so nobody knows whether the container is privileged',
+			);
+		const privileged = !yes(saved.unprivileged);
+		if (privileged && !args.privileged)
+			tools.stop(
+				'this backup is of a privileged container: root in it is ROOT ON THE NODE TOO, if it breaks out. Give privileged true if that is meant',
+			);
+		if (!privileged && args.privileged)
+			tools.stop(
+				'this backup is not of a privileged container. Leave privileged out',
+			);
+	}
+	const original = old
+		? undefined
+		: (await tools.guests()).find((one) => Number(one.vmid) === of.vmid);
+	if (
+		args.start &&
+		original &&
+		!['stopped', 'hibernated'].includes(
+			(await tools.state(await tools.guest(of.vmid))).status,
+		)
+	)
+		tools.stop(
+			`${of.vmid}, the original, is not off. Both have the same addresses and names inside, so restore this one without start, and change those first`,
+		);
+	const { vmid, unread_storages } = old
+		? { vmid: old.vmid, unread_storages: undefined }
+		: await tools.free(args.vmid, of.kind, of.vmid);
 	if (storage !== undefined)
 		await tools.storage(
 			storage,
@@ -213,9 +259,7 @@ async function restore(args: Loose, tools: Tools): Promise<Raw> {
 			of.kind === 'vm' ? 'images' : 'rootdir',
 		);
 	// Two guests with the same hardware addresses would disturb each other.
-	const unique =
-		args.new_mac_addresses ??
-		(!old && guests.some((one) => Number(one.vmid) === of.vmid));
+	const unique = args.new_mac_addresses ?? original !== undefined;
 	const body: Loose = {
 		vmid,
 		storage,
@@ -249,17 +293,20 @@ async function restore(args: Loose, tools: Tools): Promise<Raw> {
 		kind: of.kind,
 		node: from.node,
 		backup_of: of.vmid,
+		start_at_boot: saved && yes(saved.onboot),
 		changed: true,
 		...TASK(task),
+		unread_storages,
 	};
 	if (!task.done) return answer;
 	const now = await tools.again(
 		() => tools.guest(vmid),
 		'the restored guest is not in the list',
 	);
+	// The list shows a new guest without its name for a while.
 	return {
 		...answer,
-		name: now.name || undefined,
+		name: saved ? called(saved, of.kind, vmid) : now.name || undefined,
 		...(await tools.born(now, task.task_id, args.start)),
 	};
 }
@@ -273,10 +320,7 @@ export async function backups(id: Id, args: Loose, tools: Tools): Promise<Raw> {
 		tools.stop('this is not a backup. backups.list shows them');
 	const { storage, node, at, path } = await file(args, tools);
 	if (id === 'backups.getConfig') {
-		const text = await tools.read(
-			`/nodes/${place(node)}/vzdump/extractconfig`,
-			{ volume: args.file_id },
-		);
+		const text = await within(node, args.file_id, tools);
 		if (typeof text !== 'string')
 			tools.stop('the configuration in this backup could not be read');
 		return {
@@ -498,6 +542,25 @@ export async function jobs(id: Id, args: Loose, tools: Tools): Promise<Raw> {
 		return { ...job(before), next_run_at: undefined, changed: true };
 	}
 	await check(before);
+	// Without a rule of its own, the server goes by that of the storage, which nobody has seen here.
+	const { storage, vmids, pool, all_guests, except_vmids, node, enabled } =
+		args;
+	if (
+		args.keep === undefined &&
+		before['prune-backups'] === undefined &&
+		!fits(before, {
+			storage,
+			vmids,
+			pool,
+			all_guests,
+			except_vmids,
+			node,
+			enabled: enabled || undefined,
+		})
+	)
+		tools.stop(
+			'this job does not say which backups stay, so the server goes by the rule of the storage and may DELETE OLDER ONES after the next run. Say it with keep',
+		);
 	const all = values(args);
 	const gone = Object.keys(all).filter((key) => all[key] === null);
 	const body = {
