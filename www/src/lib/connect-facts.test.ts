@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
-import { connectFacts } from './connect-facts';
+import { connectFacts, connectFactsChecked } from './connect-facts';
 import { integrationAsks } from './integration-asks';
 
 describe('connectFacts', () => {
@@ -16,6 +16,11 @@ describe('connectFacts', () => {
 			'revolutbusiness',
 			'tripo',
 			'coinranking',
+			'linear',
+			'gmail',
+			'outlook',
+			'googlesheets',
+			'quickbooks',
 		]) {
 			const facts = connectFacts(id);
 			assert.ok(facts.length >= 2 && facts.length <= 5, id);
@@ -36,7 +41,12 @@ describe('connectFacts', () => {
 	});
 
 	it('has none for an app nobody wrote, so its page has no section', () => {
-		assert.deepEqual(connectFacts('linear'), []);
+		assert.deepEqual(connectFacts('notion'), []);
+	});
+
+	it('dates each app by the day its pages were read', () => {
+		assert.equal(connectFactsChecked('kalshi'), '26 December 2026');
+		assert.equal(connectFactsChecked('linear'), '28 December 2026');
 	});
 
 	// One-click Fitbit sign-in is read-only, for activity, health metrics and sleep.
