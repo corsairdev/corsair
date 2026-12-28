@@ -95,14 +95,18 @@ const WORDS: Record<number, string> = {
 };
 
 function retryAfter(response: Response) {
-	const header =
-		response.headers.get('Retry-After') ??
-		response.headers.get('X-Rate-Limit-Reset');
-	const seconds = Number(header);
-	// A larger number would be a moment, not a wait.
-	return header && Number.isFinite(seconds) && seconds <= 3600
-		? Math.max(0, seconds) * 1000
-		: undefined;
+	const header = response.headers.get('Retry-After');
+	if (!header) {
+		const seconds = Number(
+			response.headers.get('X-Rate-Limit-Reset') || Number.NaN,
+		);
+		// A larger number would be a moment, not a wait.
+		return seconds <= 3600 ? Math.max(0, seconds) * 1000 : undefined;
+	}
+	const ms = Number.isFinite(Number(header))
+		? Number(header) * 1000
+		: Date.parse(header) - Date.now();
+	return Number.isFinite(ms) ? Math.max(0, ms) : undefined;
 }
 
 class TooLarge extends Error {}

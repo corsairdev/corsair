@@ -60,6 +60,8 @@ function kindOf(message: unknown) {
 
 type Ask = (id: Id, args: Loose, route?: Route) => Promise<unknown>;
 
+const TOO_LONG = 'too long';
+
 /** What a message of a ticket is by the conversation in it, or nothing when it is not there. */
 async function kindInTicket(
 	ask: Ask,
@@ -67,8 +69,9 @@ async function kindInTicket(
 	isIt: (message: Loose) => boolean,
 ) {
 	const route: Route = { ...routes['messages.list'], query: ['page'] };
-	// Ten pages are enough for any conversation, and stop a list that never ends.
-	for (let page = 1; page <= 10; page++) {
+	// Time is the limit, so a long conversation is read to its end and a list that never ends is not.
+	const until = Date.now() + 20_000;
+	for (let page = 1; Date.now() < until; page++) {
 		const { messages, pagination } = Object(
 			await ask(
 				'messages.list',
@@ -80,7 +83,7 @@ async function kindInTicket(
 		if (found) return kindOf(found);
 		if (Object(pagination).hasMorePages !== true) return '';
 	}
-	return '';
+	return TOO_LONG;
 }
 
 /** The letters and digits of a text, because Desk may write its HTML in another way. */
@@ -117,8 +120,9 @@ async function checkSaved(ask: Ask, id: Id, args: Loose, answer: unknown) {
 		kindOf(saved) ||
 		(await kindInTicket(ask, args.ticketId, isIt).catch(() => ''));
 	if (kind === 'note') return;
+	const known = kind && kind !== TOO_LONG;
 	throw new TeamworkDeskAPIError(
-		`Teamwork Desk ${kind ? 'did not save this as a note' : 'does not say whether this was saved as a note'}, so it can have gone to the customer.`,
+		`Teamwork Desk ${known ? 'did not save this as a note' : 'does not say whether this was saved as a note'}, so it can have gone to the customer.`,
 		LOOK,
 	);
 }
@@ -153,7 +157,9 @@ export async function send(resolved: string, id: Id, args: Loose) {
 				id,
 				kind === 'note'
 					? 'This is a note for your team, not a message to the customer. Nothing was changed or sent.'
-					: 'The ticket does not show this as a message to the customer. Nothing was changed or sent.',
+					: kind === TOO_LONG
+						? 'The conversation is too long to find this message in it. Nothing was changed or sent. Send it again in Teamwork Desk.'
+						: 'The ticket does not show this as a message to the customer. Nothing was changed or sent.',
 			);
 	}
 	const answer = await ask(id, args);

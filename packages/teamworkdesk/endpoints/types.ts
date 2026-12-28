@@ -38,13 +38,18 @@ const order = z
 		(value) => !/password|token|s3link|smtp/i.test(value),
 		'This plugin does not sort by passwords or keys',
 	);
-// An empty message would go out as an empty email.
+// An empty message would go out as an empty email. Only tags are left out here: <https://acme.test> is a link in Markdown.
 const body = z
 	.string()
 	.refine(
 		(value) =>
 			/<img\b/i.test(value) ||
-			/[^\s\u200b]/.test(value.replace(/<[^>]*>|&nbsp;|&#160;/gi, '')),
+			/[^\s\u200b]/.test(
+				value.replace(
+					/<\/?[a-z][a-z0-9]*(?:\s[^<>]*)?\/?>|&nbsp;|&#160;/gi,
+					'',
+				),
+			),
 		'Write something in the message',
 	);
 // Desk takes * for everyone.

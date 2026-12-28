@@ -635,7 +635,7 @@ test('looks for a message on the later pages of a long ticket too', async () => 
 		const page = new URL(String(address)).searchParams.get('page');
 		asked.push(page);
 		return Response.json({
-			messages: [{ id: page === '2' ? 5 : 1, threadType: 'message' }],
+			messages: [{ id: page === '12' ? 5 : 1, threadType: 'message' }],
 			pagination: { hasMorePages: true },
 		});
 	});
@@ -644,16 +644,26 @@ test('looks for a message on the later pages of a long ticket too', async () => 
 		messageId: 5,
 		message: 'Better',
 	});
-	expect(asked).toEqual([null, '2']);
-	asked.length = 0;
-	await expect(
-		api.messages.updateAndResend({
-			ticketId: 7,
-			messageId: 99,
-			message: 'Better',
-		}),
-	).rejects.toThrow('Nothing was changed or sent.');
-	expect(asked).toHaveLength(10);
+	expect(asked).toHaveLength(12);
+	expect(asked.slice(0, 2)).toEqual([null, '2']);
+	// A list that never ends stops after some time.
+	let now = 0;
+	const clock = jest.spyOn(Date, 'now').mockImplementation(() => (now += 4000));
+	try {
+		asked.length = 0;
+		await expect(
+			api.messages.updateAndResend({
+				ticketId: 7,
+				messageId: 99,
+				message: 'Better',
+			}),
+		).rejects.toThrow(
+			'too long to find this message in it. Nothing was changed or sent.',
+		);
+		expect(asked.length).toBeLessThan(10);
+	} finally {
+		clock.mockRestore();
+	}
 });
 
 test('an empty text never goes out', () => {
@@ -682,6 +692,19 @@ test('an empty text never goes out', () => {
 			message: '<img src="https://acme.test/a.png">',
 		}),
 	).toBe(true);
+	for (const link of [
+		'<https://acme.test>',
+		'<joe@acme.test>',
+		'[Link](https://acme.test)',
+		'2 < 3',
+	])
+		expect(
+			takes('messages.reply', {
+				ticketId: 7,
+				editMethod: 'markdown',
+				message: link,
+			}),
+		).toBe(true);
 });
 
 test('the same tag is not added and taken off, or merged with itself', () => {
@@ -717,7 +740,35 @@ test('a time log is read in both spellings', async () => {
 	});
 });
 
-test('waits as long as Desk says in its own header', async () => {
+test('waits as long as Desk says, in its own header too', async () => {
+	for (const [header, wait] of [
+		['7200', 7_200_000],
+		['0', 0],
+	] as const) {
+		mock.mockImplementation(
+			async () =>
+				new Response(null, {
+					status: 429,
+					headers: { 'Retry-After': header, 'X-Rate-Limit-Reset': '20' },
+				}),
+		);
+		await expect(
+			api.messages.reply({ ticketId: 7, message: 'Hi' }),
+		).rejects.toMatchObject({ status: 429, retryAfter: wait });
+	}
+	mock.mockImplementation(
+		async () =>
+			new Response(null, {
+				status: 429,
+				headers: {
+					'Retry-After': new Date(Date.now() + 7_200_000).toUTCString(),
+				},
+			}),
+	);
+	const late = await api.messages
+		.reply({ ticketId: 7, message: 'Hi' })
+		.catch((error) => error);
+	expect(late.retryAfter).toBeGreaterThan(7_000_000);
 	mock.mockImplementation(
 		async () =>
 			new Response(null, {
