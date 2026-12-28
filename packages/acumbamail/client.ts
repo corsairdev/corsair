@@ -1,3 +1,4 @@
+import { ApiError } from 'corsair/http';
 import { routes } from './endpoints/routes';
 import type { Problem } from './transport';
 import { run } from './transport';
@@ -68,6 +69,33 @@ function hostOnly(value: unknown) {
 	}
 }
 
+/** Texts come back one by one, each with its own refusal. When all were refused, nothing was sent, and that is no success. */
+// Replies have passed no schema yet, so anything can come in.
+function allRefused(reply: unknown) {
+	const { messages } = Object(reply);
+	if (!Array.isArray(messages) || !messages.length) return;
+	if (!messages.every((one) => Object(one).status === 1)) return;
+	const { error } = Object(messages[0]);
+	// A reason in plain words, such as "Sender is mandatory". One with a number or a sign can hold a phone number.
+	const why =
+		typeof error === 'string' && /^[\p{L} ,.']{1,80}$/u.test(error)
+			? ` The first one: ${error.replace(/\.$/, '')}.`
+			: '';
+	const message = `Acumbamail refused ${messages.length === 1 ? 'the text' : `all ${messages.length} texts`}, so nothing was sent.${why}`;
+	// A status below 500 says that nothing was done.
+	throw new ApiError(
+		{ method: 'POST', url: 'sms.send' },
+		{
+			url: 'sms.send',
+			ok: false,
+			status: 422,
+			statusText: 'Request failed',
+			body: { message },
+		},
+		message,
+	);
+}
+
 /** Sends one operation. The token goes in the form, never in the address. */
 export async function send(resolved: string, id: Id, args: Loose) {
 	const { key }: { key: string } = JSON.parse(resolved);
@@ -89,6 +117,7 @@ export async function send(resolved: string, id: Id, args: Loose) {
 		),
 		problem,
 	);
+	if (id === 'sms.send') allRefused(reply);
 	const made = MADE[id];
 	if (made && typeof reply === 'string' && made.message.test(reply))
 		throw new Error(

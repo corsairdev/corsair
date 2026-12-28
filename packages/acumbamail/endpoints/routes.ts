@@ -385,7 +385,7 @@ export const routes = {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
-			'Send text messages. Each one uses SMS credits. In the reply, status 0 means sent and 1 means refused, with the reason.',
+			'Send text messages. Each one uses SMS credits. In the reply, status 0 means sent and 1 means refused, with the reason. When all are refused, it is an error.',
 	},
 	'emails.send': {
 		method: 'POST',

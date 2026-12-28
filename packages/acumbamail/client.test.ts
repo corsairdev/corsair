@@ -311,3 +311,35 @@ test('refuses dates that do not exist and content given twice', async () => {
 		expect((await failed(call)).message).toContain('Invalid Acumbamail');
 	expect(mock).not.toHaveBeenCalled();
 });
+
+describe('sms.send', () => {
+	const text = { recipient: '+34600000000', body: 'Hi', sender: 'Acme' };
+	const sent = { status: 0, credits: 3, id: 410 };
+	const no = (error?: string) => ({ status: 1, ...(error && { error }) });
+
+	test.each([
+		[[no('Sender is mandatory')], 'refused the text', 'Sender is mandatory.'],
+		[[no('Sin crédito.'), no('x')], 'refused all 2 texts', 'Sin crédito.'],
+		[[no('Bad number +34600000000')], 'refused the text', 'nothing was sent.'],
+		[[no()], 'refused the text', 'nothing was sent.'],
+	])('fails when every text was refused: %j', async (messages, who, end) => {
+		reply({ messages });
+		const error = await failed(api.sms.send({ messages: [text] }));
+		expect(error).toBeInstanceOf(ApiError);
+		// A status below 500: nothing was sent, so an approval can be used again.
+		expect(error).toMatchObject({
+			status: 422,
+			body: { message: error.message },
+		});
+		expect(error.message).toContain(who);
+		expect(error.message.endsWith(end)).toBe(true);
+		expect(error.message).not.toContain('+34');
+	});
+
+	test('gives everything back when some went out', async () => {
+		for (const messages of [[no('Sender is mandatory'), sent], [sent], []]) {
+			reply({ messages });
+			expect(await api.sms.send({ messages: [text] })).toEqual({ messages });
+		}
+	});
+});
