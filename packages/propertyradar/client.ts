@@ -60,9 +60,9 @@ export async function send(resolved: string, id: Id, args: Loose) {
 			}),
 	});
 	if (id.startsWith('webhooks.')) return masked(reply);
-	// Estimates come only when someone names what to return.
-	return withoutListings(
-		reply,
-		!free && (!property || args.Fields !== undefined),
-	);
+	// A fieldset such as Overview brings estimates along. Of a property, only the ones named in Fields stay.
+	if (!property) return withoutListings(reply, free ? [] : true);
+	// The input schema for Fields is a list of names.
+	const named = free ? undefined : (args.Fields as string[] | undefined);
+	return withoutListings(reply, named ?? []);
 }

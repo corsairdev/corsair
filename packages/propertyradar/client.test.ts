@@ -289,6 +289,14 @@ test('no listing is asked for or handed on', async () => {
 	);
 	expect(named.results).toEqual([{ ...row, AVM: 450000 }]);
 
+	// The fieldset brings estimates along that nobody named.
+	const fieldset = await api.properties.search({
+		Criteria,
+		Limit: 1,
+		Fields: ['Overview'],
+	});
+	expect(fieldset.results).toEqual([row]);
+
 	const free = await api.properties.get({ RadarID: 'P1', Purchase: 0 });
 	expect(free).toEqual({ results: [row], totalCost: '0.02' });
 	expect((await api.properties.previewSearch({ Criteria })).results).toEqual([

@@ -105,9 +105,12 @@ export function plainFields(asked: readonly string[] | undefined) {
 		: asked;
 }
 
-/** A reply without listings, and without the estimated value where nobody asked for it. */
+/** A reply without listings, and with only the estimates that were asked for by name. true keeps them all. */
 // Replies have passed no schema yet, so anything can come in.
-export function withoutListings(value: unknown, estimates: boolean): unknown {
+export function withoutListings(
+	value: unknown,
+	estimates: true | readonly string[],
+): unknown {
 	if (Array.isArray(value))
 		return value.map((item) => withoutListings(item, estimates));
 	if (typeof value !== 'object' || value === null) return value;
@@ -115,7 +118,10 @@ export function withoutListings(value: unknown, estimates: boolean): unknown {
 		Object.entries(value)
 			.filter(
 				([name]) =>
-					!LISTING.includes(name) && (estimates || !VALUE.includes(name)),
+					!LISTING.includes(name) &&
+					(estimates === true ||
+						estimates.includes(name) ||
+						!VALUE.includes(name)),
 			)
 			.map(([name, item]) => [name, withoutListings(item, estimates)]),
 	);
