@@ -78,10 +78,13 @@ function saysNo(value: Unchecked, empty = false) {
 	if (!value || typeof value !== 'object' || Array.isArray(value)) return false;
 	const names = Object.keys(value);
 	const bare = names.every((k) => REFUSAL.includes(k));
+	// A frame around a record has a status of its own too. An error there can be about a
+	// part of the record, so it is no refusal.
+	const frame = names.every((k) => k === 'data' || REFUSAL.includes(k));
 	// {"status":"error","message":"..."} refuses, also beside success: true. A record can
 	// have a status of its own.
 	if (
-		bare &&
+		frame &&
 		'status' in value &&
 		/^(error|fail\w*|denied|refused)$/i.test(String(value.status))
 	)
@@ -206,7 +209,14 @@ function saysDone(
 			saysItWorked(value, ids) &&
 			(!tells ||
 				(all.length > 0 &&
-					all.every((item) => tells.some((path) => proves(item, path)))))
+					all.every((item) => tells.some((path) => proves(item, path))))) &&
+			// Aryeo puts a record under data. The status and the message at the top are about the
+			// request, and an ID beside them excuses neither.
+			!all.some((item) =>
+				['status', 'message'].some((name) =>
+					FAILED.test(String(at(item, name) ?? '')),
+				),
+			)
 		);
 	}
 	if (Array.isArray(value) && route.tells)

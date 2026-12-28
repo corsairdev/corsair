@@ -131,6 +131,42 @@ it('shows them when somebody asks for the links', async () => {
 		(await endpoints.orders.revealLinks(ctx, { order_id: 'o1' })).data,
 	).toMatchObject(order());
 });
+it('believes the message at the top and not the ID beside it', async () => {
+	const { orders, customerTeams } = endpoints;
+	const runs = [
+		() =>
+			orders.redeemPromotionCode(ctx, {
+				discounted_type: 'order',
+				discounted_id: 'o1',
+				body: { code: 'BEAVER' },
+			}),
+		() =>
+			customerTeams.setTags(ctx, {
+				customer_team_id: 'o1',
+				body: { tag_ids: ['t1'] },
+			}),
+	];
+	for (const run of runs) {
+		const answer = (message: string) =>
+			jest
+				.spyOn(globalThis, 'fetch')
+				.mockResolvedValueOnce(
+					Response.json({ id: 'o1', status: 'success', message }),
+				);
+		answer('Promotion code could not be applied');
+		await expect(run()).rejects.toThrow('Check the outcome before retrying');
+		jest.spyOn(globalThis, 'fetch').mockResolvedValueOnce(
+			Response.json({
+				id: 'o1',
+				status: 'failed',
+				message: 'Successfully saved',
+			}),
+		);
+		await expect(run()).rejects.toThrow('Check the outcome before retrying');
+		answer('Successfully saved');
+		await expect(run()).resolves.toMatchObject({ id: 'o1' });
+	}
+});
 it('takes fail and error for a refusal, also with status 200', async () => {
 	for (const status of ['fail', 'error']) {
 		jest

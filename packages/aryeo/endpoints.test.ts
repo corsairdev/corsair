@@ -695,12 +695,13 @@ it('reads a reply the reference does not show', async () => {
 		status: 'FAILED',
 		message: 'Not delivered',
 	};
-	for (const body of [failed, { data: failed }]) {
+	for (const body of [{ data: failed }]) {
 		mock().mockResolvedValueOnce(Response.json(body));
 		expect(await call(own.id, own.args)).toEqual(body);
 	}
 	for (const body of [
 		...[
+			failed,
 			{ ...failed, id: 'x9' },
 			{ ...failed, success: false },
 			{ ...failed, error: 'private' },
