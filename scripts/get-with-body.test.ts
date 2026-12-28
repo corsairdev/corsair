@@ -46,14 +46,16 @@ it('passes a manifest without a list of operations', () => {
 });
 
 it('holds only exceptions that are still needed', () => {
-	const needed = new Set(
-		Object.keys(GET_WITH_BODY).map((key) => key.split('/')[0] ?? ''),
-	);
-	let marked = 0;
-	for (const plugin of needed) {
+	for (const key of Object.keys(GET_WITH_BODY)) {
+		const [plugin = '', id] = key.split('/');
 		const folder = path.join(PACKAGES, plugin);
 		assert.deepEqual(getWithBodyProblemsIn(folder), []);
-		marked += getWithBodyProblemsIn(folder, {}).length;
+		assert.equal(
+			getWithBodyProblemsIn(folder, {}).filter((problem) =>
+				problem.includes(`: ${id} is a `),
+			).length,
+			1,
+			key,
+		);
 	}
-	assert.equal(marked, Object.keys(GET_WITH_BODY).length);
 });

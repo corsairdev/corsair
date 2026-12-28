@@ -15,16 +15,19 @@ const config: OpenAPIConfig = {
 
 const form = new FormData();
 form.append('name', 'private');
+const blob = new Blob(['private']);
 
-// What a plugin can hand to `request()` as a body.
-const bodies: Array<[string, Partial<ApiRequestOptions>]> = [
-	['an object', { body: { name: 'private' } }],
-	['an empty object', { body: {} }],
-	['text', { body: 'name=private', mediaType: 'text/plain' }],
-	['empty text', { body: '' }],
-	['a Blob', { body: new Blob(['private']) }],
-	['a FormData', { body: form }],
-	['form fields', { formData: { name: 'private' } }],
+// What a plugin can hand to `request()` as a body, and what `fetch` then gets.
+const bodies: Array<
+	[string, Partial<ApiRequestOptions>, string | Blob | FormData]
+> = [
+	['an object', { body: { name: 'private' } }, '{"name":"private"}'],
+	['an empty object', { body: {} }, '{}'],
+	['text', { body: 'name=private', mediaType: 'text/plain' }, 'name=private'],
+	['empty text', { body: '' }, ''],
+	['a Blob', { body: blob }, blob],
+	['a FormData', { body: form }, form],
+	['form fields', { formData: { name: 'private' } }, form],
 ];
 
 beforeEach(() => {
@@ -84,9 +87,22 @@ describe('A GET or HEAD with a body', () => {
 				await request(config, { method, url: '/items', ...extra });
 			}
 			expect(fetchMock).toHaveBeenCalledTimes(bodies.length);
-			for (const [url, init] of fetchMock.mock.calls) {
+			for (const [i, [url, init]] of fetchMock.mock.calls.entries()) {
 				expect(new Request(url, init).method).toBe(method);
+				expect(init.body).toEqual(bodies[i]?.[2]);
 			}
 		},
 	);
+
+	it('stops a method in lower case too, as fetch does', async () => {
+		// A cast, because the type allows upper case only.
+		const options = { method: 'get' as 'GET', url: '/items', body: {} };
+		await expect(request(config, options)).rejects.toThrow(
+			'A GET request cannot have a body, so nothing was sent.',
+		);
+		expect(fetchMock).not.toHaveBeenCalled();
+		expect(
+			() => new Request('https://api.example.com', { method: 'get', body: '' }),
+		).toThrow('cannot have body');
+	});
 });
