@@ -277,6 +277,79 @@ it('returns a failed status that somebody asked for', async () => {
 	expect(
 		await call('campaigns.get', { campaign_id: 1, fields: ['status'] }),
 	).toEqual({ status: 'failed' });
+	// Nobody asked for these fields, so this is no campaign.
+	for (const body of [
+		{ status: 'error', message: 'private' },
+		{ status: 'failed' },
+		{ success: true, status: 'error' },
+	]) {
+		mock().mockResolvedValueOnce(Response.json(body));
+		const refused = call('campaigns.get', { campaign_id: 1, fields: ['name'] });
+		await expect(refused).rejects.toThrow('campaigns.get failed with 400');
+	}
+});
+it('reads a history as a page or as a list, and nothing else', async () => {
+	for (const c of cases.filter((x) => x.id.endsWith('.listHistory'))) {
+		const entry = {
+			id: 1,
+			type: 'call',
+			extra: { seconds: 40 },
+			extra_datetime: null,
+			comments: [{ text: 'a' }],
+		};
+		for (const body of [
+			{ count: 1, results: [entry] },
+			{ count: 0, results: [] },
+			[entry],
+			[],
+		]) {
+			mock().mockResolvedValueOnce(Response.json(body));
+			expect(await call(c.id, c.args)).toEqual(body);
+		}
+		for (const body of ['', '{}', '{"count":3}', '"text"']) {
+			mock().mockResolvedValueOnce(new Response(body));
+			await expect(call(c.id, c.args)).rejects.toThrow(c.id);
+		}
+	}
+});
+it('keeps the name of a stage out of the error when another one was saved', async () => {
+	mock().mockResolvedValueOnce(
+		Response.json({
+			id: 1,
+			pipeline_id: 3,
+			pipeline_stage_desc: 'Acme_Renewal',
+		}),
+	);
+	const moved = call('deals.move', {
+		deal_id: 1,
+		body: { pipeline_id: 3, pipeline_stage_desc: 'Acme_Lost' },
+	});
+	const { message }: Error = await moved.then(
+		() => new Error('moved'),
+		(error) => error,
+	);
+	expect(message).toContain(
+		'in its reply pipeline_stage_desc is not what was asked for',
+	);
+	expect(message).not.toContain('Acme');
+});
+it('reads a quote that failed once as the quote, not as a failed request', async () => {
+	const some = cases.filter(
+		(c) =>
+			c.id.startsWith('quotes.') && (byId[c.id]!.anyAnswer || byId[c.id]!.open),
+	);
+	expect(some).toHaveLength(8);
+	for (const c of some) {
+		const quote = {
+			id: c.args.budget_id!,
+			status: 'failed',
+			message: 'Not before May',
+		};
+		mock().mockResolvedValueOnce(Response.json(quote));
+		expect(await call(c.id, c.args)).toEqual(quote);
+		mock().mockResolvedValueOnce(Response.json({ ...quote, id: 7 }));
+		await expect(call(c.id, c.args)).rejects.toThrow(c.id);
+	}
 });
 it('does not take the error of a change without a documented reply for done', async () => {
 	const some = cases.filter(
@@ -347,6 +420,7 @@ it('does not return a refusal inside a 200 as a record', async () => {
 			[{ error: { code: 'no_stock', message: 'private' } }, 400],
 			[{ status: 'error', message: 'private' }, 400],
 			[{ status: 'failed' }, 400],
+			[{ success: true, status: 'failed' }, 400],
 		] as const) {
 			mock().mockResolvedValueOnce(Response.json(body));
 			const error = await refusal(c);
@@ -693,6 +767,32 @@ it('reads a reply the reference does not show', async () => {
 		Response.json({ message: 'Saved', status: 'error', success: true }),
 	);
 	await expect(call(change.id, change.args)).rejects.toThrow(change.id);
+	// The record that was asked for has a status of its own, another one doesn't count.
+	const own = cases.find(
+		(c) =>
+			byId[c.id]!.open &&
+			!byId[c.id]!.tells &&
+			!c.before &&
+			byId[c.id]!.path.includes('{'),
+	)!;
+	const [, field] = /\{(\w+)\}/.exec(byId[own.id]!.path)!;
+	const failed = {
+		id: own.args[field!]!,
+		status: 'FAILED',
+		message: 'Not delivered',
+	};
+	for (const body of [failed, { data: failed }]) {
+		mock().mockResolvedValueOnce(Response.json(body));
+		expect(await call(own.id, own.args)).toEqual(body);
+	}
+	for (const body of [
+		{ ...failed, id: 'x9' },
+		{ ...failed, success: false },
+		{ ...failed, error: 'private' },
+	]) {
+		mock().mockResolvedValueOnce(Response.json(body));
+		await expect(call(own.id, own.args)).rejects.toThrow(own.id);
+	}
 	mock().mockResolvedValueOnce(new Response('Successfully created'));
 	expect(await call(change.id, change.args)).toEqual({
 		message: 'Successfully created',

@@ -101,6 +101,29 @@ const customValues = z
 		}),
 	)
 	.min(1);
+// The reference names the fields of an entry and shows no reply with one, so each of them
+// can be missing and of any type. The entries come in a page like other lists, or alone.
+const unshown = z.json().nullish();
+const historyEntry = z.looseObject({
+	id: reference.nullish(),
+	type: unshown,
+	user: unshown,
+	user_id: unshown,
+	created: unshown,
+	comments: unshown,
+	extra: unshown,
+	link: unshown,
+	created_by_system: unshown,
+});
+const history = z.union([
+	z.looseObject({
+		count: numeric.nullish(),
+		next: z.string().nullish(),
+		previous: z.string().nullish(),
+		results: z.array(historyEntry),
+	}),
+	z.array(historyEntry),
+]);
 // The reference names no fields for these replies, so what comes back is passed on.
 const openReply = z
 	.union([z.array(z.json()), z.looseObject({}), z.string(), z.literal(true)])
@@ -5995,7 +6018,7 @@ const contactsListMeetingsOutput = z.looseObject({
 	previous: z.string().nullish(),
 	results: z.array(outTaskDynamic),
 });
-const contactsListHistoryOutput = z.null();
+const contactsListHistoryOutput = history;
 const companiesListOutput = z.looseObject({
 	count: numeric.nullish(),
 	next: z.string().nullish(),
@@ -6084,7 +6107,7 @@ const companiesListMeetingsOutput = z.looseObject({
 	previous: z.string().nullish(),
 	results: z.array(outTaskDynamic),
 });
-const companiesListHistoryOutput = z.null();
+const companiesListHistoryOutput = history;
 const sectorsListOutput = z.looseObject({
 	count: numeric.nullish(),
 	next: z.string().nullish(),
@@ -6394,7 +6417,7 @@ const dealsListMeetingsOutput = z.looseObject({
 	previous: z.string().nullish(),
 	results: z.array(outTaskDynamic),
 });
-const dealsListHistoryOutput = z.null();
+const dealsListHistoryOutput = history;
 const pipelinesListOutput = z.looseObject({
 	count: numeric.nullish(),
 	next: z.string().nullish(),
