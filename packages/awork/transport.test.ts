@@ -1,12 +1,18 @@
-import { run } from './transport';
+import { aworkEndpointInputSchemas as inputs } from './index';
+import { fieldsOf, run } from './transport';
 
-test('never repeats the key in an error, also as part of a longer name', async () => {
+// Any operation with a field, so that there is a name an error may repeat.
+const [id, field] = Object.entries(inputs)
+	.map(([id, schema]) => [id, [...fieldsOf(schema)][0]!] as const)
+	.find(([, field]) => field)!;
+
+test('never repeats the key or a name the plugin does not know in an error', async () => {
 	const mock = jest
 		.spyOn(globalThis, 'fetch')
 		.mockImplementation(async () => new Response('{}', { status: 422 }));
 	for (const name of ['private-key', 'items.private-key.name', 'private']) {
 		const failed = run(
-			'things.get',
+			id,
 			{ method: 'GET', path: '/', riskLevel: 'read', description: '' },
 			{
 				base: 'https://example.org',
@@ -14,9 +20,12 @@ test('never repeats the key in an error, also as part of a longer name', async (
 				secrets: ['', 'private-key'],
 			},
 			{},
-			() => ({ code: name, fields: [name, 'amount'] }),
+			() => ({ code: name, fields: [name, field, 'Robin', `${field}.Robin`] }),
 		);
-		await expect(failed).rejects.toThrow(/\(422\): [^:]*\. Check amount\.$/);
+		await expect(failed).rejects.toMatchObject({
+			status: 422,
+			body: { message: expect.stringContaining(`. Check ${field}.`) },
+		});
 		await expect(failed).rejects.not.toThrow('private');
 	}
 	mock.mockRestore();

@@ -4,6 +4,7 @@ import type { z } from 'zod';
 import { send } from '../client';
 import type { AworkContext } from '../index';
 import type { Raw, Route } from '../transport';
+import { fieldsOf, notSent } from '../transport';
 import { routes } from './routes';
 import {
 	aworkEndpointInputSchemas as inputs,
@@ -14,11 +15,15 @@ type Id = keyof typeof routes;
 type Input<K extends Id> = z.input<(typeof inputs)[K]>;
 type Output<K extends Id> = z.output<(typeof outputs)[K]>;
 
-/** Names a field. A key that someone made up can be personal, so only a plain name is repeated. */
-const named = (keys: readonly PropertyKey[]) =>
-	keys
-		.map((key) => (/^[A-Za-z0-9_]{1,40}$/.test(String(key)) ? key : '[name]'))
+/** Where in a value something is wrong. A name that is not in the schema can be personal, so it is not repeated. */
+const place = (path: readonly PropertyKey[] | undefined, schema: unknown) => {
+	const known = fieldsOf(schema);
+	return path
+		?.map((key) =>
+			typeof key === 'number' || known.has(String(key)) ? key : '[name]',
+		)
 		.join('.');
+};
 
 /** Nothing, or an object or a list with nothing in it. */
 const done = (raw: Raw) =>
@@ -31,17 +36,15 @@ function operation<K extends Id>(
 		const input = inputs[id].safeParse(args ?? {});
 		if (!input.success) {
 			const issue = input.error.issues[0];
+			const fields = Object.keys(Object(inputs[id].def).shape ?? {});
 			const why =
-				issue?.code === 'unrecognized_keys'
-					? `there is no field ${issue.keys.map((key) => named([key])).join(', ')}`
-					: (issue?.message ?? 'not accepted');
-			// The last part of this path is a key that the caller made up.
-			const path =
-				issue?.code === 'invalid_key'
-					? issue.path.slice(0, -1)
-					: (issue?.path ?? []);
-			throw new Error(
-				`Invalid awork ${id} input at ${named(path) || 'request'}: ${why}`,
+				issue?.code !== 'unrecognized_keys'
+					? (issue?.message ?? 'not accepted')
+					: issue.path.length || !fields.length
+						? 'it has a field this operation does not know'
+						: `it has a field this operation does not know. The fields are ${fields.join(', ')}`;
+			throw notSent(
+				`Invalid awork ${id} input at ${place(issue?.path, inputs[id]) || 'request'}: ${why}`,
 			);
 		}
 		// Every input schema is an object. The transport reads only the keys the route names.
@@ -69,12 +72,12 @@ function operation<K extends Id>(
 		if (!output.success && empty && riskLevel !== 'read' && done(raw))
 			return null as Output<K>;
 		if (!output.success) {
-			const place =
-				named(output.error.issues[0]?.path ?? []) || 'the top level';
+			const at =
+				place(output.error.issues[0]?.path, outputs[id]) || 'the top level';
 			throw new Error(
 				riskLevel === 'read'
-					? `awork ${id} answered in a shape this operation does not know, at ${place}.`
-					: `awork accepted ${id}, but its reply has a shape this operation does not know, at ${place}. Check the outcome before retrying.`,
+					? `awork ${id} answered in a shape this operation does not know, at ${at}.`
+					: `awork accepted ${id}, but its reply has a shape this operation does not know, at ${at}. Check the outcome before retrying.`,
 			);
 		}
 		// The schema for this id checked the value; indexing by id widened its type.

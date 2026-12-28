@@ -1,6 +1,6 @@
 import { routes } from './endpoints/routes';
 import type { Problem, Raw, Route } from './transport';
-import { run } from './transport';
+import { before, notSent, run } from './transport';
 import { inTurn, inTurnAll } from './turns';
 
 type Id = keyof typeof routes;
@@ -191,7 +191,10 @@ function timing(
 			startTimeUtc,
 			endDateUtc,
 			endTimeUtc,
-			duration: now.duration,
+			// awork takes a start and an end, or one of them and a length. It keeps the breaks itself.
+			...(from === undefined || to === undefined
+				? { duration: now.duration }
+				: {}),
 		};
 	if (!endDateUtc && !now.duration) {
 		if (begin === undefined || close !== undefined || duration !== undefined)
@@ -311,15 +314,17 @@ export async function send(resolved: string, id: Id, args: Loose) {
 	const whole = (body: Raw) =>
 		call({ ...route, body: 'json', whole: true }, { ...args, body });
 	const stop = (why: string): never => {
-		throw new Error(`awork ${id}: ${why}. Nothing was changed.`);
+		throw notSent(`awork ${id}: ${why}. Nothing was changed.`);
 	};
 	const keeps = KEEPS[id];
 	if (keeps)
 		return inTurn('awork', id, route, args, async () => {
 			const now: Loose = Object(
-				await call(
-					{ ...route, method: 'GET', body: undefined, riskLevel: 'read' },
-					args,
+				await before(() =>
+					call(
+						{ ...route, method: 'GET', body: undefined, riskLevel: 'read' },
+						args,
+					),
 				),
 			);
 			const own = args[/\{(\w+)\}$/.exec(route.path)![1]!];

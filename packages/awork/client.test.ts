@@ -166,6 +166,7 @@ describe('an update', () => {
 			expect(error.message).toBe(
 				'awork tasks.update: the record as it is now could not be read. Nothing was changed.',
 			);
+			expect(error).toHaveProperty('status', 400);
 			expect(mock).toHaveBeenCalledTimes(1);
 		},
 	);
@@ -173,6 +174,8 @@ describe('an update', () => {
 		mock.mockResolvedValueOnce(new Response(null, { status: 503 }));
 		const error = await failure(api.tasks.update({ taskId: one, name: 'C' }));
 		expect(error.message).not.toContain('Check the outcome');
+		expect(error.message).toContain('Nothing was changed.');
+		expect(error).toHaveProperty('status', 400);
 	});
 	it('waits for another one of the same record', async () => {
 		let now: object = { id: one, name: 'A', description: 'old' };
@@ -246,7 +249,13 @@ describe('the time of an entry', () => {
 	const ended = { endDateUtc: end, endTimeUtc: '12:00:00' };
 	const moved = { endDateUtc: '2026-12-03T11:00:00Z', endTimeUtc: '11:00:00' };
 	it.each([
-		['stays without a new one', whole, { note: 'x' }, { ...whole }],
+		[
+			'stays without a new one',
+			whole,
+			{ note: 'x' },
+			{ ...whole, duration: undefined },
+		],
+		['stays without an end', short, { note: 'x' }, { ...short }],
 		['stays for a timer', running, { note: 'x' }, { ...running }],
 		['moves with its breaks', whole, { start }, { ...started, ...moved }],
 		['moves without an end', short, { start }, { ...started, duration: 9000 }],
@@ -290,6 +299,8 @@ describe('the time of an entry', () => {
 				Object.entries(expected).filter(([name]) => TIMES.includes(name)),
 			),
 		);
+		if ('endDateUtc' in body && body.endDateUtc && 'startDateUtc' in body)
+			expect(body).not.toHaveProperty('duration');
 		expect(body).toMatchObject({
 			timezone: 'Europe/Berlin',
 			typeOfWorkId: two,
