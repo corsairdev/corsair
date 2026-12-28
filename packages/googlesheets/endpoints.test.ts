@@ -369,7 +369,7 @@ describe('googlesheets sheets.getRows saving', () => {
 				...asked,
 			});
 
-			expect((await stored()).map((r) => r.entity_id)).toEqual(
+			expect((await stored()).map((r) => r.entity_id).sort()).toEqual(
 				[first, first + 1].map((n) => `s1_${name}_${name}!${n}:${n}`),
 			);
 			cleanup();
@@ -388,8 +388,11 @@ describe('googlesheets sheets.getRows saving', () => {
 
 		await read(corsair, [['fixed'], ['edited']]);
 
+		// Rows are saved side by side, so they are listed in no fixed order.
 		const rows = await corsair.googlesheets.db.rows.list();
-		expect(rows.map((r) => r.data.values)).toEqual([['fixed'], ['edited']]);
+		expect(
+			Object.fromEntries(rows.map((r) => [r.entity_id, r.data.values])),
+		).toEqual({ 's1_Tab_Tab!1:1': ['fixed'], 's1_Tab_Tab!2:2': ['edited'] });
 		cleanup();
 	});
 
