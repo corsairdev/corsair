@@ -270,6 +270,7 @@ it('does not return a refusal inside a 200 as a record', async () => {
 			[{ error: { code: 'no_stock', message: 'private' } }, 400],
 			[{ status: 'error', message: 'private' }, 400],
 			[{ status: 'failed' }, 400],
+			[{ success: true, status: 'failed' }, 400],
 		] as const) {
 			mock().mockResolvedValueOnce(Response.json(body));
 			const error = await refusal(c);
@@ -679,6 +680,32 @@ it('reads a reply the reference does not show', async () => {
 		Response.json({ message: 'Saved', status: 'error', success: true }),
 	);
 	await expect(call(change.id, change.args)).rejects.toThrow(change.id);
+	// The record that was asked for has a status of its own, another one doesn't count.
+	const own = cases.find(
+		(c) =>
+			byId[c.id]!.open &&
+			!byId[c.id]!.tells &&
+			!c.before &&
+			byId[c.id]!.path.includes('{'),
+	)!;
+	const [, field] = /\{(\w+)\}/.exec(byId[own.id]!.path)!;
+	const failed = {
+		id: own.args[field!]!,
+		status: 'FAILED',
+		message: 'Not delivered',
+	};
+	for (const body of [failed, { data: failed }]) {
+		mock().mockResolvedValueOnce(Response.json(body));
+		expect(await call(own.id, own.args)).toEqual(body);
+	}
+	for (const body of [
+		{ ...failed, id: 'x9' },
+		{ ...failed, success: false },
+		{ ...failed, error: 'private' },
+	]) {
+		mock().mockResolvedValueOnce(Response.json(body));
+		await expect(call(own.id, own.args)).rejects.toThrow(own.id);
+	}
 	mock().mockResolvedValueOnce(new Response('Successfully created'));
 	expect(await call(change.id, change.args)).toEqual({
 		message: 'Successfully created',
