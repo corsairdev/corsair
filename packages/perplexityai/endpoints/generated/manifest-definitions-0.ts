@@ -1,5 +1,7 @@
 // Generated from Perplexity's OpenAPI 1.0.0 (docs.perplexity.ai/openapi.json). Run the Perplexity generator (corsair-brain kits/plugin-gen/perplexity) to update.
-// Entries are OpenApiSchema values; manifest.ts reads them.
+// `unknown`, not OpenApiSchema: TypeScript gives the object literals of one list each other's properties as
+// `undefined`, and the map of properties refuses those. The generator writes OpenApiSchema values, manifest.ts reads
+// them as that, and generated.test.ts builds every one.
 export const definitionData0: Record<string, () => unknown> = {
 	AllowedToolCallers: () => ({
 		description:
@@ -114,6 +116,295 @@ export const definitionData0: Record<string, () => unknown> = {
 					'Calls matching this filter run automatically unless `always` also matches.',
 				oneOf: [{ $ref: 'ApprovalFilter' }, { type: 'null' }],
 			},
+		},
+	}),
+	AskFetchUrlTool: () => ({
+		required: ['type'],
+		additionalProperties: false,
+		type: 'object',
+		properties: {
+			max_urls: {
+				description: 'Maximum number of URLs to fetch per tool call',
+				minimum: 1,
+				maximum: 10,
+				type: 'integer',
+			},
+			type: { enum: ['fetch_url'], type: 'string' },
+			filters: {
+				type: 'object',
+				properties: {
+					snapshot_as_of: {
+						description:
+							'Fetch each page as of this RFC 3339 time with a time zone, such as 2026-11-01T00:00:00Z. It must not be in the future or more than 365 days ago.',
+						type: 'string',
+					},
+				},
+			},
+			allowed_callers: { $ref: 'AllowedToolCallers' },
+		},
+	}),
+	AskFileSearchTool: () => ({
+		description:
+			"Searches the Universal Platform namespaces of the org of the API key. The key needs namespaces scopes. Zero data retention orgs get a 400. Set exactly one of `namespaces` or its OpenAI-compatible alias `vector_store_ids`. Limits that differ from OpenAI's file_search: - Namespaces per tool: we allow 1 to 4. OpenAI documents no limit for `vector_store_ids`.",
+		required: ['type'],
+		additionalProperties: false,
+		type: 'object',
+		properties: {
+			allowed_callers: { $ref: 'AllowedToolCallers' },
+			type: { enum: ['file_search'], type: 'string' },
+			namespaces: {
+				description:
+					'1 to 4 namespaces to search, each an id or {namespace, permission: read}. agent.ask only reads them.',
+				minItems: 1,
+				maxItems: 4,
+				type: 'array',
+				items: {
+					anyOf: [
+						{ type: 'string' },
+						{
+							required: ['namespace'],
+							additionalProperties: false,
+							type: 'object',
+							properties: {
+								namespace: { type: 'string' },
+								permission: { enum: ['read'], type: 'string' },
+							},
+						},
+					],
+				},
+			},
+			vector_store_ids: {
+				description:
+					'OpenAI-compatible alias of `namespaces`, for OpenAI SDK clients. Prefer `namespaces`. 1 to 4 namespace ids, each read-only (`read`).',
+				minItems: 1,
+				maxItems: 4,
+				type: 'array',
+				items: { type: 'string' },
+			},
+			max_num_results: {
+				description:
+					'Most hits returned to the model per search, 1 to 50. The model may ask for fewer on a single search, never more. When not set, the default is 10 and the model can ask for 1 to 100.',
+				minimum: 1,
+				maximum: 50,
+				type: 'integer',
+			},
+			filters: {
+				description:
+					'OpenAI file_search attribute filter. A comparison is `{"type": "eq|ne|gt|gte|lt|lte|in|nin", "key": "...", "value": ...}`. A comparison without `type` is `eq`. A compound is `{"type": "and|or", "filters": [...]}`. Limits OpenAI does not have: at most 4 levels and 32 nodes, keys of 1 to 128 characters, and `in`/`nin` lists of 1 to 100 items.',
+				additionalProperties: true,
+				type: 'object',
+			},
+			ranking_options: { $ref: 'FileSearchRankingOptions' },
+		},
+	}),
+	AskFinanceSearchTool: () => ({
+		description: 'Finance search tool configuration for the Agent API',
+		required: ['type'],
+		additionalProperties: false,
+		type: 'object',
+		properties: {
+			type: {
+				description: 'Tool type identifier',
+				enum: ['finance_search'],
+				type: 'string',
+			},
+			allowed_callers: { $ref: 'AllowedToolCallers' },
+		},
+	}),
+	AskFunctionCallInput: () => ({
+		required: ['type', 'call_id', 'name', 'arguments'],
+		additionalProperties: false,
+		type: 'object',
+		properties: {
+			arguments: {
+				description: 'Function arguments (JSON string)',
+				type: 'string',
+			},
+			call_id: {
+				description: 'The call_id that correlates with function_call_output',
+				type: 'string',
+			},
+			name: { description: 'The function name', type: 'string' },
+			thought_signature: {
+				description: 'Base64-encoded signature for thinking models',
+				type: 'string',
+			},
+			type: { enum: ['function_call'], type: 'string' },
+			caller: { $ref: 'ProgramToolCaller' },
+		},
+	}),
+	AskFunctionCallOutputInput: () => ({
+		required: ['type', 'call_id', 'output'],
+		additionalProperties: false,
+		type: 'object',
+		properties: {
+			id: {
+				nullable: true,
+				description:
+					'Replay metadata populated when this item was returned by the API.',
+				type: 'string',
+			},
+			call_id: {
+				description: 'The call_id from function_call output',
+				type: 'string',
+			},
+			name: {
+				description: 'Function name (required by some providers)',
+				type: 'string',
+			},
+			output: {
+				description:
+					'Function result as a JSON string or an array of input_text and input_image content parts.',
+				oneOf: [
+					{ type: 'string' },
+					{
+						type: 'array',
+						items: {
+							oneOf: [
+								{ $ref: 'FunctionCallOutputTextPart' },
+								{ $ref: 'FunctionCallOutputImagePart' },
+							],
+						},
+					},
+				],
+			},
+			status: {
+				nullable: true,
+				description:
+					'Replay metadata populated when this item was returned by the API.',
+				enum: ['in_progress', 'completed', 'incomplete'],
+				type: 'string',
+			},
+			thought_signature: {
+				description: 'Base64-encoded signature from function_call',
+				type: 'string',
+			},
+			type: { enum: ['function_call_output'], type: 'string' },
+			caller: { $ref: 'ProgramToolCaller' },
+		},
+	}),
+	AskFunctionTool: () => ({
+		required: ['type', 'name', 'description'],
+		additionalProperties: false,
+		type: 'object',
+		properties: {
+			description: {
+				description:
+					'A description of what the function does. A request that omits it, or sends an empty string or only spaces, returns HTTP 400 with the message `validation failed: tools[N]: function tool description is required`. `N` is the zero-based position of the tool in `tools`.',
+				minLength: 1,
+				type: 'string',
+			},
+			name: { description: 'The name of the function', type: 'string' },
+			parameters: {
+				description: "JSON Schema defining the function's parameters",
+				additionalProperties: true,
+				type: 'object',
+			},
+			strict: {
+				description: 'Whether to enable strict schema validation',
+				type: 'boolean',
+			},
+			type: { enum: ['function'], type: 'string' },
+			allowed_callers: { $ref: 'AllowedToolCallers' },
+			output_schema: {
+				description:
+					'JSON Schema describing the function result available to JavaScript programs',
+				additionalProperties: true,
+				type: 'object',
+			},
+		},
+	}),
+	AskImageSearchTool: () => ({
+		required: ['type'],
+		additionalProperties: false,
+		type: 'object',
+		properties: {
+			type: { enum: ['image_search'], type: 'string' },
+			max_results: { minimum: 1, maximum: 30, type: 'integer' },
+			filters: { $ref: 'ImageSearchFilters' },
+			allowed_callers: { $ref: 'AllowedToolCallers' },
+		},
+	}),
+	AskInputMessage: () => ({
+		required: ['type', 'role', 'content'],
+		additionalProperties: false,
+		type: 'object',
+		properties: {
+			content: { $ref: 'InputContent' },
+			role: {
+				enum: ['user', 'assistant', 'system', 'developer'],
+				type: 'string',
+			},
+			type: { enum: ['message'], type: 'string' },
+		},
+	}),
+	AskPeopleSearchTool: () => ({
+		description: 'People search tool configuration for the Agent API',
+		required: ['type'],
+		additionalProperties: false,
+		type: 'object',
+		properties: {
+			type: {
+				description: 'Tool type identifier',
+				enum: ['people_search'],
+				type: 'string',
+			},
+			max_tokens: {
+				description: 'Maximum total tokens for search context',
+				minimum: 1,
+				maximum: 120000,
+				type: 'integer',
+			},
+			max_tokens_per_page: {
+				description: 'Maximum tokens to extract per search result page',
+				minimum: 1,
+				maximum: 20000,
+				type: 'integer',
+			},
+			allowed_callers: { $ref: 'AllowedToolCallers' },
+		},
+	}),
+	AskWebSearchTool: () => ({
+		description: 'Web search tool configuration for the Responses API',
+		required: ['type'],
+		additionalProperties: false,
+		type: 'object',
+		properties: {
+			filters: {
+				description: 'Domain and date filters for search results',
+				$ref: 'WebSearchFilters',
+			},
+			search_type: {
+				description:
+					"Search type for this tool. `web` uses standard web search. `fast` uses the lower-latency Fast Search path, billed at $1.00 per 1,000 invocations plus model tokens. When omitted, inherits the effort's search type if configured; otherwise uses `web`.",
+				enum: ['web', 'fast'],
+				type: 'string',
+			},
+			max_results: {
+				description:
+					'Upper bound on the number of search results collected per call. Must be between 1 and 50; values outside that range are rejected with a 400 error.',
+				minimum: 1,
+				maximum: 50,
+				type: 'integer',
+			},
+			max_tokens: {
+				description: 'Maximum total tokens for search context',
+				type: 'integer',
+			},
+			max_tokens_per_page: {
+				description: 'Maximum tokens to extract per search result page',
+				type: 'integer',
+			},
+			type: {
+				description: 'Tool type identifier',
+				enum: ['web_search'],
+				type: 'string',
+			},
+			user_location: {
+				description: "User's location for search personalization",
+				$ref: 'ToolUserLocation',
+			},
+			allowed_callers: { $ref: 'AllowedToolCallers' },
 		},
 	}),
 	Batch: () => ({
@@ -4777,310 +5068,6 @@ export const definitionData0: Record<string, () => unknown> = {
 					],
 				},
 			},
-		},
-	}),
-	SearchDomainFilter: () => ({
-		type: 'object',
-		properties: {
-			search_domain_filter: {
-				description:
-					'Include or exclude up to 200 domains or URLs, each up to 253 characters. Prefix an entry with `-` to exclude it.',
-				maxItems: 200,
-				type: 'array',
-				items: { maxLength: 253, type: 'string' },
-			},
-		},
-	}),
-	SearchRecencyFilter: () => ({
-		description: 'Time-based recency filter for search results',
-		enum: ['hour', 'day', 'week', 'month', 'year'],
-		type: 'string',
-	}),
-	SearchResult: () => ({
-		description: 'A single search result used in LLM responses',
-		required: ['id', 'url', 'title', 'snippet'],
-		type: 'object',
-		properties: {
-			date: { description: 'Publication date of the result', type: 'string' },
-			id: {
-				description: 'Unique numeric identifier for the result',
-				type: 'integer',
-			},
-			last_updated: {
-				description: 'Date the result was last updated',
-				type: 'string',
-			},
-			snippet: {
-				description: 'Text snippet from the search result',
-				type: 'string',
-			},
-			source: {
-				description: 'Source type of the result',
-				$ref: 'SearchSource',
-			},
-			title: { description: 'Title of the search result page', type: 'string' },
-			url: { description: 'URL of the search result page', type: 'string' },
-		},
-	}),
-	SearchResultsOutputItem: () => ({
-		required: ['type', 'results'],
-		type: 'object',
-		properties: {
-			queries: {
-				description:
-					'Search queries for this `web_search` call. The value is `null` in `response.output_item.added`.',
-				anyOf: [{ type: 'array', items: { type: 'string' } }, { type: 'null' }],
-			},
-			results: {
-				description:
-					'Search results for this `web_search` call. The value is `null` when the search returns no results or in `response.output_item.added`.',
-				anyOf: [
-					{ type: 'array', items: { $ref: 'SearchResult' } },
-					{ type: 'null' },
-				],
-			},
-			type: { enum: ['search_results'], type: 'string' },
-		},
-	}),
-	SearchSource: () => ({
-		description: 'Source of search results',
-		enum: ['web'],
-		type: 'string',
-	}),
-	ShareFileOutputItem: () => ({
-		description:
-			'Result of a `share_file` tool call. On success, `file_id` and `filename` identify a sandbox file you can download with the response files endpoints.',
-		required: ['type', 'call_id'],
-		type: 'object',
-		properties: {
-			type: { enum: ['share_file'], type: 'string' },
-			call_id: {
-				description: 'Identifier of the tool call that produced this item.',
-				type: 'string',
-			},
-			file_id: {
-				description: 'Identifier of the shared file.',
-				type: 'string',
-			},
-			filename: { description: 'Name of the shared file.', type: 'string' },
-			size_bytes: {
-				description: 'Size of the shared file, in bytes.',
-				type: 'integer',
-			},
-			url: {
-				description: "Relative path for downloading the file's content.",
-				type: 'string',
-			},
-			error: {
-				description: 'Error message if the file could not be shared.',
-				type: 'string',
-			},
-		},
-	}),
-	Skill: () => ({
-		oneOf: [
-			{ $ref: 'BuiltinSkill' },
-			{ $ref: 'InlineSkill' },
-			{ $ref: 'CustomSkill' },
-		],
-	}),
-	SkillDownload: () => ({
-		required: ['download_url'],
-		type: 'object',
-		properties: {
-			revision: {
-				description: 'Opaque token of the downloaded revision',
-				type: 'string',
-			},
-			name: { description: 'Skill name at this revision', type: 'string' },
-			download_url: {
-				description: 'Short-lived URL to download the zip bundle',
-				type: 'string',
-			},
-		},
-	}),
-	SkillList: () => ({
-		required: ['skills'],
-		type: 'object',
-		properties: {
-			skills: { type: 'array', items: { $ref: 'SkillSummary' } },
-			next_page_token: {
-				description: 'Opaque token for the next page; omitted on the last page',
-				type: 'string',
-			},
-		},
-	}),
-	SkillLoadedOutputItem: () => ({
-		description: 'Records that the model loaded a skill during the run.',
-		required: ['type', 'name'],
-		type: 'object',
-		properties: {
-			type: { enum: ['skill_loaded'], type: 'string' },
-			name: { description: 'Name of the loaded skill.', type: 'string' },
-		},
-	}),
-	SkillRevision: () => ({
-		required: ['revision'],
-		type: 'object',
-		properties: {
-			revision: { description: 'Opaque revision token', type: 'string' },
-			name: { description: 'Skill name at this revision', type: 'string' },
-			created_at: { type: 'string' },
-		},
-	}),
-	SkillRevisionList: () => ({
-		required: ['revisions'],
-		type: 'object',
-		properties: {
-			revisions: { type: 'array', items: { $ref: 'SkillRevision' } },
-			next_page_token: {
-				description: 'Opaque token for the next page; omitted on the last page',
-				type: 'string',
-			},
-		},
-	}),
-	SkillSummary: () => ({
-		required: ['skill_id'],
-		type: 'object',
-		properties: {
-			skill_id: { description: 'Skill identifier', type: 'string' },
-			name: {
-				description: "Skill name, read from the bundle's `SKILL.md`",
-				type: 'string',
-			},
-			revision: {
-				description:
-					'Opaque revision token of the skill; pass as expected_revision to update or delete',
-				type: 'string',
-			},
-			created_at: { type: 'string' },
-			updated_at: { type: 'string' },
-		},
-	}),
-	Status: () => ({
-		description: 'Status of a response or output item',
-		enum: [
-			'completed',
-			'failed',
-			'incomplete',
-			'in_progress',
-			'queued',
-			'cancelled',
-		],
-		type: 'string',
-	}),
-	Tool: () => ({
-		oneOf: [
-			{ $ref: 'WebSearchTool' },
-			{ $ref: 'ImageSearchTool' },
-			{ $ref: 'FinanceSearchTool' },
-			{ $ref: 'PeopleSearchTool' },
-			{ $ref: 'FetchUrlTool' },
-			{ $ref: 'FunctionTool' },
-			{ $ref: 'SandboxTool' },
-			{ $ref: 'McpTool' },
-			{ $ref: 'ConnectorTool' },
-			{ $ref: 'ProgrammaticToolCallingTool' },
-			{ $ref: 'BrowserTool' },
-			{ $ref: 'FileSearchTool' },
-		],
-	}),
-	ToolCallDetails: () => ({
-		description: 'Details about a tool call invocation',
-		type: 'object',
-		properties: {
-			invocation: {
-				description: 'Number of times this tool was invoked',
-				type: 'integer',
-			},
-			cost_usd: {
-				description:
-					'Accumulated customer charge in USD for this tool when the API can attribute one directly.',
-				type: 'number',
-			},
-			token_usage: {
-				description:
-					'Model token usage for tools backed by internal LLM calls. Sandbox SDK usage is aggregated by model.',
-				type: 'array',
-				items: { $ref: 'ToolCallTokenUsage' },
-			},
-		},
-	}),
-	ToolCallTokenUsage: () => ({
-		required: [
-			'input_tokens',
-			'output_tokens',
-			'input_tokens_details',
-			'output_tokens_details',
-		],
-		type: 'object',
-		properties: {
-			model: {
-				description: 'Model identifier reported by the internal LLM call.',
-				type: 'string',
-			},
-			input_tokens: {
-				description:
-					'Total input tokens, including uncached, cache write, and cache read tokens.',
-				type: 'integer',
-			},
-			output_tokens: {
-				description: 'Output tokens returned by the internal LLM call.',
-				type: 'integer',
-			},
-			input_tokens_details: { $ref: 'InputTokensDetails' },
-			output_tokens_details: { $ref: 'OutputTokensDetails' },
-		},
-	}),
-	ToolChoice: () => ({
-		oneOf: [
-			{ enum: ['none', 'auto', 'required'], type: 'string' },
-			{ additionalProperties: true, type: 'object' },
-		],
-	}),
-	ToolSearchOutputItem: () => ({
-		description:
-			'Complete public definitions matched by one hosted external-tool search.',
-		required: ['type', 'id', 'call_id', 'execution', 'tools', 'status'],
-		type: 'object',
-		properties: {
-			type: { enum: ['tool_search_output'], type: 'string' },
-			id: { type: 'string' },
-			call_id: {
-				description: 'Always null for hosted search.',
-				nullable: true,
-				type: 'string',
-			},
-			execution: {
-				description:
-					'Execution location. Currently `server`. Clients must tolerate unknown values.',
-				type: 'string',
-			},
-			arguments: {
-				description:
-					'Exact argument text authored by the model for hosted search.',
-				type: 'string',
-			},
-			tools: { type: 'array', items: { $ref: 'NamespaceTool' } },
-			status: {
-				description:
-					'Current execution status. Known values are `in_progress`, `completed`, and `incomplete`. Clients must tolerate unknown values.',
-				type: 'string',
-			},
-		},
-	}),
-	ToolUserLocation: () => ({
-		description: "User's geographic location for search personalization",
-		type: 'object',
-		properties: {
-			city: { description: 'City name', type: 'string' },
-			country: {
-				description: 'ISO 3166-1 alpha-2 country code',
-				type: 'string',
-			},
-			latitude: { description: 'Latitude coordinate', type: 'number' },
-			longitude: { description: 'Longitude coordinate', type: 'number' },
-			region: { description: 'State or region name', type: 'string' },
 		},
 	}),
 };

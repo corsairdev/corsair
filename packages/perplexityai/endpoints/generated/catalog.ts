@@ -279,12 +279,12 @@ export const perplexityAiGeneratedEndpointMeta = {
 	'monitors.resume': {
 		description:
 			"Start a paused monitor's schedule again from now. Missed runs are not made up. Every run is billed again.",
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 	},
 	'monitors.run': {
 		description:
 			'Run a monitor once now, beside its schedule. Billed as one run. Follow it with monitors.getRun. Answers 409 while a run is going or the monitor is paused.',
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 	},
 	'monitors.testWebhook': {
 		description:

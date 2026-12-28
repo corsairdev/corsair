@@ -6,13 +6,14 @@ import {
 	perplexityAiGeneratedEndpointMeta,
 	perplexityAiGeneratedEndpointsNested,
 } from './generated/catalog';
+import { definitionData } from './generated/manifest-data';
 import type { OpenApiSchema } from './manifest';
 import {
 	definition,
 	perplexityAiOperation,
 	perplexityAiOperationIds,
 } from './manifest';
-import { inputSchema } from './openapi-schema';
+import { inputSchema, outputSchema } from './openapi-schema';
 import {
 	askRefusal,
 	carriedSecrets,
@@ -115,6 +116,15 @@ describe('generated catalog', () => {
 		expect(meta['chat.completions']?.riskLevel).toBe('read');
 	});
 
+	it('builds the input and output check of every operation', () => {
+		for (const id of generatedIds) {
+			expect(inputSchema(id)).toBeDefined();
+			expect(outputSchema(id)).toBeDefined();
+		}
+		for (const [name, build] of Object.entries(definitionData))
+			expect([name, typeof build()]).toEqual([name, 'object']);
+	});
+
 	it('asks before anything that acts, bills on its own, or deletes', () => {
 		const destructive = generatedIds.filter(
 			(id) => meta[id]?.riskLevel === 'destructive',
@@ -126,6 +136,8 @@ describe('generated catalog', () => {
 			'files.delete',
 			'monitors.create',
 			'monitors.delete',
+			'monitors.resume',
+			'monitors.run',
 			'monitors.update',
 			'skills.delete',
 		]);
@@ -183,6 +195,18 @@ describe('requests', () => {
 		expect(encodePerplexityAiPathValue('id', 'a/../b')).toBe('a%2F..%2Fb');
 		for (const value of ['', '.', '..'])
 			expect(() => encodePerplexityAiPathValue('id', value)).toThrow(/path/);
+	});
+
+	it('waits long enough for answers, files and slow pages', async () => {
+		await call('agent.ask', { input: 'x', effort: 'medium' });
+		expect(lastRequest().config.TIMEOUT).toBe(300_000);
+		await call('context.fetch', {
+			urls: ['https://example.com'],
+			timeout_ms: 120_000,
+		});
+		expect(lastRequest().config.TIMEOUT).toBe(130_000);
+		await call('search.web', { query: 'x' });
+		expect(lastRequest().config.TIMEOUT).toBe(60_000);
 	});
 
 	it('returns batch files as text, and says when a delete is done', async () => {
@@ -264,6 +288,29 @@ describe('agent.ask', () => {
 			'the programmatic_tool_calling tool',
 			{ tools: [{ type: 'programmatic_tool_calling' }] },
 		],
+		[
+			'file_search with read_write',
+			{
+				tools: [
+					{
+						type: 'file_search',
+						namespaces: [{ namespace: 'n', permission: 'read_write' }],
+					},
+				],
+			},
+		],
+		[
+			'an MCP approval',
+			{
+				input: [
+					{
+						type: 'mcp_approval_response',
+						approval_request_id: 'r',
+						approve: true,
+					},
+				],
+			},
+		],
 		['skills', { skills: [] }],
 		['profile', { profile: { type: 'custom', id: 'p' } }],
 		['multi_agent', { multi_agent: { enabled: true } }],
@@ -283,6 +330,9 @@ describe('agent.ask', () => {
 			{ effort: 'max' },
 			{ effort: 'low-high' },
 			{ tools: [{ type: 'computer' }] },
+			{ tools: [{ type: 'web_search', act_on_pages: true }] },
+			{ tools: [{ type: 'web_search', type_too: 'browser' }] },
+			{ input: [{ type: 'mcp_call', id: 'c' }] },
 		])
 			expect(
 				inputSchema('agent.ask').safeParse({ input: 'x', ...extra }).success,
@@ -297,6 +347,10 @@ describe('agent.ask', () => {
 			{ type: 'people_search' },
 			{ type: 'image_search' },
 			{ type: 'function', name: 'mine', description: 'Mine' },
+			{
+				type: 'file_search',
+				namespaces: ['n', { namespace: 'm', permission: 'read' }],
+			},
 		];
 		expect(askRefusal({ effort: 'low', tools })).toBeUndefined();
 		expect(

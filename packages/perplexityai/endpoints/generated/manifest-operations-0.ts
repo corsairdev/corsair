@@ -1,6 +1,6 @@
 // Generated from Perplexity's OpenAPI 1.0.0 (docs.perplexity.ai/openapi.json). Run the Perplexity generator (corsair-brain kits/plugin-gen/perplexity) to update.
-// Entries are PerplexityAiOperation values; manifest.ts reads them.
-export const operationData0: Record<string, () => unknown> = {
+import type { PerplexityAiOperation } from '../manifest';
+export const operationData0: Record<string, () => PerplexityAiOperation> = {
 	'agent.ask': () => ({
 		id: 'agent.ask',
 		method: 'POST',
@@ -31,7 +31,23 @@ export const operationData0: Record<string, () => unknown> = {
 		input: {
 			type: 'object',
 			properties: {
-				input: { $ref: 'Input' },
+				input: {
+					description:
+						'The question: a text, or a list of messages (and results of your own functions).',
+					anyOf: [
+						{ type: 'string' },
+						{
+							type: 'array',
+							items: {
+								oneOf: [
+									{ $ref: 'AskInputMessage' },
+									{ $ref: 'AskFunctionCallInput' },
+									{ $ref: 'AskFunctionCallOutputInput' },
+								],
+							},
+						},
+					],
+				},
 				instructions: {
 					description: 'System instructions for the model',
 					type: 'string',
@@ -59,13 +75,13 @@ export const operationData0: Record<string, () => unknown> = {
 					type: 'array',
 					items: {
 						oneOf: [
-							{ $ref: 'WebSearchTool' },
-							{ $ref: 'ImageSearchTool' },
-							{ $ref: 'FinanceSearchTool' },
-							{ $ref: 'PeopleSearchTool' },
-							{ $ref: 'FetchUrlTool' },
-							{ $ref: 'FunctionTool' },
-							{ $ref: 'FileSearchTool' },
+							{ $ref: 'AskWebSearchTool' },
+							{ $ref: 'AskImageSearchTool' },
+							{ $ref: 'AskFinanceSearchTool' },
+							{ $ref: 'AskPeopleSearchTool' },
+							{ $ref: 'AskFetchUrlTool' },
+							{ $ref: 'AskFunctionTool' },
+							{ $ref: 'AskFileSearchTool' },
 						],
 					},
 					description:

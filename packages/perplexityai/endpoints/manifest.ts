@@ -51,8 +51,7 @@ export function perplexityAiOperation(id: string): PerplexityAiOperation {
 		? operationData[id]
 		: undefined;
 	if (!build) throw new Error('Unknown Perplexity operation');
-	// The generator writes PerplexityAiOperation values; generated.test.ts checks them.
-	const operation = build() as PerplexityAiOperation;
+	const operation = build();
 	operations.set(id, operation);
 	return operation;
 }
@@ -64,6 +63,7 @@ export function definition(name: string): OpenApiSchema {
 		? definitionData[name]
 		: undefined;
 	if (!build) throw new Error('Unknown Perplexity schema');
+	// The generated values are OpenApiSchema; manifest-definitions says why the table is `unknown`.
 	const schema = build() as OpenApiSchema;
 	definitions.set(name, schema);
 	return schema;

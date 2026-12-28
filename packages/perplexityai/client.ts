@@ -22,6 +22,11 @@ export class PerplexityAiAPIError extends Error {
 // API Base URL for Perplexity AI
 const PERPLEXITYAI_API_BASE = 'https://api.perplexity.ai';
 
+/** Core's own limit is 20 seconds, which a slow search or a busy page can pass. */
+export const DEFAULT_TIMEOUT_MS = 60_000;
+/** For a written answer or a file. */
+export const LONG_TIMEOUT_MS = 300_000;
+
 /**
  * The transport's own 429 loop is off. Core treats every 429 as retryable
  * before it reads a plugin predicate, so it would also retry a spent balance.
@@ -46,23 +51,30 @@ export async function makePerplexityAiRequest<T>(
 	} = {},
 ): Promise<T> {
 	const { method = 'GET', body, query } = options;
-	return sendPerplexityAiRequest<T>(apiKey, {
-		method,
-		url: endpoint,
-		body:
-			method === 'POST' || method === 'PUT' || method === 'PATCH'
-				? body
-				: undefined,
-		mediaType: 'application/json; charset=utf-8',
-		query: method === 'GET' ? query : undefined,
-	});
+	return sendPerplexityAiRequest<T>(
+		apiKey,
+		{
+			method,
+			url: endpoint,
+			body:
+				method === 'POST' || method === 'PUT' || method === 'PATCH'
+					? body
+					: undefined,
+			mediaType: 'application/json; charset=utf-8',
+			query: method === 'GET' ? query : undefined,
+		},
+		{ timeoutMs: LONG_TIMEOUT_MS },
+	);
 }
 
 /** One call with the key. `secrets`: other credentials the call carries, which no error may repeat. */
 export async function sendPerplexityAiRequest<T>(
 	apiKey: string,
 	options: ApiRequestOptions,
-	secrets: readonly string[] = [],
+	{
+		secrets = [],
+		timeoutMs = DEFAULT_TIMEOUT_MS,
+	}: { secrets?: readonly string[]; timeoutMs?: number } = {},
 ): Promise<T> {
 	const token = apiKey.trim();
 	if (!token) throw new AuthMissingError('perplexityai', 'api_key');
@@ -79,6 +91,7 @@ export async function sendPerplexityAiRequest<T>(
 		VERSION: '1.0.0',
 		WITH_CREDENTIALS: false,
 		CREDENTIALS: 'omit',
+		TIMEOUT: timeoutMs,
 		HEADERS: {
 			// A file goes out as multipart, and fetch writes that Content-Type.
 			...(options.formData ? {} : { 'Content-Type': 'application/json' }),

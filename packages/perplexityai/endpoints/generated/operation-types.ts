@@ -11,6 +11,89 @@ type In_ApprovalFilters = {
 	always?: In_ApprovalFilter | null;
 	never?: In_ApprovalFilter | null;
 };
+type In_AskFetchUrlTool = {
+	max_urls?: number;
+	type: 'fetch_url';
+	filters?: {
+		snapshot_as_of?: string;
+	};
+	allowed_callers?: In_AllowedToolCallers;
+};
+type In_AskFileSearchTool = {
+	allowed_callers?: In_AllowedToolCallers;
+	type: 'file_search';
+	namespaces?: Array<
+		| string
+		| {
+				namespace: string;
+				permission?: 'read';
+		  }
+	>;
+	vector_store_ids?: Array<string>;
+	max_num_results?: number;
+	filters?: { [key: string]: unknown };
+	ranking_options?: In_FileSearchRankingOptions;
+};
+type In_AskFinanceSearchTool = {
+	type: 'finance_search';
+	allowed_callers?: In_AllowedToolCallers;
+};
+type In_AskFunctionCallInput = {
+	arguments: string;
+	call_id: string;
+	name: string;
+	thought_signature?: string;
+	type: 'function_call';
+	caller?: In_ProgramToolCaller;
+};
+type In_AskFunctionCallOutputInput = {
+	id?: string | null;
+	call_id: string;
+	name?: string;
+	output:
+		| string
+		| Array<In_FunctionCallOutputTextPart | In_FunctionCallOutputImagePart>;
+	status?: ('in_progress' | 'completed' | 'incomplete') | null;
+	thought_signature?: string;
+	type: 'function_call_output';
+	caller?: In_ProgramToolCaller;
+};
+type In_AskFunctionTool = {
+	description: string;
+	name: string;
+	parameters?: { [key: string]: unknown };
+	strict?: boolean;
+	type: 'function';
+	allowed_callers?: In_AllowedToolCallers;
+	output_schema?: { [key: string]: unknown };
+};
+type In_AskImageSearchTool = {
+	type: 'image_search';
+	max_results?: number;
+	filters?: In_ImageSearchFilters;
+	allowed_callers?: In_AllowedToolCallers;
+};
+type In_AskInputMessage = {
+	content: In_InputContent;
+	role: 'user' | 'assistant' | 'system' | 'developer';
+	type: 'message';
+};
+type In_AskPeopleSearchTool = {
+	type: 'people_search';
+	max_tokens?: number;
+	max_tokens_per_page?: number;
+	allowed_callers?: In_AllowedToolCallers;
+};
+type In_AskWebSearchTool = {
+	filters?: In_WebSearchFilters;
+	search_type?: 'web' | 'fast';
+	max_results?: number;
+	max_tokens?: number;
+	max_tokens_per_page?: number;
+	type: 'web_search';
+	user_location?: In_ToolUserLocation;
+	allowed_callers?: In_AllowedToolCallers;
+};
 type In_BrowserTool = {
 	type: 'browser';
 	allowed_callers?: In_AllowedToolCallers;
@@ -1798,19 +1881,25 @@ type Out_VideoSearchResponse = {
 } & { [key: string]: unknown };
 export type PerplexityAiOperationInputs = {
 	'agent.ask': {
-		input: In_Input;
+		input:
+			| string
+			| Array<
+					| In_AskInputMessage
+					| In_AskFunctionCallInput
+					| In_AskFunctionCallOutputInput
+			  >;
 		instructions?: string;
 		effort?: string;
 		model?: string;
 		models?: Array<string>;
 		tools?: Array<
-			| In_WebSearchTool
-			| In_ImageSearchTool
-			| In_FinanceSearchTool
-			| In_PeopleSearchTool
-			| In_FetchUrlTool
-			| In_FunctionTool
-			| In_FileSearchTool
+			| In_AskWebSearchTool
+			| In_AskImageSearchTool
+			| In_AskFinanceSearchTool
+			| In_AskPeopleSearchTool
+			| In_AskFetchUrlTool
+			| In_AskFunctionTool
+			| In_AskFileSearchTool
 		>;
 		tool_choice?: In_ToolChoice;
 		response_format?: In_ResponseFormat;

@@ -6,7 +6,11 @@ import type {
 	FileInput,
 } from 'corsair/http';
 import { resolveFileInput, toFileOutput } from 'corsair/http';
-import { sendPerplexityAiRequest } from '../client';
+import {
+	DEFAULT_TIMEOUT_MS,
+	LONG_TIMEOUT_MS,
+	sendPerplexityAiRequest,
+} from '../client';
 import type { PerplexityAiContext } from '../index';
 import type {
 	PerplexityAiOperationId,
@@ -33,6 +37,25 @@ const MAX_UPLOAD_BYTES = 200 * 1024 * 1024;
  * managed pricing never runs them, whatever Hub has a price for.
  */
 const STORED = /^(?:agent|monitors|skills|batches|files)\./;
+
+/** Answers and files can take minutes. Cut off early, an answer is lost and still billed. */
+const LONG_CALL = new Set([
+	'agent.ask',
+	'agent.create',
+	'orchestrator.createChatCompletion',
+	'agent.downloadFile',
+	'files.upload',
+	'files.download',
+	'skills.create',
+	'skills.update',
+]);
+
+/** How long to wait for an operation. context.fetch takes its own limit, so the call outlasts it. */
+export function timeoutFor(id: string, input: Record<string, unknown>): number {
+	if (LONG_CALL.has(id)) return LONG_TIMEOUT_MS;
+	const own = id === 'context.fetch' ? Number(input.timeout_ms ?? 0) : 0;
+	return Math.max(DEFAULT_TIMEOUT_MS, own + 10_000);
+}
 
 /** Each path value fills exactly one path segment, so `../monitors` can't reach another route. */
 export function encodePerplexityAiPathValue(
@@ -182,7 +205,11 @@ export function askRefusal(input: Record<string, unknown>): string | undefined {
 	const acting = ['skills', 'profile', 'multi_agent'].filter(
 		(field) => input[field] !== undefined,
 	);
-	const { effort, tools } = input;
+	const { effort, tools, input: said } = input;
+	for (const item of Array.isArray(said) ? said : []) {
+		if (asRecord(item)?.type === 'mcp_approval_response')
+			acting.push('an MCP approval');
+	}
 	if (typeof effort === 'string' && /^(?:high|xhigh|ultra)\b/.test(effort))
 		acting.push(`effort ${effort.split('@')[0]}`);
 	for (const tool of Array.isArray(tools) ? tools : []) {
@@ -195,6 +222,12 @@ export function askRefusal(input: Record<string, unknown>): string | undefined {
 			type === 'programmatic_tool_calling'
 		)
 			acting.push(`the ${type} tool`);
+		const namespaces = asRecord(tool)?.namespaces;
+		if (
+			Array.isArray(namespaces) &&
+			namespaces.some((n) => asRecord(n)?.permission === 'read_write')
+		)
+			acting.push('file_search with read_write');
 	}
 	if (acting.length === 0) return undefined;
 	return `perplexityai: agent.ask only searches and reads the web, so it doesn't take ${acting.join(', ')}. Use agent.create for that: it can act on websites and connected services.`;
@@ -222,11 +255,10 @@ export function createPerplexityAiOperation<Id extends PerplexityAiOperationId>(
 		const operation = perplexityAiOperation(id);
 		const options = await requestOptions(operation, fields);
 		// `unknown` until outputSchema(id) has checked it, just below.
-		const sent = await sendPerplexityAiRequest<unknown>(
-			ctx.key,
-			options,
-			carriedSecrets(fields),
-		);
+		const sent = await sendPerplexityAiRequest<unknown>(ctx.key, options, {
+			secrets: carriedSecrets(fields),
+			timeoutMs: timeoutFor(id, fields),
+		});
 		const result = answerOf(operation, sent, fields);
 		const parsed = outputSchema(id).safeParse(result);
 		if (!parsed.success) {

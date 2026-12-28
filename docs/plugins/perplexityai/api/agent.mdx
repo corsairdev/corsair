@@ -25,7 +25,7 @@ await corsair.perplexityai.api.agent.ask({ input: 'What changed in the latest Ty
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `input` | `string \| object[]` | Yes | Input content - either a string or array of input items |
+| `input` | `string \| object[]` | Yes | The question: a text, or a list of messages (and results of your own functions). |
 | `instructions` | `string` | No | System instructions for the model |
 | `effort` | `string` | No | How much research to do: fast (one fact, seconds), low (everyday questions) or medium (many sources, can take minutes: also set background true). Needed when model is not given. high, xhigh and ultra can act on websites, so they are in agent.create. |
 | `model` | `string` | No | Model ID in provider/model format (e.g., "openai/gpt-5.6-terra", "anthropic/claude-sonnet-5-5"). If models is also provided, models takes precedence. Required if neither models nor effort is provided. |
@@ -51,9 +51,29 @@ await corsair.perplexityai.api.agent.ask({ input: 'What changed in the latest Ty
 ```text
 string | (
   {
-    content: string | any[],
+    content: string | {
+      image_url?: string,
+      text?: string,
+      prompt_cache_breakpoint?: {
+        mode: explicit
+      },
+      type: input_text | input_image | input_file,
+      filename?: string,
+      file_data?: string,
+      file_url?: string
+    }[],
     role: user | assistant | system | developer,
     type: message
+  } | {
+    arguments: string,
+    call_id: string,
+    name: string,
+    thought_signature?: string,
+    type: function_call,
+    caller?: {
+      caller_id: string,
+      type: program
+    }
   } | {
     id?: string | null,
     call_id: string,
@@ -75,66 +95,6 @@ string | (
       caller_id: string,
       type: program
     }
-  } | {
-    arguments: string,
-    call_id: string,
-    name: string,
-    thought_signature?: string,
-    type: function_call,
-    caller?: {
-      caller_id: string,
-      type: program
-    }
-  } | {
-    type: mcp_approval_response,
-    approval_request_id: string,
-    approve: boolean,
-    reason?: string | null,
-    id?: string | null
-  } | {
-    type: mcp_approval_request,
-    id: string,
-    server_label: string,
-    connector_id?: string,
-    name: string,
-    arguments: string,
-    thought_signature?: string
-  } | {
-    type: mcp_call,
-    id: string,
-    server_label: string,
-    connector_id?: string,
-    name: string,
-    arguments: string,
-    output?: string,
-    error?: string | null,
-    approval_request_id?: string | null
-  } | {
-    type: mcp_list_tools,
-    id?: string,
-    server_label?: string,
-    tools?: {
-      name: string,
-      description?: string,
-      input_schema: {
-      },
-      annotations?: {
-        read_only?: boolean
-      } | null
-    }[],
-    error?: string | null
-  } | {
-    call_id: string,
-    code: string,
-    fingerprint: string,
-    id: string,
-    type: program
-  } | {
-    call_id: string,
-    id: string,
-    result: string,
-    status: completed | incomplete,
-    type: program_output
   }
 )[]
 ```
@@ -206,7 +166,7 @@ string | (
     type: file_search,
     namespaces?: (string | {
       namespace: string,
-      permission?: read | read_write
+      permission?: read
     })[],
     vector_store_ids?: string[],
     max_num_results?: number,
