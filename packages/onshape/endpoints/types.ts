@@ -2811,6 +2811,19 @@ const elementsUpdateReferencesInput = z
 			message:
 				'A part number or a revision can bring in a part of another document. Use elements.updateReferencesToDocument for that, which asks for approval',
 		},
+	)
+	.refine(
+		(v) =>
+			v.body.referenceUpdates.every(
+				({ toReference: to }) =>
+					to.documentId !== undefined ||
+					(to.versionId === undefined && (to.workspaceId ?? v.wid) === v.wid),
+			),
+		{
+			path: ['body', 'referenceUpdates'],
+			message:
+				'Give the documentId of this version or workspace too. It can be another document. Use elements.updateReferencesToDocument for that, which asks for approval',
+		},
 	);
 const elementsUpdateToLatestInput = z.strictObject({
 	did: onshapeId,
@@ -5771,13 +5784,18 @@ const drawingsCreateInput = z
 			'A part number or a revision can bring in a part of another document. Use drawings.createFromDocument for that, which asks for approval',
 	})
 	.refine(
-		(v) =>
-			v.body.externalDocumentVersionId === undefined ||
-			v.body.externalDocumentId !== undefined,
+		({ wid, body: b }) =>
+			b.externalDocumentId !== undefined ||
+			([
+				b.externalDocumentVersionId,
+				b.documentMicroversionId,
+				b.elementMicroversionId,
+			].every((x) => x === undefined) &&
+				(b.workspaceId ?? wid) === wid),
 		{
 			path: ['body', 'externalDocumentId'],
 			message:
-				'Give the externalDocumentId of this version too. It can be another document. Use drawings.createFromDocument for that, which asks for approval',
+				'Give the externalDocumentId of this version, microversion or workspace too. It can be another document. Use drawings.createFromDocument for that, which asks for approval',
 		},
 	);
 const drawingsModifyInput = z.strictObject({

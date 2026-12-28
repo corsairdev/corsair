@@ -602,19 +602,92 @@ it('wants an approval when a part number or a revision picks the part', async ()
 		}
 		expect(spy).not.toHaveBeenCalled();
 	}
-	const version = { externalDocumentVersionId: elementId };
-	const drawing = (x: Json) => ({
-		...workspace,
-		body: { drawingName: 'a', ...version, ...x },
-	});
-	await expect(call('drawings.create', drawing({}))).rejects.toThrow(
-		'Give the externalDocumentId of this version too',
-	);
-	expect(
-		endpointSchemas['drawings.create'].input.safeParse(
-			drawing({ externalDocumentId: did }),
-		).success,
-	).toBe(true);
+});
+it('wants the document of a version, a microversion or a workspace, or an approval', async () => {
+	const did = 'e60c4803eaf2ac8be492c18e';
+	const wid = 'd2558da712764516cc9fec62';
+	const eid = '6bed6b43463f6a46a37b4a22';
+	const id = '405ba186c3a70e0227ab2941';
+	for (const [near, far, args, fields, field] of [
+		[
+			'elements.updateReferences',
+			'elements.updateReferencesToDocument',
+			(x: Json) => ({
+				did,
+				wid,
+				eid,
+				body: {
+					referenceUpdates: [
+						{
+							fromReference: { documentId: did },
+							toReference: { elementId: eid, ...x },
+						},
+					],
+				},
+			}),
+			['versionId', 'workspaceId'],
+			'documentId',
+		],
+		[
+			'drawings.create',
+			'drawings.createFromDocument',
+			(x: Json) => ({
+				did,
+				wid,
+				body: { drawingName: 'a', elementId: eid, ...x },
+			}),
+			[
+				'externalDocumentVersionId',
+				'documentMicroversionId',
+				'elementMicroversionId',
+				'workspaceId',
+			],
+			'externalDocumentId',
+		],
+	] as [
+		keyof typeof endpointSchemas,
+		keyof typeof endpointSchemas,
+		(x: Json) => Json,
+		string[],
+		string,
+	][]) {
+		const spy = mock().mockClear();
+		const takes = (name: keyof typeof endpointSchemas, x: Json) =>
+			endpointSchemas[name].input.safeParse(args(x)).success;
+		for (const name of fields) {
+			const error = call(near, args({ [name]: id }));
+			await expect(error).rejects.toThrow(
+				'Give the ' + field + ' of this version',
+			);
+			await expect(error).rejects.toThrow(
+				'Use ' + far + ' for that, which asks for approval',
+			);
+			expect([
+				name,
+				takes(near, { [name]: id, [field]: did }),
+				takes(far, { [name]: id }),
+			]).toEqual([name, true, true]);
+		}
+		// This workspace is in the address already.
+		expect(takes(near, { workspaceId: wid })).toBe(true);
+		expect(spy).not.toHaveBeenCalled();
+	}
+	// An instance always names its document.
+	for (const name of ['versionId', 'microversionId']) {
+		const instance = { elementId: eid, [name]: id };
+		const transform = [1, 0, 0, 0, 1, 0, 0, 0, 1];
+		await expect(
+			call('assemblies.insertInstance', { did, wid, eid, body: instance }),
+		).rejects.toThrow('body.documentId');
+		await expect(
+			call('assemblies.insertInstances', {
+				did,
+				wid,
+				eid,
+				body: { transformGroups: [{ transform, instances: [instance] }] },
+			}),
+		).rejects.toThrow('documentId');
+	}
 });
 it('finds another document in every field of a feature', async () => {
 	const did = 'e60c4803eaf2ac8be492c18e';
