@@ -278,6 +278,10 @@ export async function run(
 			text ??
 			WORDS[status] ??
 			(status >= 500 ? 'the server had a fault' : 'the request failed');
+		const said =
+			`${words}.` +
+			(fields.length ? ` Check ${fields.join(', ')}.` : '') +
+			(status >= 500 ? warning : '');
 		throw new ApiError(
 			{ method: route.method, url: id },
 			{
@@ -285,11 +289,10 @@ export async function run(
 				ok: false,
 				status,
 				statusText: 'Request failed',
-				body: undefined,
+				// Whoever shows the body gets this sentence, never the text of the API.
+				body: { message: said },
 			},
-			`Ninja Forms ${id} failed (${status}${code}): ${words}.` +
-				(fields.length ? ` Check ${fields.join(', ')}.` : '') +
-				(status >= 500 ? warning : ''),
+			`Ninja Forms ${id} failed (${status}${code}): ${said}`,
 			{ retryAfter: retryAfter(response) },
 		);
 	}

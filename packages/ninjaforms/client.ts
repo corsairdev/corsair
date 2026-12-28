@@ -81,6 +81,8 @@ type Site = {
 	/** Runs one ability and gives back its answer. */
 	// The reply has passed no schema yet.
 	ask: (id: Id, input: Args) => Promise<Record<string, Raw>>;
+	/** Stops when the site keeps AI assistants away from this ability. */
+	may: (id: Id) => Promise<void>;
 	fail: (text: string) => Error;
 };
 
@@ -103,6 +105,9 @@ async function lookUp(site: Site, form_id: Raw, parts: Args = {}) {
 		include_calculations: false,
 		...parts,
 	});
+	// Without this, a change would go out for a form that nobody has seen.
+	if (Object(form).id === undefined)
+		throw site.fail('the form could not be read. Nothing was changed');
 	return Object(form);
 }
 
@@ -230,6 +235,7 @@ const PREPARE: Partial<
 			form_id,
 			field_id,
 			// Otherwise Ninja Forms first leaves a file with the answers in the uploads folder of the site.
+			// Saving them is up to the caller, and the description says so.
 			export_completed: true,
 			user_confirmation_phrase:
 				answers_to_delete &&
@@ -275,6 +281,8 @@ const PREPARE: Partial<
 	'submissions.getAnswers': (args) => ({ ...args, include_labels: true }),
 	'submissions.update': async (args, site) => {
 		const { submission_id, field_values } = args;
+		// Only the number of its form is needed, but the answers come with it.
+		await site.may('submissions.get');
 		const { submission } = await site.ask('submissions.get', { submission_id });
 		const form = await lookUp(site, Object(submission).form_id, {
 			include_fields: true,
@@ -357,6 +365,11 @@ function tidy(id: Id, reply: Record<string, Raw>): Raw {
 		);
 		return { ...rest, settings: Object.fromEntries(open) };
 	}
+	if (id === 'fields.remove') {
+		// It says that a backup was made. That is only what we told it, see export_completed.
+		const { message: _, ...rest } = reply;
+		return rest;
+	}
 	// forms.get shows the settings of a form; here they would come with every style of every form.
 	if (id === 'forms.list' && Array.isArray(reply.forms))
 		return {
@@ -373,7 +386,12 @@ function tidy(id: Id, reply: Record<string, Raw>): Raw {
  * An administrator can switch an ability off for AI assistants, and Ninja Forms does so itself for deleting
  * a form and for changing or deleting a submission. WordPress still runs it when it is called, so ask first.
  */
-async function allowed(id: Id, target: Target, fail: Site['fail']) {
+async function allowed(
+	id: Id,
+	target: Target,
+	name: string,
+	fail: Site['fail'],
+) {
 	const path = routes[id].path.replace(/\/run$/, '');
 	const reply = await run(
 		id,
@@ -390,7 +408,7 @@ async function allowed(id: Id, target: Target, fail: Site['fail']) {
 	);
 	if (Object(Object(Object(reply).meta).mcp).public !== true)
 		throw fail(
-			'this is switched off for AI assistants on the site. An administrator can allow it, see https://ninjaforms.com/docs/abilities-api/',
+			`${name}is switched off for AI assistants on the site. An administrator can allow it, see https://ninjaforms.com/docs/abilities-api/`,
 		);
 }
 
@@ -413,11 +431,13 @@ export async function send(resolved: string, id: Id, args: Args): Promise<Raw> {
 							: problem,
 				),
 			),
+		may: (ability) =>
+			allowed(ability, target, `this needs ${ability}, which `, site.fail),
 		fail: (text) => new Error(`Ninja Forms ${id}: ${text}.`),
 	};
 	const work = async () => {
 		if (riskLevel !== 'read' || id.startsWith('submissions.'))
-			await allowed(id, target, site.fail);
+			await allowed(id, target, 'this ', site.fail);
 		if (NEEDS_FORM.has(id)) await lookUp(site, args.form_id);
 		const input = (await PREPARE[id]?.(args, site)) ?? args;
 		return tidy(id, await site.ask(id, input));

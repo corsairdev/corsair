@@ -78,6 +78,7 @@ it.each([
 	['https://bakery.example.org/wp-login.php', ORIGIN],
 	['https://example.org/shop/wp-json/', 'https://example.org/shop'],
 	['http://localhost:8080/', 'http://localhost:8080'],
+	['https://bücher.example/wp-admin/', 'https://xn--bcher-kva.example'],
 ])('reads the site address %s', (given, root) => {
 	expect(siteRoot(given)).toBe(root);
 });
@@ -119,6 +120,28 @@ it.each([false, null, 'true'])(
 		expect(names()).toEqual(['list-forms']);
 	},
 );
+
+it('reads a submission before a change only when the site lets assistants read it', async () => {
+	site({
+		...BASE,
+		'get-submission': { submission: { form_id: 7 } },
+		'update-submission': DONE,
+	});
+	const answer = mock.getMockImplementation()!;
+	mock.mockImplementation(async (url, init) =>
+		String(url).includes('get-submission?')
+			? Response.json({ meta: { mcp: { public: false } } })
+			: answer(url, init),
+	);
+	const message = await fails('submissions.update', {
+		submission_id: 5,
+		field_values: { 1: 'x' },
+	});
+	expect(message).toContain(
+		'this needs submissions.get, which is switched off for AI assistants',
+	);
+	expect(ran).toEqual([]);
+});
 
 it('explains what the site refused, without its words', async () => {
 	const answer = (message: string) => ({ success: false, message });
@@ -404,9 +427,10 @@ it('removes a field with answers only when their number is given', async () => {
 	expect(
 		await fails('fields.remove', { ...field, answers_to_delete: 11 }),
 	).toContain('answers_to_delete 12');
+	// Its message says a backup was made, which nobody checked.
 	await expect(
 		call('fields.remove', { ...field, answers_to_delete: 12 }),
-	).resolves.toEqual(DONE);
+	).resolves.toEqual({ success: true });
 });
 
 it('imports a form with its letters intact and without its public link', async () => {
@@ -518,6 +542,14 @@ it('puts a form next to a block only when the page has it', async () => {
 	]);
 });
 
+it('changes nothing when the form cannot be read', async () => {
+	site({ ...BASE, 'get-form': { success: true }, 'add-field': DONE });
+	expect(
+		await fails('fields.add', { form_id: 7, type: 'textbox', label: 'Phone' }),
+	).toContain('could not be read. Nothing was changed');
+	expect(names()).not.toContain('add-field');
+});
+
 it('trashes or deletes a submission, never the other one', async () => {
 	site({ 'delete-submission': DONE });
 	await call('submissions.trash', { submission_id: 5 });
@@ -562,7 +594,10 @@ it('refuses what Ninja Forms would take and get wrong', () => {
 		['fields.add', { form_id: 7, type: 'starrating', label: 'Rate us' }],
 		['actions.add', { form_id: 7, type: 'email', to: 'baker@example.org' }],
 		['actions.add', { form_id: 7, type: 'redirect' }],
-		['calculations.add', { form_id: 7, name: 'a', formula: '(((' }],
+		...['(((', '1 +', '()', '* 2'].map((formula): [Id, object] => [
+			'calculations.add',
+			{ form_id: 7, name: 'a', formula },
+		]),
 		['submissions.update', { submission_id: 5, field_values: {} }],
 	];
 	expect(

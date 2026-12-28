@@ -33,7 +33,7 @@ Ninja Forms keeps three things off for AI assistants until an administrator allo
 
 Forms, fields, actions and submissions go by their id. Formulas and emails name a field by its key, which ends in a number. forms.get shows both.
 
-Two changes to one form at the same moment undo each other in Ninja Forms. Corsair sends its own changes of one form one after another. Leave the form builder closed meanwhile.
+Two changes to one form at the same moment undo each other in Ninja Forms. Send changes to one form one after another, wait for each answer, and leave the form builder closed meanwhile.
 
 Emails set up here go out as HTML. Conditional logic, file uploads, payments and other add-ons are set in WordPress.
 

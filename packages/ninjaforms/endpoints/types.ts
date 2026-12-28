@@ -31,14 +31,18 @@ const recipients = z
 	);
 
 const FORMULA = /^(?:\{(?:field|calc|form):[A-Za-z0-9_]+\}|[\d\s+\-*/().])+$/;
-/** Ninja Forms checks a new formula, but not one that is changed. */
+/** A sign with nothing to work on, or empty brackets. Without spaces. */
+const BROKEN = /^$|^[*/]|[-+*/]$|\(\)|\([*/]|[-+*/]\)|[-+*/][*/]/;
+/** Ninja Forms checks the signs of a new formula, but not of one that is changed, and never whether it can be worked out. */
 const formula = z.string().refine((text) => {
 	let open = 0;
 	for (const sign of text) {
 		if (sign === '(') open++;
 		if (sign === ')' && --open < 0) return false;
 	}
-	return open === 0 && FORMULA.test(text);
+	return (
+		open === 0 && FORMULA.test(text) && !BROKEN.test(text.replace(/\s/g, ''))
+	);
 }, 'Use numbers, + - * / and brackets, with {field:KEY} and {calc:NAME}');
 
 const CHOICES = ['listselect', 'listradio', 'listcheckbox', 'listmultiselect'];
