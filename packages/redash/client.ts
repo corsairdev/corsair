@@ -2,7 +2,7 @@ import { isDeepStrictEqual } from 'node:util';
 import { ApiError } from 'corsair/http';
 import { routes } from './endpoints/routes';
 import { gridOf, position, size } from './grid';
-import { filled, fits, isSame, joined } from './text';
+import { filled, fits, isSame, joined, QUOTES, quotes } from './text';
 import type { Problem, Raw, Route, Target } from './transport';
 import { partly, refusal, run } from './transport';
 
@@ -279,7 +279,10 @@ class Call {
 	/** A list that has to be one: an odd answer must not look like an empty list. */
 	async all(path: string, args: Loose = {}): Promise<Loose[]> {
 		const raw = await this.look(path, args);
-		if (!Array.isArray(raw))
+		if (
+			!Array.isArray(raw) ||
+			raw.some((one) => !Number.isInteger(Object(one).id))
+		)
 			this.refuse('the list could not be read, so nothing was changed');
 		return list(raw);
 	}
@@ -437,8 +440,6 @@ async function general(call: Call, id: Id, args: Loose): Promise<Raw> {
 	};
 }
 
-const QUOTES: Record<string, string> = { none: '', single: "'", double: '"' };
-
 /** A parameter as this plugin shows it, which is also how it takes it. */
 function shown(raw: Loose): Loose {
 	const { multiValuesOptions: many, enumOptions: options } = raw;
@@ -449,11 +450,7 @@ function shown(raw: Loose): Loose {
 			typeof options === 'string'
 				? options.split('\n').filter(Boolean)
 				: (options ?? undefined),
-		multiple: many
-			? (Object.keys(QUOTES).find(
-					(name) => QUOTES[name] === (Object(many).prefix ?? ''),
-				) ?? 'none')
-			: undefined,
+		multiple: many ? (quotes(raw) ?? 'other') : undefined,
 	});
 }
 /** The same as Redash keeps it. */
@@ -617,6 +614,8 @@ async function queries(call: Call, id: Id, args: Loose): Promise<Raw> {
 				);
 			same(call, now, args);
 			const saved = list(Object(options).parameters).map(shown);
+			for (const one of list(Object(options).parameters))
+				if (Array.isArray(one.value)) plainly(call, one);
 			const empty = saved.find((one) => one.value === undefined || later(one));
 			if (empty)
 				call.refuse(
@@ -693,7 +692,7 @@ function rows(raw: Raw, { limit = 100, offset = 0 }: Loose) {
 		Object(raw).query_result,
 	);
 	const { columns, rows } = Object(data);
-	if (id === undefined || !Array.isArray(rows))
+	if (id === undefined || !Array.isArray(rows) || !Array.isArray(columns ?? []))
 		throw new Error('Redash: the result has a shape that is not known.');
 	const from = Number(offset);
 	const to = from + Number(limit);
@@ -825,6 +824,14 @@ function values(call: Call, raw: Loose, args: Loose): Loose {
 	return chosen;
 }
 
+/** Signs of another kind around several values become part of the text, and the call does not show them. */
+function plainly(call: Call, one: Loose) {
+	if (!quotes(one))
+		call.refuse(
+			`${one.name} joins its values with signs that this call does not show, so nothing was run or changed. Choose quotes for it in Redash, or give its multiple in queries.update`,
+		);
+}
+
 /** The values as they stand in the text, and whether each of them was checked here as Redash checks those of a saved query. */
 async function placed(
 	call: Call,
@@ -865,13 +872,14 @@ async function placed(
 			call.refuse(
 				`the value of ${name} does not fit its parameter, which is of the type ${type}. queries.get shows it${/^date/.test(String(type)) ? '. Write a date as 2026-01-31, with a time as 2026-01-31 10:00' : ''}`,
 			);
+		if (Array.isArray(value)) plainly(call, one);
 		flat[name] = joined(one, value);
 	}
 	return { flat, checked };
 }
 
 const OTHER =
-	'The result is from another text than the one in this call. It is shown in ranQuery. Somebody saved the query at the same moment, or Redash took an older result of a text that differs only in spaces or comments';
+	'The result is from another text than the one in this call. It is shown in ranQuery. Somebody saved the query at the same moment, or Redash took an older result of a text that differs only in spaces or comments, or it left out an end that looks like a comment';
 const MOVED =
 	'Somebody saved the query at the same moment, so another text than the one in this call may have run. queries.get shows what is saved now, and jobs.get the text of a run that gave rows';
 

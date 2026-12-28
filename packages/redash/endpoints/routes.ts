@@ -108,7 +108,7 @@ export const routes = {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
-			'Runs a saved query on its data source and gives the rows. Whatever its text says is done, also changing or deleting data: read it with queries.get first and give it in query, so that whoever approves the run can see it. Exactly this text runs. Only for a user who may just view the data source does Redash take the saved one, and the answer says when that was changed at the same moment. A run with the saved values gives the result dashboards show and alerts are checked with. To read the last result without a run, use queries.getResult.',
+			'Runs a saved query on its data source and gives the rows. Whatever its text says is done, also changing or deleting data: read it with queries.get first and give it in query, so that whoever approves the run can see it. This text is sent along and runs. In three cases Redash takes the saved one, and the answer says when that was changed at the same moment: for a user who may only view the data source, for a parameter of type text-pattern, and for a dropdown whose choices cannot be read. A run with the saved values gives the result dashboards show and alerts are checked with. To read the last result without a run, use queries.getResult.',
 	},
 	'queries.getResult': {
 		method: 'GET',

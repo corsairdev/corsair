@@ -422,6 +422,10 @@ describe('runs', () => {
 			{ query_result: { data: { rows: 'x' } } },
 			'its rows could not be read. Check the outcome before retrying.',
 		],
+		[
+			{ query_result: { id: 345, data: { columns: 'x', rows: [] } } },
+			'results.get with resultId 345 reads them again. Check the outcome before retrying.',
+		],
 	])('says that it ran when the rows are odd: %j', async (reply, words) => {
 		redash['POST /api/query_results'] = reply;
 		const error = await failure(
@@ -606,6 +610,62 @@ describe('runs', () => {
 			{ parameters: { p: "'a','b'" } },
 		]);
 	});
+	it.each([
+		{ prefix: "x'; drop table a; select '" },
+		{ suffix: ' or 1=1' },
+		{ separator: ' or ' },
+		{ prefix: "'" },
+		{ prefix: null, suffix: null },
+	])(
+		'refuses values joined by signs that the call does not show: %j',
+		async (multiValuesOptions) => {
+			const parameters = [
+				{
+					name: 'p',
+					type: 'enum',
+					enumOptions: 'a\nb',
+					value: ['a'],
+					multiValuesOptions,
+				},
+			];
+			redash['GET /api/queries/12'] = {
+				...query,
+				latest_query_data_id: 5,
+				options: { parameters },
+			};
+			for (const [id, more] of [
+				['queries.run', {}],
+				['queries.setSchedule', { everySeconds: 60 }],
+			] as const)
+				expect(
+					await failure(
+						run(id, {
+							queryId: 12,
+							query: query.query,
+							parameters: { p: ['a'] },
+							...more,
+						}),
+					),
+				).toMatchObject({
+					status: 400,
+					message: expect.stringContaining(
+						'signs that this call does not show',
+					),
+				});
+			expect(changes()).toEqual([]);
+			expect(await run('queries.get', { queryId: 12 })).toMatchObject({
+				query: { parameters: [{ multiple: 'other' }] },
+			});
+			// One value alone gets no signs.
+			redash[start] = result;
+			await run('queries.run', {
+				queryId: 12,
+				query: query.query,
+				parameters: { p: 'a' },
+			});
+			expect(changes()[0]).toMatchObject([start, { parameters: { p: 'a' } }]);
+		},
+	);
 	it('refuses a parameter that the query does not have', async () => {
 		expect(
 			(
@@ -722,6 +782,44 @@ describe('runs', () => {
 		['select 1', 'select 1 /*! into outfile */', true, false],
 		["select '--', a", "select '--', b", true, false],
 		['select 1', 'select 1 -- LIMIT 1000', true, false],
+		['select 1;select 2 ;', 'select 1;\nselect 2', false, true],
+		['select 1 -- why\n;', 'select 1 -- why', false, true],
+		['/* a; b */ select 1;', '/* a; b */ select 1', false, true],
+		// Within a text, a name or a comment a sign is no sign.
+		["select 'a;b'", "select 'a; b'", false, false],
+		['select "a;b"', 'select "a; b"', false, false],
+		['select [a;b]', 'select [a; b]', false, false],
+		['select $$a;b$$', 'select $$a; b$$', false, false],
+		['select $a$ $$;b$a$', 'select $a$ $$; b$a$', false, false],
+		["select '-- a' as b;", "select '-- a' as b", false, true],
+		[
+			"select 'it''s; ok' as a;",
+			"select 'it''s; ok' as a LIMIT 1000",
+			true,
+			true,
+		],
+		["select 'x'", "select ' TOP 1000x'", true, false],
+		['select 1 as a', 'select 1 TOP 1000 as a', true, false],
+		['select 1 /* select */', 'select 1 /* select TOP 1000 */', true, false],
+		[
+			'select a from (select 1 as a) as b',
+			'SELECT TOP 1000 a from (select 1 as a) as b',
+			true,
+			false,
+		],
+		[
+			'SELECT a from (select 1 as a) as b -- c',
+			'SELECT TOP 1000 a from (select 1 as a) as b',
+			true,
+			true,
+		],
+		// Databases read these in different ways.
+		['select 5 # 3', 'select 5', false, false],
+		['select 5--3', 'select 5', false, false],
+		['select 5 /*! + 1 */', 'select 5', false, false],
+		["select 'a\\' as b, '; c'", "select 'a\\' as b, ';c'", false, false],
+		["select 'a\\' as b;", "select 'a\\' as b LIMIT 1000", true, true],
+		["select 'a", "select 'a;", false, true],
 	])('compares %j with %j', (sent, ran, limited, same) =>
 		expect(isSame(ran, sent, limited)).toBe(same),
 	);
@@ -748,6 +846,18 @@ describe('runs', () => {
 			'#',
 			'{{a',
 			' LIMIT 1000',
+			'$$',
+			'$a$',
+			'$',
+			'[',
+			'[a',
+			"\\'",
+			'"',
+			'`',
+			'a',
+			'select ',
+			'a; ',
+			'/**/',
 		])
 			isSame(one.repeat(300000), `${one.repeat(300000)}x`, true),
 				filled(one.repeat(300000), {});
@@ -1306,6 +1416,20 @@ describe('groups and users', () => {
 			'so the group did not get the data source',
 		],
 		[
+			'a list without ids',
+			new Status(500),
+			null,
+			[[{ name: 'Shop' }]],
+			'so the group did not get the data source',
+		],
+		[
+			'a list without ids, and a fault',
+			new Status(500),
+			new Status(500),
+			[[{ name: 'Shop' }]],
+			'did not confirm that it was taken back',
+		],
+		[
 			'no clear yes to the second, but it is gone',
 			new Status(500),
 			new Status(500),
@@ -1458,10 +1582,12 @@ describe('odd answers', () => {
 		);
 	});
 	it('does not take an odd list for an empty one', async () => {
-		redash['GET /api/groups'] = {};
-		expect(
-			(await failure(run('groups.create', { name: 'New' }))).message,
-		).toContain('could not be read');
+		for (const odd of [{}, [{ name: 'Old' }], ['x']]) {
+			redash['GET /api/groups'] = odd;
+			expect(
+				(await failure(run('groups.create', { name: 'New' }))).message,
+			).toContain('could not be read');
+		}
 		expect(changes()).toEqual([]);
 	});
 	it('says a run is gone', async () => {
