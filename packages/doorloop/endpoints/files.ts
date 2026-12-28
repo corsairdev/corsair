@@ -97,7 +97,7 @@ function upload<
 	};
 	return { run, input, output };
 }
-const picture = async (_: unknown, file: Blob, name: string) => ({
+const picture = async (_: object, file: Blob, name: string) => ({
 	name,
 	contentBase64: Buffer.from(await file.arrayBuffer()).toString('base64'),
 });

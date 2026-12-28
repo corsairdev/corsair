@@ -151,7 +151,7 @@ const named = (v: {
 	lastName?: string | null;
 	companyName?: string | null;
 }) => Boolean(v.companyName || (v.firstName && v.lastName));
-const dated = (v: { dueDate?: unknown; dateType?: unknown }) =>
+const dated = (v: { dueDate?: string | null; dateType?: string | null }) =>
 	!v.dueDate || v.dateType !== undefined;
 const taxInfo = z
 	.strictObject({

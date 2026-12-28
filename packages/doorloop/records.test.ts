@@ -80,6 +80,29 @@ it('leaves a field alone that is given as undefined', async () => {
 	await endpoints.tenants.update(ctx, { tenant_id: 't1', body: change });
 	expect(body(spy)).toEqual({ ...tenant, notes: 'New' });
 });
+it('takes a deleted message that never arrived for deleted', async () => {
+	const gone = {
+		id: 'c1',
+		type: 'EMAIL',
+		subject: 'Not delivered',
+		status: 'FAILED',
+	};
+	const remove = () =>
+		endpoints.communications.delete(ctx, { communication_id: 'c1' });
+	for (const status of ['FAILED', 'BOUNCED', 'SENT']) {
+		mock().mockResolvedValueOnce(Response.json({ ...gone, status }));
+		await expect(remove()).resolves.toMatchObject({ id: 'c1', status });
+	}
+	// The status of another record, or without one, is about the request.
+	for (const reply of [
+		{ status: 'FAILED' },
+		{ ...gone, id: 'c2' },
+		{ status: 'error', message: 'Saved', success: true },
+	]) {
+		mock().mockResolvedValueOnce(Response.json(reply));
+		await expect(remove()).rejects.toThrow('communications.delete');
+	}
+});
 it('changes no payment that DoorLoop processed', async () => {
 	const payment = {
 		id: 'y1',
@@ -116,6 +139,8 @@ it.each([
 ] as const)(
 	'%s.%s leaves a payment alone that DoorLoop processed',
 	async (group, action, args) => {
+		// The names come from the table above, so the input and the reply of each operation are
+		// only known at run time.
 		const tree = endpoints as unknown as Record<
 			string,
 			Record<string, (context: typeof ctx, args: object) => Promise<unknown>>
@@ -167,6 +192,7 @@ it('replaces an address as a whole', async () => {
 	});
 	const { street2: _, ...sent } = street;
 	expect(body(spy).primaryAddress).toEqual(sent);
+	// Half an address, which the input type already refuses.
 	const part = { primaryAddress: { city: 'Tampa' } } as unknown as {
 		primaryAddress: typeof street;
 	};
@@ -270,7 +296,8 @@ it('reads an account with and without a list around it', async () => {
 it('keeps access, publishing and notifications out of the plain operations', async () => {
 	const spy = mock();
 	const { tenants, units, tasks, owners, leasePayments } = endpoints;
-	// never, because the input types already refuse these fields.
+	// never, because the input types already refuse these fields. unknown, because each
+	// operation has a reply of its own, and none of these calls gets one.
 	type Operation = (context: typeof ctx, args: never) => Promise<unknown>;
 	const task = { type: 'INTERNAL_TASK', subject: 'a', status: 'NOT_STARTED' };
 	const payment = {

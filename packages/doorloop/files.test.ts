@@ -1,5 +1,12 @@
-import { ApiError } from 'corsair/http';
+import { ApiError, resolveFileInput } from 'corsair/http';
 import { endpoints } from './endpoints';
+
+jest.mock('corsair/http', () => {
+	const http =
+		jest.requireActual<typeof import('corsair/http')>('corsair/http');
+	return { ...http, resolveFileInput: jest.fn(http.resolveFileInput) };
+});
+const fetched = jest.mocked(resolveFileInput);
 
 // The handlers read only the key from the bound context.
 const ctx = { key: 'mock-access' } as never;
@@ -128,35 +135,48 @@ it('says to check when an upload may have worked', async () => {
 	).rejects.toBeInstanceOf(ApiError);
 });
 it('follows a download to the storage without the key', async () => {
-	const spy = mock()
-		.mockResolvedValueOnce(
-			new Response(null, {
-				status: 302,
-				headers: { Location: 'https://files.example.org/a?sig=1' },
-			}),
-		)
-		.mockResolvedValueOnce(
-			new Response('data', { headers: { 'Content-Type': 'text/plain' } }),
-		)
-		.mockResolvedValueOnce(
-			new Response(null, {
-				status: 302,
-				headers: { Location: 'http://files.example.org/a' },
-			}),
+	const spy = mock();
+	const moved = (Location: string) =>
+		spy.mockResolvedValueOnce(
+			new Response(null, { status: 302, headers: { Location } }),
 		);
+	const url = 'https://files.example.org/a?sig=1';
+	moved(url);
+	fetched.mockResolvedValueOnce({
+		bytes: new TextEncoder().encode('data'),
+		contentType: 'text/plain',
+		filename: 'a',
+		file: new File(['data'], 'a'),
+	});
 	expect(await files.download(ctx, { file_id: 'f1' })).toEqual({
 		contentType: 'text/plain',
 		size: 4,
 		base64: Buffer.from('data').toString('base64'),
 	});
-	const [url, init] = spy.mock.calls[1]!;
-	expect([String(url), init?.headers, init?.redirect]).toEqual([
-		'https://files.example.org/a?sig=1',
-		undefined,
-		'error',
-	]);
+	// Corsair's own download: it gets the address alone and refuses one that isn't public.
+	expect(fetched).toHaveBeenLastCalledWith(
+		{ url },
+		{ httpsOnly: true, maxBytes: 32 * 1024 * 1024 },
+	);
+	moved('http://files.example.org/a');
 	await expect(files.download(ctx, { file_id: 'f1' })).rejects.toThrow(
 		'without encryption',
 	);
-	expect(spy).toHaveBeenCalledTimes(3);
+	for (const place of [
+		'https://127.0.0.1/private',
+		'https://10.0.0.1/private',
+		'https://[::1]/private',
+	]) {
+		moved(place);
+		const { message }: Error = await files
+			.download(ctx, { file_id: 'f1' })
+			.then(
+				() => new Error('downloaded'),
+				(error) => error,
+			);
+		expect(message).toContain('could not be read from where it is stored');
+		expect(message).not.toContain('private');
+	}
+	// Only DoorLoop itself was asked.
+	expect(spy).toHaveBeenCalledTimes(5);
 });
