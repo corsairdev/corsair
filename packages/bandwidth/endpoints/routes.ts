@@ -67,6 +67,8 @@ export type Route = {
 	xml?: string;
 	/** The header that names the next page. link is an address with a pageToken in it. */
 	next?: 'link' | 'Continuation-Token';
+	/** Filters whose list of values stands in brackets: [VERIFIED,ERROR]. */
+	bracketed?: readonly string[];
 	/** The reply is a file. */
 	binary?: true;
 	/** The name of that file when the vendor gives none. */
@@ -1394,6 +1396,7 @@ export const routes = {
 		],
 		riskLevel: 'read',
 		description: 'List the brands: the companies behind the campaigns.',
+		bracketed: ['brandIdentityStatus'],
 	},
 	'brands.get': {
 		method: 'GET',
@@ -1882,6 +1885,7 @@ export const routes = {
 		riskLevel: 'read',
 		description:
 			'Search the call records of all voice services with result, quality and who hung up. Without times it covers the last 24 hours.',
+		csv: ['callDirection', 'sipResponseCode', 'attestationIndicator'],
 		account: 'accountId',
 		host: 'https://insights.bandwidth.com',
 	},

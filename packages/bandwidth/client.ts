@@ -325,7 +325,12 @@ export async function send(
 			// status[eq]=COMPLETE
 			for (const [key, item] of Object.entries(value))
 				if (item !== undefined)
-					url.searchParams.set(name + '[' + key + ']', String(item));
+					url.searchParams.set(
+						name + '[' + key + ']',
+						Array.isArray(item) && route.bracketed?.includes(field)
+							? '[' + item.join(',') + ']'
+							: String(item),
+					);
 		} else if (!Array.isArray(value)) url.searchParams.set(name, String(value));
 		else if (route.lists === 'csv' || route.csv?.includes(field))
 			url.searchParams.set(name, value.join(','));

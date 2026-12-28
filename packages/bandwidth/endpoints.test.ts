@@ -6695,6 +6695,74 @@ it('leaves out what lets somebody move a number away', async () => {
 	expect(seen).toContain('Acme');
 	expect(seen).not.toContain('private');
 });
+it('sends several values of a filter as Bandwidth reads them', async () => {
+	const reply = (id: string) => cases.find((x) => x.id === id)!.response;
+	const spy = mock().mockImplementation(async (url) =>
+		Response.json(
+			reply(
+				String(url).includes('brands') ? 'brands.list' : 'insights.listCalls',
+			),
+		),
+	);
+	const sent = () => [...new URL(String(spy.mock.lastCall![0])).searchParams];
+	const brands = (eq: Value) =>
+		call('brands.list', { brandIdentityStatus: { eq } });
+	await brands(['VERIFIED', 'VETTED_VERIFIED']);
+	expect(sent()).toEqual([
+		['brandIdentityStatus[eq]', '[VERIFIED,VETTED_VERIFIED]'],
+	]);
+	await brands('VERIFIED');
+	expect(sent()).toEqual([['brandIdentityStatus[eq]', 'VERIFIED']]);
+	await call('insights.listCalls', {
+		callDirection: ['INBOUND', 'OUTBOUND'],
+		sipResponseCode: [200, '202'],
+		attestationIndicator: ['A', 'B'],
+	});
+	expect(sent()).toEqual([
+		['callDirection', 'INBOUND,OUTBOUND'],
+		['sipResponseCode', '200,202'],
+		['attestationIndicator', 'A,B'],
+		['accountId', '9900000'],
+	]);
+});
+it('declares what stands inside a tag change, an order and a country', () => {
+	const tag = {
+		tagName: 'team',
+		tagValue: 'north',
+		phoneNumbers: ['+19195551234'],
+	};
+	const { data } = endpointSchemas['tags.update'].output.parse({
+		data: { tags: [tag] },
+	});
+	expect(data?.tags?.[0]?.phoneNumbers).toEqual(tag.phoneNumbers);
+	const order = endpointSchemas['numberOrders.get'].output.parse({
+		order: { name: 'Spring' },
+		errors: [{ code: 5017, description: 'Only a part came' }],
+	});
+	expect([order.order?.name, order.errors?.[0]?.code]).toEqual([
+		'Spring',
+		5017,
+	]);
+	const country = {
+		countryCoverages: [
+			{ countryCodeA3: 'USA', regions: [{ city: 'RALEIGH' }] },
+		],
+	};
+	const found = endpointSchemas['coverage.listCountries'].output.parse({
+		data: [country],
+		errors: [],
+		links: [],
+	});
+	expect(found.data[0]?.countryCoverages?.[0]?.regions?.[0]?.city).toBe(
+		'RALEIGH',
+	);
+	// Text in place of a record is refused.
+	expect(
+		endpointSchemas['tags.update'].output.safeParse({
+			data: { tags: ['+19195551234'] },
+		}).success,
+	).toBe(false);
+});
 it('takes ZIP codes with a leading zero and with four more digits', async () => {
 	const spy = mock();
 	const found = cases.find((x) => x.id === 'availableNumbers.search')!.response;

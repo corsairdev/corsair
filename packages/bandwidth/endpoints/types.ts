@@ -8337,6 +8337,49 @@ const numberOrdersListOutput = z.looseObject({
 	totalCount: numeric.nullish(),
 });
 const numberOrdersGetOutput = z.looseObject({
+	order: z
+		.looseObject({
+			autoActivate: z.boolean().nullish(),
+			backOrderRequested: z.boolean().nullish(),
+			customerOrderId: reference.nullish(),
+			locationId: reference.nullish(),
+			name: z.string().nullish(),
+			orderCreateDate: z.string().nullish(),
+			orderType: z
+				.looseObject({
+					enableLCA: z.boolean().nullish(),
+					quantity: numeric.nullish(),
+					rateCenter: z.string().nullish(),
+					state: z.string().nullish(),
+					type: z.string().nullish(),
+					areaCode: z.string().nullish(),
+					localVanity: z.string().nullish(),
+					phoneNumbers: z.array(z.string()).nullish(),
+				})
+				.nullish(),
+			partialAllowed: z.boolean().nullish(),
+			subAccountId: reference.nullish(),
+			voiceIntegrationIds: z.array(z.string()).nullish(),
+			bulkNumberSyncId: reference.nullish(),
+			tags: z
+				.array(
+					z.looseObject({
+						tagName: z.string().nullish(),
+						tagValue: z.string().nullish(),
+					}),
+				)
+				.nullish(),
+			closeOrder: z.boolean().nullish(),
+		})
+		.nullish(),
+	errors: z
+		.array(
+			z.looseObject({
+				code: numeric.nullish(),
+				description: z.string().nullish(),
+			}),
+		)
+		.nullish(),
 	completedPhoneNumbers: z.array(z.string()).nullish(),
 	completedQuantity: numeric.nullish(),
 	createdByUser: z.string().nullish(),
@@ -8625,6 +8668,25 @@ const disconnectsCreateOutput = z.looseObject({
 const coverageListCountriesOutput = z.looseObject({
 	data: z.array(
 		z.looseObject({
+			countryCoverages: z
+				.array(
+					z.looseObject({
+						countryCodeA3: z.string().nullish(),
+						phoneNumberType: z.string().nullish(),
+						regions: z
+							.array(
+								z.looseObject({
+									areaCode: z.string().nullish(),
+									availablePhoneNumberQuantity: numeric.nullish(),
+									city: z.string().nullish(),
+									regionName: z.string().nullish(),
+									exchange: z.string().nullish(),
+								}),
+							)
+							.nullish(),
+					}),
+				)
+				.nullish(),
 			countryCodeA3: z.string().nullish(),
 			phoneNumberType: z.string().nullish(),
 			regions: z
@@ -8795,9 +8857,15 @@ const tagsUpdateOutput = z.looseObject({
 		.nullish(),
 	data: z
 		.looseObject({
-			tagName: z.string().nullish(),
-			tagValue: z.string().nullish(),
-			phoneNumbers: z.array(z.string()).nullish(),
+			tags: z
+				.array(
+					z.looseObject({
+						tagName: z.string().nullish(),
+						tagValue: z.string().nullish(),
+						phoneNumbers: z.array(z.string()).nullish(),
+					}),
+				)
+				.nullish(),
 		})
 		.nullish(),
 	errors: z
