@@ -848,6 +848,7 @@ export const BaseProviders = [
 	'methodcrm',
 	'metricool',
 	'mindee',
+	'nginxproxymanager',
 	'nifty',
 	'ninety',
 	'ninjaforms',
@@ -2855,6 +2856,7 @@ export const ProviderDisplayNames = {
 	methodcrm: 'Method CRM',
 	metricool: 'Metricool',
 	mindee: 'Mindee',
+	nginxproxymanager: 'Nginx Proxy Manager',
 	nifty: 'Nifty',
 	ninety: 'Ninety',
 	ninjaforms: 'Ninja Forms',
@@ -4869,6 +4871,7 @@ export type AllProviders =
 	| 'methodcrm'
 	| 'metricool'
 	| 'mindee'
+	| 'nginxproxymanager'
 	| 'nifty'
 	| 'ninety'
 	| 'ninjaforms'
