@@ -1,0 +1,143 @@
+---
+title: "OddsRelay plugin"
+sidebarTitle: "Overview"
+description: "Sports betting odds from OddsRelay: the prices of 240+ bookmakers and the betting exchanges in the UK, Ireland and 20 more regions, before the start, in play and in the past, and matched boards that put back and lay prices side by side."
+---
+
+Use **OddsRelay** through Corsair: one client, typed API calls.
+
+Create a **server key** in the [OddsRelay dashboard](https://app.oddsrelay.io). It starts with `or_live_`. A new account has 50,000 tokens for 14 days, without a card.
+
+**What spends tokens.** `odds.getBoard`, `odds.getRaw`, `odds.getEvent` and four of the `historical` operations. The others are free, and so is an answer with nothing in it.
+
+**No call spends more than you allow.** Each of these asks OddsRelay for its price first, which is free, and stops when it is above `maxTokens`. That is 500 when left out. Pass `quote: true` to see the price only. The answer says in `tokens` what it cost and what is left.
+
+**How to keep the price down.** Name the markets and the bookmakers you need. For a few events, list them with `events.list` and pass their IDs as `eventIds` to `odds.getRaw`. A competition or a time window alone costs as much as the whole sport.
+
+**Where to start.** `sports.search` finds the key of a competition by its name. `coverage.get` lists the market keys of a board. They differ: a total is `over_under` in `odds.getRaw` and in the past, and `totals` on the `standard` and `dutching` boards.
+
+**Regions.** Every region has `odds.getRaw`, `odds.getEvent` and past prices. The matched boards and the exchanges are for `uk`, the UK and Ireland. Past prices start on 17 October 2026 in `uk` and on 16 November 2026 elsewhere, and a day is added the night after it ends.
+
+OddsRelay's paid Starter and Pro plans are for personal use. A business, or anyone who shows the prices to other people, needs its Enterprise plan: see the [terms](https://oddsrelay.io/terms). OddsRelay sells data. It takes no bets and gives no tips.
+
+[OddsRelay API reference](https://oddsrelay.io/docs)
+
+**What you get:**
+
+- 21 typed API operations
+
+## Setup
+
+<Steps>
+
+<Step title="Install">
+<CodeGroup>
+```bash npm
+npm install corsair @corsair-dev/oddsrelay better-sqlite3
+npm install --save-dev @types/better-sqlite3
+```
+```bash yarn
+yarn add corsair @corsair-dev/oddsrelay better-sqlite3
+yarn add --dev @types/better-sqlite3
+```
+```bash pnpm
+pnpm install corsair @corsair-dev/oddsrelay better-sqlite3
+pnpm install --save-dev @types/better-sqlite3
+```
+```bash bun
+bun add corsair @corsair-dev/oddsrelay better-sqlite3
+bun add --dev @types/better-sqlite3
+```
+</CodeGroup>
+
+</Step>
+
+<Step title="Add the plugin">
+```ts corsair.ts
+import Database from 'better-sqlite3';
+import { createCorsair } from 'corsair';
+import { oddsrelay } from '@corsair-dev/oddsrelay';
+
+export const corsair = createCorsair({
+	plugins: [
+		oddsrelay({
+			authType: 'api_key',
+		}),
+	],
+	database: new Database('corsair.db'),
+	kek: process.env.CORSAIR_KEK!,
+	multiTenancy: true,
+	hub: {
+		projectApiKey: process.env.CORSAIR_API_KEY!,
+		signingSecret: process.env.CORSAIR_SIGNING_SECRET!,
+	},
+});
+```
+
+With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick start](/quick-start) for KEK + Hub keys, and [Multi-tenancy](/concepts/multi-tenancy) for account isolation.
+
+</Step>
+
+<Step title="Choose authentication">
+<Tabs>
+<Tab title="API Key (Recommended)">
+
+Before the first authenticated call, store the OddsRelay credentials for the selected tenant and account. Supply `api_key`. With Hub, enter the values together on the connect page. Keep secrets out of shell arguments. See [API key auth](/concepts/api-key).
+
+```ts
+oddsrelay({
+	authType: 'api_key',
+})
+```
+
+More: [API Key](/concepts/api-key)
+
+</Tab>
+</Tabs>
+
+</Step>
+
+<Step title="Connect a tenant">
+Mint a connect link and send the tenant to it. Hub hosts the page and delivers the result to your app — see [Connect / OAuth](/management/connect).
+
+```ts
+const { connectUrl } = await corsair.manage.connect.createLink({
+	plugin: 'oddsrelay',
+	tenantId: 'acme',
+});
+// redirect the user's browser to connectUrl
+```
+
+</Step>
+
+</Steps>
+
+## Example API calls
+
+**Compare the prices of three bookmakers for one match**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.oddsrelay.api.odds.getRaw({
+	eventIds: ['or_evt_080d3de01e80'],
+	markets: ['h2h'],
+	bookmakers: ['bet365', 'sky_bet', 'paddy_power'],
+});
+```
+
+
+See the full list on the [API](/plugins/oddsrelay/api) page.
+
+## What's next
+
+<CardGroup cols={2}>
+  <Card title="API reference" href="/plugins/oddsrelay/api">
+    Every `oddsrelay.api.*` operation with input and output types.
+  </Card>
+  <Card title="Connect / OAuth" href="/management/connect">
+    createLink, Hub delivery, and tenant connect flows.
+  </Card>
+  <Card title="Use with agents" href="/mcp-adapters/mcp-adapters">
+    Expose this plugin's operations as MCP tools.
+  </Card>
+</CardGroup>

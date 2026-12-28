@@ -1,0 +1,1529 @@
+---
+title: "OddsRelay API reference"
+sidebarTitle: "API"
+description: "API reference for the OddsRelay plugin in Corsair: every `oddsrelay.api.*` operation with its input and output types, taken from the plugin's Zod schemas."
+---
+
+<Info>
+**New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## Bookmakers
+
+### list
+
+`bookmakers.list`
+
+List the bookmakers and betting exchanges of a region with their keys. Costs no tokens.
+
+**Risk:** `read`
+
+```ts
+await corsair.oddsrelay.api.bookmakers.list({ region: 'uk' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `region` | `string` | No | One region code from regions.list, such as uk or us. Without it OddsRelay reads uk, or names the code to send. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `meta` | `object` | Yes | — |
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="meta full type">
+
+```text
+{
+  region?: string | null,
+  processed_at?: string | number | null,
+  count?: number | null,
+  next_cursor?: string | null
+}
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  key: string,
+  name?: string | null,
+  regions?: string[] | null,
+  is_exchange?: boolean | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Coverage
+
+### get
+
+`coverage.get`
+
+See the market keys of one board and which bookmakers carry which sports on it. Market keys differ from board to board, so look here first. Costs no tokens.
+
+**Risk:** `read`
+
+```ts
+await corsair.oddsrelay.api.coverage.get({ product: 'raw', sport: 'soccer' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `product` | `standard \| 2up \| dutching \| each-way \| extra-place \| bog \| raw` | Yes | Which board. raw has the market keys for odds.getRaw and for the past. |
+| `sport` | `string` | No | Only this sport, such as soccer. It keeps the answer short. |
+| `bookmaker` | `string` | No | Only this bookmaker or exchange, by its key. |
+| `region` | `string` | No | One region code from regions.list, such as uk or us. Without it OddsRelay reads uk, or names the code to send. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `region` | `string \| null` | No | — |
+| `generated_at` | `string \| null` | No | — |
+| `product` | `string` | Yes | — |
+| `markets` | `string[]` | Yes | The market keys of this board. |
+| `bookmakers` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="bookmakers full type">
+
+```text
+{
+  bookmaker: string,
+  sport: string,
+  status?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### getForKey
+
+`coverage.getForKey`
+
+See how many events each bookmaker has now per sport on one board, and when it was last read. Costs no tokens.
+
+**Risk:** `read`
+
+```ts
+await corsair.oddsrelay.api.coverage.getForKey({ product: 'standard', sport: 'horse_racing' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `product` | `standard \| 2up \| dutching \| each-way \| extra-place \| bog \| raw` | Yes | Which board. |
+| `sport` | `string` | No | Only this sport, such as soccer. It keeps the answer short. |
+| `bookmaker` | `string` | No | Only this bookmaker or exchange, by its key. |
+| `region` | `string` | No | One region code from regions.list, such as uk or us. Without it OddsRelay reads uk, or names the code to send. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `region` | `string \| null` | No | — |
+| `generated_at` | `string \| null` | No | — |
+| `product` | `string` | Yes | — |
+| `bookmakers` | `object[]` | Yes | — |
+| `exchanges` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="bookmakers full type">
+
+```text
+{
+  key: string,
+  name?: string | null,
+  sports: Record<string, {
+    events?: number | null,
+    last_seen?: string | null
+  }>
+}[]
+```
+</Accordion>
+
+<Accordion title="exchanges full type">
+
+```text
+{
+  key: string,
+  name?: string | null,
+  sports: Record<string, {
+    events?: number | null,
+    last_seen?: string | null
+  }>
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Events
+
+### list
+
+`events.list`
+
+List the events of a sport or competition with their IDs, teams and start times, but no prices. Give these IDs to odds.getRaw to pay for a few events only. Costs no tokens.
+
+**Risk:** `read`
+
+```ts
+await corsair.oddsrelay.api.events.list({ sport: 'soccer_english_premier_league' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sport` | `string` | Yes | One key from sports.list: a whole sport such as tennis, or a competition. |
+| `eventIds` | `string[]` | No | Only these events. |
+| `commenceTimeFrom` | `string` | No | Only events that start at this time or later. |
+| `commenceTimeTo` | `string` | No | Only events that start at this time or earlier. |
+| `region` | `string` | No | One region code from regions.list, such as uk or us. Without it OddsRelay reads uk, or names the code to send. |
+| `cursor` | `string` | No | meta.next_cursor of the page before, with everything else the same. It works for 5 minutes. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `meta` | `object` | Yes | — |
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="meta full type">
+
+```text
+{
+  region?: string | null,
+  processed_at?: string | number | null,
+  count?: number | null,
+  next_cursor?: string | null
+}
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  sport_key?: string | null,
+  sport_title?: string | null,
+  competition_key?: string | null,
+  commence_time?: string | number | null,
+  home_team?: string | null,
+  away_team?: string | null,
+  event_name?: string | null,
+  venue?: string | null,
+  previous_ids?: string[] | null,
+  status?: string | null,
+  has_coverage?: string[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### listChanges
+
+`events.listChanges`
+
+Follow what happens to events since a position from events.listStates: starts, new kick-off times, merged IDs. Call again with meta.next_since. Costs no tokens.
+
+**Risk:** `read`
+
+```ts
+await corsair.oddsrelay.api.events.listChanges({
+	since: '6a1b2c3d.1234',
+	sports: ['tennis'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `since` | `string` | Yes | meta.since of the first page of events.listStates, or meta.next_since of the call before. |
+| `sports` | `string[]` | No | Keys from sports.list: a whole sport such as soccer, or a competition such as soccer_english_premier_league. |
+| `leagues` | `string[]` | No | Names of competitions, such as Premier League. |
+| `eventIds` | `string[]` | No | Only these events. |
+| `commenceTimeFrom` | `string` | No | Only events that start at this time or later. |
+| `commenceTimeTo` | `string` | No | Only events that start at this time or earlier. |
+| `region` | `string` | No | One region code from regions.list, such as uk or us. Without it OddsRelay reads uk, or names the code to send. |
+| `limit` | `number` | No | Changes per call, 1000 when left out. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `meta` | `object` | Yes | — |
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="meta full type">
+
+```text
+{
+  region?: string | null,
+  processed_at?: string | number | null,
+  count?: number | null,
+  next_cursor?: string | null,
+  next_since: string,
+  more?: boolean | null
+}
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  change: string,
+  at?: string | number | null,
+  event: {
+    id: string,
+    state: string,
+    merged_into?: string | null,
+    state_since?: string | number | null,
+    regions?: string[] | null,
+    sport_key?: string | null,
+    sport_title?: string | null,
+    competition_key?: string | null,
+    commence_time?: string | number | null,
+    home_team?: string | null,
+    away_team?: string | null,
+    event_name?: string | null,
+    venue?: string | null,
+    previous_ids?: string[] | null
+  }
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### listStates
+
+`events.listStates`
+
+See what became of events: still to come, started, withdrawn, or merged into another ID. Keep meta.since of the first page to follow them with events.listChanges. Costs no tokens.
+
+**Risk:** `read`
+
+```ts
+await corsair.oddsrelay.api.events.listStates({
+	sports: ['tennis'],
+	states: ['started'],
+	commenceTimeFrom: '2026-12-26T00:00:00Z',
+	commenceTimeTo: '2026-12-28T00:00:00Z',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sports` | `string[]` | No | Keys from sports.list: a whole sport such as soccer, or a competition such as soccer_english_premier_league. |
+| `leagues` | `string[]` | No | Names of competitions, such as Premier League. |
+| `eventIds` | `string[]` | No | Look these events up, whatever their state. An ID that was merged brings the event it is now. |
+| `states` | `(scheduled \| started \| gone \| merged)[]` | No | Which states, scheduled when left out. The others need commenceTimeFrom and commenceTimeTo, at most 7 days apart. |
+| `commenceTimeFrom` | `string` | No | Only events that start at this time or later. |
+| `commenceTimeTo` | `string` | No | Only events that start at this time or earlier. |
+| `region` | `string` | No | One region code from regions.list, such as uk or us. Without it OddsRelay reads uk, or names the code to send. |
+| `limit` | `number` | No | Events per page, 1000 at most. |
+| `cursor` | `string` | No | meta.next_cursor of the page before, with everything else the same. It works for 5 minutes. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `meta` | `object` | Yes | — |
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="meta full type">
+
+```text
+{
+  region?: string | null,
+  processed_at?: string | number | null,
+  count?: number | null,
+  next_cursor?: string | null,
+  since?: string | null,
+  unknown_ids?: string[] | null
+}
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  state: string,
+  merged_into?: string | null,
+  state_since?: string | number | null,
+  regions?: string[] | null,
+  sport_key?: string | null,
+  sport_title?: string | null,
+  competition_key?: string | null,
+  commence_time?: string | number | null,
+  home_team?: string | null,
+  away_team?: string | null,
+  event_name?: string | null,
+  venue?: string | null,
+  previous_ids?: string[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Health
+
+### get
+
+`health.get`
+
+See how old the prices of each board are and how many events it holds. Costs no tokens.
+
+**Risk:** `read`
+
+```ts
+await corsair.oddsrelay.api.health.get({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string` | Yes | — |
+| `boards` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="boards full type">
+
+```text
+Record<string, {
+  processed_at?: string | null,
+  age_s?: number | null,
+  count?: number | null
+}>
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Historical
+
+### downloadFile
+
+`historical.downloadFile`
+
+Download one file of past prices: a sport on one day, every bookmaker and market, as a gzip CSV of up to 25 MB. Spends tokens by its size, in full even when the download breaks off. Nothing is spent when the price is above maxTokens.
+
+**Risk:** `read`
+
+```ts
+await corsair.oddsrelay.api.historical.downloadFile({ tier: 'closing', sport: 'tennis', day: '2026-12-26' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tier` | `closing \| 60s \| 5s \| 1s \| changes` | Yes | The kind of file, as in historical.listFiles. |
+| `sport` | `string` | Yes | The sport of the file, as historical.listFiles gives it. |
+| `day` | `string` | Yes | The day of the file, in UTC. |
+| `region` | `string` | No | One region code from regions.list, such as uk or us. Without it OddsRelay reads uk, or names the code to send. |
+| `maxTokens` | `number` | No | The most tokens this call may spend, 500 when left out. Above it nothing is read and nothing is spent. Ask the person before you raise it. Defaults to 500. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a file id (fil_…): pass it to another app wherever that app takes a file URL, or read its text a page at a time with corsair.files.api files.text. |
+| `sourceUrl` | `string` | No | The app's own short-lived link to this file, when it gives one. Anyone holding it can download the file until sourceUrlExpiresAt. |
+| `sourceUrlExpiresAt` | `string` | No | When sourceUrl stops working (ISO 8601), when the app says. Missing when the app gives no time. |
+| `tokens` | `object` | Yes | Added by the plugin. |
+
+<AccordionGroup>
+<Accordion title="tokens full type">
+
+```text
+{
+  cost?: number | null,
+  remaining?: number | string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### getClosing
+
+`historical.getClosing`
+
+Read the opening and closing prices of a day's events, with the highest and lowest price and the number of moves. Spends tokens, the same for each page whatever it holds: the price is checked first, and nothing is spent when it is above maxTokens.
+
+**Risk:** `read`
+
+```ts
+await corsair.oddsrelay.api.historical.getClosing({
+	date: '2026-12-26',
+	sports: ['soccer_premier_league'],
+	markets: ['h2h'],
+	bookmakers: ['bet365'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `date` | `string` | Yes | The day the events started, in UTC. |
+| `sports` | `string[]` | Yes | Sport keys, or the start of one: soccer, soccer_premier_league. Here they are compared with an event's sport_key, not with its competition_key. |
+| `markets` | `string[]` | Yes | Market keys of the raw board from coverage.get, such as h2h or over_under. The price stays the same, and the answer gets shorter. |
+| `limit` | `number` | No | Events per page, 50 when left out. Each page has the same price, so fewer events cost more in all. |
+| `region` | `string` | No | One region code from regions.list, such as uk or us. Without it OddsRelay reads uk, or names the code to send. |
+| `bookmakers` | `string[]` | No | Only these bookmakers, by their keys from bookmakers.list. The price stays the same, and the answer gets shorter. |
+| `exchanges` | `string[]` | No | Only these betting exchanges, by their keys from bookmakers.list. |
+| `exchangesOnly` | `true` | No | true: leave the bookmakers out. |
+| `bookmakersOnly` | `true` | No | true: leave the exchanges out. |
+| `cursor` | `string` | No | meta.next_cursor of the page before, with everything else the same. It works for 5 minutes. |
+| `maxTokens` | `number` | No | The most tokens this call may spend, 500 when left out. Above it nothing is read and nothing is spent. Ask the person before you raise it. Defaults to 500. |
+| `quote` | `true` | No | true: only say what this call would cost. It is free. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  meta: {
+    date?: string | null,
+    count?: number | null,
+    next_cursor?: string | null
+  },
+  data: {
+    id: string,
+    sport_key?: string | null,
+    sport_title?: string | null,
+    competition_key?: string | null,
+    commence_time?: string | number | null,
+    home_team?: string | null,
+    away_team?: string | null,
+    event_name?: string | null,
+    venue?: string | null,
+    previous_ids?: string[] | null,
+    bookmakers: {
+      key?: string | null,
+      markets?: {
+        key?: string | null,
+        outcomes?: {
+          name?: string | null,
+          open_at?: string | null,
+          open_price?: number | null,
+          close_at?: string | null,
+          close_price?: number | null,
+          close_back_price?: number | null,
+          close_lay_price?: number | null,
+          high?: number | null,
+          low?: number | null,
+          moves?: number | null
+        }[] | null
+      }[] | null
+    }[]
+  }[],
+  tokens: {
+    cost?: number | null,
+    remaining?: number | string | null
+  },
+  note?: string | null
+} | {
+  cost: number,
+  remaining?: number | string | null,
+  rate_card: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### getEventOdds
+
+`historical.getEventOdds`
+
+Read every price change of one event within 24 hours in the past. Spends tokens, the same for each page whatever it holds: the price is checked first, and nothing is spent when it is above maxTokens.
+
+**Risk:** `read`
+
+```ts
+await corsair.oddsrelay.api.historical.getEventOdds({
+	id: 'or_evt_3341f672f07f',
+	from: '2026-12-26T00:00:00Z',
+	to: '2026-12-26T12:30:00Z',
+	markets: ['h2h'],
+	bookmakers: ['bet365'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The ID of the event, or_evt_…. |
+| `from` | `string` | Yes | The start of the time to look at. |
+| `to` | `string` | No | Its end, 24 hours after the start at most and when left out. |
+| `markets` | `string[]` | Yes | Market keys of the raw board from coverage.get, such as h2h or over_under. The price stays the same, and the answer gets shorter. |
+| `oddsFormat` | `decimal \| american` | No | decimal (the default) or american. |
+| `limit` | `number` | No | Rows per page, 5000 when left out. Each page has the same price, so fewer rows cost more in all. |
+| `region` | `string` | No | One region code from regions.list, such as uk or us. Without it OddsRelay reads uk, or names the code to send. |
+| `bookmakers` | `string[]` | No | Only these bookmakers, by their keys from bookmakers.list. The price stays the same, and the answer gets shorter. |
+| `exchanges` | `string[]` | No | Only these betting exchanges, by their keys from bookmakers.list. |
+| `exchangesOnly` | `true` | No | true: leave the bookmakers out. |
+| `bookmakersOnly` | `true` | No | true: leave the exchanges out. |
+| `cursor` | `string` | No | meta.next_cursor of the page before, with everything else the same. It works for 5 minutes. |
+| `maxTokens` | `number` | No | The most tokens this call may spend, 500 when left out. Above it nothing is read and nothing is spent. Ask the person before you raise it. Defaults to 500. |
+| `quote` | `true` | No | true: only say what this call would cost. It is free. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  meta: {
+    event_id?: string | null,
+    sport_key?: string | null,
+    sport_title?: string | null,
+    competition_key?: string | null,
+    commence_time?: string | number | null,
+    home_team?: string | null,
+    away_team?: string | null,
+    event_name?: string | null,
+    venue?: string | null,
+    previous_ids?: string[] | null,
+    next_cursor?: string | null,
+    gaps?: {
+      timestamp?: string | null,
+      why?: string | null
+    }[] | null
+  },
+  data: {
+    timestamp: string,
+    bookmaker: string,
+    market: string,
+    outcome?: string | null,
+    price?: number | null,
+    back_price?: number | null,
+    lay_price?: number | null,
+    available?: number | null,
+    removed?: boolean | null
+  }[],
+  tokens: {
+    cost?: number | null,
+    remaining?: number | string | null
+  },
+  note?: string | null
+} | {
+  cost: number,
+  remaining?: number | string | null,
+  rate_card: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### getOdds
+
+`historical.getOdds`
+
+Read the prices of a sport as they stood at a time in the past. A day is added the night after it ends. Spends tokens, the same for each page whatever it holds and lately 1,000, so it needs a higher maxTokens: the price is checked first, and nothing is spent when it is above maxTokens.
+
+**Risk:** `read`
+
+```ts
+await corsair.oddsrelay.api.historical.getOdds({
+	date: '2026-12-26T12:00:00Z',
+	sports: ['soccer_premier_league'],
+	markets: ['h2h'],
+	bookmakers: ['bet365'],
+	maxTokens: 1000,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `date` | `string` | Yes | The time to look back to. The prices are the ones that stood then. meta.previous_timestamp and meta.next_timestamp lead to the changes before and after it. |
+| `sports` | `string[]` | Yes | Sport keys, or the start of one: soccer, soccer_premier_league. Here they are compared with an event's sport_key, not with its competition_key. |
+| `markets` | `string[]` | Yes | Market keys of the raw board from coverage.get, such as h2h or over_under. The price stays the same, and the answer gets shorter. |
+| `eventIds` | `string[]` | No | Only these events. |
+| `oddsFormat` | `decimal \| american` | No | decimal (the default) or american. |
+| `includeLiquidity` | `boolean` | No | false: leave out how much could be staked on an exchange. |
+| `limit` | `number` | No | Events per page, 250 when left out. Each page has the same price, so fewer events cost more in all. |
+| `region` | `string` | No | One region code from regions.list, such as uk or us. Without it OddsRelay reads uk, or names the code to send. |
+| `bookmakers` | `string[]` | No | Only these bookmakers, by their keys from bookmakers.list. The price stays the same, and the answer gets shorter. |
+| `exchanges` | `string[]` | No | Only these betting exchanges, by their keys from bookmakers.list. |
+| `exchangesOnly` | `true` | No | true: leave the bookmakers out. |
+| `bookmakersOnly` | `true` | No | true: leave the exchanges out. |
+| `cursor` | `string` | No | meta.next_cursor of the page before, with everything else the same. It works for 5 minutes. |
+| `maxTokens` | `number` | No | The most tokens this call may spend, 500 when left out. Above it nothing is read and nothing is spent. Ask the person before you raise it. Defaults to 500. |
+| `quote` | `true` | No | true: only say what this call would cost. It is free. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  meta: {
+    region?: string | null,
+    processed_at?: string | number | null,
+    count?: number | null,
+    next_cursor?: string | null,
+    timestamp?: string | null,
+    previous_timestamp?: string | null,
+    next_timestamp?: string | null
+  },
+  data: {
+    id: string,
+    sport_key?: string | null,
+    sport_title?: string | null,
+    competition_key?: string | null,
+    commence_time?: string | number | null,
+    home_team?: string | null,
+    away_team?: string | null,
+    event_name?: string | null,
+    venue?: string | null,
+    previous_ids?: string[] | null,
+    in_play?: boolean | null,
+    bookmakers: {
+      key: string,
+      title?: string | null,
+      region?: string | null,
+      last_update?: string | number | null,
+      last_read?: string | number | null,
+      link?: string | null,
+      markets: {
+        key: string,
+        last_update?: string | number | null,
+        outcomes: {
+          name: string,
+          price?: number | null,
+          back_price?: number | null,
+          lay_price?: number | null,
+          available?: number | null,
+          back_available?: number | null,
+          side?: string | null,
+          point?: number | null,
+          description?: string | null,
+          team?: string | null,
+          unit?: string | null
+        }[],
+        places?: number | null,
+        place_fraction?: number | null
+      }[]
+    }[]
+  }[],
+  tokens: {
+    cost?: number | null,
+    remaining?: number | string | null
+  },
+  note?: string | null
+} | {
+  cost: number,
+  remaining?: number | string | null,
+  rate_card: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### listFiles
+
+`historical.listFiles`
+
+List the files of past prices, one for each sport and day, with their size and price. Costs no tokens.
+
+**Risk:** `read`
+
+```ts
+await corsair.oddsrelay.api.historical.listFiles({
+	tier: 'closing',
+	sports: ['tennis'],
+	from: '2026-12-25',
+	to: '2026-12-27',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tier` | `closing \| 60s \| 5s \| 1s \| changes` | No | closing: opening and closing prices. 60s: the prices at every minute. changes: every change. 5s and 1s exist by arrangement only. |
+| `sports` | `string[]` | No | Sport keys such as soccer or horse_racing. |
+| `from` | `string` | No | The first day, in UTC. |
+| `to` | `string` | No | The last day, in UTC. |
+| `region` | `string` | No | One region code from regions.list, such as uk or us. Without it OddsRelay reads uk, or names the code to send. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `meta` | `object` | Yes | — |
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="meta full type">
+
+```text
+{
+  count?: number | null
+}
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  name: string,
+  tier: string,
+  sport: string,
+  day: string,
+  size: number,
+  cost: number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Odds
+
+### getBoard
+
+`odds.getBoard`
+
+Read a matched board of the UK and Ireland: each bookmaker's back price beside the lay prices of the exchanges, or the best prices that cover every outcome (dutching). Spends tokens: the price is checked first, and nothing is spent when it is above maxTokens.
+
+**Risk:** `read`
+
+```ts
+await corsair.oddsrelay.api.odds.getBoard({
+	type: 'standard',
+	sports: ['soccer_english_premier_league'],
+	markets: ['h2h'],
+	bookmakers: ['bet365', 'sky_bet'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `standard \| 2up \| dutching \| each-way \| extra-place \| bog` | Yes | standard: back and lay prices. 2up: bookmakers that pay out early at two goals up. dutching: the best prices that cover every outcome. each-way and extra-place: racing places. bog: best odds guaranteed. |
+| `sports` | `string[]` | Yes | Keys from sports.list: a whole sport such as soccer, or a competition such as soccer_english_premier_league. |
+| `markets` | `string[]` | No | Market keys of this board from coverage.get, such as h2h or totals. Needed for standard and dutching, where every market adds to the price. |
+| `bookmakers` | `string[]` | No | Bookmaker keys from bookmakers.list. Name them: all of them cost far more on standard and dutching. |
+| `exchanges` | `string[]` | No | Only these betting exchanges, by their keys from bookmakers.list. |
+| `commenceTimeFrom` | `string` | No | Only events that start at this time or later. |
+| `commenceTimeTo` | `string` | No | Only events that start at this time or earlier. |
+| `inPlay` | `exclude \| only` | No | only: the events in play. For standard and dutching. Without it they are left out. |
+| `oddsFormat` | `decimal \| american` | No | decimal (the default) or american. standard and dutching have decimal only. |
+| `region` | `string` | No | The matched boards are for uk, the UK and Ireland, only. |
+| `maxTokens` | `number` | No | The most tokens this call may spend, 500 when left out. Above it nothing is read and nothing is spent. Ask the person before you raise it. Defaults to 500. |
+| `quote` | `true` | No | true: only say what this call would cost. It is free. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  meta: {
+    region?: string | null,
+    processed_at?: string | number | null,
+    count?: number | null,
+    next_cursor?: string | null
+  },
+  data: {
+    event_id: string,
+    sport_key?: string | null,
+    sport_title?: string | null,
+    competition_key?: string | null,
+    commence_time?: string | number | null,
+    home_team?: string | null,
+    away_team?: string | null,
+    event_name?: string | null,
+    venue?: string | null,
+    previous_ids?: string[] | null,
+    in_play?: boolean | null,
+    markets: {
+      key: string,
+      outcomes: {
+        name: string,
+        point?: number | null,
+        back: {
+          bookmaker?: string | null,
+          price?: number | null,
+          link?: string | null,
+          places?: number | null,
+          place_fraction?: number | null,
+          dutch_id?: string | null
+        }[],
+        lay?: {
+          exchange: string,
+          price?: number | null,
+          available?: number | null,
+          places?: number | null,
+          link?: string | null
+        }[] | {
+          win: {
+            exchange: string,
+            price?: number | null,
+            available?: number | null,
+            places?: number | null,
+            link?: string | null
+          }[],
+          place: {
+            exchange: string,
+            price?: number | null,
+            available?: number | null,
+            places?: number | null,
+            link?: string | null
+          }[]
+        } | null
+      }[]
+    }[]
+  }[],
+  tokens: {
+    cost?: number | null,
+    remaining?: number | string | null
+  },
+  note?: string | null
+} | {
+  cost: number,
+  remaining?: number | string | null,
+  rate_card: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### getEvent
+
+`odds.getEvent`
+
+Read every price of one event, all markets and bookmakers, which can be several MB for a football match. When you need a few markets only, odds.getRaw with the ID of the event costs less. Spends tokens: the price is checked first, and nothing is spent when it is above maxTokens.
+
+**Risk:** `read`
+
+```ts
+await corsair.oddsrelay.api.odds.getEvent({ id: 'or_evt_080d3de01e80', quote: true });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The ID of the event, or_evt_…, from events.list. |
+| `region` | `string` | No | One region code from regions.list, such as uk or us. Without it OddsRelay reads uk, or names the code to send. |
+| `inPlay` | `exclude \| include \| only` | No | include: before the start and in play, the default here. exclude: before the start only. only: in play only. |
+| `includeLinks` | `true` | No | true: add the link to each bookmaker's page of the event. |
+| `includeLiquidity` | `boolean` | No | false: leave out how much can be staked on an exchange. |
+| `includeReadTimes` | `true` | No | true: say when each bookmaker was last read. |
+| `oddsFormat` | `decimal \| american` | No | decimal (the default) or american. |
+| `maxTokens` | `number` | No | The most tokens this call may spend, 500 when left out. Above it nothing is read and nothing is spent. Ask the person before you raise it. Defaults to 500. |
+| `quote` | `true` | No | true: only say what this call would cost. It is free. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id: string,
+  sport_key?: string | null,
+  sport_title?: string | null,
+  competition_key?: string | null,
+  commence_time?: string | number | null,
+  home_team?: string | null,
+  away_team?: string | null,
+  event_name?: string | null,
+  venue?: string | null,
+  previous_ids?: string[] | null,
+  in_play?: boolean | null,
+  bookmakers: {
+    key: string,
+    title?: string | null,
+    region?: string | null,
+    last_update?: string | number | null,
+    last_read?: string | number | null,
+    link?: string | null,
+    markets: {
+      key: string,
+      last_update?: string | number | null,
+      outcomes: {
+        name: string,
+        price?: number | null,
+        back_price?: number | null,
+        lay_price?: number | null,
+        available?: number | null,
+        back_available?: number | null,
+        side?: string | null,
+        point?: number | null,
+        description?: string | null,
+        team?: string | null,
+        unit?: string | null
+      }[],
+      places?: number | null,
+      place_fraction?: number | null
+    }[]
+  }[],
+  tokens: {
+    cost?: number | null,
+    remaining?: number | string | null
+  }
+} | {
+  cost: number,
+  remaining?: number | string | null,
+  rate_card: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### getRaw
+
+`odds.getRaw`
+
+Read each bookmaker's own prices for a sport or for the events you name, in any region, before the start or in play. Name the markets and bookmakers you need, because each one adds to the price. Spends tokens: the price is checked first, and nothing is spent when it is above maxTokens.
+
+**Risk:** `read`
+
+```ts
+await corsair.oddsrelay.api.odds.getRaw({
+	eventIds: ['or_evt_080d3de01e80'],
+	markets: ['h2h', 'over_under'],
+	bookmakers: ['bet365', 'sky_bet', 'betfair_exchange'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sports` | `string[]` | No | Keys from sports.list: a whole sport such as soccer, or a competition such as soccer_english_premier_league. |
+| `eventIds` | `string[]` | No | Only these events, by their IDs from events.list. This is the way to pay for a few events: a competition or a time window alone costs as much as the whole sport. |
+| `markets` | `string[]` | Yes | Market keys of the raw board from coverage.get, such as h2h or over_under. Each one adds to the price. |
+| `bookmakers` | `string[]` | No | Only these bookmakers or exchanges, by their keys from bookmakers.list. Without it every one is read and paid for. |
+| `requireBookmakers` | `string[]` | No | Only events that every one of these bookmakers has a price for. |
+| `leagues` | `string[]` | No | Names of competitions, such as Premier League. |
+| `region` | `string \| string[]` | No | One region code from regions.list, or a list of them that is read as one board and priced as their sum. uk is always asked alone. Without it OddsRelay reads uk, or names the code to send. |
+| `inPlay` | `exclude \| include \| only` | No | exclude: before the start only, the default for sports. include: also in play, the default for eventIds. only: in play only. |
+| `commenceTimeFrom` | `string` | No | Only events that start at this time or later. |
+| `commenceTimeTo` | `string` | No | Only events that start at this time or earlier. |
+| `updatedSince` | `string` | No | Only bookmakers whose prices moved at this time or later. |
+| `exchangesOnly` | `true` | No | true: leave the bookmakers out. |
+| `includeLinks` | `true` | No | true: add the link to each bookmaker's page of the event. |
+| `includeLiquidity` | `boolean` | No | false: leave out how much can be staked on an exchange. |
+| `includeReadTimes` | `true` | No | true: say when each bookmaker was last read. |
+| `oddsFormat` | `decimal \| american` | No | decimal (the default) or american. |
+| `limit` | `number` | No | Events per page, 25 when left out and 250 at most. Defaults to 25. |
+| `cursor` | `string` | No | meta.next_cursor of the page before, with everything else the same. It works for 5 minutes. |
+| `maxTokens` | `number` | No | The most tokens this call may spend, 500 when left out. Above it nothing is read and nothing is spent. Ask the person before you raise it. Defaults to 500. |
+| `quote` | `true` | No | true: only say what this call would cost. It is free. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  meta: {
+    region?: string | null,
+    processed_at?: string | number | null,
+    count?: number | null,
+    next_cursor?: string | null
+  },
+  data: {
+    id: string,
+    sport_key?: string | null,
+    sport_title?: string | null,
+    competition_key?: string | null,
+    commence_time?: string | number | null,
+    home_team?: string | null,
+    away_team?: string | null,
+    event_name?: string | null,
+    venue?: string | null,
+    previous_ids?: string[] | null,
+    in_play?: boolean | null,
+    bookmakers: {
+      key: string,
+      title?: string | null,
+      region?: string | null,
+      last_update?: string | number | null,
+      last_read?: string | number | null,
+      link?: string | null,
+      markets: {
+        key: string,
+        last_update?: string | number | null,
+        outcomes: {
+          name: string,
+          price?: number | null,
+          back_price?: number | null,
+          lay_price?: number | null,
+          available?: number | null,
+          back_available?: number | null,
+          side?: string | null,
+          point?: number | null,
+          description?: string | null,
+          team?: string | null,
+          unit?: string | null
+        }[],
+        places?: number | null,
+        place_fraction?: number | null
+      }[]
+    }[]
+  }[],
+  tokens: {
+    cost?: number | null,
+    remaining?: number | string | null
+  },
+  note?: string | null
+} | {
+  cost: number,
+  remaining?: number | string | null,
+  rate_card: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## Pricing
+
+### get
+
+`pricing.get`
+
+Read the table of a region that every price is worked out from. For the price of one call, pass quote to that call instead. Costs no tokens.
+
+**Risk:** `read`
+
+```ts
+await corsair.oddsrelay.api.pricing.get({ region: 'uk' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `region` | `string` | No | The region whose prices to read, uk when left out. Defaults to "uk". |
+| `product` | `standard \| 2up \| dutching \| each-way \| extra-place \| bog \| raw` | No | Also give the points of this board: how much each sport, bookmaker and market counts. It is long. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `rate_card` | `string` | Yes | — |
+| `region` | `string` | Yes | — |
+| `products` | `object` | Yes | — |
+| `points` | `Record<string, any>` | No | For each filter of the board, how much of the whole each value counts. |
+| `historical` | `object \| null` | No | Tokens for one page, and for each MB of a file. |
+
+<AccordionGroup>
+<Accordion title="products full type">
+
+```text
+Record<string, {
+  whole?: number | null,
+  dims?: string[] | null
+}>
+```
+</Accordion>
+
+<Accordion title="historical full type">
+
+```text
+{
+  snapshot?: number | null,
+  event?: number | null,
+  closing?: number | null,
+  file_per_mb?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Regions
+
+### list
+
+`regions.list`
+
+List the regions this API key can read, and whether each has matched boards and exchanges. Costs no tokens.
+
+**Risk:** `read`
+
+```ts
+await corsair.oddsrelay.api.regions.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `default_region` | `string \| null` | No | — |
+| `regions` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="regions full type">
+
+```text
+{
+  code: string,
+  name?: string | null,
+  bookmakers?: number | null,
+  exchanges?: string[] | null,
+  coverage_model?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Sports
+
+### list
+
+`sports.list`
+
+List every name of a sport or competition in a region with its key, 250 a page and over 1,000 in uk. To find one, sports.search is shorter. Costs no tokens.
+
+**Risk:** `read`
+
+```ts
+await corsair.oddsrelay.api.sports.list({ region: 'us' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `region` | `string` | No | One region code from regions.list, such as uk or us. Without it OddsRelay reads uk, or names the code to send. |
+| `cursor` | `string` | No | meta.next_cursor of the page before, with everything else the same. It works for 5 minutes. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `meta` | `object` | Yes | — |
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="meta full type">
+
+```text
+{
+  region?: string | null,
+  processed_at?: string | number | null,
+  count?: number | null,
+  next_cursor?: string | null
+}
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  key: string,
+  group?: string | null,
+  title?: string | null,
+  description?: string | null,
+  competition_key?: string | null,
+  regions?: string[] | null,
+  markets?: string[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### search
+
+`sports.search`
+
+Find the key of a sport or competition by its name, such as premier league or nba. The other operations take it as sports. One competition has many names at the bookmakers, and this gives each competition once. Costs no tokens.
+
+**Risk:** `read`
+
+```ts
+await corsair.oddsrelay.api.sports.search({ search: 'english premier league' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `search` | `string` | Yes | Words from the name, such as english premier league, nba or tennis. Every word has to be in it. |
+| `region` | `string` | No | One region code from regions.list, such as uk or us. Without it OddsRelay reads uk, or names the code to send. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | The best matches first. |
+| `more` | `number` | No | How many more matched. Add a word, such as the country. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  key: string,
+  title?: string | null,
+  group?: string | null,
+  shared?: true
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Status
+
+### get
+
+`status.get`
+
+See whether the prices of each board in a region are up to date: ok, slow or stale. Costs no tokens.
+
+**Risk:** `read`
+
+```ts
+await corsair.oddsrelay.api.status.get({ region: 'uk' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `region` | `string` | No | One region code from regions.list, such as uk or us. Without it OddsRelay reads uk, or names the code to send. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `region` | `string \| null` | No | — |
+| `products` | `Record<string, string>` | Yes | — |
+
+
+
+---
+
+## Usage
+
+### get
+
+`usage.get`
+
+See the plan of the account, the tokens left and when they reset, and what this API key can read. Costs no tokens.
+
+**Risk:** `read`
+
+```ts
+await corsair.oddsrelay.api.usage.get({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `plan` | `string \| null` | No | — |
+| `account` | `object` | Yes | — |
+| `tokens` | `object` | Yes | — |
+| `regions` | `string[] \| null` | No | — |
+| `key` | `object` | Yes | — |
+| `flood_cap` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="account full type">
+
+```text
+{
+  status?: string | null,
+  suspension_reason?: string | null
+}
+```
+</Accordion>
+
+<Accordion title="tokens full type">
+
+```text
+{
+  used?: number | null,
+  remaining?: number | string | null,
+  limit?: number | string | null,
+  resets_at?: string | null
+}
+```
+</Accordion>
+
+<Accordion title="key full type">
+
+```text
+{
+  products?: string[] | null,
+  regions?: string[] | null
+}
+```
+</Accordion>
+
+<Accordion title="flood_cap full type">
+
+```text
+{
+  per_10s?: number | null,
+  per_min?: number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
