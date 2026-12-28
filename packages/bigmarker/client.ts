@@ -123,11 +123,16 @@ const DONE =
 const REFUSED = /^(error|fail\w*|denied|rejected|refused|invalid)$/i;
 const DENIES =
 	/\b(not|nothing|never|cannot|unable|unsuccess\w*|fail\w*|errors?|denied|rejected|refused|invalid)\b|n['\u2019]t\b/i;
-// A refusal can stand beside the record: {"id":1,"status":"FAILED"} or {"id":1,"message":"Not
-// saved"}.
+const filled = (value: Unchecked) =>
+	value && typeof value === 'object'
+		? Object.keys(value).length > 0
+		: Boolean(value);
+// A refusal can stand beside the record: {"id":1,"status":"FAILED"}, {"id":1,"message":"Not
+// saved"}, {"id":1,"errors":["..."]} or {"id":1,"success":"false"}.
 const denies = (value: Unchecked) =>
 	REFUSED.test(String(fieldOf(value, 'status'))) ||
-	Boolean(fieldOf(value, 'error')) ||
+	['error', 'errors'].some((name) => filled(fieldOf(value, name))) ||
+	/^(false|0|no)$/i.test(String(fieldOf(value, 'success')).trim()) ||
 	['message', 'success'].some((name) => {
 		const text = fieldOf(value, name);
 		return typeof text === 'string' && DENIES.test(text);
@@ -164,16 +169,15 @@ function saysDone(value: Unchecked, route: Route, args: Fields) {
 		!route.tells || route.tells.some((name) => Boolean(fieldOf(value, name)))
 	);
 }
-// Numbers, switches and short words come back as they went out. Times, addresses and HTML
-// can change their form on the way, so they prove nothing.
+// Numbers, switches and short words come back as they went out. Times, addresses, phone
+// numbers, JSON and HTML can change their form on the way, so they prove nothing.
+const LOOSE = /[<>&]|:\/\/|\d[-/]\d|^\s*[{[]|^(?=.*[\s()+-])[\d\s()+.-]{7,}$/;
 const comparable = (name: string, value: Unchecked) =>
 	// The reference writes one webcast mode in two ways, require and required.
 	!/(^|_)(time|date)s?$|^webcast_mode$/.test(name) &&
 	(typeof value === 'number' ||
 		typeof value === 'boolean' ||
-		(typeof value === 'string' &&
-			/\S/.test(value) &&
-			!/[<>&]|:\/\/|\d[-/]\d/.test(value)));
+		(typeof value === 'string' && /\S/.test(value) && !LOOSE.test(value)));
 const plain = (value: Unchecked) => {
 	const text = String(typeof value === 'boolean' ? Number(value) : value)
 		.trim()

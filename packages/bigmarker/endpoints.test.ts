@@ -949,6 +949,18 @@ it('takes only the documented answer to a change for done', async () => {
 			'{"id":1,"message":"Not saved"}',
 			...['false', '0', '"Failed"', '["x"]'],
 		];
+		// Beside the record that the reference shows, a refusal counts as well.
+		if (
+			c.response &&
+			typeof c.response === 'object' &&
+			!Array.isArray(c.response)
+		)
+			for (const no of [
+				{ errors: ['private'] },
+				{ success: 'false' },
+				{ success: true, errors: { name: 'private' } },
+			])
+				words.push(JSON.stringify({ ...c.response, ...no }));
 		if (empty) words.push('{"id":0}');
 		else if (!mayBeEmpty) words.push('{}');
 		for (const body of words) {
