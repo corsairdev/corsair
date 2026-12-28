@@ -1452,8 +1452,43 @@ export const bigmarkerEndpointInputSchemas = {
 					.describe(
 						'The maximum number of registrants for the webinar. A whole number greater than 0.',
 					),
+				webhook_url: hookUrl.optional().describe('Gets new registrations.'),
+				enable_create_webinar_reg_webhook: z
+					.boolean()
+					.optional()
+					.describe(
+						'Lets anyone who has the incoming address add registrations.',
+					),
+				enable_new_reg_webhook: z
+					.boolean()
+					.optional()
+					.describe('New registrations.'),
+				new_reg_webhook_url: hookUrl.optional(),
+				enable_webinar_start_webhook: z
+					.boolean()
+					.optional()
+					.describe('The start.'),
+				webinar_start_webhook_url: hookUrl.optional(),
+				enable_waiting_room_open_webhook: z
+					.boolean()
+					.optional()
+					.describe('The opening of the waiting room.'),
+				waiting_room_open_webhook_url: hookUrl.optional(),
+				enable_webinar_end_webhook: z.boolean().optional().describe('The end.'),
+				webinar_end_webhook_url: hookUrl.optional(),
+				enable_live_attendee_data_webhook: z
+					.boolean()
+					.optional()
+					.describe('Live attendance.'),
+				live_attendee_data_webhook_url: hookUrl.optional(),
+				enable_on_demand_viewer_webhook: z
+					.boolean()
+					.optional()
+					.describe('Views of the recording.'),
+				on_demand_viewer_webhook_url: hookUrl.optional(),
 			})
 			.refine(hasChange, NO_CHANGE)
+			.refine(paired, 'Send enable_…_webhook true together with its address')
 			.refine(zoned, ZONE_NEEDED)
 			.refine(
 				(v) => v.schedule_type !== 'one_time' || v.start_time !== undefined,

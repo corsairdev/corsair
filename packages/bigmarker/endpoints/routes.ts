@@ -344,7 +344,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description:
-			'Change a webinar. People see it at once on its page. BigMarker names defaults for fields that are left out, such as a recording that everyone can watch. So the plugin reads the webinar first and sends its privacy, recording access, length, webcast mode and presenter reminders along. Webhooks and the title banner cannot be read and may fall back: set them again. BigMarker has an email for a new date and does not say if this call sends it.',
+			'Change a webinar. People see it at once on its page. BigMarker names defaults for fields that are left out, such as a recording that everyone can watch. So the plugin reads the webinar first and sends its privacy, recording access, length, webcast mode and presenter reminders along. Webhooks and the title banner cannot be read, and BigMarker switches off what is left out by default: send every one that should stay in the same call. A webhook address gets names, emails and personal join links. BigMarker has an email for a new date and does not say if this call sends it.',
 		matches: { conference_id: 'id' },
 		saved: 'conferences.get',
 		tells: ['id'],
@@ -583,7 +583,7 @@ export const routes = {
 		query: ['email'],
 		riskLevel: 'destructive',
 		description:
-			'Get the personal join link of one person who registered. Whoever has it gets into the webinar as that person, so give it to nobody else. BigMarker already emails it to them with the confirmation.',
+			'Get the personal join link of one person who registered. Whoever has it gets into the webinar as that person, so give it to nobody else. BigMarker emails it to them with the confirmation, unless the webinar has registration_conf_emails turned off.',
 		reveals: ['enter_url'],
 		tells: ['registrations'],
 	},

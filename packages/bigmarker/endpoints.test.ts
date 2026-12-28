@@ -427,6 +427,34 @@ it('sends the saved privacy and recording access along with every change', async
 		expect(JSON.parse(lastBody(spy)).duration_minutes).toBeUndefined();
 	}
 });
+it('takes the webhooks that should stay together with another change', async () => {
+	const c = find('conferences.update');
+	const hook = 'https://hooks.acme.test/bigmarker';
+	const hooks = {
+		enable_new_reg_webhook: true,
+		new_reg_webhook_url: hook,
+		webhook_url: hook,
+	};
+	const spy = mock();
+	answer(
+		c,
+		Response.json({
+			id: c.args.conference_id!,
+			title: 'New',
+			webhook_url: hook,
+		}),
+	);
+	expect(
+		await call(c.id, { ...c.args, body: { title: 'New', ...hooks } }),
+	).toMatchObject({
+		webhook_url: 'https://hooks.acme.test/***',
+	});
+	expect(JSON.parse(lastBody(spy))).toMatchObject({
+		title: 'New',
+		privacy: 'private',
+		...hooks,
+	});
+});
 it('sends back only settings that the update takes', async () => {
 	const c = find('conferences.update');
 	const look = c.before![0]!;
