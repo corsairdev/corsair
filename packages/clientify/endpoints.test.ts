@@ -131,6 +131,13 @@ it('takes arguments again that a framework has parsed already', () => {
 		]);
 	}
 });
+it('takes the reply examples in the reference', () => {
+	expect(examples.replies.length).toBeGreaterThan(0);
+	for (const [id, body] of examples.replies) {
+		const { output } = endpointSchemas[id as keyof typeof endpointSchemas];
+		expect([id, output.safeParse(body).error?.issues]).toEqual([id, undefined]);
+	}
+});
 
 it('refuses a malformed token before a request and never repeats it', async () => {
 	const spy = mock();
@@ -336,6 +343,73 @@ it('does not read the text of a note or a message for a refusal', async () => {
 			await expect(run()).rejects.toThrow('Check the outcome before retrying');
 		}
 	}
+});
+it("reads Clientify's own example of a product, with its taxes and custom fields", async () => {
+	const own = examples.replies.find(
+		([id]) => id === 'products.get',
+	)![1] as Json;
+	expect(
+		[own.taxes, own.custom_fields].every((x) => Array.isArray(x) && x.length),
+	).toBe(true);
+	for (const product of [
+		own,
+		{ ...own, taxes: [], custom_fields: [] },
+		{ ...own, taxes: '', custom_fields: null },
+	]) {
+		mock().mockResolvedValueOnce(Response.json(product));
+		expect(await call('products.get', { product_id: 8421 })).toEqual(product);
+		const page = { count: 1, next: null, previous: null, results: [product] };
+		mock().mockResolvedValueOnce(Response.json(page));
+		expect(await call('products.list', { search: 'Portatil' })).toEqual(page);
+	}
+});
+// The reference calls all of these text, because Clientify names no type for them.
+it.each<[string, Json]>([
+	[
+		'contacts.get',
+		{
+			other_companies: [{ id: 5 }],
+			address_city: null,
+			local_time: { hour: 9 },
+		},
+	],
+	['contacts.list', { other_companies: [], address_country: 34 }],
+	['companies.list', { tags_color: [] }],
+	[
+		'deals.list',
+		{
+			budget: { id: 4 },
+			contact_id: 5,
+			company_id: null,
+			contact_phone: ['+34600111222'],
+		},
+	],
+	[
+		'tasks.list',
+		{
+			related_contacts_data: [{ id: 5 }],
+			guest_users_ids: [],
+			recurring_days_of_week: [1, 3],
+			related_deals_data: [{ id: 1 }],
+		},
+	],
+	['quotes.list', { contact: 5, company: { id: 6 }, deal: null, amount: 1450 }],
+	['orders.list', { contact_data: { id: 5 }, deal_data: {}, store: 3 }],
+])('%s takes any kind of value for a computed field', async (id, computed) => {
+	const c = cases.find((x) => x.id === id)!;
+	const filled = (body: Value) => {
+		const reply = structuredClone(body) as Json;
+		const record = (
+			Array.isArray(reply.results) ? reply.results[0] : reply
+		) as Json;
+		// Each of them is a field of the reply, or the test would show nothing.
+		for (const name of Object.keys(computed))
+			expect([name, name in record]).toEqual([name, true]);
+		Object.assign(record, computed);
+		return reply;
+	};
+	mock().mockResolvedValueOnce(Response.json(filled(c.response)));
+	expect(await call(id, c.args)).toEqual(filled(c.result ?? c.response));
 });
 it('reads a history as a page or as a list, and nothing else', async () => {
 	for (const c of cases.filter((x) => x.id.endsWith('.listHistory'))) {
