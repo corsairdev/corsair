@@ -2,14 +2,29 @@ import type { Raw } from './transport';
 
 // What the server sends has passed no schema yet; it is checked by the output schema after this.
 export type Loose = Record<string, Raw>;
+/** The server sent something else than it should. An empty value in its place would look true. */
+export class Unreadable extends Error {}
+const unreadable = (): never => {
+	throw new Unreadable('unreadable');
+};
+export const isRecord = (value: Raw): value is Loose =>
+	typeof value === 'object' && value !== null && !Array.isArray(value);
+// The server leaves an empty part out, or gives null for it.
+const isEmpty = (value: Raw) => value === undefined || value === null;
 export const record = (value: Raw): Loose =>
-	value && typeof value === 'object' && !Array.isArray(value)
-		? (value as Loose)
-		: {};
-export const list = (value: Raw) =>
-	Array.isArray(value) ? value.map(record) : [];
-export const strings = (value: Raw) =>
-	Array.isArray(value) ? value.map(String) : [];
+	isEmpty(value) ? {} : isRecord(value) ? value : unreadable();
+export const list = (value: Raw): Loose[] =>
+	isEmpty(value)
+		? []
+		: Array.isArray(value) && value.every(isRecord)
+			? value
+			: unreadable();
+export const strings = (value: Raw): string[] =>
+	isEmpty(value)
+		? []
+		: Array.isArray(value) && value.every((one) => typeof one === 'string')
+			? value
+			: unreadable();
 export const given = (args: Loose) =>
 	Object.fromEntries(
 		Object.entries(args).filter(([, value]) => value !== undefined),
@@ -35,16 +50,21 @@ const bare = (address: string) =>
 
 /** The address of a list, without the login and the values after the path. */
 export const listAddress = (text: string) =>
-	text.replace(/\b[a-z][a-z0-9+]*:\/\/\S+/gi, bare);
+	text.replace(/(?<![a-z0-9+])[a-z0-9+]+:\/\/\S+/gi, bare);
 
-/** Some services have the id of a customer in the name of the server, with the name of a device before it. */
-const CUSTOMER =
-	/[\w%-]+(?:\.[\w%-]+)*(?=\.(?:dns\.nextdns\.io|dns\.controld\.com|d\.adguard-dns\.com)\b)/gi;
+/** Some services have the id of a customer in the name of the server, with the name of a device before it. Each word is read once. */
+const customers = (text: string) =>
+	text.replace(/[\w%.-]+/g, (word) =>
+		word.replace(
+			/^.+(?=\.(?:dns\.nextdns\.io|dns\.controld\.com|d\.adguard-dns\.com)\b)/i,
+			HIDDEN,
+		),
+	);
 /** The address of an upstream server. Its path is often the key of a customer, unless it is the usual one. */
 export const upstreamAddress = (text: string) =>
-	text
-		.replace(CUSTOMER, HIDDEN)
-		.replace(/\b[a-z][a-z0-9+]*:\/\/[^\s"]+/gi, (address) => {
+	customers(text).replace(
+		/(?<![a-z0-9+])[a-z0-9+]+:\/\/[^\s"]+/gi,
+		(address) => {
 			// A stamp of a server for DNS over HTTPS holds its path, in letters nobody can read at sight.
 			if (/^sdns:\/\/Ag/i.test(address)) return `sdns://${HIDDEN}`;
 			const [, start = '', path = '', rest = ''] =
@@ -54,7 +74,8 @@ export const upstreamAddress = (text: string) =>
 				(/^(\/|\/dns-query|\/resolve)?$/.test(path) ? path : `/${HIDDEN}`) +
 				rest
 			);
-		});
+		},
+	);
 
 const HOUR = 3_600_000;
 const MINUTE = 60_000;

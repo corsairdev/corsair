@@ -4,6 +4,7 @@ import {
 	adguardhomeEndpointInputSchemas as inputs,
 	adguardhomeEndpointOutputSchemas as outputs,
 } from './index';
+import { listAddress, upstreamAddress } from './shapes';
 
 const ORIGIN = 'https://adguard.example.org';
 const options = JSON.stringify({
@@ -244,6 +245,14 @@ beforeEach(() => {
 			interval: 86_400_000,
 			ignored: [],
 			ignored_enabled: false,
+		},
+		'/tls/status': {
+			enabled: true,
+			server_name: 'dns.example.org',
+			port_https: 443,
+			port_dns_over_tls: 853,
+			port_dns_over_quic: 853,
+			port_dnscrypt: 0,
 		},
 	};
 	const rules = '/filtering/status';
@@ -835,9 +844,10 @@ describe('rewrites', () => {
 	it('gives no list that has holes, and changes nothing after one', async () => {
 		for (const hole of [null, [], 7]) {
 			state['/rewrite/list'] = [hole];
-			expect(await failure('rewrites.list')).toContain(
-				'the current values could not be read',
-			);
+			expect(await thrown('rewrites.list')).toMatchObject({
+				status: 502,
+				body: { message: 'the answer could not be read.' },
+			});
 			await refused(
 				'rewrites.delete',
 				{ domain: 'nas.lan', answer: '192.168.1.5' },
@@ -1155,6 +1165,11 @@ describe('dns', () => {
 		'FE80:0::1',
 		'tls://192.168.1.2',
 		'https://127.0.0.1/dns-query',
+		'h3://[::1]/dns-query',
+		'quic://localhost:853',
+		'https://dns.example.org/dns-query',
+		'tls://DNS.example.org.',
+		'udp://dns.example.org:5353',
 	])('refuses AdGuard Home as its own server: %s', async (own) => {
 		const why = 'one of these servers is AdGuard Home itself';
 		await refused(
@@ -1187,6 +1202,40 @@ describe('dns', () => {
 				upstream_dns: ['127.0.0.1:5335', '192.168.1.2'],
 			}),
 		).toMatchObject({ changed: true });
+	});
+	it('compares an encrypted server with its own encrypted ports', async () => {
+		const tls = state['/tls/status'];
+		const other = async (address: string) => {
+			state['/dns_info'] = DNS;
+			expect(
+				await run('dns.updateSettings', { upstream_dns: ['9.9.9.9', address] }),
+			).toMatchObject({ changed: true });
+		};
+		for (const address of [
+			'tls://127.0.0.1:8853',
+			'https://192.168.1.2:8443/dns-query',
+			'quic://localhost:784',
+			'tls://other.example.org',
+		])
+			await other(address);
+		state['/dns_info'] = DNS;
+		Object.assign(tls, { port_dns_over_tls: 8853, port_https: 8443 });
+		calls = [];
+		for (const address of [
+			'tls://127.0.0.1:8853',
+			'https://192.168.1.2:8443/dns-query',
+		])
+			await refused(
+				'dns.updateSettings',
+				{ upstream_dns: ['9.9.9.9', address] },
+				'is AdGuard Home itself',
+			);
+		await other('tls://127.0.0.1');
+		// It serves nothing encrypted while encryption is off, or while the port is not set.
+		tls.port_dns_over_tls = undefined;
+		await other('tls://127.0.0.1:8853');
+		tls.enabled = false;
+		await other('https://192.168.1.2:8443/dns-query');
 	});
 	it('refuses a router that asks AdGuard Home, also one that is there for the names of devices', async () => {
 		asksBack('192.168.1.1');
@@ -1267,6 +1316,32 @@ describe('dns', () => {
 				taken('dns.updateSettings', { ratelimit }),
 			),
 		).toEqual([true, false, false, true, true]);
+	});
+	it('reads long words in no time, also many times', () => {
+		// Each of them took minutes or more.
+		const long = [
+			'a'.repeat(200_000),
+			'a.'.repeat(100_000),
+			'a+'.repeat(100_000),
+			'a-'.repeat(100_000),
+			`tls://${'x.'.repeat(100_000)}dns.nextdns.io`,
+			`${'.dns.nextdns.io'.repeat(13_000)}`,
+		];
+		const start = performance.now();
+		for (let time = 0; time < 12; time++)
+			for (const word of long)
+				expect([upstreamAddress(word), listAddress(word)]).toHaveLength(2);
+		expect(performance.now() - start).toBeLessThan(5_000);
+		expect(upstreamAddress(long[4]!)).toBe('tls://[hidden].dns.nextdns.io');
+	});
+	it('hides the login also behind other letters', () => {
+		expect(
+			upstreamAddress(
+				'dial x-https://sam:pw@dns.example.org/dns-query?a=1 "kim.dns.nextdns.io": timeout',
+			),
+		).toBe(
+			'dial x-https://[hidden]@dns.example.org/dns-query?[hidden] "[hidden].dns.nextdns.io": timeout',
+		);
 	});
 	it('hides the customer in the name of a server', async () => {
 		const upstream_dns = [
@@ -1815,4 +1890,143 @@ test('tells a refused login from an address that is shut out', async () => {
 		'the user name or the password was refused. After five wrong tries',
 	);
 	expect(message).not.toContain('fixture-pass');
+});
+
+describe('replies that are not what they should be', () => {
+	const READS: [Id, string, object?][] = [
+		['server.getStatus', '/status'],
+		['server.checkForUpdate', '/version.json'],
+		['filtering.getSettings', '/filtering/status'],
+		['filtering.checkDomain', '/filtering/check_host', { name: 'example.org' }],
+		['lists.list', '/filtering/status'],
+		['rules.list', '/filtering/status'],
+		['services.list', '/blocked_services/all'],
+		['services.getBlocked', '/blocked_services/get'],
+		['rewrites.list', '/rewrite/list'],
+		['clients.list', '/clients'],
+		['clients.listSeen', '/clients'],
+		['clients.find', '/clients/search', { ids: ['10.0.0.9'] }],
+		['dns.getSettings', '/dns_info'],
+		['dhcp.getStatus', '/dhcp/status'],
+		['dhcp.listInterfaces', '/dhcp/interfaces'],
+		['queries.list', '/querylog'],
+		['queries.getSettings', '/querylog/config'],
+		['stats.get', '/stats'],
+		['stats.getSettings', '/stats/config'],
+		['encryption.getStatus', '/tls/status'],
+	];
+	it.each(READS)(
+		'is an error and no empty answer: %s',
+		async (id, path, args = {}) => {
+			for (const odd of [
+				null,
+				7,
+				'text',
+				...(id === 'rewrites.list' || id === 'clients.find'
+					? [{}]
+					: [[], ...(id === 'dhcp.listInterfaces' ? [{ eth0: null }] : [{}])]),
+			]) {
+				state[path] = odd;
+				changes[`POST ${path}`] = () => JSON.stringify(odd);
+				expect(await thrown(id, args)).toMatchObject({
+					status: 502,
+					body: { message: 'the answer could not be read.' },
+				});
+			}
+		},
+	);
+	it.each<[Id, string, object]>([
+		['dns.getSettings', '/dns_info', { upstream_dns: '9.9.9.9' }],
+		['dns.getSettings', '/dns_info', { fallback_dns: [{}] }],
+		['stats.get', '/stats', { top_clients: 'x' }],
+		['services.getBlocked', '/blocked_services/get', { ids: {} }],
+		['services.getBlocked', '/blocked_services/get', { schedule: 'x' }],
+		[
+			'clients.list',
+			'/clients',
+			{ clients: [{ ...PHONE, ids: '10.0.0.11', tags: 7 }] },
+		],
+		['queries.list', '/querylog', { data: [null] }],
+		['filtering.getSettings', '/filtering/status', { user_rules: 'x' }],
+	])('also in a part of it: %s %s %j', async (id, path, part) => {
+		state['/stats'] = {
+			top_queried_domains: [],
+			top_blocked_domains: [],
+			top_clients: [],
+			top_upstreams_responses: [],
+			top_upstreams_avg_time: [],
+		};
+		expect(await run(id)).toBeTruthy();
+		state[path] = { ...state[path], ...part };
+		expect(await thrown(id)).toMatchObject({ status: 502 });
+	});
+	it('takes null for an empty list, as the server gives it', async () => {
+		state['/dns_info'] = {
+			...DNS,
+			fallback_dns: null,
+			local_ptr_upstreams: null,
+		};
+		expect(await run('dns.getSettings')).toMatchObject({
+			fallback_dns: [],
+			local_ptr_upstreams: [],
+		});
+		state['/clients'] = { clients: null, auto_clients: null };
+		expect([await run('clients.list'), await run('clients.listSeen')]).toEqual([
+			{ total: 0, clients: [] },
+			{ total: 0, clients: [] },
+		]);
+		state['/dhcp/interfaces'] = {};
+		expect(await run('dhcp.listInterfaces')).toEqual({ interfaces: [] });
+	});
+	it('changes nothing when the present values cannot be read, and says when a change went out before', async () => {
+		state['/dns_info'] = { ...DNS, upstream_dns: '9.9.9.9' };
+		await refused(
+			'dns.updateSettings',
+			{ upstream_dns: ['1.1.1.1'] },
+			'the current values could not be read',
+		);
+		state['/access/list'] = {
+			allowed_clients: null,
+			disallowed_clients: null,
+			blocked_hosts: [],
+		};
+		changes['POST /access/set'] = () =>
+			void (state['/access/list'] = {
+				allowed_clients: 'x',
+				disallowed_clients: null,
+				blocked_hosts: [],
+			});
+		await unclear(
+			'access.updateSettings',
+			{ blocked_hosts: ['version.bind'] },
+			'this was accepted, but the current values could not be read',
+		);
+	});
+});
+
+test('declares the names that other operations need', async () => {
+	state['/access/list'] = {
+		allowed_clients: ['10.0.0.5'],
+		disallowed_clients: null,
+		blocked_hosts: [],
+	};
+	const access = outputs['access.getSettings'].parse(
+		await run('access.getSettings'),
+	);
+	const allowed: (string | number)[] | null | undefined =
+		access.allowed_clients;
+	const name: string | number | null | undefined = outputs[
+		'encryption.getStatus'
+	].parse(await run('encryption.getStatus')).server_name;
+	expect([allowed, name]).toEqual([['10.0.0.5'], 'dns.example.org']);
+	expect([
+		outputs['access.getSettings'].safeParse({
+			...access,
+			disallowed_clients: 7,
+		}).success,
+		outputs['encryption.getStatus'].safeParse({
+			enabled: true,
+			server_name: {},
+		}).success,
+	]).toEqual([false, false]);
 });

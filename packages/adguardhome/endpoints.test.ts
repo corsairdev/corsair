@@ -456,4 +456,4 @@ it('uses options only for the default account and refuses a broken key', async (
 const PATHS: Partial<Record<Id, readonly string[]>> = {
 	'encryption.getAppleProfile': ['type'],
 };
-const LISTS: readonly Id[] = ['rules.list', 'access.getSettings'];
+const LISTS: readonly Id[] = ['rules.list'];

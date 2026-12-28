@@ -29,7 +29,9 @@ await corsair.adguardhome.api.access.getSettings({});
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `blocked_hosts` | `(string \| number)[]` | Yes | — |
+| `blocked_hosts` | `(string \| number)[] \| null` | No | — |
+| `allowed_clients` | `(string \| number)[] \| null` | No | — |
+| `disallowed_clients` | `(string \| number)[] \| null` | No | — |
 
 
 
@@ -39,7 +41,7 @@ await corsair.adguardhome.api.access.getSettings({});
 
 `access.updateSettings`
 
-Changes which clients may use the DNS server and which names nobody may ask for. As soon as allowed_clients holds one, ALL OTHERS ARE SHUT OUT. Emptied, EVERYBODY who reaches the server may use it. A list replaces the present one, and fields left out stay.
+Changes which clients may use the DNS server and which names nobody may ask for. As soon as allowed_clients holds one, ALL OTHERS ARE SHUT OUT. Emptied, EVERYBODY who reaches the server may use it, except disallowed_clients. A list replaces the present one, and fields left out stay.
 
 **Risk:** `destructive`
 
@@ -802,7 +804,7 @@ await corsair.adguardhome.api.dhcp.removeStaticLease({ mac: '00:20:e0:3b:13:af' 
 
 `dhcp.updateSettings`
 
-Switches the DHCP server on or off, or changes its interface, range or lease time. Fields left out stay, but fixed addresses that are not in a new network are LOST FOR GOOD, which needs drop_static_leases true. When the server cannot start, the settings from before are put back. Switched off, devices lose their network when no other DHCP server runs.
+Switches the DHCP server on or off, or changes its interface, range or lease time. Fields left out stay, but fixed addresses that are not in a new network are LOST FOR GOOD, which needs drop_static_leases true. When the server cannot start, the plugin tries to put the settings from before back, and says whether that worked. Switched off, devices lose their network when no other DHCP server runs.
 
 **Risk:** `destructive`
 
@@ -1050,7 +1052,7 @@ await corsair.adguardhome.api.dns.testUpstreams({
 
 `dns.updateSettings`
 
-Changes the DNS settings for the whole network. Fields left out stay, a list replaces the present one. New upstream servers are tried first, and one that does not answer is refused. So is AdGuard Home itself, and a server that asks it, such as a router that uses it: names would go round in a circle and NOBODY COULD OPEN ANYTHING. The new ones are tried again afterwards, and the settings from before put back when they do not answer.
+Changes the DNS settings for the whole network. Fields left out stay, a list replaces the present one. New upstream servers are tried first, and one that does not answer is refused. So is AdGuard Home itself, and a server that asks it, such as a router that uses it: names would go round in a circle and NOBODY COULD OPEN ANYTHING. The new ones are tried again afterwards. When they do not answer, the plugin tries to put the settings from before back, and says whether that worked.
 
 **Risk:** `destructive`
 
@@ -1062,7 +1064,7 @@ await corsair.adguardhome.api.dns.updateSettings({ upstream_timeout: 10 });
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `upstream_dns` | `string[]` | No | Servers that resolve names, such as 9.9.9.9, tls://dns.quad9.net or https://dns.quad9.net/dns-query. [/lan/]192.168.1.1 asks a server only for names below lan. AdGuard Home itself, or a router that asks it, makes a circle and is refused. They replace the present ones |
+| `upstream_dns` | `string[]` | No | Servers that resolve names, such as 9.9.9.9, tls://dns.quad9.net or https://dns.quad9.net/dns-query. [/lan/]192.168.1.1 asks a server only for names below lan. AdGuard Home itself, or a router that asks it, makes a circle and is refused. It is known by its addresses and by server_name of encryption.getStatus, not by other names or in an sdns:// stamp, and a server only for some domains is not asked whether it makes a circle. They replace the present ones |
 | `fallback_dns` | `string[]` | No | Servers to ask when none of the others answers. They replace the present ones |
 | `bootstrap_dns` | `string[]` | No | Servers, by IP address, that find the address of upstream servers with a name. They replace the present ones |
 | `upstream_mode` | `load_balance \| parallel \| fastest_addr` | No | load_balance prefers the fastest server, parallel asks all at once, fastest_addr tries all addresses of a name and gives the fastest |
@@ -1202,6 +1204,7 @@ await corsair.adguardhome.api.encryption.getStatus({});
 | `force_https` | `boolean \| number \| string \| null` | No | — |
 | `private_key_saved` | `boolean \| number \| string \| null` | No | — |
 | `serve_plain_dns` | `boolean \| number \| string \| null` | No | — |
+| `server_name` | `string \| number \| null` | No | — |
 
 
 
@@ -1717,9 +1720,9 @@ await corsair.adguardhome.api.queries.list({});
   time?: string | number | null,
   name?: string | number | null,
   type?: string | number | null,
-  client_name?: string | number | null,
   elapsed_ms?: number | string | null,
   upstream?: string | number | null,
+  client_name?: string | number | null,
   rules?: {
     filter_list_id?: number | string | null,
     text?: string | number | null

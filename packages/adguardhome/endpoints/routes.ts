@@ -22,7 +22,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'destructive',
 		description:
-			'Changes the DNS settings for the whole network. Fields left out stay, a list replaces the present one. New upstream servers are tried first, and one that does not answer is refused. So is AdGuard Home itself, and a server that asks it, such as a router that uses it: names would go round in a circle and NOBODY COULD OPEN ANYTHING. The new ones are tried again afterwards, and the settings from before put back when they do not answer.',
+			'Changes the DNS settings for the whole network. Fields left out stay, a list replaces the present one. New upstream servers are tried first, and one that does not answer is refused. So is AdGuard Home itself, and a server that asks it, such as a router that uses it: names would go round in a circle and NOBODY COULD OPEN ANYTHING. The new ones are tried again afterwards. When they do not answer, the plugin tries to put the settings from before back, and says whether that worked.',
 	},
 	'protection.enable': {
 		method: 'POST',
@@ -153,7 +153,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'destructive',
 		description:
-			'Switches the DHCP server on or off, or changes its interface, range or lease time. Fields left out stay, but fixed addresses that are not in a new network are LOST FOR GOOD, which needs drop_static_leases true. When the server cannot start, the settings from before are put back. Switched off, devices lose their network when no other DHCP server runs.',
+			'Switches the DHCP server on or off, or changes its interface, range or lease time. Fields left out stay, but fixed addresses that are not in a new network are LOST FOR GOOD, which needs drop_static_leases true. When the server cannot start, the plugin tries to put the settings from before back, and says whether that worked. Switched off, devices lose their network when no other DHCP server runs.',
 	},
 	'dhcp.findServers': {
 		method: 'POST',
@@ -389,7 +389,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'destructive',
 		description:
-			'Changes which clients may use the DNS server and which names nobody may ask for. As soon as allowed_clients holds one, ALL OTHERS ARE SHUT OUT. Emptied, EVERYBODY who reaches the server may use it. A list replaces the present one, and fields left out stay.',
+			'Changes which clients may use the DNS server and which names nobody may ask for. As soon as allowed_clients holds one, ALL OTHERS ARE SHUT OUT. Emptied, EVERYBODY who reaches the server may use it, except disallowed_clients. A list replaces the present one, and fields left out stay.',
 	},
 	'services.list': {
 		method: 'GET',

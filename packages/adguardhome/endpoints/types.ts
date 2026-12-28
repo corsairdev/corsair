@@ -131,7 +131,7 @@ export const adguardhomeEndpointInputSchemas = {
 				.max(100)
 				.optional()
 				.describe(
-					'Servers that resolve names, such as 9.9.9.9, tls://dns.quad9.net or https://dns.quad9.net/dns-query. [/lan/]192.168.1.1 asks a server only for names below lan. AdGuard Home itself, or a router that asks it, makes a circle and is refused. They replace the present ones',
+					'Servers that resolve names, such as 9.9.9.9, tls://dns.quad9.net or https://dns.quad9.net/dns-query. [/lan/]192.168.1.1 asks a server only for names below lan. AdGuard Home itself, or a router that asks it, makes a circle and is refused. It is known by its addresses and by server_name of encryption.getStatus, not by other names or in an sdns:// stamp, and a server only for some domains is not asked whether it makes a circle. They replace the present ones',
 				),
 			fallback_dns: z
 				.array(line)
@@ -1306,9 +1306,9 @@ export const adguardhomeEndpointOutputSchemas = {
 				time: text.nullish(),
 				name: text.nullish(),
 				type: text.nullish(),
-				client_name: text.nullish(),
 				elapsed_ms: count.nullish(),
 				upstream: text.nullish(),
+				client_name: text.nullish(),
 				rules: z
 					.array(
 						z.looseObject({
@@ -1393,6 +1393,7 @@ export const adguardhomeEndpointOutputSchemas = {
 		force_https: flag.nullish(),
 		private_key_saved: flag.nullish(),
 		serve_plain_dns: flag.nullish(),
+		server_name: text.nullish(),
 	}),
 	'dhcp.getStatus': z.looseObject({
 		interface_name: text.nullish(),
@@ -1767,7 +1768,11 @@ export const adguardhomeEndpointOutputSchemas = {
 			.nullish(),
 		unreadable: z.array(text).nullish(),
 	}),
-	'access.getSettings': z.looseObject({ blocked_hosts: z.array(text) }),
+	'access.getSettings': z.looseObject({
+		blocked_hosts: z.array(text).nullish(),
+		allowed_clients: z.array(text).nullish(),
+		disallowed_clients: z.array(text).nullish(),
+	}),
 	'access.updateSettings': z.looseObject({
 		allowed_clients: z.array(text).nullish(),
 		disallowed_clients: z.array(text).nullish(),

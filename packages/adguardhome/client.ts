@@ -12,6 +12,7 @@ import {
 	given,
 	hours,
 	isHidden,
+	isRecord,
 	list,
 	open,
 	query,
@@ -21,6 +22,7 @@ import {
 	stats,
 	strings,
 	tidy,
+	Unreadable,
 	upstreamAddress,
 } from './shapes';
 import type { Problem, Raw, Route, Target } from './transport';
@@ -142,7 +144,7 @@ const SAYS: readonly [says: RegExp, meaning: string][] = [
 
 // The body of a failed reply can be anything.
 function problem(status: number, body: Raw): Problem {
-	const { message } = record(body);
+	const { message } = Object(body);
 	const said =
 		typeof body === 'string'
 			? body
@@ -169,7 +171,13 @@ export async function send(resolved: string, id: Id, args: Loose) {
 	const tools = new Tools(id, (sent, route) =>
 		run(id, { ...routes[id], ...route }, target, sent, problem),
 	);
-	const work = async () => tidy(await perform(id, args, tools));
+	const work = async () => {
+		try {
+			return tidy(await perform(id, args, tools));
+		} catch (error) {
+			throw error instanceof Unreadable ? tools.odd() : error;
+		}
+	};
 	if (routes[id].riskLevel === 'read') return work();
 	// Most changes send the settings of their kind back whole.
 	return inTurn([JSON.stringify([base, id.split('.')[0]])], work);
@@ -212,6 +220,21 @@ class Tools {
 		);
 	}
 
+	/** What the server sent cannot be read. */
+	odd(): never {
+		const { method, riskLevel } = routes[this.id];
+		if (this.changed || riskLevel !== 'read')
+			this.stop('the current values could not be read');
+		throw fault(this.id, method, 502, 'the answer could not be read.');
+	}
+
+	/** A reply, or a part of it, with the fields that are always there. */
+	fields(value: Raw, ...names: string[]): Loose {
+		return isRecord(value) && names.every((name) => name in value)
+			? value
+			: this.odd();
+	}
+
 	/** The change went out, and nobody knows how it ended. */
 	unsure(why: string): never {
 		throw new AdGuardHomeAPIError(
@@ -235,24 +258,18 @@ class Tools {
 	}
 
 	/** Reads a record, and makes sure that the fields are there that would be sent back. */
-	async record(path: string, ...fields: string[]) {
-		const found = record(await this.read(path));
-		if (!fields.every((name) => name in found))
-			this.stop('the current values could not be read');
-		return found;
+	async record(path: string, ...names: string[]) {
+		return this.fields(await this.read(path), ...names);
+	}
+
+	/** Reads a reply that is a list itself, which is never null. */
+	replied(value: Raw) {
+		return Array.isArray(value) ? list(value) : this.odd();
 	}
 
 	/** Reads a list. The server gives null for an empty one. */
 	rows(value: Raw) {
-		if (
-			value !== null &&
-			(!Array.isArray(value) ||
-				value.some(
-					(one) => !one || typeof one !== 'object' || Array.isArray(one),
-				))
-		)
-			this.stop('the current values could not be read');
-		return list(value);
+		return value === undefined ? this.odd() : list(value);
 	}
 
 	/** Sends a change that the server answers with nothing, or with OK. */
@@ -405,8 +422,6 @@ async function changeRules(id: Id, args: Loose, tools: Tools) {
 			'/filtering/status',
 			'user_rules',
 		);
-		if (user_rules !== null && !Array.isArray(user_rules))
-			tools.stop('the current rules could not be read');
 		return strings(user_rules);
 	};
 	const now = await look();
@@ -466,8 +481,6 @@ async function changeServices(id: Id, args: Loose, tools: Tools) {
 			'ids',
 			'schedule',
 		);
-		if (ids !== null && !Array.isArray(ids))
-			tools.stop('the current values could not be read');
 		return { ids: strings(ids), schedule: record(schedule) };
 	};
 	const chosen = strings(args.services);
@@ -514,7 +527,7 @@ const isRewrite = (domain: Raw, answer: Raw) => (one: Loose) =>
 
 async function changeRewrite(id: Id, args: Loose, tools: Tools) {
 	const { domain, answer } = args;
-	const all = async () => tools.rows(await tools.read('/rewrite/list'));
+	const all = async () => tools.replied(await tools.read('/rewrite/list'));
 	const now = await all();
 	const same = now.filter(isRewrite(domain, answer));
 	const [found] = same;
@@ -631,6 +644,15 @@ const ownAddresses = (value: Raw) =>
 		),
 	);
 
+/** The setting with the port on which AdGuard Home answers itself, for each kind of address, and the usual port of that kind. */
+const LISTENERS: Record<string, [own: string, usual: number]> = {
+	udp: ['dns_port', 53],
+	tcp: ['dns_port', 53],
+	tls: ['port_dns_over_tls', 853],
+	quic: ['port_dns_over_quic', 853],
+	https: ['port_https', 443],
+	h3: ['port_https', 443],
+};
 /** The servers of one entry, which can begin with the domains that it is for. */
 function servers(entry: string) {
 	const [, domains, rest = ''] = /^\s*(\[\/[^\]]*\])?(.*)$/s.exec(entry) ?? [];
@@ -638,16 +660,17 @@ function servers(entry: string) {
 		.split(/\s+/)
 		.filter((one) => one && one !== '#')
 		.map((address) => {
-			const [, scheme = 'udp', name = '', port = 53] = isIP(address)
+			const [, scheme = 'udp', name = '', given] = isIP(address)
 				? [, , address]
 				: (/^(?:([a-z\d+]+):\/\/)?(?:[^/?#]*@)?(\[[^\]]*\]|[^:/?#]*)(?::(\d+))?/i.exec(
 						address,
 					) ?? []);
+			const [own, port] = LISTENERS[scheme.toLowerCase()] ?? [];
 			return {
 				address,
-				host: idOf(name.replace(/^\[|\]$/g, '')),
-				port: Number(port),
-				plain: /^(udp|tcp)$/i.test(scheme),
+				host: idOf(name.replace(/^\[|\]$/g, '')).replace(/\.$/, ''),
+				port: Number(given ?? port),
+				own,
 				forAll: !domains,
 			};
 		});
@@ -695,15 +718,22 @@ const alone = (entries: string[]) =>
 async function noCircle(entries: string[], tools: Tools) {
 	const fresh = entries.filter((one) => !isNote(one));
 	if (!fresh.length) return [];
-	const { dns_addresses, dns_port } = await tools.record(
-		'/status',
-		'dns_addresses',
-	);
+	const [{ dns_addresses, dns_port }, { enabled, server_name, ...encrypted }] =
+		await Promise.all([
+			tools.record('/status', 'dns_addresses', 'dns_port'),
+			tools.record('/tls/status', 'enabled'),
+		]);
 	const own = ownAddresses(dns_addresses);
-	// Another resolver can run on the same machine, on a port of its own.
-	const itself = ({ host, port, plain }: ReturnType<typeof servers>[number]) =>
-		(host === 'localhost' || within(HERE, host) || own.includes(host)) &&
-		(!plain || port === Number(dns_port ?? 53));
+	const ports: Loose = { ...(enabled === true && encrypted), dns_port };
+	// Another resolver can run on the same machine, on a port of its own. The name in the certificate is the one of AdGuard Home.
+	const itself = ({
+		host,
+		port,
+		own: listener = '',
+	}: ReturnType<typeof servers>[number]) =>
+		(host !== '' && host === name(server_name)) ||
+		((host === 'localhost' || within(HERE, host) || own.includes(host)) &&
+			port === ports[listener]);
 	const circle =
 		'so names would go round in a circle and nobody could open anything any more';
 	if (fresh.flatMap(servers).some(itself))
@@ -921,7 +951,7 @@ async function testUpstreams(args: Loose, tools: Tools) {
 		{ whole: true },
 	);
 	return {
-		results: Object.entries(record(reply)).map(([address, said]) => ({
+		results: Object.entries(tools.fields(reply)).map(([address, said]) => ({
 			address: upstreamAddress(address),
 			answers: said === 'OK',
 			...(said !== 'OK' && {
@@ -931,6 +961,13 @@ async function testUpstreams(args: Loose, tools: Tools) {
 	};
 }
 
+const RANKINGS = [
+	'top_queried_domains',
+	'top_blocked_domains',
+	'top_clients',
+	'top_upstreams_responses',
+	'top_upstreams_avg_time',
+];
 const OWN = [
 	'filtering_enabled',
 	'safebrowsing_enabled',
@@ -1395,8 +1432,9 @@ async function perform(id: Id, args: Loose, tools: Tools): Promise<Raw> {
 		case 'server.getStatus':
 			return getStatus(tools);
 		case 'server.checkForUpdate': {
-			const { disabled, ...rest } = record(
+			const { disabled, ...rest } = tools.fields(
 				await call({ recheck_now: true }, { body: 'json' }),
+				'disabled',
 			);
 			return { ...rest, updates_from_outside: disabled };
 		}
@@ -1427,13 +1465,15 @@ async function perform(id: Id, args: Loose, tools: Tools): Promise<Raw> {
 			);
 		}
 		case 'filtering.getSettings': {
-			const found = await tools.record(
-				'/filtering/status',
-				'enabled',
-				'interval',
-			);
 			const { enabled, interval, filters, whitelist_filters, user_rules } =
-				found;
+				await tools.record(
+					'/filtering/status',
+					'enabled',
+					'interval',
+					'filters',
+					'whitelist_filters',
+					'user_rules',
+				);
 			return {
 				enabled,
 				interval_hours: interval,
@@ -1461,7 +1501,7 @@ async function perform(id: Id, args: Loose, tools: Tools): Promise<Raw> {
 			};
 		}
 		case 'filtering.checkDomain': {
-			const { rules, ...rest } = record(await call(args));
+			const { rules, ...rest } = tools.fields(await call(args), 'reason');
 			return { ...rest, ...(list(rules).length && { rules }) };
 		}
 		case 'lists.list': {
@@ -1491,7 +1531,10 @@ async function perform(id: Id, args: Loose, tools: Tools): Promise<Raw> {
 		case 'rules.remove':
 			return changeRules(id, args, tools);
 		case 'services.list': {
-			const { blocked_services } = record(await call({}));
+			const { blocked_services } = tools.fields(
+				await call({}),
+				'blocked_services',
+			);
 			const { ids } = await tools.record('/blocked_services/get', 'ids');
 			const all = tools
 				.rows(blocked_services)
@@ -1513,7 +1556,7 @@ async function perform(id: Id, args: Loose, tools: Tools): Promise<Raw> {
 			return { total, services: items };
 		}
 		case 'services.getBlocked': {
-			const { ids, schedule } = record(await call({}));
+			const { ids, schedule } = tools.fields(await call({}), 'ids', 'schedule');
 			return { services: strings(ids), schedule: open(schedule) };
 		}
 		case 'services.block':
@@ -1551,7 +1594,7 @@ async function perform(id: Id, args: Loose, tools: Tools): Promise<Raw> {
 				},
 			);
 		case 'rewrites.list': {
-			const all = tools.rows(await call({}));
+			const all = tools.replied(await call({}));
 			const { enabled } = await tools.record('/rewrite/settings', 'enabled');
 			const { total, items } = page(all, args, (one) => [
 				one.domain,
@@ -1570,7 +1613,7 @@ async function perform(id: Id, args: Loose, tools: Tools): Promise<Raw> {
 				() => tools.done({ enabled: args.enabled }),
 			);
 		case 'clients.list': {
-			const { clients } = record(await call({}));
+			const { clients } = tools.fields(await call({}), 'clients');
 			const { total, items } = page(tools.rows(clients), args, (one) => [
 				one.name,
 				...strings(one.ids),
@@ -1579,7 +1622,7 @@ async function perform(id: Id, args: Loose, tools: Tools): Promise<Raw> {
 			return { total, clients: items.map(client) };
 		}
 		case 'clients.listSeen': {
-			const { auto_clients } = record(await call({}));
+			const { auto_clients } = tools.fields(await call({}), 'auto_clients');
 			const { total, items } = page(tools.rows(auto_clients), args, (one) => [
 				one.name,
 				one.ip,
@@ -1596,7 +1639,7 @@ async function perform(id: Id, args: Loose, tools: Tools): Promise<Raw> {
 		case 'clients.find': {
 			const ids = strings(args.ids);
 			const found = tools
-				.rows(await call({ clients: ids.map((one) => ({ id: one })) }))
+				.replied(await call({ clients: ids.map((one) => ({ id: one })) }))
 				.flatMap((one) => Object.entries(one));
 			return {
 				clients: found.map(([asked, value]) => {
@@ -1624,7 +1667,15 @@ async function perform(id: Id, args: Loose, tools: Tools): Promise<Raw> {
 		case 'clients.delete':
 			return changeClient(id, args, tools);
 		case 'dns.getSettings':
-			return dns(record(await call({})));
+			return dns(
+				tools.fields(
+					await call({}),
+					'upstream_dns',
+					'bootstrap_dns',
+					'fallback_dns',
+					'local_ptr_upstreams',
+				),
+			);
 		case 'dns.updateSettings':
 			return changeDns(args, tools);
 		case 'dns.testUpstreams':
@@ -1637,9 +1688,9 @@ async function perform(id: Id, args: Loose, tools: Tools): Promise<Raw> {
 		case 'access.updateSettings':
 			return changeAccess(args, tools);
 		case 'dhcp.getStatus':
-			return dhcp(record(await call({})));
+			return dhcp(tools.fields(await call({}), 'enabled', 'v4', 'v6'));
 		case 'dhcp.listInterfaces':
-			return { interfaces: Object.values(record(await call({}))) };
+			return { interfaces: list(Object.values(tools.fields(await call({})))) };
 		case 'dhcp.findServers':
 			return call({ interface: args.interface_name });
 		case 'dhcp.updateSettings':
@@ -1659,19 +1710,17 @@ async function perform(id: Id, args: Loose, tools: Tools): Promise<Raw> {
 			return null;
 		}
 		case 'queries.list': {
-			const { data, oldest } = record(
+			const { data, oldest } = tools.fields(
 				await call({ limit: 50, ...given(args) }),
+				'data',
 			);
-			return {
-				queries: Array.isArray(data)
-					? data.map((one) => query(record(one)))
-					: data,
-				older_than: oldest,
-			};
+			return { queries: list(data).map(query), older_than: oldest };
 		}
 		case 'queries.getSettings':
 		case 'stats.getSettings':
-			return settings(record(await call({})));
+			return settings(
+				tools.fields(await call({}), 'enabled', 'interval', 'ignored'),
+			);
 		case 'queries.updateSettings':
 			return changeKeeping('/querylog/config', args, tools);
 		case 'stats.updateSettings':
@@ -1679,11 +1728,12 @@ async function perform(id: Id, args: Loose, tools: Tools): Promise<Raw> {
 		case 'stats.get': {
 			const { recent_hours, top = 10 } = args;
 			const all = stats(
-				record(
+				tools.fields(
 					await call(
 						recent_hours === undefined ? {} : { recent: hours(recent_hours) },
 						{ query: ['recent'] },
 					),
+					...RANKINGS,
 				),
 			);
 			return Object.fromEntries(
@@ -1696,7 +1746,7 @@ async function perform(id: Id, args: Loose, tools: Tools): Promise<Raw> {
 			);
 		}
 		case 'encryption.getStatus':
-			return certificate(record(await call({})));
+			return certificate(tools.fields(await call({}), 'enabled'));
 		default:
 			return call(args);
 	}
