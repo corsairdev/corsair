@@ -118,6 +118,19 @@ it('takes the request examples in the reference', () => {
 		expect([id, input.safeParse(args).error?.issues]).toEqual([id, undefined]);
 	}
 });
+it('takes arguments again that a framework has parsed already', () => {
+	const all = [
+		...examples.requests,
+		...cases.map((c): [string, Json] => [c.id, c.args]),
+	];
+	for (const [id, args] of all) {
+		const { input } = endpointSchemas[id as keyof typeof endpointSchemas];
+		expect([id, input.safeParse(input.parse(args)).error?.issues]).toEqual([
+			id,
+			undefined,
+		]);
+	}
+});
 
 it('refuses a malformed token before a request and never repeats it', async () => {
 	const spy = mock();
@@ -237,6 +250,10 @@ it('takes any answer to a new quote status for done, unless it names an error', 
 			'{"detail":"private"}',
 			'{"success":false}',
 			'{"status":"failed"}',
+			'{"message":"Not saved"}',
+			'{"code":403,"message":"x"}',
+			'{"data":{"message":"Not saved"}}',
+			'Error: permission denied',
 			'<html>',
 		]) {
 			mock().mockResolvedValueOnce(new Response(body));
@@ -329,6 +346,7 @@ it('does not return a refusal inside a 200 as a record', async () => {
 			[{ success: false }, 400],
 			[{ error: { code: 'no_stock', message: 'private' } }, 400],
 			[{ status: 'error', message: 'private' }, 400],
+			[{ status: 'failed' }, 400],
 		] as const) {
 			mock().mockResolvedValueOnce(Response.json(body));
 			const error = await refusal(c);
@@ -626,7 +644,15 @@ it('reads a reply the reference does not show', async () => {
 		(c) => byId[c.id]!.open && !byId[c.id]!.tells && !c.before,
 	)!;
 	const good = [
-		...['', '{}', 'true', '{"id":7}', '{"message":"Successfully updated"}'],
+		...[
+			'',
+			'{}',
+			'true',
+			'{"id":7}',
+			'{"message":"Successfully updated"}',
+			'{"detail":"Successfully updated"}',
+			'{"id":9,"name":"Error"}',
+		],
 		...[
 			'{"success":true}',
 			'{"success":true,"data":null}',
@@ -663,6 +689,10 @@ it('reads a reply the reference does not show', async () => {
 			'in a way it does not document. Check the outcome before retrying',
 		);
 	}
+	mock().mockResolvedValueOnce(
+		Response.json({ message: 'Saved', status: 'error', success: true }),
+	);
+	await expect(call(change.id, change.args)).rejects.toThrow(change.id);
 	mock().mockResolvedValueOnce(new Response('Successfully created'));
 	expect(await call(change.id, change.args)).toEqual({
 		message: 'Successfully created',

@@ -84,16 +84,15 @@ const hint = (value: Unchecked) =>
 const REFUSAL = ['success', 'status', 'error', 'errors', 'code', 'message'];
 // A 200 can still hold a refusal: success is false, or there is nothing but an
 // error in it. An error beside a record belongs to that record.
-function saysNo(value: Unchecked, empty = false) {
+function saysNo(value: Unchecked, empty = false, chosen = false) {
 	if (!value || typeof value !== 'object' || Array.isArray(value)) return false;
 	if ('success' in value && typeof value.success === 'boolean')
 		return !value.success;
 	const bare = Object.keys(value).every((k) => REFUSAL.includes(k));
-	// {"status":"error","message":"..."} refuses. A status alone can be the one field that
-	// somebody asked for.
+	// {"status":"error","message":"..."} refuses. A record can have a status of its own.
 	if (
 		bare &&
-		Object.keys(value).length > 1 &&
+		!chosen &&
 		'status' in value &&
 		/^(error|fail\w*|denied|refused)$/i.test(String(value.status))
 	)
@@ -144,7 +143,12 @@ function saysItWorked(value: Unchecked): boolean {
 		[status, code].some((n) => Number(n) >= 400)
 	)
 		return false;
-	if (typeof message === 'string' && FAILED.test(message)) return false;
+	if (
+		[status, message].some(
+			(item) => typeof item === 'string' && FAILED.test(item),
+		)
+	)
+		return false;
 	// Django puts its errors there.
 	if (typeof detail === 'string' && !saysItWorked(detail)) return false;
 	// A frame promises a record. An empty one is only fine beside a clear yes.
@@ -160,13 +164,11 @@ function saysItWorked(value: Unchecked): boolean {
 	if (Object.keys(record).length)
 		return (
 			!blank(record) &&
-			!Object.values(record).some(
-				(item) =>
-					typeof item === 'string' &&
-					/^(error|fail\w*|denied|rejected|refused)$/i.test(item),
+			!['result', 'state', 'outcome'].some((name) =>
+				/^(error|fail\w*|denied|rejected|refused)$/i.test(String(record[name])),
 			)
 		);
-	const words = [status, message]
+	const words = [status, message, detail]
 		.filter((item) => typeof item === 'string' && item)
 		.join(' ');
 	return (
@@ -196,7 +198,12 @@ function saysDone(value: Unchecked, route: Route): boolean {
 		return (
 			!['error', 'errors', 'detail'].some((name) => at(value, name)) &&
 			at(value, 'success') !== false &&
-			!/^(error|fail\w*)$/i.test(String(at(value, 'status')))
+			!/^(error|fail\w*)$/i.test(String(at(value, 'status'))) &&
+			!(Number(at(value, 'code')) >= 400) &&
+			!/\b(not?|unable|fail\w*|error\w*|invalid|denied|forbidden|cannot)\b|n['’]t\b/i.test(
+				String(at(value, 'message') ?? ''),
+			) &&
+			(!at(value, 'data') || saysDone(at(value, 'data'), route))
 		);
 	if (route.open) {
 		const all = Array.isArray(value) ? value : [value];
@@ -444,7 +451,8 @@ export async function send(
 			value = { message: text.trim() };
 		else malformed = true;
 	}
-	const refused = response.ok && saysNo(value, route.empty);
+	const refused =
+		response.ok && saysNo(value, route.empty, args.fields !== undefined);
 	if (!response.ok || refused) {
 		// Its reference says 401, but Clientify answers 404 when it finds no key.
 		const status = refused
