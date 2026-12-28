@@ -15,10 +15,10 @@ import {
 } from './manifest';
 import { inputSchema, outputSchema } from './openapi-schema';
 import {
-	askRefusal,
 	carriedSecrets,
 	encodePerplexityAiPathValue,
 	issueLocation,
+	readingRefusal,
 } from './operations';
 
 jest.mock('corsair/http', () => ({
@@ -109,14 +109,14 @@ const meta = plugin.endpointMeta as Record<
 
 describe('generated catalog', () => {
 	it('covers every generated operation once, beside chat.completions', () => {
-		expect(generatedIds).toHaveLength(47);
+		expect(generatedIds).toHaveLength(49);
 		expect([...perplexityAiOperationIds].sort()).toEqual(generatedIds);
 		const nested = Object.entries(perplexityAiGeneratedEndpointsNested).flatMap(
 			([group, ops]) => Object.keys(ops).map((op) => `${group}.${op}`),
 		);
 		expect(nested.sort()).toEqual(generatedIds);
-		expect(Object.keys(meta)).toHaveLength(48);
-		expect(Object.keys(plugin.endpointSchemas ?? {})).toHaveLength(48);
+		expect(Object.keys(meta)).toHaveLength(50);
+		expect(Object.keys(plugin.endpointSchemas ?? {})).toHaveLength(50);
 		expect(meta['chat.completions']?.riskLevel).toBe('read');
 	});
 
@@ -150,8 +150,15 @@ describe('generated catalog', () => {
 			'monitors.delete',
 			'skills.delete',
 		]);
-		for (const id of ['agent.ask', 'search.web', 'context.fetch'])
+		for (const id of [
+			'agent.ask',
+			'agent.getAnswer',
+			'search.web',
+			'context.fetch',
+		])
 			expect([id, meta[id]?.riskLevel]).toEqual([id, 'read']);
+		// It only reads the web, but starts a paid job that Perplexity keeps.
+		expect(meta['agent.research']?.riskLevel).toBe('write');
 	});
 });
 
@@ -202,7 +209,7 @@ describe('requests', () => {
 	});
 
 	it('waits long enough for answers, files and slow pages', async () => {
-		await call('agent.ask', { input: 'x', effort: 'medium' });
+		await call('agent.ask', { input: 'x', effort: 'low' });
 		expect(lastRequest().config.TIMEOUT).toBe(300_000);
 		await call('context.fetch', {
 			urls: ['https://example.com'],
@@ -309,15 +316,20 @@ describe('requests', () => {
 });
 
 describe('agent.ask', () => {
-	it.each(['fast', 'low', 'medium', 'low@2026-10-16.0'])(
-		'takes effort %s',
-		(effort) => {
-			expect(
-				inputSchema('agent.ask').safeParse({ input: 'x', effort }).success,
-			).toBe(true);
-		},
-	);
+	it.each(['fast', 'low', 'low@2026-10-16.0'])('takes effort %s', (effort) => {
+		expect(
+			inputSchema('agent.ask').safeParse({ input: 'x', effort }).success,
+		).toBe(true);
+	});
 
+	it('sends effort medium to agent.research', async () => {
+		const refused = call('agent.ask', { input: 'x', effort: 'medium' });
+		await expect(refused).rejects.toThrow('agent.research');
+		expect(transport).not.toHaveBeenCalled();
+	});
+});
+
+describe.each(['agent.ask', 'agent.research'])('%s only reads', (id) => {
 	it.each([
 		['effort high', { effort: 'high' }],
 		['effort xhigh', { effort: 'xhigh@latest' }],
@@ -365,14 +377,14 @@ describe('agent.ask', () => {
 		['profile', { profile: { type: 'custom', id: 'p' } }],
 		['multi_agent', { multi_agent: { enabled: true } }],
 	])('refuses %s and names agent.create', async (named, extra) => {
-		const refused = call('agent.ask', { input: 'x', ...extra });
+		const refused = call(id, { input: 'x', ...extra });
 		await expect(refused).rejects.toThrow(named);
 		await expect(refused).rejects.toThrow('agent.create');
 		expect(transport).not.toHaveBeenCalled();
 		// The schema refuses it too, so a check that never reaches the plugin holds as well.
-		expect(
-			inputSchema('agent.ask').safeParse({ input: 'x', ...extra }).success,
-		).toBe(false);
+		expect(inputSchema(id).safeParse({ input: 'x', ...extra }).success).toBe(
+			false,
+		);
 	});
 
 	it('refuses an unknown effort or tool, which could act', () => {
@@ -384,9 +396,9 @@ describe('agent.ask', () => {
 			{ tools: [{ type: 'web_search', type_too: 'browser' }] },
 			{ input: [{ type: 'mcp_call', id: 'c' }] },
 		])
-			expect(
-				inputSchema('agent.ask').safeParse({ input: 'x', ...extra }).success,
-			).toBe(false);
+			expect(inputSchema(id).safeParse({ input: 'x', ...extra }).success).toBe(
+				false,
+			);
 	});
 
 	it('takes the tools that read', () => {
@@ -395,17 +407,20 @@ describe('agent.ask', () => {
 			{ type: 'fetch_url' },
 			{ type: 'finance_search' },
 			{ type: 'people_search' },
-			{ type: 'image_search' },
-			{ type: 'function', name: 'mine', description: 'Mine' },
+			...(id === 'agent.ask'
+				? [
+						{ type: 'image_search' },
+						{ type: 'function', name: 'mine', description: 'Mine' },
+					]
+				: []),
 			{
 				type: 'file_search',
 				namespaces: ['n', { namespace: 'm', permission: 'read' }],
 			},
 		];
-		expect(askRefusal({ effort: 'low', tools })).toBeUndefined();
+		expect(readingRefusal(id, { effort: 'low', tools })).toBeUndefined();
 		expect(
-			inputSchema('agent.ask').safeParse({ input: 'x', effort: 'low', tools })
-				.success,
+			inputSchema(id).safeParse({ input: 'x', effort: 'low', tools }).success,
 		).toBe(true);
 	});
 });

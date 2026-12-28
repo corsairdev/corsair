@@ -14,8 +14,10 @@ export const perplexityAiGeneratedEndpointsNested = {
 		createLiveView: op('agent.createLiveView'),
 		downloadFile: op('agent.downloadFile'),
 		get: op('agent.get'),
+		getAnswer: op('agent.getAnswer'),
 		getChild: op('agent.getChild'),
 		listFiles: op('agent.listFiles'),
+		research: op('agent.research'),
 	},
 	batches: {
 		cancel: op('batches.cancel'),
@@ -84,8 +86,10 @@ export const perplexityAiGeneratedEndpointSchemas = {
 	'agent.createLiveView': schemaEntry('agent.createLiveView'),
 	'agent.downloadFile': schemaEntry('agent.downloadFile'),
 	'agent.get': schemaEntry('agent.get'),
+	'agent.getAnswer': schemaEntry('agent.getAnswer'),
 	'agent.getChild': schemaEntry('agent.getChild'),
 	'agent.listFiles': schemaEntry('agent.listFiles'),
+	'agent.research': schemaEntry('agent.research'),
 	'batches.cancel': schemaEntry('batches.cancel'),
 	'batches.create': schemaEntry('batches.create'),
 	'batches.get': schemaEntry('batches.get'),
@@ -134,12 +138,12 @@ export const perplexityAiGeneratedEndpointSchemas = {
 export const perplexityAiGeneratedEndpointMeta = {
 	'agent.ask': {
 		description:
-			"Ask Perplexity a question and get a researched answer with web sources. Set effort: fast for one fact, low for everyday questions, medium for research over many sources. medium can take minutes: set background true and keep store on, then read the answer with agent.get. It searches and reads the web and can't act on it. Billed per token and per search. Perplexity keeps the answer unless store is false.",
+			"Ask Perplexity a question and get an answer with web sources in seconds. Set effort: fast for one fact, low for everyday questions. It searches and reads the web and can't act on it. For deep research use agent.research. Billed per token and per search. Perplexity keeps the answer unless store is false.",
 		riskLevel: 'read',
 	},
 	'agent.cancel': {
 		description:
-			'Stop an agent run that is still going. It stops shortly after: agent.get then says cancelled. Work already done is billed. A finished run answers 400.',
+			'Stop an agent run that is still going. It stops shortly after: agent.getAnswer then says cancelled. Work already done is billed. A finished run answers 400.',
 		riskLevel: 'write',
 	},
 	'agent.cancelChild': {
@@ -148,8 +152,19 @@ export const perplexityAiGeneratedEndpointMeta = {
 	},
 	'agent.create': {
 		description:
-			'Run a Perplexity agent with any tool. Unlike agent.ask it can open a browser and click or submit on websites, call your Perplexity connectors (such as Slack or GitHub) and outside MCP servers, and run code with internet access; calls to connectors and MCP servers run without asking unless require_approval is "always". effort high, xhigh and ultra bring the browser and the sandbox by themselves. Runs can take many minutes and cost dollars: set background true and keep store on, then poll agent.get. If a call fails without an id, the run may still be going, and Perplexity has no list to find it: don\'t start it again without asking.',
+			'Run a Perplexity agent with any tool. Unlike agent.ask and agent.research it can open a browser and click or submit on websites, call your Perplexity connectors (such as Slack or GitHub) and outside MCP servers, and run code with internet access; calls to connectors and MCP servers run without asking unless require_approval is "always". effort high, xhigh and ultra bring the browser and the sandbox by themselves. Runs can take many minutes and cost dollars, so it comes back at once as a job: wait for the job, or read agent.getAnswer again while status is queued or in_progress. With background false or store false it waits for the answer instead. If a call fails without an id, the run may still be going, and Perplexity has no list to find it: don\'t start it again without asking.',
 		riskLevel: 'destructive',
+		job: {
+			idPath: 'id',
+			status: {
+				op: 'agent.getAnswer',
+				idArg: 'id',
+				statusPath: 'status',
+				done: ['completed'],
+				failed: ['failed', 'incomplete', 'cancelled'],
+			},
+			cancel: { op: 'agent.cancel', idArg: 'id' },
+		},
 	},
 	'agent.createLiveView': {
 		description:
@@ -163,7 +178,12 @@ export const perplexityAiGeneratedEndpointMeta = {
 	},
 	'agent.get': {
 		description:
-			"Get an agent answer by id: its status and output. A background run is finished when status is completed, failed, cancelled or incomplete; until then ask again later and don't send it twice. Answers made with store false can't be read.",
+			"Get the whole record of an agent run by id: every search result with its text, each tool call and the answer. Often over 100,000 characters, so to read an answer use agent.getAnswer. Runs made with store false can't be read.",
+		riskLevel: 'read',
+	},
+	'agent.getAnswer': {
+		description:
+			'Read the answer or report of an agent run by id: its status, the text, the pages it cites and what it cost. answer is null while it is queued or in_progress: ask again later. agent.get has the whole record.',
 		riskLevel: 'read',
 	},
 	'agent.getChild': {
@@ -175,6 +195,22 @@ export const perplexityAiGeneratedEndpointMeta = {
 		description: 'List the files an agent run made in its sandbox and shared.',
 		riskLevel: 'read',
 	},
+	'agent.research': {
+		description:
+			"Do deep research on a question: many searches, reading the pages, then a report with sources. It takes one to several minutes, so it comes back at once as a job: wait for the job, or read agent.getAnswer again while status is queued or in_progress. Don't start it twice. It searches and reads the web and can't act on it. A report usually costs 2 to 30 cents, more with a large model or more steps.",
+		riskLevel: 'write',
+		job: {
+			idPath: 'id',
+			status: {
+				op: 'agent.getAnswer',
+				idArg: 'id',
+				statusPath: 'status',
+				done: ['completed'],
+				failed: ['failed', 'incomplete', 'cancelled'],
+			},
+			cancel: { op: 'agent.cancel', idArg: 'id' },
+		},
+	},
 	'batches.cancel': {
 		description:
 			'Stop a batch. Finished items stay in the output file and are billed.',
@@ -184,6 +220,17 @@ export const perplexityAiGeneratedEndpointMeta = {
 		description:
 			"Run every request in an uploaded JSONL file (files.upload, up to 50,000 lines) within 24 hours. Each line names its model (an effort alone is refused). Each line is billed like its own agent or decisions call, and agent lines can use any tool, a browser and connectors included. batches.cancel stops what hasn't run. A repeated Idempotency-Key returns the first batch.",
 		riskLevel: 'destructive',
+		job: {
+			idPath: 'id',
+			status: {
+				op: 'batches.get',
+				idArg: 'batch_id',
+				statusPath: 'status',
+				done: ['completed'],
+				failed: ['failed', 'expired', 'cancelled'],
+			},
+			cancel: { op: 'batches.cancel', idArg: 'batch_id' },
+		},
 	},
 	'batches.get': {
 		description:
