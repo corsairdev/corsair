@@ -54,6 +54,12 @@ const ASKS: Record<string, string[]> = {
 		'How long did I sleep last night?',
 		'Show my body measurements.',
 	],
+	kalshi: [
+		'Find Kalshi markets on the next Fed rate decision and show the odds.',
+		'Show 30 days of price history for the market on the next Fed rate decision.',
+		'Which of my open positions closes first?',
+		'List my resting orders and how much cash they hold.',
+	],
 	googledrive: [
 		'Find files in my Drive with "budget" in the name.',
 		'Read the Launch plan doc and list its open questions.',

@@ -14,6 +14,7 @@ describe('integrationAsks', () => {
 			'dribbble',
 			'slack',
 			'whoop',
+			'kalshi',
 			'googledrive',
 			'splitwise',
 		]) {
