@@ -30,7 +30,8 @@ it('tells nobody about a plain task or schedule', async () => {
 it('keeps other people out of the plain operations', async () => {
 	const spy = mock();
 	const { tasks, appointments, schedules, jobs } = endpoints;
-	// never, because the input types already refuse these fields.
+	// never, because the input types already refuse these fields. unknown, because each
+	// operation has a reply of its own, and none of these calls gets one.
 	type Operation = (context: typeof ctx, args: never) => Promise<unknown>;
 	const refused: [Operation, object, string][] = [
 		[

@@ -90,16 +90,18 @@ const REFUSAL = ['success', 'status', 'error', 'errors', 'code', 'message'];
 // error in it. An error beside a record belongs to that record.
 function saysNo(value: Unchecked, empty = false) {
 	if (!value || typeof value !== 'object' || Array.isArray(value)) return false;
-	if ('success' in value && typeof value.success === 'boolean')
-		return !value.success;
-	const bare = Object.keys(value).every((k) => REFUSAL.includes(k));
-	// {"status":"error","message":"..."} refuses. A record can have a status of its own.
+	const names = Object.keys(value);
+	const bare = names.every((k) => REFUSAL.includes(k));
+	// {"status":"error","message":"..."} refuses, also beside success: true. A record can
+	// have a status of its own.
 	if (
 		bare &&
 		'status' in value &&
 		/^(error|fail\w*|denied|refused)$/i.test(String(value.status))
 	)
 		return true;
+	if ('success' in value && typeof value.success === 'boolean')
+		return !value.success;
 	const errors = 'errors' in value ? value.errors : undefined;
 	const failed =
 		('error' in value && Boolean(value.error)) ||
@@ -120,13 +122,15 @@ const blank = (value: Unchecked): boolean =>
 	value && typeof value === 'object'
 		? Object.values(value).every(blank)
 		: !value || value === '0';
-function saysItWorked(value: Unchecked): boolean {
+// ids are the IDs in the path. A record that comes back with one of them has a status and
+// a message of its own, which say nothing about the request.
+function saysItWorked(value: Unchecked, ids: readonly string[] = []): boolean {
 	if (value === null || value === true) return true;
 	if (typeof value === 'string')
 		return WORKED.test(value) && !FAILED.test(value);
 	if (typeof value !== 'object') return false;
 	if (Array.isArray(value))
-		return value.every((item) => !blank(item) && saysItWorked(item));
+		return value.every((item) => !blank(item) && saysItWorked(item, ids));
 	// Untrusted JSON: any of these can be missing or of any type.
 	const {
 		status,
@@ -146,7 +150,9 @@ function saysItWorked(value: Unchecked): boolean {
 		[status, code].some((n) => Number(n) >= 400)
 	)
 		return false;
+	const own = !blank(record.id) && ids.includes(String(record.id));
 	if (
+		!own &&
 		[status, message].some(
 			(item) => typeof item === 'string' && FAILED.test(item),
 		)
@@ -155,7 +161,7 @@ function saysItWorked(value: Unchecked): boolean {
 	// Django puts its errors there.
 	if (typeof detail === 'string' && !saysItWorked(detail)) return false;
 	// A frame promises a record. An empty one is only fine beside a clear yes.
-	if (!blank(data)) return saysItWorked(data);
+	if (!blank(data)) return saysItWorked(data, ids);
 	if (
 		success === true ||
 		status === true ||
@@ -166,10 +172,13 @@ function saysItWorked(value: Unchecked): boolean {
 	// {"result":"error"} holds a word and no record.
 	if (Object.keys(record).length)
 		return (
-			!blank(record) &&
-			!['result', 'state', 'outcome'].some((name) =>
-				/^(error|fail\w*|denied|rejected|refused)$/i.test(String(record[name])),
-			)
+			own ||
+			(!blank(record) &&
+				!['result', 'state', 'outcome'].some((name) =>
+					/^(error|fail\w*|denied|rejected|refused)$/i.test(
+						String(record[name]),
+					),
+				))
 		);
 	const words = [status, message, detail]
 		.filter((item) => typeof item === 'string' && item)
@@ -196,19 +205,25 @@ function proves(value: Unchecked, path: string) {
 		!['0', 'false'].includes(String(found))
 	);
 }
-function saysDone(value: Unchecked, route: Route): boolean {
+function saysDone(
+	value: Unchecked,
+	route: Route,
+	ids: readonly string[],
+): boolean {
 	if (route.open) {
 		const all = Array.isArray(value) ? value : [value];
 		const { tells } = route;
 		return (
-			saysItWorked(value) &&
+			saysItWorked(value, ids) &&
 			(!tells ||
 				(all.length > 0 &&
 					all.every((item) => tells.some((path) => proves(item, path)))))
 		);
 	}
 	if (Array.isArray(value) && route.tells)
-		return value.length > 0 && value.every((item) => saysDone(item, route));
+		return (
+			value.length > 0 && value.every((item) => saysDone(item, route, ids))
+		);
 	if (value === null || typeof value !== 'object' || Array.isArray(value))
 		return !route.empty || value === null || value === true;
 	const names = Object.entries(value)
@@ -228,8 +243,6 @@ function plain(value: Unchecked) {
 		.toLowerCase();
 	return /^-?\d{1,15}(\.\d+)?$/.test(text) ? Number(text) : text;
 }
-// Numbers and short codes only. An address or a name stays out of the error.
-const short = (value: Unchecked) => /^[\w.:+-]{1,40}$/.test(String(value));
 /** What was saved, when it isn't what the request asked for. */
 function saved(asked: Unchecked, value: Unchecked, route: Route) {
 	const wanted = Object.entries(route.repeats ?? {}).map(
@@ -248,7 +261,8 @@ function saved(asked: Unchecked, value: Unchecked, route: Route) {
 		)
 			continue;
 		if (!right.some((item) => plain(item) === plain(found)))
-			return short(found) && short(right[0])
+			// Text can be a name that a customer chose. Only numbers and switches are shown.
+			return typeof right[0] !== 'string' && typeof plain(found) === 'number'
 				? path + ' is ' + found + ' and not ' + right[0]
 				: path + ' is not what was asked for';
 	}
@@ -474,7 +488,10 @@ export async function send(
 						", but its reply couldn't be read." +
 						warning,
 		);
-	if (route.riskLevel !== 'read' && !saysDone(value, route))
+	const ids = [...route.path.matchAll(/\{(\w+)\}/g)].map(([, name]) =>
+		String(args[name!]),
+	);
+	if (route.riskLevel !== 'read' && !saysDone(value, route, ids))
 		throw new Error(
 			'Leap CRM answered ' + id + ' in a way it does not document.' + warning,
 		);

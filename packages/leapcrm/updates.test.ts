@@ -131,6 +131,198 @@ it('takes a job back as it was read', async () => {
 		'address[city]': '',
 	});
 });
+it('takes an item back as Leap returned it', async () => {
+	// The reply example in the reference, with its cost as text.
+	const { id, active, category, supplier, ...read } = {
+		id: 331,
+		category_id: 29,
+		name: 'new ladder',
+		unit: '15',
+		unit_cost: '32.00',
+		code: '784dd',
+		description: 'Ladder',
+		selling_price: '35.00',
+		supplier_id: '4',
+		styles: ['Modern'],
+		sizes: ['14'],
+		colors: ['Light green'],
+		active: 1,
+		for_all_trades: 0 as const,
+		category: { id: 29, name: 'MATERIALS' },
+		supplier: { id: 4, name: 'You' },
+	};
+	const spy = answer({
+		data: { id, unit_cost: '32.00', selling_price: '35.00' },
+	});
+	await endpoints.items.update(ctx, { item_id: id, body: read });
+	expect(form(spy)).toEqual({
+		category_id: '29',
+		name: 'new ladder',
+		unit: '15',
+		unit_cost: '32.00',
+		code: '784dd',
+		description: 'Ladder',
+		selling_price: '35.00',
+		supplier_id: '4',
+		'styles[0]': 'Modern',
+		'sizes[0]': '14',
+		'colors[0]': 'Light green',
+		for_all_trades: '0',
+	});
+});
+it('takes records back in which nothing optional is set', async () => {
+	const { customers, jobs, items, appointments } = endpoints;
+	const none = { data: [] };
+	let spy = answer({ data: { id: 1 } });
+	await items.update(ctx, {
+		item_id: 1,
+		body: {
+			category_id: 29,
+			unit: 'SQ',
+			unit_cost: 0,
+			name: 'Shingles',
+			description: '',
+			code: null,
+			selling_price: null,
+			colors: null,
+			styles: none.data,
+			sizes: none.data,
+			supplier_id: null,
+			for_all_trades: 1,
+			trade_ids: none.data,
+		},
+	});
+	const item = form(spy);
+	expect(item).toMatchObject({
+		description: '',
+		code: '',
+		selling_price: '',
+		for_all_trades: '1',
+	});
+	// A form can't hold an empty list.
+	expect(
+		Object.keys(item).filter((name) =>
+			/^(colors|styles|sizes|trade_ids)/.test(name),
+		),
+	).toEqual([]);
+	spy = answer({ data: { id: 1, customer_id: 2 } });
+	await jobs.update(ctx, {
+		job_id: 1,
+		body: {
+			customer_id: 2,
+			description: '',
+			trades: [3],
+			estimator_ids: none.data,
+			rep_ids: none.data,
+			sub_contractor_ids: none.data,
+			work_types: none.data,
+			job_types: null,
+			division_id: null,
+			custom_fields: none.data,
+			address: {
+				address: '',
+				city: null,
+				state_id: null,
+				country_id: null,
+				zip: '',
+			},
+		},
+	});
+	expect(form(spy)).toEqual({
+		customer_id: '2',
+		description: '',
+		'trades[0]': '3',
+		division_id: '',
+		'address[address]': '',
+		'address[city]': '',
+		'address[state_id]': '',
+		'address[country_id]': '',
+		'address[zip]': '',
+	});
+	spy = answer({ customer: { id: 1 } });
+	await customers.update(ctx, {
+		customer_id: 1,
+		body: {
+			first_name: '',
+			last_name: null,
+			company_name: 'Binny Homes',
+			is_commercial: 1,
+			phones: [{ label: 'cell', number: '2125550123' }],
+			email: '',
+			rep_id: null,
+			additional_emails: none.data,
+			customer_contacts: none.data,
+			custom_fields: none.data,
+			flag_ids: none.data,
+			canvasser_type: null,
+			canvasser_id: null,
+			call_center_rep_type: '',
+			call_center_rep: null,
+		},
+	});
+	expect(form(spy)).toMatchObject({
+		first_name: '',
+		last_name: '',
+		company_name: 'Binny Homes',
+		rep_id: '',
+		canvasser_type: '',
+	});
+	spy = answer({ appointment: { id: 1 } });
+	await appointments.update(ctx, {
+		appointment_id: 1,
+		body: {
+			title: 'a',
+			start_date_time: '2027-04-13 04:00:00',
+			end_date_time: '2027-04-13 05:00:00',
+			date: null,
+			user_id: null,
+			customer_id: null,
+			location_type: null,
+			job_ids: none.data,
+			attendees: null,
+			invites: none.data,
+			by_day: null,
+		},
+	});
+	expect(form(spy)).toEqual({
+		title: 'a',
+		start_date_time: '2027-04-13 04:00:00',
+		end_date_time: '2027-04-13 05:00:00',
+		user_id: '',
+		customer_id: '',
+	});
+});
+it('still asks for what a record needs', async () => {
+	const spy = jest.spyOn(globalThis, 'fetch');
+	const item = { category_id: 29, unit: 'SQ', unit_cost: 32 };
+	await expect(
+		endpoints.items.update(ctx, {
+			item_id: 1,
+			body: { ...item, name: '', description: null },
+		}),
+	).rejects.toThrow('body.name');
+	await expect(
+		endpoints.items.update(ctx, {
+			item_id: 1,
+			body: { ...item, name: 'a', unit_cost: '32,00' },
+		}),
+	).rejects.toThrow('body.unit_cost');
+	const phones = [{ label: 'cell' as const, number: '2125550123' }];
+	const customer = { first_name: 'A', last_name: 'B', phones };
+	await expect(
+		endpoints.customers.update(ctx, {
+			customer_id: 1,
+			body: { ...customer, last_name: '' },
+		}),
+	).rejects.toThrow('last_name');
+	await expect(
+		endpoints.customers.update(ctx, {
+			customer_id: 1,
+			body: { ...customer, canvasser_type: 'user', canvasser_id: null },
+		}),
+	).rejects.toThrow('body.canvasser_id');
+	expect(spy).not.toHaveBeenCalled();
+});
 it('takes an appointment back as it was read', async () => {
 	const { id, attendees_ids, reminders, jobs, ...read } = {
 		id: 2,

@@ -488,7 +488,7 @@ await corsair.leapcrm.api.appointments.setResult({
 
 `appointments.update`
 
-Save an appointment again. Leap does not say what happens to fields that you leave out. So read it first with appointments.list, its ID in ids, and attendees, jobs and reminders in includes, and send all of it back. A full-day one needs date, which the read does not show: it is the day of start_date_time in the time zone of the company. People on it can get emails. Leap does not say in which time zone it reads the times, so check the reply.
+Save an appointment again. Leap does not say what happens to fields that you leave out. So read it first with appointments.list, its ID in ids, and attendees, jobs and reminders in includes, and send all of it back. A full-day one needs date, which the read does not show: it is the day of start_date_time in the time zone of the company. People on it can get emails. An empty list is not sent, because a form cannot hold one, so it takes nothing off. Leap does not say in which time zone it reads the times, so check the reply.
 
 **Risk:** `destructive`
 
@@ -522,21 +522,21 @@ await corsair.leapcrm.api.appointments.update({
   start_date_time?: string,
   end_date_time?: string,
   full_day?: boolean | 0 | 1,
-  date?: string,
+  date: string | null | 0 | false,
   location?: string | null,
-  location_type?: job | customer | other | company,
+  location_type: job | customer | other | company | null | 0 | false,
   customer_id?: number | string | null,
-  job_ids?: (number | string)[],
-  user_id?: number | string,
+  job_ids: (number | string)[] | null,
+  user_id?: number | string | null,
   is_recurring: true | true | null | 0 | false,
   occurence: never_end | never_repeat | until_date | null | 0 | false,
   until_date: string | null | 0 | false,
   repeat: daily | weekly | monthly | yearly | null | 0 | false,
   interval: number | null | 0 | false,
-  by_day?: (MO | TU | WE | TH | FR | SA | SU)[],
+  by_day: (MO | TU | WE | TH | FR | SA | SU)[] | null,
   description?: string | null,
-  attendees?: (number | string)[],
-  invites?: string[],
+  attendees: (number | string)[] | null,
+  invites: string[] | null,
   reminders?: {
     type: string,
     minutes: number | string,

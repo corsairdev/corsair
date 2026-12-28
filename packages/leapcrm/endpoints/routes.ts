@@ -162,7 +162,7 @@ export const routes = {
 		query: ['includes'],
 		riskLevel: 'destructive',
 		description:
-			'Save a customer again. Leap wants the name and all phone numbers with every change, and does not say what happens to other fields that you leave out. So read it first with phones, address, billing, rep, contacts, canvasser, call_center_rep, referred_by, flags and custom_fields.options.sub_options in includes, and send all of it back. The extension of a phone number and the second line of an address can get lost, because the API has no field to send them. custom_fields replaces every saved value. Without custom_fields those stay. Leap may pass this on to QuickBooks when the account is connected to it.',
+			'Save a customer again. Leap wants the name and all phone numbers with every change, and does not say what happens to other fields that you leave out. So read it first with phones, address, billing, rep, contacts, canvasser, call_center_rep, referred_by, flags and custom_fields.options.sub_options in includes, and send all of it back. The extension of a phone number and the second line of an address can get lost, because the API has no field to send them. custom_fields replaces every saved value. Without custom_fields those stay. An empty list is not sent, because a form cannot hold one, so it takes nothing off. Leap may pass this on to QuickBooks when the account is connected to it.',
 		tells: ['customer.id'],
 		form: 'urlencoded',
 		lists: 'brackets',
@@ -305,7 +305,7 @@ export const routes = {
 		query: ['includes'],
 		riskLevel: 'destructive',
 		description:
-			'Save a job again. Leap wants the customer, description and all trades with every change, and does not say what happens to other fields that you leave out. So read it first with address, trades, work_types, reps, estimators, sub_contractors, division and custom_fields.options.sub_options in includes, and send all of it back. No read shows the job_types and contacts of a job, so look at them in Leap. Another customer_id moves the job to that customer. Subcontractors can see the jobs they are on. contacts adds people and removes nobody. custom_fields replaces every saved value. The stage stays: jobs.moveToStage changes it.',
+			'Save a job again. Leap wants the customer, description and all trades with every change, and does not say what happens to other fields that you leave out. So read it first with address, trades, work_types, reps, estimators, sub_contractors, division and custom_fields.options.sub_options in includes, and send all of it back. No read shows the job_types and contacts of a job, so look at them in Leap. Another customer_id moves the job to that customer. Subcontractors can see the jobs they are on. contacts adds people and removes nobody. custom_fields replaces every saved value. An empty list is not sent, because a form cannot hold one, so it takes nothing off. The stage stays: jobs.moveToStage changes it.',
 		repeats: { customer_id: 'data.customer_id' },
 		tells: ['data.id'],
 		form: 'urlencoded',
@@ -485,6 +485,7 @@ export const routes = {
 		description:
 			'Record that a customer paid for a job. It changes what the customer owes and moves no money. The API cannot take it back. Leap may pass this on to QuickBooks when the account is connected to it. Leap refuses it when the person behind the token may not see financials.',
 		repeats: { payment: 'data.payment' },
+		shows: ['data.payment'],
 		advice:
 			'The payment is recorded by now. Look at payments.list, and do not send it again.',
 		tells: ['data.id'],
@@ -774,7 +775,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description:
-			'Save an appointment again. Leap does not say what happens to fields that you leave out. So read it first with appointments.list, its ID in ids, and attendees, jobs and reminders in includes, and send all of it back. A full-day one needs date, which the read does not show: it is the day of start_date_time in the time zone of the company. People on it can get emails. Leap does not say in which time zone it reads the times, so check the reply.',
+			'Save an appointment again. Leap does not say what happens to fields that you leave out. So read it first with appointments.list, its ID in ids, and attendees, jobs and reminders in includes, and send all of it back. A full-day one needs date, which the read does not show: it is the day of start_date_time in the time zone of the company. People on it can get emails. An empty list is not sent, because a form cannot hold one, so it takes nothing off. Leap does not say in which time zone it reads the times, so check the reply.',
 		tells: ['appointment.id'],
 		form: 'urlencoded',
 	},
@@ -1116,7 +1117,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description:
-			'Save an item of the price list again, with its cost and price. Leap wants the category, unit and cost every time and does not say what happens to other fields that you leave out, so send all of them.',
+			'Save an item of the price list again, with its cost and price. Leap wants the category, unit and cost every time and does not say what happens to other fields that you leave out, so send all of them. An empty list is not sent, because a form cannot hold one, so it takes nothing off.',
 		repeats: {
 			unit_cost: 'data.unit_cost',
 			selling_price: 'data.selling_price',

@@ -28,7 +28,7 @@ type Case = {
 	before?: { method: string; url: string; response: Value }[];
 };
 // The order of different fields means nothing.
-const inOrder = (pairs: Iterable<unknown[]>) =>
+const inOrder = (pairs: Iterable<(string | File)[]>) =>
 	[...pairs].map(([name, value]) => name + '=' + value).sort();
 const load = (file: string) =>
 	JSON.parse(readFileSync(__dirname + '/' + file, 'utf8'));
@@ -353,6 +353,7 @@ it('does not return a refusal inside a 200 as a record', async () => {
 			[{ error: { code: 'no_stock', message: 'private' } }, 400],
 			[{ status: 'error', message: 'private' }, 400],
 			[{ status: 'failed' }, 400],
+			[{ success: true, status: 'failed' }, 400],
 		] as const) {
 			mock().mockResolvedValueOnce(Response.json(body));
 			const error = await refusal(c);

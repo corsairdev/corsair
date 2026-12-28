@@ -91,47 +91,54 @@ const addressFields = {
 	same_as_customer_address: z.boolean().optional(),
 };
 const address = z.strictObject(addressFields);
-const customFields = z
-	.array(
-		z.discriminatedUnion('type', [
-			z.strictObject({
-				type: z.literal('text'),
-				custom_field_id: identifier,
-				value: z.string(),
-			}),
-			z.strictObject({
-				type: z.literal('dropdown'),
-				custom_field_id: identifier,
-				options: z
-					.array(
-						z.strictObject({
-							id: identifier.describe(
-								'The option at the top, such as Country.',
-							),
-							name: text.optional(),
-							sub_options: z
-								.array(
-									z.strictObject({
-										id: identifier,
-										name: text.describe(
-											'Exactly as customFields.list shows it.',
-										),
-									}),
-								)
-								.min(1),
-						}),
-					)
-					.min(1),
-			}),
-			z.strictObject({
-				type: z.literal('user'),
-				custom_field_id: identifier,
-				user_ids: ids,
-			}),
-		]),
-	)
-	.min(1)
-	.max(50);
+const customField = z.discriminatedUnion('type', [
+	z.strictObject({
+		type: z.literal('text'),
+		custom_field_id: identifier,
+		value: z.string(),
+	}),
+	z.strictObject({
+		type: z.literal('dropdown'),
+		custom_field_id: identifier,
+		options: z
+			.array(
+				z.strictObject({
+					id: identifier.describe('The option at the top, such as Country.'),
+					name: text.optional(),
+					sub_options: z
+						.array(
+							z.strictObject({
+								id: identifier,
+								name: text.describe('Exactly as customFields.list shows it.'),
+							}),
+						)
+						.min(1),
+				}),
+			)
+			.min(1),
+	}),
+	z.strictObject({
+		type: z.literal('user'),
+		custom_field_id: identifier,
+		user_ids: ids,
+	}),
+]);
+const customFields = z.array(customField).min(1).max(50);
+// What a read returns as null, false or 0 is not set, so it is not sent.
+const unset = <T extends z.ZodType>(schema: T) =>
+	z
+		.union([schema, z.null(), z.literal(0), z.literal(false)])
+		.optional()
+		.transform((v) => v || undefined);
+// A read returns [] or null for a list with nothing in it.
+const savedList = <T extends z.ZodType>(item: T) =>
+	z
+		.array(item)
+		.nullish()
+		.transform((v) => v ?? undefined);
+const savedFields = savedList(customField)
+	.refine((v) => !v || v.length <= 50, 'Up to 50 at once')
+	.describe('Leave out the ones without a value.');
 const customerFields = {
 	first_name: text.optional(),
 	last_name: text.optional(),
@@ -210,13 +217,13 @@ type Staffed = Partial<
 		| 'canvasser_id'
 		| 'call_center_rep_type'
 		| 'call_center_rep_id',
-		string | number
+		string | number | null
 	>
 >;
 const canvassed = (v: Staffed) =>
-	v.canvasser_type !== 'user' || v.canvasser_id !== undefined;
+	v.canvasser_type !== 'user' || Boolean(v.canvasser_id);
 const called = (v: Staffed) =>
-	v.call_center_rep_type !== 'user' || v.call_center_rep_id !== undefined;
+	v.call_center_rep_type !== 'user' || Boolean(v.call_center_rep_id);
 const CANVASSED = { path: ['canvasser_id'], message: 'Send the user' };
 const CALLED = { path: ['call_center_rep_id'], message: 'Send the user' };
 const customer = z
@@ -248,6 +255,8 @@ const savedAddress = z.strictObject({
 	address: z.string().describe('Street and number.'),
 	city: z.string(),
 	zip: z.string(),
+	state_id: identifier.nullish().describe('State, from countries.listStates.'),
+	country_id: identifier.nullish().describe('Country, from countries.list.'),
 	lat: latitude.nullish(),
 	long: longitude.nullish(),
 });
@@ -259,9 +268,25 @@ const savedCustomer = z
 		is_commercial: toggle.describe(
 			'true for a company, which needs no first and last name.',
 		),
+		first_name: emptiable,
+		last_name: emptiable,
 		company_name: emptiable,
+		rep_id: identifier.nullish().describe('User who looks after the customer.'),
 		email: z.union([email, z.literal('')]).nullish(),
-		additional_emails: z.array(email).optional(),
+		additional_emails: savedList(email),
+		customer_contacts: savedList(
+			z.strictObject({ first_name: text, last_name: emptiable }),
+		).describe('More people at this customer.'),
+		custom_fields: savedFields,
+		flag_ids: savedList(identifier).describe('Flags, from flags.list.'),
+		canvasser_type: z.enum(['user', 'other', '']).nullish(),
+		canvasser_id: identifier.nullish().describe('Needed for the type user.'),
+		canvasser: emptiable,
+		call_center_rep_type: z.enum(['user', 'other', '']).nullish(),
+		call_center_rep_id: identifier
+			.nullish()
+			.describe('Needed for the type user.'),
+		call_center_rep: emptiable,
 		call_required: toggle,
 		appointment_required: toggle,
 		referred_by_type: z
@@ -309,8 +334,8 @@ const jobPlace = {
 const placed = (v: {
 	address?: string;
 	city?: string;
-	state_id?: unknown;
-	country_id?: unknown;
+	state_id?: string | number;
+	country_id?: string | number;
 	zip?: string;
 }) =>
 	[v.address, v.city, v.state_id, v.country_id, v.zip].every(
@@ -362,17 +387,24 @@ const savedJob = {
 	),
 	address: z
 		.strictObject({
-			...jobPlace,
 			address: emptiable,
 			city: emptiable,
+			state_id: identifier.nullish(),
+			country_id: identifier.nullish(),
 			zip: emptiable,
 		})
 		.optional(),
 	contract_signed_date: day.nullish().describe('null clears it.'),
 	completion_date: clock.nullish().describe('null clears it.'),
-	sub_contractor_ids: ids
-		.optional()
-		.describe('Subcontractors on the job, from subcontractors.list.'),
+	estimator_ids: savedList(identifier).describe('Users who estimate the job.'),
+	rep_ids: savedList(identifier).describe('Users who look after the job.'),
+	work_types: savedList(identifier),
+	job_types: savedList(identifier),
+	sub_contractor_ids: savedList(identifier).describe(
+		'Subcontractors on the job, from subcontractors.list.',
+	),
+	division_id: identifier.nullish().describe('Division, from divisions.list.'),
+	custom_fields: savedFields,
 };
 const reminders = z
 	.array(
@@ -462,8 +494,8 @@ const timed = (v: Timed) =>
 const TIMED =
 	'Give start_date_time and a later end_date_time, or full_day true and date';
 type Repeated = {
-	job_ids?: unknown[];
-	customer_id?: unknown;
+	job_ids?: (string | number)[];
+	customer_id?: string | number | null;
 	occurence?: string;
 	until_date?: string;
 };
@@ -473,18 +505,15 @@ const complete = (v: Repeated) =>
 	(v.occurence !== 'until_date' || v.until_date !== undefined);
 const COMPLETE =
 	'job_ids needs customer_id, and occurence until_date needs until_date';
-// What a read returns as null, false or 0 is not set, so it is not sent.
-const unset = <T extends z.ZodType>(schema: T) =>
-	z
-		.union([schema, z.null(), z.literal(0), z.literal(false)])
-		.optional()
-		.transform((v) => v || undefined);
 const savedAppointment = {
 	full_day: toggle.describe('true needs date instead of the two times.'),
 	location: emptiable,
 	description: emptiable,
 	customer_id: identifier.nullish(),
-	job_ids: z.array(identifier).optional(),
+	job_ids: savedList(identifier),
+	user_id: identifier.nullish().describe('User the appointment belongs to.'),
+	location_type: unset(z.enum(['job', 'customer', 'other', 'company'])),
+	date: unset(day),
 	is_recurring: unset(
 		z.union([
 			z.literal('true'),
@@ -499,17 +528,11 @@ const savedAppointment = {
 	interval: unset(z.number().int().min(1)).describe(
 		'2 with weekly means every second week.',
 	),
-	by_day: z
-		.array(z.enum(['MO', 'TU', 'WE', 'TH', 'FR', 'SA', 'SU']))
-		.optional(),
-	attendees: z
-		.array(identifier)
-		.optional()
-		.describe('Users who take part. Reads call them attendees_ids.'),
-	invites: z
-		.array(email)
-		.optional()
-		.describe('People outside of Leap to invite.'),
+	by_day: savedList(z.enum(['MO', 'TU', 'WE', 'TH', 'FR', 'SA', 'SU'])),
+	attendees: savedList(identifier).describe(
+		'Users who take part. Reads call them attendees_ids.',
+	),
+	invites: savedList(email).describe('People outside of Leap to invite.'),
 	reminders: z.array(savedReminder).max(5).optional(),
 	impact_type: z
 		.enum(['all', 'only_this', 'this_and_following_event'])
@@ -620,12 +643,35 @@ const itemFields = {
 			'Outside of materials and labor, send this or for_all_trades true.',
 		),
 };
-const item = z
-	.strictObject(itemFields)
-	.refine((v) => v.name !== undefined || v.description !== undefined, {
-		path: ['name'],
-		message: 'Give a name, or a description in the category Insurance',
-	});
+type Titled = { name?: string | null; description?: string | null };
+const titled = (v: Titled) => Boolean(v.name || v.description);
+const TITLED = {
+	path: ['name'],
+	message: 'Give a name, or a description in the category Insurance',
+};
+const item = z.strictObject(itemFields).refine(titled, TITLED);
+// Leap returns the cost and the price of an item as text, such as 32.00.
+const money = z.union([z.number().min(0), z.string().regex(/^\d+(\.\d+)?$/)]);
+const savedItem = z
+	.strictObject({
+		...itemFields,
+		unit_cost: money.describe('What the company pays.'),
+		name: emptiable,
+		description: emptiable,
+		code: emptiable,
+		selling_price: money.nullish(),
+		colors: savedList(text),
+		styles: savedList(text),
+		sizes: savedList(text),
+		supplier_id: identifier
+			.nullish()
+			.describe('Supplier, from suppliers.list.'),
+		for_all_trades: toggle,
+		trade_ids: savedList(identifier).describe(
+			'Outside of materials and labor, send this or for_all_trades true.',
+		),
+	})
+	.refine(titled, TITLED);
 const taskFields = {
 	title: text,
 	origin: text
@@ -2999,7 +3045,7 @@ const suppliersListInput = z.strictObject({
 	page: z.number().int().min(1).optional().describe('Which page, from 1.'),
 });
 const itemsCreateInput = z.strictObject({ body: item });
-const itemsUpdateInput = z.strictObject({ item_id: segment, body: item });
+const itemsUpdateInput = z.strictObject({ item_id: segment, body: savedItem });
 const itemsDeleteInput = z.strictObject({ item_id: segment });
 export const leapcrmEndpointInputSchemas: {
 	'customers.list': typeof customersListInput;

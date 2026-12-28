@@ -699,7 +699,7 @@ await corsair.leapcrm.api.jobs.setPrice({
 
 `jobs.update`
 
-Save a job again. Leap wants the customer, description and all trades with every change, and does not say what happens to other fields that you leave out. So read it first with address, trades, work_types, reps, estimators, sub_contractors, division and custom_fields.options.sub_options in includes, and send all of it back. No read shows the job_types and contacts of a job, so look at them in Leap. Another customer_id moves the job to that customer. Subcontractors can see the jobs they are on. contacts adds people and removes nobody. custom_fields replaces every saved value. The stage stays: jobs.moveToStage changes it.
+Save a job again. Leap wants the customer, description and all trades with every change, and does not say what happens to other fields that you leave out. So read it first with address, trades, work_types, reps, estimators, sub_contractors, division and custom_fields.options.sub_options in includes, and send all of it back. No read shows the job_types and contacts of a job, so look at them in Leap. Another customer_id moves the job to that customer. Subcontractors can see the jobs they are on. contacts adds people and removes nobody. custom_fields replaces every saved value. An empty list is not sent, because a form cannot hold one, so it takes nothing off. The stage stays: jobs.moveToStage changes it.
 
 **Risk:** `destructive`
 
@@ -736,12 +736,12 @@ await corsair.leapcrm.api.jobs.update({
   appointment_required?: boolean | 0 | 1,
   duration?: string | null,
   insurance?: boolean | 0 | 1,
-  estimator_ids?: (number | string)[],
+  estimator_ids: (number | string)[] | null,
   address_line_1?: string | null,
   alt_id?: string | null,
   contract_signed_date?: string | null,
   completion_date?: string | null,
-  custom_fields?: (
+  custom_fields: (
     {
       type: text,
       custom_field_id: number | string,
@@ -762,26 +762,26 @@ await corsair.leapcrm.api.jobs.update({
       custom_field_id: number | string,
       user_ids: (number | string)[]
     }
-  )[],
+  )[] | null,
   customer_id: number | string,
   contacts?: {
     id: number | string,
     is_primary?: boolean
   }[],
   same_as_customer_address?: boolean | 0 | 1,
-  rep_ids?: (number | string)[],
-  work_types?: (number | string)[],
-  job_types?: (number | string)[],
+  rep_ids: (number | string)[] | null,
+  work_types: (number | string)[] | null,
+  job_types: (number | string)[] | null,
   lead_number?: string | null,
-  division_id?: number | string,
+  division_id?: number | string | null,
   address?: {
     address?: string | null,
     city?: string | null,
-    state_id?: number | string,
-    country_id?: number | string,
+    state_id?: number | string | null,
+    country_id?: number | string | null,
     zip?: string | null
   },
-  sub_contractor_ids?: (number | string)[]
+  sub_contractor_ids: (number | string)[] | null
 }
 ```
 </Accordion>
