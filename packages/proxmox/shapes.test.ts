@@ -379,6 +379,16 @@ describe('tasks, numbers and logs', () => {
 			'ls -u /var/log: 5 files, user=kim, 40% full',
 			'ls -u /var/log: 5 files, user=kim, 40% full',
 		],
+		[
+			String.raw`{\"user\":\"bob\",\"password\":\"hunter2\"}`,
+			String.raw`{\"user\":\"bob\",\"password\":[hidden]`,
+		],
+		[String.raw`\"api_key\":\"hunter2\"`, String.raw`\"api_key\":[hidden]`],
+		[
+			String.raw`{\\\"user\\\":\\\"bob\\\",\\\"password\\\":\\\"hunter2\\\"}`,
+			String.raw`{\\\"user\\\":\\\"bob\\\",\\\"password\\\":[hidden]`,
+		],
+		[String.raw`root password \"hush\"`, 'root password [hidden]'],
 		['a usual line about vm 101', 'a usual line about vm 101'],
 		['token expired', 'token expired'],
 		['\u001b[31mred\u001b[0m', 'red'],
@@ -402,9 +412,9 @@ describe('tasks, numbers and logs', () => {
 			'[hidden]',
 			'after',
 		]);
-		const start = performance.now();
+		const before = process.cpuUsage();
 		expect(line('key'.repeat(200_000)).length).toBeLessThan(2100);
-		expect(performance.now() - start).toBeLessThan(500);
+		expect(process.cpuUsage(before).user).toBeLessThan(500_000);
 	});
 	it('hides a key also when the lines begin or end in the middle of it', () => {
 		const part =

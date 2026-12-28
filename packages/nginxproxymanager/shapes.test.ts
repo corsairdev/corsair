@@ -211,6 +211,15 @@ describe('lines of a log', () => {
 		['Authorization: Basic abc', 'Authorization: [hidden]'],
 		['dns_cloudflare_api_token = abc', 'dns_cloudflare_api_token = [hidden]'],
 		['"dns_provider_credentials":"abc"', '"dns_provider_credentials":[hidden]'],
+		[
+			String.raw`{\"user\":\"bob\",\"password\":\"hunter2\"}`,
+			String.raw`{\"user\":\"bob\",\"password\":[hidden]`,
+		],
+		[String.raw`\"api_key\":\"hunter2\"`, String.raw`\"api_key\":[hidden]`],
+		[
+			String.raw`{\\\"user\\\":\\\"bob\\\",\\\"password\\\":\\\"hunter2\\\"}`,
+			String.raw`{\\\"user\\\":\\\"bob\\\",\\\"password\\\":[hidden]`,
+		],
 		['got eyJhbGciOi.abc.def now', 'got [hidden] now'],
 		['http://robin:abc@10.0.0.1/', 'http://[hidden]@10.0.0.1/'],
 		['is it "/a?" or not?', 'is it "/a?" or not?'],
@@ -258,7 +267,7 @@ describe('lines of a log', () => {
 	});
 
 	it('stays fast on long lines', () => {
-		const start = Date.now();
+		const before = process.cpuUsage();
 		for (const text of [
 			'a'.repeat(200_000),
 			'key'.repeat(60_000),
@@ -278,7 +287,7 @@ describe('lines of a log', () => {
 			ownPaths(text);
 			log([text]);
 		}
-		expect(Date.now() - start).toBeLessThan(2000);
+		expect(process.cpuUsage(before).user).toBeLessThan(2_000_000);
 	});
 });
 

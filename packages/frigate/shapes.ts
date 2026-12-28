@@ -36,7 +36,7 @@ export const seconds = (time: Raw) =>
 
 const HIDDEN = '[hidden]';
 const NAMED =
-	/(?:pass(?:word|wd|phrase|code)?|pwd|secret|token|api[_-]?key|access[_-]?key|private[_-]?key|credentials?|authorization|cookie)[\w-]{0,40}["']?\s{0,3}[:=]/i;
+	/(?:pass(?:word|wd|phrase|code)?|pwd|secret|token|api[_-]?key|access[_-]?key|private[_-]?key|credentials?|authorization|cookie)[\w-]{0,40}(?:\\*["'])?\s{0,3}[:=]/i;
 const BEARER = /\b(?:bearer|basic|digest)\s/i;
 const EMAIL = /[\w.+-]{1,64}@(?:[a-z\d-]{1,63}\.){1,8}[a-z]{2,24}\b/gi;
 /** The place where an address begins, such as rtsp:// or rtspx://. */
