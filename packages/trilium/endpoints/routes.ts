@@ -201,7 +201,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'destructive',
 		description:
-			'Make a note public: everyone with the address can read it and everything below it, also what is added there later, without signing in. It stays public until sharing.unpublish.',
+			'Make a note public: everyone with the address can read it and everything below it, also what is added there later, without signing in. It stays public until sharing.unpublish, or branches.delete when it was put under another shared note.',
 	},
 	'branches.get': {
 		method: 'GET',

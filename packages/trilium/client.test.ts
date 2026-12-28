@@ -24,17 +24,33 @@ const run = async (id: Id, args: object) => {
 	expect(outputs[id].safeParse(result).error).toBeUndefined();
 	return result;
 };
-const failure = async (id: Id, args: object): Promise<string> =>
+const thrown = async (
+	id: Id,
+	args: object,
+): Promise<Error & { status?: number; body?: Raw }> =>
 	send(options, id, inputs[id].parse(args)).then(
 		() => {
 			throw new Error('The call was expected to fail');
 		},
-		(reason) => reason.message,
+		(reason) => reason,
 	);
-/** Refused before anything was changed. */
+const failure = async (id: Id, args: object) =>
+	(await thrown(id, args)).message;
+/** Refused before anything was changed, and the error says so. */
 const refused = async (id: Id, args: object, why: string) => {
-	expect(await failure(id, args)).toContain(why);
+	const reason = await thrown(id, args);
+	expect(reason.message).toContain(why);
+	expect(reason.body).toMatchObject({ message: expect.stringContaining(why) });
+	expect([400, 404]).toContain(reason.status);
 	expect(changes()).toEqual([]);
+};
+/** Something was changed, so the error has no status that says otherwise. */
+const unclear = async (id: Id, args: object, why: string) => {
+	const reason = await thrown(id, args);
+	expect(reason.message).toContain(why);
+	expect(reason.body).toMatchObject({ message: expect.stringContaining(why) });
+	expect(reason.status).toBeUndefined();
+	expect(changes()).not.toEqual([]);
 };
 
 const note = (noteId: string, more: object = {}) => ({
@@ -238,6 +254,30 @@ describe('the text of a note', () => {
 			'PUT /notes/a/content',
 		]);
 		expect(calls.at(-1)!.body).toBe('<p>é ✓</p>');
+	});
+	test('a note can be emptied, and an empty version can come back', async () => {
+		answers = {
+			'GET /notes/a': [note('a')],
+			'POST /notes/a/revision': [none()],
+			'PUT /notes/a/content': [none()],
+			'GET /revisions/r': [
+				{
+					revisionId: 'r',
+					noteId: 'a',
+					type: 'text',
+					mime: 'text/html',
+					title: 'x',
+				},
+			],
+			'GET /revisions/r/content': [new Response('')],
+		};
+		await run('notes.setContent', { noteId: 'a', content: '' });
+		await run('revisions.restore', { revisionId: 'r' });
+		expect(
+			calls
+				.filter(({ at }) => at === 'PUT /notes/a/content')
+				.map(({ body }) => body),
+		).toEqual(['', '']);
 	});
 	test('no new text when the old one could not be kept', async () => {
 		answers = {
@@ -699,9 +739,11 @@ describe('the tree', () => {
 			'GET /notes/a': [note('a')],
 			'POST /branches': [branch('q', 'a')],
 		};
-		expect(
-			await failure('branches.create', { noteId: 'a', parentNoteId: 'p' }),
-		).toContain('Check the outcome');
+		await unclear(
+			'branches.create',
+			{ noteId: 'a', parentNoteId: 'p' },
+			'Check the outcome',
+		);
 	});
 	test('a move adds the new place before it takes the old one away, and keeps the prefix', async () => {
 		answers = {
@@ -727,14 +769,25 @@ describe('the tree', () => {
 			'POST /branches': [branch('q', 'a')],
 			'DELETE /branches/p_a': [error(500, 'GENERIC')],
 		};
-		expect(
-			await failure('notes.move', { noteId: 'a', parentNoteId: 'q' }),
-		).toContain('may be in both');
+		await unclear(
+			'notes.move',
+			{ noteId: 'a', parentNoteId: 'q' },
+			'may be in both',
+		);
+		answers['DELETE /branches/p_a'] = [error(403, 'PERMISSION_DENIED')];
+		await unclear(
+			'notes.move',
+			{ noteId: 'a', parentNoteId: 'q' },
+			'may be in both',
+		);
 		answers['POST /branches'] = [error(400, 'GENERIC', 'would create cycle')];
 		calls = [];
-		expect(
-			await failure('notes.move', { noteId: 'a', parentNoteId: 'q' }),
-		).toContain('cannot go below itself');
+		const reason = await thrown('notes.move', {
+			noteId: 'a',
+			parentNoteId: 'q',
+		});
+		expect(reason.message).toContain('cannot go below itself');
+		expect(reason.status).toBe(400);
 		expect(changes()).toEqual(['POST /branches']);
 	});
 	test('a move from one of several places needs its name', async () => {
@@ -767,9 +820,7 @@ describe('the tree', () => {
 			'GET /notes/a': [note('a', parts(['p', 'q']))],
 			'DELETE /branches/p_a': [none()],
 		};
-		expect(await failure('branches.delete', { branchId: 'p_a' })).toContain(
-			'still there',
-		);
+		await unclear('branches.delete', { branchId: 'p_a' }, 'still there');
 		answers['GET /branches/p_a'] = [
 			branch('p', 'a'),
 			branch('p', 'a'),
@@ -781,7 +832,9 @@ describe('the tree', () => {
 			branch('p', 'a'),
 			error(500, 'GENERIC'),
 		];
-		expect(await failure('branches.delete', { branchId: 'p_a' })).toContain(
+		await unclear(
+			'branches.delete',
+			{ branchId: 'p_a' },
 			'could not be read whether it is gone',
 		);
 	});
@@ -809,6 +862,44 @@ describe('the tree', () => {
 });
 
 describe('sharing', () => {
+	test('no note goes into a place while that is being shared, and others do not wait for each other', async () => {
+		let isShared = false;
+		let running = 0;
+		let most = 0;
+		jest.mocked(globalThis.fetch).mockImplementation(async (address, init) => {
+			const { pathname } = new URL(String(address));
+			running += 1;
+			most = Math.max(most, running);
+			await new Promise((resolve) => setTimeout(resolve, 5));
+			running -= 1;
+			if (init?.method === 'GET' && pathname === '/etapi/notes')
+				return Response.json({ results: isShared ? [note('p')] : [] });
+			if (init?.method === 'GET')
+				return Response.json(note(pathname.split('/').pop()!));
+			if (pathname === '/etapi/create-note') {
+				expect(isShared).toBe(false);
+				return Response.json({ note: note('n'), branch: branch('p', 'n') });
+			}
+			isShared = true;
+			return Response.json(branch('_share', 'p'));
+		});
+		const create = () =>
+			run('notes.create', { parentNoteId: 'p', title: 'x', type: 'text' });
+		await Promise.all([
+			create(),
+			create(),
+			create(),
+			run('sharing.publish', { noteId: 'p' }),
+		]);
+		expect(most).toBeGreaterThanOrEqual(3);
+		isShared = false;
+		const [publish, late] = await Promise.allSettled([
+			run('sharing.publish', { noteId: 'p' }),
+			create(),
+		]);
+		expect(publish.status).toBe('fulfilled');
+		expect(late).toMatchObject({ status: 'rejected', reason: { status: 400 } });
+	});
 	test('a published note has its address', async () => {
 		answers = {
 			'GET /notes/a': [note('a')],
@@ -894,9 +985,11 @@ describe('files', () => {
 			notePosition: 5,
 		});
 		answers['PUT /notes/n/content'] = [error(500, 'GENERIC')];
-		expect(
-			await failure('notes.createFile', { parentNoteId: 'root', file: PNG }),
-		).toContain('the note n was made');
+		await unclear(
+			'notes.createFile',
+			{ parentNoteId: 'root', file: PNG },
+			'the note n was made',
+		);
 	});
 	test('a picture note keeps a picture, and a file note a file', async () => {
 		answers = {
@@ -937,9 +1030,48 @@ describe('files', () => {
 		]);
 		expect(calls.at(-1)!.body).toEqual({ mime: 'text/plain' });
 		answers['PATCH /notes/a'] = [note('a', { mime: 'text/csv' })];
-		expect(
-			await failure('notes.replaceFile', { noteId: 'a', file: TXT }),
-		).toContain('could not be set');
+		await unclear(
+			'notes.replaceFile',
+			{ noteId: 'a', file: TXT },
+			'could not be set',
+		);
+		answers['PUT /notes/a/content'] = [error(403, 'PERMISSION_DENIED')];
+		await unclear(
+			'notes.replaceFile',
+			{ noteId: 'a', file: TXT },
+			'something was changed already',
+		);
+	});
+	test('a file that cannot be read is refused before anything is sent', async () => {
+		answers = {
+			...shared,
+			'GET /notes/a': [note('a', { type: 'file', mime: 'text/plain' })],
+			'GET /notes/root': [note('root')],
+		};
+		await refused(
+			'notes.replaceFile',
+			{ noteId: 'a', file: { ...TXT, base64: '*' } },
+			'Nothing was changed',
+		);
+		await refused(
+			'notes.createFile',
+			{ parentNoteId: 'root', file: { ...TXT, base64: '*' } },
+			'Nothing was changed',
+		);
+	});
+	test('an empty file is one too', async () => {
+		answers['GET /notes/a/content'] = [
+			new Response('', {
+				headers: {
+					'Content-Type': 'text/plain',
+					'Content-Disposition': 'file; filename="soil.txt"',
+				},
+			}),
+		];
+		expect(await run('notes.download', { noteId: 'a' })).toMatchObject({
+			text: '',
+			filename: 'soil.txt',
+		});
 	});
 	test('an attachment comes with the HTML that shows it, and its name breaks nothing', async () => {
 		answers = {
@@ -990,9 +1122,11 @@ describe('files', () => {
 			html: '<a class="reference-link" href="#root/a?viewMode=attachments&amp;attachmentId=g">a&#34;&#62;&#60;b&#62;.txt</a>',
 		});
 		answers['PUT /attachments/g/content'] = [error(500, 'GENERIC')];
-		expect(
-			await failure('attachments.create', { noteId: 'a', file: TXT }),
-		).toContain('the attachment g was made');
+		await unclear(
+			'attachments.create',
+			{ noteId: 'a', file: TXT },
+			'the attachment g was made',
+		);
 	});
 	test('an older version goes back byte by byte', async () => {
 		const bytes = Buffer.from([0, 255, 128, 10]);
@@ -1016,6 +1150,52 @@ describe('files', () => {
 		answers['GET /notes/a'] = [note('a')];
 		calls = [];
 		await refused('revisions.restore', { revisionId: 'r' }, 'of another kind');
+	});
+	test('an older file of another kind gets its kind back', async () => {
+		answers = {
+			'GET /revisions/r': [
+				{
+					revisionId: 'r',
+					noteId: 'a',
+					type: 'file',
+					mime: 'text/csv',
+					title: 'x',
+				},
+			],
+			'GET /notes/a': [note('a', { type: 'file', mime: 'text/plain' })],
+			'GET /revisions/r/content': [new Response('a,b')],
+			'POST /notes/a/revision': [none()],
+			'PUT /notes/a/content': [none()],
+			'PATCH /notes/a': [note('a', { type: 'file', mime: 'text/csv' })],
+		};
+		await run('revisions.restore', { revisionId: 'r' });
+		expect(changes()).toEqual([
+			'POST /notes/a/revision',
+			'PUT /notes/a/content',
+			'PATCH /notes/a',
+		]);
+		expect(calls.at(-1)!.body).toEqual({ mime: 'text/csv' });
+		answers['PATCH /notes/a'] = [error(403, 'PERMISSION_DENIED')];
+		await unclear(
+			'revisions.restore',
+			{ revisionId: 'r' },
+			'something was changed already',
+		);
+		answers['GET /revisions/r'] = [
+			{
+				revisionId: 'r',
+				noteId: 'a',
+				type: 'file',
+				mime: 'text/html',
+				title: 'x',
+			},
+		];
+		calls = [];
+		await refused(
+			'revisions.restore',
+			{ revisionId: 'r' },
+			'run this kind of note',
+		);
 	});
 });
 

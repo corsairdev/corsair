@@ -6,7 +6,7 @@ import { unreadable } from './query';
 import type { Loose } from './shapes';
 import { bare, CREDENTIALS, change, list, part, record, tidy } from './shapes';
 import type { Problem, Raw, Route, Target } from './transport';
-import { run } from './transport';
+import { fault, run, TriliumAPIError } from './transport';
 import { inTurn } from './turns';
 
 /** Accepts the address as people copy it, and returns it without a trailing slash or the page they were on. */
@@ -155,45 +155,79 @@ export async function send(resolved: string, id: Id, args: Loose) {
 		headers: { Authorization: key },
 		secrets: [key],
 	};
-	const call = (sent: Loose, route: Partial<Route> = {}) =>
-		run(id, { ...routes[id], ...route }, target, sent, problem);
-	const tools = new Tools(id, base, call, (from, sent, route = {}) =>
-		run(
-			id,
-			{ ...routes[from], riskLevel: 'read', ...route },
-			target,
-			sent,
-			problem,
-		),
+	const tools = new Tools(id, base, (route, sent) =>
+		run(id, route, target, sent, problem),
 	);
 	const names = routes[id].riskLevel === 'read' ? [] : await about(args, tools);
+	const turn = (name: string) => JSON.stringify([base, name]);
+	// No note is put into a place while that place, or one above it, is being shared.
+	if (id === 'sharing.publish') names.push('places');
 	return inTurn(
-		names.map((name) => JSON.stringify([base, name])),
+		names.map(turn),
 		async () => tidy(await perform(id, args, tools)),
+		PLACING.has(id) ? [turn('places')] : [],
 	);
 }
 
+/** These make sure that a place is private, and then put a note there. */
+const PLACING = new Set<Id>([
+	'notes.create',
+	'notes.createFile',
+	'notes.move',
+	'branches.create',
+]);
+
 /** Calls of one operation, and the checks that several of them need. */
 class Tools {
+	/** Whether something was changed already. From then on, a refusal must not look as if nothing was. */
+	private changed = false;
 	constructor(
 		readonly id: Id,
 		readonly base: string,
-		/** Sends the operation itself. The reply is checked by the output schema after `send`. */
-		readonly call: (sent: Loose, route?: Partial<Route>) => Promise<Raw>,
-		/** Sends another operation, to look something up. */
-		readonly read: (
-			from: Id,
-			sent: Loose,
-			route?: Partial<Route>,
-		) => Promise<Raw>,
+		private readonly send: (route: Route, sent: Loose) => Promise<Raw>,
 	) {}
 
+	/** Refuses, or says what is in the way when a part of the change was made already. */
 	stop(why: string): never {
-		const { riskLevel } = routes[this.id];
-		throw new Error(
-			`Trilium ${this.id}: ${why}.${riskLevel === 'read' ? '' : ' Nothing was changed.'}`,
+		if (this.changed)
+			this.unsure(
+				`something was changed already, but ${why}. Check the outcome before retrying`,
+			);
+		const { method, riskLevel } = routes[this.id];
+		throw fault(
+			this.id,
+			method,
+			400,
+			`${why}.${riskLevel === 'read' ? '' : ' Nothing was changed.'}`,
 		);
 	}
+
+	/** The change went out, and it did not end as it should, or nobody knows how it ended. */
+	unsure(why: string): never {
+		throw new TriliumAPIError(this.id, `${why}.`);
+	}
+
+	private async guarded(route: Route, sent: Loose) {
+		try {
+			const reply = await this.send(route, sent);
+			if (route.riskLevel !== 'read') this.changed = true;
+			return reply;
+		} catch (error) {
+			if (this.changed && error instanceof ApiError)
+				this.unsure(
+					`something was changed already, and then the rest failed: ${String(record(error.body).message).replace(/\.$/, '')}. Check the outcome before retrying`,
+				);
+			throw error;
+		}
+	}
+
+	/** Sends the operation itself. The reply is checked by the output schema after `send`. */
+	call = (sent: Loose, route: Partial<Route> = {}) =>
+		this.guarded({ ...routes[this.id], ...route }, sent);
+
+	/** Sends another operation, to look something up. */
+	read = (from: Id, sent: Loose, route: Partial<Route> = {}) =>
+		this.guarded({ ...routes[from], riskLevel: 'read', ...route }, sent);
 
 	/** Reads a record that a change depends on, and makes sure that it is the right one. */
 	async record(from: Id, key: string, id: Raw) {
@@ -224,8 +258,8 @@ class Tools {
 			reply !== null &&
 			!(typeof reply === 'object' && !Object.keys(reply).length)
 		)
-			throw new Error(
-				`Trilium accepted ${this.id}, but its reply could not be read. Check the outcome before retrying.`,
+			this.unsure(
+				'this was accepted, but its reply could not be read. Check the outcome before retrying',
 			);
 	}
 
@@ -233,15 +267,15 @@ class Tools {
 	async gone(from: Id, sent: Loose, route: Partial<Route> = {}) {
 		await this.done(sent, route);
 		try {
-			await this.read(from, sent);
+			await this.send({ ...routes[from], riskLevel: 'read' }, sent);
 		} catch (error) {
 			if (error instanceof ApiError && error.status === 404) return null;
-			throw new Error(
-				`Trilium accepted ${this.id}, but it could not be read whether it is gone. Check the outcome before retrying.`,
+			return this.unsure(
+				'this was accepted, but it could not be read whether it is gone. Check the outcome before retrying',
 			);
 		}
-		throw new Error(
-			`Trilium accepted ${this.id}, but it is still there. Check the outcome before retrying.`,
+		return this.unsure(
+			'this was accepted, but it is still there. Check the outcome before retrying',
 		);
 	}
 
@@ -292,24 +326,25 @@ class Tools {
 		path: string = routes['notes.setContent'].path,
 	) {
 		return this.done(
-			{
-				...sent,
-				body: {
-					base64: Buffer.from(bytes).toString('base64'),
-					filename: 'content',
-					contentType: 'application/octet-stream',
-				},
-			},
+			{ ...sent, body: bytes },
 			{ method: 'PUT', path, body: 'raw', whole: true },
 		);
 	}
 
 	// The input schema for this field is FileInputSchema.
-	file(value: Raw) {
-		return resolveFileInput(value as FileInput, {
-			maxBytes: 25 * MB,
-			httpsOnly: true,
-		});
+	async file(value: Raw) {
+		try {
+			return await resolveFileInput(value as FileInput, {
+				maxBytes: 25 * MB,
+				httpsOnly: true,
+			});
+		} catch (error) {
+			return this.stop(
+				error instanceof Error
+					? error.message.replace(/\.$/, '')
+					: 'the file could not be read',
+			);
+		}
 	}
 }
 
@@ -489,8 +524,8 @@ async function perform(id: Id, args: Loose, tools: Tools): Promise<Raw> {
 		case 'notes.restore': {
 			const { success } = record(await call({ noteId }));
 			if (success !== true)
-				throw new Error(
-					`Trilium ${id}: the answer does not say that the note is back. Check the outcome before retrying.`,
+				tools.unsure(
+					'the answer does not say that the note is back. Check the outcome before retrying',
 				);
 			return read('notes.get', { noteId });
 		}
@@ -587,7 +622,7 @@ async function perform(id: Id, args: Loose, tools: Tools): Promise<Raw> {
 			if (!places.includes(SHARED))
 				tools.stop(
 					(await tools.isPublic(noteId))
-						? 'the note is public because one above it is shared. Unpublish that one, or move this note out of it'
+						? 'the note is public because one above it is shared. Take it out of that place with branches.delete or notes.move, or unpublish the one above'
 						: 'the note is not shared',
 				);
 			if (!places.some((one) => !WEAK.has(one)))
@@ -702,11 +737,11 @@ async function search(args: Loose, tools: Tools) {
 }
 
 /** The answer has to be about the place that was asked for. */
-function placed(reply: Raw, sent: Loose, { id }: Tools) {
+function placed(reply: Raw, sent: Loose, tools: Tools) {
 	const { noteId, parentNoteId } = record(reply);
 	if (noteId !== sent.noteId || parentNoteId !== sent.parentNoteId)
-		throw new Error(
-			`Trilium accepted ${id}, but its reply does not show the note in its new place. Check the outcome before retrying.`,
+		tools.unsure(
+			'this was accepted, but its reply does not show the note in its new place. Check the outcome before retrying',
 		);
 	return reply;
 }
@@ -721,7 +756,7 @@ function branchOf(note: Loose, parentNoteId: string, tools: Tools) {
 
 async function move(args: Loose, tools: Tools) {
 	const { noteId, parentNoteId, notePosition } = args;
-	const { id, read } = tools;
+	const { read } = tools;
 	const note = await tools.note(noteId);
 	const places = strings(note.parentNoteIds);
 	const kept = places.filter((one) => !WEAK.has(one));
@@ -764,15 +799,15 @@ async function move(args: Loose, tools: Tools) {
 			},
 		);
 	} catch {
-		throw new Error(
-			`Trilium ${id}: the note has its new place, but it could not be taken out of the old one. It may be in both now. Check with notes.get before retrying.`,
+		tools.unsure(
+			'the note has its new place, but it could not be taken out of the old one. It may be in both now. Check with notes.get before retrying',
 		);
 	}
 	const now = record(await read('notes.get', { noteId }));
 	const parents = strings(now.parentNoteIds);
 	if (!parents.includes(String(parentNoteId)) || parents.includes(String(from)))
-		throw new Error(
-			`Trilium accepted ${id}, but the note is not where it should be. Check with notes.get before retrying.`,
+		tools.unsure(
+			'this was accepted, but the note is not where it should be. Check with notes.get before retrying',
 		);
 	return now;
 }
@@ -805,8 +840,8 @@ async function createFile(args: Loose, tools: Tools) {
 	try {
 		await tools.put({ noteId }, bytes);
 	} catch {
-		throw new Error(
-			`Trilium ${tools.id}: the note ${noteId} was made, but the file may not be in it. Send it again with notes.replaceFile.`,
+		tools.unsure(
+			`the note ${noteId} was made, but the file may not be in it. Send it again with notes.replaceFile`,
 		);
 	}
 	return made;
@@ -829,7 +864,12 @@ async function replaceFile(args: Loose, tools: Tools) {
 		);
 	await tools.revision(noteId, 'Before a change through Corsair');
 	await tools.put({ noteId }, bytes);
-	if (mime === note.mime) return null;
+	return kind(note, mime, tools);
+}
+
+/** Says what kind of file is in a note now. */
+async function kind({ noteId, mime: old }: Loose, mime: Raw, tools: Tools) {
+	if (mime === old) return null;
 	const { mime: now } = record(
 		await tools.call(
 			{ noteId, mime },
@@ -841,11 +881,11 @@ async function replaceFile(args: Loose, tools: Tools) {
 			},
 		),
 	);
-	if (now !== mime)
-		throw new Error(
-			`Trilium ${tools.id}: the new file is in the note, but its kind (${mime}) could not be set.`,
-		);
-	return null;
+	return now === mime
+		? null
+		: tools.unsure(
+				`the file is in the note, but its kind (${mime}) could not be set. Check it in Trilium`,
+			);
 }
 
 async function restore(args: Loose, tools: Tools) {
@@ -853,9 +893,14 @@ async function restore(args: Loose, tools: Tools) {
 	const old = await tools.record('revisions.get', 'revisionId', revisionId);
 	const { noteId } = old;
 	const note = await tools.note(noteId);
-	if (old.type !== note.type || old.mime !== note.mime)
+	// A file can have been replaced by one of another kind, such as a PDF by a text.
+	if (
+		old.type !== note.type ||
+		(old.mime !== note.mime && !FILES.has(String(note.type)))
+	)
 		tools.stop('the note was of another kind then');
-	if (runs(note.type, note.mime)) tools.stop(SCRIPT);
+	if (runs(note.type, note.mime) || runs(old.type, old.mime))
+		tools.stop(SCRIPT);
 	const bytes = await tools.read(
 		'revisions.getContent',
 		{ revisionId },
@@ -868,7 +913,7 @@ async function restore(args: Loose, tools: Tools) {
 		'Before an older version was put back through Corsair',
 	);
 	await tools.put({ noteId }, bytes);
-	return null;
+	return kind(note, old.mime, tools);
 }
 
 /** Refuses what would make Trilium run something, or change who can read a shared note. */
@@ -952,8 +997,8 @@ async function attach(args: Loose, tools: Tools) {
 			routes['attachments.replaceFile'].path,
 		);
 	} catch {
-		throw new Error(
-			`Trilium ${tools.id}: the attachment ${attachmentId} was made, but the file may not be in it. Send it again with attachments.replaceFile.`,
+		tools.unsure(
+			`the attachment ${attachmentId} was made, but the file may not be in it. Send it again with attachments.replaceFile`,
 		);
 	}
 	const plain = String(made.title).replace(

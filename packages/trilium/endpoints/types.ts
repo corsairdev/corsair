@@ -1240,16 +1240,6 @@ export const triliumEndpointOutputSchemas = {
 				icon: text.nullish(),
 				progress: count.nullish(),
 				progressLabel: text.nullish(),
-				actions: z
-					.array(
-						z.looseObject({
-							id: text.nullish(),
-							caption: text.nullish(),
-							icon: text.nullish(),
-						}),
-					)
-					.nullish(),
-				handler: text.nullish(),
 			}),
 		),
 	}),
@@ -1348,10 +1338,9 @@ export const triliumEndpointOutputSchemas = {
 						time: text.nullish(),
 					})
 					.nullish(),
+				class: text.nullish(),
 				startTime: text.nullish(),
 				description: text.nullish(),
-				askForReschedule: flag.nullish(),
-				class: text.nullish(),
 				notifyBeforeStartMinutes: open.nullish(),
 			}),
 		),

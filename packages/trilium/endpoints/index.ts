@@ -3,6 +3,7 @@ import type { z } from 'zod';
 import { send } from '../client';
 import type { TriliumContext } from '../index';
 import type { Raw, Route } from '../transport';
+import { fault, TriliumAPIError } from '../transport';
 import { routes } from './routes';
 import {
 	triliumEndpointInputSchemas as inputs,
@@ -34,9 +35,10 @@ function operation<K extends Id>(
 				issue?.code === 'unrecognized_keys'
 					? `there is no field ${issue.keys.map((key) => named([key])).join(', ')}`
 					: (issue?.message ?? 'not accepted');
-			throw new Error(
-				`Invalid Trilium Notes ${id} input at ${named(issue?.path ?? []) || 'request'}: ${why}`,
-			);
+			const words = `input at ${named(issue?.path ?? []) || 'request'}: ${why}`;
+			throw fault(id, routes[id].method, 400, words, {
+				message: `Invalid Trilium Notes ${id} ${words}`,
+			});
 		}
 		// Every input schema is an object. The transport reads only the keys the route names.
 		const raw = await send(ctx.key, id, input.data as Record<string, Raw>);
@@ -49,10 +51,11 @@ function operation<K extends Id>(
 		if (!output.success) {
 			const place =
 				named(output.error.issues[0]?.path ?? []) || 'the top level';
-			throw new Error(
+			throw new TriliumAPIError(
+				id,
 				riskLevel === 'read'
-					? `Trilium Notes ${id} answered in a shape this operation does not know, at ${place}.`
-					: `Trilium Notes accepted ${id}, but its reply has a shape this operation does not know, at ${place}. Check the outcome before retrying.`,
+					? `the answer has a shape this operation does not know, at ${place}.`
+					: `this was accepted, but its reply has a shape this operation does not know, at ${place}. Check the outcome before retrying.`,
 			);
 		}
 		// The schema for this id checked the value; indexing by id widened its type.
