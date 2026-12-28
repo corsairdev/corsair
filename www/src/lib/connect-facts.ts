@@ -297,7 +297,7 @@ const FACTS: Record<string, ConnectFact[]> = {
 		},
 		{
 			label: 'Which spreadsheets',
-			text: 'Every one that your Google account can open. Your agent finds it by name, so you paste no link. For a file in a shared drive, paste the link.',
+			text: 'Every one that your Google account can open. Your agent finds it by name, so you paste no link. For a file in a shared drive, or one you only have a link to, paste the link.',
 		},
 		{
 			label: 'Approval',
