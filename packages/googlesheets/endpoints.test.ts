@@ -484,7 +484,7 @@ describe('googlesheets sheets.getRows saving', () => {
 			.mockImplementation(() => undefined);
 		const finished: string[] = [];
 		const rows = {
-			findManyByEntityIds: jest.fn(async () => []),
+			search: jest.fn(async () => []),
 			upsertByEntityId: jest.fn(async (id: string) => {
 				if (id.endsWith('!1:1')) throw new Error('db down');
 				await new Promise((resolve) => setTimeout(resolve, 5));
@@ -534,7 +534,15 @@ describe('googlesheets saved rows follow the sheet', () => {
 					.map((r) => [r.entity_id.split(':').pop(), r.data.values] as const)
 					.sort(([a], [b]) => Number(a) - Number(b)),
 			);
-		return { sheets, google, read, saved, cleanup: testDb.cleanup };
+		return {
+			sheets,
+			google,
+			read,
+			saved,
+			db: testDb.db,
+			rows: corsair.googlesheets.db.rows,
+			cleanup: testDb.cleanup,
+		};
 	}
 	const START = [
 		['a1', 'b1', 'c1'],
@@ -553,6 +561,74 @@ describe('googlesheets saved rows follow the sheet', () => {
 		await read('A1:ZZ1200', [['row 1'], [], ['row 3']]);
 
 		expect(await saved()).toEqual({ 1: ['row 1'], 2: [], 3: ['row 3'] });
+		cleanup();
+	});
+
+	it('drops the rows after a gap in the saved ones', async () => {
+		const { sheets, google, read, saved, cleanup } = await setup();
+		await read(
+			'A1:ZZ1200',
+			Array.from({ length: 1200 }, (_, i) => [`row ${i + 1}`]),
+		);
+		google({ clearedRange: 'Tab!A2:Z600' });
+		await sheets.clearSheet({ ...tab, range: 'Tab!A2:Z600' });
+		expect(Object.keys(await saved())).toHaveLength(601);
+		google({ clearedRange: 'Tab!A1:Z1200' });
+		await sheets.clearSheet(tab);
+
+		expect(await saved()).toEqual({});
+		cleanup();
+	});
+
+	it('leaves the rows of a tab whose name starts the same', async () => {
+		const { sheets, google, saved, cleanup } = await setup();
+		for (const sheetName of ['Tab', 'Tab_2', 'Tab 2']) {
+			google({ range: `'${sheetName}'!A1:Z1000`, values: [[sheetName]] });
+			await sheets.getRows({ spreadsheetId, sheetName });
+		}
+		google({ clearedRange: 'Tab!A1:Z1000' });
+		await sheets.clearSheet(tab);
+		expect(Object.keys(await saved())).toHaveLength(1);
+		google({ clearedRange: "'Tab 2'!A1:Z1000" });
+		await sheets.clearSheet({ spreadsheetId, sheetName: 'Tab 2' });
+
+		expect(await saved()).toEqual({ 1: ['Tab_2'] });
+		cleanup();
+	});
+
+	it('drops a row saved a second time under its cells, once they are read', async () => {
+		const { rows, read, cleanup } = await setup();
+		const rowId = 's1_Tab_Tab!A2:C2';
+		await rows.upsertByEntityId(rowId, {
+			...tab,
+			rowId,
+			range: 'Tab!A2:C2',
+			values: START[1],
+		});
+		await read('A1:B1000', [['a1', 'b1']]);
+		expect(await rows.existsByEntityId(rowId)).toBe(true);
+		await read('A1:ZZ1000', START);
+
+		expect(await rows.existsByEntityId(rowId)).toBe(false);
+		expect(await rows.count()).toBe(3);
+		cleanup();
+	});
+
+	it('keeps the cells beside a narrow read when one saved row cannot be read', async () => {
+		const { db, read, saved, cleanup } = await setup();
+		await read('A1:ZZ1000', START);
+		await db
+			.updateTable('corsair_entities')
+			.set({ data: { _corsair_enc: 'broken' } })
+			.where('entity_id', '=', 's1_Tab_Tab!3:3')
+			.execute();
+		await read('B1:B3', [['x'], ['y'], ['z']]);
+
+		expect(await saved()).toEqual({
+			1: ['a1', 'x', 'c1'],
+			2: ['a2', 'y', 'c2'],
+			3: ['', 'z'],
+		});
 		cleanup();
 	});
 

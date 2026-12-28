@@ -126,6 +126,45 @@ const LOOKUP_BATCH = 500;
 const SAVES_AT_ONCE = 5;
 
 /**
+ * What is saved for an area: its rows by number, and the ids of other records
+ * that hold nothing but its cells. An added row used to be saved as `Tab!A4:C4`,
+ * beside the `Tab!4:4` that a read saves.
+ */
+async function savedIn(rows: Rows, spreadsheetId: string, area: Area) {
+	const { sheetName, firstRow, lastRow } = area;
+	const size = lastRow - firstRow + 1;
+	const found =
+		size <= LOOKUP_BATCH
+			? await rows.findManyByEntityIds(
+					Array.from(
+						{ length: size },
+						(_, i) => rowRecord(spreadsheetId, sheetName, firstRow + i).rowId,
+					),
+				)
+			: // A tab can have gaps in its saved rows, so ask for the ones there are.
+				await rows.search({
+					entity_id: { startsWith: `${spreadsheetId}_${sheetName}_` },
+				});
+	const byRow = new Map<number, (typeof found)[number]['data']>();
+	const doubles: string[] = [];
+	for (const { entity_id, data } of found) {
+		// The search also finds a tab whose name starts with this one's.
+		if (data.spreadsheetId !== spreadsheetId || data.sheetName !== sheetName)
+			continue;
+		const held = areaOf(data.range ?? '', sheetName);
+		if (!held || held.firstRow < firstRow || held.lastRow > lastRow) continue;
+		if (
+			entity_id === rowRecord(spreadsheetId, sheetName, held.firstRow).rowId
+		) {
+			byRow.set(held.firstRow, data);
+		} else if (held.firstCol >= area.firstCol && held.lastCol <= area.lastCol) {
+			doubles.push(entity_id);
+		}
+	}
+	return { byRow, doubles };
+}
+
+/**
  * Makes the saved rows match what the area holds now. `values` starts at its
  * first row, and Google leaves out the empty rows at the end, so a saved row
  * past them is gone from the sheet and is deleted.
@@ -143,40 +182,44 @@ export async function saveArea(
 ): Promise<void> {
 	const { sheetName, firstRow } = area;
 	const lastRow = Math.max(area.lastRow, firstRow + values.length - 1);
-	for (let from = firstRow; from <= lastRow; from += LOOKUP_BATCH) {
-		const size = Math.min(LOOKUP_BATCH, lastRow - from + 1);
-		const batch = Array.from({ length: size }, (_, i) => ({
-			...rowRecord(spreadsheetId, sheetName, from + i),
-			at: from + i - firstRow,
-		}));
-		// Only a hint, so one unreadable row must not stop the batch.
-		const found = await rows
-			.findManyByEntityIds(batch.map((r) => r.rowId))
-			.catch(() => []);
-		const saved = new Map(found.map((r) => [r.entity_id, r.data]));
-		// Saved rows follow on from each other, so a whole batch without one is past the last.
-		if (from - firstRow >= values.length && saved.size === 0) return;
+	// One row that cannot be read fails the whole lookup. Each row is then looked
+	// up on its own, so the cells beside the area are kept for all the others.
+	const saved = await savedIn(rows, spreadsheetId, { ...area, lastRow }).catch(
+		() => undefined,
+	);
 
-		const due = batch.filter((r) => values[r.at] || saved.has(r.rowId));
-		for (let i = 0; i < due.length; i += SAVES_AT_ONCE) {
-			const saves = await Promise.allSettled(
-				due.slice(i, i + SAVES_AT_ONCE).map(({ at, ...record }) => {
-					const old = saved.get(record.rowId);
-					const cells = withCells(old?.values ?? [], area, values[at] ?? []);
-					if (at >= values.length && cells.length === 0)
-						return rows.deleteByEntityId(record.rowId);
-					// A new time would make the same cells look changed.
-					const same = JSON.stringify(old?.values) === JSON.stringify(cells);
-					return rows.upsertByEntityId(record.rowId, {
-						...record,
-						values: cells,
-						createdAt: (same && old?.createdAt) || new Date(),
-					});
-				}),
-			);
-			const failed = saves.find((save) => save.status === 'rejected');
-			if (failed) throw failed.reason;
-		}
+	const saveRow = async (row: number) => {
+		const record = rowRecord(spreadsheetId, sheetName, row);
+		const old = saved
+			? saved.byRow.get(row)
+			: (await rows.findByEntityId(record.rowId).catch(() => null))?.data;
+		const at = row - firstRow;
+		const cells = withCells(old?.values ?? [], area, values[at] ?? []);
+		if (at >= values.length && cells.length === 0)
+			return rows.deleteByEntityId(record.rowId);
+		// A new time would make the same cells look changed.
+		const same = JSON.stringify(old?.values) === JSON.stringify(cells);
+		return rows.upsertByEntityId(record.rowId, {
+			...record,
+			values: cells,
+			createdAt: (same && old?.createdAt) || new Date(),
+		});
+	};
+
+	const numbers = new Set([
+		...values.flatMap((cells, i) => (cells ? [firstRow + i] : [])),
+		...(saved?.byRow.keys() ?? []),
+	]);
+	const saves = [
+		...[...numbers].map((row) => () => saveRow(row)),
+		...(saved?.doubles ?? []).map((id) => () => rows.deleteByEntityId(id)),
+	];
+	for (let i = 0; i < saves.length; i += SAVES_AT_ONCE) {
+		const done = await Promise.allSettled(
+			saves.slice(i, i + SAVES_AT_ONCE).map((save) => save()),
+		);
+		const failed = done.find((save) => save.status === 'rejected');
+		if (failed) throw failed.reason;
 	}
 }
 
