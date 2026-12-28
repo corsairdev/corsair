@@ -1836,11 +1836,15 @@ export const aworkEndpointInputSchemas = {
 				.optional()
 				.describe('What was done. null clears it'),
 			projectId: guid
+				.nullable()
 				.optional()
 				.describe(
 					'Project ID, from projects.list. null takes it off the project',
 				),
-			taskId: guid.optional().describe('Task ID. null takes it off the task'),
+			taskId: guid
+				.nullable()
+				.optional()
+				.describe('Task ID. null takes it off the task'),
 			typeOfWorkId: guid
 				.optional()
 				.describe('Type of work ID, from typesOfWork.list'),
@@ -2203,17 +2207,19 @@ export const aworkEndpointOutputSchemas = {
 	'users.getWorkload': z.array(
 		z.looseObject({
 			userId: id,
-			workloads: z.array(
-				z.looseObject({
-					date: text,
-					duration: count.nullish(),
-					userCapacity: count.nullish(),
-					remainingUserCapacity: count.nullish(),
-					projects: z.array(map).nullish(),
-					tasks: z.array(map).nullish(),
-					appointments: z.array(map).nullish(),
-				}),
-			),
+			workloads: z
+				.array(
+					z.looseObject({
+						date: text,
+						duration: count.nullish(),
+						userCapacity: count.nullish(),
+						remainingUserCapacity: count.nullish(),
+						projects: z.array(map).nullish(),
+						tasks: z.array(map).nullish(),
+						appointments: z.array(map).nullish(),
+					}),
+				)
+				.nullish(),
 		}),
 	),
 	'teams.list': z.array(team),

@@ -20,7 +20,7 @@ const corsair = createCorsair({
   ],
 });
 
-const result = await corsair.awork.api.tasks.list({"filterby": "taskStatus/type ne 'done' and dueOn le datetime'2026-12-31T00:00:00'", "orderby": "dueOn asc", "pageSize": 50});
+const result = await corsair.awork.api.tasks.list({"filterby": "taskStatus/type ne 'done' and dueOn ge datetime'2026-12-01T00:00:00' and dueOn lt datetime'2027-01-01T00:00:00'", "orderby": "dueOn asc", "pageSize": 50});
 ```
 
 ## Good to know
@@ -40,5 +40,7 @@ Comments, new assignees and new statuses can notify people. Their own settings i
 Deleting a project, task or company also touches its tracked time, so these operations ask what to do with it.
 
 awork allows 50 requests a second and 1,000 a minute.
+
+To receive events on your own server, give the webhook in awork a header `x-awork-secret` with a long random secret, and save the same secret as webhook_signature. Deliveries without it are refused.
 
 [awork API reference](https://developers.awork.com)

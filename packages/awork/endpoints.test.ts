@@ -325,7 +325,11 @@ it('says what went wrong without repeating the reply', async () => {
 			(e: Error) => e,
 		);
 		expect(error).toBeInstanceOf(ApiError);
-		expect(error).toMatchObject({ status, body: undefined });
+		expect(error).toMatchObject({
+			status,
+			body: { message: expect.stringContaining(words) },
+		});
+		expect(JSON.stringify(Object(error).body)).not.toContain('private');
 		expect(error!.message).toContain(words);
 		expect(error!.message).not.toContain('private');
 	}

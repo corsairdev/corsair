@@ -363,6 +363,44 @@ describe('time entries that change together', () => {
 	});
 });
 
+it.each([
+	['setBilled', 'isBilled'],
+	['setBillable', 'isBillable'],
+] as const)(
+	'%s waits for a change of one of its entries',
+	async (name, field) => {
+		const entry: Record<string, unknown> = {
+			id: one,
+			isBilled: false,
+			isBillable: false,
+		};
+		mock.mockImplementation(async (_url, init) => {
+			// The old values are read here, before the other change is asked for.
+			const reply = init?.method === 'GET' ? { ...entry } : undefined;
+			await new Promise((done) => setTimeout(done, 5));
+			if (reply) return Response.json(reply);
+			const { timeEntryIds, ...sent } = JSON.parse(String(init?.body));
+			Object.assign(entry, sent);
+			return Response.json(
+				timeEntryIds ? { ok: { ids: timeEntryIds } } : entry,
+			);
+		});
+		await Promise.all([
+			api.timeEntries.update({ timeEntryId: one.toUpperCase(), note: 'new' }),
+			name === 'setBilled'
+				? api.timeEntries.setBilled({
+						timeEntryIds: [two, one],
+						isBilled: true,
+					})
+				: api.timeEntries.setBillable({
+						timeEntryIds: [two, one],
+						isBillable: true,
+					}),
+		]);
+		expect(entry).toMatchObject({ note: 'new', [field]: true });
+	},
+);
+
 it('says null when no timer runs', async () => {
 	mock.mockImplementation(async () => new Response(null, { status: 204 }));
 	await expect(api.timer.stop({ userId: one })).resolves.toBeNull();

@@ -1,7 +1,7 @@
 import { routes } from './endpoints/routes';
 import type { Problem, Raw, Route } from './transport';
 import { run } from './transport';
-import { inTurn } from './turns';
+import { inTurn, inTurnAll } from './turns';
 
 type Id = keyof typeof routes;
 type Loose = Record<string, Raw>;
@@ -289,6 +289,20 @@ function form(id: Id, args: Loose): Raw {
 	}
 }
 
+/** The answer to a change of several time entries, when it changed all of them. */
+function allOf(id: Id, given: readonly string[], result: Raw) {
+	const { ids } = Object(Object(result).ok);
+	const done = new Set(
+		(Array.isArray(ids) ? ids : []).map((one) => String(one).toLowerCase()),
+	);
+	const left = given.filter((one) => !done.has(one.toLowerCase()));
+	if (left.length)
+		throw new Error(
+			`awork ${id}: awork changes all time entries or none, and did not accept ${left.length} of them, such as ${left.slice(0, 5).join(', ')}. Check the outcome before retrying.`,
+		);
+	return result;
+}
+
 export async function send(resolved: string, id: Id, args: Loose) {
 	const route: Route = routes[id];
 	const account = target(resolved);
@@ -340,27 +354,17 @@ export async function send(resolved: string, id: Id, args: Loose) {
 			return whole(body);
 		});
 	const body = form(id, args);
-	const result =
-		body !== undefined
-			? await whole(body)
-			: await call(
-					route,
-					route.query?.includes('pageSize')
-						? { ...args, pageSize: args.pageSize ?? 100 }
-						: args,
-				);
-	if (id === 'timeEntries.setBilled' || id === 'timeEntries.setBillable') {
-		const { ids } = Object(Object(result).ok);
-		const done = new Set(
-			(Array.isArray(ids) ? ids : []).map((one) => String(one).toLowerCase()),
+	// timeEntries.update sends an entry back whole, so it must not run beside one of these.
+	if (id === 'timeEntries.setBilled' || id === 'timeEntries.setBillable')
+		return inTurnAll('awork', id, (args as Given).timeEntryIds, async () =>
+			allOf(id, (args as Given).timeEntryIds, await whole(body)),
 		);
-		const left = (args as Given).timeEntryIds.filter(
-			(one) => !done.has(one.toLowerCase()),
-		);
-		if (left.length)
-			throw new Error(
-				`awork ${id}: awork changes all time entries or none, and did not accept ${left.length} of them, such as ${left.slice(0, 5).join(', ')}. Check the outcome before retrying.`,
+	return body !== undefined
+		? whole(body)
+		: call(
+				route,
+				route.query?.includes('pageSize')
+					? { ...args, pageSize: args.pageSize ?? 100 }
+					: args,
 			);
-	}
-	return result;
 }

@@ -279,6 +279,10 @@ export async function run(
 			text ??
 			WORDS[meant] ??
 			(status >= 500 ? 'the server had a fault' : 'the request failed');
+		const said =
+			`${words}.` +
+			(fields.length ? ` Check ${fields.join(', ')}.` : '') +
+			(status >= 500 ? warning : '');
 		throw new ApiError(
 			{ method: route.method, url: id },
 			{
@@ -286,11 +290,10 @@ export async function run(
 				ok: false,
 				status: meant,
 				statusText: 'Request failed',
-				body: undefined,
+				// Whoever shows the body gets this sentence, never the text of the API.
+				body: { message: said },
 			},
-			`awork ${id} failed (${meant}${code}): ${words}.` +
-				(fields.length ? ` Check ${fields.join(', ')}.` : '') +
-				(status >= 500 ? warning : ''),
+			`awork ${id} failed (${meant}${code}): ${said}`,
 			{ retryAfter: retryAfter(response) },
 		);
 	}

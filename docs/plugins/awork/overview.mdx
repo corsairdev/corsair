@@ -24,6 +24,8 @@ Deleting a project, task or company also touches its tracked time, so these oper
 
 awork allows 50 requests a second and 1,000 a minute.
 
+To receive events on your own server, give the webhook in awork a header `x-awork-secret` with a long random secret, and save the same secret as webhook_signature. Deliveries without it are refused.
+
 [awork API reference](https://developers.awork.com)
 
 **What you get:**
@@ -149,7 +151,7 @@ const { connectUrl } = await corsair.manage.connect.createLink({
 
 ```ts
 const tenant = corsair.withTenant('acme');
-await tenant.awork.api.tasks.list({ filterby: 'taskStatus/type ne \'done\' and dueOn le datetime\'2026-12-31T00:00:00\'', orderby: 'dueOn asc', pageSize: 50 });
+await tenant.awork.api.tasks.list({ filterby: 'taskStatus/type ne \'done\' and dueOn ge datetime\'2026-12-01T00:00:00\' and dueOn lt datetime\'2027-01-01T00:00:00\'', orderby: 'dueOn asc', pageSize: 50 });
 ```
 
 

@@ -7,7 +7,7 @@ const turns = new Map<string, Promise<void>>();
  * send it back whole, so two at the same time would undo each other. This holds for the
  * calls of this process only.
  */
-export async function inTurn<T>(
+export function inTurn<T>(
 	server: string,
 	id: string,
 	{ path, riskLevel }: Route,
@@ -24,20 +24,47 @@ export async function inTurn<T>(
 			.replaceAll('-', ''),
 	);
 	if (riskLevel === 'read' || !(together || record.length)) return work();
-	const name = JSON.stringify([
-		server,
-		...(together ? [together] : [id.split('.')[0], ...record]),
-	]);
-	const mine = (turns.get(name) ?? Promise.resolve()).then(work);
+	return after(
+		[
+			JSON.stringify([
+				server,
+				...(together ? [together] : [id.split('.')[0], ...record]),
+			]),
+		],
+		work,
+	);
+}
+
+/** Runs one change to several records when no other change to any of them runs. */
+export const inTurnAll = <T>(
+	server: string,
+	id: string,
+	records: readonly string[],
+	work: () => Promise<T>,
+) =>
+	after(
+		records.map((record) =>
+			JSON.stringify([
+				server,
+				id.split('.')[0],
+				record.toLowerCase().replaceAll('-', ''),
+			]),
+		),
+		work,
+	);
+
+async function after<T>(names: readonly string[], work: () => Promise<T>) {
+	// All places are taken at once, so two such changes cannot wait for each other.
+	const mine = Promise.all(names.map((name) => turns.get(name))).then(work);
 	// The next one waits for the end, good or bad.
 	const over = mine.then(
 		() => undefined,
 		() => undefined,
 	);
-	turns.set(name, over);
+	for (const name of names) turns.set(name, over);
 	try {
 		return await mine;
 	} finally {
-		if (turns.get(name) === over) turns.delete(name);
+		for (const name of names) if (turns.get(name) === over) turns.delete(name);
 	}
 }
