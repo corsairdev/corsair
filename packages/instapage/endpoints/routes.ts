@@ -137,7 +137,7 @@ export const routes = {
 		empty: true,
 		riskLevel: 'destructive',
 		description:
-			'Put the newest version of a page live, or bring a live page up to date. Everyone can open it at once. A planned publishing or unpublishing of the page is dropped. The plan limits how many pages are live.',
+			'Put the newest version of a page live, or bring a live page up to date. That is the newest one at this moment, also when someone else saved it after you looked: pages.listVersions shows it. Everyone can open it at once. A planned publishing or unpublishing of the page is dropped. The plan limits how many pages are live.',
 	},
 	'pages.changeUrl': {
 		method: 'PUT',
@@ -408,7 +408,7 @@ export const routes = {
 		method: 'POST',
 		path: '/workspaces/{workspaceId}/pages/{pageId}/lead-notifications/test',
 		empty: true,
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
 			'Send a test of the lead email of a page to the address of your own Instapage account, never to the recipients. Instapage allows 10 an hour for each workspace.',
 	},

@@ -313,4 +313,10 @@ it('takes an error with a good status for no success', async () => {
 	const error = await failure(api.pages.unpublish(page));
 	expect(error.message).toContain('Check the outcome before retrying.');
 	expect(error.message).not.toContain('private');
+	mock.mockResolvedValueOnce(
+		Response.json({ title: 'ExampleException', details: 'private' }),
+	);
+	const preview = await failure(api.pages.preview(page));
+	expect(preview.message).toContain('the answer reports an error');
+	expect(preview.message).not.toContain('private');
 });

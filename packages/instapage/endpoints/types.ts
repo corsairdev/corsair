@@ -706,7 +706,13 @@ export const instapageEndpointInputSchemas = {
 				Object.values(rest).some((value) => value !== undefined),
 			'Give at least one value to change',
 		)
-		.refine(used, UNUSED),
+		.refine(used, UNUSED)
+		.refine(
+			(mail) =>
+				!mail.isBranded ||
+				Boolean(mail.fromName && mail.replyTo && mail.subject),
+			'isBranded true needs fromName, replyTo and subject',
+		),
 	'leadNotifications.addRecipients': z.strictObject({
 		workspaceId: whole.describe('Workspace ID, from workspaces.list'),
 		pageId: whole.describe('Page ID, from pages.list or pages.search'),

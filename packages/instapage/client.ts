@@ -110,7 +110,7 @@ export async function send(
 ) {
 	const { key } = JSON.parse(resolved);
 	const route: Route = routes[id];
-	return run(
+	const reply = await run(
 		id,
 		route,
 		{
@@ -121,4 +121,8 @@ export async function send(
 		prepare(id, args),
 		problem,
 	);
+	// A preview is HTML. In its place Instapage can send a refusal as JSON with a good status.
+	if (route.reply === 'text' && /^\s*[[{]/.test(String(reply)))
+		throw new Error(`Instapage ${id}: the answer reports an error.`);
+	return reply;
 }
