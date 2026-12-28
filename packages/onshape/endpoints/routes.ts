@@ -230,7 +230,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description:
-			'Create a document in a folder or a project. Everyone who can open that folder or project can open the document too: look with folders.getAccess who they are. It is not public, and when Onshape makes it public all the same, as on the Free plan, the operation says so with its ID.',
+			'Create a document in a folder or a project. Everyone who can open that folder or project can open the document too. For a folder folders.getAccess lists them, with the ID of the folder. The plugin has no call for a project, so look in Onshape who is in it. It is not public, and when Onshape makes it public all the same, as on the Free plan, the operation says so with its ID.',
 		fault: {
 			field: 'public',
 			is: true,
@@ -334,7 +334,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description:
-			'Copy a workspace into a new document in a folder or a project. Everyone who can open that folder or project can open the copy too: look with folders.getAccess who they are. The copy is not public. The plugin reads it afterwards, which is one more call, and says so when it is public all the same.',
+			'Copy a workspace into a new document in a folder or a project. Everyone who can open that folder or project can open the copy too. For a folder folders.getAccess lists them, with the ID of the folder. The plugin has no call for a project, so look in Onshape who is in it. The copy is not public. The plugin reads it afterwards, which is one more call, and says so when it is public all the same.',
 		fixed: { isPublic: false },
 		tells: ['newDocumentId'],
 	},
@@ -547,7 +547,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'write',
 		description:
-			'Copy a tab from another document or workspace into this workspace. Everyone who can open this document can open the copy too.',
+			'Copy a tab of this document into this workspace, from any of its workspaces. For a tab of another document use elements.copyFromDocument.',
 		tells: ['id'],
 	},
 	'elements.move': {
@@ -556,7 +556,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description:
-			'Move tabs to another document. They are then gone from this one, and what uses them refers to the other document. Look into the other document before you delete anything here.',
+			'Move tabs to another document. They are then gone from this one, and what uses them refers to the other document. Everyone who can open the other document can see them there. Look into the other document before you delete anything here.',
 		fault: {
 			field: 'errorMessage',
 			say: 'Onshape did not move the tabs. Look at both documents with elements.list before you delete anything',
@@ -577,7 +577,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'write',
 		description:
-			'Let a tab use other parts or another version of a linked document.',
+			'Let a tab use other parts, or another version of a document that it links to already. For another document use elements.updateReferencesToDocument.',
 		mayBeEmpty: true,
 	},
 	'elements.updateToLatest': {
@@ -842,7 +842,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'write',
 		description:
-			'Insert a part, a sketch, a whole Part Studio or an assembly into an assembly. From another document it needs a version.',
+			'Insert a part, a sketch, a whole Part Studio or an assembly into an assembly. For something from another document use assemblies.insertInstanceFromDocument.',
 		mayBeEmpty: true,
 	},
 	'assemblies.insertInstances': {
@@ -850,7 +850,8 @@ export const routes = {
 		path: '/assemblies/d/{did}/w/{wid}/e/{eid}/transformedinstances',
 		query: [],
 		riskLevel: 'write',
-		description: 'Insert several instances at once, each at its place.',
+		description:
+			'Insert several instances of this document at once, each at its place. For another document use assemblies.insertInstancesFromDocument.',
 		tells: ['insertInstanceResponses', 'insertResponses'],
 	},
 	'assemblies.deleteInstance': {
@@ -1000,7 +1001,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'write',
 		description:
-			'Add a feature to a Part Studio, such as a sketch or an extrude. It goes before the rollback bar. Only the featureStatus OK in the reply means that it works. With ERROR it is saved but broken.',
+			'Add a feature to a Part Studio, such as a sketch or an extrude. It goes before the rollback bar. For something from another document, such as a derived part, use partStudios.addFeatureFromDocument. Only the featureStatus OK in the reply means that it works. With ERROR it is saved but broken.',
 		fixed: { btType: 'BTFeatureDefinitionCall-1406' },
 		tells: ['feature'],
 	},
@@ -1010,7 +1011,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'write',
 		description:
-			'Replace a feature of a Part Studio. Read it first and send all of it. Only the featureStatus OK in the reply means that it works. With ERROR it is saved but broken.',
+			'Replace a feature of a Part Studio. Read it first and send all of it. For something from another document, such as a derived part, use partStudios.updateFeatureFromDocument. Only the featureStatus OK in the reply means that it works. With ERROR it is saved but broken.',
 		fixed: { btType: 'BTFeatureDefinitionCall-1406' },
 		tells: ['feature'],
 	},
@@ -1020,7 +1021,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'write',
 		description:
-			'Change parameters of several features at once. Parameters you leave out stay. Only the featureStatus OK in the reply means that it works. With ERROR it is saved but broken.',
+			'Change parameters of several features at once. Parameters you leave out stay. Only the featureStatus OK in the reply means that it works. With ERROR it is saved but broken. Features that take something from another document go with partStudios.updateFeatureFromDocument.',
 		fixed: { btType: 'BTUpdateFeaturesCall-1748' },
 		tells: ['featureStates', 'features'],
 	},
@@ -1454,7 +1455,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'write',
 		description:
-			'Create a drawing as a new tab, empty or of a part or an assembly.',
+			'Create a drawing as a new tab, empty or of a part or an assembly of this document. For another document use drawings.createFromDocument.',
 		tells: ['id'],
 	},
 	'drawings.modify': {
@@ -2414,5 +2415,70 @@ export const routes = {
 		riskLevel: 'destructive',
 		description: 'Delete a webhook.',
 		mayBeEmpty: true,
+	},
+	'elements.copyFromDocument': {
+		method: 'POST',
+		path: '/elements/copyelement/{did}/workspace/{wid}',
+		query: [],
+		riskLevel: 'destructive',
+		description:
+			'Copy a tab from another document into this workspace. Everyone who can open this document can then see it, also people who cannot open the other one. documents.getAccess lists who can open a document.',
+		tells: ['id'],
+	},
+	'assemblies.insertInstanceFromDocument': {
+		method: 'POST',
+		path: '/assemblies/d/{did}/w/{wid}/e/{eid}/instances',
+		query: [],
+		riskLevel: 'destructive',
+		description:
+			'Insert a part, a sketch, a whole Part Studio or an assembly of another document into an assembly. It needs a version of that document. Everyone who can open this document can then see it, also people who cannot open the other one. documents.getAccess lists who can open a document.',
+		mayBeEmpty: true,
+	},
+	'assemblies.insertInstancesFromDocument': {
+		method: 'POST',
+		path: '/assemblies/d/{did}/w/{wid}/e/{eid}/transformedinstances',
+		query: [],
+		riskLevel: 'destructive',
+		description:
+			'Insert several instances of other documents at once, each at its place. They need a version of their document. Everyone who can open this document can then see it, also people who cannot open the other one. documents.getAccess lists who can open a document.',
+		tells: ['insertInstanceResponses', 'insertResponses'],
+	},
+	'drawings.createFromDocument': {
+		method: 'POST',
+		path: '/drawings/d/{did}/w/{wid}/create',
+		query: [],
+		riskLevel: 'destructive',
+		description:
+			'Create a drawing as a new tab, of a part or an assembly of another document. Everyone who can open this document can then see it, also people who cannot open the other one. documents.getAccess lists who can open a document.',
+		tells: ['id'],
+	},
+	'elements.updateReferencesToDocument': {
+		method: 'POST',
+		path: '/elements/d/{did}/w/{wid}/e/{eid}/updatereferences',
+		query: [],
+		riskLevel: 'destructive',
+		description:
+			'Let a tab use another document in place of the one it links to. Everyone who can open this document can then see it, also people who cannot open the other one. documents.getAccess lists who can open a document.',
+		mayBeEmpty: true,
+	},
+	'partStudios.addFeatureFromDocument': {
+		method: 'POST',
+		path: '/partstudios/d/{did}/w/{wid}/e/{eid}/features',
+		query: [],
+		riskLevel: 'destructive',
+		description:
+			'Add a feature that takes something from another document, such as a derived part. Only the featureStatus OK in the reply means that it works. With ERROR it is saved but broken. Everyone who can open this document can then see it, also people who cannot open the other one. documents.getAccess lists who can open a document.',
+		fixed: { btType: 'BTFeatureDefinitionCall-1406' },
+		tells: ['feature'],
+	},
+	'partStudios.updateFeatureFromDocument': {
+		method: 'POST',
+		path: '/partstudios/d/{did}/w/{wid}/e/{eid}/features/featureid/{fid}',
+		query: [],
+		riskLevel: 'destructive',
+		description:
+			'Replace a feature that takes something from another document, such as a derived part. Read it first and send all of it. Only the featureStatus OK in the reply means that it works. With ERROR it is saved but broken. Everyone who can open this document can then see it, also people who cannot open the other one. documents.getAccess lists who can open a document.',
+		fixed: { btType: 'BTFeatureDefinitionCall-1406' },
+		tells: ['feature'],
 	},
 } as const satisfies Record<string, Route>;

@@ -164,6 +164,20 @@ const some = <T extends z.ZodType>(schema: T) =>
 		(v) => Object.values(v as object).some((x) => x !== undefined),
 		'Send at least one field',
 	);
+// A parameter of a feature names another document in its namespace, as in
+// d<document>::v<version>::e<tab>::m<microversion>. A namespace of the feature itself is
+// the code of a custom feature and shows nothing of a model. The value is unknown, because
+// features have about 200 shapes and it walks through all of them.
+const namesOther = (value: unknown, did: string, inside = false): boolean => {
+	if (typeof value !== 'object' || value === null) return false;
+	return Object.entries(value).some(([name, item]) =>
+		typeof item === 'string'
+			? inside &&
+				name === 'namespace' &&
+				(/\bd([A-Za-z0-9]{24})(?=::)/.exec(item)?.[1] ?? did) !== did
+			: namesOther(item, did, inside || name === 'parameters'),
+	);
+};
 const userSummaryBrief = z.looseObject({
 	href: z.string().nullish(),
 	id: reference.nullish(),
@@ -261,24 +275,6 @@ const userBasicSummaryShape = z.looseObject({
 	isOnshapeSupport: z.boolean().nullish(),
 	state: numeric.nullish(),
 	jsonType: z.string().nullish(),
-});
-const featureBrief = z.looseObject({
-	btType: z.string().nullish(),
-	featureId: reference.nullish(),
-	featureType: z.string().nullish(),
-	mateConnectorFeature: z.boolean().nullish(),
-	name: z.string().nullish(),
-	namespace: z.string().nullish(),
-	nodeId: reference.nullish(),
-	parameterLibraries: z.array(z.json()).nullish(),
-	parameters: z.array(z.json()).nullish(),
-	parentSuppressed: z.boolean().nullish(),
-	returnAfterSubfeatures: z.boolean().nullish(),
-	subFeatures: z.array(z.json()).nullish(),
-	suppressed: z.boolean().nullish(),
-	suppressionConfigured: z.boolean().nullish(),
-	suppressionState: z.json().nullish(),
-	variableStudioReference: z.boolean().nullish(),
 });
 const metadataPropertyBrief = z.looseObject({
 	aggregationSkippedFilteredOutValues: z.boolean().nullish(),
@@ -419,6 +415,24 @@ const publishedWorkflowShape = z.looseObject({
 	publishedDate: z.string().nullish(),
 	usesExternalPlm: z.boolean().nullish(),
 	versionId: reference.nullish(),
+});
+const featureBrief = z.looseObject({
+	btType: z.string().nullish(),
+	featureId: reference.nullish(),
+	featureType: z.string().nullish(),
+	mateConnectorFeature: z.boolean().nullish(),
+	name: z.string().nullish(),
+	namespace: z.string().nullish(),
+	nodeId: reference.nullish(),
+	parameterLibraries: z.array(z.json()).nullish(),
+	parameters: z.array(z.json()).nullish(),
+	parentSuppressed: z.boolean().nullish(),
+	returnAfterSubfeatures: z.boolean().nullish(),
+	subFeatures: z.array(z.json()).nullish(),
+	suppressed: z.boolean().nullish(),
+	suppressionConfigured: z.boolean().nullish(),
+	suppressionState: z.json().nullish(),
+	variableStudioReference: z.boolean().nullish(),
 });
 const propertiesTableTemplateShape = z.looseObject({
 	companyId: reference.nullish(),
@@ -616,22 +630,6 @@ const webhookShape = z.looseObject({
 	scope: z.string().nullish(),
 	url: z.string().nullish(),
 	viewRef: z.string().nullish(),
-});
-const featureDefinitionResponseShape = z.looseObject({
-	btType: z.string().nullish(),
-	feature: featureBrief.nullish(),
-	featureState: z
-		.looseObject({
-			btType: z.string().nullish(),
-			featureStatus: z.string().nullish(),
-			inactive: z.boolean().nullish(),
-		})
-		.nullish(),
-	libraryVersion: numeric.nullish(),
-	microversionSkew: z.boolean().nullish(),
-	rejectMicroversionSkew: z.boolean().nullish(),
-	serializationVersion: z.string().nullish(),
-	sourceMicroversion: z.string().nullish(),
 });
 const workspaceShape = z.looseObject({
 	canDelete: z.boolean().nullish(),
@@ -919,6 +917,22 @@ const billOfMaterialsRowBrief = z.looseObject({
 	rowId: reference.nullish(),
 	selectedMetadataEnumValues: z.record(z.string(), z.json()).nullish(),
 	viewRef: z.string().nullish(),
+});
+const assemblyInsertTransformedInstancesResponseShape = z.looseObject({
+	insertInstanceResponses: z
+		.array(z.looseObject({ occurrences: z.array(z.json()).nullish() }))
+		.nullish(),
+	insertResponses: z
+		.array(
+			z.looseObject({
+				fixed: z.boolean().nullish(),
+				hidden: z.boolean().nullish(),
+				mateStatuses: z.record(z.string(), z.json()).nullish(),
+				path: z.array(z.string()).nullish(),
+				transform: z.array(numeric).nullish(),
+			}),
+		)
+		.nullish(),
 });
 const revisionListResponseShape = z.looseObject({
 	href: z.string().nullish(),
@@ -1621,6 +1635,22 @@ const aclShape = z.looseObject({
 	sharedWithSupport: z.boolean().nullish(),
 	viewRef: z.string().nullish(),
 	visibility: z.string().nullish(),
+});
+const featureDefinitionResponseShape = z.looseObject({
+	btType: z.string().nullish(),
+	feature: featureBrief.nullish(),
+	featureState: z
+		.looseObject({
+			btType: z.string().nullish(),
+			featureStatus: z.string().nullish(),
+			inactive: z.boolean().nullish(),
+		})
+		.nullish(),
+	libraryVersion: numeric.nullish(),
+	microversionSkew: z.boolean().nullish(),
+	rejectMicroversionSkew: z.boolean().nullish(),
+	serializationVersion: z.string().nullish(),
+	sourceMicroversion: z.string().nullish(),
 });
 const publicationShape = z.looseObject({
 	canMove: z.boolean().nullish(),
@@ -2647,19 +2677,25 @@ const elementsListLatestInsertablesInput = z.strictObject({
 	allowedBlobExtensions: z.string().optional(),
 	isObsoletion: z.boolean().optional().describe('The default is false.'),
 });
-const elementsCopyInput = z.strictObject({
-	did: onshapeId,
-	wid: onshapeId,
-	body: z.strictObject({
-		anchorElementId: onshapeId
-			.describe('Put the copy after this tab. Otherwise it goes to the end.')
-			.optional(),
-		documentIdSource: onshapeId,
-		elementIdSource: onshapeId,
-		isGroupAnchor: z.boolean().optional(),
-		workspaceIdSource: onshapeId,
-	}),
-});
+const elementsCopyInput = z
+	.strictObject({
+		did: onshapeId,
+		wid: onshapeId,
+		body: z.strictObject({
+			anchorElementId: onshapeId
+				.describe('Put the copy after this tab. Otherwise it goes to the end.')
+				.optional(),
+			documentIdSource: onshapeId,
+			elementIdSource: onshapeId,
+			isGroupAnchor: z.boolean().optional(),
+			workspaceIdSource: onshapeId,
+		}),
+	})
+	.refine((v) => v.body.documentIdSource === v.did, {
+		path: ['body', 'documentIdSource'],
+		message:
+			'This comes from another document. Use elements.copyFromDocument for that, which asks for approval',
+	});
 const elementsMoveInput = z
 	.strictObject({
 		did: onshapeId,
@@ -2691,62 +2727,75 @@ const elementsDeleteInput = z.strictObject({
 	wid: onshapeId,
 	eid: onshapeId,
 });
-const elementsUpdateReferencesInput = z.strictObject({
-	did: onshapeId,
-	wid: onshapeId,
-	eid: onshapeId,
-	body: z.strictObject({
-		editDescription: z
-			.string()
-			.min(1)
-			.describe('Shows in the history.')
-			.optional(),
-		referenceUpdates: z
-			.array(
-				z.strictObject({
-					fromReference: z
-						.strictObject({
-							documentId: onshapeId.optional(),
-							versionId: onshapeId.optional(),
-							workspaceId: onshapeId.optional(),
-							elementId: onshapeId.optional(),
-							elementType: z.string().min(1).optional(),
-							partId: z.string().min(1).optional(),
-							partNumber: z.string().min(1).optional(),
-							revision: z.string().min(1).optional(),
-							apiConfiguration: z.string().min(1).optional(),
-						})
-						.refine(
-							(v) => Object.values(v).some((x) => x !== undefined),
-							'Name the document, the tab or the part',
-						),
-					toReference: z
-						.strictObject({
-							documentId: onshapeId.optional(),
-							versionId: onshapeId.optional(),
-							workspaceId: onshapeId.optional(),
-							elementId: onshapeId.optional(),
-							elementType: z.string().min(1).optional(),
-							partId: z.string().min(1).optional(),
-							partNumber: z.string().min(1).optional(),
-							revision: z.string().min(1).optional(),
-							apiConfiguration: z.string().min(1).optional(),
-						})
-						.refine(
-							(v) => Object.values(v).some((x) => x !== undefined),
-							'Name the document, the tab or the part',
-						),
-					idsToUpdate: z
-						.array(z.string().min(1))
-						.optional()
-						.describe('Only these instances.'),
-					ignoreChildren: z.boolean().optional(),
-				}),
-			)
-			.min(1)
-			.max(100),
-	}),
-});
+const elementsUpdateReferencesInput = z
+	.strictObject({
+		did: onshapeId,
+		wid: onshapeId,
+		eid: onshapeId,
+		body: z.strictObject({
+			editDescription: z
+				.string()
+				.min(1)
+				.describe('Shows in the history.')
+				.optional(),
+			referenceUpdates: z
+				.array(
+					z.strictObject({
+						fromReference: z
+							.strictObject({
+								documentId: onshapeId.optional(),
+								versionId: onshapeId.optional(),
+								workspaceId: onshapeId.optional(),
+								elementId: onshapeId.optional(),
+								elementType: z.string().min(1).optional(),
+								partId: z.string().min(1).optional(),
+								partNumber: z.string().min(1).optional(),
+								revision: z.string().min(1).optional(),
+								apiConfiguration: z.string().min(1).optional(),
+							})
+							.refine(
+								(v) => Object.values(v).some((x) => x !== undefined),
+								'Name the document, the tab or the part',
+							),
+						toReference: z
+							.strictObject({
+								documentId: onshapeId.optional(),
+								versionId: onshapeId.optional(),
+								workspaceId: onshapeId.optional(),
+								elementId: onshapeId.optional(),
+								elementType: z.string().min(1).optional(),
+								partId: z.string().min(1).optional(),
+								partNumber: z.string().min(1).optional(),
+								revision: z.string().min(1).optional(),
+								apiConfiguration: z.string().min(1).optional(),
+							})
+							.refine(
+								(v) => Object.values(v).some((x) => x !== undefined),
+								'Name the document, the tab or the part',
+							),
+						idsToUpdate: z
+							.array(z.string().min(1))
+							.optional()
+							.describe('Only these instances.'),
+						ignoreChildren: z.boolean().optional(),
+					}),
+				)
+				.min(1)
+				.max(100),
+		}),
+	})
+	.refine(
+		(v) =>
+			v.body.referenceUpdates.every(
+				({ fromReference: from, toReference: to }) =>
+					[undefined, v.did, from.documentId].includes(to.documentId),
+			),
+		{
+			path: ['body', 'referenceUpdates'],
+			message:
+				'This comes from another document. Use elements.updateReferencesToDocument for that, which asks for approval',
+		},
+	);
 const elementsUpdateToLatestInput = z.strictObject({
 	did: onshapeId,
 	wid: onshapeId,
@@ -3264,213 +3313,233 @@ const assembliesDeleteFeatureInput = z.strictObject({
 		'The ID of the feature to delete. Give it as it was read. The client encodes it.',
 	),
 });
-const assembliesInsertInstanceInput = z.strictObject({
-	did: onshapeId,
-	wid: onshapeId,
-	eid: onshapeId,
-	body: z.strictObject({
-		configuration: z
-			.string()
-			.optional()
-			.describe(
-				'The configuration, as elements.encodeConfiguration returns it.',
+const assembliesInsertInstanceInput = z
+	.strictObject({
+		did: onshapeId,
+		wid: onshapeId,
+		eid: onshapeId,
+		body: z.strictObject({
+			configuration: z
+				.string()
+				.optional()
+				.describe(
+					'The configuration, as elements.encodeConfiguration returns it.',
+				),
+			documentId: onshapeId.describe(
+				"ID of the document that contains the element to insert. Required. If this differs from the assembly's document, `versionId` is also required.",
 			),
-		documentId: onshapeId.describe(
-			"ID of the document that contains the element to insert. Required. If this differs from the assembly's document, `versionId` is also required.",
-		),
-		elementId: onshapeId
-			.optional()
-			.describe(
-				'ID of the Part Studio or assembly to insert from. Required unless inserting by revision: `partNumber` and `revision` are set, `isWholePartStudio` is `false`, and `featureId` is blank.',
+			elementId: onshapeId
+				.optional()
+				.describe(
+					'ID of the Part Studio or assembly to insert from. Required unless inserting by revision: `partNumber` and `revision` are set, `isWholePartStudio` is `false`, and `featureId` is blank.',
+				),
+			featureId: z.string().min(1).describe('For a sketch.').optional(),
+			includePartTypes: z
+				.array(
+					z.enum([
+						'PARTS',
+						'SKETCHES',
+						'SURFACES',
+						'FLATTENED_PARTS',
+						'COMPOSITE_PARTS',
+						'PART_STUDIOS',
+						'WIRES',
+						'PARAMETRIC_PART_STUDIOS',
+						'UNKNOWN',
+					]),
+				)
+				.optional()
+				.describe(
+					'Types of bodies to include when `isWholePartStudio` is `true`. Defaults to `PARTS`. Ignored otherwise.',
+				),
+			isAssembly: z
+				.boolean()
+				.optional()
+				.describe('Set to `true` to insert an assembly.'),
+			isFixed: z
+				.boolean()
+				.optional()
+				.describe('Whether the inserted instance is fixed in place.'),
+			isHidden: z
+				.boolean()
+				.optional()
+				.describe('Whether the inserted instance is hidden.'),
+			isSuppressed: z
+				.boolean()
+				.optional()
+				.describe('Whether the inserted instance is suppressed.'),
+			isWholePartStudio: z
+				.boolean()
+				.optional()
+				.describe(
+					'Set to `true` to insert a whole Part Studio. Ignored if `isAssembly` is `true`.',
+				),
+			microversionId: onshapeId
+				.optional()
+				.describe(
+					'ID of the document microversion in which to look up `partId` or `featureId`. Not allowed when inserting from another document.',
+				),
+			partId: z
+				.string()
+				.min(1)
+				.optional()
+				.describe(
+					'ID of the part to insert. Used when `isAssembly` and `isWholePartStudio` are `false`.',
+				),
+			partNumber: z
+				.string()
+				.optional()
+				.describe(
+					'Part number of a released item to insert. Must be specified together with `revision`.',
+				),
+			revision: z
+				.string()
+				.optional()
+				.describe(
+					'Revision of a released item to insert. Must be specified together with `partNumber`. When set, the element, version, configuration, and part are taken from the matching revision. Ignored if `isWholePartStudio` is `true` or `featureId` is set.',
+				),
+			versionId: onshapeId
+				.optional()
+				.describe(
+					'ID of the version to insert from. Required when inserting from another document. If omitted, the instance references the current workspace.',
+				),
+		}),
+	})
+	.refine((v) => (v.body.documentId ?? v.did) === v.did, {
+		path: ['body', 'documentId'],
+		message:
+			'This comes from another document. Use assemblies.insertInstanceFromDocument for that, which asks for approval',
+	});
+const assembliesInsertInstancesInput = z
+	.strictObject({
+		did: onshapeId,
+		wid: onshapeId,
+		eid: onshapeId,
+		body: z.strictObject({
+			transformGroups: z
+				.array(
+					z.strictObject({
+						instances: z
+							.array(
+								z.strictObject({
+									configuration: z
+										.string()
+										.optional()
+										.describe(
+											'The configuration, as elements.encodeConfiguration returns it.',
+										),
+									documentId: identifier.describe(
+										"ID of the document that contains the element to insert. Required. If this differs from the assembly's document, `versionId` is also required.",
+									),
+									elementId: identifier
+										.optional()
+										.describe(
+											'ID of the Part Studio or assembly to insert from. Required unless inserting by revision: `partNumber` and `revision` are set, `isWholePartStudio` is `false`, and `featureId` is blank.',
+										),
+									featureId: identifier
+										.optional()
+										.describe(
+											'ID of a Part Studio feature to insert. Used only when `isAssembly` and `isWholePartStudio` are `false` and `partId` is blank. Currently only sketch features are supported.',
+										),
+									includePartTypes: z
+										.array(
+											z.enum([
+												'PARTS',
+												'SKETCHES',
+												'SURFACES',
+												'FLATTENED_PARTS',
+												'COMPOSITE_PARTS',
+												'PART_STUDIOS',
+												'WIRES',
+												'PARAMETRIC_PART_STUDIOS',
+												'UNKNOWN',
+											]),
+										)
+										.optional()
+										.describe(
+											'Types of bodies to include when `isWholePartStudio` is `true`. Defaults to `PARTS`. Ignored otherwise.',
+										),
+									isAssembly: z
+										.boolean()
+										.optional()
+										.describe('Set to `true` to insert an assembly.'),
+									isFixed: z
+										.boolean()
+										.optional()
+										.describe(
+											'Whether the inserted instance is fixed in place.',
+										),
+									isHidden: z
+										.boolean()
+										.optional()
+										.describe('Whether the inserted instance is hidden.'),
+									isSuppressed: z
+										.boolean()
+										.optional()
+										.describe('Whether the inserted instance is suppressed.'),
+									isWholePartStudio: z
+										.boolean()
+										.optional()
+										.describe(
+											'Set to `true` to insert a whole Part Studio. Ignored if `isAssembly` is `true`.',
+										),
+									microversionId: identifier
+										.optional()
+										.describe(
+											'ID of the document microversion in which to look up `partId` or `featureId`. Not allowed when inserting from another document.',
+										),
+									partId: identifier
+										.optional()
+										.describe(
+											'ID of the part to insert. Used when `isAssembly` and `isWholePartStudio` are `false`.',
+										),
+									partNumber: z
+										.string()
+										.optional()
+										.describe(
+											'Part number of a released item to insert. Must be specified together with `revision`.',
+										),
+									revision: z
+										.string()
+										.optional()
+										.describe(
+											'Revision of a released item to insert. Must be specified together with `partNumber`. When set, the element, version, configuration, and part are taken from the matching revision. Ignored if `isWholePartStudio` is `true` or `featureId` is set.',
+										),
+									versionId: identifier
+										.optional()
+										.describe(
+											'ID of the version to insert from. Required when inserting from another document. If omitted, the instance references the current workspace.',
+										),
+								}),
+							)
+							.optional()
+							.describe(
+								"Instances to insert and position with this group's transform.",
+							),
+						transform: z
+							.array(z.number())
+							.optional()
+							.describe(
+								'Transform matrix as 9, 12, or 16 values in row-major order: a 3x3 rotation matrix, a 3x4 matrix (rotation followed by a translation column), or a 4x4 matrix. Translations are in meters. The transform must be rigid.',
+							),
+					}),
+				)
+				.describe(
+					'Groups of instances to insert, each with the transform to apply to its instances. Must not be empty.',
+				),
+		}),
+	})
+	.refine(
+		(v) =>
+			v.body.transformGroups.every((g) =>
+				(g.instances ?? []).every((i) => (i.documentId ?? v.did) === v.did),
 			),
-		featureId: z.string().min(1).describe('For a sketch.').optional(),
-		includePartTypes: z
-			.array(
-				z.enum([
-					'PARTS',
-					'SKETCHES',
-					'SURFACES',
-					'FLATTENED_PARTS',
-					'COMPOSITE_PARTS',
-					'PART_STUDIOS',
-					'WIRES',
-					'PARAMETRIC_PART_STUDIOS',
-					'UNKNOWN',
-				]),
-			)
-			.optional()
-			.describe(
-				'Types of bodies to include when `isWholePartStudio` is `true`. Defaults to `PARTS`. Ignored otherwise.',
-			),
-		isAssembly: z
-			.boolean()
-			.optional()
-			.describe('Set to `true` to insert an assembly.'),
-		isFixed: z
-			.boolean()
-			.optional()
-			.describe('Whether the inserted instance is fixed in place.'),
-		isHidden: z
-			.boolean()
-			.optional()
-			.describe('Whether the inserted instance is hidden.'),
-		isSuppressed: z
-			.boolean()
-			.optional()
-			.describe('Whether the inserted instance is suppressed.'),
-		isWholePartStudio: z
-			.boolean()
-			.optional()
-			.describe(
-				'Set to `true` to insert a whole Part Studio. Ignored if `isAssembly` is `true`.',
-			),
-		microversionId: onshapeId
-			.optional()
-			.describe(
-				'ID of the document microversion in which to look up `partId` or `featureId`. Not allowed when inserting from another document.',
-			),
-		partId: z
-			.string()
-			.min(1)
-			.optional()
-			.describe(
-				'ID of the part to insert. Used when `isAssembly` and `isWholePartStudio` are `false`.',
-			),
-		partNumber: z
-			.string()
-			.optional()
-			.describe(
-				'Part number of a released item to insert. Must be specified together with `revision`.',
-			),
-		revision: z
-			.string()
-			.optional()
-			.describe(
-				'Revision of a released item to insert. Must be specified together with `partNumber`. When set, the element, version, configuration, and part are taken from the matching revision. Ignored if `isWholePartStudio` is `true` or `featureId` is set.',
-			),
-		versionId: onshapeId
-			.optional()
-			.describe(
-				'ID of the version to insert from. Required when inserting from another document. If omitted, the instance references the current workspace.',
-			),
-	}),
-});
-const assembliesInsertInstancesInput = z.strictObject({
-	did: onshapeId,
-	wid: onshapeId,
-	eid: onshapeId,
-	body: z.strictObject({
-		transformGroups: z
-			.array(
-				z.strictObject({
-					instances: z
-						.array(
-							z.strictObject({
-								configuration: z
-									.string()
-									.optional()
-									.describe(
-										'The configuration, as elements.encodeConfiguration returns it.',
-									),
-								documentId: identifier.describe(
-									"ID of the document that contains the element to insert. Required. If this differs from the assembly's document, `versionId` is also required.",
-								),
-								elementId: identifier
-									.optional()
-									.describe(
-										'ID of the Part Studio or assembly to insert from. Required unless inserting by revision: `partNumber` and `revision` are set, `isWholePartStudio` is `false`, and `featureId` is blank.',
-									),
-								featureId: identifier
-									.optional()
-									.describe(
-										'ID of a Part Studio feature to insert. Used only when `isAssembly` and `isWholePartStudio` are `false` and `partId` is blank. Currently only sketch features are supported.',
-									),
-								includePartTypes: z
-									.array(
-										z.enum([
-											'PARTS',
-											'SKETCHES',
-											'SURFACES',
-											'FLATTENED_PARTS',
-											'COMPOSITE_PARTS',
-											'PART_STUDIOS',
-											'WIRES',
-											'PARAMETRIC_PART_STUDIOS',
-											'UNKNOWN',
-										]),
-									)
-									.optional()
-									.describe(
-										'Types of bodies to include when `isWholePartStudio` is `true`. Defaults to `PARTS`. Ignored otherwise.',
-									),
-								isAssembly: z
-									.boolean()
-									.optional()
-									.describe('Set to `true` to insert an assembly.'),
-								isFixed: z
-									.boolean()
-									.optional()
-									.describe('Whether the inserted instance is fixed in place.'),
-								isHidden: z
-									.boolean()
-									.optional()
-									.describe('Whether the inserted instance is hidden.'),
-								isSuppressed: z
-									.boolean()
-									.optional()
-									.describe('Whether the inserted instance is suppressed.'),
-								isWholePartStudio: z
-									.boolean()
-									.optional()
-									.describe(
-										'Set to `true` to insert a whole Part Studio. Ignored if `isAssembly` is `true`.',
-									),
-								microversionId: identifier
-									.optional()
-									.describe(
-										'ID of the document microversion in which to look up `partId` or `featureId`. Not allowed when inserting from another document.',
-									),
-								partId: identifier
-									.optional()
-									.describe(
-										'ID of the part to insert. Used when `isAssembly` and `isWholePartStudio` are `false`.',
-									),
-								partNumber: z
-									.string()
-									.optional()
-									.describe(
-										'Part number of a released item to insert. Must be specified together with `revision`.',
-									),
-								revision: z
-									.string()
-									.optional()
-									.describe(
-										'Revision of a released item to insert. Must be specified together with `partNumber`. When set, the element, version, configuration, and part are taken from the matching revision. Ignored if `isWholePartStudio` is `true` or `featureId` is set.',
-									),
-								versionId: identifier
-									.optional()
-									.describe(
-										'ID of the version to insert from. Required when inserting from another document. If omitted, the instance references the current workspace.',
-									),
-							}),
-						)
-						.optional()
-						.describe(
-							"Instances to insert and position with this group's transform.",
-						),
-					transform: z
-						.array(z.number())
-						.optional()
-						.describe(
-							'Transform matrix as 9, 12, or 16 values in row-major order: a 3x3 rotation matrix, a 3x4 matrix (rotation followed by a translation column), or a 4x4 matrix. Translations are in meters. The transform must be rigid.',
-						),
-				}),
-			)
-			.describe(
-				'Groups of instances to insert, each with the transform to apply to its instances. Must not be empty.',
-			),
-	}),
-});
+		{
+			path: ['body', 'transformGroups'],
+			message:
+				'This comes from another document. Use assemblies.insertInstancesFromDocument for that, which asks for approval',
+		},
+	);
 const assembliesDeleteInstanceInput = z.strictObject({
 	did: onshapeId,
 	wid: onshapeId,
@@ -4220,30 +4289,36 @@ const partStudiosListFeatureSpecsInput = z.strictObject({
 	wvmid: onshapeId,
 	eid: onshapeId,
 });
-const partStudiosAddFeatureInput = z.strictObject({
-	did: onshapeId,
-	wid: onshapeId,
-	eid: onshapeId,
-	body: z.strictObject({
-		feature: feature,
-		rejectMicroversionSkew: z
-			.boolean()
-			.describe(
-				'true refuses the change when the tab has changed since sourceMicroversion.',
-			)
-			.optional(),
-		serializationVersion: z
-			.string()
-			.min(1)
-			.describe('As the reply you read names it.')
-			.optional(),
-		sourceMicroversion: z
-			.string()
-			.min(1)
-			.describe('The microversion you read, as the reply names it.')
-			.optional(),
-	}),
-});
+const partStudiosAddFeatureInput = z
+	.strictObject({
+		did: onshapeId,
+		wid: onshapeId,
+		eid: onshapeId,
+		body: z.strictObject({
+			feature: feature,
+			rejectMicroversionSkew: z
+				.boolean()
+				.describe(
+					'true refuses the change when the tab has changed since sourceMicroversion.',
+				)
+				.optional(),
+			serializationVersion: z
+				.string()
+				.min(1)
+				.describe('As the reply you read names it.')
+				.optional(),
+			sourceMicroversion: z
+				.string()
+				.min(1)
+				.describe('The microversion you read, as the reply names it.')
+				.optional(),
+		}),
+	})
+	.refine((v) => !namesOther(v.body.feature, v.did), {
+		path: ['body', 'feature'],
+		message:
+			'This comes from another document. Use partStudios.addFeatureFromDocument for that, which asks for approval',
+	});
 const partStudiosUpdateFeatureInput = z
 	.strictObject({
 		did: onshapeId,
@@ -4273,35 +4348,46 @@ const partStudiosUpdateFeatureInput = z
 	.refine((v) => v.body.feature.featureId === v.fid, {
 		path: ['body', 'feature', 'featureId'],
 		message: 'Give the same featureId as in fid',
+	})
+	.refine((v) => !namesOther(v.body.feature, v.did), {
+		path: ['body', 'feature'],
+		message:
+			'This comes from another document. Use partStudios.updateFeatureFromDocument for that, which asks for approval',
 	});
-const partStudiosUpdateFeaturesInput = z.strictObject({
-	did: onshapeId,
-	wid: onshapeId,
-	eid: onshapeId,
-	body: z.strictObject({
-		features: z.array(namedFeature).min(1).max(100),
-		rejectMicroversionSkew: z
-			.boolean()
-			.describe(
-				'true refuses the change when the tab has changed since sourceMicroversion.',
-			)
-			.optional(),
-		serializationVersion: z
-			.string()
-			.min(1)
-			.describe('As the reply you read names it.')
-			.optional(),
-		sourceMicroversion: z
-			.string()
-			.min(1)
-			.describe('The microversion you read, as the reply names it.')
-			.optional(),
-		updateSuppressionAttributes: z
-			.boolean()
-			.describe('true also changes which features are suppressed.')
-			.optional(),
-	}),
-});
+const partStudiosUpdateFeaturesInput = z
+	.strictObject({
+		did: onshapeId,
+		wid: onshapeId,
+		eid: onshapeId,
+		body: z.strictObject({
+			features: z.array(namedFeature).min(1).max(100),
+			rejectMicroversionSkew: z
+				.boolean()
+				.describe(
+					'true refuses the change when the tab has changed since sourceMicroversion.',
+				)
+				.optional(),
+			serializationVersion: z
+				.string()
+				.min(1)
+				.describe('As the reply you read names it.')
+				.optional(),
+			sourceMicroversion: z
+				.string()
+				.min(1)
+				.describe('The microversion you read, as the reply names it.')
+				.optional(),
+			updateSuppressionAttributes: z
+				.boolean()
+				.describe('true also changes which features are suppressed.')
+				.optional(),
+		}),
+	})
+	.refine((v) => !namesOther(v.body.features, v.did), {
+		path: ['body', 'features'],
+		message:
+			'This comes from another document. Use partStudios.updateFeatureFromDocument for that, which asks for approval',
+	});
 const partStudiosDeleteFeatureInput = z.strictObject({
 	did: onshapeId,
 	wid: onshapeId,
@@ -5361,267 +5447,282 @@ const sketchesListTessellatedEntitiesInput = z.strictObject({
 	chordTolerance: z.number().optional(),
 	linkDocumentId: linked,
 });
-const drawingsCreateInput = z.strictObject({
-	did: onshapeId,
-	wid: onshapeId,
-	body: z.strictObject({
-		border: z
-			.boolean()
-			.optional()
-			.describe(
-				'Set to `true` to include a border in the drawing. The default is false.',
-			),
-		computeIntersection: z
-			.boolean()
-			.optional()
-			.describe(
-				'Set to `true` to compute and display virtual edges (curves drawn where parts intersect). Leave as `false` to improve performance. The default is false.',
-			),
-		decimalSeparator: z
-			.string()
-			.optional()
-			.describe('`PERIOD` | `COMMA`. The default is PERIOD.'),
-		displayStateId: identifier
-			.optional()
-			.describe("Apply this display state's properties to the drawing."),
-		documentMicroversionId: identifier
-			.optional()
-			.describe(
-				'Create a drawing of a part or assembly from this microversion.',
-			),
-		drawingName: z.string().min(1).describe('Provide a name for the drawing.'),
-		elementConfiguration: z
-			.string()
-			.optional()
-			.describe(
-				'Apply this configuration from the source element to the drawing.',
-			),
-		elementId: identifier
-			.optional()
-			.describe('The id of the element in which to perform the operation.'),
-		elementMicroversionId: identifier
-			.optional()
-			.describe(
-				'The id of the element microversion in which to perform the operation.',
-			),
-		explosionId: identifier
-			.optional()
-			.describe('Apply this exploded view to the drawing.'),
-		externalDocumentId: identifier
-			.optional()
-			.describe('Create a drawing of an element from this external document.'),
-		externalDocumentVersionId: identifier
-			.optional()
-			.describe(
-				'Create a drawing of an element from this external document version.',
-			),
-		hiddenLines: z.enum(['drafting', 'excluded', 'marked']).optional(),
-		includeSurfaces: z
-			.boolean()
-			.optional()
-			.describe(
-				'Set to `true` to include surfaces in the drawing. The default is false.',
-			),
-		includeWires: z
-			.boolean()
-			.optional()
-			.describe(
-				'Set to `true` to include wires in the drawing. The default is false.',
-			),
-		isFlattenedPart: z
-			.boolean()
-			.optional()
-			.describe(
-				'Set to `true` if creating a drawing from a flattened part. The default is false.',
-			),
-		isSketchOnly: z
-			.boolean()
-			.optional()
-			.describe(
-				'Set to `true` if creating a drawing of a sketch. The default is false.',
-			),
-		isSurface: z
-			.boolean()
-			.optional()
-			.describe(
-				'Set to `true` if creating a drawing from a surface. The default is false.',
-			),
-		language: z
-			.string()
-			.optional()
-			.describe(
-				'Set the language for the drawing. Accepts any ISO 639-1 standard language code. The default is en-us.',
-			),
-		location: z
-			.strictObject({
-				elementId: identifier
-					.optional()
-					.describe(
-						'The id of an element which provides context for the position value specified.',
-					),
-				position: z
-					.number()
-					.int()
-					.optional()
-					.describe(
-						'An indicator for the relative placement of the new element. If elementId is specified, a negative number indicates insertion prior to the element and a non-negative number indicates insertion following the element.',
-					),
-			})
-			.optional()
-			.describe('The location at which the new element should be inserted.'),
-		modelType: z
-			.string()
-			.optional()
-			.describe(
-				'The type of model to include in the drawing: `partstudio` | `assembly`',
-			),
-		namedPositionId: identifier
-			.optional()
-			.describe('Apply this named view to the drawing.'),
-		numberHorizontalZones: z
-			.number()
-			.int()
-			.optional()
-			.describe(
-				"The number of horizontal zones to include in the drawing's graphics area. The default is 0.",
-			),
-		numberVerticalZones: z
-			.number()
-			.int()
-			.optional()
-			.describe(
-				"The number of vertical zones to include in the drawing's graphics area. The default is 0.",
-			),
-		partId: identifier.optional().describe('Include this part in the drawing.'),
-		partNumber: z
-			.string()
-			.optional()
-			.describe('Include this part in the drawing.'),
-		partQuery: z
-			.string()
-			.optional()
-			.describe('Include all parts found by the query in the drawing.'),
-		projection: z
-			.string()
-			.optional()
-			.describe('Apply this projection to the drawing.'),
-		pureSketch: z
-			.boolean()
-			.optional()
-			.describe(
-				'Set to `true` if creating the drawing of an empty sketch. The default is false.',
-			),
-		qualityOption: z
-			.string()
-			.optional()
-			.describe(
-				'`BEST_PERFORMANCE` | `BEST_QUALITY` | `BALANCED` | `ADAPTIVE`',
-			),
-		referenceType: z
-			.number()
-			.int()
-			.optional()
-			.describe(
-				'Specify the type of element to create the drawing from. `0: UNKNOWN` | `1: PARTSTUDIO` | `2: ASSEMBLY` | `3: PART` | `4: FLATTENED_PART` | `5: COMPOSITE_PART` | `6: MESH_PART` | `7: SURFACE` | `8: SKETCH` | `9: CURVE`',
-			),
-		referenceTypeEnum: z
-			.enum([
-				'UNKNOWN',
-				'PARTSTUDIO',
-				'ASSEMBLY',
-				'PART',
-				'FLATTENED_PART',
-				'COMPOSITE_PART',
-				'MESH_PART',
-				'SURFACE',
-				'SKETCH',
-				'CURVE',
-				'BILLOFMATERIALS',
-			])
-			.optional(),
-		revision: z
-			.string()
-			.optional()
-			.describe('Create the drawing from this specific revision.'),
-		showCutGeomOnly: z
-			.boolean()
-			.optional()
-			.describe(
-				'Set to `true` to show only cut geometry in the drawing. The default is false.',
-			),
-		showMbdAnnotations: z
-			.boolean()
-			.optional()
-			.describe(
-				'Set to `true` to include MBD data in the drawing. The default is false.',
-			),
-		simplificationOption: z
-			.string()
-			.optional()
-			.describe(
-				'`NONE` | `ABSOLUTE` | `RATIO_TO_MODEL` | `RATIO_TO_BODY` | `AUTOMATIC`',
-			),
-		simplificationThreshold: z
-			.number()
-			.optional()
-			.describe('`NONE` | `UNKNOWN` | `SMOOTH` | `DRAFTING`'),
-		size: z.string().optional().describe('Provide a size for the drawing.'),
-		sketchIds: z
-			.array(z.string())
-			.optional()
-			.describe('Include these sketches in the drawing.'),
-		standard: z
-			.string()
-			.optional()
-			.describe('Provide the Standard to use in the drawing.'),
-		startZones: z
-			.string()
-			.optional()
-			.describe('The zone in which to start the drawing.'),
-		templateArgs: z
-			.array(z.string())
-			.optional()
-			.describe(
-				'Provide any additional arguments for the template being used for this drawing.',
-			),
-		templateDocumentId: identifier
-			.optional()
-			.describe('Apply the template from this document to the drawing.'),
-		templateElementId: identifier
-			.optional()
-			.describe('Apply the template from this element to the drawing.'),
-		templateName: z
-			.string()
-			.optional()
-			.describe('Apply this template to the drawing.'),
-		templateVersionId: identifier
-			.optional()
-			.describe('Apply the template from this version to the drawing.'),
-		templateWorkspaceId: identifier
-			.optional()
-			.describe('Apply the template from this workspace to the drawing.'),
-		titleblock: z
-			.boolean()
-			.optional()
-			.describe(
-				'Set to `true` to include a title block in the drawing. The default is false.',
-			),
-		units: z
-			.string()
-			.optional()
-			.describe(
-				'Units for the element: `METER` | `CENTIMETER` | `MILLIMETER` | `INCH` | `FOOT` | `YARD`',
-			),
-		views: z
-			.string()
-			.min(1)
-			.describe('How many views to start with, such as four or zero.')
-			.optional(),
-		workspaceId: identifier
-			.optional()
-			.describe('Create a drawing of a part or assembly from this workspace.'),
-	}),
-});
+const drawingsCreateInput = z
+	.strictObject({
+		did: onshapeId,
+		wid: onshapeId,
+		body: z.strictObject({
+			border: z
+				.boolean()
+				.optional()
+				.describe(
+					'Set to `true` to include a border in the drawing. The default is false.',
+				),
+			computeIntersection: z
+				.boolean()
+				.optional()
+				.describe(
+					'Set to `true` to compute and display virtual edges (curves drawn where parts intersect). Leave as `false` to improve performance. The default is false.',
+				),
+			decimalSeparator: z
+				.string()
+				.optional()
+				.describe('`PERIOD` | `COMMA`. The default is PERIOD.'),
+			displayStateId: identifier
+				.optional()
+				.describe("Apply this display state's properties to the drawing."),
+			documentMicroversionId: identifier
+				.optional()
+				.describe(
+					'Create a drawing of a part or assembly from this microversion.',
+				),
+			drawingName: z
+				.string()
+				.min(1)
+				.describe('Provide a name for the drawing.'),
+			elementConfiguration: z
+				.string()
+				.optional()
+				.describe(
+					'Apply this configuration from the source element to the drawing.',
+				),
+			elementId: identifier
+				.optional()
+				.describe('The id of the element in which to perform the operation.'),
+			elementMicroversionId: identifier
+				.optional()
+				.describe(
+					'The id of the element microversion in which to perform the operation.',
+				),
+			explosionId: identifier
+				.optional()
+				.describe('Apply this exploded view to the drawing.'),
+			externalDocumentId: identifier
+				.optional()
+				.describe(
+					'Create a drawing of an element from this external document.',
+				),
+			externalDocumentVersionId: identifier
+				.optional()
+				.describe(
+					'Create a drawing of an element from this external document version.',
+				),
+			hiddenLines: z.enum(['drafting', 'excluded', 'marked']).optional(),
+			includeSurfaces: z
+				.boolean()
+				.optional()
+				.describe(
+					'Set to `true` to include surfaces in the drawing. The default is false.',
+				),
+			includeWires: z
+				.boolean()
+				.optional()
+				.describe(
+					'Set to `true` to include wires in the drawing. The default is false.',
+				),
+			isFlattenedPart: z
+				.boolean()
+				.optional()
+				.describe(
+					'Set to `true` if creating a drawing from a flattened part. The default is false.',
+				),
+			isSketchOnly: z
+				.boolean()
+				.optional()
+				.describe(
+					'Set to `true` if creating a drawing of a sketch. The default is false.',
+				),
+			isSurface: z
+				.boolean()
+				.optional()
+				.describe(
+					'Set to `true` if creating a drawing from a surface. The default is false.',
+				),
+			language: z
+				.string()
+				.optional()
+				.describe(
+					'Set the language for the drawing. Accepts any ISO 639-1 standard language code. The default is en-us.',
+				),
+			location: z
+				.strictObject({
+					elementId: identifier
+						.optional()
+						.describe(
+							'The id of an element which provides context for the position value specified.',
+						),
+					position: z
+						.number()
+						.int()
+						.optional()
+						.describe(
+							'An indicator for the relative placement of the new element. If elementId is specified, a negative number indicates insertion prior to the element and a non-negative number indicates insertion following the element.',
+						),
+				})
+				.optional()
+				.describe('The location at which the new element should be inserted.'),
+			modelType: z
+				.string()
+				.optional()
+				.describe(
+					'The type of model to include in the drawing: `partstudio` | `assembly`',
+				),
+			namedPositionId: identifier
+				.optional()
+				.describe('Apply this named view to the drawing.'),
+			numberHorizontalZones: z
+				.number()
+				.int()
+				.optional()
+				.describe(
+					"The number of horizontal zones to include in the drawing's graphics area. The default is 0.",
+				),
+			numberVerticalZones: z
+				.number()
+				.int()
+				.optional()
+				.describe(
+					"The number of vertical zones to include in the drawing's graphics area. The default is 0.",
+				),
+			partId: identifier
+				.optional()
+				.describe('Include this part in the drawing.'),
+			partNumber: z
+				.string()
+				.optional()
+				.describe('Include this part in the drawing.'),
+			partQuery: z
+				.string()
+				.optional()
+				.describe('Include all parts found by the query in the drawing.'),
+			projection: z
+				.string()
+				.optional()
+				.describe('Apply this projection to the drawing.'),
+			pureSketch: z
+				.boolean()
+				.optional()
+				.describe(
+					'Set to `true` if creating the drawing of an empty sketch. The default is false.',
+				),
+			qualityOption: z
+				.string()
+				.optional()
+				.describe(
+					'`BEST_PERFORMANCE` | `BEST_QUALITY` | `BALANCED` | `ADAPTIVE`',
+				),
+			referenceType: z
+				.number()
+				.int()
+				.optional()
+				.describe(
+					'Specify the type of element to create the drawing from. `0: UNKNOWN` | `1: PARTSTUDIO` | `2: ASSEMBLY` | `3: PART` | `4: FLATTENED_PART` | `5: COMPOSITE_PART` | `6: MESH_PART` | `7: SURFACE` | `8: SKETCH` | `9: CURVE`',
+				),
+			referenceTypeEnum: z
+				.enum([
+					'UNKNOWN',
+					'PARTSTUDIO',
+					'ASSEMBLY',
+					'PART',
+					'FLATTENED_PART',
+					'COMPOSITE_PART',
+					'MESH_PART',
+					'SURFACE',
+					'SKETCH',
+					'CURVE',
+					'BILLOFMATERIALS',
+				])
+				.optional(),
+			revision: z
+				.string()
+				.optional()
+				.describe('Create the drawing from this specific revision.'),
+			showCutGeomOnly: z
+				.boolean()
+				.optional()
+				.describe(
+					'Set to `true` to show only cut geometry in the drawing. The default is false.',
+				),
+			showMbdAnnotations: z
+				.boolean()
+				.optional()
+				.describe(
+					'Set to `true` to include MBD data in the drawing. The default is false.',
+				),
+			simplificationOption: z
+				.string()
+				.optional()
+				.describe(
+					'`NONE` | `ABSOLUTE` | `RATIO_TO_MODEL` | `RATIO_TO_BODY` | `AUTOMATIC`',
+				),
+			simplificationThreshold: z
+				.number()
+				.optional()
+				.describe('`NONE` | `UNKNOWN` | `SMOOTH` | `DRAFTING`'),
+			size: z.string().optional().describe('Provide a size for the drawing.'),
+			sketchIds: z
+				.array(z.string())
+				.optional()
+				.describe('Include these sketches in the drawing.'),
+			standard: z
+				.string()
+				.optional()
+				.describe('Provide the Standard to use in the drawing.'),
+			startZones: z
+				.string()
+				.optional()
+				.describe('The zone in which to start the drawing.'),
+			templateArgs: z
+				.array(z.string())
+				.optional()
+				.describe(
+					'Provide any additional arguments for the template being used for this drawing.',
+				),
+			templateDocumentId: identifier
+				.optional()
+				.describe('Apply the template from this document to the drawing.'),
+			templateElementId: identifier
+				.optional()
+				.describe('Apply the template from this element to the drawing.'),
+			templateName: z
+				.string()
+				.optional()
+				.describe('Apply this template to the drawing.'),
+			templateVersionId: identifier
+				.optional()
+				.describe('Apply the template from this version to the drawing.'),
+			templateWorkspaceId: identifier
+				.optional()
+				.describe('Apply the template from this workspace to the drawing.'),
+			titleblock: z
+				.boolean()
+				.optional()
+				.describe(
+					'Set to `true` to include a title block in the drawing. The default is false.',
+				),
+			units: z
+				.string()
+				.optional()
+				.describe(
+					'Units for the element: `METER` | `CENTIMETER` | `MILLIMETER` | `INCH` | `FOOT` | `YARD`',
+				),
+			views: z
+				.string()
+				.min(1)
+				.describe('How many views to start with, such as four or zero.')
+				.optional(),
+			workspaceId: identifier
+				.optional()
+				.describe(
+					'Create a drawing of a part or assembly from this workspace.',
+				),
+		}),
+	})
+	.refine((v) => (v.body.externalDocumentId ?? v.did) === v.did, {
+		path: ['body', 'externalDocumentId'],
+		message:
+			'This comes from another document. Use drawings.createFromDocument for that, which asks for approval',
+	});
 const drawingsModifyInput = z.strictObject({
 	did: onshapeId,
 	wid: onshapeId,
@@ -7493,6 +7594,597 @@ const webhookSubscriptionsUpdateInput = z
 	.transform((v) => ({ ...v, body: { ...v.body, id: v.webhookid } }));
 const webhookSubscriptionsPingInput = z.strictObject({ webhookid: segment });
 const webhookSubscriptionsDeleteInput = z.strictObject({ webhookid: segment });
+const elementsCopyFromDocumentInput = z.strictObject({
+	did: onshapeId,
+	wid: onshapeId,
+	body: z.strictObject({
+		anchorElementId: onshapeId
+			.describe('Put the copy after this tab. Otherwise it goes to the end.')
+			.optional(),
+		documentIdSource: onshapeId,
+		elementIdSource: onshapeId,
+		isGroupAnchor: z.boolean().optional(),
+		workspaceIdSource: onshapeId,
+	}),
+});
+const assembliesInsertInstanceFromDocumentInput = z.strictObject({
+	did: onshapeId,
+	wid: onshapeId,
+	eid: onshapeId,
+	body: z.strictObject({
+		configuration: z
+			.string()
+			.optional()
+			.describe(
+				'The configuration, as elements.encodeConfiguration returns it.',
+			),
+		documentId: onshapeId.describe(
+			"ID of the document that contains the element to insert. Required. If this differs from the assembly's document, `versionId` is also required.",
+		),
+		elementId: onshapeId
+			.optional()
+			.describe(
+				'ID of the Part Studio or assembly to insert from. Required unless inserting by revision: `partNumber` and `revision` are set, `isWholePartStudio` is `false`, and `featureId` is blank.',
+			),
+		featureId: z.string().min(1).describe('For a sketch.').optional(),
+		includePartTypes: z
+			.array(
+				z.enum([
+					'PARTS',
+					'SKETCHES',
+					'SURFACES',
+					'FLATTENED_PARTS',
+					'COMPOSITE_PARTS',
+					'PART_STUDIOS',
+					'WIRES',
+					'PARAMETRIC_PART_STUDIOS',
+					'UNKNOWN',
+				]),
+			)
+			.optional()
+			.describe(
+				'Types of bodies to include when `isWholePartStudio` is `true`. Defaults to `PARTS`. Ignored otherwise.',
+			),
+		isAssembly: z
+			.boolean()
+			.optional()
+			.describe('Set to `true` to insert an assembly.'),
+		isFixed: z
+			.boolean()
+			.optional()
+			.describe('Whether the inserted instance is fixed in place.'),
+		isHidden: z
+			.boolean()
+			.optional()
+			.describe('Whether the inserted instance is hidden.'),
+		isSuppressed: z
+			.boolean()
+			.optional()
+			.describe('Whether the inserted instance is suppressed.'),
+		isWholePartStudio: z
+			.boolean()
+			.optional()
+			.describe(
+				'Set to `true` to insert a whole Part Studio. Ignored if `isAssembly` is `true`.',
+			),
+		microversionId: onshapeId
+			.optional()
+			.describe(
+				'ID of the document microversion in which to look up `partId` or `featureId`. Not allowed when inserting from another document.',
+			),
+		partId: z
+			.string()
+			.min(1)
+			.optional()
+			.describe(
+				'ID of the part to insert. Used when `isAssembly` and `isWholePartStudio` are `false`.',
+			),
+		partNumber: z
+			.string()
+			.optional()
+			.describe(
+				'Part number of a released item to insert. Must be specified together with `revision`.',
+			),
+		revision: z
+			.string()
+			.optional()
+			.describe(
+				'Revision of a released item to insert. Must be specified together with `partNumber`. When set, the element, version, configuration, and part are taken from the matching revision. Ignored if `isWholePartStudio` is `true` or `featureId` is set.',
+			),
+		versionId: onshapeId
+			.optional()
+			.describe(
+				'ID of the version to insert from. Required when inserting from another document. If omitted, the instance references the current workspace.',
+			),
+	}),
+});
+const assembliesInsertInstancesFromDocumentInput = z.strictObject({
+	did: onshapeId,
+	wid: onshapeId,
+	eid: onshapeId,
+	body: z.strictObject({
+		transformGroups: z
+			.array(
+				z.strictObject({
+					instances: z
+						.array(
+							z.strictObject({
+								configuration: z
+									.string()
+									.optional()
+									.describe(
+										'The configuration, as elements.encodeConfiguration returns it.',
+									),
+								documentId: identifier.describe(
+									"ID of the document that contains the element to insert. Required. If this differs from the assembly's document, `versionId` is also required.",
+								),
+								elementId: identifier
+									.optional()
+									.describe(
+										'ID of the Part Studio or assembly to insert from. Required unless inserting by revision: `partNumber` and `revision` are set, `isWholePartStudio` is `false`, and `featureId` is blank.',
+									),
+								featureId: identifier
+									.optional()
+									.describe(
+										'ID of a Part Studio feature to insert. Used only when `isAssembly` and `isWholePartStudio` are `false` and `partId` is blank. Currently only sketch features are supported.',
+									),
+								includePartTypes: z
+									.array(
+										z.enum([
+											'PARTS',
+											'SKETCHES',
+											'SURFACES',
+											'FLATTENED_PARTS',
+											'COMPOSITE_PARTS',
+											'PART_STUDIOS',
+											'WIRES',
+											'PARAMETRIC_PART_STUDIOS',
+											'UNKNOWN',
+										]),
+									)
+									.optional()
+									.describe(
+										'Types of bodies to include when `isWholePartStudio` is `true`. Defaults to `PARTS`. Ignored otherwise.',
+									),
+								isAssembly: z
+									.boolean()
+									.optional()
+									.describe('Set to `true` to insert an assembly.'),
+								isFixed: z
+									.boolean()
+									.optional()
+									.describe('Whether the inserted instance is fixed in place.'),
+								isHidden: z
+									.boolean()
+									.optional()
+									.describe('Whether the inserted instance is hidden.'),
+								isSuppressed: z
+									.boolean()
+									.optional()
+									.describe('Whether the inserted instance is suppressed.'),
+								isWholePartStudio: z
+									.boolean()
+									.optional()
+									.describe(
+										'Set to `true` to insert a whole Part Studio. Ignored if `isAssembly` is `true`.',
+									),
+								microversionId: identifier
+									.optional()
+									.describe(
+										'ID of the document microversion in which to look up `partId` or `featureId`. Not allowed when inserting from another document.',
+									),
+								partId: identifier
+									.optional()
+									.describe(
+										'ID of the part to insert. Used when `isAssembly` and `isWholePartStudio` are `false`.',
+									),
+								partNumber: z
+									.string()
+									.optional()
+									.describe(
+										'Part number of a released item to insert. Must be specified together with `revision`.',
+									),
+								revision: z
+									.string()
+									.optional()
+									.describe(
+										'Revision of a released item to insert. Must be specified together with `partNumber`. When set, the element, version, configuration, and part are taken from the matching revision. Ignored if `isWholePartStudio` is `true` or `featureId` is set.',
+									),
+								versionId: identifier
+									.optional()
+									.describe(
+										'ID of the version to insert from. Required when inserting from another document. If omitted, the instance references the current workspace.',
+									),
+							}),
+						)
+						.optional()
+						.describe(
+							"Instances to insert and position with this group's transform.",
+						),
+					transform: z
+						.array(z.number())
+						.optional()
+						.describe(
+							'Transform matrix as 9, 12, or 16 values in row-major order: a 3x3 rotation matrix, a 3x4 matrix (rotation followed by a translation column), or a 4x4 matrix. Translations are in meters. The transform must be rigid.',
+						),
+				}),
+			)
+			.describe(
+				'Groups of instances to insert, each with the transform to apply to its instances. Must not be empty.',
+			),
+	}),
+});
+const drawingsCreateFromDocumentInput = z.strictObject({
+	did: onshapeId,
+	wid: onshapeId,
+	body: z.strictObject({
+		border: z
+			.boolean()
+			.optional()
+			.describe(
+				'Set to `true` to include a border in the drawing. The default is false.',
+			),
+		computeIntersection: z
+			.boolean()
+			.optional()
+			.describe(
+				'Set to `true` to compute and display virtual edges (curves drawn where parts intersect). Leave as `false` to improve performance. The default is false.',
+			),
+		decimalSeparator: z
+			.string()
+			.optional()
+			.describe('`PERIOD` | `COMMA`. The default is PERIOD.'),
+		displayStateId: identifier
+			.optional()
+			.describe("Apply this display state's properties to the drawing."),
+		documentMicroversionId: identifier
+			.optional()
+			.describe(
+				'Create a drawing of a part or assembly from this microversion.',
+			),
+		drawingName: z.string().min(1).describe('Provide a name for the drawing.'),
+		elementConfiguration: z
+			.string()
+			.optional()
+			.describe(
+				'Apply this configuration from the source element to the drawing.',
+			),
+		elementId: identifier
+			.optional()
+			.describe('The id of the element in which to perform the operation.'),
+		elementMicroversionId: identifier
+			.optional()
+			.describe(
+				'The id of the element microversion in which to perform the operation.',
+			),
+		explosionId: identifier
+			.optional()
+			.describe('Apply this exploded view to the drawing.'),
+		externalDocumentId: identifier
+			.optional()
+			.describe('Create a drawing of an element from this external document.'),
+		externalDocumentVersionId: identifier
+			.optional()
+			.describe(
+				'Create a drawing of an element from this external document version.',
+			),
+		hiddenLines: z.enum(['drafting', 'excluded', 'marked']).optional(),
+		includeSurfaces: z
+			.boolean()
+			.optional()
+			.describe(
+				'Set to `true` to include surfaces in the drawing. The default is false.',
+			),
+		includeWires: z
+			.boolean()
+			.optional()
+			.describe(
+				'Set to `true` to include wires in the drawing. The default is false.',
+			),
+		isFlattenedPart: z
+			.boolean()
+			.optional()
+			.describe(
+				'Set to `true` if creating a drawing from a flattened part. The default is false.',
+			),
+		isSketchOnly: z
+			.boolean()
+			.optional()
+			.describe(
+				'Set to `true` if creating a drawing of a sketch. The default is false.',
+			),
+		isSurface: z
+			.boolean()
+			.optional()
+			.describe(
+				'Set to `true` if creating a drawing from a surface. The default is false.',
+			),
+		language: z
+			.string()
+			.optional()
+			.describe(
+				'Set the language for the drawing. Accepts any ISO 639-1 standard language code. The default is en-us.',
+			),
+		location: z
+			.strictObject({
+				elementId: identifier
+					.optional()
+					.describe(
+						'The id of an element which provides context for the position value specified.',
+					),
+				position: z
+					.number()
+					.int()
+					.optional()
+					.describe(
+						'An indicator for the relative placement of the new element. If elementId is specified, a negative number indicates insertion prior to the element and a non-negative number indicates insertion following the element.',
+					),
+			})
+			.optional()
+			.describe('The location at which the new element should be inserted.'),
+		modelType: z
+			.string()
+			.optional()
+			.describe(
+				'The type of model to include in the drawing: `partstudio` | `assembly`',
+			),
+		namedPositionId: identifier
+			.optional()
+			.describe('Apply this named view to the drawing.'),
+		numberHorizontalZones: z
+			.number()
+			.int()
+			.optional()
+			.describe(
+				"The number of horizontal zones to include in the drawing's graphics area. The default is 0.",
+			),
+		numberVerticalZones: z
+			.number()
+			.int()
+			.optional()
+			.describe(
+				"The number of vertical zones to include in the drawing's graphics area. The default is 0.",
+			),
+		partId: identifier.optional().describe('Include this part in the drawing.'),
+		partNumber: z
+			.string()
+			.optional()
+			.describe('Include this part in the drawing.'),
+		partQuery: z
+			.string()
+			.optional()
+			.describe('Include all parts found by the query in the drawing.'),
+		projection: z
+			.string()
+			.optional()
+			.describe('Apply this projection to the drawing.'),
+		pureSketch: z
+			.boolean()
+			.optional()
+			.describe(
+				'Set to `true` if creating the drawing of an empty sketch. The default is false.',
+			),
+		qualityOption: z
+			.string()
+			.optional()
+			.describe(
+				'`BEST_PERFORMANCE` | `BEST_QUALITY` | `BALANCED` | `ADAPTIVE`',
+			),
+		referenceType: z
+			.number()
+			.int()
+			.optional()
+			.describe(
+				'Specify the type of element to create the drawing from. `0: UNKNOWN` | `1: PARTSTUDIO` | `2: ASSEMBLY` | `3: PART` | `4: FLATTENED_PART` | `5: COMPOSITE_PART` | `6: MESH_PART` | `7: SURFACE` | `8: SKETCH` | `9: CURVE`',
+			),
+		referenceTypeEnum: z
+			.enum([
+				'UNKNOWN',
+				'PARTSTUDIO',
+				'ASSEMBLY',
+				'PART',
+				'FLATTENED_PART',
+				'COMPOSITE_PART',
+				'MESH_PART',
+				'SURFACE',
+				'SKETCH',
+				'CURVE',
+				'BILLOFMATERIALS',
+			])
+			.optional(),
+		revision: z
+			.string()
+			.optional()
+			.describe('Create the drawing from this specific revision.'),
+		showCutGeomOnly: z
+			.boolean()
+			.optional()
+			.describe(
+				'Set to `true` to show only cut geometry in the drawing. The default is false.',
+			),
+		showMbdAnnotations: z
+			.boolean()
+			.optional()
+			.describe(
+				'Set to `true` to include MBD data in the drawing. The default is false.',
+			),
+		simplificationOption: z
+			.string()
+			.optional()
+			.describe(
+				'`NONE` | `ABSOLUTE` | `RATIO_TO_MODEL` | `RATIO_TO_BODY` | `AUTOMATIC`',
+			),
+		simplificationThreshold: z
+			.number()
+			.optional()
+			.describe('`NONE` | `UNKNOWN` | `SMOOTH` | `DRAFTING`'),
+		size: z.string().optional().describe('Provide a size for the drawing.'),
+		sketchIds: z
+			.array(z.string())
+			.optional()
+			.describe('Include these sketches in the drawing.'),
+		standard: z
+			.string()
+			.optional()
+			.describe('Provide the Standard to use in the drawing.'),
+		startZones: z
+			.string()
+			.optional()
+			.describe('The zone in which to start the drawing.'),
+		templateArgs: z
+			.array(z.string())
+			.optional()
+			.describe(
+				'Provide any additional arguments for the template being used for this drawing.',
+			),
+		templateDocumentId: identifier
+			.optional()
+			.describe('Apply the template from this document to the drawing.'),
+		templateElementId: identifier
+			.optional()
+			.describe('Apply the template from this element to the drawing.'),
+		templateName: z
+			.string()
+			.optional()
+			.describe('Apply this template to the drawing.'),
+		templateVersionId: identifier
+			.optional()
+			.describe('Apply the template from this version to the drawing.'),
+		templateWorkspaceId: identifier
+			.optional()
+			.describe('Apply the template from this workspace to the drawing.'),
+		titleblock: z
+			.boolean()
+			.optional()
+			.describe(
+				'Set to `true` to include a title block in the drawing. The default is false.',
+			),
+		units: z
+			.string()
+			.optional()
+			.describe(
+				'Units for the element: `METER` | `CENTIMETER` | `MILLIMETER` | `INCH` | `FOOT` | `YARD`',
+			),
+		views: z
+			.string()
+			.min(1)
+			.describe('How many views to start with, such as four or zero.')
+			.optional(),
+		workspaceId: identifier
+			.optional()
+			.describe('Create a drawing of a part or assembly from this workspace.'),
+	}),
+});
+const elementsUpdateReferencesToDocumentInput = z.strictObject({
+	did: onshapeId,
+	wid: onshapeId,
+	eid: onshapeId,
+	body: z.strictObject({
+		editDescription: z
+			.string()
+			.min(1)
+			.describe('Shows in the history.')
+			.optional(),
+		referenceUpdates: z
+			.array(
+				z.strictObject({
+					fromReference: z
+						.strictObject({
+							documentId: onshapeId.optional(),
+							versionId: onshapeId.optional(),
+							workspaceId: onshapeId.optional(),
+							elementId: onshapeId.optional(),
+							elementType: z.string().min(1).optional(),
+							partId: z.string().min(1).optional(),
+							partNumber: z.string().min(1).optional(),
+							revision: z.string().min(1).optional(),
+							apiConfiguration: z.string().min(1).optional(),
+						})
+						.refine(
+							(v) => Object.values(v).some((x) => x !== undefined),
+							'Name the document, the tab or the part',
+						),
+					toReference: z
+						.strictObject({
+							documentId: onshapeId.optional(),
+							versionId: onshapeId.optional(),
+							workspaceId: onshapeId.optional(),
+							elementId: onshapeId.optional(),
+							elementType: z.string().min(1).optional(),
+							partId: z.string().min(1).optional(),
+							partNumber: z.string().min(1).optional(),
+							revision: z.string().min(1).optional(),
+							apiConfiguration: z.string().min(1).optional(),
+						})
+						.refine(
+							(v) => Object.values(v).some((x) => x !== undefined),
+							'Name the document, the tab or the part',
+						),
+					idsToUpdate: z
+						.array(z.string().min(1))
+						.optional()
+						.describe('Only these instances.'),
+					ignoreChildren: z.boolean().optional(),
+				}),
+			)
+			.min(1)
+			.max(100),
+	}),
+});
+const partStudiosAddFeatureFromDocumentInput = z.strictObject({
+	did: onshapeId,
+	wid: onshapeId,
+	eid: onshapeId,
+	body: z.strictObject({
+		feature: feature,
+		rejectMicroversionSkew: z
+			.boolean()
+			.describe(
+				'true refuses the change when the tab has changed since sourceMicroversion.',
+			)
+			.optional(),
+		serializationVersion: z
+			.string()
+			.min(1)
+			.describe('As the reply you read names it.')
+			.optional(),
+		sourceMicroversion: z
+			.string()
+			.min(1)
+			.describe('The microversion you read, as the reply names it.')
+			.optional(),
+	}),
+});
+const partStudiosUpdateFeatureFromDocumentInput = z
+	.strictObject({
+		did: onshapeId,
+		wid: onshapeId,
+		eid: onshapeId,
+		fid: modelId.describe('The featureId, the same as in the feature itself.'),
+		body: z.strictObject({
+			feature: wholeFeature,
+			rejectMicroversionSkew: z
+				.boolean()
+				.describe(
+					'true refuses the change when the tab has changed since sourceMicroversion.',
+				)
+				.optional(),
+			serializationVersion: z
+				.string()
+				.min(1)
+				.describe('As the reply you read names it.')
+				.optional(),
+			sourceMicroversion: z
+				.string()
+				.min(1)
+				.describe('The microversion you read, as the reply names it.')
+				.optional(),
+		}),
+	})
+	.refine((v) => v.body.feature.featureId === v.fid, {
+		path: ['body', 'feature', 'featureId'],
+		message: 'Give the same featureId as in fid',
+	});
 export const onshapeEndpointInputSchemas: {
 	'account.get': typeof accountGetInput;
 	'account.getSettings': typeof accountGetSettingsInput;
@@ -7720,6 +8412,13 @@ export const onshapeEndpointInputSchemas: {
 	'webhookSubscriptions.update': typeof webhookSubscriptionsUpdateInput;
 	'webhookSubscriptions.ping': typeof webhookSubscriptionsPingInput;
 	'webhookSubscriptions.delete': typeof webhookSubscriptionsDeleteInput;
+	'elements.copyFromDocument': typeof elementsCopyFromDocumentInput;
+	'assemblies.insertInstanceFromDocument': typeof assembliesInsertInstanceFromDocumentInput;
+	'assemblies.insertInstancesFromDocument': typeof assembliesInsertInstancesFromDocumentInput;
+	'drawings.createFromDocument': typeof drawingsCreateFromDocumentInput;
+	'elements.updateReferencesToDocument': typeof elementsUpdateReferencesToDocumentInput;
+	'partStudios.addFeatureFromDocument': typeof partStudiosAddFeatureFromDocumentInput;
+	'partStudios.updateFeatureFromDocument': typeof partStudiosUpdateFeatureFromDocumentInput;
 } = {
 	'account.get': accountGetInput,
 	'account.getSettings': accountGetSettingsInput,
@@ -7947,6 +8646,17 @@ export const onshapeEndpointInputSchemas: {
 	'webhookSubscriptions.update': webhookSubscriptionsUpdateInput,
 	'webhookSubscriptions.ping': webhookSubscriptionsPingInput,
 	'webhookSubscriptions.delete': webhookSubscriptionsDeleteInput,
+	'elements.copyFromDocument': elementsCopyFromDocumentInput,
+	'assemblies.insertInstanceFromDocument':
+		assembliesInsertInstanceFromDocumentInput,
+	'assemblies.insertInstancesFromDocument':
+		assembliesInsertInstancesFromDocumentInput,
+	'drawings.createFromDocument': drawingsCreateFromDocumentInput,
+	'elements.updateReferencesToDocument':
+		elementsUpdateReferencesToDocumentInput,
+	'partStudios.addFeatureFromDocument': partStudiosAddFeatureFromDocumentInput,
+	'partStudios.updateFeatureFromDocument':
+		partStudiosUpdateFeatureFromDocumentInput,
 };
 const accountGetOutput = z.looseObject({
 	href: z.string().nullish(),
@@ -8804,22 +9514,8 @@ const assembliesAddFeatureOutput = featureDefinitionResponseShape;
 const assembliesUpdateFeatureOutput = featureDefinitionResponseShape;
 const assembliesDeleteFeatureOutput = featureApiBaseShape;
 const assembliesInsertInstanceOutput = undocumented.nullable();
-const assembliesInsertInstancesOutput = z.looseObject({
-	insertInstanceResponses: z
-		.array(z.looseObject({ occurrences: z.array(z.json()).nullish() }))
-		.nullish(),
-	insertResponses: z
-		.array(
-			z.looseObject({
-				fixed: z.boolean().nullish(),
-				hidden: z.boolean().nullish(),
-				mateStatuses: z.record(z.string(), z.json()).nullish(),
-				path: z.array(z.string()).nullish(),
-				transform: z.array(numeric).nullish(),
-			}),
-		)
-		.nullish(),
-});
+const assembliesInsertInstancesOutput =
+	assemblyInsertTransformedInstancesResponseShape;
 const assembliesDeleteInstanceOutput = undocumented.nullable();
 const assembliesMoveInstancesOutput = undocumented.nullable();
 const assembliesModifyOutput = undocumented.nullable();
@@ -9812,6 +10508,15 @@ const webhookSubscriptionsCreateOutput = webhookShape;
 const webhookSubscriptionsUpdateOutput = webhookShape;
 const webhookSubscriptionsPingOutput = undocumented.nullable();
 const webhookSubscriptionsDeleteOutput = undocumented.nullable();
+const elementsCopyFromDocumentOutput = documentElementShape;
+const assembliesInsertInstanceFromDocumentOutput = undocumented.nullable();
+const assembliesInsertInstancesFromDocumentOutput =
+	assemblyInsertTransformedInstancesResponseShape;
+const drawingsCreateFromDocumentOutput = documentElementShape;
+const elementsUpdateReferencesToDocumentOutput = undocumented.nullable();
+const partStudiosAddFeatureFromDocumentOutput = featureDefinitionResponseShape;
+const partStudiosUpdateFeatureFromDocumentOutput =
+	featureDefinitionResponseShape;
 export const onshapeEndpointOutputSchemas: {
 	'account.get': typeof accountGetOutput;
 	'account.getSettings': typeof accountGetSettingsOutput;
@@ -10039,6 +10744,13 @@ export const onshapeEndpointOutputSchemas: {
 	'webhookSubscriptions.update': typeof webhookSubscriptionsUpdateOutput;
 	'webhookSubscriptions.ping': typeof webhookSubscriptionsPingOutput;
 	'webhookSubscriptions.delete': typeof webhookSubscriptionsDeleteOutput;
+	'elements.copyFromDocument': typeof elementsCopyFromDocumentOutput;
+	'assemblies.insertInstanceFromDocument': typeof assembliesInsertInstanceFromDocumentOutput;
+	'assemblies.insertInstancesFromDocument': typeof assembliesInsertInstancesFromDocumentOutput;
+	'drawings.createFromDocument': typeof drawingsCreateFromDocumentOutput;
+	'elements.updateReferencesToDocument': typeof elementsUpdateReferencesToDocumentOutput;
+	'partStudios.addFeatureFromDocument': typeof partStudiosAddFeatureFromDocumentOutput;
+	'partStudios.updateFeatureFromDocument': typeof partStudiosUpdateFeatureFromDocumentOutput;
 } = {
 	'account.get': accountGetOutput,
 	'account.getSettings': accountGetSettingsOutput,
@@ -10266,4 +10978,15 @@ export const onshapeEndpointOutputSchemas: {
 	'webhookSubscriptions.update': webhookSubscriptionsUpdateOutput,
 	'webhookSubscriptions.ping': webhookSubscriptionsPingOutput,
 	'webhookSubscriptions.delete': webhookSubscriptionsDeleteOutput,
+	'elements.copyFromDocument': elementsCopyFromDocumentOutput,
+	'assemblies.insertInstanceFromDocument':
+		assembliesInsertInstanceFromDocumentOutput,
+	'assemblies.insertInstancesFromDocument':
+		assembliesInsertInstancesFromDocumentOutput,
+	'drawings.createFromDocument': drawingsCreateFromDocumentOutput,
+	'elements.updateReferencesToDocument':
+		elementsUpdateReferencesToDocumentOutput,
+	'partStudios.addFeatureFromDocument': partStudiosAddFeatureFromDocumentOutput,
+	'partStudios.updateFeatureFromDocument':
+		partStudiosUpdateFeatureFromDocumentOutput,
 };

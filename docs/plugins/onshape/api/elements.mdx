@@ -1,7 +1,7 @@
 ---
 title: "Onshape API: Elements"
 sidebarTitle: "Elements"
-description: "Onshape API reference for Elements: 15 `onshape.api.*` operations with input and output types."
+description: "Onshape API reference for Elements: 17 `onshape.api.*` operations with input and output types."
 robots: "noindex"
 ---
 
@@ -13,7 +13,7 @@ Part of the [Onshape API reference](/plugins/onshape/api), which lists every ope
 
 `elements.copy`
 
-Copy a tab from another document or workspace into this workspace. Everyone who can open this document can open the copy too.
+Copy a tab of this document into this workspace, from any of its workspaces. For a tab of another document use elements.copyFromDocument.
 
 **Risk:** `write`
 
@@ -22,6 +22,122 @@ await corsair.onshape.api.elements.copy({
 	did: 'e60c4803eaf2ac8be492c18e',
 	wid: 'd2558da712764516cc9fec62',
 	body: { documentIdSource: 'e60c4803eaf2ac8be492c18e', workspaceIdSource: 'd2558da712764516cc9fec62', elementIdSource: '6bed6b43463f6a46a37b4a22' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `did` | `string` | Yes | — |
+| `wid` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  anchorElementId?: string,
+  documentIdSource: string,
+  elementIdSource: string,
+  isGroupAnchor?: boolean,
+  workspaceIdSource: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accelerationUnits` | `string \| null` | No | — |
+| `angleUnits` | `string \| null` | No | — |
+| `angularVelocityUnits` | `string \| null` | No | — |
+| `applicationTarget` | `object \| null` | No | — |
+| `areaUnits` | `string \| null` | No | — |
+| `dataType` | `string \| null` | No | — |
+| `deleted` | `boolean \| null` | No | — |
+| `densityUnits` | `string \| null` | No | — |
+| `elementType` | `string \| null` | No | — |
+| `energyUnits` | `string \| null` | No | — |
+| `filename` | `string \| null` | No | — |
+| `forceUnits` | `string \| null` | No | — |
+| `foreignDataId` | `number \| string \| null` | No | — |
+| `frequencyUnits` | `string \| null` | No | — |
+| `id` | `number \| string \| null` | No | — |
+| `lengthUnits` | `string \| null` | No | — |
+| `massUnits` | `string \| null` | No | — |
+| `microversionId` | `number \| string \| null` | No | — |
+| `momentUnits` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `pressureUnits` | `string \| null` | No | — |
+| `prettyType` | `string \| null` | No | — |
+| `safeToShow` | `boolean \| null` | No | — |
+| `specifiedUnit` | `string \| null` | No | — |
+| `thumbnailInfo` | `object \| null` | No | — |
+| `thumbnails` | `string \| null` | No | — |
+| `timeUnits` | `string \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `unupdatable` | `boolean \| null` | No | — |
+| `volumeUnits` | `string \| null` | No | — |
+| `zip` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="applicationTarget full type">
+
+```text
+{
+  baseHref?: string | null,
+  clientId?: number | string | null,
+  supportsCollaboration?: boolean | null,
+  tabIconHref?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="thumbnailInfo full type">
+
+```text
+{
+  href?: string | null,
+  id?: number | string | null,
+  secondarySizes?: JsonValue[][] | null,
+  sizes?: JsonValue[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="zip full type">
+
+```text
+{
+  files?: string[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## copyFromDocument
+
+`elements.copyFromDocument`
+
+Copy a tab from another document into this workspace. Everyone who can open this document can then see it, also people who cannot open the other one. documents.getAccess lists who can open a document.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.onshape.api.elements.copyFromDocument({
+	did: 'e60c4803eaf2ac8be492c18e',
+	wid: 'd2558da712764516cc9fec62',
+	body: { documentIdSource: 'a1b2c3d4e5f6a7b8c9d0e1f2', workspaceIdSource: 'd2558da712764516cc9fec62', elementIdSource: '6bed6b43463f6a46a37b4a22' },
 });
 ```
 
@@ -871,7 +987,7 @@ await corsair.onshape.api.elements.listLatestInsertables({ did: 'e60c4803eaf2ac8
 
 `elements.move`
 
-Move tabs to another document. They are then gone from this one, and what uses them refers to the other document. Look into the other document before you delete anything here.
+Move tabs to another document. They are then gone from this one, and what uses them refers to the other document. Everyone who can open the other document can see them there. Look into the other document before you delete anything here.
 
 **Risk:** `destructive`
 
@@ -1032,7 +1148,7 @@ await corsair.onshape.api.elements.replaceConfiguration({
 
 `elements.updateReferences`
 
-Let a tab use other parts or another version of a linked document.
+Let a tab use other parts, or another version of a document that it links to already. For another document use elements.updateReferencesToDocument.
 
 **Risk:** `write`
 
@@ -1045,6 +1161,81 @@ await corsair.onshape.api.elements.updateReferences({
 		referenceUpdates: [{
 			fromReference: { documentId: 'e60c4803eaf2ac8be492c18e', versionId: '405ba186c3a70e0227ab2941', elementId: '6bed6b43463f6a46a37b4a22' },
 			toReference: { documentId: 'e60c4803eaf2ac8be492c18e', versionId: '5f0c3b2a9d1e4c7788aa1122', elementId: '6bed6b43463f6a46a37b4a22' },
+		}],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `did` | `string` | Yes | — |
+| `wid` | `string` | Yes | — |
+| `eid` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  editDescription?: string,
+  referenceUpdates: {
+    fromReference: {
+      documentId?: string,
+      versionId?: string,
+      workspaceId?: string,
+      elementId?: string,
+      elementType?: string,
+      partId?: string,
+      partNumber?: string,
+      revision?: string,
+      apiConfiguration?: string
+    },
+    toReference: {
+      documentId?: string,
+      versionId?: string,
+      workspaceId?: string,
+      elementId?: string,
+      elementType?: string,
+      partId?: string,
+      partNumber?: string,
+      revision?: string,
+      apiConfiguration?: string
+    },
+    idsToUpdate?: string[],
+    ignoreChildren?: boolean
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## updateReferencesToDocument
+
+`elements.updateReferencesToDocument`
+
+Let a tab use another document in place of the one it links to. Everyone who can open this document can then see it, also people who cannot open the other one. documents.getAccess lists who can open a document.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.onshape.api.elements.updateReferencesToDocument({
+	did: 'e60c4803eaf2ac8be492c18e',
+	wid: 'd2558da712764516cc9fec62',
+	eid: '6bed6b43463f6a46a37b4a22',
+	body: {
+		referenceUpdates: [{
+			fromReference: { documentId: 'e60c4803eaf2ac8be492c18e', versionId: '405ba186c3a70e0227ab2941', elementId: '6bed6b43463f6a46a37b4a22' },
+			toReference: { documentId: 'a1b2c3d4e5f6a7b8c9d0e1f2', versionId: '5f0c3b2a9d1e4c7788aa1122', elementId: '6bed6b43463f6a46a37b4a22' },
 		}],
 	},
 });

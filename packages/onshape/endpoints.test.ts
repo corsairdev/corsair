@@ -337,6 +337,7 @@ it('keeps path values inside their segment', async () => {
 		'metadata.updatePart pid',
 		'standardContent.getMetadata pid',
 		'revisions.listForPart pid',
+		'partStudios.updateFeatureFromDocument fid',
 		'parts.downloadStl partid',
 		'parts.downloadGltf partid',
 		'parts.downloadParasolid partid',
@@ -504,6 +505,56 @@ it('reads a document again to see if it is private', async () => {
 	const spy = mock().mockReset().mockResolvedValueOnce(Response.json({}));
 	await call('documents.setPublic', { did, body: { public: true } });
 	expect(spy).toHaveBeenCalledTimes(1);
+});
+it('brings in things from this document as a write, and from another one only with approval', async () => {
+	const did = 'e60c4803eaf2ac8be492c18e';
+	const other = 'a1b2c3d4e5f6a7b8c9d0e1f2';
+	const pairs = [
+		['elements.copy', 'elements.copyFromDocument'],
+		['assemblies.insertInstance', 'assemblies.insertInstanceFromDocument'],
+		['assemblies.insertInstances', 'assemblies.insertInstancesFromDocument'],
+		['drawings.create', 'drawings.createFromDocument'],
+		['elements.updateReferences', 'elements.updateReferencesToDocument'],
+		['partStudios.addFeature', 'partStudios.addFeatureFromDocument'],
+		['partStudios.updateFeature', 'partStudios.updateFeatureFromDocument'],
+	] as const;
+	for (const [near, far] of pairs) {
+		expect([
+			near,
+			endpointMeta[near].riskLevel,
+			endpointMeta[far].riskLevel,
+		]).toEqual([near, 'write', 'destructive']);
+		const c = cases.find((x) => x.id === far)!;
+		expect(JSON.stringify(c.args)).toContain(other);
+		await expect(call(near, c.args)).rejects.toThrow(
+			'Use ' + far + ' for that, which asks for approval',
+		);
+		// The same request with this document in its place is a plain write.
+		const own = JSON.parse(JSON.stringify(c.args).replaceAll(other, did));
+		expect(endpointSchemas[near].input.safeParse(own).success).toBe(true);
+	}
+	const { input } = endpointSchemas['partStudios.addFeature'];
+	const { did: _, ...tab } = cases.find(
+		(x) => x.id === 'partStudios.addFeature',
+	)!.args;
+	const takes = (feature: object) =>
+		input.safeParse({ did, ...tab, body: { feature } }).success;
+	const named = (namespace: string) => ({
+		featureType: 'a',
+		parameters: [{ value: [{ namespace }] }],
+	});
+	for (const own of ['', 'e6bed::m1', 'd' + did + '::v1::e2::m3'])
+		expect([own, takes(named(own))]).toEqual([own, true]);
+	for (const far of ['d' + other + '::v1::e2::m3', 'x::d' + other + '::e2'])
+		expect([far, takes(named(far))]).toEqual([far, false]);
+	// The code of a custom feature lives in another document and shows nothing of a model.
+	expect(
+		takes({
+			featureType: 'a',
+			namespace: 'd' + other + '::v1::e2::m3',
+			parameters: [],
+		}),
+	).toBe(true);
 });
 it('takes a plain comment for a posted one', async () => {
 	const plain = {
@@ -832,10 +883,200 @@ it.each([
 	'webhookSubscriptions.create',
 	'webhookSubscriptions.update',
 	'webhookSubscriptions.delete',
+	'elements.copyFromDocument',
+	'assemblies.insertInstanceFromDocument',
+	'assemblies.insertInstancesFromDocument',
+	'drawings.createFromDocument',
+	'elements.updateReferencesToDocument',
+	'partStudios.addFeatureFromDocument',
+	'partStudios.updateFeatureFromDocument',
 ] as const)('%s needs approval', (id) => {
 	expect(endpointMeta[id].riskLevel).toBe('destructive');
 });
 it.each<[string, Json, string]>([
+	[
+		'elements.copy',
+		{
+			did: 'e60c4803eaf2ac8be492c18e',
+			wid: 'd2558da712764516cc9fec62',
+			body: {
+				documentIdSource: 'a1b2c3d4e5f6a7b8c9d0e1f2',
+				workspaceIdSource: 'd2558da712764516cc9fec62',
+				elementIdSource: '6bed6b43463f6a46a37b4a22',
+			},
+		},
+		'body.documentIdSource',
+	],
+	[
+		'assemblies.insertInstance',
+		{
+			did: 'e60c4803eaf2ac8be492c18e',
+			wid: 'd2558da712764516cc9fec62',
+			eid: '6bed6b43463f6a46a37b4a22',
+			body: {
+				documentId: 'a1b2c3d4e5f6a7b8c9d0e1f2',
+				elementId: '6bed6b43463f6a46a37b4a22',
+				partId: 'JHD',
+				versionId: '405ba186c3a70e0227ab2941',
+			},
+		},
+		'body.documentId',
+	],
+	[
+		'assemblies.insertInstances',
+		{
+			did: 'e60c4803eaf2ac8be492c18e',
+			wid: 'd2558da712764516cc9fec62',
+			eid: '6bed6b43463f6a46a37b4a22',
+			body: {
+				transformGroups: [
+					{
+						instances: [
+							{
+								documentId: 'a1b2c3d4e5f6a7b8c9d0e1f2',
+								elementId: '6bed6b43463f6a46a37b4a22',
+								partId: 'JHD',
+								versionId: '405ba186c3a70e0227ab2941',
+							},
+						],
+						transform: [1, 0, 0, 0.1, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1],
+					},
+				],
+			},
+		},
+		'body.transformGroups',
+	],
+	[
+		'drawings.create',
+		{
+			did: 'e60c4803eaf2ac8be492c18e',
+			wid: 'd2558da712764516cc9fec62',
+			body: {
+				drawingName: 'Flywheel',
+				externalDocumentId: 'a1b2c3d4e5f6a7b8c9d0e1f2',
+				externalDocumentVersionId: '405ba186c3a70e0227ab2941',
+				elementId: '6bed6b43463f6a46a37b4a22',
+				partId: 'JiD',
+				views: 'four',
+			},
+		},
+		'body.externalDocumentId',
+	],
+	[
+		'elements.updateReferences',
+		{
+			did: 'e60c4803eaf2ac8be492c18e',
+			wid: 'd2558da712764516cc9fec62',
+			eid: '6bed6b43463f6a46a37b4a22',
+			body: {
+				referenceUpdates: [
+					{
+						fromReference: {
+							documentId: 'e60c4803eaf2ac8be492c18e',
+							versionId: '405ba186c3a70e0227ab2941',
+							elementId: '6bed6b43463f6a46a37b4a22',
+						},
+						toReference: {
+							documentId: 'a1b2c3d4e5f6a7b8c9d0e1f2',
+							versionId: '5f0c3b2a9d1e4c7788aa1122',
+							elementId: '6bed6b43463f6a46a37b4a22',
+						},
+					},
+				],
+			},
+		},
+		'body.referenceUpdates',
+	],
+	[
+		'partStudios.addFeature',
+		{
+			did: 'e60c4803eaf2ac8be492c18e',
+			wid: 'd2558da712764516cc9fec62',
+			eid: '6bed6b43463f6a46a37b4a22',
+			body: {
+				feature: {
+					btType: 'BTMSketch-151',
+					featureType: 'importDerived',
+					name: 'Derived 1',
+					parameters: [
+						{
+							btType: 'BTMParameterReferencePartStudio-3302',
+							namespace:
+								'da1b2c3d4e5f6a7b8c9d0e1f2::v405ba186c3a70e0227ab2941::e6bed6b43463f6a46a37b4a22::md2558da712764516cc9fec62',
+							parameterId: 'partStudio',
+						},
+					],
+					entities: [
+						{
+							btType: 'BTMSketchCurve-4',
+							geometry: {
+								btType: 'BTCurveGeometryCircle-115',
+								radius: 0.025,
+								xCenter: 0.05,
+								yCenter: 0.05,
+								xDir: 1,
+								yDir: 0,
+								clockwise: false,
+							},
+							centerId: 'circle-entity.center',
+							entityId: 'circle-entity',
+						},
+					],
+					constraints: [],
+				},
+			},
+		},
+		'body.feature',
+	],
+	[
+		'partStudios.updateFeature',
+		{
+			did: 'e60c4803eaf2ac8be492c18e',
+			wid: 'd2558da712764516cc9fec62',
+			eid: '6bed6b43463f6a46a37b4a22',
+			fid: 'FcQbS4mVHkgAWcm_0',
+			body: {
+				feature: {
+					featureId: 'FcQbS4mVHkgAWcm_0',
+					featureType: 'importDerived',
+					name: 'Derived 1',
+					parameters: [
+						{
+							btType: 'BTMParameterReferencePartStudio-3302',
+							namespace:
+								'da1b2c3d4e5f6a7b8c9d0e1f2::v405ba186c3a70e0227ab2941::e6bed6b43463f6a46a37b4a22::md2558da712764516cc9fec62',
+							parameterId: 'partStudio',
+						},
+					],
+				},
+			},
+		},
+		'body.feature',
+	],
+	[
+		'partStudios.updateFeatures',
+		{
+			did: 'e60c4803eaf2ac8be492c18e',
+			wid: 'd2558da712764516cc9fec62',
+			eid: '6bed6b43463f6a46a37b4a22',
+			body: {
+				features: [
+					{
+						featureId: 'a',
+						parameters: [
+							{
+								btType: 'BTMParameterReferencePartStudio-3302',
+								namespace:
+									'da1b2c3d4e5f6a7b8c9d0e1f2::v405ba186c3a70e0227ab2941::e6bed6b43463f6a46a37b4a22::md2558da712764516cc9fec62',
+								parameterId: 'partStudio',
+							},
+						],
+					},
+				],
+			},
+		},
+		'body.features',
+	],
 	['documents.create', { body: { name: 'a', isPublic: true } }, 'body'],
 	[
 		'documents.create',

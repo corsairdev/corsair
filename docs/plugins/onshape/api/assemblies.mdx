@@ -1,7 +1,7 @@
 ---
 title: "Onshape API: Assemblies"
 sidebarTitle: "Assemblies"
-description: "Onshape API reference for Assemblies: 28 `onshape.api.*` operations with input and output types."
+description: "Onshape API reference for Assemblies: 30 `onshape.api.*` operations with input and output types."
 robots: "noindex"
 ---
 
@@ -1270,7 +1270,7 @@ await corsair.onshape.api.assemblies.getShadedViews({
 
 `assemblies.insertInstance`
 
-Insert a part, a sketch, a whole Part Studio or an assembly into an assembly. From another document it needs a version.
+Insert a part, a sketch, a whole Part Studio or an assembly into an assembly. For something from another document use assemblies.insertInstanceFromDocument.
 
 **Risk:** `write`
 
@@ -1324,11 +1324,74 @@ await corsair.onshape.api.assemblies.insertInstance({
 
 ---
 
+## insertInstanceFromDocument
+
+`assemblies.insertInstanceFromDocument`
+
+Insert a part, a sketch, a whole Part Studio or an assembly of another document into an assembly. It needs a version of that document. Everyone who can open this document can then see it, also people who cannot open the other one. documents.getAccess lists who can open a document.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.onshape.api.assemblies.insertInstanceFromDocument({
+	did: 'e60c4803eaf2ac8be492c18e',
+	wid: 'd2558da712764516cc9fec62',
+	eid: '6bed6b43463f6a46a37b4a22',
+	body: {
+		documentId: 'a1b2c3d4e5f6a7b8c9d0e1f2',
+		elementId: '6bed6b43463f6a46a37b4a22',
+		partId: 'JHD',
+		versionId: '405ba186c3a70e0227ab2941',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `did` | `string` | Yes | — |
+| `wid` | `string` | Yes | — |
+| `eid` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  configuration?: string,
+  documentId: string,
+  elementId?: string,
+  featureId?: string,
+  includePartTypes?: (PARTS | SKETCHES | SURFACES | FLATTENED_PARTS | COMPOSITE_PARTS | PART_STUDIOS | WIRES | PARAMETRIC_PART_STUDIOS | UNKNOWN)[],
+  isAssembly?: boolean,
+  isFixed?: boolean,
+  isHidden?: boolean,
+  isSuppressed?: boolean,
+  isWholePartStudio?: boolean,
+  microversionId?: string,
+  partId?: string,
+  partNumber?: string,
+  revision?: string,
+  versionId?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** _empty object_
+
+
+---
+
 ## insertInstances
 
 `assemblies.insertInstances`
 
-Insert several instances at once, each at its place.
+Insert several instances of this document at once, each at its place. For another document use assemblies.insertInstancesFromDocument.
 
 **Risk:** `write`
 
@@ -1340,6 +1403,109 @@ await corsair.onshape.api.assemblies.insertInstances({
 	body: {
 		transformGroups: [{
 			instances: [{ documentId: 'e60c4803eaf2ac8be492c18e', elementId: '6bed6b43463f6a46a37b4a22', partId: 'JHD' }],
+			transform: [1, 0, 0, 0.1, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1],
+		}],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `did` | `string` | Yes | — |
+| `wid` | `string` | Yes | — |
+| `eid` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  transformGroups: {
+    instances?: {
+      configuration?: string,
+      documentId: number | string,
+      elementId?: number | string,
+      featureId?: number | string,
+      includePartTypes?: (PARTS | SKETCHES | SURFACES | FLATTENED_PARTS | COMPOSITE_PARTS | PART_STUDIOS | WIRES | PARAMETRIC_PART_STUDIOS | UNKNOWN)[],
+      isAssembly?: boolean,
+      isFixed?: boolean,
+      isHidden?: boolean,
+      isSuppressed?: boolean,
+      isWholePartStudio?: boolean,
+      microversionId?: number | string,
+      partId?: number | string,
+      partNumber?: string,
+      revision?: string,
+      versionId?: number | string
+    }[],
+    transform?: number[]
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `insertInstanceResponses` | `object[] \| null` | No | — |
+| `insertResponses` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="insertInstanceResponses full type">
+
+```text
+{
+  occurrences?: JsonValue[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="insertResponses full type">
+
+```text
+{
+  fixed?: boolean | null,
+  hidden?: boolean | null,
+  mateStatuses?: Record<string, JsonValue> | null,
+  path?: string[] | null,
+  transform?: (number | string)[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## insertInstancesFromDocument
+
+`assemblies.insertInstancesFromDocument`
+
+Insert several instances of other documents at once, each at its place. They need a version of their document. Everyone who can open this document can then see it, also people who cannot open the other one. documents.getAccess lists who can open a document.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.onshape.api.assemblies.insertInstancesFromDocument({
+	did: 'e60c4803eaf2ac8be492c18e',
+	wid: 'd2558da712764516cc9fec62',
+	eid: '6bed6b43463f6a46a37b4a22',
+	body: {
+		transformGroups: [{
+			instances: [{
+				documentId: 'a1b2c3d4e5f6a7b8c9d0e1f2',
+				elementId: '6bed6b43463f6a46a37b4a22',
+				partId: 'JHD',
+				versionId: '405ba186c3a70e0227ab2941',
+			}],
 			transform: [1, 0, 0, 0.1, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1],
 		}],
 	},

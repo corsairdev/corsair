@@ -202,6 +202,8 @@ const elements = {
 	encodeConfiguration: operation('elements.encodeConfiguration'),
 	decodeConfiguration: operation('elements.decodeConfiguration'),
 	listFormats: operation('elements.listFormats'),
+	copyFromDocument: operation('elements.copyFromDocument'),
+	updateReferencesToDocument: operation('elements.updateReferencesToDocument'),
 };
 const folders = {
 	getAccess: operation('folders.getAccess'),
@@ -237,6 +239,12 @@ const assemblies = {
 	exportObj: operation('assemblies.exportObj'),
 	exportStep: operation('assemblies.exportStep'),
 	export: operation('assemblies.export'),
+	insertInstanceFromDocument: operation(
+		'assemblies.insertInstanceFromDocument',
+	),
+	insertInstancesFromDocument: operation(
+		'assemblies.insertInstancesFromDocument',
+	),
 };
 const partStudios = {
 	create: operation('partStudios.create'),
@@ -263,6 +271,8 @@ const partStudios = {
 	exportObj: operation('partStudios.exportObj'),
 	exportStep: operation('partStudios.exportStep'),
 	export: operation('partStudios.export'),
+	addFeatureFromDocument: operation('partStudios.addFeatureFromDocument'),
+	updateFeatureFromDocument: operation('partStudios.updateFeatureFromDocument'),
 	downloadStl: downloadStudioStl,
 	downloadGltf: downloadStudioGltf,
 	downloadParasolid: downloadStudioParasolid,
@@ -295,6 +305,7 @@ const drawings = {
 	getViewGeometry: operation('drawings.getViewGeometry'),
 	listFormats: operation('drawings.listFormats'),
 	export: operation('drawings.export'),
+	createFromDocument: operation('drawings.createFromDocument'),
 };
 const featureStudios = {
 	create: operation('featureStudios.create'),
