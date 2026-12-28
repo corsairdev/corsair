@@ -840,6 +840,7 @@ export const BaseProviders = [
 	'mindee',
 	'nifty',
 	'ninety',
+	'ninjaforms',
 	'officernd',
 	'novu',
 	'onepagecrm',
@@ -2830,6 +2831,7 @@ export const ProviderDisplayNames = {
 	mindee: 'Mindee',
 	nifty: 'Nifty',
 	ninety: 'Ninety',
+	ninjaforms: 'Ninja Forms',
 	officernd: 'OfficeRnD Flex',
 	novu: 'Novu',
 	onepagecrm: 'OnePageCRM',
@@ -4827,6 +4829,7 @@ export type AllProviders =
 	| 'mindee'
 	| 'nifty'
 	| 'ninety'
+	| 'ninjaforms'
 	| 'officernd'
 	| 'novu'
 	| 'onepagecrm'
