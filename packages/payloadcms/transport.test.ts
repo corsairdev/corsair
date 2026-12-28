@@ -58,11 +58,15 @@ test('a refusal after a change has no status that says nothing has happened', ()
 });
 
 test('says when a request that changes something was accepted', async () => {
-	const changed = jest.fn();
 	const mock = jest
 		.spyOn(globalThis, 'fetch')
 		.mockImplementation(async () => new Response('{}'));
-	for (const riskLevel of ['read', 'write'] as const)
+	for (const [riskLevel, times] of [
+		['read', 0],
+		['write', 1],
+		['destructive', 1],
+	] as const) {
+		const changed = jest.fn();
 		await run(
 			'things.touch',
 			{ method: 'POST', path: '/', riskLevel, description: '' },
@@ -70,6 +74,7 @@ test('says when a request that changes something was accepted', async () => {
 			{},
 			() => ({}),
 		);
-	expect(changed).toHaveBeenCalledTimes(1);
+		expect(changed).toHaveBeenCalledTimes(times);
+	}
 	mock.mockRestore();
 });

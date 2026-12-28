@@ -294,16 +294,12 @@ it('does not take a fault of the server for an answer', async () => {
 	]);
 	calls = [];
 	replies = [json({}, 500), json({ totalDocs: 1 }), missing()];
-	expect(
-		(
-			await failure(
-				run('documents.createDraft', {
-					collection: 'posts',
-					data: { title: 'x' },
-				}),
-			)
-		).message,
-	).toContain('had a fault');
+	// Nothing was sent that changes something, so the status says so.
+	const fault = await failure(
+		run('documents.createDraft', { collection: 'posts', data: { title: 'x' } }),
+	);
+	expect(fault).toMatchObject({ status: 400 });
+	expect(fault.message).toContain('nothing was changed');
 	replies = [missing(), json({}, 503)];
 	expect(
 		await failure(
@@ -550,7 +546,8 @@ it.each([
 	],
 ])('tells a language by %s', async (_, all, main, one, known) => {
 	expect(speaks(all, main, one, 'de')).toBe(known);
-	const doc = (body: object) => json({ docs: [{ id: 5, ...body }] });
+	const doc = (body: object) =>
+		json({ docs: [{ id: 5, updatedAt: '2026-12-01T10:00:00.000Z', ...body }] });
 	replies = [
 		...kept(),
 		doc(all),
@@ -615,6 +612,194 @@ it('tells a language by the same documents only', async () => {
 	).toBe(false);
 });
 
+it.each([
+	[
+		'no text yet',
+		{ title: { en: 'A' } },
+		{ title: 'A' },
+		{ title: null },
+		'without timestamps',
+	],
+	[
+		'no text yet inside a list',
+		{ list: [{ id: 'a', t: { en: 'A' } }] },
+		{ list: [{ id: 'a', t: 'A' }] },
+		{ list: [{ id: 'a', t: null }] },
+		'without timestamps',
+	],
+	[
+		'the main text instead',
+		{ title: { en: 'A' } },
+		{ title: 'A' },
+		{ title: 'A' },
+		'has the language de',
+	],
+	[
+		'a text of its own',
+		{ title: { en: 'A', de: 'B' } },
+		{ title: 'A' },
+		{ title: 'B' },
+		undefined,
+	],
+])('without timestamps, %s', async (_, all, main, one, refused) => {
+	// The title could have been removed between two of the readings, and nothing would show it.
+	const doc = (body: object) => json({ docs: [{ id: 5, ...body }] });
+	replies = [
+		...live(),
+		doc(all),
+		doc(main),
+		doc(one),
+		json({ doc: { id: 5, title: 'C' } }),
+	];
+	const change = run('documents.update', {
+		collection: 'posts',
+		id: 5,
+		locale: 'de',
+		data: { title: 'C' },
+	});
+	if (refused) {
+		const error = await failure(change);
+		expect(error).toMatchObject({ status: 400 });
+		expect(error.message).toContain(refused);
+		expect(error.message.length).toBeLessThanOrEqual(200);
+	} else await change;
+	expect(calls.some(({ method }) => method === 'PATCH')).toBe(!refused);
+});
+
+it.each([
+	['breaks off', '{"docs":[{"id":1}],"err', 'may be changed'],
+	['is no JSON', '<html>400</html>', 'may be changed'],
+	['is empty', '', 'may be changed'],
+	[
+		'is too long',
+		JSON.stringify({
+			docs: [{ id: 1 }],
+			errors: [{ id: 2, message: 'x'.repeat(1_100_000) }],
+		}),
+		'may be changed',
+	],
+	[
+		'has documents and no list of errors',
+		'{"docs":[{"id":1}]}',
+		'may be changed',
+	],
+	['says neither', '{}', 'may be changed'],
+	['lists errors only', '{"errors":[{"message":"x"}]}', undefined],
+])('a change of many whose answer %s', async (_, body, unclear) => {
+	replies = [
+		...live(),
+		json({ docs: [{ id: 1 }, { id: 2 }], totalDocs: 2 }),
+		new Response(body, { status: 400 }),
+	];
+	const error = await failure(
+		run('documents.updateMany', {
+			collection: 'posts',
+			where: { a: { equals: 1 } },
+			max: 2,
+			data: { b: 2 },
+		}),
+	);
+	// A 4xx would say that nothing was changed, and the approval could be used again.
+	expect('status' in error && error.status).toBe(unclear ? false : 400);
+	if (unclear) expect(error.message).toContain(unclear);
+});
+
+it('says what to do when the ids make the address too long', async () => {
+	replies = [
+		...live(),
+		json({ docs: [{ id: 1 }], totalDocs: 1 }),
+		new Response('', { status: 431 }),
+	];
+	const error = await failure(
+		run('documents.deleteMany', {
+			collection: 'posts',
+			where: { a: { equals: 1 } },
+			max: 1,
+		}),
+	);
+	expect(error).toMatchObject({ status: 431 });
+	expect(error.message).toContain('a smaller max');
+});
+
+it('names a field in a refusal only when it was sent or the site has it', async () => {
+	const refusal = (...names: unknown[]) =>
+		json(
+			{
+				errors: [
+					{
+						name: 'ValidationError',
+						data: { errors: names.map((path) => ({ path, message: 'x' })) },
+					},
+				],
+			},
+			400,
+		);
+	const change = () =>
+		run('documents.create', {
+			collection: 'posts',
+			data: { seo: { title: 'x' }, tags: [{ tag: 'a' }] },
+		});
+	const one = () => json({ docs: [{ id: 1, intro: null }] });
+	replies = [...live(), refusal('seo.title', 'tags.0.tag')];
+	expect((await failure(change())).message).toContain(
+		'Check seo.title, tags.0.tag.',
+	);
+	expect(calls).toHaveLength(3);
+	calls = [];
+	replies = [
+		...live(),
+		refusal('intro', 'rows.2.name', 'kim.example', 'broken', 'Kim says no', 5),
+		one(),
+		json({ totalDocs: 0 }),
+		unknown('kim.example'),
+		json({}, 500),
+	];
+	const { message } = await failure(change());
+	expect(message).toContain('Check intro, rows.2.name.');
+	expect(message).not.toMatch(/kim|broken/i);
+	expect(calls.slice(3).map(({ url }) => decodeURIComponent(url))).toEqual(
+		[
+			'?limit=1&depth=0',
+			...['rows.name', 'kim.example', 'broken'].map(
+				(name) => `/count?where[${name}][exists]=true`,
+			),
+		].map((query) => `/api/posts${query}`),
+	);
+	// Without an answer to that, the refusal stays as it was.
+	replies = [...live(), refusal('author'), json({}, 503)];
+	const plain = await failure(change());
+	expect(plain).toMatchObject({ status: 400 });
+	expect(plain.message).not.toContain('author');
+	// A filter with a field that is not there: the name is not repeated.
+	calls = [];
+	replies = [unknown('kim')];
+	expect(
+		(
+			await failure(
+				run('documents.count', {
+					collection: 'posts',
+					where: { kim: { equals: 1 } },
+				}),
+			)
+		).message,
+	).not.toContain('kim');
+	expect(calls).toHaveLength(1);
+	for (const [has, words] of [
+		[{ title: null }, 'Check title.'],
+		[{}, 'was not accepted.'],
+	] as const) {
+		replies = [
+			json({ totalDocs: 0 }),
+			json({ updatedAt: 1 }),
+			refusal('title'),
+			json(has),
+		];
+		expect(
+			(await failure(run('globals.publish', { global: 'menu' }))).message,
+		).toMatch(new RegExp(`${words}$`));
+	}
+});
+
 it('puts no draft of a global in place of the published one', async () => {
 	replies = [json({ id: 3, version: { _status: 'draft', text: 'x' } })];
 	expect(
@@ -638,11 +823,29 @@ it('puts no draft of a global in place of the published one', async () => {
 	expect(calls.every(({ method }) => method === 'GET')).toBe(true);
 });
 
-it('gives back a global whose own fields look like a refusal', async () => {
+it('gives back a record whose own fields look like a refusal', async () => {
 	replies = [json({ id: 1, success: false, error: 'our text', errors: ['a'] })];
 	expect(await run('globals.get', { global: 'texts' })).toMatchObject({
 		error: 'our text',
 	});
+	for (const [id, answers] of [
+		['versions.restore', live],
+		['versions.restoreAsDraft', kept],
+	] as const) {
+		replies = [
+			...answers(),
+			json({
+				message: 'Restored Successfully.',
+				id: 5,
+				success: false,
+				error: 'our text',
+				errors: ['a'],
+			}),
+		];
+		expect(await run(id, { collection: 'posts', versionId: 7 })).toEqual({
+			doc: { id: 5, success: false, error: 'our text', errors: ['a'] },
+		});
+	}
 });
 
 it('sends the key only to Payload for a file', async () => {
@@ -797,7 +1000,12 @@ it('says in its own words why Payload refused', async () => {
 		[404, { message: 'Route not found "/api/x"' }, 'no such collection'],
 		[400, null, 'was not accepted'],
 	] as const) {
-		replies = [...live(), json(body, status)];
+		// The last reply says that the site has the field.
+		replies = [
+			...live(),
+			json(body, status),
+			json({ docs: [{ title: 'a', slug: 'b' }] }),
+		];
 		const { message } = await failure(
 			run('documents.create', { collection: 'posts', data: { title: 'x' } }),
 		);

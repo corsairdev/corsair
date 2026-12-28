@@ -185,7 +185,7 @@ export const routes = {
 		whole: true,
 		riskLevel: 'destructive',
 		description:
-			'Changes someone who can sign in: address, password, name or roles. A new password signs them out everywhere. The user of this connection is refused.',
+			'Changes someone who can sign in: address, password, name or roles. A new password also ends their old sign-ins from Payload 3.90 on. In older versions, and on sites without sessions, those last until they run out. The user of this connection is refused.',
 	},
 	'documents.delete': {
 		method: 'DELETE',
@@ -228,16 +228,18 @@ export const routes = {
 	'versions.restoreAsDraft': {
 		method: 'POST',
 		path: '/{collection}/versions/{versionId}',
+		own: true,
 		riskLevel: 'write',
 		description:
-			'Makes a new draft from an older version and leaves the published text as it is (on Payload before 3.65 the site shows it at once). Only in a collection that keeps drafts; publish it with documents.publish.',
+			'Makes a new draft from an older version and leaves the published text as it is (on Payload before 3.65 the site shows it at once). The draft has all languages as they were then, so a translation added since is missing in it. Only in a collection that keeps drafts; publish it with documents.publish.',
 	},
 	'versions.restore': {
 		method: 'POST',
 		path: '/{collection}/versions/{versionId}',
+		own: true,
 		riskLevel: 'destructive',
 		description:
-			'Brings back an older version in a collection that keeps versions but no drafts. The site can show it at once.',
+			'Brings back an older version in a collection that keeps versions but no drafts, in all languages: a translation added since is gone from the document. The site can show it at once.',
 	},
 	'globals.get': {
 		method: 'GET',
@@ -298,7 +300,7 @@ export const routes = {
 		path: '/globals/{global}/versions/{versionId}',
 		riskLevel: 'destructive',
 		description:
-			'Brings back an older version of a global. The whole site can show it at once, also where the global keeps drafts, because Payload saves no draft here. A version that was only a draft is refused.',
+			'Brings back an older version of a global, in all languages: a translation added since is gone from it. The whole site can show it at once, also where the global keeps drafts, because Payload saves no draft here. A version that was only a draft is refused.',
 	},
 	'users.unlock': {
 		method: 'POST',

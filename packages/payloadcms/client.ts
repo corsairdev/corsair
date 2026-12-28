@@ -83,7 +83,7 @@ const SAYS: readonly [says: RegExp, meaning: string][] = [
 const paths = (list: Raw) =>
 	(Array.isArray(list) ? list : []).map((one) => Object(one).path);
 
-// The body of a failed reply can be anything.
+// The body of a failed reply can be anything. `fields` are checked in Call.main before one is repeated.
 function problem(status: number, body: Raw): Problem {
 	const { errors, message } = Object(body);
 	const {
@@ -104,7 +104,11 @@ function problem(status: number, body: Raw): Problem {
 					: status === 403
 						? 'the key may not do this, or it is wrong. account.getMe tells which'
 						: undefined),
-		fields: [...paths(data), ...paths(Object(data).errors)],
+		// A name in a QueryError is one the site does not have.
+		fields:
+			name === 'QueryError'
+				? []
+				: [...paths(data), ...paths(Object(data).errors)],
 	};
 }
 
@@ -112,6 +116,17 @@ function problem(status: number, body: Raw): Problem {
 const reasons = (data: Raw): Raw[] => {
 	const { errors } = Object(data);
 	return Array.isArray(errors) ? errors.map((one) => Object(one).message) : [];
+};
+
+/** Whether data has something at this place, such as seo.title. */
+const given = (data: Raw, path: string) => {
+	let at = data;
+	return path.split('.').every((part) => {
+		const found =
+			Boolean(at) && typeof at === 'object' && Object.hasOwn(Object(at), part);
+		at = Object(at)[part];
+		return found;
+	});
 };
 
 /** Leaves out API keys. Older versions of Payload send them along, and only people have an enableAPIKey. */
@@ -173,9 +188,67 @@ class Call {
 		say = problem,
 	) {
 		const route: Route = { ...routes[this.id], ...more };
-		return safe(
-			await run(this.id, route, { ...this.target, query }, args, say),
+		let named: Raw;
+		try {
+			return safe(
+				await run(
+					this.id,
+					route,
+					{ ...this.target, query },
+					args,
+					(status, body) => {
+						const { fields, ...rest } = say(status, body);
+						named = fields;
+						return rest;
+					},
+				),
+			);
+		} catch (error) {
+			if (!(error instanceof ApiError)) throw error;
+			const fields = await this.known(args, named).catch(() => []);
+			throw fields.length
+				? refusal(
+						this.id,
+						error.status,
+						`${error.message} Check ${fields.join(', ')}.`,
+						route.method,
+						error.retryAfter,
+					)
+				: error;
+		}
+	}
+
+	/** The names in a refusal come from outside. One is repeated when it was sent, or when the site has such a field. */
+	private async known({ collection, global, body }: Loose, named: Raw) {
+		const names = [...new Set(Array.isArray(named) ? named : [])]
+			.filter((name): name is string => /^[A-Za-z_][\w.-]{0,95}$/.test(name))
+			.slice(0, 5);
+		if (names.every((name) => given(body, name))) return names;
+		const there =
+			global === undefined
+				? (
+						await this.look(
+							'/{collection}',
+							{ collection },
+							{ limit: '1', depth: '0' },
+						)
+					).docs?.[0]
+				: await this.look('/globals/{global}', { global }, { depth: '0' });
+		const known = await Promise.all(
+			names.map(
+				(name) =>
+					given(body, name) ||
+					given(there, name) ||
+					(global === undefined &&
+						// The place in a list is no part of a field: tags.0.tag is tags.tag.
+						this.has(
+							'/{collection}/count',
+							{ collection },
+							name.replace(/\.\d+(?=\.|$)/g, ''),
+						).catch(() => false)),
+			),
 		);
+		return names.filter((_, i) => known[i]);
 	}
 
 	/** A look at the site before it. */
@@ -238,7 +311,9 @@ class Call {
 		const found = await status('/{collection}/init');
 		// Older versions have a fault with an id that is no number, so with any other word as well.
 		if (found === 500 && (await status('/{collection}/no-such-id')) !== 500)
-			this.refuse('the server had a fault', 500);
+			this.refuse(
+				'the server had a fault when asked about this collection, so nothing was changed. Try again later',
+			);
 		return found === true;
 	}
 
@@ -258,7 +333,7 @@ class Call {
 			);
 		if (drafts === false && keeps)
 			this.refuse(
-				'this collection keeps drafts. Change the draft with documents.updateDraft, or make one with documents.createDraft or versions.restoreAsDraft, then use documents.publish',
+				'this collection keeps drafts. Use documents.createDraft, documents.updateDraft or versions.restoreAsDraft, and then documents.publish',
 			);
 		return keeps;
 	}
@@ -302,10 +377,14 @@ class Call {
 				),
 			),
 		);
-		if (!steady(all, main, one).some((read) => speaks(...read, String(locale))))
-			this.refuse(
-				`nothing there shows that the site has the language ${locale}. Check its code, or save the main language first`,
-			);
+		const code = String(locale);
+		const rows = steady(all, main, one);
+		if (rows.some(({ read, dated }) => speaks(...read, code, dated))) return;
+		this.refuse(
+			rows.some(({ read }) => speaks(...read, code))
+				? `it is not sure that the site has the language ${code}: without timestamps here, an edit in between cannot be ruled out. Save one text in ${code} in the admin panel first`
+				: `nothing there shows that the site has the language ${code}. Check its code, or save the main language first`,
+		);
 	}
 
 	/** Some documents to tell the languages of a collection by. */
@@ -344,14 +423,24 @@ const twin = (row: Raw, i: number, others: Raw): Raw => {
 	return isEmpty(id) ? others[i] : others.find((one) => Object(one).id === id);
 };
 
-/** Three readings of the same records, without those that came, went or changed in between. */
-function steady(all: Raw, main: Raw, one: Raw): [Raw, Raw, Raw][] {
+/**
+ * Three readings of the same records, without those that came, went or changed in between.
+ * A collection without timestamps cannot show such a change, so its records are not `dated`.
+ */
+function steady(all: Raw, main: Raw, one: Raw) {
 	const rows = (raw: Raw) => (Array.isArray(raw) ? raw : [raw]);
-	return rows(all).flatMap((row, i): [Raw, Raw, Raw][] => {
+	return rows(all).flatMap((row, i) => {
 		const others = [twin(row, i, rows(main)), twin(row, i, rows(one))] as const;
-		const saved = (raw: Raw) => Object(raw).updatedAt;
-		return others.every((other) => other && saved(other) === saved(row))
-			? [[row, ...others]]
+		const { updatedAt } = Object(row);
+		return others.every(
+			(other) => other && Object(other).updatedAt === updatedAt,
+		)
+			? [
+					{
+						read: [row, ...others] as const,
+						dated: typeof updatedAt === 'string',
+					},
+				]
 			: [];
 	});
 }
@@ -360,25 +449,33 @@ function steady(all: Raw, main: Raw, one: Raw): [Raw, Raw, Raw][] {
  * Whether a record shows that the site knows a language. It was read in all of them, in the
  * main one and in this one. For an unknown language Payload gives the main text, even when
  * told not to, so what counts is a text of its own, or none where the main language has one.
+ * That second sign is only as good as the proof that nobody edited in between (`dated`).
  */
-export function speaks(all: Raw, main: Raw, one: Raw, locale: string): boolean {
+export function speaks(
+	all: Raw,
+	main: Raw,
+	one: Raw,
+	locale: string,
+	dated = true,
+): boolean {
 	if (Array.isArray(all))
 		return all.some((item, i) => {
 			const [text, here] = [twin(item, i, main), twin(item, i, one)];
 			return (
 				text !== undefined &&
 				here !== undefined &&
-				speaks(item, text, here, locale)
+				speaks(item, text, here, locale, dated)
 			);
 		});
 	if (!all || typeof all !== 'object') return false;
 	return Object.entries(all).some(([name, value]) => {
 		if (!value || typeof value !== 'object') return false;
 		const [text, here] = [Object(main)[name], Object(one)[name]];
-		if (isEmpty(here)) return !isEmpty(text);
+		if (isEmpty(here)) return dated && !isEmpty(text);
 		const own = Object(value)[locale];
 		return (
-			(!isEmpty(own) && alike(own, here)) || speaks(value, text, here, locale)
+			(!isEmpty(own) && alike(own, here)) ||
+			speaks(value, text, here, locale, dated)
 		);
 	});
 }
@@ -743,6 +840,7 @@ async function many(call: Call, id: Id, args: Loose, filter: Query) {
 	});
 	// Some can fail while the others are done. Payload then answers 400 with both lists.
 	let split: Raw;
+	let unread = false;
 	const reply = Object(
 		await call
 			.main(
@@ -761,11 +859,23 @@ async function many(call: Call, id: Id, args: Loose, filter: Query) {
 					const { docs, errors } = Object(body);
 					if (status === 400 && Array.isArray(docs) && Array.isArray(errors))
 						split = body;
-					return problem(status, body);
+					// Only a list of errors without documents says that none was changed.
+					else if (status === 400)
+						unread = docs !== undefined || !Array.isArray(errors);
+					return {
+						...problem(status, body),
+						...([414, 431].includes(status) && {
+							text: 'the filter with the ids of the documents is too long for one request. Use a shorter filter or a smaller max',
+						}),
+					};
 				},
 			)
 			.catch((error) => {
 				if (split) return split;
+				if (unread)
+					throw new Error(
+						`Payload ${id}: the answer could not be read, so some documents may be ${changes ? 'changed' : 'deleted'}. Check the outcome before retrying.`,
+					);
 				throw error;
 			}),
 	);

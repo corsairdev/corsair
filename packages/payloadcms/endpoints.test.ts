@@ -350,6 +350,8 @@ it('warns about an unclear change after the looks before it', async () => {
 	).toBeGreaterThan(0);
 	for (const c of several)
 		for (const reply of [undefined, '<html>private</html>', '"Failed"']) {
+			// Some answers may be any text.
+			if (reply && (routes[c.id] as Route).reply === 'text') continue;
 			const at = upTo(c);
 			if (reply) mock.mockResolvedValueOnce(new Response(reply));
 			const error = await call(c.id, c.args).then(
