@@ -78,11 +78,10 @@ it('says which record stays when the bytes do not arrive', async () => {
 		.mockResolvedValueOnce(
 			Response.json({}, { status: 429, headers: { 'Retry-After': '7' } }),
 		);
-	await expect(endpoints.files.upload(ctx(), { file })).rejects.toMatchObject({
-		status: 429,
-		retryAfter: 7000,
-		message: expect.stringContaining('/v1/files/5000'),
-	});
+	// The record is made, so this is no call that never ran, which a status of 4xx would say.
+	const error = await endpoints.files.upload(ctx(), { file }).catch((e) => e);
+	expect(error.message).toContain('/v1/files/5000');
+	expect(error).not.toHaveProperty('status');
 	for (const lost of [
 		Promise.reject(new Error('private')),
 		Promise.resolve(Response.json({}, { status: 502 })),

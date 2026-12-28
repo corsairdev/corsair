@@ -255,6 +255,7 @@ export const getPicture: Endpoint<'images.get'> = async (ctx, args) => {
 	const found = await download(ctx, name, routes.picture, { type, id });
 	return FileOutputSchema.parse(
 		toFileOutput(found.bytes, found.type, {
+			maxBytes: 50 * MB,
 			filename: type + '-' + id + '.jpg',
 		}),
 	);
@@ -279,6 +280,7 @@ export const downloadFile: Endpoint<'files.download'> = async (ctx, args) => {
 	const found = await download(ctx, name, routes.content, { id });
 	return FileOutputSchema.parse(
 		toFileOutput(found.bytes, found.type, {
+			maxBytes: 50 * MB,
 			filename: found.filename ?? 'file-' + id,
 		}),
 	);
@@ -331,14 +333,8 @@ export const uploadFile: Endpoint<'files.upload'> = async (ctx, args) => {
 				? ', but refused its content. Delete it with files.delete before you try again. '
 				: ', but did not say if its content arrived. Look at it with files.download before you delete it or try again. ') +
 			(error instanceof Error ? error.message : '');
-		if (!(error instanceof ApiError)) throw new Error(message);
-		const { request, status, statusText, url, retryAfter } = error;
-		throw new ApiError(
-			request,
-			{ url, status, statusText, ok: false, body: { message } },
-			message,
-			{ retryAfter },
-		);
+		// No status, also after a 4xx: the record is made, and an approval would be good once more.
+		throw new Error(message);
 	}
 	return outputs[name].parse({ location });
 };
