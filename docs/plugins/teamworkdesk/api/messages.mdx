@@ -1,0 +1,2207 @@
+---
+title: "Teamwork Desk API: Messages"
+sidebarTitle: "Messages"
+description: "Teamwork Desk API reference for Messages: 8 `teamworkdesk.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Teamwork Desk API reference](/plugins/teamworkdesk/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## addNote
+
+`messages.addNote`
+
+Add a note to a ticket, for your team and not for the customer. Followers and the agents you mention get a notification. The reference is unclear about how a note is told from a message, so the plugin checks what Desk saved. If it is not a note, it can have gone to the customer, and the error says so.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.teamworkdesk.api.messages.addNote({ ticketId: 14427658, message: '<p>The customer called. Billing looks into invoice 1042.</p>' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ticketId` | `number \| string` | Yes | — |
+| `message` | `string` | Yes | A remark for the team. Text, as HTML unless editMethod is markdown. |
+| `mentionIds` | `(number \| string)[]` | No | Agents to notify, from users.list. |
+| `isPinned` | `boolean` | No | true to keep it at the top of the ticket. |
+| `editMethod` | `html \| markdown` | No | How the text is written. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `object \| null` | No | — |
+| `thread` | `object \| null` | No | — |
+| `ticket` | `object \| null` | No | — |
+| `delayed` | `boolean \| number \| string \| null` | No | — |
+| `included` | `Record<string, JsonValue[]> \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="message full type">
+
+```text
+{
+  agentsNotified?: {
+    id?: string | number | null,
+    type?: string | number | null,
+    meta?: JsonValue | null
+  }[] | null,
+  assigningUser?: {
+    id?: string | number | null,
+    type?: string | number | null,
+    meta?: JsonValue | null
+  } | null,
+  contact?: {
+    id?: string | number | null,
+    type?: string | number | null,
+    meta?: JsonValue | null
+  } | null,
+  createdAt?: string | number | null,
+  createdBy?: {
+    id?: string | number | null,
+    type?: string | number | null,
+    meta?: JsonValue | null
+  } | null,
+  delayed?: boolean | number | string | null,
+  deletedAt?: string | number | null,
+  deletedBy?: {
+    id?: string | number | null,
+    type?: string | number | null,
+    meta?: JsonValue | null
+  } | null,
+  deliveryMethod?: string | number | null,
+  deliveryReason?: string | number | null,
+  deliveryStatus?: string | number | null,
+  editMethod?: string | number | null,
+  emailMessageId?: string | number | null,
+  excludeHistory?: boolean | number | string | null,
+  files?: {
+    id?: string | number | null,
+    type?: string | number | null,
+    meta?: JsonValue | null
+  }[] | null,
+  forwardedMessages?: {
+    id?: string | number | null,
+    type?: string | number | null,
+    meta?: JsonValue | null
+  }[] | null,
+  happinessrating?: {
+    id?: string | number | null,
+    type?: string | number | null,
+    meta?: JsonValue | null
+  } | null,
+  helpdoc?: {
+    id?: string | number | null,
+    type?: string | number | null,
+    meta?: JsonValue | null
+  } | null,
+  htmlBody?: string | number | null,
+  id?: string | number | null,
+  isPinned?: boolean | number | string | null,
+  likes?: {
+    id?: string | number | null,
+    type?: string | number | null,
+    meta?: JsonValue | null
+  }[] | null,
+  mergedAt?: string | number | null,
+  metadata?: {
+    id?: string | number | null,
+    type?: string | number | null,
+    meta?: JsonValue | null
+  } | null,
+  reactions?: {
+    id?: string | number | null,
+    type?: string | number | null,
+    meta?: JsonValue | null
+  }[] | null,
+  reviewStatus?: string | number | null,
+  sentiments?: {
+    id?: string | number | null,
+    type?: string | number | null,
+    meta?: JsonValue | null
+  } | null,
+  sla_thread?: {
+    id?: string | number | null,
+    type?: string | number | null,
+    meta?: JsonValue | null
+  } | null,
+  state?: string | number | null,
+  status?: {
+    id?: string | number | null,
+    type?: string | number | null,
+    meta?: JsonValue | null
+  } | null,
+  suggestedResponse?: {
+    id?: string | number | null,
+    type?: string | number | null,
+    meta?: JsonValue | null
+  } | null,
+  taskId?: {
+    id?: string | number | null,
+    type?: string | number | null,
+    meta?: JsonValue | null
+  } | null,
+  textBody?: string | number | null,
+  threadType?: JsonValue | null,
+  threademailrefs?: {
+    id?: string | number | null,
+    type?: string | number | null,
+    meta?: JsonValue | null
+  }[] | null,
+  threadreactions?: {
+    id?: string | number | null,
+    type?: string | number | null,
+    meta?: JsonValue | null
+  }[] | null,
+  ticket?: {
+    id?: string | number | null,
+    type?: string | number | null,
+    meta?: JsonValue | null
+  } | null,
+  updatedAt?: string | number | null,
+  updatedBy?: {
+    id?: string | number | null,
+    type?: string | number | null,
+    meta?: JsonValue | null
+  } | null,
+  viewedByCustomerAt?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="thread full type">
+
+```text
+{
+  agentsNotified?: {
+    id?: string | number | null,
+    type?: string | number | null,
+    meta?: JsonValue | null
+  }[] | null,
+  assigningUser?: {
+    id?: string | number | null,
+    type?: string | number | null,
+    meta?: JsonValue | null
+  } | null,
+  contact?: {
+    id?: string | number | null,
+    type?: string | number | null,
+    meta?: JsonValue | null
+  } | null,
+  createdAt?: string | number | null,
+  createdBy?: {
+    id?: string | number | null,
+    type?: string | number | null,
+    meta?: JsonValue | null
+  } | null,
+  delayed?: boolean | number | string | null,
+  deletedAt?: string | number | null,
+  deletedBy?: {
+    id?: string | number | null,
+    type?: string | number | null,
+    meta?: JsonValue | null
+  } | null,
+  deliveryMethod?: string | number | null,
+  deliveryReason?: string | number | null,
+  deliveryStatus?: string | number | null,
+  editMethod?: string | number | null,
+  emailMessageId?: string | number | null,
+  excludeHistory?: boolean | number | string | null,
+  files?: {
+    id?: string | number | null,
+    type?: string | number | null,
+    meta?: JsonValue | null
+  }[] | null,
+  forwardedMessages?: {
+    id?: string | number | null,
+    type?: string | number | null,
+    meta?: JsonValue | null
+  }[] | null,
+  happinessrating?: {
+    id?: string | number | null,
+    type?: string | number | null,
+    meta?: JsonValue | null
+  } | null,
+  helpdoc?: {
+    id?: string | number | null,
+    type?: string | number | null,
+    meta?: JsonValue | null
+  } | null,
+  htmlBody?: string | number | null,
+  id?: string | number | null,
+  isPinned?: boolean | number | string | null,
+  likes?: {
+    id?: string | number | null,
+    type?: string | number | null,
+    meta?: JsonValue | null
+  }[] | null,
+  mergedAt?: string | number | null,
+  metadata?: {
+    id?: string | number | null,
+    type?: string | number | null,
+    meta?: JsonValue | null
+  } | null,
+  reactions?: {
+    id?: string | number | null,
+    type?: string | number | null,
+    meta?: JsonValue | null
+  }[] | null,
+  reviewStatus?: string | number | null,
+  sentiments?: {
+    id?: string | number | null,
+    type?: string | number | null,
+    meta?: JsonValue | null
+  } | null,
+  sla_thread?: {
+    id?: string | number | null,
+    type?: string | number | null,
+    meta?: JsonValue | null
+  } | null,
+  state?: string | number | null,
+  status?: {
+    id?: string | number | null,
+    type?: string | number | null,
+    meta?: JsonValue | null
+  } | null,
+  suggestedResponse?: {
+    id?: string | number | null,
+    type?: string | number | null,
+    meta?: JsonValue | null
+  } | null,
+  taskId?: {
+    id?: string | number | null,
+    type?: string | number | null,
+    meta?: JsonValue | null
+  } | null,
+  textBody?: string | number | null,
+  threadType?: JsonValue | null,
+  threademailrefs?: {
+    id?: string | number | null,
+    type?: string | number | null,
+    meta?: JsonValue | null
+  }[] | null,
+  threadreactions?: {
+    id?: string | number | null,
+    type?: string | number | null,
+    meta?: JsonValue | null
+  }[] | null,
+  ticket?: {
+    id?: string | number | null,
+    type?: string | number | null,
+    meta?: JsonValue | null
+  } | null,
+  updatedAt?: string | number | null,
+  updatedBy?: {
+    id?: string | number | null,
+    type?: string | number | null,
+    meta?: JsonValue | null
+  } | null,
+  viewedByCustomerAt?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="ticket full type">
+
+```text
+{
+  activities?: {
+    id?: string | number | null,
+    type?: string | number | null,
+    meta?: JsonValue | null
+  }[] | null,
+  agent?: {
+    id?: string | number | null,
+    type?: string | number | null,
+    meta?: JsonValue | null
+  } | null,
+  archivedAt?: string | number | null,
+  businesshours?: {
+    id?: string | number | null,
+    type?: string | number | null,
+    meta?: JsonValue | null
+  } | null,
+  children?: {
+    id?: string | number | null,
+    type?: string | number | null,
+    meta?: JsonValue | null
+  }[] | null,
+  company?: {
+    id?: string | number | null,
+    type?: string | number | null,
+    meta?: JsonValue | null
+  } | null,
+  companycustomers?: {
+    id?: string | number | null,
+    type?: string | number | null,
+    meta?: JsonValue | null
+  }[] | null,
+  contact?: {
+    id?: string | number | null,
+    type?: string | number | null,
+    meta?: JsonValue | null
+  } | null,
+  createdAt?: string | number | null,
+  createdBy?: {
+    id?: string | number | null,
+    type?: string | number | null,
+    meta?: JsonValue | null
+  } | null,
+  customer?: {
+    id?: string | number | null,
+    type?: string | number | null,
+    meta?: JsonValue | null
+  } | null,
+  customfields?: {
+    id?: string | number | null,
+    type?: string | number | null,
+    meta?: JsonValue | null
+  }[] | null,
+  deletedAt?: string | number | null,
+  deletedBy?: {
+    id?: string | number | null,
+    type?: string | number | null,
+    meta?: JsonValue | null
+  } | null,
+  files?: {
+    id?: string | number | null,
+    type?: string | number | null,
+    meta?: JsonValue | null
+  }[] | null,
+  followers?: {
+    id?: string | number | null,
+    type?: string | number | null,
+    meta?: JsonValue | null
+  }[] | null,
+  happinessRating?: {
+    id?: string | number | null,
+    type?: string | number | null,
+    meta?: JsonValue | null
+  } | null,
+  happinessSurveySentAt?: string | number | null,
+  id?: string | number | null,
+  imagesHidden?: boolean | number | string | null,
+  inaccessibleChildTickets?: boolean | number | string | null,
+  inbox?: {
+    id?: string | number | null,
+    type?: string | number | null,
+    meta?: JsonValue | null
+  } | null,
+  isRead?: boolean | number | string | null,
+  mergedTickets?: {
+    id?: string | number | null,
+    type?: string | number | null,
+    meta?: JsonValue | null
+  }[] | null,
+  messageCount?: number | string | null,
+  messages?: {
+    id?: string | number | null,
+    type?: string | number | null,
+    meta?: JsonValue | null
+  }[] | null,
+  originalRecipient?: string | number | null,
+  parent?: {
+    id?: string | number | null,
+    type?: string | number | null,
+    meta?: JsonValue | null
+  } | null,
+  pinnednotes?: {
+    id?: string | number | null,
+    type?: string | number | null,
+    meta?: JsonValue | null
+  }[] | null,
+  previewText?: string | number | null,
+  priority?: {
+    id?: string | number | null,
+    type?: string | number | null,
+    meta?: JsonValue | null
+  } | null,
+  project?: {
+    id?: string | number | null,
+    type?: string | number | null,
+    meta?: JsonValue | null
+  } | null,
+  readonly?: boolean | number | string | null,
+  resolutionTimeMins?: number | string | null,
+  responseTimeMins?: number | string | null,
+  review?: {
+    id?: string | number | null,
+    type?: string | number | null,
+    meta?: JsonValue | null
+  } | null,
+  reviewcomments?: {
+    id?: string | number | null,
+    type?: string | number | null,
+    meta?: JsonValue | null
+  }[] | null,
+  scheduledEmail?: {
+    id?: string | number | null,
+    type?: string | number | null,
+    meta?: JsonValue | null
+  } | null,
+  sharedWith?: {
+    id?: string | number | null,
+    type?: string | number | null,
+    meta?: JsonValue | null
+  }[] | null,
+  similarity_score?: number | string | null,
+  sla?: {
+    id?: string | number | null,
+    type?: string | number | null,
+    meta?: JsonValue | null
+  } | null,
+  slaBreachedAt?: string | number | null,
+  slatickets?: {
+    id?: string | number | null,
+    type?: string | number | null,
+    meta?: JsonValue | null
+  }[] | null,
+  solvedBy?: {
+    id?: string | number | null,
+    type?: string | number | null,
+    meta?: JsonValue | null
+  } | null,
+  source?: {
+    id?: string | number | null,
+    type?: string | number | null,
+    meta?: JsonValue | null
+  } | null,
+  spam_rules?: JsonValue | null,
+  spam_score?: number | string | null,
+  state?: string | number | null,
+  status?: {
+    id?: string | number | null,
+    type?: string | number | null,
+    meta?: JsonValue | null
+  } | null,
+  subject?: string | number | null,
+  suggestions?: {
+    bcc?: (string | number)[] | null,
+    cc?: (string | number)[] | null
+  } | null,
+  summary?: string | number | null,
+  tags?: {
+    id?: string | number | null,
+    type?: string | number | null,
+    meta?: JsonValue | null
+  }[] | null,
+  tasks?: {
+    id?: string | number | null,
+    type?: string | number | null,
+    meta?: JsonValue | null
+  }[] | null,
+  threademailrefs?: {
+    id?: string | number | null,
+    type?: string | number | null,
+    meta?: JsonValue | null
+  }[] | null,
+  timelogs?: {
+    id?: string | number | null,
+    type?: string | number | null,
+    meta?: JsonValue | null
+  }[] | null,
+  trend?: {
+    id?: string | number | null,
+    type?: string | number | null,
+    meta?: JsonValue | null
+  } | null,
+  trendRationale?: string | number | null,
+  trigger?: {
+    id?: string | number | null,
+    type?: string | number | null,
+    meta?: JsonValue | null
+  } | null,
+  type?: {
+    id?: string | number | null,
+    type?: string | number | null,
+    meta?: JsonValue | null
+  } | null,
+  updatedAt?: string | number | null,
+  updatedBy?: {
+    id?: string | number | null,
+    type?: string | number | null,
+    meta?: JsonValue | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`messages.delete`
+
+Delete a message or note from a ticket. An email that went out stays with the customer.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.teamworkdesk.api.messages.delete({ ticketId: 14427658, messageId: 80054283 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ticketId` | `number \| string` | Yes | — |
+| `messageId` | `number \| string` | Yes | — |
+
+
+
+**Output:** `null`
+
+
+---
+
+## deleteDraft
+
+`messages.deleteDraft`
+
+Delete your draft in a ticket.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.teamworkdesk.api.messages.deleteDraft({ ticketId: 14427658 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ticketId` | `number \| string` | Yes | — |
+
+
+
+**Output:** `null`
+
+
+---
+
+## list
+
+`messages.list`
+
+List the messages and notes of a ticket. threadType tells them apart, and deliveryStatus shows whether an email arrived.
+
+**Risk:** `read`
+
+```ts
+await corsair.teamworkdesk.api.messages.list({ ticketId: 14427658 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ticketId` | `number \| string` | Yes | — |
+| `filter` | `Record<string, JsonValue>` | No | Filter by any of: assigningUser, contact, createdAt, deletedAt, deletedBy, editMethod, emailMessageId, happinessrating, helpdoc, htmlBody, id, isPinned, mergedAt, state, status, taskId, textBody, threadType, ticket, updatedAt, updatedBy, viewedByCustomerAt. |
+| `orderBy` | `string` | No | Field to sort by, such as updatedAt, createdAt, status, state, id. |
+| `orderMode` | `asc \| desc` | No | asc or desc. |
+| `includes` | `(contacts \| customers \| files \| happinessratings \| metadata \| reviewcomments \| sentiments \| slathreads \| suggestedresponses \| ticketstatuses \| users \| all)[]` | No | Records to add under included. |
+| `page` | `number` | No | Page to give, from 1. |
+| `pageSize` | `number` | No | How many to give on a page. pagination.pageSize shows what Desk used. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groups` | `object \| null` | No | — |
+| `included` | `Record<string, JsonValue[]> \| null` | No | — |
+| `messages` | `object[]` | Yes | — |
+| `meta` | `object \| null` | No | — |
+| `pagination` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="groups full type">
+
+```text
+{
+  groups?: {
+    keys?: Record<string, JsonValue> | null,
+    values?: Record<string, JsonValue> | null
+  }[] | null,
+  truncated?: boolean | number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="messages full type">
+
+```text
+{
+  agentsNotified?: {
+    id?: string | number | null,
+    type?: string | number | null,
+    meta?: JsonValue | null
+  }[] | null,
+  assigningUser?: {
+    id?: string | number | null,
+    type?: string | number | null,
+    meta?: JsonValue | null
+  } | null,
+  contact?: {
+    id?: string | number | null,
+    type?: string | number | null,
+    meta?: JsonValue | null
+  } | null,
+  createdAt?: string | number | null,
+  createdBy?: {
+    id?: string | number | null,
+    type?: string | number | null,
+    meta?: JsonValue | null
+  } | null,
+  delayed?: boolean | number | string | null,
+  deletedAt?: string | number | null,
+  deletedBy?: {
+    id?: string | number | null,
+    type?: string | number | null,
+    meta?: JsonValue | null
+  } | null,
+  deliveryMethod?: string | number | null,
+  deliveryReason?: string | number | null,
+  deliveryStatus?: string | number | null,
+  editMethod?: string | number | null,
+  emailMessageId?: string | number | null,
+  excludeHistory?: boolean | number | string | null,
+  files?: {
+    id?: string | number | null,
+    type?: string | number | null,
+    meta?: JsonValue | null
+  }[] | null,
+  forwardedMessages?: {
+    id?: string | number | null,
+    type?: string | number | null,
+    meta?: JsonValue | null
+  }[] | null,
+  happinessrating?: {
+    id?: string | number | null,
+    type?: string | number | null,
+    meta?: JsonValue | null
+  } | null,
+  helpdoc?: {
+    id?: string | number | null,
+    type?: string | number | null,
+    meta?: JsonValue | null
+  } | null,
+  htmlBody?: string | number | null,
+  id?: string | number | null,
+  isPinned?: boolean | number | string | null,
+  likes?: {
+    id?: string | number | null,
+    type?: string | number | null,
+    meta?: JsonValue | null
+  }[] | null,
+  mergedAt?: string | number | null,
+  metadata?: {
+    id?: string | number | null,
+    type?: string | number | null,
+    meta?: JsonValue | null
+  } | null,
+  reactions?: {
+    id?: string | number | null,
+    type?: string | number | null,
+    meta?: JsonValue | null
+  }[] | null,
+  reviewStatus?: string | number | null,
+  sentiments?: {
+    id?: string | number | null,
+    type?: string | number | null,
+    meta?: JsonValue | null
+  } | null,
+  sla_thread?: {
+    id?: string | number | null,
+    type?: string | number | null,
+    meta?: JsonValue | null
+  } | null,
+  state?: string | number | null,
+  status?: {
+    id?: string | number | null,
+    type?: string | number | null,
+    meta?: JsonValue | null
+  } | null,
+  suggestedResponse?: {
+    id?: string | number | null,
+    type?: string | number | null,
+    meta?: JsonValue | null
+  } | null,
+  taskId?: {
+    id?: string | number | null,
+    type?: string | number | null,
+    meta?: JsonValue | null
+  } | null,
+  textBody?: string | number | null,
+  threadType?: JsonValue | null,
+  threademailrefs?: {
+    id?: string | number | null,
+    type?: string | number | null,
+    meta?: JsonValue | null
+  }[] | null,
+  threadreactions?: {
+    id?: string | number | null,
+    type?: string | number | null,
+    meta?: JsonValue | null
+  }[] | null,
+  ticket?: {
+    id?: string | number | null,
+    type?: string | number | null,
+    meta?: JsonValue | null
+  } | null,
+  updatedAt?: string | number | null,
+  updatedBy?: {
+    id?: string | number | null,
+    type?: string | number | null,
+    meta?: JsonValue | null
+  } | null,
+  viewedByCustomerAt?: string | number | null
+}[]
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  page?: {
+    count?: number | string | null,
+    hasMore?: boolean | number | string | null,
+    hasMorePages?: boolean | number | string | null,
+    page?: number | string | null,
+    pageOffset?: number | string | null,
+    pageSize?: number | string | null,
+    pages?: number | string | null,
+    records?: number | string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  count?: number | string | null,
+  hasMore?: boolean | number | string | null,
+  hasMorePages?: boolean | number | string | null,
+  page?: number | string | null,
+  pageOffset?: number | string | null,
+  pageSize?: number | string | null,
+  pages?: number | string | null,
+  records?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## reply
+
+`messages.reply`
+
+Reply in a ticket by email. Without to, Desk picks who gets it: in the app that is the customer of the ticket, and people who were copied before can get it too. The reference does not say it for the API. With to, it can go to somebody who is not the customer. An inbox can add CC and BCC addresses to every reply by itself. A sent reply cannot be taken back, so agree the words first, or use messages.saveDraft. tickets.undoSend can stop it for a short time on some plans.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.teamworkdesk.api.messages.reply({ ticketId: 14427658, message: '<p>Hi Joe, thanks for writing.</p>' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ticketId` | `number \| string` | Yes | — |
+| `message` | `string` | Yes | Text, as HTML unless editMethod is markdown. |
+| `to` | `string[]` | No | Email addresses it goes to. They need not be the customer. Left out, Desk picks who gets it. |
+| `cc` | `string[]` | No | Email addresses for a copy. |
+| `bcc` | `string[]` | No | Email addresses for a hidden copy. |
+| `statusId` | `number \| string` | No | Status the ticket gets with it. With solved, the customer can be asked for a rating by email. |
+| `editMethod` | `html \| markdown` | No | How the text is written. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `object \| null` | No | — |
+| `thread` | `object \| null` | No | — |
+| `ticket` | `object \| null` | No | — |
+| `delayed` | `boolean \| number \| string \| null` | No | — |
+| `included` | `Record<string, JsonValue[]> \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="message full type">
+
+```text
+{
+  agentsNotified?: {
+    id?: string | number | null,
+    type?: string | number | null,
+    meta?: JsonValue | null
+  }[] | null,
+  assigningUser?: {
+    id?: string | number | null,
+    type?: string | number | null,
+    meta?: JsonValue | null
+  } | null,
+  contact?: {
+    id?: string | number | null,
+    type?: string | number | null,
+    meta?: JsonValue | null
+  } | null,
+  createdAt?: string | number | null,
+  createdBy?: {
+    id?: string | number | null,
+    type?: string | number | null,
+    meta?: JsonValue | null
+  } | null,
+  delayed?: boolean | number | string | null,
+  deletedAt?: string | number | null,
+  deletedBy?: {
+    id?: string | number | null,
+    type?: string | number | null,
+    meta?: JsonValue | null
+  } | null,
+  deliveryMethod?: string | number | null,
+  deliveryReason?: string | number | null,
+  deliveryStatus?: string | number | null,
+  editMethod?: string | number | null,
+  emailMessageId?: string | number | null,
+  excludeHistory?: boolean | number | string | null,
+  files?: {
+    id?: string | number | null,
+    type?: string | number | null,
+    meta?: JsonValue | null
+  }[] | null,
+  forwardedMessages?: {
+    id?: string | number | null,
+    type?: string | number | null,
+    meta?: JsonValue | null
+  }[] | null,
+  happinessrating?: {
+    id?: string | number | null,
+    type?: string | number | null,
+    meta?: JsonValue | null
+  } | null,
+  helpdoc?: {
+    id?: string | number | null,
+    type?: string | number | null,
+    meta?: JsonValue | null
+  } | null,
+  htmlBody?: string | number | null,
+  id?: string | number | null,
+  isPinned?: boolean | number | string | null,
+  likes?: {
+    id?: string | number | null,
+    type?: string | number | null,
+    meta?: JsonValue | null
+  }[] | null,
+  mergedAt?: string | number | null,
+  metadata?: {
+    id?: string | number | null,
+    type?: string | number | null,
+    meta?: JsonValue | null
+  } | null,
+  reactions?: {
+    id?: string | number | null,
+    type?: string | number | null,
+    meta?: JsonValue | null
+  }[] | null,
+  reviewStatus?: string | number | null,
+  sentiments?: {
+    id?: string | number | null,
+    type?: string | number | null,
+    meta?: JsonValue | null
+  } | null,
+  sla_thread?: {
+    id?: string | number | null,
+    type?: string | number | null,
+    meta?: JsonValue | null
+  } | null,
+  state?: string | number | null,
+  status?: {
+    id?: string | number | null,
+    type?: string | number | null,
+    meta?: JsonValue | null
+  } | null,
+  suggestedResponse?: {
+    id?: string | number | null,
+    type?: string | number | null,
+    meta?: JsonValue | null
+  } | null,
+  taskId?: {
+    id?: string | number | null,
+    type?: string | number | null,
+    meta?: JsonValue | null
+  } | null,
+  textBody?: string | number | null,
+  threadType?: JsonValue | null,
+  threademailrefs?: {
+    id?: string | number | null,
+    type?: string | number | null,
+    meta?: JsonValue | null
+  }[] | null,
+  threadreactions?: {
+    id?: string | number | null,
+    type?: string | number | null,
+    meta?: JsonValue | null
+  }[] | null,
+  ticket?: {
+    id?: string | number | null,
+    type?: string | number | null,
+    meta?: JsonValue | null
+  } | null,
+  updatedAt?: string | number | null,
+  updatedBy?: {
+    id?: string | number | null,
+    type?: string | number | null,
+    meta?: JsonValue | null
+  } | null,
+  viewedByCustomerAt?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="thread full type">
+
+```text
+{
+  agentsNotified?: {
+    id?: string | number | null,
+    type?: string | number | null,
+    meta?: JsonValue | null
+  }[] | null,
+  assigningUser?: {
+    id?: string | number | null,
+    type?: string | number | null,
+    meta?: JsonValue | null
+  } | null,
+  contact?: {
+    id?: string | number | null,
+    type?: string | number | null,
+    meta?: JsonValue | null
+  } | null,
+  createdAt?: string | number | null,
+  createdBy?: {
+    id?: string | number | null,
+    type?: string | number | null,
+    meta?: JsonValue | null
+  } | null,
+  delayed?: boolean | number | string | null,
+  deletedAt?: string | number | null,
+  deletedBy?: {
+    id?: string | number | null,
+    type?: string | number | null,
+    meta?: JsonValue | null
+  } | null,
+  deliveryMethod?: string | number | null,
+  deliveryReason?: string | number | null,
+  deliveryStatus?: string | number | null,
+  editMethod?: string | number | null,
+  emailMessageId?: string | number | null,
+  excludeHistory?: boolean | number | string | null,
+  files?: {
+    id?: string | number | null,
+    type?: string | number | null,
+    meta?: JsonValue | null
+  }[] | null,
+  forwardedMessages?: {
+    id?: string | number | null,
+    type?: string | number | null,
+    meta?: JsonValue | null
+  }[] | null,
+  happinessrating?: {
+    id?: string | number | null,
+    type?: string | number | null,
+    meta?: JsonValue | null
+  } | null,
+  helpdoc?: {
+    id?: string | number | null,
+    type?: string | number | null,
+    meta?: JsonValue | null
+  } | null,
+  htmlBody?: string | number | null,
+  id?: string | number | null,
+  isPinned?: boolean | number | string | null,
+  likes?: {
+    id?: string | number | null,
+    type?: string | number | null,
+    meta?: JsonValue | null
+  }[] | null,
+  mergedAt?: string | number | null,
+  metadata?: {
+    id?: string | number | null,
+    type?: string | number | null,
+    meta?: JsonValue | null
+  } | null,
+  reactions?: {
+    id?: string | number | null,
+    type?: string | number | null,
+    meta?: JsonValue | null
+  }[] | null,
+  reviewStatus?: string | number | null,
+  sentiments?: {
+    id?: string | number | null,
+    type?: string | number | null,
+    meta?: JsonValue | null
+  } | null,
+  sla_thread?: {
+    id?: string | number | null,
+    type?: string | number | null,
+    meta?: JsonValue | null
+  } | null,
+  state?: string | number | null,
+  status?: {
+    id?: string | number | null,
+    type?: string | number | null,
+    meta?: JsonValue | null
+  } | null,
+  suggestedResponse?: {
+    id?: string | number | null,
+    type?: string | number | null,
+    meta?: JsonValue | null
+  } | null,
+  taskId?: {
+    id?: string | number | null,
+    type?: string | number | null,
+    meta?: JsonValue | null
+  } | null,
+  textBody?: string | number | null,
+  threadType?: JsonValue | null,
+  threademailrefs?: {
+    id?: string | number | null,
+    type?: string | number | null,
+    meta?: JsonValue | null
+  }[] | null,
+  threadreactions?: {
+    id?: string | number | null,
+    type?: string | number | null,
+    meta?: JsonValue | null
+  }[] | null,
+  ticket?: {
+    id?: string | number | null,
+    type?: string | number | null,
+    meta?: JsonValue | null
+  } | null,
+  updatedAt?: string | number | null,
+  updatedBy?: {
+    id?: string | number | null,
+    type?: string | number | null,
+    meta?: JsonValue | null
+  } | null,
+  viewedByCustomerAt?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="ticket full type">
+
+```text
+{
+  activities?: {
+    id?: string | number | null,
+    type?: string | number | null,
+    meta?: JsonValue | null
+  }[] | null,
+  agent?: {
+    id?: string | number | null,
+    type?: string | number | null,
+    meta?: JsonValue | null
+  } | null,
+  archivedAt?: string | number | null,
+  businesshours?: {
+    id?: string | number | null,
+    type?: string | number | null,
+    meta?: JsonValue | null
+  } | null,
+  children?: {
+    id?: string | number | null,
+    type?: string | number | null,
+    meta?: JsonValue | null
+  }[] | null,
+  company?: {
+    id?: string | number | null,
+    type?: string | number | null,
+    meta?: JsonValue | null
+  } | null,
+  companycustomers?: {
+    id?: string | number | null,
+    type?: string | number | null,
+    meta?: JsonValue | null
+  }[] | null,
+  contact?: {
+    id?: string | number | null,
+    type?: string | number | null,
+    meta?: JsonValue | null
+  } | null,
+  createdAt?: string | number | null,
+  createdBy?: {
+    id?: string | number | null,
+    type?: string | number | null,
+    meta?: JsonValue | null
+  } | null,
+  customer?: {
+    id?: string | number | null,
+    type?: string | number | null,
+    meta?: JsonValue | null
+  } | null,
+  customfields?: {
+    id?: string | number | null,
+    type?: string | number | null,
+    meta?: JsonValue | null
+  }[] | null,
+  deletedAt?: string | number | null,
+  deletedBy?: {
+    id?: string | number | null,
+    type?: string | number | null,
+    meta?: JsonValue | null
+  } | null,
+  files?: {
+    id?: string | number | null,
+    type?: string | number | null,
+    meta?: JsonValue | null
+  }[] | null,
+  followers?: {
+    id?: string | number | null,
+    type?: string | number | null,
+    meta?: JsonValue | null
+  }[] | null,
+  happinessRating?: {
+    id?: string | number | null,
+    type?: string | number | null,
+    meta?: JsonValue | null
+  } | null,
+  happinessSurveySentAt?: string | number | null,
+  id?: string | number | null,
+  imagesHidden?: boolean | number | string | null,
+  inaccessibleChildTickets?: boolean | number | string | null,
+  inbox?: {
+    id?: string | number | null,
+    type?: string | number | null,
+    meta?: JsonValue | null
+  } | null,
+  isRead?: boolean | number | string | null,
+  mergedTickets?: {
+    id?: string | number | null,
+    type?: string | number | null,
+    meta?: JsonValue | null
+  }[] | null,
+  messageCount?: number | string | null,
+  messages?: {
+    id?: string | number | null,
+    type?: string | number | null,
+    meta?: JsonValue | null
+  }[] | null,
+  originalRecipient?: string | number | null,
+  parent?: {
+    id?: string | number | null,
+    type?: string | number | null,
+    meta?: JsonValue | null
+  } | null,
+  pinnednotes?: {
+    id?: string | number | null,
+    type?: string | number | null,
+    meta?: JsonValue | null
+  }[] | null,
+  previewText?: string | number | null,
+  priority?: {
+    id?: string | number | null,
+    type?: string | number | null,
+    meta?: JsonValue | null
+  } | null,
+  project?: {
+    id?: string | number | null,
+    type?: string | number | null,
+    meta?: JsonValue | null
+  } | null,
+  readonly?: boolean | number | string | null,
+  resolutionTimeMins?: number | string | null,
+  responseTimeMins?: number | string | null,
+  review?: {
+    id?: string | number | null,
+    type?: string | number | null,
+    meta?: JsonValue | null
+  } | null,
+  reviewcomments?: {
+    id?: string | number | null,
+    type?: string | number | null,
+    meta?: JsonValue | null
+  }[] | null,
+  scheduledEmail?: {
+    id?: string | number | null,
+    type?: string | number | null,
+    meta?: JsonValue | null
+  } | null,
+  sharedWith?: {
+    id?: string | number | null,
+    type?: string | number | null,
+    meta?: JsonValue | null
+  }[] | null,
+  similarity_score?: number | string | null,
+  sla?: {
+    id?: string | number | null,
+    type?: string | number | null,
+    meta?: JsonValue | null
+  } | null,
+  slaBreachedAt?: string | number | null,
+  slatickets?: {
+    id?: string | number | null,
+    type?: string | number | null,
+    meta?: JsonValue | null
+  }[] | null,
+  solvedBy?: {
+    id?: string | number | null,
+    type?: string | number | null,
+    meta?: JsonValue | null
+  } | null,
+  source?: {
+    id?: string | number | null,
+    type?: string | number | null,
+    meta?: JsonValue | null
+  } | null,
+  spam_rules?: JsonValue | null,
+  spam_score?: number | string | null,
+  state?: string | number | null,
+  status?: {
+    id?: string | number | null,
+    type?: string | number | null,
+    meta?: JsonValue | null
+  } | null,
+  subject?: string | number | null,
+  suggestions?: {
+    bcc?: (string | number)[] | null,
+    cc?: (string | number)[] | null
+  } | null,
+  summary?: string | number | null,
+  tags?: {
+    id?: string | number | null,
+    type?: string | number | null,
+    meta?: JsonValue | null
+  }[] | null,
+  tasks?: {
+    id?: string | number | null,
+    type?: string | number | null,
+    meta?: JsonValue | null
+  }[] | null,
+  threademailrefs?: {
+    id?: string | number | null,
+    type?: string | number | null,
+    meta?: JsonValue | null
+  }[] | null,
+  timelogs?: {
+    id?: string | number | null,
+    type?: string | number | null,
+    meta?: JsonValue | null
+  }[] | null,
+  trend?: {
+    id?: string | number | null,
+    type?: string | number | null,
+    meta?: JsonValue | null
+  } | null,
+  trendRationale?: string | number | null,
+  trigger?: {
+    id?: string | number | null,
+    type?: string | number | null,
+    meta?: JsonValue | null
+  } | null,
+  type?: {
+    id?: string | number | null,
+    type?: string | number | null,
+    meta?: JsonValue | null
+  } | null,
+  updatedAt?: string | number | null,
+  updatedBy?: {
+    id?: string | number | null,
+    type?: string | number | null,
+    meta?: JsonValue | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## saveDraft
+
+`messages.saveDraft`
+
+Save a reply as a draft in the ticket, without sending it. It can take the place of your draft that is there. If Desk answers that it is no draft, the error says that it can have been sent. Desk may also answer without saying what it is, so look at the ticket when it matters.
+
+**Risk:** `write`
+
+```ts
+await corsair.teamworkdesk.api.messages.saveDraft({ ticketId: 14427658, message: '<p>Hi Joe, thanks for writing.</p>' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ticketId` | `number \| string` | Yes | — |
+| `message` | `string` | Yes | Text, as HTML unless editMethod is markdown. |
+| `to` | `string[]` | No | Email addresses it goes to. They need not be the customer. Left out, Desk picks who gets it. |
+| `cc` | `string[]` | No | Email addresses for a copy. |
+| `bcc` | `string[]` | No | Email addresses for a hidden copy. |
+| `editMethod` | `html \| markdown` | No | How the text is written. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `object \| null` | No | — |
+| `thread` | `object \| null` | No | — |
+| `ticket` | `object \| null` | No | — |
+| `delayed` | `boolean \| number \| string \| null` | No | — |
+| `included` | `Record<string, JsonValue[]> \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="message full type">
+
+```text
+{
+  agentsNotified?: {
+    id?: string | number | null,
+    type?: string | number | null,
+    meta?: JsonValue | null
+  }[] | null,
+  assigningUser?: {
+    id?: string | number | null,
+    type?: string | number | null,
+    meta?: JsonValue | null
+  } | null,
+  contact?: {
+    id?: string | number | null,
+    type?: string | number | null,
+    meta?: JsonValue | null
+  } | null,
+  createdAt?: string | number | null,
+  createdBy?: {
+    id?: string | number | null,
+    type?: string | number | null,
+    meta?: JsonValue | null
+  } | null,
+  delayed?: boolean | number | string | null,
+  deletedAt?: string | number | null,
+  deletedBy?: {
+    id?: string | number | null,
+    type?: string | number | null,
+    meta?: JsonValue | null
+  } | null,
+  deliveryMethod?: string | number | null,
+  deliveryReason?: string | number | null,
+  deliveryStatus?: string | number | null,
+  editMethod?: string | number | null,
+  emailMessageId?: string | number | null,
+  excludeHistory?: boolean | number | string | null,
+  files?: {
+    id?: string | number | null,
+    type?: string | number | null,
+    meta?: JsonValue | null
+  }[] | null,
+  forwardedMessages?: {
+    id?: string | number | null,
+    type?: string | number | null,
+    meta?: JsonValue | null
+  }[] | null,
+  happinessrating?: {
+    id?: string | number | null,
+    type?: string | number | null,
+    meta?: JsonValue | null
+  } | null,
+  helpdoc?: {
+    id?: string | number | null,
+    type?: string | number | null,
+    meta?: JsonValue | null
+  } | null,
+  htmlBody?: string | number | null,
+  id?: string | number | null,
+  isPinned?: boolean | number | string | null,
+  likes?: {
+    id?: string | number | null,
+    type?: string | number | null,
+    meta?: JsonValue | null
+  }[] | null,
+  mergedAt?: string | number | null,
+  metadata?: {
+    id?: string | number | null,
+    type?: string | number | null,
+    meta?: JsonValue | null
+  } | null,
+  reactions?: {
+    id?: string | number | null,
+    type?: string | number | null,
+    meta?: JsonValue | null
+  }[] | null,
+  reviewStatus?: string | number | null,
+  sentiments?: {
+    id?: string | number | null,
+    type?: string | number | null,
+    meta?: JsonValue | null
+  } | null,
+  sla_thread?: {
+    id?: string | number | null,
+    type?: string | number | null,
+    meta?: JsonValue | null
+  } | null,
+  state?: string | number | null,
+  status?: {
+    id?: string | number | null,
+    type?: string | number | null,
+    meta?: JsonValue | null
+  } | null,
+  suggestedResponse?: {
+    id?: string | number | null,
+    type?: string | number | null,
+    meta?: JsonValue | null
+  } | null,
+  taskId?: {
+    id?: string | number | null,
+    type?: string | number | null,
+    meta?: JsonValue | null
+  } | null,
+  textBody?: string | number | null,
+  threadType?: JsonValue | null,
+  threademailrefs?: {
+    id?: string | number | null,
+    type?: string | number | null,
+    meta?: JsonValue | null
+  }[] | null,
+  threadreactions?: {
+    id?: string | number | null,
+    type?: string | number | null,
+    meta?: JsonValue | null
+  }[] | null,
+  ticket?: {
+    id?: string | number | null,
+    type?: string | number | null,
+    meta?: JsonValue | null
+  } | null,
+  updatedAt?: string | number | null,
+  updatedBy?: {
+    id?: string | number | null,
+    type?: string | number | null,
+    meta?: JsonValue | null
+  } | null,
+  viewedByCustomerAt?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="thread full type">
+
+```text
+{
+  agentsNotified?: {
+    id?: string | number | null,
+    type?: string | number | null,
+    meta?: JsonValue | null
+  }[] | null,
+  assigningUser?: {
+    id?: string | number | null,
+    type?: string | number | null,
+    meta?: JsonValue | null
+  } | null,
+  contact?: {
+    id?: string | number | null,
+    type?: string | number | null,
+    meta?: JsonValue | null
+  } | null,
+  createdAt?: string | number | null,
+  createdBy?: {
+    id?: string | number | null,
+    type?: string | number | null,
+    meta?: JsonValue | null
+  } | null,
+  delayed?: boolean | number | string | null,
+  deletedAt?: string | number | null,
+  deletedBy?: {
+    id?: string | number | null,
+    type?: string | number | null,
+    meta?: JsonValue | null
+  } | null,
+  deliveryMethod?: string | number | null,
+  deliveryReason?: string | number | null,
+  deliveryStatus?: string | number | null,
+  editMethod?: string | number | null,
+  emailMessageId?: string | number | null,
+  excludeHistory?: boolean | number | string | null,
+  files?: {
+    id?: string | number | null,
+    type?: string | number | null,
+    meta?: JsonValue | null
+  }[] | null,
+  forwardedMessages?: {
+    id?: string | number | null,
+    type?: string | number | null,
+    meta?: JsonValue | null
+  }[] | null,
+  happinessrating?: {
+    id?: string | number | null,
+    type?: string | number | null,
+    meta?: JsonValue | null
+  } | null,
+  helpdoc?: {
+    id?: string | number | null,
+    type?: string | number | null,
+    meta?: JsonValue | null
+  } | null,
+  htmlBody?: string | number | null,
+  id?: string | number | null,
+  isPinned?: boolean | number | string | null,
+  likes?: {
+    id?: string | number | null,
+    type?: string | number | null,
+    meta?: JsonValue | null
+  }[] | null,
+  mergedAt?: string | number | null,
+  metadata?: {
+    id?: string | number | null,
+    type?: string | number | null,
+    meta?: JsonValue | null
+  } | null,
+  reactions?: {
+    id?: string | number | null,
+    type?: string | number | null,
+    meta?: JsonValue | null
+  }[] | null,
+  reviewStatus?: string | number | null,
+  sentiments?: {
+    id?: string | number | null,
+    type?: string | number | null,
+    meta?: JsonValue | null
+  } | null,
+  sla_thread?: {
+    id?: string | number | null,
+    type?: string | number | null,
+    meta?: JsonValue | null
+  } | null,
+  state?: string | number | null,
+  status?: {
+    id?: string | number | null,
+    type?: string | number | null,
+    meta?: JsonValue | null
+  } | null,
+  suggestedResponse?: {
+    id?: string | number | null,
+    type?: string | number | null,
+    meta?: JsonValue | null
+  } | null,
+  taskId?: {
+    id?: string | number | null,
+    type?: string | number | null,
+    meta?: JsonValue | null
+  } | null,
+  textBody?: string | number | null,
+  threadType?: JsonValue | null,
+  threademailrefs?: {
+    id?: string | number | null,
+    type?: string | number | null,
+    meta?: JsonValue | null
+  }[] | null,
+  threadreactions?: {
+    id?: string | number | null,
+    type?: string | number | null,
+    meta?: JsonValue | null
+  }[] | null,
+  ticket?: {
+    id?: string | number | null,
+    type?: string | number | null,
+    meta?: JsonValue | null
+  } | null,
+  updatedAt?: string | number | null,
+  updatedBy?: {
+    id?: string | number | null,
+    type?: string | number | null,
+    meta?: JsonValue | null
+  } | null,
+  viewedByCustomerAt?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="ticket full type">
+
+```text
+{
+  activities?: {
+    id?: string | number | null,
+    type?: string | number | null,
+    meta?: JsonValue | null
+  }[] | null,
+  agent?: {
+    id?: string | number | null,
+    type?: string | number | null,
+    meta?: JsonValue | null
+  } | null,
+  archivedAt?: string | number | null,
+  businesshours?: {
+    id?: string | number | null,
+    type?: string | number | null,
+    meta?: JsonValue | null
+  } | null,
+  children?: {
+    id?: string | number | null,
+    type?: string | number | null,
+    meta?: JsonValue | null
+  }[] | null,
+  company?: {
+    id?: string | number | null,
+    type?: string | number | null,
+    meta?: JsonValue | null
+  } | null,
+  companycustomers?: {
+    id?: string | number | null,
+    type?: string | number | null,
+    meta?: JsonValue | null
+  }[] | null,
+  contact?: {
+    id?: string | number | null,
+    type?: string | number | null,
+    meta?: JsonValue | null
+  } | null,
+  createdAt?: string | number | null,
+  createdBy?: {
+    id?: string | number | null,
+    type?: string | number | null,
+    meta?: JsonValue | null
+  } | null,
+  customer?: {
+    id?: string | number | null,
+    type?: string | number | null,
+    meta?: JsonValue | null
+  } | null,
+  customfields?: {
+    id?: string | number | null,
+    type?: string | number | null,
+    meta?: JsonValue | null
+  }[] | null,
+  deletedAt?: string | number | null,
+  deletedBy?: {
+    id?: string | number | null,
+    type?: string | number | null,
+    meta?: JsonValue | null
+  } | null,
+  files?: {
+    id?: string | number | null,
+    type?: string | number | null,
+    meta?: JsonValue | null
+  }[] | null,
+  followers?: {
+    id?: string | number | null,
+    type?: string | number | null,
+    meta?: JsonValue | null
+  }[] | null,
+  happinessRating?: {
+    id?: string | number | null,
+    type?: string | number | null,
+    meta?: JsonValue | null
+  } | null,
+  happinessSurveySentAt?: string | number | null,
+  id?: string | number | null,
+  imagesHidden?: boolean | number | string | null,
+  inaccessibleChildTickets?: boolean | number | string | null,
+  inbox?: {
+    id?: string | number | null,
+    type?: string | number | null,
+    meta?: JsonValue | null
+  } | null,
+  isRead?: boolean | number | string | null,
+  mergedTickets?: {
+    id?: string | number | null,
+    type?: string | number | null,
+    meta?: JsonValue | null
+  }[] | null,
+  messageCount?: number | string | null,
+  messages?: {
+    id?: string | number | null,
+    type?: string | number | null,
+    meta?: JsonValue | null
+  }[] | null,
+  originalRecipient?: string | number | null,
+  parent?: {
+    id?: string | number | null,
+    type?: string | number | null,
+    meta?: JsonValue | null
+  } | null,
+  pinnednotes?: {
+    id?: string | number | null,
+    type?: string | number | null,
+    meta?: JsonValue | null
+  }[] | null,
+  previewText?: string | number | null,
+  priority?: {
+    id?: string | number | null,
+    type?: string | number | null,
+    meta?: JsonValue | null
+  } | null,
+  project?: {
+    id?: string | number | null,
+    type?: string | number | null,
+    meta?: JsonValue | null
+  } | null,
+  readonly?: boolean | number | string | null,
+  resolutionTimeMins?: number | string | null,
+  responseTimeMins?: number | string | null,
+  review?: {
+    id?: string | number | null,
+    type?: string | number | null,
+    meta?: JsonValue | null
+  } | null,
+  reviewcomments?: {
+    id?: string | number | null,
+    type?: string | number | null,
+    meta?: JsonValue | null
+  }[] | null,
+  scheduledEmail?: {
+    id?: string | number | null,
+    type?: string | number | null,
+    meta?: JsonValue | null
+  } | null,
+  sharedWith?: {
+    id?: string | number | null,
+    type?: string | number | null,
+    meta?: JsonValue | null
+  }[] | null,
+  similarity_score?: number | string | null,
+  sla?: {
+    id?: string | number | null,
+    type?: string | number | null,
+    meta?: JsonValue | null
+  } | null,
+  slaBreachedAt?: string | number | null,
+  slatickets?: {
+    id?: string | number | null,
+    type?: string | number | null,
+    meta?: JsonValue | null
+  }[] | null,
+  solvedBy?: {
+    id?: string | number | null,
+    type?: string | number | null,
+    meta?: JsonValue | null
+  } | null,
+  source?: {
+    id?: string | number | null,
+    type?: string | number | null,
+    meta?: JsonValue | null
+  } | null,
+  spam_rules?: JsonValue | null,
+  spam_score?: number | string | null,
+  state?: string | number | null,
+  status?: {
+    id?: string | number | null,
+    type?: string | number | null,
+    meta?: JsonValue | null
+  } | null,
+  subject?: string | number | null,
+  suggestions?: {
+    bcc?: (string | number)[] | null,
+    cc?: (string | number)[] | null
+  } | null,
+  summary?: string | number | null,
+  tags?: {
+    id?: string | number | null,
+    type?: string | number | null,
+    meta?: JsonValue | null
+  }[] | null,
+  tasks?: {
+    id?: string | number | null,
+    type?: string | number | null,
+    meta?: JsonValue | null
+  }[] | null,
+  threademailrefs?: {
+    id?: string | number | null,
+    type?: string | number | null,
+    meta?: JsonValue | null
+  }[] | null,
+  timelogs?: {
+    id?: string | number | null,
+    type?: string | number | null,
+    meta?: JsonValue | null
+  }[] | null,
+  trend?: {
+    id?: string | number | null,
+    type?: string | number | null,
+    meta?: JsonValue | null
+  } | null,
+  trendRationale?: string | number | null,
+  trigger?: {
+    id?: string | number | null,
+    type?: string | number | null,
+    meta?: JsonValue | null
+  } | null,
+  type?: {
+    id?: string | number | null,
+    type?: string | number | null,
+    meta?: JsonValue | null
+  } | null,
+  updatedAt?: string | number | null,
+  updatedBy?: {
+    id?: string | number | null,
+    type?: string | number | null,
+    meta?: JsonValue | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`messages.update`
+
+Correct a message or note in a ticket. The email that went out before does not change, and none is sent.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.teamworkdesk.api.messages.update({ ticketId: 14427658, messageId: 80054283, message: '<p>Hi Joe, thanks for writing.</p>' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ticketId` | `number \| string` | Yes | — |
+| `messageId` | `number \| string` | Yes | — |
+| `message` | `string` | Yes | New text. HTML, or Markdown when the message was written that way. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `included` | `Record<string, JsonValue[]> \| null` | No | — |
+| `message` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="message full type">
+
+```text
+{
+  agentsNotified?: {
+    id?: string | number | null,
+    type?: string | number | null,
+    meta?: JsonValue | null
+  }[] | null,
+  assigningUser?: {
+    id?: string | number | null,
+    type?: string | number | null,
+    meta?: JsonValue | null
+  } | null,
+  contact?: {
+    id?: string | number | null,
+    type?: string | number | null,
+    meta?: JsonValue | null
+  } | null,
+  createdAt?: string | number | null,
+  createdBy?: {
+    id?: string | number | null,
+    type?: string | number | null,
+    meta?: JsonValue | null
+  } | null,
+  delayed?: boolean | number | string | null,
+  deletedAt?: string | number | null,
+  deletedBy?: {
+    id?: string | number | null,
+    type?: string | number | null,
+    meta?: JsonValue | null
+  } | null,
+  deliveryMethod?: string | number | null,
+  deliveryReason?: string | number | null,
+  deliveryStatus?: string | number | null,
+  editMethod?: string | number | null,
+  emailMessageId?: string | number | null,
+  excludeHistory?: boolean | number | string | null,
+  files?: {
+    id?: string | number | null,
+    type?: string | number | null,
+    meta?: JsonValue | null
+  }[] | null,
+  forwardedMessages?: {
+    id?: string | number | null,
+    type?: string | number | null,
+    meta?: JsonValue | null
+  }[] | null,
+  happinessrating?: {
+    id?: string | number | null,
+    type?: string | number | null,
+    meta?: JsonValue | null
+  } | null,
+  helpdoc?: {
+    id?: string | number | null,
+    type?: string | number | null,
+    meta?: JsonValue | null
+  } | null,
+  htmlBody?: string | number | null,
+  id?: string | number | null,
+  isPinned?: boolean | number | string | null,
+  likes?: {
+    id?: string | number | null,
+    type?: string | number | null,
+    meta?: JsonValue | null
+  }[] | null,
+  mergedAt?: string | number | null,
+  metadata?: {
+    id?: string | number | null,
+    type?: string | number | null,
+    meta?: JsonValue | null
+  } | null,
+  reactions?: {
+    id?: string | number | null,
+    type?: string | number | null,
+    meta?: JsonValue | null
+  }[] | null,
+  reviewStatus?: string | number | null,
+  sentiments?: {
+    id?: string | number | null,
+    type?: string | number | null,
+    meta?: JsonValue | null
+  } | null,
+  sla_thread?: {
+    id?: string | number | null,
+    type?: string | number | null,
+    meta?: JsonValue | null
+  } | null,
+  state?: string | number | null,
+  status?: {
+    id?: string | number | null,
+    type?: string | number | null,
+    meta?: JsonValue | null
+  } | null,
+  suggestedResponse?: {
+    id?: string | number | null,
+    type?: string | number | null,
+    meta?: JsonValue | null
+  } | null,
+  taskId?: {
+    id?: string | number | null,
+    type?: string | number | null,
+    meta?: JsonValue | null
+  } | null,
+  textBody?: string | number | null,
+  threadType?: JsonValue | null,
+  threademailrefs?: {
+    id?: string | number | null,
+    type?: string | number | null,
+    meta?: JsonValue | null
+  }[] | null,
+  threadreactions?: {
+    id?: string | number | null,
+    type?: string | number | null,
+    meta?: JsonValue | null
+  }[] | null,
+  ticket?: {
+    id?: string | number | null,
+    type?: string | number | null,
+    meta?: JsonValue | null
+  } | null,
+  updatedAt?: string | number | null,
+  updatedBy?: {
+    id?: string | number | null,
+    type?: string | number | null,
+    meta?: JsonValue | null
+  } | null,
+  viewedByCustomerAt?: string | number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateAndResend
+
+`messages.updateAndResend`
+
+Correct a message in a ticket and send it to its recipients again. The plugin looks at the message first and refuses a note, which is only for your team.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.teamworkdesk.api.messages.updateAndResend({ ticketId: 14427658, messageId: 80054283, message: '<p>Hi Joe, thanks for writing.</p>' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ticketId` | `number \| string` | Yes | — |
+| `messageId` | `number \| string` | Yes | — |
+| `message` | `string` | Yes | New text. HTML, or Markdown when the message was written that way. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `included` | `Record<string, JsonValue[]> \| null` | No | — |
+| `message` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="message full type">
+
+```text
+{
+  agentsNotified?: {
+    id?: string | number | null,
+    type?: string | number | null,
+    meta?: JsonValue | null
+  }[] | null,
+  assigningUser?: {
+    id?: string | number | null,
+    type?: string | number | null,
+    meta?: JsonValue | null
+  } | null,
+  contact?: {
+    id?: string | number | null,
+    type?: string | number | null,
+    meta?: JsonValue | null
+  } | null,
+  createdAt?: string | number | null,
+  createdBy?: {
+    id?: string | number | null,
+    type?: string | number | null,
+    meta?: JsonValue | null
+  } | null,
+  delayed?: boolean | number | string | null,
+  deletedAt?: string | number | null,
+  deletedBy?: {
+    id?: string | number | null,
+    type?: string | number | null,
+    meta?: JsonValue | null
+  } | null,
+  deliveryMethod?: string | number | null,
+  deliveryReason?: string | number | null,
+  deliveryStatus?: string | number | null,
+  editMethod?: string | number | null,
+  emailMessageId?: string | number | null,
+  excludeHistory?: boolean | number | string | null,
+  files?: {
+    id?: string | number | null,
+    type?: string | number | null,
+    meta?: JsonValue | null
+  }[] | null,
+  forwardedMessages?: {
+    id?: string | number | null,
+    type?: string | number | null,
+    meta?: JsonValue | null
+  }[] | null,
+  happinessrating?: {
+    id?: string | number | null,
+    type?: string | number | null,
+    meta?: JsonValue | null
+  } | null,
+  helpdoc?: {
+    id?: string | number | null,
+    type?: string | number | null,
+    meta?: JsonValue | null
+  } | null,
+  htmlBody?: string | number | null,
+  id?: string | number | null,
+  isPinned?: boolean | number | string | null,
+  likes?: {
+    id?: string | number | null,
+    type?: string | number | null,
+    meta?: JsonValue | null
+  }[] | null,
+  mergedAt?: string | number | null,
+  metadata?: {
+    id?: string | number | null,
+    type?: string | number | null,
+    meta?: JsonValue | null
+  } | null,
+  reactions?: {
+    id?: string | number | null,
+    type?: string | number | null,
+    meta?: JsonValue | null
+  }[] | null,
+  reviewStatus?: string | number | null,
+  sentiments?: {
+    id?: string | number | null,
+    type?: string | number | null,
+    meta?: JsonValue | null
+  } | null,
+  sla_thread?: {
+    id?: string | number | null,
+    type?: string | number | null,
+    meta?: JsonValue | null
+  } | null,
+  state?: string | number | null,
+  status?: {
+    id?: string | number | null,
+    type?: string | number | null,
+    meta?: JsonValue | null
+  } | null,
+  suggestedResponse?: {
+    id?: string | number | null,
+    type?: string | number | null,
+    meta?: JsonValue | null
+  } | null,
+  taskId?: {
+    id?: string | number | null,
+    type?: string | number | null,
+    meta?: JsonValue | null
+  } | null,
+  textBody?: string | number | null,
+  threadType?: JsonValue | null,
+  threademailrefs?: {
+    id?: string | number | null,
+    type?: string | number | null,
+    meta?: JsonValue | null
+  }[] | null,
+  threadreactions?: {
+    id?: string | number | null,
+    type?: string | number | null,
+    meta?: JsonValue | null
+  }[] | null,
+  ticket?: {
+    id?: string | number | null,
+    type?: string | number | null,
+    meta?: JsonValue | null
+  } | null,
+  updatedAt?: string | number | null,
+  updatedBy?: {
+    id?: string | number | null,
+    type?: string | number | null,
+    meta?: JsonValue | null
+  } | null,
+  viewedByCustomerAt?: string | number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

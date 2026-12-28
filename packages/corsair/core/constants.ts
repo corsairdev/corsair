@@ -893,6 +893,7 @@ export const BaseProviders = [
 	'tavus',
 	'tawkto',
 	'teamupcalendar',
+	'teamworkdesk',
 	'temporal',
 	'tidio',
 	'trengo',
@@ -2889,6 +2890,7 @@ export const ProviderDisplayNames = {
 	tavus: 'Tavus',
 	tawkto: 'tawk.to',
 	teamupcalendar: 'Teamup Calendar',
+	teamworkdesk: 'Teamwork Desk',
 	temporal: 'Temporal',
 	tidio: 'Tidio',
 	trengo: 'Trengo',
@@ -4892,6 +4894,7 @@ export type AllProviders =
 	| 'tavus'
 	| 'tawkto'
 	| 'teamupcalendar'
+	| 'teamworkdesk'
 	| 'temporal'
 	| 'tidio'
 	| 'trengo'
