@@ -1,0 +1,990 @@
+displayName: Bandwidth
+domain: bandwidth.com
+description: Make calls, send texts, order and move phone numbers, look up numbers, follow ports and campaigns, and read call reports in Bandwidth.
+category: chat
+docsUrl: https://dev.bandwidth.com/apis
+recommendedAuth: api_key
+connect:
+  key_help:
+    url: https://app.bandwidth.com/
+    label: Open Bandwidth
+    steps: As an account admin, open Account, then API Credentials, and create a credential with the roles agents need. Copy the client ID and the client secret, which shows
+      once. The account number is at the top of the page. A Bandwidth Build account can call and send texts. Buying numbers, sub-accounts and toll-free texting need a full
+      account.
+    guide:
+      url: https://dev.bandwidth.com/docs/account/credentials/management
+      label: How API credentials work
+  fields:
+    account_id:
+      required: true
+      label: Account number
+      placeholder: '9900000'
+      example: '9900000'
+    client_id:
+      required: true
+      label: Client ID
+    api_key:
+      required: true
+      label: Client secret
+  check:
+    op: account.get
+    args: {}
+overviewNote: '**API credentials, not a login.** An account admin creates a client ID and a client secret in the Bandwidth app and gives them roles. A role decides what works:
+  without the messaging role, for example, texts are refused. Tokens last an hour and are renewed by the plugin.
+
+
+  **Bandwidth Build, the account people open themselves,** makes calls and sends texts, no pictures. In the free trial a text only reaches the mobile number that was verified.
+  Build has no number orders, sub-accounts or toll-free texting: the plugin says so before it sends anything. Those need a full account, which Bandwidth''s sales team opens.
+
+
+  **One account is for one company.** To call or text for customers of yours, you need Bandwidth''s agreement for resellers.
+
+
+  **This reaches real people and costs money.** Calls, texts, codes, number orders and lookups are all billed. The laws of many countries, and the rules of Bandwidth, want
+  the consent of the person before an automated call or text.
+
+
+  **Before the first text to a US number** the number has to be on a registered campaign: `campaigns.list` shows yours, and `lineOptions.create` puts numbers on one. A toll-free
+  number needs its own check: `tollFree.getVerification`. The messaging application also has to be linked to the location of the number, or texts are accepted and never arrive:
+  `applications.listLocations` shows the link.
+
+
+  **A call needs a server of yours.** When the person answers, Bandwidth asks `answerUrl` for BXML that says what to do. `calls.runBxml` changes a call that is running. Emergency
+  numbers and US premium numbers are refused in what you send here, as a phone number and in a SIP address. A short service number such as 411 is refused as a phone number.
+  In a SIP address it goes through, because only the server behind it knows what a short extension means. What your own server answers at `answerUrl` or `redirectUrl` goes
+  straight to Bandwidth and is not checked, so keep them out there too.
+
+
+  **Find and buy a number:** `availableNumbers.search`, then `numberOrders.create`, then `numberOrders.get` to see what came. An order that was placed can still fail. `disconnects.create`
+  gives numbers back. For some weeks only your own account can order them again.
+
+
+  **Where things live:** an account has sub-accounts (sites), those have locations (SIP peers), and a location holds the numbers. An application says which address on your
+  server gets the calls or texts of a location.
+
+
+  Write numbers with + and the country code, such as `+19195551234`. The text of a message is not kept by Bandwidth, so `messages.list` shows only who, when and how it went.'
+examples:
+  write:
+    path: messages.send
+    title: Send a text or picture message to one or more people
+    args:
+      body:
+        applicationId: example-application-id
+        to:
+        - '+19195551234'
+        from: '+19195554321'
+        text: Your table is ready.
+  read:
+    path: phoneNumbers.search
+    title: Find numbers of the account by status, place, sub-account, location, tag or capability
+    args:
+      body:
+        queryCriteria:
+        - parameter: phoneNumber
+          values:
+          - '+17042666035'
+          - '+19195551000'
+          operation: EQ
+        pageSize: 100
+        sort:
+          parameter: phoneNumber
+          order: ASC
+        multipleCriteriaOperator: AND
+        fieldsToReturn:
+        - accountId
+        - phoneNumber
+        - subAccountId
+        - locationId
+        - countryCodeA3
+        - phoneNumberType
+        - status
+apiExamples:
+  phoneNumbers.search:
+    args:
+      body:
+        queryCriteria:
+        - parameter: phoneNumber
+          values:
+          - '+17042666035'
+          - '+19195551000'
+          operation: EQ
+        pageSize: 100
+        sort:
+          parameter: phoneNumber
+          order: ASC
+        multipleCriteriaOperator: AND
+        fieldsToReturn:
+        - accountId
+        - phoneNumber
+        - subAccountId
+        - locationId
+        - countryCodeA3
+        - phoneNumberType
+        - status
+  messages.send:
+    args:
+      body:
+        applicationId: example-application-id
+        to:
+        - '+19195551234'
+        from: '+19195554321'
+        text: Your table is ready.
+  calls.list:
+    args:
+      pageSize: 50
+  calls.get:
+    args:
+      callId: c-15ac29a2-1331029c-2cb0-4a07-b215-b22865662d85
+  calls.create:
+    args:
+      body:
+        to: '+19195551234'
+        from: '+19195554321'
+        applicationId: example-application-id
+        answerUrl: https://example.org/answer
+  calls.update:
+    args:
+      callId: example-call-id
+      body:
+        state: completed
+  calls.runBxml:
+    args:
+      callId: example-call-id
+      bxml: <Bxml><SpeakSentence>One moment, please.</SpeakSentence></Bxml>
+  conferences.list:
+    args:
+      pageSize: 50
+  conferences.get:
+    args:
+      conferenceId: conf-fe23a767-a75a5b77-20c5-4cca-b581-cbbf0776eca9
+  conferences.update:
+    args:
+      conferenceId: example-conference-id
+      body:
+        status: completed
+  conferences.runBxml:
+    args:
+      conferenceId: example-conference-id
+      bxml: <Bxml><StopRecording/></Bxml>
+  conferences.getMember:
+    args:
+      conferenceId: conf-fe23a767-a75a5b77-20c5-4cca-b581-cbbf0776eca9
+      memberId: c-15ac29a2-1331029c-2cb0-4a07-b215-b22865662d85
+  conferences.updateMember:
+    args:
+      conferenceId: example-conference-id
+      memberId: example-member-id
+      body:
+        mute: true
+  conferences.listRecordings:
+    args:
+      conferenceId: conf-fe23a767-a75a5b77-20c5-4cca-b581-cbbf0776eca9
+  conferences.getRecording:
+    args:
+      conferenceId: conf-fe23a767-a75a5b77-20c5-4cca-b581-cbbf0776eca9
+      recordingId: r-115da407-e3d9-4ea7-889f-5f4ad7386a80
+  conferences.downloadRecording:
+    args:
+      conferenceId: conf-fe23a767-a75a5b77-20c5-4cca-b581-cbbf0776eca9
+      recordingId: r-115da407-e3d9-4ea7-889f-5f4ad7386a80
+  recordings.listByCall:
+    args:
+      callId: c-15ac29a2-1331029c-2cb0-4a07-b215-b22865662d85
+  recordings.get:
+    args:
+      callId: c-15ac29a2-1331029c-2cb0-4a07-b215-b22865662d85
+      recordingId: r-115da407-e3d9-4ea7-889f-5f4ad7386a80
+  recordings.download:
+    args:
+      callId: c-15ac29a2-1331029c-2cb0-4a07-b215-b22865662d85
+      recordingId: r-115da407-e3d9-4ea7-889f-5f4ad7386a80
+  recordings.setState:
+    args:
+      callId: example-call-id
+      body:
+        state: paused
+  recordings.delete:
+    args:
+      callId: example-call-id
+      recordingId: example-recording-id
+  recordings.deleteMedia:
+    args:
+      callId: example-call-id
+      recordingId: example-recording-id
+  recordings.getTranscription:
+    args:
+      callId: c-15ac29a2-1331029c-2cb0-4a07-b215-b22865662d85
+      recordingId: r-115da407-e3d9-4ea7-889f-5f4ad7386a80
+  recordings.transcribe:
+    args:
+      callId: example-call-id
+      recordingId: example-recording-id
+      body:
+        detectLanguage: true
+  recordings.deleteTranscription:
+    args:
+      callId: example-call-id
+      recordingId: example-recording-id
+  transcriptions.list:
+    args:
+      callId: c-15ac29a2-1331029c-2cb0-4a07-b215-b22865662d85
+  transcriptions.get:
+    args:
+      callId: c-15ac29a2-1331029c-2cb0-4a07-b215-b22865662d85
+      transcriptionId: t-387bd648-18f3-4823-9d16-746bca0003c9
+  transcriptions.delete:
+    args:
+      callId: example-call-id
+      transcriptionId: example-transcription-id
+  messages.list:
+    args:
+      fromDateTime: '2027-01-01T00:00:00.000Z'
+      limit: 50
+  messages.sendMultiChannel:
+    args:
+      body:
+        to: '+19195551234'
+        channelList:
+        - channel: RBM
+          from: BandwidthRBM
+          applicationId: example-application-id-1
+          content:
+            text: Your table is ready.
+        - channel: SMS
+          from: '+19195554321'
+          applicationId: example-application-id-2
+          content:
+            text: Your table is ready.
+  media.download:
+    args:
+      mediaId: menu.png
+  media.upload:
+    args:
+      mediaId: example-media-id
+      file:
+        base64: iVBORw0KGgo=
+        filename: menu.png
+        contentType: image/png
+  media.delete:
+    args:
+      mediaId: example-media-id
+  lookups.lookUp:
+    args:
+      body:
+        phoneNumbers:
+        - '+19196104423'
+  lookups.startBulk:
+    args:
+      body:
+        phoneNumbers:
+        - '+19196104423'
+        - '+19196104424'
+  lookups.getBulk:
+    args:
+      requestId: 004223a0-8b17-41b1-bf81-20732adf5590
+  codes.sendByCall:
+    args:
+      body:
+        to: '+19195551234'
+        from: '+19195554321'
+        applicationId: example-application-id
+        scope: sign-in
+        message: Your code is {CODE}
+        digits: 6
+  codes.sendByText:
+    args:
+      body:
+        to: '+19195551234'
+        from: '+19195554321'
+        applicationId: example-application-id
+        scope: sign-in
+        message: Your code is {CODE}
+        digits: 6
+  codes.verify:
+    args:
+      body:
+        to: '+19195551234'
+        scope: sign-in
+        code: '123456'
+        expirationTimeInMinutes: 3
+  phoneNumbers.count:
+    args:
+      body:
+        queryCriteria:
+        - parameter: countryCodeA3
+          values:
+          - USA
+          operation: EQ
+        multipleCriteriaOperator: AND
+        aggregationCriteria:
+        - parameter: status
+  phoneNumbers.listInService:
+    args:
+      page: 1
+      size: 100
+  phoneNumbers.listDisconnected:
+    args:
+      page: 1
+      size: 100
+  phoneNumbers.get:
+    args:
+      tn: '+19195551234'
+  phoneNumbers.getDetails:
+    args:
+      tn: '+19195551234'
+  phoneNumbers.getEmergencyAddress:
+    args:
+      tn: '+19195551234'
+  phoneNumbers.getRateCenter:
+    args:
+      tn: '+19195551234'
+  phoneNumbers.getLata:
+    args:
+      tn: '+19195551234'
+  phoneNumbers.getLocalCallingArea:
+    args:
+      tn: '+19195551234'
+  phoneNumbers.getLocation:
+    args:
+      tn: '+19195551234'
+  phoneNumbers.getSubAccount:
+    args:
+      tn: '+19195551234'
+  phoneNumbers.listMessagingRoutes:
+    args:
+      tn: '+19195551234'
+  availableNumbers.search:
+    args:
+      countryCodeA3: USA
+      areaCode: '919'
+      quantity: 10
+      enableTNDetail: true
+      capabilities:
+      - MESSAGING
+      - INBOUND_VOICE
+  availableNumbers.listExchanges:
+    args:
+      areaCode: '919'
+      quantity: 10
+  reservations.create:
+    args:
+      body:
+        phoneNumber: '+14354770625'
+  reservations.get:
+    args:
+      reservationid: 4bf48140-59ba-45d0-8d52-661574781ab0
+  reservations.delete:
+    args:
+      reservationid: 4bf48140-59ba-45d0-8d52-661574781ab0
+  numberOrders.list:
+    args:
+      page: 1
+      size: 50
+  numberOrders.get:
+    args:
+      orderId: 4bf48140-59ba-45d0-8d52-661574781ab0
+  numberOrders.getHistory:
+    args:
+      orderId: 4bf48140-59ba-45d0-8d52-661574781ab0
+  numberOrders.listNumbers:
+    args:
+      orderId: 4bf48140-59ba-45d0-8d52-661574781ab0
+  numberOrders.create:
+    args:
+      body:
+        subAccountId: 999999999
+        backOrderRequested: false
+        orderType:
+          type: combinedSearchAndOrderType
+          areaCode: '617'
+          quantity: 1
+        customerOrderId: example-customer-order-id
+  numberOrders.update:
+    args:
+      orderId: example-order-id
+      body:
+        name: Raleigh office
+        closeOrder: true
+  disconnects.list:
+    args:
+      page: 1
+      size: 50
+  disconnects.get:
+    args:
+      disconnectId: 4bf48140-59ba-45d0-8d52-661574781ab0
+  disconnects.create:
+    args:
+      body:
+        customerOrderId: example-customer-order-id
+        disconnectOrderType:
+          phoneNumbers:
+          - '+14158714245'
+          - '+14352154439'
+          - '+14352154466'
+          protected: UNCHANGED
+  coverage.listCountries:
+    args:
+      countryCodeA3: USA
+  coverage.listCities:
+    args:
+      state: NC
+  coverage.listRateCenters:
+    args:
+      state: NC
+  coverage.listCoveredRateCenters:
+    args:
+      page: 1
+      size: 50
+      state: NC
+  coverage.getRateCenter:
+    args:
+      rateCenterId: '1'
+  tags.list:
+    args:
+      pageSize: 50
+  tags.update:
+    args:
+      tagName: region
+      tagValue: east
+      body:
+        action: MOVE
+        phoneNumbers:
+        - '+442046008993'
+        - '+442046008994'
+        - '+442046008995'
+  tags.delete:
+    args:
+      tagName: region
+      tagValue: east
+  moves.list:
+    args:
+      size: 50
+      page: '1'
+  moves.get:
+    args:
+      orderId: 4bf48140-59ba-45d0-8d52-661574781ab0
+  moves.getHistory:
+    args:
+      orderId: 4bf48140-59ba-45d0-8d52-661574781ab0
+  moves.check:
+    args:
+      body:
+        subAccountId: 487
+        locationId: 538036
+        phoneNumbers:
+        - '+442046008993'
+        - '+442046008994'
+        sourceAccountId: 9902975
+        voiceConfigurationPackageId: c1dfbfd3-3099-4f7f-bf4c-4ff6b5f8ea85
+        requirementsPackageId: 1b2c3d4e-5f6a-7b8c-9d0e-f1a2b3c4d5e6
+        messagingService: USE_DESTINATION_SETTINGS
+        e911ServiceAction: MOVE
+  moves.create:
+    args:
+      body:
+        name: Q3 number consolidation
+        customerOrderId: example-customer-order-id
+        sourceAccountId: 999999999
+        subAccountId: 999999999
+        locationId: 999999999
+        e911ServiceAction: MOVE
+        messagingService: USE_DESTINATION_SETTINGS
+        voiceConfigurationPackageId: example-voice-configuration-package-id
+        requirementsPackageId: example-requirements-package-id
+        phoneNumbers:
+        - '+18012141003'
+        - '+18012141004'
+  activation.check:
+    args:
+      body:
+        phoneNumbers:
+        - '+19195551212'
+        - '+19195551313'
+  activation.listOrders:
+    args:
+      pageSize: 50
+  activation.getOrder:
+    args:
+      orderId: 4bf48140-59ba-45d0-8d52-661574781ab0
+  activation.createOrder:
+    args:
+      body:
+        customerOrderId: example-customer-order-id
+        phoneNumbers:
+        - '+19195551234'
+        services:
+          voice:
+          - INBOUND
+        action: ACTIVATE
+  assignments.get:
+    args:
+      orderId: 4bf48140-59ba-45d0-8d52-661574781ab0
+  assignments.create:
+    args:
+      body:
+        customerOrderId: example-customer-order-id
+        action: ASSIGN
+        phoneNumbers:
+        - '+19199918388'
+        - '+14158714245'
+        - '+14352154439'
+        - '+14352154466'
+  reputation.listNumbers:
+    args:
+      pageSize: 50
+  reputation.getHistory:
+    args:
+      phoneNumber: '+19195551234'
+      pageSize: 50
+  reputation.getGroup:
+    args:
+      groupId: '12'
+  reputation.createGroup:
+    args:
+      body:
+        name: Support line
+        description: Calls from support
+        intent: CUSE
+  reputation.updateGroup:
+    args:
+      groupId: example-group-id
+      body:
+        description: Calls from support in Raleigh
+  reputation.deleteGroup:
+    args:
+      groupId: example-group-id
+  reputation.setNumbers:
+    args:
+      body:
+        action: ADD
+        groupId: 999999999
+        phoneNumbers:
+        - '+19195551000'
+        - '+19195551001'
+        - '+19195551002'
+  subAccounts.get:
+    args:
+      siteId: '487'
+  subAccounts.create:
+    args:
+      body:
+        name: Raleigh
+        description: The Raleigh office
+  subAccounts.delete:
+    args:
+      siteId: example-site-id
+  subAccounts.countNumbers:
+    args:
+      siteId: '487'
+  locations.list:
+    args:
+      siteId: '487'
+  locations.get:
+    args:
+      siteId: '487'
+      sipPeerId: '500026'
+  locations.listNumbers:
+    args:
+      siteId: '487'
+      sippeerId: '500026'
+      page: 4
+      size: 100
+  locations.countNumbers:
+    args:
+      siteId: '487'
+      sippeerId: '500026'
+  locations.getNumber:
+    args:
+      siteId: '487'
+      sippeerId: '500026'
+      tn: '+19195551234'
+  applications.get:
+    args:
+      applicationId: 04e88489-df02-4e34-a0ee-27a91849555f
+  applications.listLocations:
+    args:
+      applicationId: 04e88489-df02-4e34-a0ee-27a91849555f
+  applications.create:
+    args:
+      body:
+        serviceType: Messaging-V2
+        applicationName: Support texts
+        msgCallbackUrl: https://example.org/texts
+  applications.update:
+    args:
+      applicationId: example-application-id
+      body:
+        applicationName: Support line
+  applications.delete:
+    args:
+      applicationId: example-application-id
+  campaigns.list:
+    args:
+      limit: 50
+  campaigns.get:
+    args:
+      campaignId: CXXXXX1
+  campaigns.getHistory:
+    args:
+      campaignId: CXXXXX1
+      limit: 50
+  campaigns.listNumbers:
+    args:
+      campaignId: CXXXXX1
+      limit: 50
+  campaigns.deactivate:
+    args:
+      campaignId: example-campaign-id
+  campaigns.nudge:
+    args:
+      campaignId: example-campaign-id
+      body:
+        nudgeIntent: REVIEW
+  brands.list:
+    args:
+      limit: 50
+  brands.get:
+    args:
+      brandId: BXXXXX1
+  brands.listVettings:
+    args:
+      brandId: BXXXXX1
+  campaigns.listAllNumbers:
+    args:
+      limit: 50
+  campaigns.getNumber:
+    args:
+      phoneNumber: '+19195551234'
+  campaigns.getNumberHistory:
+    args:
+      phoneNumber: '+19195551234'
+      limit: 50
+  tollFree.getVerification:
+    args:
+      phoneNumber: '+19195551234'
+  tollFree.requestVerification:
+    args:
+      body:
+        businessAddress:
+          name: Acme
+          addr1: 2230 Bandmate Way
+          city: Raleigh
+          state: NC
+          zip: '27607'
+          url: https://example.org
+        businessContact:
+          firstName: Sam
+          lastName: Rivera
+          email: sam@example.org
+          phoneNumber: '+19195551234'
+        messageVolume: 1000
+        useCase: Appointments
+        useCaseSummary: Reminders for appointments people booked.
+        productionMessageContent: Your visit is tomorrow at 9.
+        optInWorkflow:
+          description: People tick a box when they book.
+          imageUrls:
+          - https://example.org/opt-in.png
+        businessEntityType: PRIVATE_PROFIT
+        businessRegistrationNumber: 12-3456789
+        businessRegistrationType: EIN
+        businessRegistrationIssuingCountry: USA
+        privacyPolicyUrl: https://example.org/privacy
+        termsAndConditionsUrl: https://example.org/terms
+        phoneNumbers:
+        - '+18005551234'
+  tollFree.updateVerification:
+    args:
+      phoneNumber: '+19195551234'
+      body:
+        submission:
+          businessAddress:
+            name: Acme
+            addr1: 2230 Bandmate Way
+            city: Raleigh
+            state: NC
+            zip: '27607'
+            url: https://example.org
+          businessContact:
+            firstName: Sam
+            lastName: Rivera
+            email: sam@example.org
+            phoneNumber: '+19195551234'
+          messageVolume: 1000
+          useCase: Appointments
+          useCaseSummary: Reminders for appointments people booked.
+          productionMessageContent: Your visit is tomorrow at 9.
+          optInWorkflow:
+            description: People tick a box when they book.
+            imageUrls:
+            - https://example.org/opt-in.png
+          businessEntityType: PRIVATE_PROFIT
+          businessRegistrationNumber: 12-3456789
+          businessRegistrationType: EIN
+          businessRegistrationIssuingCountry: USA
+          privacyPolicyUrl: https://example.org/privacy
+          termsAndConditionsUrl: https://example.org/terms
+  tollFree.deleteVerification:
+    args:
+      phoneNumber: '+19195551234'
+  shortCodes.list:
+    args:
+      limit: 50
+  shortCodes.get:
+    args:
+      shortCode: '24345'
+      country: USA
+  shortCodes.getHistory:
+    args:
+      shortCode: '24345'
+      country: USA
+      limit: 50
+  shortCodes.listCampaigns:
+    args:
+      limit: 50
+  shortCodes.getCampaign:
+    args:
+      campaignId: CXXXXX1
+  shortCodes.getCampaignHistory:
+    args:
+      campaignId: CXXXXX1
+  whatsapp.listNumbers:
+    args:
+      limit: 50
+  whatsapp.getNumber:
+    args:
+      phoneNumber: '+19195551234'
+  whatsapp.getNumberHistory:
+    args:
+      phoneNumber: '+19195551234'
+      limit: 50
+  whatsapp.listAccounts:
+    args:
+      limit: 50
+  whatsapp.getAccount:
+    args:
+      wabaId: '104'
+  whatsapp.listPortfolios:
+    args:
+      limit: 50
+  whatsapp.getPortfolio:
+    args:
+      businessPortfolioId: '205'
+  portIns.checkNumbers:
+    args:
+      body:
+        phoneNumbers:
+        - '+44203789761'
+        - '+44203657891'
+        - '+44161789761'
+        - '+35319876890'
+        - '+32278909878'
+        - '+32800789972'
+        - '+32800789907'
+        - '+19198729048'
+        - '+18887892789'
+        - '+49800890997'
+  portIns.listLeadTimes:
+    args:
+      countryCodeA3: USA
+      phoneNumberType: GEOGRAPHIC
+  portIns.listCarriers:
+    args:
+      countryCodeA3: USA
+      phoneNumberType: GEOGRAPHIC
+  portIns.listNeededDocuments:
+    args:
+      countryCodeA3: USA
+      phoneNumberType: GEOGRAPHIC
+  portIns.list:
+    args:
+      page: '1'
+      size: 50
+  portIns.get:
+    args:
+      orderId: 4bf48140-59ba-45d0-8d52-661574781ab0
+  portIns.getStatusHistory:
+    args:
+      orderId: 4bf48140-59ba-45d0-8d52-661574781ab0
+  portIns.listNumbers:
+    args:
+      orderId: 4bf48140-59ba-45d0-8d52-661574781ab0
+  portIns.listDates:
+    args:
+      orderId: 4bf48140-59ba-45d0-8d52-661574781ab0
+  portIns.getActivation:
+    args:
+      orderId: 4bf48140-59ba-45d0-8d52-661574781ab0
+  portIns.cancel:
+    args:
+      orderId: example-order-id
+  portIns.listNotes:
+    args:
+      orderId: 4bf48140-59ba-45d0-8d52-661574781ab0
+  portIns.listDocuments:
+    args:
+      portinOrderId: 4bf48140-59ba-45d0-8d52-661574781ab0
+  portIns.getDocument:
+    args:
+      portinOrderId: 4bf48140-59ba-45d0-8d52-661574781ab0
+      documentId: d1
+  portIns.downloadDocument:
+    args:
+      portinOrderId: 4bf48140-59ba-45d0-8d52-661574781ab0
+      documentId: d1
+  portIns.deleteDocument:
+    args:
+      portinOrderId: example-portin-order-id
+      documentId: example-document-id
+  portOuts.list:
+    args:
+      page: '1'
+      size: 50
+  portOuts.get:
+    args:
+      orderId: 4bf48140-59ba-45d0-8d52-661574781ab0
+  portOuts.listNotes:
+    args:
+      orderId: 4bf48140-59ba-45d0-8d52-661574781ab0
+  lineOptions.get:
+    args:
+      orderId: 4bf48140-59ba-45d0-8d52-661574781ab0
+  lineOptions.getHistory:
+    args:
+      orderId: 4bf48140-59ba-45d0-8d52-661574781ab0
+  lineOptions.create:
+    args:
+      body:
+        customerOrderId: example-customer-order-id
+        tnOptionGroups:
+        - phoneNumbers:
+          - '+19195551234'
+          sms: 'ON'
+          a2pSettings:
+            action: AS_SPECIFIED
+            campaignId: example-campaign-id
+  insights.listCalls:
+    args:
+      limit: 50
+  insights.getCall:
+    args:
+      callId: c-15ac29a2-1331029c-2cb0-4a07-b215-b22865662d85
+  insights.getCallCounts:
+    args:
+      timestamp:
+        gte: '2027-01-01T00:00:00Z'
+        lte: '2027-01-08T00:00:00Z'
+  insights.getMinutesOfUse:
+    args:
+      timestamp:
+        gte: '2027-01-01T00:00:00Z'
+        lte: '2027-01-08T00:00:00Z'
+  insights.getConnectionRates:
+    args:
+      timestamp:
+        gte: '2027-01-01T00:00:00Z'
+        lte: '2027-01-08T00:00:00Z'
+  insights.getCompletedCalls:
+    args:
+      timestamp:
+        gte: '2027-01-01T00:00:00Z'
+        lte: '2027-01-08T00:00:00Z'
+  insights.getFailedCalls:
+    args:
+      timestamp:
+        gte: '2027-01-01T00:00:00Z'
+        lte: '2027-01-08T00:00:00Z'
+  insights.getErrorRates:
+    args:
+      timestamp:
+        gte: '2027-01-01T00:00:00Z'
+        lte: '2027-01-08T00:00:00Z'
+  insights.getAverageDurations:
+    args:
+      timestamp:
+        gte: '2027-01-01T00:00:00Z'
+        lte: '2027-01-08T00:00:00Z'
+  insights.getShortCalls:
+    args:
+      timestamp:
+        gte: '2027-01-01T00:00:00Z'
+        lte: '2027-01-08T00:00:00Z'
+  insights.getNetworkEfficiency:
+    args:
+      timestamp:
+        gte: '2027-01-01T00:00:00Z'
+        lte: '2027-01-08T00:00:00Z'
+  insights.getCallsPerSecond:
+    args:
+      timestamp:
+        gte: '2027-01-01T00:00:00Z'
+        lte: '2027-01-08T00:00:00Z'
+  insights.getConcurrentCalls:
+    args:
+      timestamp:
+        gte: '2027-01-01T00:00:00Z'
+        lte: '2027-01-08T00:00:00Z'
+  reports.list:
+    args:
+      category: USAGE
+  reports.get:
+    args:
+      reportId: 29bfd9c1-6c6a-4a4e-8d2a-0a4a5f8a1b11
+  reports.download:
+    args:
+      reportId: 29bfd9c1-6c6a-4a4e-8d2a-0a4a5f8a1b11
+  reports.listDefinitions:
+    args:
+      limit: 50
+  reports.getDefinition:
+    args:
+      reportDefinitionId: 29bfd9c1-6c6a-4a4e-8d2a-0a4a5f8a1b11
+  reports.run:
+    args:
+      reportDefinitionId: 29bfd9c1-6c6a-4a4e-8d2a-0a4a5f8a1b11
+      body:
+        queryCriteria:
+        - parameter: startDate
+          operator: BETWEEN
+          values:
+          - '2027-01-01'
+          - '2027-01-31'
+        pageSize: 50
+  reports.create:
+    args:
+      body:
+        category: USAGE
+        domain: MESSAGING
+        reportName: Usage
+        region: US
+  reports.listSchedules:
+    args:
+      limit: 50
+  reports.getSchedule:
+    args:
+      scheduleId: 29bfd9c1-6c6a-4a4e-8d2a-0a4a5f8a1b11
+  reports.createSchedule:
+    args:
+      body:
+        category: USAGE
+        domain: MESSAGING
+        reportName: Messaging Detail Records (MDRs)
+        ownerAccountId: example-owner-account-id
+        scheduleName: Texts of last month
+        region: US
+        filters:
+          receivedTime:
+          - ${}-${-1}-01T00:00:00.000Z
+          - ${}-${-1}-${END}T23:59:59.999Z
+        cronExpression: 0 9 1 * ? *
+  reports.updateSchedule:
+    args:
+      scheduleId: example-schedule-id
+      body:
+        breakdown: SUBACCOUNT_NAME
+  reports.deleteSchedule:
+    args:
+      scheduleId: example-schedule-id
+  portIns.activate:
+    call: '{ orderId: ''<order ID>'', body: { autoActivationDate: ''<a day and time from portIns.listDates>'' } }'
