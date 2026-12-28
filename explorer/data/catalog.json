@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-28T09:49:39.582Z",
+  "generatedAt": "2026-12-28T13:56:08.608Z",
   "corsairVersion": "0.2.223",
   "catalogVersion": 2,
   "categories": [
@@ -22374,7 +22374,7 @@
     {
       "id": "perplexityai",
       "displayName": "Perplexity",
-      "description": "AI search and answer API for grounded responses with web citations and research.",
+      "description": "Search the web, read pages, ask research questions with sources, watch topics and pages for changes, and make embeddings and decisions with Perplexity's API.",
       "npmPackageName": "@corsair-dev/perplexityai",
       "authTypes": [
         "api_key"
@@ -22382,7 +22382,7 @@
       "defaultAuthType": "api_key",
       "recommendedAuth": "api_key",
       "counts": {
-        "api": 1,
+        "api": 48,
         "webhooks": 0,
         "db": 0
       },
@@ -28143,6 +28143,7 @@
         "api_key"
       ],
       "defaultAuthType": "oauth_2",
+      "recommendedAuth": "oauth_2",
       "counts": {
         "api": 30,
         "webhooks": 0,
@@ -763536,8 +763537,290 @@
     {
       "pluginId": "perplexityai",
       "kind": "api",
+      "shortPath": "agent.ask",
+      "haystack": "agent.ask perplexityai.api.agent.ask ask perplexity a question and get a researched answer with web sources. set effort: fast for one fact, low for everyday questions, medium for research over many sources. medium can take minutes: set background true and keep store on, then read the answer with agent.get. it searches and reads the web and can't act on it. billed per token and per search. perplexity keeps the answer unless store is false. read"
+    },
+    {
+      "pluginId": "perplexityai",
+      "kind": "api",
+      "shortPath": "agent.cancel",
+      "haystack": "agent.cancel perplexityai.api.agent.cancel stop an agent run that is still going. it stops shortly after: agent.get then says cancelled. work already done is billed. a finished run answers 400. write"
+    },
+    {
+      "pluginId": "perplexityai",
+      "kind": "api",
+      "shortPath": "agent.cancelChild",
+      "haystack": "agent.cancelchild perplexityai.api.agent.cancelchild stop one child agent of a multi-agent run. the rest goes on. write"
+    },
+    {
+      "pluginId": "perplexityai",
+      "kind": "api",
+      "shortPath": "agent.create",
+      "haystack": "agent.create perplexityai.api.agent.create run a perplexity agent with any tool. unlike agent.ask it can open a browser and click or submit on websites, call your perplexity connectors (such as slack or github) and outside mcp servers, and run code with internet access; calls to connectors and mcp servers run without asking unless require_approval is \"always\". effort high, xhigh and ultra bring the browser and the sandbox by themselves. runs can take many minutes and cost dollars: set background true and keep store on, then poll agent.get. if a call fails without an id, the run may still be going, and perplexity has no list to find it: don't start it again without asking. destructive"
+    },
+    {
+      "pluginId": "perplexityai",
+      "kind": "api",
+      "shortPath": "agent.createLiveView",
+      "haystack": "agent.createliveview perplexityai.api.agent.createliveview make a link that shows the browser of a running agent live. anyone with the link can watch, without signing in, for one hour. each call makes a new link. destructive"
+    },
+    {
+      "pluginId": "perplexityai",
+      "kind": "api",
+      "shortPath": "agent.downloadFile",
+      "haystack": "agent.downloadfile perplexityai.api.agent.downloadfile download a file an agent run shared (file_id from agent.listfiles). read"
+    },
+    {
+      "pluginId": "perplexityai",
+      "kind": "api",
+      "shortPath": "agent.get",
+      "haystack": "agent.get perplexityai.api.agent.get get an agent answer by id: its status and output. a background run is finished when status is completed, failed, cancelled or incomplete; until then ask again later and don't send it twice. answers made with store false can't be read. read"
+    },
+    {
+      "pluginId": "perplexityai",
+      "kind": "api",
+      "shortPath": "agent.getChild",
+      "haystack": "agent.getchild perplexityai.api.agent.getchild get one child agent of a multi-agent run: its status and output. read"
+    },
+    {
+      "pluginId": "perplexityai",
+      "kind": "api",
+      "shortPath": "agent.listFiles",
+      "haystack": "agent.listfiles perplexityai.api.agent.listfiles list the files an agent run made in its sandbox and shared. read"
+    },
+    {
+      "pluginId": "perplexityai",
+      "kind": "api",
+      "shortPath": "batches.cancel",
+      "haystack": "batches.cancel perplexityai.api.batches.cancel stop a batch. finished items stay in the output file and are billed. write"
+    },
+    {
+      "pluginId": "perplexityai",
+      "kind": "api",
+      "shortPath": "batches.create",
+      "haystack": "batches.create perplexityai.api.batches.create run every request in an uploaded jsonl file (files.upload, up to 50,000 lines) within 24 hours. each line names its model (an effort alone is refused). each line is billed like its own agent or decisions call, and agent lines can use any tool, a browser and connectors included. batches.cancel stops what hasn't run. a repeated idempotency-key returns the first batch. destructive"
+    },
+    {
+      "pluginId": "perplexityai",
+      "kind": "api",
+      "shortPath": "batches.get",
+      "haystack": "batches.get perplexityai.api.batches.get get a batch: its status, counts and the ids of its output and error files. read"
+    },
+    {
+      "pluginId": "perplexityai",
+      "kind": "api",
+      "shortPath": "batches.list",
+      "haystack": "batches.list perplexityai.api.batches.list list batches, newest first. read"
+    },
+    {
+      "pluginId": "perplexityai",
+      "kind": "api",
       "shortPath": "chat.completions",
-      "haystack": "chat.completions perplexityai.api.chat.completions create a chat completion read"
+      "haystack": "chat.completions perplexityai.api.chat.completions ask a sonar model and get an answer with web sources. perplexity has replaced sonar with its agent api and still answers these calls: for something new, use agent.ask. max_tokens is at least 16. billed per token and request. read"
+    },
+    {
+      "pluginId": "perplexityai",
+      "kind": "api",
+      "shortPath": "context.fetch",
+      "haystack": "context.fetch perplexityai.api.context.fetch read 1 to 50 web pages by url as markdown, html, links or the passages that match a query. one result per url, in order: check each result's status, since one page can fail while the rest work. $0.001 per page returned. read"
+    },
+    {
+      "pluginId": "perplexityai",
+      "kind": "api",
+      "shortPath": "decisions.create",
+      "haystack": "decisions.create perplexityai.api.decisions.create ask named questions about a text, page or image (state) and get a typed answer with a probability for each: yes or no, one of several choices, a score, or where something is. each question needs instructions or criteria. use model pplx-decider-latest. mode web_grounding also searches the web, $0.001 per question. otherwise billed per input token. read"
+    },
+    {
+      "pluginId": "perplexityai",
+      "kind": "api",
+      "shortPath": "embeddings.create",
+      "haystack": "embeddings.create perplexityai.api.embeddings.create turn texts, chunked documents or images into vectors for semantic search. vectors come back base64-encoded. billed per token. read"
+    },
+    {
+      "pluginId": "perplexityai",
+      "kind": "api",
+      "shortPath": "embeddings.createContextualized",
+      "haystack": "embeddings.createcontextualized perplexityai.api.embeddings.createcontextualized turn the chunks of a document into vectors that know the rest of the document (one list of chunks per document). vectors come back base64-encoded. billed per token. read"
+    },
+    {
+      "pluginId": "perplexityai",
+      "kind": "api",
+      "shortPath": "files.delete",
+      "haystack": "files.delete perplexityai.api.files.delete delete a batch file. batches already made from it go on. this can't be undone. destructive"
+    },
+    {
+      "pluginId": "perplexityai",
+      "kind": "api",
+      "shortPath": "files.download",
+      "haystack": "files.download perplexityai.api.files.download download a batch input, output or error file. read"
+    },
+    {
+      "pluginId": "perplexityai",
+      "kind": "api",
+      "shortPath": "files.get",
+      "haystack": "files.get perplexityai.api.files.get get a batch file's name, size and dates. read"
+    },
+    {
+      "pluginId": "perplexityai",
+      "kind": "api",
+      "shortPath": "files.list",
+      "haystack": "files.list perplexityai.api.files.list list batch files: uploads, outputs and error files. read"
+    },
+    {
+      "pluginId": "perplexityai",
+      "kind": "api",
+      "shortPath": "files.upload",
+      "haystack": "files.upload perplexityai.api.files.upload upload a jsonl file of requests for batches.create (up to 200 mb; purpose is batch). every line is checked first. kept 30 days. write"
+    },
+    {
+      "pluginId": "perplexityai",
+      "kind": "api",
+      "shortPath": "models.list",
+      "haystack": "models.list perplexityai.api.models.list list the models the agent calls can use, with token prices. read"
+    },
+    {
+      "pluginId": "perplexityai",
+      "kind": "api",
+      "shortPath": "monitors.create",
+      "haystack": "monitors.create perplexityai.api.monitors.create start a monitor that runs on a schedule until it is paused or deleted: one search, up to 10 pages to watch for changes, or an agent task. every run is billed: $0.001 per search run or page, an agent task as agent.create at its effort. the first run starts at once. read findings with monitors.listruns. with a webhook, send your own secret if the first delivery must be verified; without one, the answer holds a new secret, once. destructive"
+    },
+    {
+      "pluginId": "perplexityai",
+      "kind": "api",
+      "shortPath": "monitors.delete",
+      "haystack": "monitors.delete perplexityai.api.monitors.delete delete a monitor with its run history and saved state. this can't be undone; monitors.pause keeps them. destructive"
+    },
+    {
+      "pluginId": "perplexityai",
+      "kind": "api",
+      "shortPath": "monitors.get",
+      "haystack": "monitors.get perplexityai.api.monitors.get get a monitor: settings, status, next run and last finished run. a paused one says why in pause_reason. read"
+    },
+    {
+      "pluginId": "perplexityai",
+      "kind": "api",
+      "shortPath": "monitors.getRun",
+      "haystack": "monitors.getrun perplexityai.api.monitors.getrun get one run of a monitor: status, what it found and page errors. read"
+    },
+    {
+      "pluginId": "perplexityai",
+      "kind": "api",
+      "shortPath": "monitors.list",
+      "haystack": "monitors.list perplexityai.api.monitors.list list monitors, newest first. read"
+    },
+    {
+      "pluginId": "perplexityai",
+      "kind": "api",
+      "shortPath": "monitors.listRuns",
+      "haystack": "monitors.listruns perplexityai.api.monitors.listruns list a monitor's runs with what each found (changes) and page errors, newest first. kept 90 days. read"
+    },
+    {
+      "pluginId": "perplexityai",
+      "kind": "api",
+      "shortPath": "monitors.pause",
+      "haystack": "monitors.pause perplexityai.api.monitors.pause stop a monitor's scheduled runs and keep its state. a run already going finishes. state is kept 90 days. write"
+    },
+    {
+      "pluginId": "perplexityai",
+      "kind": "api",
+      "shortPath": "monitors.resume",
+      "haystack": "monitors.resume perplexityai.api.monitors.resume start a paused monitor's schedule again from now. missed runs are not made up. every run is billed again. destructive"
+    },
+    {
+      "pluginId": "perplexityai",
+      "kind": "api",
+      "shortPath": "monitors.run",
+      "haystack": "monitors.run perplexityai.api.monitors.run run a monitor once now, beside its schedule. billed as one run. follow it with monitors.getrun. answers 409 while a run is going or the monitor is paused. destructive"
+    },
+    {
+      "pluginId": "perplexityai",
+      "kind": "api",
+      "shortPath": "monitors.testWebhook",
+      "haystack": "monitors.testwebhook perplexityai.api.monitors.testwebhook send one signed test event to a monitor's webhook address and return what the receiver answered. write"
+    },
+    {
+      "pluginId": "perplexityai",
+      "kind": "api",
+      "shortPath": "monitors.update",
+      "haystack": "monitors.update perplexityai.api.monitors.update change a monitor. each field sent replaces the whole old value (targets, schedule, webhook, metadata); fields left out stay. null clears goal, metadata or webhook. a shorter schedule or an agent target costs more. a new webhook secret works beside the old one for 24 hours. destructive"
+    },
+    {
+      "pluginId": "perplexityai",
+      "kind": "api",
+      "shortPath": "orchestrator.createChatCompletion",
+      "haystack": "orchestrator.createchatcompletion perplexityai.api.orchestrator.createchatcompletion send a conversation to a model from openai, anthropic, google and others through perplexity (ids from orchestrator.listmodels). no web search: for that use agent.ask. billed per token at the model's price. read"
+    },
+    {
+      "pluginId": "perplexityai",
+      "kind": "api",
+      "shortPath": "orchestrator.getModel",
+      "haystack": "orchestrator.getmodel perplexityai.api.orchestrator.getmodel get one orchestrator model and its token prices. the id has a slash, such as perplexity/kimi-k3. read"
+    },
+    {
+      "pluginId": "perplexityai",
+      "kind": "api",
+      "shortPath": "orchestrator.listModels",
+      "haystack": "orchestrator.listmodels perplexityai.api.orchestrator.listmodels list the models orchestrator.createchatcompletion can use, with token prices. read"
+    },
+    {
+      "pluginId": "perplexityai",
+      "kind": "api",
+      "shortPath": "search.images",
+      "haystack": "search.images perplexityai.api.search.images search for images: title, page url, source, preview and size of each. size is how many to return. billed as one web search, also with no hits. read"
+    },
+    {
+      "pluginId": "perplexityai",
+      "kind": "api",
+      "shortPath": "search.videos",
+      "haystack": "search.videos perplexityai.api.search.videos search for videos: title, url, source, text extract, channel and length of each. size is how many to return. billed as one web search, also with no hits. read"
+    },
+    {
+      "pluginId": "perplexityai",
+      "kind": "api",
+      "shortPath": "search.web",
+      "haystack": "search.web perplexityai.api.search.web search the web and get ranked results with title, url, dates and page text (no written answer). takes one query or up to 5. search_type fast is quicker and cheaper; people finds professionals. filter by domain, language, country or date. $0.005 a call, $0.001 with fast. read"
+    },
+    {
+      "pluginId": "perplexityai",
+      "kind": "api",
+      "shortPath": "skills.create",
+      "haystack": "skills.create perplexityai.api.skills.create upload a skill for perplexity's agents: a zip with a skill.md that gives its name and description. write"
+    },
+    {
+      "pluginId": "perplexityai",
+      "kind": "api",
+      "shortPath": "skills.delete",
+      "haystack": "skills.delete perplexityai.api.skills.delete delete a skill with all its revisions. expected_revision is the current one: if someone changed the skill since, it answers 409 and nothing is deleted. this can't be undone. destructive"
+    },
+    {
+      "pluginId": "perplexityai",
+      "kind": "api",
+      "shortPath": "skills.get",
+      "haystack": "skills.get perplexityai.api.skills.get get a skill, or an older revision of it. read"
+    },
+    {
+      "pluginId": "perplexityai",
+      "kind": "api",
+      "shortPath": "skills.getDownloadUrl",
+      "haystack": "skills.getdownloadurl perplexityai.api.skills.getdownloadurl get a short-lived link to download a skill's zip. read"
+    },
+    {
+      "pluginId": "perplexityai",
+      "kind": "api",
+      "shortPath": "skills.list",
+      "haystack": "skills.list perplexityai.api.skills.list list the skills in the perplexity project, newest first. read"
+    },
+    {
+      "pluginId": "perplexityai",
+      "kind": "api",
+      "shortPath": "skills.listRevisions",
+      "haystack": "skills.listrevisions perplexityai.api.skills.listrevisions list a skill's revisions, newest first. read"
+    },
+    {
+      "pluginId": "perplexityai",
+      "kind": "api",
+      "shortPath": "skills.update",
+      "haystack": "skills.update perplexityai.api.skills.update upload a new zip as the next revision of a skill. expected_revision is the current one: if someone changed the skill since, it answers 409 and nothing changes. older revisions are kept. write"
     },
     {
       "pluginId": "persistiq",
