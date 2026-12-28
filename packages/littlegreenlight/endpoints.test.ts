@@ -226,7 +226,10 @@ it('takes no message, refusal in words or error code for a finished change', asy
 			{ status: 'rejected' },
 			{ status: 'declined', message: 'Not saved' },
 			{ code: 400, message: 'Not saved' },
+			{ id: 7, message: 'Not saved' },
 			{ status: 422 },
+			{ id: '' },
+			{ id: ' ' },
 		]) {
 			mock.mockResolvedValueOnce(Response.json(body));
 			const error: Error & { body?: { message: string } } = await call(
