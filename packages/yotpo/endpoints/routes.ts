@@ -1045,7 +1045,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'write',
 		description:
-			'Save the birthday of a customer, over the one that is stored. A birthday campaign can give them points or rewards on that day.',
+			'Save the birthday of a customer, over the one that is stored. Give customer_email or customer_id. A birthday campaign can give them points or rewards on that day.',
 		host: 'https://loyalty.yotpo.com',
 		auth: 'loyalty',
 		empty: true,
@@ -1119,7 +1119,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description:
-			"Add points to a customer, or take them away with a negative number. Points are worth money in the shop. It shows in the history the customer sees unless visible_to_customer is false. Nothing stops the balance from going below zero, so read it first with loyaltyCustomers.get. A second call counts again. A customer who is not in the program is refused. The account's automations may message the customer.",
+			"Add points to a customer, or take them away with a negative number. Give customer_email or customer_id. Points are worth money in the shop. It shows in the history the customer sees unless visible_to_customer is false. Nothing stops the balance from going below zero, so read it first with loyaltyCustomers.get. A second call counts again. A customer who is not in the program is refused. The account's automations may message the customer.",
 		host: 'https://loyalty.yotpo.com',
 		auth: 'loyalty',
 		tells: ['id'],
@@ -1130,7 +1130,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description:
-			"Record that a customer did something, such as filling in a survey. They get the points or rewards of the custom action campaign with this action_name, or reward_points in their place. Yotpo works on it in the background: done means accepted. loyaltyCustomers.get with with_history shows the result. The account's automations may message the customer.",
+			"Record that a customer did something, such as filling in a survey. Give customer_email or customer_id. They get the points or rewards of the custom action campaign with this action_name, or reward_points in their place. Yotpo works on it in the background: done means accepted. loyaltyCustomers.get with with_history shows the result. The account's automations may message the customer.",
 		tells: ['type', 'merchant_id'],
 		host: 'https://loyalty.yotpo.com',
 		auth: 'loyalty',
