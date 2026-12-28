@@ -163,6 +163,40 @@ it('takes a price that waits for approval for done', async () => {
 		);
 		await expect(stopped).rejects.not.toHaveProperty('status');
 	}
+	for (const name of ['job_price', 'job_price_request'])
+		for (const field of ['taxable', 'tax_rate']) {
+			const { [field]: _, ...rest } = { ...price } as Record<
+				string,
+				string | number | boolean
+			>;
+			await expect(set({ [name]: rest })).rejects.toThrow(
+				name + ' has no ' + field + '. Look at the price',
+			);
+		}
+	// A field that was not sent is not asked for, and a tax amount counts when Leap shows it.
+	const send = (
+		body: { amount: number; taxable?: boolean; tax_amount?: number },
+		shown: object,
+	) => {
+		mock().mockResolvedValueOnce(
+			Response.json({ job_price: { id: 1, amount: '10.00', ...shown } }),
+		);
+		return endpoints.jobs.setPrice(ctx, { job_id: 1, body });
+	};
+	await expect(send({ amount: 10 }, {})).resolves.toBeTruthy();
+	await expect(
+		send({ amount: 10, taxable: false }, { taxable: 0 }),
+	).resolves.toBeTruthy();
+	const taxed = { amount: 10, taxable: true, tax_amount: 2 };
+	await expect(
+		send(taxed, { taxable: 1, tax_rate: '20' }),
+	).resolves.toBeTruthy();
+	await expect(
+		send(taxed, { taxable: 1, tax_amount: '2.00' }),
+	).resolves.toBeTruthy();
+	await expect(send(taxed, { taxable: 1, tax_amount: '3' })).rejects.toThrow(
+		'job_price.tax_amount is 3 and not 2',
+	);
 	// Leap answers this with 200.
 	mock().mockResolvedValueOnce(
 		Response.json({ error: { status_code: 412, message: 'private' } }),
@@ -201,6 +235,18 @@ it('reads the status around a record, and the one in it', async () => {
 	};
 	mock().mockResolvedValueOnce(Response.json(saved));
 	await expect(change()).resolves.toEqual(saved);
+	// An error beside the record is about a part of it. As a refusal it would be sent again.
+	const partly = {
+		message: 'Task updated successfully.',
+		data: { id: 1 },
+		errors: ['Line 3 was skipped'],
+	};
+	mock().mockResolvedValueOnce(Response.json(partly));
+	await expect(change()).resolves.toEqual(partly);
+	mock().mockResolvedValueOnce(
+		Response.json({ message: 'Not saved', errors: ['private'] }),
+	);
+	await expect(change()).rejects.toThrow('tasks.update failed with 400');
 });
 it('believes the sentence of a delete and not the ID beside it', async () => {
 	const { tasks, schedules, items, appointments } = endpoints;
@@ -222,14 +268,20 @@ it('believes the sentence of a delete and not the ID beside it', async () => {
 			Response.json({ id: 1, message: 'Nothing was deleted' }),
 		);
 		await expect(run()).rejects.toThrow('Check the outcome before retrying');
-		mock().mockResolvedValueOnce(
-			Response.json({
-				id: 1,
-				status: 'failed',
-				message: 'Saved successfully.',
-			}),
-		);
-		await expect(run()).resolves.toMatchObject({ id: 1 });
+		for (const status of ['error', 'failed']) {
+			mock().mockResolvedValueOnce(
+				Response.json({ id: 1, status, message: 'Saved successfully.' }),
+			);
+			await expect(run()).rejects.toThrow('Check the outcome before retrying');
+		}
+		// The status of the record itself, under data, says nothing about the request.
+		const good = {
+			message: 'Saved successfully.',
+			status: 200,
+			data: { id: 1, status: 'failed' },
+		};
+		mock().mockResolvedValueOnce(Response.json(good));
+		await expect(run()).resolves.toEqual(good);
 	}
 });
 it('shows the link to a Google Sheet only where it is asked for', async () => {

@@ -91,12 +91,14 @@ const REFUSAL = ['success', 'status', 'error', 'errors', 'code', 'message'];
 function saysNo(value: Unchecked, empty = false) {
 	if (!value || typeof value !== 'object' || Array.isArray(value)) return false;
 	const names = Object.keys(value);
-	// A frame around a record has a status of its own too, so data counts as part of it.
-	const bare = names.every((k) => k === 'data' || REFUSAL.includes(k));
+	const bare = names.every((k) => REFUSAL.includes(k));
+	// A frame around a record has a status of its own too. An error there can be about a
+	// part of the record, so it is no refusal.
+	const frame = names.every((k) => k === 'data' || REFUSAL.includes(k));
 	// {"status":"error","message":"..."} refuses, also beside success: true. A record can
 	// have a status of its own.
 	if (
-		bare &&
+		frame &&
 		'status' in value &&
 		/^(error|fail\w*|denied|refused)$/i.test(String(value.status))
 	)
@@ -216,10 +218,15 @@ function saysDone(
 			(!tells ||
 				(all.length > 0 &&
 					all.every((item) => tells.some((path) => proves(item, path))))) &&
-			// Where the sentence is the proof, an ID beside it excuses nothing.
+			// Where the sentence is the proof, the status beside it is about the request too, and
+			// an ID excuses neither.
 			!(
 				tells?.includes('message') &&
-				all.some((item) => FAILED.test(String(at(item, 'message') ?? '')))
+				all.some((item) =>
+					['status', 'message'].some((name) =>
+						FAILED.test(String(at(item, name) ?? '')),
+					),
+				)
 			)
 		);
 	}
@@ -540,18 +547,19 @@ function checkPrice(asked: Unchecked, reply: Unchecked, route: Route) {
 	const shown = ['job_price', 'job_price_request'].filter((name) =>
 		at(reply, name),
 	);
-	const wrong = shown.map((name) =>
-		proves(reply, name + '.amount')
-			? saved(asked, reply, {
-					...route,
-					repeats: {
-						amount: name + '.amount',
-						taxable: name + '.taxable',
-						tax_rate: name + '.tax_rate',
-					},
-				})
-			: name + ' has no amount',
-	);
+	const wrong = shown.map((name) => {
+		// What was sent has to be there. Leap's reference shows these three in both replies, and
+		// no tax_amount, so that one is compared only when it comes.
+		const missing = ['amount', 'taxable', 'tax_rate'].find(
+			(field) => proves(asked, field) && !proves(reply, name + '.' + field),
+		);
+		if (missing) return name + ' has no ' + missing;
+		const fields = ['amount', 'taxable', 'tax_rate', 'tax_amount'];
+		const repeats = Object.fromEntries(
+			fields.map((field) => [field, name + '.' + field]),
+		);
+		return saved(asked, reply, { ...route, repeats });
+	});
 	const other = wrong.find(Boolean);
 	if (other)
 		throw new Error(

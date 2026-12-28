@@ -348,7 +348,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description:
-			'Set the price of a job, and its tax. Accounts that approve prices first save a request instead, and the reply then has job_price_request, which waits for approval. Leap may pass this on to QuickBooks when the account is connected to it. Leap refuses it when the person behind the token may not see financials.',
+			'Set the price of a job, and its tax. Accounts that approve prices first save a request instead, and the reply then has job_price_request, which waits for approval. Leap documents no tax_amount in the reply, so look at the tax in Leap when you send one. Leap may pass this on to QuickBooks when the account is connected to it. Leap refuses it when the person behind the token may not see financials.',
 		advice:
 			'Look at the price of the job in Leap, and at any price request, before you send this again.',
 		repeats: {
