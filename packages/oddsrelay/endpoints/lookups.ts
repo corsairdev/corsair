@@ -49,6 +49,13 @@ export async function search(
 		cursor = answer.data.meta.next_cursor ?? undefined;
 		if (!cursor) break;
 	}
+	// What was not read could be the one that was asked for.
+	if (cursor)
+		throw refusal(
+			id,
+			502,
+			'the list of sports did not come to an end, so this search would miss some. Read it with sports.list.',
+		);
 
 	// OddsRelay says soccer, and so do its keys.
 	const wanted = plain(args.search).map((word) =>

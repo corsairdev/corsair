@@ -321,6 +321,33 @@ describe('the operations that spend tokens', () => {
 		expect(error.message).toContain('gave no price');
 		expect(sent).toHaveLength(1);
 	});
+	it.each([
+		['no answer', () => new Error('closed'), 504],
+		['a fault', () => new Response('', { status: 503 }), 503],
+		['half an answer', () => new Response('{"meta":'), 502],
+		['another shape', () => paid({ meta: {}, data: [{}] }, 24), 502],
+	])('says that tokens may be gone after %s', async (_, next, status) => {
+		answer(quote(24), next());
+		const error = await caught(raw());
+		expect(error).toMatchObject({ status });
+		const { message } = (error as ApiError).body;
+		expect(message).toContain('may have cost 24 tokens');
+		expect(message).toContain('usage.get before you send it again');
+		expect(message.length).toBeLessThan(200);
+		// Nothing goes out again by itself.
+		expect(sent).toHaveLength(2);
+	});
+	it('does not say so when it cannot have cost anything', async () => {
+		answer(
+			quote(24),
+			failure(400, 'bad_request', 'No.'),
+			new Response('', { status: 503 }),
+			quote(0),
+			new Response('', { status: 503 }),
+		);
+		for (let i = 0; i < 3; i++)
+			expect((await caught(raw())).message).not.toContain('may have cost');
+	});
 	it('says what an empty answer can mean', async () => {
 		answer(quote(0), paid({ meta: {}, data: [] }, 0, 'unlimited'));
 		expect(await raw({ markets: ['totals'] })).toEqual({
@@ -377,6 +404,16 @@ describe('historical.downloadFile', () => {
 			`${ORIGIN}/v2/historical/files?tier=closing&sports=tennis&from=2026-12-26&to=2026-12-26&region=uk`,
 			`${ORIGIN}/v2/historical/files/closing/tennis/2026-12-26.csv.gz?region=uk`,
 		]);
+	});
+	it('says that a download that broke off is paid for', async () => {
+		const broken = new ReadableStream({
+			start: (controller) => controller.error(new Error('reset')),
+		});
+		answer(files(), new Response(broken));
+		const error = await caught(download());
+		expect(error).toMatchObject({ status: 502, body: { cost: 10 } });
+		expect(error.message).toContain('broke off. It may have cost 10 tokens');
+		expect(sent).toHaveLength(2);
 	});
 	it.each([
 		['is too large', { size: 26_300_000 }, {}, 413, '27 MB and 25 MB is'],

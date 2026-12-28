@@ -1,5 +1,5 @@
 import type { CorsairEndpoint } from 'corsair/core';
-import { toFileOutput } from 'corsair/http';
+import { ApiError, toFileOutput } from 'corsair/http';
 import type { z } from 'zod';
 import type { OperationId as Id, Query, Raw } from '../client';
 import { exchange, json, readBytes, refusal, send } from '../client';
@@ -39,6 +39,33 @@ function tooMuch(id: Id, cost: number, maxTokens: number) {
 const NOTHING =
 	'Nothing matched, so nothing was spent. Market keys differ from board to board: a total is over_under in odds.getRaw and in the past, and totals on standard and dutching. coverage.get lists them.';
 
+const spent = (cost: number) =>
+	`It may have cost ${say(cost)} tokens all the same: look at usage.get before you send it again.`;
+/** A call that went out and got no whole answer can have been paid for. Whoever sends it again has to know. */
+async function paying<T>(
+	id: Id,
+	cost: number,
+	call: () => Promise<T>,
+): Promise<T> {
+	try {
+		return await call();
+	} catch (error) {
+		// Below 500 OddsRelay refused it, which is free. 413 is ours, for an answer that is too long.
+		if (
+			!(error instanceof ApiError) ||
+			!cost ||
+			(error.status < 500 && error.status !== 413)
+		)
+			throw error;
+		throw refusal(
+			id,
+			error.status,
+			`${error.body?.message ?? 'the call failed.'} ${spent(cost)}`,
+			{ code: error.body?.code, cost },
+		);
+	}
+}
+
 /** Asks for the price first, which is free, and reads only when it is within the limit. */
 async function priced(
 	id: Id,
@@ -63,7 +90,9 @@ async function priced(
 		);
 	if (quote) return price;
 	if (cost > maxTokens) throw tooMuch(id, cost, maxTokens);
-	const { data, tokens } = await exchange({ id, key, path, query });
+	const { data, tokens } = await paying(id, cost, () =>
+		exchange({ id, key, path, query }),
+	);
 	const empty = Array.isArray(Object(data).data) && !Object(data).data.length;
 	return { ...Object(data), tokens, ...(empty && { note: NOTHING }) };
 }
@@ -141,19 +170,24 @@ const handlers: {
 				`this file has ${Math.ceil(file.size / 1e6)} MB and 25 MB is the most here, so nothing was spent. Download it from the OddsRelay API itself.`,
 			);
 		if (file.cost > maxTokens) throw tooMuch(id, file.cost, maxTokens);
-		const response = await send({
-			id,
-			key,
-			path: `/v2/historical/files/${tier}/${sport}/${day}.csv.gz`,
-			query: { region },
-			timeout: 170_000,
-		});
-		return {
-			...(await toFileOutput(
+		const [bytes, type] = await paying(id, file.cost, async () => {
+			const response = await send({
+				id,
+				key,
+				path: `/v2/historical/files/${tier}/${sport}/${day}.csv.gz`,
+				query: { region },
+				timeout: 170_000,
+			});
+			return [
 				await readBytes(id, response),
 				response.headers.get('Content-Type'),
-				{ filename: `${tier}-${sport}-${day}.csv.gz`, maxBytes: FILE_LIMIT },
-			)),
+			] as const;
+		});
+		return {
+			...(await toFileOutput(bytes, type, {
+				filename: `${tier}-${sport}-${day}.csv.gz`,
+				maxBytes: FILE_LIMIT,
+			})),
 			tokens: { cost: file.cost },
 		};
 	},
@@ -189,13 +223,16 @@ function operation<K extends Id>(
 		}
 		// The schema for this id checked the value; indexing by id widened its type.
 		const checked = input.data as z.output<(typeof inputs)[K]>;
-		const output = outputs[id].safeParse(await handlers[id](ctx.key, checked));
-		if (!output.success)
+		const answer = await handlers[id](ctx.key, checked);
+		const output = outputs[id].safeParse(answer);
+		if (!output.success) {
+			const cost: Raw = Object(Object(answer).tokens).cost;
 			throw refusal(
 				id,
 				502,
-				`the answer has a shape this operation does not know, at ${named(output.error.issues[0]?.path ?? [])}.`,
+				`the answer has a shape this operation does not know, at ${named(output.error.issues[0]?.path ?? [])}.${typeof cost === 'number' && cost ? ` ${spent(cost)}` : ''}`,
 			);
+		}
 		// The same as above.
 		return output.data as Output<K>;
 	};

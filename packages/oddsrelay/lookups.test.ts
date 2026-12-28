@@ -84,6 +84,12 @@ describe('sports.search', () => {
 		const [first] = await find('football');
 		expect(first).toEqual({ key: 'soccer', title: 'All Soccer' });
 	});
+	it('gives no half answer when the list does not end', async () => {
+		answer(...Array.from({ length: 40 }, () => page(rows, 'on')));
+		const error = await caught(api.sports.search({ search: 'curling' }));
+		expect(error).toMatchObject({ status: 502 });
+		expect(error.message).toContain('would miss some');
+	});
 	it('says how many more there are', async () => {
 		answer(
 			page(

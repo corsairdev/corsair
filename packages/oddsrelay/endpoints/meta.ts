@@ -54,7 +54,7 @@ export const meta = {
 		'List the files of past prices, one for each sport and day, with their size and price. Costs no tokens.',
 	),
 	'historical.downloadFile': read(
-		'Download one file of past prices: a sport on one day, every bookmaker and market, as a gzip CSV of up to 25 MB. Spends tokens by its size, in full even when the download breaks off. Nothing is spent when the price is above maxTokens.',
+		'Download one file of past prices: a sport on one day, every bookmaker and market, as a gzip CSV of up to 25 MB. Spends tokens by its size, in full even when the download breaks off. historical.listFiles shows the price, and nothing is spent when it is above maxTokens.',
 	),
 	'usage.get': read(
 		'See the plan of the account, the tokens left and when they reset, and what this API key can read. Costs no tokens.',

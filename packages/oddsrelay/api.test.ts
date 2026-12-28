@@ -116,24 +116,27 @@ spends(
 	60_000,
 );
 
+const past = { sports: ['tennis'], markets: ['h2h'], region: 'uk' as const };
+const nothing = (what: string) =>
+	process.stderr.write(`OddsRelay has no ${what}, so that part was not run.\n`);
+
 spends(
-	'reads prices of the past',
+	'reads the closing prices of a day, and how one event moved',
 	async () => {
-		const when = {
-			sports: ['tennis'],
-			markets: ['h2h'],
-			region: 'uk' as const,
-		};
 		const closing = await api.historical.getClosing({
-			...when,
+			...past,
 			date: day(2),
 			limit: 5,
 		});
 		if (!('data' in closing) || !Array.isArray(closing.data))
 			throw new Error('expected a page');
 		const [event] = closing.data;
+		if (!event) {
+			nothing(`tennis on ${day(2)}`);
+			return;
+		}
 		const changes = await api.historical.getEventOdds({
-			id: event!.id,
+			id: event.id,
 			from: `${day(2)}T00:00:00Z`,
 			to: `${day(2)}T06:00:00Z`,
 			markets: ['h2h'],
@@ -141,20 +144,38 @@ spends(
 			limit: 50,
 		});
 		expect(changes).toHaveProperty('data');
+	},
+	60_000,
+);
+
+spends(
+	'reads the prices at a time in the past',
+	async () => {
 		const then = await api.historical.getOdds({
-			...when,
+			...past,
 			date: `${day(2)}T12:00:00Z`,
 			bookmakers: ['bet365'],
 			limit: 5,
 			maxTokens: 1000,
 		});
 		expect(then).toMatchObject({ meta: { timestamp: expect.any(String) } });
+	},
+	60_000,
+);
+
+spends(
+	'downloads a file whole',
+	async () => {
 		const { data } = await api.historical.listFiles({
 			tier: 'closing',
 			from: day(2),
 			to: day(2),
 		});
-		const small = data.sort((a, b) => a.size - b.size)[0]!;
+		const [small] = data.sort((a, b) => a.size - b.size);
+		if (!small) {
+			nothing(`files of ${day(2)}`);
+			return;
+		}
 		const file = await api.historical.downloadFile({
 			tier: 'closing',
 			sport: small.sport,
