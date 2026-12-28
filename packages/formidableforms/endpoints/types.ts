@@ -552,6 +552,7 @@ export const formidableformsEndpointInputSchemas = {
 		.superRefine((field, ctx) => suits(field, [], ctx)),
 	'fields.update': z
 		.strictObject({
+			form_id: ref.describe('Id or key of the form, from forms.list'),
 			id: ref.describe('Id or key of the field, from fields.list'),
 			type: z
 				.string()
@@ -652,7 +653,7 @@ export const formidableformsEndpointInputSchemas = {
 				.describe('Limits, texts and layout. What you leave out stays'),
 		})
 		.refine(
-			({ id: _, ...rest }) =>
+			({ form_id: _, id: _t, ...rest }) =>
 				Object.values(rest).some((value) => value !== undefined),
 			'Give at least one value to change',
 		),
@@ -1164,10 +1165,12 @@ export const formidableformsEndpointInputSchemas = {
 						.optional()
 						.describe('How to compare. LIKE means contains'),
 					where_val: z
-						.array(z.string())
+						.array(z.string().min(1, 'Formidable drops a rule without a value'))
 						.min(1)
 						.optional()
-						.describe('What to compare with'),
+						.describe(
+							'What to compare with. A rule whose value comes out empty is dropped, for example a placeholder for the user when nobody is logged in, and the view then shows more entries',
+						),
 					empty_msg: z
 						.string()
 						.optional()
@@ -1193,10 +1196,12 @@ export const formidableformsEndpointInputSchemas = {
 							'What to sort by: ids of fields, created_at, updated_at or id. A key of a field does not work here',
 						),
 					order: z
-						.array(z.enum(['ASC', 'DESC']))
+						.array(z.enum(['ASC', 'DESC', 'ASC_numeric', 'DESC_numeric']))
 						.min(1)
 						.optional()
-						.describe('Direction for each entry of order_by'),
+						.describe(
+							'Direction for each entry of order_by. The numeric ones sort the answers as numbers',
+						),
 				})
 				.optional()
 				.describe('Filters, order and pages. What you leave out stays'),
@@ -1213,7 +1218,9 @@ export const formidableformsEndpointInputSchemas = {
 			post_status: z
 				.enum(['publish', 'private'])
 				.optional()
-				.describe('publish opens it to everyone, private closes it'),
+				.describe(
+					'publish opens it to everyone. private closes its own address, but a page that has the view on it still shows it',
+				),
 			content: z
 				.string()
 				.optional()
@@ -1268,10 +1275,12 @@ export const formidableformsEndpointInputSchemas = {
 						.optional()
 						.describe('How to compare. LIKE means contains'),
 					where_val: z
-						.array(z.string())
+						.array(z.string().min(1, 'Formidable drops a rule without a value'))
 						.min(1)
 						.optional()
-						.describe('What to compare with'),
+						.describe(
+							'What to compare with. A rule whose value comes out empty is dropped, for example a placeholder for the user when nobody is logged in, and the view then shows more entries',
+						),
 					empty_msg: z
 						.string()
 						.optional()
@@ -1297,10 +1306,12 @@ export const formidableformsEndpointInputSchemas = {
 							'What to sort by: ids of fields, created_at, updated_at or id. A key of a field does not work here',
 						),
 					order: z
-						.array(z.enum(['ASC', 'DESC']))
+						.array(z.enum(['ASC', 'DESC', 'ASC_numeric', 'DESC_numeric']))
 						.min(1)
 						.optional()
-						.describe('Direction for each entry of order_by'),
+						.describe(
+							'Direction for each entry of order_by. The numeric ones sort the answers as numbers',
+						),
 				})
 				.optional()
 				.describe('Filters, order and pages. What you leave out stays'),

@@ -37,6 +37,8 @@ Sending a form runs its emails and other actions. Entries cannot be created or c
 
 Two changes at the same moment can undo each other in Formidable. Send changes one after another, wait for each answer, and leave the form builder closed meanwhile.
 
+If the WordPress user may not save unfiltered HTML (site administrators in a multisite network, or a site that switches it off), WordPress takes scripts and other special HTML out of the whole form when its options change, and out of a field with each change to it.
+
 Dates are in UTC.
 
 Formidable Forms has no signed webhooks, so this plugin has no events.

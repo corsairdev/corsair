@@ -541,18 +541,19 @@ await corsair.formidableforms.api.fields.list({ form_id: 'bread-order' });
 
 `fields.update`
 
-Changes a field. What you leave out stays, but a list of choices replaces the old one. Entries keep what people answered. Visitors of a page with this form see the change at once.
+Changes a field. What you leave out stays, but a list of choices replaces the old one. Entries keep what people answered. Choices with pictures, limits or an "Other" answer can only be changed in WordPress. Visitors of a page with this form see the change at once. If the WordPress user may not save unfiltered HTML, WordPress also takes scripts and other special HTML out of the rest of the field.
 
 **Risk:** `destructive`
 
 ```ts
-await corsair.formidableforms.api.fields.update({ id: 'abc123', description: 'We bake it on Fridays.' });
+await corsair.formidableforms.api.fields.update({ form_id: 'bread-order', id: 'abc123', description: 'We bake it on Fridays.' });
 ```
 
 **Input**
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
+| `form_id` | `number \| string` | Yes | Id or key of the form, from forms.list |
 | `id` | `number \| string` | Yes | Id or key of the field, from fields.list |
 | `type` | `string` | No | A new type for the field. Settings the new type does not have go away |
 | `name` | `string` | No | Name above the field |
@@ -623,7 +624,7 @@ await corsair.formidableforms.api.fields.update({ id: 'abc123', description: 'We
 
 `formActions.create`
 
-Adds an email, a confirmation or an action of an add-on to a form. It runs each time someone sends the form, starting at once unless post_status is draft. The first confirmation of a form, even a draft, switches off the text or address in the settings of the form. Visitors then read a standard text until a confirmation is on.
+Adds an email, a confirmation or an action of an add-on to a form. It runs each time someone sends the form, starting at once unless post_status is draft. The first confirmation of a form, even a draft, switches off the text or address in the settings of the form. Visitors then read a standard text until a confirmation is on. A draft or a form in the trash that still has such a text of its own is refused, because Formidable would publish it.
 
 **Risk:** `destructive`
 
@@ -724,7 +725,7 @@ await corsair.formidableforms.api.formActions.delete({ id: 900062 });
 
 `formActions.get`
 
-Gives one action with its settings. Of actions of add-ons, logins and keys are left out, groups of settings show as (hidden), and of an address they send to only the host is shown.
+Gives one action with its settings. Of actions of add-ons, logins and keys are left out, groups of settings show as (hidden), and of an address only the host is shown.
 
 **Risk:** `read`
 
@@ -761,7 +762,7 @@ await corsair.formidableforms.api.formActions.get({ id: 62 });
 
 `formActions.list`
 
-Lists what a form does when someone sends it: emails, confirmations and actions of add-ons. Of actions of add-ons, logins and keys are left out, groups of settings show as (hidden), and of an address they send to only the host is shown.
+Lists what a form does when someone sends it: emails, confirmations and actions of add-ons. Of actions of add-ons, logins and keys are left out, groups of settings show as (hidden), and of an address only the host is shown.
 
 **Risk:** `read`
 
@@ -1096,7 +1097,7 @@ await corsair.formidableforms.api.forms.getHtml({ id: 'bread-order' });
 
 `forms.list`
 
-Lists the forms, the newest first. Forms in the trash and templates are not in it.
+Lists the forms, the newest first. Forms in the trash and templates are not in it. The hidden forms behind repeaters are, and those belong to another form, so leave them in place.
 
 **Risk:** `read`
 
@@ -1146,7 +1147,7 @@ await corsair.formidableforms.api.forms.list({});
 
 `forms.trash`
 
-Puts a form in the trash, so it no longer shows on pages. Its entries stay. forms.update with a status brings it back. WordPress can empty this trash after a while.
+Puts a form in the trash, so it no longer shows on pages. forms.update with a status brings it back, with its entries. After 30 days Formidable deletes it for good with all its entries, or at its next daily clean-up when the site has its trash switched off.
 
 **Risk:** `destructive`
 
@@ -1187,7 +1188,7 @@ await corsair.formidableforms.api.forms.trash({ id: 'bread-order' });
 
 `forms.update`
 
-Changes the name, the texts or the settings of a form. What you leave out stays. A form in the trash comes back with the status published or draft. Visitors of a page with this form see the change at once.
+Changes the name, the texts or the settings of a form. What you leave out stays. A form in the trash comes back with the status published or draft. Visitors of a page with this form see the change at once. If the WordPress user may not save unfiltered HTML, WordPress also takes scripts and other special HTML out of the rest of the form when options are given.
 
 **Risk:** `destructive`
 
@@ -1404,7 +1405,7 @@ await corsair.formidableforms.api.payments.list({});
 
 `payments.refund`
 
-Pays a payment back in full through Stripe, Square or PayPal. Emails and other actions that are set for a refunded payment run as well.
+Pays a payment back in full through Stripe, Square or PayPal. A subscription it belongs to goes on: subscriptions.cancel ends that. Emails and other actions that are set for a refunded payment run as well.
 
 **Risk:** `destructive` · **Irreversible**
 
@@ -1599,7 +1600,7 @@ Changes the name or the looks of a style. What you leave out stays. Every form w
 
 ```ts
 await corsair.formidableforms.api.styles.update({
-	id: 'default',
+	id: 'abc123',
 	post_content: { submit_bg_color: 'B5651D' },
 });
 ```
@@ -1869,7 +1870,7 @@ await corsair.formidableforms.api.views.create({
   empty_msg?: string,
   page_size?: number,
   order_by?: string[],
-  order?: (ASC | DESC)[]
+  order?: (ASC | DESC | ASC_numeric | DESC_numeric)[]
 }
 ```
 </Accordion>
@@ -2021,7 +2022,7 @@ await corsair.formidableforms.api.views.update({ id: 900042, post_status: 'priva
 |------|------|----------|-------------|
 | `id` | `number \| string` | Yes | Id of the view, from views.list |
 | `title` | `string` | No | Title of the view |
-| `post_status` | `publish \| private` | No | publish opens it to everyone, private closes it |
+| `post_status` | `publish \| private` | No | publish opens it to everyone. private closes its own address, but a page that has the view on it still shows it |
 | `content` | `string` | No | What is shown for each entry. For the type all this is HTML with the keys of fields in square brackets. For grid and table it is a JSON list of boxes, such as [&#123;"box":1,"name":"City","content":"[city]"&#125;] |
 | `before_content` | `string` | No | HTML once before the entries, for the type all |
 | `after_content` | `string` | No | HTML once after the entries, for the type all |
@@ -2040,7 +2041,7 @@ await corsair.formidableforms.api.views.update({ id: 900042, post_status: 'priva
   empty_msg?: string,
   page_size?: number,
   order_by?: string[],
-  order?: (ASC | DESC)[]
+  order?: (ASC | DESC | ASC_numeric | DESC_numeric)[]
 }
 ```
 </Accordion>

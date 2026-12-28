@@ -17,7 +17,7 @@ export const routes = {
 		mixed: true,
 		riskLevel: 'read',
 		description:
-			'Lists the forms, the newest first. Forms in the trash and templates are not in it.',
+			'Lists the forms, the newest first. Forms in the trash and templates are not in it. The hidden forms behind repeaters are, and those belong to another form, so leave them in place.',
 	},
 	'forms.get': {
 		method: 'GET',
@@ -52,7 +52,7 @@ export const routes = {
 		mixed: true,
 		riskLevel: 'destructive',
 		description:
-			'Changes the name, the texts or the settings of a form. What you leave out stays. A form in the trash comes back with the status published or draft. Visitors of a page with this form see the change at once.',
+			'Changes the name, the texts or the settings of a form. What you leave out stays. A form in the trash comes back with the status published or draft. Visitors of a page with this form see the change at once. If the WordPress user may not save unfiltered HTML, WordPress also takes scripts and other special HTML out of the rest of the form when options are given.',
 	},
 	'forms.trash': {
 		method: 'POST',
@@ -61,7 +61,7 @@ export const routes = {
 		mixed: true,
 		riskLevel: 'destructive',
 		description:
-			'Puts a form in the trash, so it no longer shows on pages. Its entries stay. forms.update with a status brings it back. WordPress can empty this trash after a while.',
+			'Puts a form in the trash, so it no longer shows on pages. forms.update with a status brings it back, with its entries. After 30 days Formidable deletes it for good with all its entries, or at its next daily clean-up when the site has its trash switched off.',
 	},
 	'forms.delete': {
 		method: 'POST',
@@ -98,7 +98,7 @@ export const routes = {
 		mixed: true,
 		riskLevel: 'destructive',
 		description:
-			'Changes a field. What you leave out stays, but a list of choices replaces the old one. Entries keep what people answered. Visitors of a page with this form see the change at once.',
+			'Changes a field. What you leave out stays, but a list of choices replaces the old one. Entries keep what people answered. Choices with pictures, limits or an "Other" answer can only be changed in WordPress. Visitors of a page with this form see the change at once. If the WordPress user may not save unfiltered HTML, WordPress also takes scripts and other special HTML out of the rest of the field.',
 	},
 	'fields.delete': {
 		method: 'POST',
@@ -164,7 +164,7 @@ export const routes = {
 		mixed: true,
 		riskLevel: 'read',
 		description:
-			'Lists what a form does when someone sends it: emails, confirmations and actions of add-ons. Of actions of add-ons, logins and keys are left out, groups of settings show as (hidden), and of an address they send to only the host is shown.',
+			'Lists what a form does when someone sends it: emails, confirmations and actions of add-ons. Of actions of add-ons, logins and keys are left out, groups of settings show as (hidden), and of an address only the host is shown.',
 	},
 	'formActions.get': {
 		method: 'GET',
@@ -173,7 +173,7 @@ export const routes = {
 		mixed: true,
 		riskLevel: 'read',
 		description:
-			'Gives one action with its settings. Of actions of add-ons, logins and keys are left out, groups of settings show as (hidden), and of an address they send to only the host is shown.',
+			'Gives one action with its settings. Of actions of add-ons, logins and keys are left out, groups of settings show as (hidden), and of an address only the host is shown.',
 	},
 	'formActions.create': {
 		method: 'POST',
@@ -182,7 +182,7 @@ export const routes = {
 		mixed: true,
 		riskLevel: 'destructive',
 		description:
-			'Adds an email, a confirmation or an action of an add-on to a form. It runs each time someone sends the form, starting at once unless post_status is draft. The first confirmation of a form, even a draft, switches off the text or address in the settings of the form. Visitors then read a standard text until a confirmation is on.',
+			'Adds an email, a confirmation or an action of an add-on to a form. It runs each time someone sends the form, starting at once unless post_status is draft. The first confirmation of a form, even a draft, switches off the text or address in the settings of the form. Visitors then read a standard text until a confirmation is on. A draft or a form in the trash that still has such a text of its own is refused, because Formidable would publish it.',
 	},
 	'formActions.update': {
 		method: 'POST',
@@ -255,7 +255,7 @@ export const routes = {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
-			'Pays a payment back in full through Stripe, Square or PayPal. Emails and other actions that are set for a refunded payment run as well.',
+			'Pays a payment back in full through Stripe, Square or PayPal. A subscription it belongs to goes on: subscriptions.cancel ends that. Emails and other actions that are set for a refunded payment run as well.',
 	},
 	'payments.delete': {
 		method: 'POST',

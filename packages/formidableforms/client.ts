@@ -9,6 +9,8 @@ type Id = keyof typeof routes;
 type Args = Record<string, Raw>;
 
 const NOT_THERE = 'there is no';
+const UNCHANGED =
+	'nothing was changed. Formidable also says this when everything was like that already';
 const SAYS: Record<string, string> = {
 	rest_no_route:
 		'the site does not have the Abilities API. It needs WordPress 6.9 or later',
@@ -29,6 +31,8 @@ const SAYS: Record<string, string> = {
 	frm_subscription_not_found: `${NOT_THERE} subscription with this id`,
 	frm_payment_refund_failed:
 		'the payment service did not confirm the refund. Look at the payment there',
+	frm_form_update_failed: UNCHANGED,
+	frm_field_update_failed: UNCHANGED,
 	frm_subscription_cancel_failed:
 		'the payment service did not confirm it. Look at the subscription there',
 };
@@ -50,7 +54,7 @@ function problem(status: number, body: Raw, id: string): Problem {
 	const own = Object.hasOwn(SAYS, String(code)) ? SAYS[code] : undefined;
 	const text =
 		status >= 300 && status < 400
-			? 'the site sends calls on to another address. Use the exact address it opens at, with or without www'
+			? 'the site sends calls on to another address. Use the exact address it opens at, with or without www. Its permalinks must not be set to Plain'
 			: status === 401
 				? 'WordPress did not accept the credentials. They are a username and an application password of that user'
 				: status === 403
@@ -139,9 +143,102 @@ const digits = (values: Raw) =>
 		]),
 	);
 
-function field({ placeholder, field_options, ...rest }: Args): Args {
-	if (placeholder === undefined) return { ...rest, field_options };
-	return { ...rest, field_options: { ...Object(field_options), placeholder } };
+/** Formidable takes one level of backslashes out of everything it saves. */
+function slashed(value: Raw): Raw {
+	if (typeof value === 'string') return value.replaceAll('\\', '\\\\');
+	if (Array.isArray(value)) return value.map(slashed);
+	if (!value || typeof value !== 'object') return value;
+	return Object.fromEntries(
+		Object.entries(value).map(([name, one]) => [name, slashed(one)]),
+	);
+}
+const hasSlash = (value: Raw) =>
+	Boolean(JSON.stringify(value)?.includes('\\\\'));
+
+/** With each change it saves the other settings again. Those with a backslash are sent along, so they keep it. */
+function withKept(stored: Raw, given: Raw): Raw {
+	const kept = Object.entries(Object(stored)).filter(([, value]) =>
+		hasSlash(value),
+	);
+	if (!given && !kept.length) return undefined;
+	return slashed({ ...Object.fromEntries(kept), ...Object(given) });
+}
+/** The same for the name of a record. */
+const nameKept = (stored: Raw, given: Raw) =>
+	slashed(given ?? (hasSlash(stored) ? stored : undefined));
+
+async function changeForm(
+	{ options, ...rest }: Args,
+	site: Site,
+): Promise<Args> {
+	const change: Args = Object(slashed(digits(rest)));
+	if (!options) return change;
+	const now = Object(await site.ask('forms.get', { id: rest.id }));
+	return {
+		...change,
+		// Without a status, new settings would publish a draft and bring a form back from the trash.
+		status: rest.status ?? now.status,
+		options: withKept(now.options, digits(options)),
+	};
+}
+
+/** Formidable's own form builder marks a new form like this. Without the mark, the first confirmation publishes a draft. */
+const newOptions = (options: Raw) =>
+	Object.keys(Object(options)).some((name) =>
+		/^(success_|show_form$)/.test(name),
+	)
+		? digits(options)
+		: { on_submit_migrated: 1, ...Object(digits(options)) };
+
+const withPlaceholder = ({
+	placeholder,
+	field_options,
+	...rest
+}: Args): Args => ({
+	...rest,
+	field_options:
+		placeholder === undefined
+			? field_options
+			: { ...Object(field_options), placeholder },
+});
+const field = (args: Args): Args => Object(slashed(withPlaceholder(args)));
+
+const isSet = (value: Raw) => Boolean(value) && value !== '0';
+async function changeField(
+	{ form_id, ...args }: Args,
+	site: Site,
+): Promise<Args> {
+	const fields = Object.values(
+		Object(await site.ask('fields.list', { form_id })),
+	);
+	const now = fields
+		.map(Object)
+		.find(
+			(row) => String(row.id) === String(args.id) || row.field_key === args.id,
+		);
+	if (!now) throw site.fail('the form has no field with this id or key');
+	const { field_options, options, ...rest } = withPlaceholder(args);
+	const old = Object.entries(Object(options && now.options));
+	if (
+		old.some(([name, choice]) => {
+			const { image, limit } = Object(choice);
+			return name.startsWith('other_') || isSet(image) || isSet(limit);
+		})
+	)
+		throw site.fail(
+			'its choices have pictures, limits or an "Other" answer, which would be lost. Change them in the form builder',
+		);
+	// Formidable turns this on for a new field only. Without it, entries hold the label.
+	const apart =
+		Array.isArray(options) &&
+		options.some(({ label, value }) => value !== undefined && value !== label);
+	const given = apart
+		? { separate_value: 1, ...Object(field_options) }
+		: field_options;
+	return {
+		...Object(slashed({ ...rest, options })),
+		field_options: withKept(now.field_options, given),
+	};
 }
 
 function action(args: Args, site: Site): Args {
@@ -182,17 +279,23 @@ const PREPARE: Partial<
 > = {
 	'forms.getHtml': (args) => ({ ...args, return: 'html' }),
 	'forms.create': ({ options, fields, ...rest }) => ({
-		...rest,
-		options: digits(options),
+		...Object(slashed(rest)),
+		options: slashed(newOptions(options)),
 		fields: Array.isArray(fields) ? fields.map(field) : undefined,
 	}),
-	'forms.update': ({ options, ...rest }) => ({
-		...Object(digits(rest)),
-		options: digits(options),
-	}),
-	'forms.trash': (args) => ({ ...args, status: 'trash' }),
+	'forms.update': changeForm,
+	// Without the time, the next daily clean-up deletes the form and its entries for good.
+	'forms.trash': ({ id }, site) =>
+		changeForm(
+			{
+				id,
+				status: 'trash',
+				options: { trash_time: Math.floor(Date.now() / 1000) },
+			},
+			site,
+		),
 	'fields.create': field,
-	'fields.update': field,
+	'fields.update': changeField,
 	'entries.list': async ({ status, ...rest }, site) => {
 		if (
 			rest.search !== undefined &&
@@ -203,27 +306,68 @@ const PREPARE: Partial<
 			);
 		return { ...rest, is_draft: STATUS[String(status)] };
 	},
-	'formActions.create': action,
-	'formActions.update': action,
-	'styles.update': async (args, site) => {
-		// Formidable stores a setting it does not have, and nothing changes.
-		const { post_content } = Object(
-			await site.ask('styles.get', { id: args.id }),
+	'formActions.create': async (args, site) => {
+		const sent = Object(slashed(action(args, site)));
+		if (args.type !== 'on_submit') return sent;
+		const { status, options } = Object(
+			await site.ask('forms.get', { id: args.form_id }),
 		);
-		const strange = Object.keys(Object(args.post_content)).find(
-			(name) => !Object.hasOwn(Object(post_content), name),
+		// Formidable then saves the form as well, as published and without its backslashes.
+		const { on_submit_migrated } = Object(options);
+		if (
+			!isSet(on_submit_migrated) &&
+			(status !== 'published' || hasSlash(options))
+		)
+			throw site.fail(
+				'this would publish the draft or damage its settings, because its text after sending is still in the form. Change that with options in forms.update',
+			);
+		return sent;
+	},
+	'formActions.update': async (args, site) => {
+		const sent = action(args, site);
+		const now = Object(await site.ask('formActions.get', { id: args.id }));
+		return {
+			...sent,
+			post_title: nameKept(now.post_title, sent.post_title),
+			post_content: withKept(now.post_content, sent.post_content),
+		};
+	},
+	'styles.update': async ({ id, name, post_content }, site) => {
+		// Formidable stores a setting it does not have, and nothing changes.
+		const now = Object(await site.ask('styles.get', { id }));
+		const strange = Object.keys(Object(post_content)).find(
+			(setting) => !Object.hasOwn(Object(now.post_content), setting),
 		);
 		if (strange !== undefined)
 			throw site.fail(
 				'the style does not have one of these settings. styles.get shows the ones it has',
 			);
-		return args;
+		return {
+			id,
+			name: nameKept(now.name, name),
+			post_content: withKept(now.post_content, post_content),
+		};
 	},
 	'stats.get': ({ field_ids, ...rest }) => ({
 		...rest,
 		field_id: Array.isArray(field_ids) ? field_ids.join(',') : undefined,
 	}),
 	'views.create': (args) => ({ ...args, status: 'private' }),
+	'views.update': async (args, site) => {
+		if (!Object(args.options).where) return args;
+		const { options } = Object(await site.ask('views.get', { id: args.id }));
+		const { where_or, where_group, where_group_or } = Object(options);
+		// These stay when the rules change, and would then join the wrong ones.
+		if (
+			[where_or, where_group, where_group_or].some((list) =>
+				Object.values(Object(list)).some(isSet),
+			)
+		)
+			throw site.fail(
+				'the filters of this view are joined with "or" or in groups. Change them in WordPress',
+			);
+		return args;
+	},
 };
 
 /** An action of an add-on can hold a login, and an address that works like a password. */
@@ -239,20 +383,21 @@ function withoutSecrets(row: Args): Args {
 		]);
 	return { ...row, post_content: Object.fromEntries(open) };
 }
+/** Also apiKey and clientsecret, and access_key_id. */
 const SECRET =
-	/(^|_)(key|auth|authorization|bearer|pass|password|secret|token|credentials?|headers?)$/i;
+	/(key|auth|authorization|bearer|pass|password|passwd|pwd|secret|token|signature|credentials?|headers?)(_?id|_?\d+)?$/i;
 /** Every type of action has these: when it runs. */
 const OPEN = new Set(['event', 'conditions']);
 /** A setting of an add-on. What is inside a group of them is unknown, a login for example, so it is not shown. */
 function plain(name: string, value: Raw) {
 	if (value && typeof value === 'object') return HIDDEN;
-	return /(^|_)url$/i.test(name) ? host(value) : value;
+	if (typeof value !== 'string' || !value) return value;
+	if (/(url|webhook|endpoint)$/i.test(name)) return host(value);
+	return value.replace(/[a-z][a-z0-9+.-]*:\/\/\S+/gi, host);
 }
 /** The path is always hidden, so it does not matter how a parser would read it. */
-function host(value: Raw) {
-	if (typeof value !== 'string' || !value) return value;
-	return URL.canParse(value) ? `${new URL(value).origin}/${HIDDEN}` : HIDDEN;
-}
+const host = (address: string) =>
+	URL.canParse(address) ? `${new URL(address).origin}/${HIDDEN}` : HIDDEN;
 
 function tidyRow(id: Id, reply: Raw): Raw {
 	// Anything else is refused by the schema of the reply.

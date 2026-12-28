@@ -158,6 +158,8 @@ it('says what the site is missing', async () => {
 
 it('explains what the site refused, without its words', async () => {
 	const change = { id: 7, name: 'Rolls' };
+	const same =
+		'Formidable also says this when everything was like that already';
 	for (const [id, args, ability, reply, words] of [
 		[
 			'forms.get',
@@ -195,7 +197,7 @@ it('explains what the site refused, without its words', async () => {
 				status: 301,
 				headers: { Location: 'https://other.example' },
 			}),
-			'with or without www',
+			'must not be set to Plain',
 		],
 		[
 			'forms.list',
@@ -231,6 +233,13 @@ it('explains what the site refused, without its words', async () => {
 			'cancel-subscription',
 			refusal(500, 'frm_subscription_cancel_failed'),
 			'Check the outcome before retrying',
+		],
+		[
+			'forms.update',
+			change,
+			'update-form',
+			refusal(500, 'frm_form_update_failed'),
+			same,
 		],
 		[
 			'forms.update',
@@ -358,7 +367,6 @@ it('searches in entries only where the site can', async () => {
 it('puts what was given where Formidable looks for it', async () => {
 	site({
 		'create-form': DONE,
-		'update-form': DONE,
 		'create-field': DONE,
 		'get-form': { renderedHtml: '' },
 		'get-stats': {},
@@ -367,7 +375,7 @@ it('puts what was given where Formidable looks for it', async () => {
 	await call('forms.create', {
 		name: 'x',
 		logged_in: false,
-		options: { show_form: true, custom_style: 1 },
+		options: { custom_style: 1, ajax_submit: false },
 		fields: [
 			{ type: 'text', placeholder: 'a', field_options: { max: 5 } },
 			{ type: 'text' },
@@ -376,7 +384,7 @@ it('puts what was given where Formidable looks for it', async () => {
 	expect(last()[1]).toEqual({
 		name: 'x',
 		logged_in: false,
-		options: { show_form: 1, custom_style: 1 },
+		options: { on_submit_migrated: 1, custom_style: 1, ajax_submit: 0 },
 		fields: [
 			{ type: 'text', field_options: { max: 5, placeholder: 'a' } },
 			{ type: 'text' },
@@ -388,8 +396,9 @@ it('puts what was given where Formidable looks for it', async () => {
 		type: 'text',
 		field_options: { placeholder: '' },
 	});
-	await call('forms.trash', { id: 7 });
-	expect(last()).toEqual(['update-form', { id: 7, status: 'trash' }]);
+	// Formidable would move this text into a confirmation later. The mark would keep it from that.
+	await call('forms.create', { name: 'x', options: { success_msg: 'Thanks' } });
+	expect(last()[1]).toEqual({ name: 'x', options: { success_msg: 'Thanks' } });
 	await call('forms.getHtml', { id: 7 });
 	expect(last()).toEqual([
 		'get-form',
@@ -406,7 +415,15 @@ it('puts what was given where Formidable looks for it', async () => {
 });
 
 it('packs the settings of an action and leaves the others alone', async () => {
-	site({ 'create-form-action': DONE, 'update-form-action': DONE });
+	site({
+		'create-form-action': DONE,
+		'get-form-action': {
+			...DONE,
+			post_title: 'Copy',
+			post_content: { email_to: '[mail]' },
+		},
+		'update-form-action': DONE,
+	});
 	await call('formActions.create', {
 		form_id: 7,
 		type: 'email',
@@ -475,6 +492,30 @@ it('keeps the logins and addresses of add-ons to itself', async () => {
 			call('formActions.update', { id: 4, post_status: 'draft' }),
 		).resolves.toEqual(open);
 	}
+	for (const [name, value, shown] of [
+		['webhook', 'https://hooks.example.org/T0/B0/secret', hidden],
+		['endpoint', 'hooks.example.org/secret', '(hidden)'],
+		['callback', 'https://hooks.example.org/secret', hidden],
+		[
+			'note',
+			'Send to https://robin:secret@hooks.example.org/a?b=secret now',
+			`Send to ${hidden} now`,
+		],
+		['list_id', '42', '42'],
+		...[
+			'apikey',
+			'apiKey',
+			'clientSecret',
+			'accessToken',
+			'access_key_id',
+			'mc_api_key2',
+		].map((name) => [name, 'secret', undefined]),
+	] as [string, string, string | undefined][]) {
+		site({ 'get-form-action': action('api', { [name]: value }) });
+		await expect(call('formActions.get', { id: 4 })).resolves.toEqual(
+			action('api', shown === undefined ? {} : { [name]: shown }),
+		);
+	}
 	// What was hidden is never saved back over the real address.
 	site({ 'update-form-action': DONE });
 	expect(
@@ -522,6 +563,243 @@ it('changes a style only by settings it has', async () => {
 	expect(names()).toEqual(['get-style']);
 });
 
+it('keeps a draft a draft and trash in the trash', async () => {
+	for (const status of ['draft', 'trash', 'published']) {
+		site({
+			'get-form': { id: 7, status, options: { submit_value: 'Send' } },
+			'update-form': DONE,
+		});
+		await call('forms.update', {
+			id: 7,
+			options: { submit_value: 'Go', show_title: false },
+		});
+		expect(last()).toEqual([
+			'update-form',
+			{ id: 7, status, options: { submit_value: 'Go', show_title: 0 } },
+		]);
+	}
+	await call('forms.update', {
+		id: 7,
+		status: 'draft',
+		options: { submit_value: 'Go' },
+	});
+	expect(last()[1]).toEqual({
+		id: 7,
+		status: 'draft',
+		options: { submit_value: 'Go' },
+	});
+	await call('forms.update', { id: 7, name: 'Rolls' });
+	expect(names().slice(-2)).toEqual(['update-form', 'update-form']);
+	// The daily clean-up goes by this time, and deletes a form without it at once.
+	await call('forms.trash', { id: 7 });
+	const [, { options, ...rest }] = last();
+	expect(rest).toEqual({ id: 7, status: 'trash' });
+	expect(Math.abs(options.trash_time - Date.now() / 1000)).toBeLessThan(5);
+});
+
+it('adds a first confirmation only where that publishes nothing', async () => {
+	const thanks = { form_id: 7, type: 'on_submit', success_msg: 'Thanks' };
+	for (const [form, ok] of [
+		[{ status: 'published', options: {} }, true],
+		[{ status: 'draft', options: { on_submit_migrated: 1 } }, true],
+		[{ status: 'draft', options: { on_submit_migrated: '0' } }, false],
+		[{ status: 'trash', options: {} }, false],
+		[{ status: 'published', options: { form_class: 'a\\b' } }, false],
+	] as const) {
+		site({ 'get-form': form, 'create-form-action': DONE });
+		expect(await status('formActions.create', thanks)).toBe(
+			ok ? 'no failure' : 400,
+		);
+		expect(names()).toEqual(
+			ok ? ['get-form', 'create-form-action'] : ['get-form'],
+		);
+	}
+});
+
+it('keeps the backslashes of what it changes and of the rest', async () => {
+	const css = '.a:before{content:"\\201C"}';
+	const twice = '.a:before{content:"\\\\201C"}';
+	const kept = { deep: [css, { css }], plain: 'x' };
+	const sent = { deep: [twice, { css: twice }] };
+	site({
+		'get-form': {
+			status: 'draft',
+			options: { before_html: css, form_class: 'x', ...kept },
+		},
+		'list-fields': {
+			loaf: {
+				id: 12,
+				field_key: 'loaf',
+				field_options: { custom_html: css, ...kept },
+			},
+		},
+		'get-form-action': {
+			post_title: css,
+			post_content: { email_message: css, ...kept },
+		},
+		'get-style': {
+			name: css,
+			post_content: { custom_css: css, submit_bg_color: 'fff' },
+		},
+		'create-form': DONE,
+		'update-form': DONE,
+		'create-field': DONE,
+		'update-field': DONE,
+		'create-form-action': DONE,
+		'update-form-action': DONE,
+		'update-style': DONE,
+	});
+	for (const [id, args, input] of [
+		[
+			'forms.create',
+			{
+				name: css,
+				options: { show_form: true },
+				fields: [{ type: 'text', name: css }],
+			},
+			{
+				name: twice,
+				options: { show_form: 1 },
+				fields: [{ type: 'text', name: twice }],
+			},
+		],
+		[
+			'forms.update',
+			{ id: 7, options: { success_msg: css } },
+			{
+				id: 7,
+				status: 'draft',
+				options: { before_html: twice, ...sent, success_msg: twice },
+			},
+		],
+		[
+			'fields.create',
+			{ form_id: 7, type: 'text', placeholder: css },
+			{ form_id: 7, type: 'text', field_options: { placeholder: twice } },
+		],
+		[
+			'fields.update',
+			{ form_id: 7, id: 'loaf', name: 'Bread' },
+			{
+				id: 'loaf',
+				name: 'Bread',
+				field_options: { custom_html: twice, ...sent },
+			},
+		],
+		[
+			'formActions.create',
+			{ form_id: 7, type: 'email', email_message: css },
+			{ form_id: 7, type: 'email', post_content: { email_message: twice } },
+		],
+		[
+			'formActions.update',
+			{ id: 4, post_status: 'draft' },
+			{
+				id: 4,
+				post_status: 'draft',
+				post_title: twice,
+				post_content: { email_message: twice, ...sent },
+			},
+		],
+		[
+			'formActions.update',
+			{ id: 4, post_title: 'Mail', email_message: 'x' },
+			{
+				id: 4,
+				post_title: 'Mail',
+				post_content: { email_message: 'x', ...sent },
+			},
+		],
+		[
+			'styles.update',
+			{ id: 48, post_content: { submit_bg_color: '000' } },
+			{
+				id: 48,
+				name: twice,
+				post_content: { custom_css: twice, submit_bg_color: '000' },
+			},
+		],
+	] as [Id, object, Input][]) {
+		await call(id, args);
+		expect(last()[1]).toEqual(input);
+	}
+});
+
+it('changes choices only where nothing else hangs on them', async () => {
+	const rye = { label: 'Rye', value: 'Rye' };
+	const own = [{ label: 'Rye bread', value: 'rye' }];
+	const change = (more: object) => ({ form_id: 7, id: 12, ...more });
+	for (const [options, ok] of [
+		[[{ ...rye, image: 0, limit: '' }, 'Wheat'], true],
+		[[{ ...rye, image: 77 }], false],
+		[[{ ...rye, limit: '3' }], false],
+		[{ 0: rye, other_1: 'Other' }, false],
+	] as const) {
+		site({
+			'list-fields': {
+				loaf: { id: 12, field_key: 'loaf', options, field_options: {} },
+			},
+			'update-field': DONE,
+		});
+		expect(await status('fields.update', change({ options: [rye] }))).toBe(
+			ok ? 'no failure' : 400,
+		);
+		if (ok) expect(last()[1]).toEqual({ id: 12, options: [rye] });
+		else expect(names()).toEqual(['list-fields']);
+		// Everything else can change.
+		await call('fields.update', change({ name: 'Bread' }));
+		expect(last()[1]).toEqual({ id: 12, name: 'Bread' });
+	}
+	site({
+		'list-fields': { loaf: { id: 12, field_key: 'loaf', options: [] } },
+		'update-field': DONE,
+	});
+	// Without this switch, entries hold the label.
+	await call('fields.update', change({ options: own }));
+	expect(last()[1]).toEqual({
+		id: 12,
+		options: own,
+		field_options: { separate_value: 1 },
+	});
+	await call(
+		'fields.update',
+		change({ options: own, field_options: { separate_value: false } }),
+	);
+	expect(last()[1]).toEqual({
+		id: 12,
+		options: own,
+		field_options: { separate_value: false },
+	});
+	expect(
+		await fails('fields.update', { form_id: 7, id: 13, name: 'x' }),
+	).toContain('no field with this id or key');
+	expect(last()[0]).toBe('list-fields');
+});
+
+it('changes the filters of a view only when they stand alone', async () => {
+	const options = { where: ['12'], where_is: ['='], where_val: ['x'] };
+	for (const [old, ok] of [
+		[{}, true],
+		[{ where_or: ['0', ''], where_group: { 0: 0 } }, true],
+		[{ where_or: ['1'] }, false],
+		[{ where_group: { 0: '2' } }, false],
+		[{ where_group_or: [1] }, false],
+	] as const) {
+		site({ 'get-view': { id: 4, options: old }, 'update-view': DONE });
+		expect(await status('views.update', { id: 4, options })).toBe(
+			ok ? 'no failure' : 400,
+		);
+		expect(last()[0]).toBe(ok ? 'update-view' : 'get-view');
+		await call('views.update', { id: 4, options: { page_size: 5 } });
+		// Without rules there is nothing to look up.
+		expect(names().filter((name) => name === 'get-view')).toHaveLength(1);
+		expect(last()).toEqual([
+			'update-view',
+			{ id: 4, options: { page_size: 5 } },
+		]);
+	}
+});
+
 it('gives an error a status only when nothing ran', async () => {
 	const style = [
 		'styles.update',
@@ -567,7 +845,8 @@ it('gives the preview address of a form as one that opens', async () => {
 it('refuses what Formidable would take and get wrong', () => {
 	const refused: [Id, object][] = [
 		['forms.update', { id: 7 }],
-		['fields.update', { id: 7 }],
+		['fields.update', { form_id: 7, id: 7 }],
+		['fields.update', { id: 7, name: 'x' }],
 		['formActions.update', { id: 7 }],
 		['styles.update', { id: 7 }],
 		['styles.update', { id: 7, post_content: {} }],
@@ -607,6 +886,10 @@ it('refuses what Formidable would take and get wrong', () => {
 		['views.update', { id: 7, options: { where: ['12'], where_is: ['='] } }],
 		[
 			'views.update',
+			{ id: 7, options: { where: ['12'], where_is: ['='], where_val: [''] } },
+		],
+		[
+			'views.update',
 			{ id: 7, options: { order_by: ['12', 'id'], order: ['ASC'] } },
 		],
 		[
@@ -637,7 +920,7 @@ it('refuses what Formidable would take and get wrong', () => {
 					where_is: ['='],
 					where_val: ['x'],
 					order_by: ['id'],
-					order: ['ASC'],
+					order: ['ASC_numeric'],
 				},
 			},
 		],
