@@ -103,15 +103,18 @@ export function formidableforms<const T extends FormidableFormsPluginOptions>(
 			const fallback =
 				ctx.tenantId === 'default' && ctx.hasExplicitAccount === false;
 			if (source !== 'endpoint') return '';
-			const stored = {
-				siteUrl: await storedValue(() => ctx.keys?.get_site_url?.()),
-				username: await storedValue(() => ctx.keys?.get_username?.()),
-				key: await storedValue(() => ctx.keys?.get_api_key?.()),
-			};
+			// Asked for together, these share one read, so a reconnect in between cannot mix two logins.
+			const read = await Promise.all([
+				storedValue(() => ctx.keys?.get_site_url?.()),
+				storedValue(() => ctx.keys?.get_username?.()),
+				storedValue(() => ctx.keys?.get_api_key?.()),
+			]);
+			const stored = { siteUrl: read[0], username: read[1], key: read[2] };
 			// A password belongs to one site, so options count only when nothing is stored.
 			const inline = fallback && Object.values(stored).every((value) => !value);
 			const { siteUrl, username, key } = inline ? options : stored;
-			if (!siteUrl || /[^!-~]/.test(siteUrl))
+			// Letters such as ü are fine in an address. The client turns them into what goes on the wire.
+			if (!siteUrl || /[\s\x00-\x1f\x7f]/.test(siteUrl))
 				throw new AuthMissingError('formidableforms', 'site_url');
 			// A username can hold spaces and accents. Basic auth splits on the first colon.
 			if (!username || /[:\x00-\x1f\x7f]/.test(username))

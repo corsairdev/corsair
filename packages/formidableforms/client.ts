@@ -147,7 +147,7 @@ function action(args: Args, site: Site): Args {
 	// formActions.get hides the path of an address. Saved back, the action would send there no more.
 	if (JSON.stringify(other_settings ?? '').includes(HIDDEN))
 		throw site.fail(
-			`a setting holds "${HIDDEN}", which stands for the part of an address that is not shown. Leave that setting out to keep it`,
+			`a setting holds "${HIDDEN}", which stands for what is not shown. Leave that setting out to keep it`,
 		);
 	const post_content = { ...Object(other_settings), ...Object(digits(own)) };
 	return {
@@ -227,17 +227,23 @@ const PREPARE: Partial<
 function withoutSecrets(row: Args): Args {
 	const { post_content } = row;
 	if (!post_content || typeof post_content !== 'object') return row;
+	const own = row.type === 'email' || row.type === 'on_submit';
 	const open = Object.entries(post_content)
-		.filter(
-			([name]) => !/(^|_)(key|auth|pass|password|secret|token)$/i.test(name),
-		)
+		.filter(([name]) => !SECRET.test(name))
 		.map(([name, value]) => [
 			name,
-			row.type === 'on_submit' || !/(^|_)url$/i.test(name)
-				? value
-				: host(value),
+			own || OPEN.has(name) ? value : plain(name, value),
 		]);
 	return { ...row, post_content: Object.fromEntries(open) };
+}
+const SECRET =
+	/(^|_)(key|auth|authorization|bearer|pass|password|secret|token|credentials?|headers?)$/i;
+/** Every type of action has these: when it runs. */
+const OPEN = new Set(['event', 'conditions']);
+/** A setting of an add-on. What is inside a group of them is unknown, a login for example, so it is not shown. */
+function plain(name: string, value: Raw) {
+	if (value && typeof value === 'object') return HIDDEN;
+	return /(^|_)url$/i.test(name) ? host(value) : value;
 }
 /** The path is always hidden, so it does not matter how a parser would read it. */
 function host(value: Raw) {
@@ -252,7 +258,7 @@ function tidyRow(id: Id, reply: Raw): Raw {
 	if (id.startsWith('formActions.')) return withoutSecrets(row);
 	// WordPress writes this address for a web page.
 	if (typeof row.link === 'string')
-		row.link = row.link.replaceAll('&#038;', '&').replaceAll('&amp;', '&');
+		row.link = row.link.replace(/&(?:#038|amp);/g, '&');
 	return row;
 }
 

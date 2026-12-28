@@ -30,8 +30,13 @@ function operation<K extends Id>(
 				issue?.code === 'unrecognized_keys'
 					? `there is no field ${issue.keys.map((key) => named([key])).join(', ')}`
 					: (issue?.message ?? 'not accepted');
+			// The last part of this path is a key that the caller made up.
+			const path =
+				issue?.code === 'invalid_key'
+					? issue.path.slice(0, -1)
+					: (issue?.path ?? []);
 			throw new Error(
-				`Invalid Formidable Forms ${id} input at ${named(issue?.path ?? []) || 'request'}: ${why}`,
+				`Invalid Formidable Forms ${id} input at ${named(path) || 'request'}: ${why}`,
 			);
 		}
 		// Every input schema is an object. The transport reads only the keys the route names.

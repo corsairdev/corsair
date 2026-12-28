@@ -164,7 +164,7 @@ export const routes = {
 		mixed: true,
 		riskLevel: 'read',
 		description:
-			'Lists what a form does when someone sends it: emails, confirmations and actions of add-ons. Logins and keys that actions of add-ons hold are left out, and of an address they send to only the host is shown.',
+			'Lists what a form does when someone sends it: emails, confirmations and actions of add-ons. Of actions of add-ons, logins and keys are left out, groups of settings show as (hidden), and of an address they send to only the host is shown.',
 	},
 	'formActions.get': {
 		method: 'GET',
@@ -173,7 +173,7 @@ export const routes = {
 		mixed: true,
 		riskLevel: 'read',
 		description:
-			'Gives one action with its settings. Logins and keys that actions of add-ons hold are left out, and of an address they send to only the host is shown.',
+			'Gives one action with its settings. Of actions of add-ons, logins and keys are left out, groups of settings show as (hidden), and of an address they send to only the host is shown.',
 	},
 	'formActions.create': {
 		method: 'POST',

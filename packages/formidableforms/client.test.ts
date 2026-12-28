@@ -54,6 +54,7 @@ it.each([
 	['https://bakery.example.org/wp-admin/admin.php?page=formidable', ORIGIN],
 	['https://example.org/shop/wp-json/', 'https://example.org/shop'],
 	['http://localhost:8080/', 'http://localhost:8080'],
+	['https://bücher.example/wp-admin/', 'https://xn--bcher-kva.example'],
 ])('reads the site address %s', (given, root) => {
 	expect(siteRoot(given)).toBe(root);
 });
@@ -444,14 +445,22 @@ it('keeps the logins and addresses of add-ons to itself', async () => {
 			api_key: 'secret',
 			basic_auth: 'secret',
 			token: 'secret',
+			headers: 'secret',
 			method: 'POST',
+			data: [{ key: 'Authorization', value: 'secret' }],
+			conditions: { any_all: 'any' },
 		});
 		site({
 			'get-form-action': row,
 			'list-form-actions': { 4: row },
 			'update-form-action': row,
 		});
-		const open = action('api', { url: shown, method: 'POST' });
+		const open = action('api', {
+			url: shown,
+			method: 'POST',
+			data: '(hidden)',
+			conditions: { any_all: 'any' },
+		});
 		await expect(call('formActions.get', { id: 4 })).resolves.toEqual(open);
 		await expect(call('formActions.list', { form_id: 7 })).resolves.toEqual({
 			form_actions: [open],

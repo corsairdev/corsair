@@ -35,7 +35,7 @@ Forms, fields and entries go by their id or by their key. Answers in an entry st
 
 Sending a form runs its emails and other actions. Entries cannot be created or changed here.
 
-Two changes at the same moment can undo each other in Formidable. Corsair sends its own changes one after another. Leave the form builder closed meanwhile.
+Two changes at the same moment can undo each other in Formidable. Send changes one after another, wait for each answer, and leave the form builder closed meanwhile.
 
 Dates are in UTC.
 

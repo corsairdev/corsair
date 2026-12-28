@@ -956,7 +956,7 @@ export const formidableformsEndpointInputSchemas = {
 			.max(200)
 			.optional()
 			.describe(
-				'Records on one page, up to 200. Left out, 20. A full page can have a next one',
+				'How many styles to list, up to 200. Left out, 20. There is no second page',
 			),
 	}),
 	'styles.get': z.strictObject({
