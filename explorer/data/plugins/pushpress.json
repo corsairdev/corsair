@@ -1,0 +1,4297 @@
+{
+  "id": "pushpress",
+  "displayName": "PushPress",
+  "description": "Run a gym with PushPress: look up members, classes, events, reservations, check-ins and plans, add leads, invite people to events, and follow what happens as events.",
+  "npmPackageName": "@corsair-dev/pushpress",
+  "authTypes": ["api_key"],
+  "recommendedAuth": "api_key",
+  "counts": {
+    "api": 39,
+    "webhooks": 19,
+    "db": 0
+  },
+  "category": "health",
+  "auth": [
+    {
+      "authType": "api_key",
+      "integrationFields": [],
+      "accountFields": ["api_key", "webhook_signature", "company_id"]
+    }
+  ],
+  "connect": {
+    "fields": {
+      "api_key": {
+        "required": true,
+        "label": "API key",
+        "placeholder": "From Settings > Security & Access"
+      },
+      "company_id": {
+        "optional": true,
+        "label": "Company ID",
+        "placeholder": "Only for a key that reaches several gyms"
+      }
+    },
+    "check": {
+      "op": "company.get"
+    }
+  },
+  "api": [
+    {
+      "path": "pushpress.api.appointments.get",
+      "shortPath": "appointments.get",
+      "description": "Get one appointment: its kind, start, the person and the staff member.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "appointmentId",
+            "optional": false,
+            "type": "string | number",
+            "description": "Appointment ID, from checkins.listAppointments or an appointment event"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "type",
+            "optional": true,
+            "type": "{ name?: string | number | null } | null"
+          },
+          {
+            "key": "companyId",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "isLateCancel",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "customerId",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "startTimestamp",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "staffId",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "pushpress.api.checkins.count",
+      "shortPath": "checkins.count",
+      "description": "Count check-ins in a period, of everyone or of one person.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "include",
+            "optional": true,
+            "type": "classes | events | appointments | open",
+            "description": "Only check-ins of this kind"
+          },
+          {
+            "key": "type",
+            "optional": true,
+            "type": "string[]",
+            "description": "Only these kinds of classes, events or appointments, by type ID"
+          },
+          {
+            "key": "customer",
+            "optional": true,
+            "type": "string",
+            "description": "Only of this customer: an ID from customers.list"
+          },
+          {
+            "key": "after",
+            "optional": true,
+            "type": "number",
+            "description": "Only after this moment, in seconds since 1970"
+          },
+          {
+            "key": "before",
+            "optional": true,
+            "type": "number",
+            "description": "Only before this moment, in seconds since 1970"
+          },
+          {
+            "key": "includeHistoricalCheckins",
+            "optional": true,
+            "type": "boolean",
+            "description": "false leaves out check-ins that happened outside PushPress. They count if this is left out"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "count",
+            "optional": false,
+            "type": "number | string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "pushpress.api.checkins.getAppointment",
+      "shortPath": "checkins.getAppointment",
+      "description": "Get one check-in to an appointment.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "checkinId",
+            "optional": false,
+            "type": "string | number",
+            "description": "Check-in ID, from checkins.listAppointments"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "customer",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "company",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "timestamp",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "enrollmentId",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "kind",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "appointmentId",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "typeId",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "staffId",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "pushpress.api.checkins.getClass",
+      "shortPath": "checkins.getClass",
+      "description": "Get one check-in to a class, with the reason when it was refused.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "checkinId",
+            "optional": false,
+            "type": "string | number",
+            "description": "Check-in ID, from checkins.listClasses"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "customer",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "company",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "timestamp",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "enrollmentId",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "kind",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "typeId",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "classId",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "source",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "result",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "failureReason",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "type",
+            "optional": true,
+            "type": "{ id?: string | number | null, name?: string | number | null } | null"
+          },
+          {
+            "key": "role",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "pushpress.api.checkins.getEvent",
+      "shortPath": "checkins.getEvent",
+      "description": "Get one check-in to an event.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "checkinId",
+            "optional": false,
+            "type": "string | number",
+            "description": "Check-in ID, from checkins.listEvents"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "customer",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "company",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "timestamp",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "enrollmentId",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "kind",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "role",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "typeId",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "eventId",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "type",
+            "optional": true,
+            "type": "{ id?: string | number | null, name?: string | number | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "pushpress.api.checkins.getOpen",
+      "shortPath": "checkins.getOpen",
+      "description": "Get one visit during open hours.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "checkinId",
+            "optional": false,
+            "type": "string | number",
+            "description": "Check-in ID, from checkins.listOpen"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "customer",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "company",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "timestamp",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "enrollmentId",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "kind",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "pushpress.api.checkins.listAppointments",
+      "shortPath": "checkins.listAppointments",
+      "description": "List check-ins to appointments. Give next from the reply back for more.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "next",
+            "optional": true,
+            "type": "string",
+            "description": "From next of the page before"
+          },
+          {
+            "key": "customer",
+            "optional": true,
+            "type": "string",
+            "description": "Only of this customer: an ID from customers.list"
+          },
+          {
+            "key": "after",
+            "optional": true,
+            "type": "number",
+            "description": "Only after this moment, in seconds since 1970"
+          },
+          {
+            "key": "before",
+            "optional": true,
+            "type": "number",
+            "description": "Only before this moment, in seconds since 1970"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ resultArray?: { id?: string | number | null, customer?: string | number | null, company?: string | number | null, timestamp?: number | string | null, enrollmentId?: string | number | null, kind?: string | number | null, name?: string | number | null, appointmentId?: string | number | null, typeId?: string | number | null, staffId?: string | number | null }[] | null }"
+          },
+          {
+            "key": "next",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "pushpress.api.checkins.listClasses",
+      "shortPath": "checkins.listClasses",
+      "description": "List check-ins to classes. Only the ones that worked come, unless you ask for result failure.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number",
+            "description": "Which page of the results. The first one if left out"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "How many on one page. 10 if left out"
+          },
+          {
+            "key": "customer",
+            "optional": true,
+            "type": "string",
+            "description": "Only of this customer: an ID from customers.list"
+          },
+          {
+            "key": "after",
+            "optional": true,
+            "type": "number",
+            "description": "Only after this moment, in seconds since 1970"
+          },
+          {
+            "key": "before",
+            "optional": true,
+            "type": "number",
+            "description": "Only before this moment, in seconds since 1970"
+          },
+          {
+            "key": "result",
+            "optional": true,
+            "type": "success | failure",
+            "description": "success gives the check-ins that worked, which is also what comes when this is left out. failure gives the refused ones"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ resultArray?: { id?: string | number | null, customer?: string | number | null, company?: string | number | null, timestamp?: number | string | null, enrollmentId?: string | number | null, kind?: string | number | null, name?: string | number | null, typeId?: string | number | null, classId?: string | number | null, source?: string | number | null, result?: string | number | null, failureReason?: string | number | null, type?: { id?: string | number | null, name?: string | number | null } | null, role?: string | number | null }[] | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "pushpress.api.checkins.listEvents",
+      "shortPath": "checkins.listEvents",
+      "description": "List check-ins to events. Only the ones that worked come, unless you ask for result failure.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number",
+            "description": "Which page of the results. The first one if left out"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "How many on one page. 10 if left out"
+          },
+          {
+            "key": "customer",
+            "optional": true,
+            "type": "string",
+            "description": "Only of this customer: an ID from customers.list"
+          },
+          {
+            "key": "after",
+            "optional": true,
+            "type": "number",
+            "description": "Only after this moment, in seconds since 1970"
+          },
+          {
+            "key": "before",
+            "optional": true,
+            "type": "number",
+            "description": "Only before this moment, in seconds since 1970"
+          },
+          {
+            "key": "result",
+            "optional": true,
+            "type": "success | failure",
+            "description": "success gives the check-ins that worked, which is also what comes when this is left out. failure gives the refused ones"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ resultArray?: { id?: string | number | null, customer?: string | number | null, company?: string | number | null, timestamp?: number | string | null, enrollmentId?: string | number | null, kind?: string | number | null, name?: string | number | null, role?: string | number | null, typeId?: string | number | null, eventId?: string | number | null, type?: { id?: string | number | null, name?: string | number | null } | null }[] | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "pushpress.api.checkins.listOpen",
+      "shortPath": "checkins.listOpen",
+      "description": "List visits during open hours, outside classes. Only the ones that worked come, unless you ask for result failure.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number",
+            "description": "Which page of the results. The first one if left out"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "How many on one page. 10 if left out"
+          },
+          {
+            "key": "customer",
+            "optional": true,
+            "type": "string",
+            "description": "Only of this customer: an ID from customers.list"
+          },
+          {
+            "key": "after",
+            "optional": true,
+            "type": "number",
+            "description": "Only after this moment, in seconds since 1970"
+          },
+          {
+            "key": "before",
+            "optional": true,
+            "type": "number",
+            "description": "Only before this moment, in seconds since 1970"
+          },
+          {
+            "key": "result",
+            "optional": true,
+            "type": "success | failure",
+            "description": "success gives the check-ins that worked, which is also what comes when this is left out. failure gives the refused ones"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ resultArray?: { id?: string | number | null, customer?: string | number | null, company?: string | number | null, timestamp?: number | string | null, enrollmentId?: string | number | null, kind?: string | number | null }[] | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "pushpress.api.classes.get",
+      "shortPath": "classes.get",
+      "description": "Get one scheduled class. With expand it also shows where it is and who is booked.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "classId",
+            "optional": false,
+            "type": "string | number",
+            "description": "Class ID, from classes.list"
+          },
+          {
+            "key": "expand",
+            "optional": true,
+            "type": "(location | reservations)[]",
+            "description": "What to add: location, the reservations with the people in it, or both"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "coachUuid",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "assistantCoachUuid",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "company",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "title",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "classTypeName",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "locationUuid",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "location",
+            "optional": true,
+            "type": "{ name?: string | number | null } | null"
+          },
+          {
+            "key": "reservations",
+            "optional": true,
+            "type": "{ id?: string | number | null, reservedId?: string | number | null, customerId?: string | number | null, companyId?: string | number | null, registrationTimestamp?: number | string | null, status?: string | number | null, checkin?: { id?: string | number | null, customer?: string | number | null, company?: string | number | null, timestamp?: number | string | null, enrollmentId?: string | number | null, kind?: string | number | null, name?: string | number | null, typeId?: string | number | null, classId?: string | number | null, eventId?: string | number | null, appointmentId?: string | number | null, staffId?: string | number | null, result?: string | number | null, failureReason?: string | number | null, role?: string | number | null } | null, templateId?: string | number | null }[] | null"
+          },
+          {
+            "key": "start",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "end",
+            "optional": true,
+            "type": "number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "pushpress.api.classes.getType",
+      "shortPath": "classes.getType",
+      "description": "Get one kind of class with its color and description.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "typeId",
+            "optional": false,
+            "type": "string | number",
+            "description": "Class type ID, from classes.listTypes"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "companyId",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "color",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "active",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "pushpress.api.classes.list",
+      "shortPath": "classes.list",
+      "description": "List scheduled classes with coach, start and end. Times are in seconds since 1970. Give startsAfter for the coming ones.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number",
+            "description": "Which page of the results. The first one if left out"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "How many on one page. 10 if left out"
+          },
+          {
+            "key": "startsAfter",
+            "optional": true,
+            "type": "number",
+            "description": "Only what starts after this moment, in seconds since 1970"
+          },
+          {
+            "key": "order",
+            "optional": true,
+            "type": "ascending | descending",
+            "description": "By start time"
+          },
+          {
+            "key": "access",
+            "optional": true,
+            "type": "open | invite_only",
+            "description": "invite_only gives only those that need an invitation"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ resultArray?: { id?: string | number | null, coachUuid?: string | number | null, assistantCoachUuid?: string | number | null, company?: string | number | null, title?: string | number | null, classTypeName?: string | number | null, locationUuid?: string | number | null, location?: { name?: string | number | null } | null, reservations?: { id?: string | number | null, reservedId?: string | number | null, customerId?: string | number | null, companyId?: string | number | null, registrationTimestamp?: number | string | null, status?: string | number | null, checkin?: { id?: JsonValue | null, customer?: JsonValue | null, company?: JsonValue | null, timestamp?: JsonValue | null, enrollmentId?: JsonValue | null, kind?: JsonValue | null, name?: JsonValue | null, typeId?: JsonValue | null, classId?: JsonValue | null, eventId?: JsonValue | null, appointmentId?: JsonValue | null, staffId?: JsonValue | null, result?: JsonValue | null, failureReason?: JsonValue | null, role?: JsonValue | null } | null, templateId?: string | number | null }[] | null, start?: number | string | null, end?: number | string | null }[] | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "pushpress.api.classes.listTypes",
+      "shortPath": "classes.listTypes",
+      "description": "List the kinds of classes the gym has, with the ones no longer in use.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ resultArray?: { id?: string | number | null, companyId?: string | number | null, name?: string | number | null, color?: string | number | null, description?: string | number | null, active?: boolean | number | string | null }[] | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "pushpress.api.company.get",
+      "shortPath": "company.get",
+      "description": "Get the gym the API key belongs to: name, address, time zone, phone, email and website.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "subdomain",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "address",
+            "optional": true,
+            "type": "{ city?: string | number | null, state?: string | number | null, postalCode?: string | number | null, country?: { name?: string | number | null, iso?: string | number | null } | null, line1?: string | number | null, line2?: string | number | null } | null"
+          },
+          {
+            "key": "defaultTimezone",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "phone",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "email",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "url",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "pushpress.api.customers.addAttribution",
+      "shortPath": "customers.addAttribution",
+      "description": "Save where a person came from when they signed up. It is added next to earlier records, and the API can neither change nor delete it.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "customerId",
+            "optional": false,
+            "type": "string | number",
+            "description": "Customer ID, from customers.list"
+          },
+          {
+            "key": "event",
+            "optional": false,
+            "type": "signup | client_signup",
+            "description": "What the person did"
+          },
+          {
+            "key": "referer",
+            "optional": true,
+            "type": "string",
+            "description": "Address of the page before"
+          },
+          {
+            "key": "utmSource",
+            "optional": true,
+            "type": "string",
+            "description": "utm_source of the link"
+          },
+          {
+            "key": "utmMedium",
+            "optional": true,
+            "type": "string",
+            "description": "utm_medium of the link"
+          },
+          {
+            "key": "utmCampaign",
+            "optional": true,
+            "type": "string",
+            "description": "utm_campaign of the link"
+          },
+          {
+            "key": "utmContent",
+            "optional": true,
+            "type": "string",
+            "description": "utm_content of the link"
+          },
+          {
+            "key": "utmTerm",
+            "optional": true,
+            "type": "string",
+            "description": "utm_term of the link"
+          },
+          {
+            "key": "rawUrl",
+            "optional": true,
+            "type": "string",
+            "description": "The whole address they came in on"
+          },
+          {
+            "key": "url",
+            "optional": true,
+            "type": "string",
+            "description": "The same address without the values after the question mark"
+          },
+          {
+            "key": "fbclid",
+            "optional": true,
+            "type": "string",
+            "description": "Click ID of Facebook"
+          },
+          {
+            "key": "gclid",
+            "optional": true,
+            "type": "string",
+            "description": "Click ID of Google Ads"
+          },
+          {
+            "key": "msclkid",
+            "optional": true,
+            "type": "string",
+            "description": "Click ID of Microsoft Ads"
+          },
+          {
+            "key": "dclid",
+            "optional": true,
+            "type": "string",
+            "description": "Click ID of DoubleClick"
+          },
+          {
+            "key": "userAgent",
+            "optional": true,
+            "type": "string",
+            "description": "Browser of the person"
+          },
+          {
+            "key": "ipAddress",
+            "optional": true,
+            "type": "string",
+            "description": "IP address of the person"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "customerId",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "companyId",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "event",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "referer",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "utmSource",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "utmMedium",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "utmCampaign",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "utmContent",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "utmTerm",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "pushpress.api.customers.create",
+      "shortPath": "customers.create",
+      "description": "Add a lead. PushPress can only add leads this way, not members. Its automatic emails go out: to the admins of the gym, to the lead, and to the person given in assignedToStaffId. If the gym uses PushPress Grow, this can also start automatic emails and texts to this address and phone number. Look with customers.list and the email first: the PushPress app refuses an address that someone has already, and it is not known what the API does.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "email",
+            "optional": false,
+            "type": "string",
+            "description": "Email address of the lead. Automatic messages go there, so for a child give the one of a parent"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "{ first: string, last: string, nickname: string | null }",
+            "description": "first, last and nickname. null when there is no nickname"
+          },
+          {
+            "key": "phone",
+            "optional": true,
+            "type": "string",
+            "description": "Phone number. Automatic texts can go there, so for a child give the one of a parent"
+          },
+          {
+            "key": "assignedToStaffId",
+            "optional": true,
+            "type": "string | number",
+            "description": "The staff member who looks after the lead: an ID from customers.list with the role coach or admin. They get an email"
+          },
+          {
+            "key": "address",
+            "optional": true,
+            "type": "{ line1: string, line2: string, city: string, state: string, zip: string, country: string }",
+            "description": "line1, line2, city, state, zip and country. An empty text for a part you do not have"
+          },
+          {
+            "key": "emergencyContact",
+            "optional": true,
+            "type": "{ name: string, phone: string, relationship: string }",
+            "description": "name, phone and relationship"
+          },
+          {
+            "key": "dob",
+            "optional": true,
+            "type": "string",
+            "description": "Birthday"
+          },
+          {
+            "key": "gender",
+            "optional": true,
+            "type": "male | female",
+            "description": "Leave it out if it is neither or not known"
+          },
+          {
+            "key": "account",
+            "optional": true,
+            "type": "{ type: primary } | { type: linked, primaryCustomerId: string }",
+            "description": "type primary for an own account, which is also what comes when this is left out. type linked with primaryCustomerId for someone whose bills another person pays. For a child give the phone of a parent, and the email of a parent with a plus, such as parent+child@example.com. All messages go there"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      }
+    },
+    {
+      "path": "pushpress.api.customers.get",
+      "shortPath": "customers.get",
+      "description": "Get one person with contact details, birthday, emergency contact and role.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "customerId",
+            "optional": false,
+            "type": "string | number",
+            "description": "Customer ID, from customers.list"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "companyId",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "{ first?: string | number | null, last?: string | number | null, nickname?: string | number | null } | null"
+          },
+          {
+            "key": "gender",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "dob",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "address",
+            "optional": true,
+            "type": "{ line1?: string | number | null, line2?: string | number | null, city?: string | number | null, country?: string | number | null, state?: string | number | null, zip?: string | number | null } | null"
+          },
+          {
+            "key": "assignedToStaffId",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "account",
+            "optional": true,
+            "type": "{ type?: string | number | null, primaryCustomerId?: string | number | null } | null"
+          },
+          {
+            "key": "profileImage",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "emergencyContact",
+            "optional": true,
+            "type": "{ name?: string | number | null, phone?: string | number | null, relationship?: string | number | null } | null"
+          },
+          {
+            "key": "membershipDetails",
+            "optional": true,
+            "type": "{ initialMembershipStartDate?: string | number | null } | null"
+          },
+          {
+            "key": "email",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "phone",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "role",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "pushpress.api.customers.list",
+      "shortPath": "customers.list",
+      "description": "List the people of the gym: members, leads and staff, with contact details, birthday, emergency contact and role. Find one by email with the email filter.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number",
+            "description": "Which page of the results. The first one if left out"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "How many on one page. 10 if left out"
+          },
+          {
+            "key": "role",
+            "optional": true,
+            "type": "admin | frontdesk | coach | member",
+            "description": "Only people with this role"
+          },
+          {
+            "key": "email",
+            "optional": true,
+            "type": "string",
+            "description": "Only the person with this email address"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ resultArray?: { id?: string | number | null, companyId?: string | number | null, name?: { first?: string | number | null, last?: string | number | null, nickname?: string | number | null } | null, gender?: string | number | null, dob?: string | number | null, address?: { line1?: string | number | null, line2?: string | number | null, city?: string | number | null, country?: string | number | null, state?: string | number | null, zip?: string | number | null } | null, assignedToStaffId?: string | number | null, account?: { type?: string | number | null, primaryCustomerId?: string | number | null } | null, profileImage?: string | number | null, emergencyContact?: { name?: string | number | null, phone?: string | number | null, relationship?: string | number | null } | null, membershipDetails?: { initialMembershipStartDate?: string | number | null } | null, email?: string | number | null, phone?: string | number | null, role?: string | number | null }[] | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "pushpress.api.customers.listAttributions",
+      "shortPath": "customers.listAttributions",
+      "description": "List where people came from when they signed up: the page before and the campaign values of the link.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "customer",
+            "optional": true,
+            "type": "string",
+            "description": "Only of this customer: an ID from customers.list"
+          },
+          {
+            "key": "attributionEvent",
+            "optional": true,
+            "type": "signup | client_signup",
+            "description": "Only records of this kind"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ resultArray?: { customerId?: string | number | null, companyId?: string | number | null, event?: string | number | null, referer?: string | number | null, utmSource?: string | number | null, utmMedium?: string | number | null, utmCampaign?: string | number | null, utmContent?: string | number | null, utmTerm?: string | number | null }[] | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "pushpress.api.enrollments.get",
+      "shortPath": "enrollments.get",
+      "description": "Get one enrollment: the person, the plan, its state, billing dates and used check-ins.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "enrollmentId",
+            "optional": false,
+            "type": "string | number",
+            "description": "Enrollment ID, from enrollments.list"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "customerId",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "companyId",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "planId",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "billingSchedule",
+            "optional": true,
+            "type": "{ period?: string | number | null, interval?: number | string | null } | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "startDate",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "endDate",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "lastCharge",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "nextCharge",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "paidUntil",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "checkinDetails",
+            "optional": true,
+            "type": "{ checkins?: number | string | null, limit?: number | string | null } | null"
+          },
+          {
+            "key": "entitlements",
+            "optional": true,
+            "type": "{ type?: string | number | null, id?: string | number | null, interval?: string | number | null, quantity?: number | string | null, metadata?: Record<string, JsonValue> | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "pushpress.api.enrollments.list",
+      "shortPath": "enrollments.list",
+      "description": "List who is on which plan, with state, billing dates and how many check-ins are used. A check-in limit of -1 means no limit.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number",
+            "description": "Which page of the results. The first one if left out"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "How many on one page. 10 if left out"
+          },
+          {
+            "key": "customerId",
+            "optional": true,
+            "type": "string | number",
+            "description": "Only of this customer: an ID from customers.list"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "active | alert | canceled | completed | paused | pendactivation | pendcancel",
+            "description": "Only in this state. pendactivation waits to start, pendcancel is set to end"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ resultArray?: { id?: string | number | null, customerId?: string | number | null, companyId?: string | number | null, planId?: string | number | null, billingSchedule?: { period?: string | number | null, interval?: number | string | null } | null, status?: string | number | null, startDate?: string | number | null, endDate?: string | number | null, lastCharge?: string | number | null, nextCharge?: string | number | null, paidUntil?: string | number | null, checkinDetails?: { checkins?: number | string | null, limit?: number | string | null } | null, entitlements?: { type?: string | number | null, id?: string | number | null, interval?: string | number | null, quantity?: number | string | null, metadata?: Record<string, JsonValue> | null }[] | null }[] | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "pushpress.api.events.get",
+      "shortPath": "events.get",
+      "description": "Get one event. With expand it also shows where it is and who is booked.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "eventId",
+            "optional": false,
+            "type": "string | number",
+            "description": "Event ID, from events.list"
+          },
+          {
+            "key": "expand",
+            "optional": true,
+            "type": "(location | reservations)[]",
+            "description": "What to add: location, the reservations with the people in it, or both"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "coachUuid",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "access",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "assistantCoachUuid",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "company",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "title",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "locationUuid",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "location",
+            "optional": true,
+            "type": "{ name?: string | number | null } | null"
+          },
+          {
+            "key": "reservations",
+            "optional": true,
+            "type": "{ id?: string | number | null, reservedId?: string | number | null, customerId?: string | number | null, companyId?: string | number | null, registrationTimestamp?: number | string | null, status?: string | number | null, checkin?: { id?: string | number | null, customer?: string | number | null, company?: string | number | null, timestamp?: number | string | null, enrollmentId?: string | number | null, kind?: string | number | null, name?: string | number | null, typeId?: string | number | null, classId?: string | number | null, eventId?: string | number | null, appointmentId?: string | number | null, staffId?: string | number | null, result?: string | number | null, failureReason?: string | number | null, role?: string | number | null } | null, templateId?: string | number | null }[] | null"
+          },
+          {
+            "key": "start",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "end",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "isAllDay",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "pushpress.api.events.list",
+      "shortPath": "events.list",
+      "description": "List events such as workshops and tests, with coach, start, end and whether people need an invitation. Times are in seconds since 1970.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number",
+            "description": "Which page of the results. The first one if left out"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "How many on one page. 10 if left out"
+          },
+          {
+            "key": "startsAfter",
+            "optional": true,
+            "type": "number",
+            "description": "Only what starts after this moment, in seconds since 1970"
+          },
+          {
+            "key": "order",
+            "optional": true,
+            "type": "ascending | descending",
+            "description": "By start time"
+          },
+          {
+            "key": "access",
+            "optional": true,
+            "type": "open | invite_only",
+            "description": "invite_only gives only those that need an invitation"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ resultArray?: { id?: string | number | null, coachUuid?: string | number | null, access?: string | number | null, assistantCoachUuid?: string | number | null, company?: string | number | null, title?: string | number | null, locationUuid?: string | number | null, location?: { name?: string | number | null } | null, reservations?: { id?: string | number | null, reservedId?: string | number | null, customerId?: string | number | null, companyId?: string | number | null, registrationTimestamp?: number | string | null, status?: string | number | null, checkin?: { id?: JsonValue | null, customer?: JsonValue | null, company?: JsonValue | null, timestamp?: JsonValue | null, enrollmentId?: JsonValue | null, kind?: JsonValue | null, name?: JsonValue | null, typeId?: JsonValue | null, classId?: JsonValue | null, eventId?: JsonValue | null, appointmentId?: JsonValue | null, staffId?: JsonValue | null, result?: JsonValue | null, failureReason?: JsonValue | null, role?: JsonValue | null } | null, templateId?: string | number | null }[] | null, start?: number | string | null, end?: number | string | null, isAllDay?: boolean | number | string | null }[] | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "pushpress.api.invitations.create",
+      "shortPath": "invitations.create",
+      "description": "Invite people to an event. They can then see and book an event that is by invitation only. It is not known whether PushPress sends them a message about it.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "eventId",
+            "optional": false,
+            "type": "string | number",
+            "description": "Event ID, from events.list"
+          },
+          {
+            "key": "customerIds",
+            "optional": false,
+            "type": "string[]",
+            "description": "The people to invite: IDs from customers.list"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id: string | number }[]"
+      }
+    },
+    {
+      "path": "pushpress.api.invitations.delete",
+      "shortPath": "invitations.delete",
+      "description": "Take back an invitation to an event. A booking the person has already made may stay: look with reservations.list.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "invitationId",
+            "optional": false,
+            "type": "string | number",
+            "description": "Invitation ID, from invitations.list"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "pushpress.api.invitations.get",
+      "shortPath": "invitations.get",
+      "description": "Get one invitation: the event and the person.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "invitationId",
+            "optional": false,
+            "type": "string | number",
+            "description": "Invitation ID, from invitations.list"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "eventId",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "customerId",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "pushpress.api.invitations.list",
+      "shortPath": "invitations.list",
+      "description": "List who is invited to an event.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number",
+            "description": "Which page of the results. The first one if left out"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "How many on one page. 10 if left out"
+          },
+          {
+            "key": "eventId",
+            "optional": false,
+            "type": "string | number",
+            "description": "Event ID, from events.list"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ resultArray?: { id?: string | number | null, eventId?: string | number | null, customerId?: string | number | null }[] | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "pushpress.api.plans.get",
+      "shortPath": "plans.get",
+      "description": "Get one plan: its name, how it renews and what it lets a member do. The API has no list of plans; enrollments name their plan.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "planId",
+            "optional": false,
+            "type": "string | number",
+            "description": "Plan ID, from the planId of an enrollment"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "companyId",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "recurrenceDetails",
+            "optional": true,
+            "type": "{ type?: string | number | null, occurrences?: number | string | null } | null"
+          },
+          {
+            "key": "policies",
+            "optional": true,
+            "type": "{ allowClassCheckins?: boolean | number | string | null, allowOpenGymCheckins?: boolean | number | string | null, allow24HourAccess?: boolean | number | string | null } | null"
+          },
+          {
+            "key": "category",
+            "optional": true,
+            "type": "{ name?: string | number | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "pushpress.api.reservations.get",
+      "shortPath": "reservations.get",
+      "description": "Get one reservation with its state and, once the person came, the check-in.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "reservationId",
+            "optional": false,
+            "type": "string | number",
+            "description": "Reservation ID, from reservations.list"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "reservedId",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "customerId",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "companyId",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "registrationTimestamp",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "checkin",
+            "optional": true,
+            "type": "{ id?: string | number | null, customer?: string | number | null, company?: string | number | null, timestamp?: number | string | null, enrollmentId?: string | number | null, kind?: string | number | null, name?: string | number | null, typeId?: string | number | null, classId?: string | number | null, eventId?: string | number | null, appointmentId?: string | number | null, staffId?: string | number | null, result?: string | number | null, failureReason?: string | number | null, role?: string | number | null } | null"
+          },
+          {
+            "key": "templateId",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "pushpress.api.reservations.list",
+      "shortPath": "reservations.list",
+      "description": "List who is booked in a class or an event, with waitlisted and canceled places.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number",
+            "description": "Which page of the results. The first one if left out"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "How many on one page. 10 if left out"
+          },
+          {
+            "key": "calendarItemId",
+            "optional": false,
+            "type": "string | number",
+            "description": "ID of the class or event, from classes.list or events.list"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ resultArray?: { id?: string | number | null, reservedId?: string | number | null, customerId?: string | number | null, companyId?: string | number | null, registrationTimestamp?: number | string | null, status?: string | number | null, checkin?: { id?: string | number | null, customer?: string | number | null, company?: string | number | null, timestamp?: number | string | null, enrollmentId?: string | number | null, kind?: string | number | null, name?: string | number | null, typeId?: string | number | null, classId?: string | number | null, eventId?: string | number | null, appointmentId?: string | number | null, staffId?: string | number | null, result?: string | number | null, failureReason?: string | number | null, role?: string | number | null } | null, templateId?: string | number | null }[] | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "pushpress.api.webhooks.activate",
+      "shortPath": "webhooks.activate",
+      "description": "Turn a webhook on again. Events about the gym and its members go to its address from then on.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "webhookId",
+            "optional": false,
+            "type": "string | number",
+            "description": "Webhook ID, from webhooks.list"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "pushpress.api.webhooks.create",
+      "shortPath": "webhooks.create",
+      "description": "Send events about the gym and its members to an address, starting now. The reply holds the signing secret that the receiver needs. This is the only time the plugin shows it.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "url",
+            "optional": false,
+            "type": "string",
+            "description": "https address that receives the events"
+          },
+          {
+            "key": "eventTypes",
+            "optional": false,
+            "type": "(appointment.scheduled | appointment.rescheduled | appointment.noshowed | appointment.canceled | checkin.created | checkin.updated | checkin.failed | checkin.deleted | class.canceled | customer.created | customer.details.changed | customer.status.changed | customer.deleted | enrollment.created | enrollment.status.changed | enrollment.deleted | memberapp.updated | reservation.created | reservation.waitlisted | reservation.canceled | reservation.noshowed | app.installed | app.uninstalled)[]",
+            "description": "The events to send. app.installed and app.uninstalled are for app makers: they need appId and cannot be mixed with others"
+          },
+          {
+            "key": "appId",
+            "optional": true,
+            "type": "string | number",
+            "description": "Your app ID, only for app.installed and app.uninstalled"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "url",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "appId",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "eventTypes",
+            "optional": true,
+            "type": "(string | number)[] | null"
+          },
+          {
+            "key": "active",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "signingSecret",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "pushpress.api.webhooks.deactivate",
+      "shortPath": "webhooks.deactivate",
+      "description": "Turn a webhook off without deleting it. Its receiver gets no events until webhooks.activate.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "webhookId",
+            "optional": false,
+            "type": "string | number",
+            "description": "Webhook ID, from webhooks.list"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "pushpress.api.webhooks.delete",
+      "shortPath": "webhooks.delete",
+      "description": "Delete a webhook for good. Its receiver gets no more events. webhooks.deactivate only pauses it.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "webhookId",
+            "optional": false,
+            "type": "string | number",
+            "description": "Webhook ID, from webhooks.list"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "pushpress.api.webhooks.get",
+      "shortPath": "webhooks.get",
+      "description": "Get one webhook with its events and whether it is on. The path of its address and its signing secret are hidden.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "webhookId",
+            "optional": false,
+            "type": "string | number",
+            "description": "Webhook ID, from webhooks.list"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "url",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "appId",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "eventTypes",
+            "optional": true,
+            "type": "(string | number)[] | null"
+          },
+          {
+            "key": "active",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "pushpress.api.webhooks.list",
+      "shortPath": "webhooks.list",
+      "description": "List the webhooks of the gym with their events and whether they are on. The path of each address and the signing secrets are hidden.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: string | number | null, url?: string | number | null, appId?: string | number | null, eventTypes?: (string | number)[] | null, active?: boolean | number | string | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "pushpress.api.webhooks.rotateSecret",
+      "shortPath": "webhooks.rotateSecret",
+      "description": "Replace the signing secret of a webhook and get the new one. A receiver that still checks with the old one refuses the events, so give it the new one right away.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "webhookId",
+            "optional": false,
+            "type": "string | number",
+            "description": "Webhook ID, from webhooks.list"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "webhookUuid",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "signingSecret",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "pushpress.api.webhooks.update",
+      "shortPath": "webhooks.update",
+      "description": "Change the events of a webhook, and its address if you give one. The list of events replaces the old one as a whole.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "webhookId",
+            "optional": false,
+            "type": "string | number",
+            "description": "Webhook ID, from webhooks.list"
+          },
+          {
+            "key": "eventTypes",
+            "optional": false,
+            "type": "(appointment.scheduled | appointment.rescheduled | appointment.noshowed | appointment.canceled | checkin.created | checkin.updated | checkin.failed | checkin.deleted | class.canceled | customer.created | customer.details.changed | customer.status.changed | customer.deleted | enrollment.created | enrollment.status.changed | enrollment.deleted | memberapp.updated | reservation.created | reservation.waitlisted | reservation.canceled | reservation.noshowed | app.installed | app.uninstalled)[]",
+            "description": "Every event it should send from now on. Others stop"
+          },
+          {
+            "key": "url",
+            "optional": true,
+            "type": "string",
+            "description": "The new https address. The old one stays if left out"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "url",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "appId",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "eventTypes",
+            "optional": false,
+            "type": "(string | number)[]"
+          },
+          {
+            "key": "active",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          }
+        ]
+      }
+    }
+  ],
+  "webhooks": [
+    {
+      "path": "pushpress.webhooks.appointment.canceled",
+      "shortPath": "appointment.canceled",
+      "description": "An appointment was canceled. lateCancel says whether it was late. PushPress does not sign the kind of event, so look the record up before you act on it.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "event",
+            "optional": false,
+            "type": "appointment.canceled"
+          },
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "created",
+            "optional": false,
+            "type": "number | null"
+          },
+          {
+            "key": "companyId",
+            "optional": false,
+            "type": "string | null"
+          },
+          {
+            "key": "customerId",
+            "optional": false,
+            "type": "string | null"
+          },
+          {
+            "key": "staffId",
+            "optional": false,
+            "type": "string | null"
+          },
+          {
+            "key": "status",
+            "optional": false,
+            "type": "string | null"
+          },
+          {
+            "key": "role",
+            "optional": false,
+            "type": "string | null"
+          },
+          {
+            "key": "kind",
+            "optional": false,
+            "type": "string | null"
+          },
+          {
+            "key": "result",
+            "optional": false,
+            "type": "string | null"
+          },
+          {
+            "key": "classId",
+            "optional": false,
+            "type": "string | null"
+          },
+          {
+            "key": "eventId",
+            "optional": false,
+            "type": "string | null"
+          },
+          {
+            "key": "appointmentId",
+            "optional": false,
+            "type": "string | null"
+          },
+          {
+            "key": "reservedId",
+            "optional": false,
+            "type": "string | null"
+          },
+          {
+            "key": "enrollmentId",
+            "optional": false,
+            "type": "string | null"
+          },
+          {
+            "key": "planId",
+            "optional": false,
+            "type": "string | null"
+          },
+          {
+            "key": "time",
+            "optional": false,
+            "type": "number | null"
+          },
+          {
+            "key": "start",
+            "optional": false,
+            "type": "number | null"
+          },
+          {
+            "key": "end",
+            "optional": false,
+            "type": "number | null"
+          },
+          {
+            "key": "lateCancel",
+            "optional": true,
+            "type": "boolean | null"
+          }
+        ]
+      },
+      "responseType": "{ event: appointment.scheduled | appointment.rescheduled | appointment.noshowed | appointment.canceled | checkin.created | checkin.updated | checkin.failed | checkin.deleted | class.canceled | customer.created | customer.details.changed | customer.status.changed | customer.deleted | enrollment.created | enrollment.status.changed | enrollment.deleted | reservation.created | reservation.waitlisted | reservation.canceled, id: string, created: number | null, companyId: string | null, customerId: string | null, staffId: string | null, status: string | null, role: string | null, kind: string | null, result: string | null, classId: string | null, eventId: string | null, appointmentId: string | null, reservedId: string | null, enrollmentId: string | null, planId: string | null, time: number | null, start: number | null, end: number | null, lateCancel?: boolean | null }",
+      "usageExample": "pushpress({\n    webhookHooks: {\n        appointment: {\n            canceled: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "pushpress.webhooks.appointment.noShowed",
+      "shortPath": "appointment.noShowed",
+      "description": "A person did not come to an appointment. PushPress does not sign the kind of event, so look the record up before you act on it.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "event",
+            "optional": false,
+            "type": "appointment.noshowed"
+          },
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "created",
+            "optional": false,
+            "type": "number | null"
+          },
+          {
+            "key": "companyId",
+            "optional": false,
+            "type": "string | null"
+          },
+          {
+            "key": "customerId",
+            "optional": false,
+            "type": "string | null"
+          },
+          {
+            "key": "staffId",
+            "optional": false,
+            "type": "string | null"
+          },
+          {
+            "key": "status",
+            "optional": false,
+            "type": "string | null"
+          },
+          {
+            "key": "role",
+            "optional": false,
+            "type": "string | null"
+          },
+          {
+            "key": "kind",
+            "optional": false,
+            "type": "string | null"
+          },
+          {
+            "key": "result",
+            "optional": false,
+            "type": "string | null"
+          },
+          {
+            "key": "classId",
+            "optional": false,
+            "type": "string | null"
+          },
+          {
+            "key": "eventId",
+            "optional": false,
+            "type": "string | null"
+          },
+          {
+            "key": "appointmentId",
+            "optional": false,
+            "type": "string | null"
+          },
+          {
+            "key": "reservedId",
+            "optional": false,
+            "type": "string | null"
+          },
+          {
+            "key": "enrollmentId",
+            "optional": false,
+            "type": "string | null"
+          },
+          {
+            "key": "planId",
+            "optional": false,
+            "type": "string | null"
+          },
+          {
+            "key": "time",
+            "optional": false,
+            "type": "number | null"
+          },
+          {
+            "key": "start",
+            "optional": false,
+            "type": "number | null"
+          },
+          {
+            "key": "end",
+            "optional": false,
+            "type": "number | null"
+          },
+          {
+            "key": "lateCancel",
+            "optional": true,
+            "type": "boolean | null"
+          }
+        ]
+      },
+      "responseType": "{ event: appointment.scheduled | appointment.rescheduled | appointment.noshowed | appointment.canceled | checkin.created | checkin.updated | checkin.failed | checkin.deleted | class.canceled | customer.created | customer.details.changed | customer.status.changed | customer.deleted | enrollment.created | enrollment.status.changed | enrollment.deleted | reservation.created | reservation.waitlisted | reservation.canceled, id: string, created: number | null, companyId: string | null, customerId: string | null, staffId: string | null, status: string | null, role: string | null, kind: string | null, result: string | null, classId: string | null, eventId: string | null, appointmentId: string | null, reservedId: string | null, enrollmentId: string | null, planId: string | null, time: number | null, start: number | null, end: number | null, lateCancel?: boolean | null }",
+      "usageExample": "pushpress({\n    webhookHooks: {\n        appointment: {\n            noShowed: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "pushpress.webhooks.appointment.rescheduled",
+      "shortPath": "appointment.rescheduled",
+      "description": "An appointment got another time. PushPress does not sign the kind of event, so look the record up before you act on it.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "event",
+            "optional": false,
+            "type": "appointment.rescheduled"
+          },
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "created",
+            "optional": false,
+            "type": "number | null"
+          },
+          {
+            "key": "companyId",
+            "optional": false,
+            "type": "string | null"
+          },
+          {
+            "key": "customerId",
+            "optional": false,
+            "type": "string | null"
+          },
+          {
+            "key": "staffId",
+            "optional": false,
+            "type": "string | null"
+          },
+          {
+            "key": "status",
+            "optional": false,
+            "type": "string | null"
+          },
+          {
+            "key": "role",
+            "optional": false,
+            "type": "string | null"
+          },
+          {
+            "key": "kind",
+            "optional": false,
+            "type": "string | null"
+          },
+          {
+            "key": "result",
+            "optional": false,
+            "type": "string | null"
+          },
+          {
+            "key": "classId",
+            "optional": false,
+            "type": "string | null"
+          },
+          {
+            "key": "eventId",
+            "optional": false,
+            "type": "string | null"
+          },
+          {
+            "key": "appointmentId",
+            "optional": false,
+            "type": "string | null"
+          },
+          {
+            "key": "reservedId",
+            "optional": false,
+            "type": "string | null"
+          },
+          {
+            "key": "enrollmentId",
+            "optional": false,
+            "type": "string | null"
+          },
+          {
+            "key": "planId",
+            "optional": false,
+            "type": "string | null"
+          },
+          {
+            "key": "time",
+            "optional": false,
+            "type": "number | null"
+          },
+          {
+            "key": "start",
+            "optional": false,
+            "type": "number | null"
+          },
+          {
+            "key": "end",
+            "optional": false,
+            "type": "number | null"
+          },
+          {
+            "key": "lateCancel",
+            "optional": true,
+            "type": "boolean | null"
+          }
+        ]
+      },
+      "responseType": "{ event: appointment.scheduled | appointment.rescheduled | appointment.noshowed | appointment.canceled | checkin.created | checkin.updated | checkin.failed | checkin.deleted | class.canceled | customer.created | customer.details.changed | customer.status.changed | customer.deleted | enrollment.created | enrollment.status.changed | enrollment.deleted | reservation.created | reservation.waitlisted | reservation.canceled, id: string, created: number | null, companyId: string | null, customerId: string | null, staffId: string | null, status: string | null, role: string | null, kind: string | null, result: string | null, classId: string | null, eventId: string | null, appointmentId: string | null, reservedId: string | null, enrollmentId: string | null, planId: string | null, time: number | null, start: number | null, end: number | null, lateCancel?: boolean | null }",
+      "usageExample": "pushpress({\n    webhookHooks: {\n        appointment: {\n            rescheduled: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "pushpress.webhooks.appointment.scheduled",
+      "shortPath": "appointment.scheduled",
+      "description": "An appointment was made. PushPress does not sign the kind of event, so look the record up before you act on it.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "event",
+            "optional": false,
+            "type": "appointment.scheduled"
+          },
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "created",
+            "optional": false,
+            "type": "number | null"
+          },
+          {
+            "key": "companyId",
+            "optional": false,
+            "type": "string | null"
+          },
+          {
+            "key": "customerId",
+            "optional": false,
+            "type": "string | null"
+          },
+          {
+            "key": "staffId",
+            "optional": false,
+            "type": "string | null"
+          },
+          {
+            "key": "status",
+            "optional": false,
+            "type": "string | null"
+          },
+          {
+            "key": "role",
+            "optional": false,
+            "type": "string | null"
+          },
+          {
+            "key": "kind",
+            "optional": false,
+            "type": "string | null"
+          },
+          {
+            "key": "result",
+            "optional": false,
+            "type": "string | null"
+          },
+          {
+            "key": "classId",
+            "optional": false,
+            "type": "string | null"
+          },
+          {
+            "key": "eventId",
+            "optional": false,
+            "type": "string | null"
+          },
+          {
+            "key": "appointmentId",
+            "optional": false,
+            "type": "string | null"
+          },
+          {
+            "key": "reservedId",
+            "optional": false,
+            "type": "string | null"
+          },
+          {
+            "key": "enrollmentId",
+            "optional": false,
+            "type": "string | null"
+          },
+          {
+            "key": "planId",
+            "optional": false,
+            "type": "string | null"
+          },
+          {
+            "key": "time",
+            "optional": false,
+            "type": "number | null"
+          },
+          {
+            "key": "start",
+            "optional": false,
+            "type": "number | null"
+          },
+          {
+            "key": "end",
+            "optional": false,
+            "type": "number | null"
+          },
+          {
+            "key": "lateCancel",
+            "optional": true,
+            "type": "boolean | null"
+          }
+        ]
+      },
+      "responseType": "{ event: appointment.scheduled | appointment.rescheduled | appointment.noshowed | appointment.canceled | checkin.created | checkin.updated | checkin.failed | checkin.deleted | class.canceled | customer.created | customer.details.changed | customer.status.changed | customer.deleted | enrollment.created | enrollment.status.changed | enrollment.deleted | reservation.created | reservation.waitlisted | reservation.canceled, id: string, created: number | null, companyId: string | null, customerId: string | null, staffId: string | null, status: string | null, role: string | null, kind: string | null, result: string | null, classId: string | null, eventId: string | null, appointmentId: string | null, reservedId: string | null, enrollmentId: string | null, planId: string | null, time: number | null, start: number | null, end: number | null, lateCancel?: boolean | null }",
+      "usageExample": "pushpress({\n    webhookHooks: {\n        appointment: {\n            scheduled: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "pushpress.webhooks.checkin.created",
+      "shortPath": "checkin.created",
+      "description": "A person checked in to a class, an event, an appointment or open hours. PushPress does not sign the kind of event, so look the record up before you act on it.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "event",
+            "optional": false,
+            "type": "checkin.created"
+          },
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "created",
+            "optional": false,
+            "type": "number | null"
+          },
+          {
+            "key": "companyId",
+            "optional": false,
+            "type": "string | null"
+          },
+          {
+            "key": "customerId",
+            "optional": false,
+            "type": "string | null"
+          },
+          {
+            "key": "staffId",
+            "optional": false,
+            "type": "string | null"
+          },
+          {
+            "key": "status",
+            "optional": false,
+            "type": "string | null"
+          },
+          {
+            "key": "role",
+            "optional": false,
+            "type": "string | null"
+          },
+          {
+            "key": "kind",
+            "optional": false,
+            "type": "string | null"
+          },
+          {
+            "key": "result",
+            "optional": false,
+            "type": "string | null"
+          },
+          {
+            "key": "classId",
+            "optional": false,
+            "type": "string | null"
+          },
+          {
+            "key": "eventId",
+            "optional": false,
+            "type": "string | null"
+          },
+          {
+            "key": "appointmentId",
+            "optional": false,
+            "type": "string | null"
+          },
+          {
+            "key": "reservedId",
+            "optional": false,
+            "type": "string | null"
+          },
+          {
+            "key": "enrollmentId",
+            "optional": false,
+            "type": "string | null"
+          },
+          {
+            "key": "planId",
+            "optional": false,
+            "type": "string | null"
+          },
+          {
+            "key": "time",
+            "optional": false,
+            "type": "number | null"
+          },
+          {
+            "key": "start",
+            "optional": false,
+            "type": "number | null"
+          },
+          {
+            "key": "end",
+            "optional": false,
+            "type": "number | null"
+          },
+          {
+            "key": "lateCancel",
+            "optional": true,
+            "type": "boolean | null"
+          }
+        ]
+      },
+      "responseType": "{ event: appointment.scheduled | appointment.rescheduled | appointment.noshowed | appointment.canceled | checkin.created | checkin.updated | checkin.failed | checkin.deleted | class.canceled | customer.created | customer.details.changed | customer.status.changed | customer.deleted | enrollment.created | enrollment.status.changed | enrollment.deleted | reservation.created | reservation.waitlisted | reservation.canceled, id: string, created: number | null, companyId: string | null, customerId: string | null, staffId: string | null, status: string | null, role: string | null, kind: string | null, result: string | null, classId: string | null, eventId: string | null, appointmentId: string | null, reservedId: string | null, enrollmentId: string | null, planId: string | null, time: number | null, start: number | null, end: number | null, lateCancel?: boolean | null }",
+      "usageExample": "pushpress({\n    webhookHooks: {\n        checkin: {\n            created: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "pushpress.webhooks.checkin.deleted",
+      "shortPath": "checkin.deleted",
+      "description": "A check-in was deleted. PushPress does not sign the kind of event, so look the record up before you act on it.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "event",
+            "optional": false,
+            "type": "checkin.deleted"
+          },
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "created",
+            "optional": false,
+            "type": "number | null"
+          },
+          {
+            "key": "companyId",
+            "optional": false,
+            "type": "string | null"
+          },
+          {
+            "key": "customerId",
+            "optional": false,
+            "type": "string | null"
+          },
+          {
+            "key": "staffId",
+            "optional": false,
+            "type": "string | null"
+          },
+          {
+            "key": "status",
+            "optional": false,
+            "type": "string | null"
+          },
+          {
+            "key": "role",
+            "optional": false,
+            "type": "string | null"
+          },
+          {
+            "key": "kind",
+            "optional": false,
+            "type": "string | null"
+          },
+          {
+            "key": "result",
+            "optional": false,
+            "type": "string | null"
+          },
+          {
+            "key": "classId",
+            "optional": false,
+            "type": "string | null"
+          },
+          {
+            "key": "eventId",
+            "optional": false,
+            "type": "string | null"
+          },
+          {
+            "key": "appointmentId",
+            "optional": false,
+            "type": "string | null"
+          },
+          {
+            "key": "reservedId",
+            "optional": false,
+            "type": "string | null"
+          },
+          {
+            "key": "enrollmentId",
+            "optional": false,
+            "type": "string | null"
+          },
+          {
+            "key": "planId",
+            "optional": false,
+            "type": "string | null"
+          },
+          {
+            "key": "time",
+            "optional": false,
+            "type": "number | null"
+          },
+          {
+            "key": "start",
+            "optional": false,
+            "type": "number | null"
+          },
+          {
+            "key": "end",
+            "optional": false,
+            "type": "number | null"
+          },
+          {
+            "key": "lateCancel",
+            "optional": true,
+            "type": "boolean | null"
+          }
+        ]
+      },
+      "responseType": "{ event: appointment.scheduled | appointment.rescheduled | appointment.noshowed | appointment.canceled | checkin.created | checkin.updated | checkin.failed | checkin.deleted | class.canceled | customer.created | customer.details.changed | customer.status.changed | customer.deleted | enrollment.created | enrollment.status.changed | enrollment.deleted | reservation.created | reservation.waitlisted | reservation.canceled, id: string, created: number | null, companyId: string | null, customerId: string | null, staffId: string | null, status: string | null, role: string | null, kind: string | null, result: string | null, classId: string | null, eventId: string | null, appointmentId: string | null, reservedId: string | null, enrollmentId: string | null, planId: string | null, time: number | null, start: number | null, end: number | null, lateCancel?: boolean | null }",
+      "usageExample": "pushpress({\n    webhookHooks: {\n        checkin: {\n            deleted: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "pushpress.webhooks.checkin.failed",
+      "shortPath": "checkin.failed",
+      "description": "A person was refused at check-in. checkins.getClass gives the reason. PushPress does not sign the kind of event, so look the record up before you act on it.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "event",
+            "optional": false,
+            "type": "checkin.failed"
+          },
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "created",
+            "optional": false,
+            "type": "number | null"
+          },
+          {
+            "key": "companyId",
+            "optional": false,
+            "type": "string | null"
+          },
+          {
+            "key": "customerId",
+            "optional": false,
+            "type": "string | null"
+          },
+          {
+            "key": "staffId",
+            "optional": false,
+            "type": "string | null"
+          },
+          {
+            "key": "status",
+            "optional": false,
+            "type": "string | null"
+          },
+          {
+            "key": "role",
+            "optional": false,
+            "type": "string | null"
+          },
+          {
+            "key": "kind",
+            "optional": false,
+            "type": "string | null"
+          },
+          {
+            "key": "result",
+            "optional": false,
+            "type": "string | null"
+          },
+          {
+            "key": "classId",
+            "optional": false,
+            "type": "string | null"
+          },
+          {
+            "key": "eventId",
+            "optional": false,
+            "type": "string | null"
+          },
+          {
+            "key": "appointmentId",
+            "optional": false,
+            "type": "string | null"
+          },
+          {
+            "key": "reservedId",
+            "optional": false,
+            "type": "string | null"
+          },
+          {
+            "key": "enrollmentId",
+            "optional": false,
+            "type": "string | null"
+          },
+          {
+            "key": "planId",
+            "optional": false,
+            "type": "string | null"
+          },
+          {
+            "key": "time",
+            "optional": false,
+            "type": "number | null"
+          },
+          {
+            "key": "start",
+            "optional": false,
+            "type": "number | null"
+          },
+          {
+            "key": "end",
+            "optional": false,
+            "type": "number | null"
+          },
+          {
+            "key": "lateCancel",
+            "optional": true,
+            "type": "boolean | null"
+          }
+        ]
+      },
+      "responseType": "{ event: appointment.scheduled | appointment.rescheduled | appointment.noshowed | appointment.canceled | checkin.created | checkin.updated | checkin.failed | checkin.deleted | class.canceled | customer.created | customer.details.changed | customer.status.changed | customer.deleted | enrollment.created | enrollment.status.changed | enrollment.deleted | reservation.created | reservation.waitlisted | reservation.canceled, id: string, created: number | null, companyId: string | null, customerId: string | null, staffId: string | null, status: string | null, role: string | null, kind: string | null, result: string | null, classId: string | null, eventId: string | null, appointmentId: string | null, reservedId: string | null, enrollmentId: string | null, planId: string | null, time: number | null, start: number | null, end: number | null, lateCancel?: boolean | null }",
+      "usageExample": "pushpress({\n    webhookHooks: {\n        checkin: {\n            failed: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "pushpress.webhooks.checkin.updated",
+      "shortPath": "checkin.updated",
+      "description": "A check-in was changed. PushPress does not sign the kind of event, so look the record up before you act on it.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "event",
+            "optional": false,
+            "type": "checkin.updated"
+          },
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "created",
+            "optional": false,
+            "type": "number | null"
+          },
+          {
+            "key": "companyId",
+            "optional": false,
+            "type": "string | null"
+          },
+          {
+            "key": "customerId",
+            "optional": false,
+            "type": "string | null"
+          },
+          {
+            "key": "staffId",
+            "optional": false,
+            "type": "string | null"
+          },
+          {
+            "key": "status",
+            "optional": false,
+            "type": "string | null"
+          },
+          {
+            "key": "role",
+            "optional": false,
+            "type": "string | null"
+          },
+          {
+            "key": "kind",
+            "optional": false,
+            "type": "string | null"
+          },
+          {
+            "key": "result",
+            "optional": false,
+            "type": "string | null"
+          },
+          {
+            "key": "classId",
+            "optional": false,
+            "type": "string | null"
+          },
+          {
+            "key": "eventId",
+            "optional": false,
+            "type": "string | null"
+          },
+          {
+            "key": "appointmentId",
+            "optional": false,
+            "type": "string | null"
+          },
+          {
+            "key": "reservedId",
+            "optional": false,
+            "type": "string | null"
+          },
+          {
+            "key": "enrollmentId",
+            "optional": false,
+            "type": "string | null"
+          },
+          {
+            "key": "planId",
+            "optional": false,
+            "type": "string | null"
+          },
+          {
+            "key": "time",
+            "optional": false,
+            "type": "number | null"
+          },
+          {
+            "key": "start",
+            "optional": false,
+            "type": "number | null"
+          },
+          {
+            "key": "end",
+            "optional": false,
+            "type": "number | null"
+          },
+          {
+            "key": "lateCancel",
+            "optional": true,
+            "type": "boolean | null"
+          }
+        ]
+      },
+      "responseType": "{ event: appointment.scheduled | appointment.rescheduled | appointment.noshowed | appointment.canceled | checkin.created | checkin.updated | checkin.failed | checkin.deleted | class.canceled | customer.created | customer.details.changed | customer.status.changed | customer.deleted | enrollment.created | enrollment.status.changed | enrollment.deleted | reservation.created | reservation.waitlisted | reservation.canceled, id: string, created: number | null, companyId: string | null, customerId: string | null, staffId: string | null, status: string | null, role: string | null, kind: string | null, result: string | null, classId: string | null, eventId: string | null, appointmentId: string | null, reservedId: string | null, enrollmentId: string | null, planId: string | null, time: number | null, start: number | null, end: number | null, lateCancel?: boolean | null }",
+      "usageExample": "pushpress({\n    webhookHooks: {\n        checkin: {\n            updated: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "pushpress.webhooks.class.canceled",
+      "shortPath": "class.canceled",
+      "description": "A class was canceled. PushPress does not sign the kind of event, so look the record up before you act on it.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "event",
+            "optional": false,
+            "type": "class.canceled"
+          },
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "created",
+            "optional": false,
+            "type": "number | null"
+          },
+          {
+            "key": "companyId",
+            "optional": false,
+            "type": "string | null"
+          },
+          {
+            "key": "customerId",
+            "optional": false,
+            "type": "string | null"
+          },
+          {
+            "key": "staffId",
+            "optional": false,
+            "type": "string | null"
+          },
+          {
+            "key": "status",
+            "optional": false,
+            "type": "string | null"
+          },
+          {
+            "key": "role",
+            "optional": false,
+            "type": "string | null"
+          },
+          {
+            "key": "kind",
+            "optional": false,
+            "type": "string | null"
+          },
+          {
+            "key": "result",
+            "optional": false,
+            "type": "string | null"
+          },
+          {
+            "key": "classId",
+            "optional": false,
+            "type": "string | null"
+          },
+          {
+            "key": "eventId",
+            "optional": false,
+            "type": "string | null"
+          },
+          {
+            "key": "appointmentId",
+            "optional": false,
+            "type": "string | null"
+          },
+          {
+            "key": "reservedId",
+            "optional": false,
+            "type": "string | null"
+          },
+          {
+            "key": "enrollmentId",
+            "optional": false,
+            "type": "string | null"
+          },
+          {
+            "key": "planId",
+            "optional": false,
+            "type": "string | null"
+          },
+          {
+            "key": "time",
+            "optional": false,
+            "type": "number | null"
+          },
+          {
+            "key": "start",
+            "optional": false,
+            "type": "number | null"
+          },
+          {
+            "key": "end",
+            "optional": false,
+            "type": "number | null"
+          },
+          {
+            "key": "lateCancel",
+            "optional": true,
+            "type": "boolean | null"
+          }
+        ]
+      },
+      "responseType": "{ event: appointment.scheduled | appointment.rescheduled | appointment.noshowed | appointment.canceled | checkin.created | checkin.updated | checkin.failed | checkin.deleted | class.canceled | customer.created | customer.details.changed | customer.status.changed | customer.deleted | enrollment.created | enrollment.status.changed | enrollment.deleted | reservation.created | reservation.waitlisted | reservation.canceled, id: string, created: number | null, companyId: string | null, customerId: string | null, staffId: string | null, status: string | null, role: string | null, kind: string | null, result: string | null, classId: string | null, eventId: string | null, appointmentId: string | null, reservedId: string | null, enrollmentId: string | null, planId: string | null, time: number | null, start: number | null, end: number | null, lateCancel?: boolean | null }",
+      "usageExample": "pushpress({\n    webhookHooks: {\n        class: {\n            canceled: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "pushpress.webhooks.customer.created",
+      "shortPath": "customer.created",
+      "description": "A person was added, such as a lead or a member. PushPress does not sign the kind of event, so look the record up before you act on it.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "event",
+            "optional": false,
+            "type": "customer.created"
+          },
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "created",
+            "optional": false,
+            "type": "number | null"
+          },
+          {
+            "key": "companyId",
+            "optional": false,
+            "type": "string | null"
+          },
+          {
+            "key": "customerId",
+            "optional": false,
+            "type": "string | null"
+          },
+          {
+            "key": "staffId",
+            "optional": false,
+            "type": "string | null"
+          },
+          {
+            "key": "status",
+            "optional": false,
+            "type": "string | null"
+          },
+          {
+            "key": "role",
+            "optional": false,
+            "type": "string | null"
+          },
+          {
+            "key": "kind",
+            "optional": false,
+            "type": "string | null"
+          },
+          {
+            "key": "result",
+            "optional": false,
+            "type": "string | null"
+          },
+          {
+            "key": "classId",
+            "optional": false,
+            "type": "string | null"
+          },
+          {
+            "key": "eventId",
+            "optional": false,
+            "type": "string | null"
+          },
+          {
+            "key": "appointmentId",
+            "optional": false,
+            "type": "string | null"
+          },
+          {
+            "key": "reservedId",
+            "optional": false,
+            "type": "string | null"
+          },
+          {
+            "key": "enrollmentId",
+            "optional": false,
+            "type": "string | null"
+          },
+          {
+            "key": "planId",
+            "optional": false,
+            "type": "string | null"
+          },
+          {
+            "key": "time",
+            "optional": false,
+            "type": "number | null"
+          },
+          {
+            "key": "start",
+            "optional": false,
+            "type": "number | null"
+          },
+          {
+            "key": "end",
+            "optional": false,
+            "type": "number | null"
+          },
+          {
+            "key": "lateCancel",
+            "optional": true,
+            "type": "boolean | null"
+          }
+        ]
+      },
+      "responseType": "{ event: appointment.scheduled | appointment.rescheduled | appointment.noshowed | appointment.canceled | checkin.created | checkin.updated | checkin.failed | checkin.deleted | class.canceled | customer.created | customer.details.changed | customer.status.changed | customer.deleted | enrollment.created | enrollment.status.changed | enrollment.deleted | reservation.created | reservation.waitlisted | reservation.canceled, id: string, created: number | null, companyId: string | null, customerId: string | null, staffId: string | null, status: string | null, role: string | null, kind: string | null, result: string | null, classId: string | null, eventId: string | null, appointmentId: string | null, reservedId: string | null, enrollmentId: string | null, planId: string | null, time: number | null, start: number | null, end: number | null, lateCancel?: boolean | null }",
+      "usageExample": "pushpress({\n    webhookHooks: {\n        customer: {\n            created: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "pushpress.webhooks.customer.deleted",
+      "shortPath": "customer.deleted",
+      "description": "A person was deleted. PushPress does not sign the kind of event, so look the record up before you act on it.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "event",
+            "optional": false,
+            "type": "customer.deleted"
+          },
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "created",
+            "optional": false,
+            "type": "number | null"
+          },
+          {
+            "key": "companyId",
+            "optional": false,
+            "type": "string | null"
+          },
+          {
+            "key": "customerId",
+            "optional": false,
+            "type": "string | null"
+          },
+          {
+            "key": "staffId",
+            "optional": false,
+            "type": "string | null"
+          },
+          {
+            "key": "status",
+            "optional": false,
+            "type": "string | null"
+          },
+          {
+            "key": "role",
+            "optional": false,
+            "type": "string | null"
+          },
+          {
+            "key": "kind",
+            "optional": false,
+            "type": "string | null"
+          },
+          {
+            "key": "result",
+            "optional": false,
+            "type": "string | null"
+          },
+          {
+            "key": "classId",
+            "optional": false,
+            "type": "string | null"
+          },
+          {
+            "key": "eventId",
+            "optional": false,
+            "type": "string | null"
+          },
+          {
+            "key": "appointmentId",
+            "optional": false,
+            "type": "string | null"
+          },
+          {
+            "key": "reservedId",
+            "optional": false,
+            "type": "string | null"
+          },
+          {
+            "key": "enrollmentId",
+            "optional": false,
+            "type": "string | null"
+          },
+          {
+            "key": "planId",
+            "optional": false,
+            "type": "string | null"
+          },
+          {
+            "key": "time",
+            "optional": false,
+            "type": "number | null"
+          },
+          {
+            "key": "start",
+            "optional": false,
+            "type": "number | null"
+          },
+          {
+            "key": "end",
+            "optional": false,
+            "type": "number | null"
+          },
+          {
+            "key": "lateCancel",
+            "optional": true,
+            "type": "boolean | null"
+          }
+        ]
+      },
+      "responseType": "{ event: appointment.scheduled | appointment.rescheduled | appointment.noshowed | appointment.canceled | checkin.created | checkin.updated | checkin.failed | checkin.deleted | class.canceled | customer.created | customer.details.changed | customer.status.changed | customer.deleted | enrollment.created | enrollment.status.changed | enrollment.deleted | reservation.created | reservation.waitlisted | reservation.canceled, id: string, created: number | null, companyId: string | null, customerId: string | null, staffId: string | null, status: string | null, role: string | null, kind: string | null, result: string | null, classId: string | null, eventId: string | null, appointmentId: string | null, reservedId: string | null, enrollmentId: string | null, planId: string | null, time: number | null, start: number | null, end: number | null, lateCancel?: boolean | null }",
+      "usageExample": "pushpress({\n    webhookHooks: {\n        customer: {\n            deleted: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "pushpress.webhooks.customer.detailsChanged",
+      "shortPath": "customer.detailsChanged",
+      "description": "The details of a person changed. PushPress does not sign the kind of event, so look the record up before you act on it.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "event",
+            "optional": false,
+            "type": "customer.details.changed"
+          },
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "created",
+            "optional": false,
+            "type": "number | null"
+          },
+          {
+            "key": "companyId",
+            "optional": false,
+            "type": "string | null"
+          },
+          {
+            "key": "customerId",
+            "optional": false,
+            "type": "string | null"
+          },
+          {
+            "key": "staffId",
+            "optional": false,
+            "type": "string | null"
+          },
+          {
+            "key": "status",
+            "optional": false,
+            "type": "string | null"
+          },
+          {
+            "key": "role",
+            "optional": false,
+            "type": "string | null"
+          },
+          {
+            "key": "kind",
+            "optional": false,
+            "type": "string | null"
+          },
+          {
+            "key": "result",
+            "optional": false,
+            "type": "string | null"
+          },
+          {
+            "key": "classId",
+            "optional": false,
+            "type": "string | null"
+          },
+          {
+            "key": "eventId",
+            "optional": false,
+            "type": "string | null"
+          },
+          {
+            "key": "appointmentId",
+            "optional": false,
+            "type": "string | null"
+          },
+          {
+            "key": "reservedId",
+            "optional": false,
+            "type": "string | null"
+          },
+          {
+            "key": "enrollmentId",
+            "optional": false,
+            "type": "string | null"
+          },
+          {
+            "key": "planId",
+            "optional": false,
+            "type": "string | null"
+          },
+          {
+            "key": "time",
+            "optional": false,
+            "type": "number | null"
+          },
+          {
+            "key": "start",
+            "optional": false,
+            "type": "number | null"
+          },
+          {
+            "key": "end",
+            "optional": false,
+            "type": "number | null"
+          },
+          {
+            "key": "lateCancel",
+            "optional": true,
+            "type": "boolean | null"
+          }
+        ]
+      },
+      "responseType": "{ event: appointment.scheduled | appointment.rescheduled | appointment.noshowed | appointment.canceled | checkin.created | checkin.updated | checkin.failed | checkin.deleted | class.canceled | customer.created | customer.details.changed | customer.status.changed | customer.deleted | enrollment.created | enrollment.status.changed | enrollment.deleted | reservation.created | reservation.waitlisted | reservation.canceled, id: string, created: number | null, companyId: string | null, customerId: string | null, staffId: string | null, status: string | null, role: string | null, kind: string | null, result: string | null, classId: string | null, eventId: string | null, appointmentId: string | null, reservedId: string | null, enrollmentId: string | null, planId: string | null, time: number | null, start: number | null, end: number | null, lateCancel?: boolean | null }",
+      "usageExample": "pushpress({\n    webhookHooks: {\n        customer: {\n            detailsChanged: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "pushpress.webhooks.customer.statusChanged",
+      "shortPath": "customer.statusChanged",
+      "description": "The status of a person changed, such as from lead to member. PushPress does not sign the kind of event, so look the record up before you act on it.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "event",
+            "optional": false,
+            "type": "customer.status.changed"
+          },
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "created",
+            "optional": false,
+            "type": "number | null"
+          },
+          {
+            "key": "companyId",
+            "optional": false,
+            "type": "string | null"
+          },
+          {
+            "key": "customerId",
+            "optional": false,
+            "type": "string | null"
+          },
+          {
+            "key": "staffId",
+            "optional": false,
+            "type": "string | null"
+          },
+          {
+            "key": "status",
+            "optional": false,
+            "type": "string | null"
+          },
+          {
+            "key": "role",
+            "optional": false,
+            "type": "string | null"
+          },
+          {
+            "key": "kind",
+            "optional": false,
+            "type": "string | null"
+          },
+          {
+            "key": "result",
+            "optional": false,
+            "type": "string | null"
+          },
+          {
+            "key": "classId",
+            "optional": false,
+            "type": "string | null"
+          },
+          {
+            "key": "eventId",
+            "optional": false,
+            "type": "string | null"
+          },
+          {
+            "key": "appointmentId",
+            "optional": false,
+            "type": "string | null"
+          },
+          {
+            "key": "reservedId",
+            "optional": false,
+            "type": "string | null"
+          },
+          {
+            "key": "enrollmentId",
+            "optional": false,
+            "type": "string | null"
+          },
+          {
+            "key": "planId",
+            "optional": false,
+            "type": "string | null"
+          },
+          {
+            "key": "time",
+            "optional": false,
+            "type": "number | null"
+          },
+          {
+            "key": "start",
+            "optional": false,
+            "type": "number | null"
+          },
+          {
+            "key": "end",
+            "optional": false,
+            "type": "number | null"
+          },
+          {
+            "key": "lateCancel",
+            "optional": true,
+            "type": "boolean | null"
+          }
+        ]
+      },
+      "responseType": "{ event: appointment.scheduled | appointment.rescheduled | appointment.noshowed | appointment.canceled | checkin.created | checkin.updated | checkin.failed | checkin.deleted | class.canceled | customer.created | customer.details.changed | customer.status.changed | customer.deleted | enrollment.created | enrollment.status.changed | enrollment.deleted | reservation.created | reservation.waitlisted | reservation.canceled, id: string, created: number | null, companyId: string | null, customerId: string | null, staffId: string | null, status: string | null, role: string | null, kind: string | null, result: string | null, classId: string | null, eventId: string | null, appointmentId: string | null, reservedId: string | null, enrollmentId: string | null, planId: string | null, time: number | null, start: number | null, end: number | null, lateCancel?: boolean | null }",
+      "usageExample": "pushpress({\n    webhookHooks: {\n        customer: {\n            statusChanged: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "pushpress.webhooks.enrollment.created",
+      "shortPath": "enrollment.created",
+      "description": "A person was put on a plan. PushPress does not sign the kind of event, so look the record up before you act on it.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "event",
+            "optional": false,
+            "type": "enrollment.created"
+          },
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "created",
+            "optional": false,
+            "type": "number | null"
+          },
+          {
+            "key": "companyId",
+            "optional": false,
+            "type": "string | null"
+          },
+          {
+            "key": "customerId",
+            "optional": false,
+            "type": "string | null"
+          },
+          {
+            "key": "staffId",
+            "optional": false,
+            "type": "string | null"
+          },
+          {
+            "key": "status",
+            "optional": false,
+            "type": "string | null"
+          },
+          {
+            "key": "role",
+            "optional": false,
+            "type": "string | null"
+          },
+          {
+            "key": "kind",
+            "optional": false,
+            "type": "string | null"
+          },
+          {
+            "key": "result",
+            "optional": false,
+            "type": "string | null"
+          },
+          {
+            "key": "classId",
+            "optional": false,
+            "type": "string | null"
+          },
+          {
+            "key": "eventId",
+            "optional": false,
+            "type": "string | null"
+          },
+          {
+            "key": "appointmentId",
+            "optional": false,
+            "type": "string | null"
+          },
+          {
+            "key": "reservedId",
+            "optional": false,
+            "type": "string | null"
+          },
+          {
+            "key": "enrollmentId",
+            "optional": false,
+            "type": "string | null"
+          },
+          {
+            "key": "planId",
+            "optional": false,
+            "type": "string | null"
+          },
+          {
+            "key": "time",
+            "optional": false,
+            "type": "number | null"
+          },
+          {
+            "key": "start",
+            "optional": false,
+            "type": "number | null"
+          },
+          {
+            "key": "end",
+            "optional": false,
+            "type": "number | null"
+          },
+          {
+            "key": "lateCancel",
+            "optional": true,
+            "type": "boolean | null"
+          }
+        ]
+      },
+      "responseType": "{ event: appointment.scheduled | appointment.rescheduled | appointment.noshowed | appointment.canceled | checkin.created | checkin.updated | checkin.failed | checkin.deleted | class.canceled | customer.created | customer.details.changed | customer.status.changed | customer.deleted | enrollment.created | enrollment.status.changed | enrollment.deleted | reservation.created | reservation.waitlisted | reservation.canceled, id: string, created: number | null, companyId: string | null, customerId: string | null, staffId: string | null, status: string | null, role: string | null, kind: string | null, result: string | null, classId: string | null, eventId: string | null, appointmentId: string | null, reservedId: string | null, enrollmentId: string | null, planId: string | null, time: number | null, start: number | null, end: number | null, lateCancel?: boolean | null }",
+      "usageExample": "pushpress({\n    webhookHooks: {\n        enrollment: {\n            created: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "pushpress.webhooks.enrollment.deleted",
+      "shortPath": "enrollment.deleted",
+      "description": "An enrollment was deleted, most often because the first payment failed. Only its ID comes. PushPress does not sign the kind of event, so look the record up before you act on it.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "event",
+            "optional": false,
+            "type": "enrollment.deleted"
+          },
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "created",
+            "optional": false,
+            "type": "number | null"
+          },
+          {
+            "key": "companyId",
+            "optional": false,
+            "type": "string | null"
+          },
+          {
+            "key": "customerId",
+            "optional": false,
+            "type": "string | null"
+          },
+          {
+            "key": "staffId",
+            "optional": false,
+            "type": "string | null"
+          },
+          {
+            "key": "status",
+            "optional": false,
+            "type": "string | null"
+          },
+          {
+            "key": "role",
+            "optional": false,
+            "type": "string | null"
+          },
+          {
+            "key": "kind",
+            "optional": false,
+            "type": "string | null"
+          },
+          {
+            "key": "result",
+            "optional": false,
+            "type": "string | null"
+          },
+          {
+            "key": "classId",
+            "optional": false,
+            "type": "string | null"
+          },
+          {
+            "key": "eventId",
+            "optional": false,
+            "type": "string | null"
+          },
+          {
+            "key": "appointmentId",
+            "optional": false,
+            "type": "string | null"
+          },
+          {
+            "key": "reservedId",
+            "optional": false,
+            "type": "string | null"
+          },
+          {
+            "key": "enrollmentId",
+            "optional": false,
+            "type": "string | null"
+          },
+          {
+            "key": "planId",
+            "optional": false,
+            "type": "string | null"
+          },
+          {
+            "key": "time",
+            "optional": false,
+            "type": "number | null"
+          },
+          {
+            "key": "start",
+            "optional": false,
+            "type": "number | null"
+          },
+          {
+            "key": "end",
+            "optional": false,
+            "type": "number | null"
+          },
+          {
+            "key": "lateCancel",
+            "optional": true,
+            "type": "boolean | null"
+          }
+        ]
+      },
+      "responseType": "{ event: appointment.scheduled | appointment.rescheduled | appointment.noshowed | appointment.canceled | checkin.created | checkin.updated | checkin.failed | checkin.deleted | class.canceled | customer.created | customer.details.changed | customer.status.changed | customer.deleted | enrollment.created | enrollment.status.changed | enrollment.deleted | reservation.created | reservation.waitlisted | reservation.canceled, id: string, created: number | null, companyId: string | null, customerId: string | null, staffId: string | null, status: string | null, role: string | null, kind: string | null, result: string | null, classId: string | null, eventId: string | null, appointmentId: string | null, reservedId: string | null, enrollmentId: string | null, planId: string | null, time: number | null, start: number | null, end: number | null, lateCancel?: boolean | null }",
+      "usageExample": "pushpress({\n    webhookHooks: {\n        enrollment: {\n            deleted: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "pushpress.webhooks.enrollment.statusChanged",
+      "shortPath": "enrollment.statusChanged",
+      "description": "An enrollment got another state, such as paused or canceled. PushPress does not sign the kind of event, so look the record up before you act on it.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "event",
+            "optional": false,
+            "type": "enrollment.status.changed"
+          },
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "created",
+            "optional": false,
+            "type": "number | null"
+          },
+          {
+            "key": "companyId",
+            "optional": false,
+            "type": "string | null"
+          },
+          {
+            "key": "customerId",
+            "optional": false,
+            "type": "string | null"
+          },
+          {
+            "key": "staffId",
+            "optional": false,
+            "type": "string | null"
+          },
+          {
+            "key": "status",
+            "optional": false,
+            "type": "string | null"
+          },
+          {
+            "key": "role",
+            "optional": false,
+            "type": "string | null"
+          },
+          {
+            "key": "kind",
+            "optional": false,
+            "type": "string | null"
+          },
+          {
+            "key": "result",
+            "optional": false,
+            "type": "string | null"
+          },
+          {
+            "key": "classId",
+            "optional": false,
+            "type": "string | null"
+          },
+          {
+            "key": "eventId",
+            "optional": false,
+            "type": "string | null"
+          },
+          {
+            "key": "appointmentId",
+            "optional": false,
+            "type": "string | null"
+          },
+          {
+            "key": "reservedId",
+            "optional": false,
+            "type": "string | null"
+          },
+          {
+            "key": "enrollmentId",
+            "optional": false,
+            "type": "string | null"
+          },
+          {
+            "key": "planId",
+            "optional": false,
+            "type": "string | null"
+          },
+          {
+            "key": "time",
+            "optional": false,
+            "type": "number | null"
+          },
+          {
+            "key": "start",
+            "optional": false,
+            "type": "number | null"
+          },
+          {
+            "key": "end",
+            "optional": false,
+            "type": "number | null"
+          },
+          {
+            "key": "lateCancel",
+            "optional": true,
+            "type": "boolean | null"
+          }
+        ]
+      },
+      "responseType": "{ event: appointment.scheduled | appointment.rescheduled | appointment.noshowed | appointment.canceled | checkin.created | checkin.updated | checkin.failed | checkin.deleted | class.canceled | customer.created | customer.details.changed | customer.status.changed | customer.deleted | enrollment.created | enrollment.status.changed | enrollment.deleted | reservation.created | reservation.waitlisted | reservation.canceled, id: string, created: number | null, companyId: string | null, customerId: string | null, staffId: string | null, status: string | null, role: string | null, kind: string | null, result: string | null, classId: string | null, eventId: string | null, appointmentId: string | null, reservedId: string | null, enrollmentId: string | null, planId: string | null, time: number | null, start: number | null, end: number | null, lateCancel?: boolean | null }",
+      "usageExample": "pushpress({\n    webhookHooks: {\n        enrollment: {\n            statusChanged: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "pushpress.webhooks.reservation.canceled",
+      "shortPath": "reservation.canceled",
+      "description": "A reservation was canceled. PushPress does not sign the kind of event, so look the record up before you act on it.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "event",
+            "optional": false,
+            "type": "reservation.canceled"
+          },
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "created",
+            "optional": false,
+            "type": "number | null"
+          },
+          {
+            "key": "companyId",
+            "optional": false,
+            "type": "string | null"
+          },
+          {
+            "key": "customerId",
+            "optional": false,
+            "type": "string | null"
+          },
+          {
+            "key": "staffId",
+            "optional": false,
+            "type": "string | null"
+          },
+          {
+            "key": "status",
+            "optional": false,
+            "type": "string | null"
+          },
+          {
+            "key": "role",
+            "optional": false,
+            "type": "string | null"
+          },
+          {
+            "key": "kind",
+            "optional": false,
+            "type": "string | null"
+          },
+          {
+            "key": "result",
+            "optional": false,
+            "type": "string | null"
+          },
+          {
+            "key": "classId",
+            "optional": false,
+            "type": "string | null"
+          },
+          {
+            "key": "eventId",
+            "optional": false,
+            "type": "string | null"
+          },
+          {
+            "key": "appointmentId",
+            "optional": false,
+            "type": "string | null"
+          },
+          {
+            "key": "reservedId",
+            "optional": false,
+            "type": "string | null"
+          },
+          {
+            "key": "enrollmentId",
+            "optional": false,
+            "type": "string | null"
+          },
+          {
+            "key": "planId",
+            "optional": false,
+            "type": "string | null"
+          },
+          {
+            "key": "time",
+            "optional": false,
+            "type": "number | null"
+          },
+          {
+            "key": "start",
+            "optional": false,
+            "type": "number | null"
+          },
+          {
+            "key": "end",
+            "optional": false,
+            "type": "number | null"
+          },
+          {
+            "key": "lateCancel",
+            "optional": true,
+            "type": "boolean | null"
+          }
+        ]
+      },
+      "responseType": "{ event: appointment.scheduled | appointment.rescheduled | appointment.noshowed | appointment.canceled | checkin.created | checkin.updated | checkin.failed | checkin.deleted | class.canceled | customer.created | customer.details.changed | customer.status.changed | customer.deleted | enrollment.created | enrollment.status.changed | enrollment.deleted | reservation.created | reservation.waitlisted | reservation.canceled, id: string, created: number | null, companyId: string | null, customerId: string | null, staffId: string | null, status: string | null, role: string | null, kind: string | null, result: string | null, classId: string | null, eventId: string | null, appointmentId: string | null, reservedId: string | null, enrollmentId: string | null, planId: string | null, time: number | null, start: number | null, end: number | null, lateCancel?: boolean | null }",
+      "usageExample": "pushpress({\n    webhookHooks: {\n        reservation: {\n            canceled: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "pushpress.webhooks.reservation.created",
+      "shortPath": "reservation.created",
+      "description": "A person booked a class or an event. PushPress does not sign the kind of event, so look the record up before you act on it.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "event",
+            "optional": false,
+            "type": "reservation.created"
+          },
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "created",
+            "optional": false,
+            "type": "number | null"
+          },
+          {
+            "key": "companyId",
+            "optional": false,
+            "type": "string | null"
+          },
+          {
+            "key": "customerId",
+            "optional": false,
+            "type": "string | null"
+          },
+          {
+            "key": "staffId",
+            "optional": false,
+            "type": "string | null"
+          },
+          {
+            "key": "status",
+            "optional": false,
+            "type": "string | null"
+          },
+          {
+            "key": "role",
+            "optional": false,
+            "type": "string | null"
+          },
+          {
+            "key": "kind",
+            "optional": false,
+            "type": "string | null"
+          },
+          {
+            "key": "result",
+            "optional": false,
+            "type": "string | null"
+          },
+          {
+            "key": "classId",
+            "optional": false,
+            "type": "string | null"
+          },
+          {
+            "key": "eventId",
+            "optional": false,
+            "type": "string | null"
+          },
+          {
+            "key": "appointmentId",
+            "optional": false,
+            "type": "string | null"
+          },
+          {
+            "key": "reservedId",
+            "optional": false,
+            "type": "string | null"
+          },
+          {
+            "key": "enrollmentId",
+            "optional": false,
+            "type": "string | null"
+          },
+          {
+            "key": "planId",
+            "optional": false,
+            "type": "string | null"
+          },
+          {
+            "key": "time",
+            "optional": false,
+            "type": "number | null"
+          },
+          {
+            "key": "start",
+            "optional": false,
+            "type": "number | null"
+          },
+          {
+            "key": "end",
+            "optional": false,
+            "type": "number | null"
+          },
+          {
+            "key": "lateCancel",
+            "optional": true,
+            "type": "boolean | null"
+          }
+        ]
+      },
+      "responseType": "{ event: appointment.scheduled | appointment.rescheduled | appointment.noshowed | appointment.canceled | checkin.created | checkin.updated | checkin.failed | checkin.deleted | class.canceled | customer.created | customer.details.changed | customer.status.changed | customer.deleted | enrollment.created | enrollment.status.changed | enrollment.deleted | reservation.created | reservation.waitlisted | reservation.canceled, id: string, created: number | null, companyId: string | null, customerId: string | null, staffId: string | null, status: string | null, role: string | null, kind: string | null, result: string | null, classId: string | null, eventId: string | null, appointmentId: string | null, reservedId: string | null, enrollmentId: string | null, planId: string | null, time: number | null, start: number | null, end: number | null, lateCancel?: boolean | null }",
+      "usageExample": "pushpress({\n    webhookHooks: {\n        reservation: {\n            created: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "pushpress.webhooks.reservation.waitlisted",
+      "shortPath": "reservation.waitlisted",
+      "description": "A person came on the waitlist of a class or an event. PushPress does not sign the kind of event, so look the record up before you act on it.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "event",
+            "optional": false,
+            "type": "reservation.waitlisted"
+          },
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "created",
+            "optional": false,
+            "type": "number | null"
+          },
+          {
+            "key": "companyId",
+            "optional": false,
+            "type": "string | null"
+          },
+          {
+            "key": "customerId",
+            "optional": false,
+            "type": "string | null"
+          },
+          {
+            "key": "staffId",
+            "optional": false,
+            "type": "string | null"
+          },
+          {
+            "key": "status",
+            "optional": false,
+            "type": "string | null"
+          },
+          {
+            "key": "role",
+            "optional": false,
+            "type": "string | null"
+          },
+          {
+            "key": "kind",
+            "optional": false,
+            "type": "string | null"
+          },
+          {
+            "key": "result",
+            "optional": false,
+            "type": "string | null"
+          },
+          {
+            "key": "classId",
+            "optional": false,
+            "type": "string | null"
+          },
+          {
+            "key": "eventId",
+            "optional": false,
+            "type": "string | null"
+          },
+          {
+            "key": "appointmentId",
+            "optional": false,
+            "type": "string | null"
+          },
+          {
+            "key": "reservedId",
+            "optional": false,
+            "type": "string | null"
+          },
+          {
+            "key": "enrollmentId",
+            "optional": false,
+            "type": "string | null"
+          },
+          {
+            "key": "planId",
+            "optional": false,
+            "type": "string | null"
+          },
+          {
+            "key": "time",
+            "optional": false,
+            "type": "number | null"
+          },
+          {
+            "key": "start",
+            "optional": false,
+            "type": "number | null"
+          },
+          {
+            "key": "end",
+            "optional": false,
+            "type": "number | null"
+          },
+          {
+            "key": "lateCancel",
+            "optional": true,
+            "type": "boolean | null"
+          }
+        ]
+      },
+      "responseType": "{ event: appointment.scheduled | appointment.rescheduled | appointment.noshowed | appointment.canceled | checkin.created | checkin.updated | checkin.failed | checkin.deleted | class.canceled | customer.created | customer.details.changed | customer.status.changed | customer.deleted | enrollment.created | enrollment.status.changed | enrollment.deleted | reservation.created | reservation.waitlisted | reservation.canceled, id: string, created: number | null, companyId: string | null, customerId: string | null, staffId: string | null, status: string | null, role: string | null, kind: string | null, result: string | null, classId: string | null, eventId: string | null, appointmentId: string | null, reservedId: string | null, enrollmentId: string | null, planId: string | null, time: number | null, start: number | null, end: number | null, lateCancel?: boolean | null }",
+      "usageExample": "pushpress({\n    webhookHooks: {\n        reservation: {\n            waitlisted: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    }
+  ],
+  "db": []
+}

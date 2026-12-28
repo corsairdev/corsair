@@ -1,0 +1,1811 @@
+{
+  "id": "payloadcms",
+  "displayName": "Payload",
+  "description": "Run the content of your Payload site: find and read documents, write drafts and publish them, restore older versions, upload files, change globals such as menus and settings, and manage the people who sign in.",
+  "npmPackageName": "@corsair-dev/payloadcms",
+  "authTypes": ["api_key"],
+  "recommendedAuth": "api_key",
+  "counts": {
+    "api": 35,
+    "webhooks": 0,
+    "db": 0
+  },
+  "category": "docs",
+  "auth": [
+    {
+      "authType": "api_key",
+      "integrationFields": [],
+      "accountFields": [
+        "api_key",
+        "webhook_signature",
+        "base_url",
+        "users_collection",
+        "api_path"
+      ]
+    }
+  ],
+  "connect": {
+    "fields": {
+      "base_url": {
+        "required": true,
+        "label": "Site address",
+        "placeholder": "https://cms.example.org"
+      },
+      "api_key": {
+        "required": true,
+        "label": "API key",
+        "placeholder": "From the user in the admin panel > Enable API Key"
+      },
+      "users_collection": {
+        "label": "Collection of the user, only if it is not users",
+        "placeholder": "users"
+      },
+      "api_path": {
+        "label": "Path of the API, only if it is not /api",
+        "placeholder": "/api"
+      }
+    },
+    "check": {
+      "op": "account.getMe"
+    }
+  },
+  "api": [
+    {
+      "path": "payloadcms.api.account.getMe",
+      "shortPath": "account.getMe",
+      "description": "Shows the user the key belongs to, with its roles. It also tells whether the key works: Payload treats a wrong key like a visitor who is not signed in.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "user",
+            "optional": false,
+            "type": "{ id: string | number }"
+          },
+          {
+            "key": "collection",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      }
+    },
+    {
+      "path": "payloadcms.api.documents.count",
+      "shortPath": "documents.count",
+      "description": "Counts the documents that match a filter.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "collection",
+            "optional": false,
+            "type": "string",
+            "description": "Name of the collection, from site.listCollections"
+          },
+          {
+            "key": "trash",
+            "optional": true,
+            "type": "boolean",
+            "description": "true also gives documents in the trash. They have deletedAt"
+          },
+          {
+            "key": "locale",
+            "optional": true,
+            "type": "string",
+            "description": "Language the texts in the filter are in. Left out, the main one"
+          },
+          {
+            "key": "where",
+            "optional": true,
+            "type": "Record<string, JsonValue>",
+            "description": "Conditions, such as {\"title\":{\"like\":\"summer\"}}. Several fields must all match; and and or take lists of conditions. Tests: equals, not_equals, in, not_in, all, exists, greater_than, greater_than_equal, less_than, less_than_equal, like (every word), contains. A field in a group is written seo.title, and one of a related document author.name. Give a value of the kind the field holds, such as 2026-01-31 for a date: with another kind Payload can leave the condition out"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "totalDocs",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      }
+    },
+    {
+      "path": "payloadcms.api.documents.create",
+      "shortPath": "documents.create",
+      "description": "Adds a document to a collection without drafts, where the site can show it at once. Where there are drafts, use documents.createDraft and documents.publish. People are added with users.create, files with files.upload.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "collection",
+            "optional": false,
+            "type": "string",
+            "description": "Name of the collection, from site.listCollections"
+          },
+          {
+            "key": "locale",
+            "optional": true,
+            "type": "string",
+            "description": "Language of the texts in data, as the site names it, such as de. Left out, the main language. Fields that are not kept per language change for all of them"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "Record<string, JsonValue>",
+            "description": "Fields of the document. id only where the site uses ids of its own"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "doc",
+            "optional": false,
+            "type": "{ id: string | number }"
+          },
+          {
+            "key": "notInReply",
+            "optional": true,
+            "type": "string[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "payloadcms.api.documents.createDraft",
+      "shortPath": "documents.createDraft",
+      "description": "Writes a new draft in a collection that keeps drafts. Required fields may stay open until documents.publish. In other collections there are no drafts, so use documents.create.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "collection",
+            "optional": false,
+            "type": "string",
+            "description": "Name of the collection, from site.listCollections"
+          },
+          {
+            "key": "locale",
+            "optional": true,
+            "type": "string",
+            "description": "Language of the texts in data, as the site names it, such as de. Left out, the main language. Fields that are not kept per language change for all of them"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "Record<string, JsonValue>",
+            "description": "Fields of the document"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "doc",
+            "optional": false,
+            "type": "{ id: string | number }"
+          },
+          {
+            "key": "notInReply",
+            "optional": true,
+            "type": "string[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "payloadcms.api.documents.delete",
+      "shortPath": "documents.delete",
+      "description": "Deletes a document for good, with all its versions and, in a collection of files, the file. It works for one in the trash as well. documents.moveToTrash can be undone.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "collection",
+            "optional": false,
+            "type": "string",
+            "description": "Name of the collection, from site.listCollections"
+          },
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Id of the document"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "doc",
+            "optional": false,
+            "type": "{ id: string | number }"
+          },
+          {
+            "key": "notInReply",
+            "optional": true,
+            "type": "string[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "payloadcms.api.documents.deleteMany",
+      "shortPath": "documents.deleteMany",
+      "description": "Deletes up to 100 documents for good, with all versions and files, also where the collection has a trash. Documents in the trash are left alone. failed lists the ones that were refused, and notFound the ids that are not there.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "collection",
+            "optional": false,
+            "type": "string",
+            "description": "Name of the collection, from site.listCollections"
+          },
+          {
+            "key": "ids",
+            "optional": false,
+            "type": "(string | number)[]",
+            "description": "Ids of up to 100 documents, such as from documents.find"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "deleted",
+            "optional": false,
+            "type": "(string | number)[]"
+          },
+          {
+            "key": "failed",
+            "optional": false,
+            "type": "{ id?: string | number | null, reason: string }[]"
+          },
+          {
+            "key": "notFound",
+            "optional": true,
+            "type": "(string | number)[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "payloadcms.api.documents.duplicate",
+      "shortPath": "documents.duplicate",
+      "description": "Copies a document as a new draft. Only in a collection that keeps drafts.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "collection",
+            "optional": false,
+            "type": "string",
+            "description": "Name of the collection, from site.listCollections"
+          },
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Id of the document"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "doc",
+            "optional": false,
+            "type": "{ id: string | number }"
+          },
+          {
+            "key": "notInReply",
+            "optional": true,
+            "type": "string[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "payloadcms.api.documents.find",
+      "shortPath": "documents.find",
+      "description": "Finds documents in a collection, also people in a collection of users. Without a filter, all of them, page by page.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "collection",
+            "optional": false,
+            "type": "string",
+            "description": "Name of the collection, from site.listCollections"
+          },
+          {
+            "key": "sort",
+            "optional": true,
+            "type": "string",
+            "description": "Field to sort by, with - in front for the other way round, such as -createdAt. Several are split by commas"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Records on one page. Left out, 10"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number",
+            "description": "Page number, from 1"
+          },
+          {
+            "key": "depth",
+            "optional": true,
+            "type": "number",
+            "description": "How many levels of related records to put in place of their ids. Left out, 0: only ids"
+          },
+          {
+            "key": "draft",
+            "optional": true,
+            "type": "boolean",
+            "description": "true reads the newest draft where there is one. Left out, what is saved as the document itself"
+          },
+          {
+            "key": "trash",
+            "optional": true,
+            "type": "boolean",
+            "description": "true also gives documents in the trash. They have deletedAt"
+          },
+          {
+            "key": "locale",
+            "optional": true,
+            "type": "string",
+            "description": "Language to read, as the site names it, such as en, or all for every language at once. Left out, or with a code the site does not have, the main language"
+          },
+          {
+            "key": "where",
+            "optional": true,
+            "type": "Record<string, JsonValue>",
+            "description": "Conditions, such as {\"title\":{\"like\":\"summer\"}}. Several fields must all match; and and or take lists of conditions. Tests: equals, not_equals, in, not_in, all, exists, greater_than, greater_than_equal, less_than, less_than_equal, like (every word), contains. A field in a group is written seo.title, and one of a related document author.name. Give a value of the kind the field holds, such as 2026-01-31 for a date: with another kind Payload can leave the condition out"
+          },
+          {
+            "key": "fields",
+            "optional": true,
+            "type": "string[]",
+            "description": "Only these fields, to keep the reply small. A field in a group is written seo.title. The id always comes"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "docs",
+            "optional": false,
+            "type": "{ id: string | number }[]"
+          },
+          {
+            "key": "totalDocs",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "totalPages",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "hasNextPage",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "hasPrevPage",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "nextPage",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "prevPage",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "pagingCounter",
+            "optional": true,
+            "type": "number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "payloadcms.api.documents.get",
+      "shortPath": "documents.get",
+      "description": "Reads one document.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "collection",
+            "optional": false,
+            "type": "string",
+            "description": "Name of the collection, from site.listCollections"
+          },
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Id of the document"
+          },
+          {
+            "key": "depth",
+            "optional": true,
+            "type": "number",
+            "description": "How many levels of related records to put in place of their ids. Left out, 0: only ids"
+          },
+          {
+            "key": "draft",
+            "optional": true,
+            "type": "boolean",
+            "description": "true reads the newest draft where there is one. Left out, what is saved as the document itself"
+          },
+          {
+            "key": "trash",
+            "optional": true,
+            "type": "boolean",
+            "description": "true also gives documents in the trash. They have deletedAt"
+          },
+          {
+            "key": "locale",
+            "optional": true,
+            "type": "string",
+            "description": "Language to read, as the site names it, such as en, or all for every language at once. Left out, or with a code the site does not have, the main language"
+          },
+          {
+            "key": "fields",
+            "optional": true,
+            "type": "string[]",
+            "description": "Only these fields, to keep the reply small. A field in a group is written seo.title. The id always comes"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      }
+    },
+    {
+      "path": "payloadcms.api.documents.moveToTrash",
+      "shortPath": "documents.moveToTrash",
+      "description": "Puts a document in the trash, which takes it off the site. Only in a collection with a trash. When there is a draft newer than the published text, that draft is what goes into the trash.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "collection",
+            "optional": false,
+            "type": "string",
+            "description": "Name of the collection, from site.listCollections"
+          },
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Id of the document"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "doc",
+            "optional": false,
+            "type": "{ id: string | number }"
+          },
+          {
+            "key": "notInReply",
+            "optional": true,
+            "type": "string[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "payloadcms.api.documents.publish",
+      "shortPath": "documents.publish",
+      "description": "Publishes the newest draft of a document in all its languages, so everyone who can see the site can read it. Read it first with documents.get and draft: true.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "collection",
+            "optional": false,
+            "type": "string",
+            "description": "Name of the collection, from site.listCollections"
+          },
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Id of the document"
+          },
+          {
+            "key": "updatedAt",
+            "optional": false,
+            "type": "string",
+            "description": "updatedAt of the draft you read. When it changed since, nothing is published. This is checked just before, so an edit in the same moment can still slip in"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "doc",
+            "optional": false,
+            "type": "{ id: string | number }"
+          },
+          {
+            "key": "notInReply",
+            "optional": true,
+            "type": "string[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "payloadcms.api.documents.restoreFromTrash",
+      "shortPath": "documents.restoreFromTrash",
+      "description": "Takes a document out of the trash. In a collection that keeps drafts it comes back as a draft, in others the site can show it at once.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "collection",
+            "optional": false,
+            "type": "string",
+            "description": "Name of the collection, from site.listCollections"
+          },
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Id of the document"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "doc",
+            "optional": false,
+            "type": "{ id: string | number }"
+          },
+          {
+            "key": "notInReply",
+            "optional": true,
+            "type": "string[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "payloadcms.api.documents.unpublish",
+      "shortPath": "documents.unpublish",
+      "description": "Takes a published document off the site. It stays as a draft, with the text of the newest draft.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "collection",
+            "optional": false,
+            "type": "string",
+            "description": "Name of the collection, from site.listCollections"
+          },
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Id of the document"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "doc",
+            "optional": false,
+            "type": "{ id: string | number }"
+          },
+          {
+            "key": "notInReply",
+            "optional": true,
+            "type": "string[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "payloadcms.api.documents.update",
+      "shortPath": "documents.update",
+      "description": "Changes a document in a collection without drafts, where the site can show it at once. Where there are drafts, use documents.updateDraft and documents.publish.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "collection",
+            "optional": false,
+            "type": "string",
+            "description": "Name of the collection, from site.listCollections"
+          },
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Id of the document"
+          },
+          {
+            "key": "locale",
+            "optional": true,
+            "type": "string",
+            "description": "Language of the texts in data, as the site names it, such as de. Left out, the main language. Fields that are not kept per language change for all of them"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "Record<string, JsonValue>",
+            "description": "Fields to change. A list you give replaces the whole list; in a group only the fields you name change"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "doc",
+            "optional": false,
+            "type": "{ id: string | number }"
+          },
+          {
+            "key": "notInReply",
+            "optional": true,
+            "type": "string[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "payloadcms.api.documents.updateDraft",
+      "shortPath": "documents.updateDraft",
+      "description": "Changes the newest draft of a document and leaves the published text as it is. If publishing is planned for it in the admin panel, this text goes live at that time. Only in a collection that keeps drafts.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "collection",
+            "optional": false,
+            "type": "string",
+            "description": "Name of the collection, from site.listCollections"
+          },
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Id of the document"
+          },
+          {
+            "key": "locale",
+            "optional": true,
+            "type": "string",
+            "description": "Language of the texts in data, as the site names it, such as de. Left out, the main language. Fields that are not kept per language change for all of them"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "Record<string, JsonValue>",
+            "description": "Fields to change. A list you give replaces the whole list; in a group only the fields you name change"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "doc",
+            "optional": false,
+            "type": "{ id: string | number }"
+          },
+          {
+            "key": "notInReply",
+            "optional": true,
+            "type": "string[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "payloadcms.api.documents.updateMany",
+      "shortPath": "documents.updateMany",
+      "description": "Changes up to 100 documents in the same way. In a collection that keeps drafts it changes only their drafts. If publishing is planned for one in the admin panel, its new text goes live at that time. In others the site can show it at once. Documents in the trash are left alone. failed lists the ones that were refused, and notFound the ids that are not there.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "collection",
+            "optional": false,
+            "type": "string",
+            "description": "Name of the collection, from site.listCollections"
+          },
+          {
+            "key": "locale",
+            "optional": true,
+            "type": "string",
+            "description": "Language of the texts in data, as the site names it, such as de. Left out, the main language. Fields that are not kept per language change for all of them"
+          },
+          {
+            "key": "ids",
+            "optional": false,
+            "type": "(string | number)[]",
+            "description": "Ids of up to 100 documents, such as from documents.find"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "Record<string, JsonValue>",
+            "description": "Fields to change in all of them. A list you give replaces the whole list; in a group only the fields you name change"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "changed",
+            "optional": false,
+            "type": "(string | number)[]"
+          },
+          {
+            "key": "failed",
+            "optional": false,
+            "type": "{ id?: string | number | null, reason: string }[]"
+          },
+          {
+            "key": "notFound",
+            "optional": true,
+            "type": "(string | number)[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "payloadcms.api.files.download",
+      "shortPath": "files.download",
+      "description": "Downloads the file of a document in a collection of files, up to 50 MB. It works when Payload itself hands out the file; otherwise url in documents.get is its address.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "collection",
+            "optional": false,
+            "type": "string",
+            "description": "Name of the collection, from site.listCollections"
+          },
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Id of the document"
+          },
+          {
+            "key": "size",
+            "optional": true,
+            "type": "string",
+            "description": "One of the smaller pictures Payload made, by its name under sizes in documents.get, such as thumbnail"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "contentBase64",
+            "optional": true,
+            "type": "string",
+            "description": "The file, base64-encoded. Missing when the file came back as text or contentOmitted is set."
+          },
+          {
+            "key": "text",
+            "optional": true,
+            "type": "string",
+            "description": "The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8."
+          },
+          {
+            "key": "contentType",
+            "optional": false,
+            "type": "string",
+            "description": "Media type of the file, for example application/pdf."
+          },
+          {
+            "key": "byteLength",
+            "optional": false,
+            "type": "number",
+            "description": "Size of the file in bytes."
+          },
+          {
+            "key": "filename",
+            "optional": true,
+            "type": "string",
+            "description": "The file name, when known."
+          },
+          {
+            "key": "contentOmitted",
+            "optional": true,
+            "type": "not_requested | over_limit",
+            "description": "Set when the content was left out: the caller did not ask for it, or the file was over the limit."
+          },
+          {
+            "key": "fileId",
+            "optional": true,
+            "type": "string",
+            "description": "Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a file id (fil_…): pass it to another app wherever that app takes a file URL, or read its text a page at a time with corsair.files.api files.text."
+          },
+          {
+            "key": "sourceUrl",
+            "optional": true,
+            "type": "string",
+            "description": "The app's own short-lived link to this file, when it gives one. Anyone holding it can download the file until sourceUrlExpiresAt."
+          },
+          {
+            "key": "sourceUrlExpiresAt",
+            "optional": true,
+            "type": "string",
+            "description": "When sourceUrl stops working (ISO 8601), when the app says. Missing when the app gives no time."
+          }
+        ]
+      }
+    },
+    {
+      "path": "payloadcms.api.files.replace",
+      "shortPath": "files.replace",
+      "description": "Puts another file in place of the one a document has. The old file is deleted and the new one gets another address, even under the same name, so links to the old address break. Records that point to the document show the new file.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "collection",
+            "optional": false,
+            "type": "string",
+            "description": "Name of the collection, from site.listCollections"
+          },
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Id of the document"
+          },
+          {
+            "key": "file",
+            "optional": false,
+            "type": "string | { url: string, filename?: string, contentType?: string } | { base64: string, filename?: string, contentType?: string }",
+            "description": "The new file"
+          },
+          {
+            "key": "data",
+            "optional": true,
+            "type": "Record<string, JsonValue>",
+            "description": "Other fields of the file, such as alt for the text that describes a picture"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "doc",
+            "optional": false,
+            "type": "{ id: string | number }"
+          },
+          {
+            "key": "notInReply",
+            "optional": true,
+            "type": "string[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "payloadcms.api.files.upload",
+      "shortPath": "files.upload",
+      "description": "Uploads a file to a collection of files. Its address is open to everyone who may read the collection, so on most sites to the public, and a page that lists this collection shows it at once. A name that is taken gets a number.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "collection",
+            "optional": false,
+            "type": "string",
+            "description": "Name of the collection, from site.listCollections"
+          },
+          {
+            "key": "locale",
+            "optional": true,
+            "type": "string",
+            "description": "Language of the texts in data, as the site names it, such as de. Left out, the main language. Fields that are not kept per language change for all of them"
+          },
+          {
+            "key": "file",
+            "optional": false,
+            "type": "string | { url: string, filename?: string, contentType?: string } | { base64: string, filename?: string, contentType?: string }",
+            "description": "The file"
+          },
+          {
+            "key": "data",
+            "optional": true,
+            "type": "Record<string, JsonValue>",
+            "description": "Other fields of the file, such as alt for the text that describes a picture"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "doc",
+            "optional": false,
+            "type": "{ id: string | number }"
+          },
+          {
+            "key": "notInReply",
+            "optional": true,
+            "type": "string[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "payloadcms.api.globals.get",
+      "shortPath": "globals.get",
+      "description": "Reads a global, which is a single record such as a header or the settings of the site.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "global",
+            "optional": false,
+            "type": "string",
+            "description": "Name of the global, from site.listCollections"
+          },
+          {
+            "key": "depth",
+            "optional": true,
+            "type": "number",
+            "description": "How many levels of related records to put in place of their ids. Left out, 0: only ids"
+          },
+          {
+            "key": "draft",
+            "optional": true,
+            "type": "boolean",
+            "description": "true reads the newest draft where there is one. Left out, what is saved as the document itself"
+          },
+          {
+            "key": "locale",
+            "optional": true,
+            "type": "string",
+            "description": "Language to read, as the site names it, such as en, or all for every language at once. Left out, or with a code the site does not have, the main language"
+          },
+          {
+            "key": "fields",
+            "optional": true,
+            "type": "string[]",
+            "description": "Only these fields, to keep the reply small. A field in a group is written seo.title. The id always comes"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": []
+      }
+    },
+    {
+      "path": "payloadcms.api.globals.getVersion",
+      "shortPath": "globals.getVersion",
+      "description": "Reads one saved version of a global, with its text in version.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "global",
+            "optional": false,
+            "type": "string",
+            "description": "Name of the global, from site.listCollections"
+          },
+          {
+            "key": "versionId",
+            "optional": false,
+            "type": "string | number",
+            "description": "Id of the version"
+          },
+          {
+            "key": "locale",
+            "optional": true,
+            "type": "string",
+            "description": "Language to read, as the site names it, such as en, or all for every language at once. Left out, or with a code the site does not have, the main language"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "parent",
+            "optional": true,
+            "type": "JsonValue | null"
+          },
+          {
+            "key": "createdAt",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "updatedAt",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "latest",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "autosave",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "version",
+            "optional": false,
+            "type": "{}"
+          }
+        ]
+      }
+    },
+    {
+      "path": "payloadcms.api.globals.listVersions",
+      "shortPath": "globals.listVersions",
+      "description": "Lists the saved versions of a global, newest first, without their text.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "global",
+            "optional": false,
+            "type": "string",
+            "description": "Name of the global, from site.listCollections"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Records on one page. Left out, 10"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number",
+            "description": "Page number, from 1"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "docs",
+            "optional": false,
+            "type": "{ id: string | number, parent?: JsonValue | null, createdAt?: string | number | null, updatedAt?: string | number | null, latest?: boolean | number | string | null, autosave?: boolean | number | string | null, status?: string | number | null }[]"
+          },
+          {
+            "key": "totalDocs",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "totalPages",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "hasNextPage",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "nextPage",
+            "optional": true,
+            "type": "number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "payloadcms.api.globals.publish",
+      "shortPath": "globals.publish",
+      "description": "Publishes the newest draft of a global in all its languages, for the whole site. Read it first with globals.get and draft: true.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "global",
+            "optional": false,
+            "type": "string",
+            "description": "Name of the global, from site.listCollections"
+          },
+          {
+            "key": "updatedAt",
+            "optional": true,
+            "type": "string",
+            "description": "updatedAt of the draft you read. When it changed since, nothing is published. This is checked just before, so an edit in the same moment can still slip in. Leave it out only when the draft has none, as before Payload 3.97 for a global that was never published"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "global",
+            "optional": false,
+            "type": "{}"
+          },
+          {
+            "key": "notInReply",
+            "optional": true,
+            "type": "string[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "payloadcms.api.globals.restoreVersion",
+      "shortPath": "globals.restoreVersion",
+      "description": "Brings back an older version of a global, in all languages: a translation added since is gone from it. The whole site can show it at once, also where the global keeps drafts, because Payload saves no draft here. A version that was only a draft is refused.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "global",
+            "optional": false,
+            "type": "string",
+            "description": "Name of the global, from site.listCollections"
+          },
+          {
+            "key": "versionId",
+            "optional": false,
+            "type": "string | number",
+            "description": "Id of the version"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "version",
+            "optional": false,
+            "type": "{}"
+          }
+        ]
+      }
+    },
+    {
+      "path": "payloadcms.api.globals.update",
+      "shortPath": "globals.update",
+      "description": "Changes a global without drafts, such as a menu or the settings, so the whole site can show it at once. Where there are drafts, use globals.updateDraft and globals.publish.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "global",
+            "optional": false,
+            "type": "string",
+            "description": "Name of the global, from site.listCollections"
+          },
+          {
+            "key": "locale",
+            "optional": true,
+            "type": "string",
+            "description": "Language of the texts in data, as the site names it, such as de. Left out, the main language. Fields that are not kept per language change for all of them"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "Record<string, JsonValue>",
+            "description": "Fields to change. A list you give replaces the whole list; in a group only the fields you name change"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "global",
+            "optional": false,
+            "type": "{}"
+          },
+          {
+            "key": "notInReply",
+            "optional": true,
+            "type": "string[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "payloadcms.api.globals.updateDraft",
+      "shortPath": "globals.updateDraft",
+      "description": "Changes the draft of a global and leaves the published one as it is. If publishing is planned for it in the admin panel, this text goes live at that time. Only for a global that keeps drafts.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "global",
+            "optional": false,
+            "type": "string",
+            "description": "Name of the global, from site.listCollections"
+          },
+          {
+            "key": "locale",
+            "optional": true,
+            "type": "string",
+            "description": "Language of the texts in data, as the site names it, such as de. Left out, the main language. Fields that are not kept per language change for all of them"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "Record<string, JsonValue>",
+            "description": "Fields to change. A list you give replaces the whole list; in a group only the fields you name change"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "global",
+            "optional": false,
+            "type": "{}"
+          },
+          {
+            "key": "notInReply",
+            "optional": true,
+            "type": "string[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "payloadcms.api.site.getCollection",
+      "shortPath": "site.getCollection",
+      "description": "Tells how a collection works: how many documents it has, and whether it keeps drafts, has a trash, holds files or holds people who sign in. This decides which operations change it. Payload has no list of fields: read one document with documents.find to see them.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "collection",
+            "optional": false,
+            "type": "string",
+            "description": "Name of the collection, from site.listCollections"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "collection",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "documents",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "drafts",
+            "optional": false,
+            "type": "boolean"
+          },
+          {
+            "key": "trash",
+            "optional": false,
+            "type": "boolean"
+          },
+          {
+            "key": "files",
+            "optional": false,
+            "type": "boolean"
+          },
+          {
+            "key": "users",
+            "optional": false,
+            "type": "boolean"
+          }
+        ]
+      }
+    },
+    {
+      "path": "payloadcms.api.site.listCollections",
+      "shortPath": "site.listCollections",
+      "description": "Lists the collections and globals of the site, with what this key may do in each. some means only with certain records. A global is a single record, such as a header.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "collections",
+            "optional": false,
+            "type": "{ slug: string, create: boolean | some, read: boolean | some, update: boolean | some, delete: boolean | some, readVersions: boolean | some }[]"
+          },
+          {
+            "key": "globals",
+            "optional": false,
+            "type": "{ slug: string, read: boolean | some, update: boolean | some, readVersions: boolean | some }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "payloadcms.api.users.create",
+      "shortPath": "users.create",
+      "description": "Adds someone who can sign in. Where the site asks people to confirm their address, Payload emails them.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "collection",
+            "optional": true,
+            "type": "string",
+            "description": "Collection of the user. Left out, the one of the connection"
+          },
+          {
+            "key": "email",
+            "optional": true,
+            "type": "string",
+            "description": "Email address. Needed unless the site uses names to sign in"
+          },
+          {
+            "key": "username",
+            "optional": true,
+            "type": "string",
+            "description": "Name to sign in with, on sites that use one"
+          },
+          {
+            "key": "password",
+            "optional": false,
+            "type": "string",
+            "description": "Password to sign in with"
+          },
+          {
+            "key": "data",
+            "optional": true,
+            "type": "Record<string, JsonValue>",
+            "description": "Other fields, such as name and roles. Roles decide what the person may do"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "doc",
+            "optional": false,
+            "type": "{ id: string | number }"
+          },
+          {
+            "key": "notInReply",
+            "optional": true,
+            "type": "string[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "payloadcms.api.users.delete",
+      "shortPath": "users.delete",
+      "description": "Deletes someone who can sign in, for good. The user of this connection is refused, and so is the only one in a collection: Payload lets any visitor make the first account of an empty one. Deletes sent here run one after the other, but another program that deletes someone at the same moment can still leave it empty.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "collection",
+            "optional": true,
+            "type": "string",
+            "description": "Collection of the user. Left out, the one of the connection"
+          },
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Id of the document"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "doc",
+            "optional": false,
+            "type": "{ id: string | number }"
+          },
+          {
+            "key": "notInReply",
+            "optional": true,
+            "type": "string[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "payloadcms.api.users.update",
+      "shortPath": "users.update",
+      "description": "Changes someone who can sign in: address, password, name or roles. A new password also ends their old sign-ins from Payload 3.90 on. In older versions, and on sites without sessions, those last until they run out. The user of this connection is refused.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "collection",
+            "optional": true,
+            "type": "string",
+            "description": "Collection of the user. Left out, the one of the connection"
+          },
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Id of the document"
+          },
+          {
+            "key": "email",
+            "optional": true,
+            "type": "string",
+            "description": "New email address"
+          },
+          {
+            "key": "username",
+            "optional": true,
+            "type": "string",
+            "description": "New name to sign in with"
+          },
+          {
+            "key": "password",
+            "optional": true,
+            "type": "string",
+            "description": "New password"
+          },
+          {
+            "key": "data",
+            "optional": true,
+            "type": "Record<string, JsonValue>",
+            "description": "Other fields to change, such as name and roles. A list you give replaces the whole list; in a group only the fields you name change"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "doc",
+            "optional": false,
+            "type": "{ id: string | number }"
+          },
+          {
+            "key": "notInReply",
+            "optional": true,
+            "type": "string[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "payloadcms.api.versions.get",
+      "shortPath": "versions.get",
+      "description": "Reads one saved version, with its text in version.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "collection",
+            "optional": false,
+            "type": "string",
+            "description": "Name of the collection, from site.listCollections"
+          },
+          {
+            "key": "versionId",
+            "optional": false,
+            "type": "string | number",
+            "description": "Id of the version"
+          },
+          {
+            "key": "locale",
+            "optional": true,
+            "type": "string",
+            "description": "Language to read, as the site names it, such as en, or all for every language at once. Left out, or with a code the site does not have, the main language"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "parent",
+            "optional": true,
+            "type": "JsonValue | null"
+          },
+          {
+            "key": "createdAt",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "updatedAt",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "latest",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "autosave",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "version",
+            "optional": false,
+            "type": "{}"
+          }
+        ]
+      }
+    },
+    {
+      "path": "payloadcms.api.versions.list",
+      "shortPath": "versions.list",
+      "description": "Lists the saved versions of a document, newest first, without their text.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "collection",
+            "optional": false,
+            "type": "string",
+            "description": "Name of the collection, from site.listCollections"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Records on one page. Left out, 10"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number",
+            "description": "Page number, from 1"
+          },
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Id of the document"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "docs",
+            "optional": false,
+            "type": "{ id: string | number, parent?: JsonValue | null, createdAt?: string | number | null, updatedAt?: string | number | null, latest?: boolean | number | string | null, autosave?: boolean | number | string | null, status?: string | number | null }[]"
+          },
+          {
+            "key": "totalDocs",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "totalPages",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "hasNextPage",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "nextPage",
+            "optional": true,
+            "type": "number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "payloadcms.api.versions.restore",
+      "shortPath": "versions.restore",
+      "description": "Brings back an older version in a collection that keeps versions but no drafts, in all languages: a translation added since is gone from the document. The site can show it at once.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "collection",
+            "optional": false,
+            "type": "string",
+            "description": "Name of the collection, from site.listCollections"
+          },
+          {
+            "key": "versionId",
+            "optional": false,
+            "type": "string | number",
+            "description": "Id of the version"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "doc",
+            "optional": false,
+            "type": "{ id: string | number }"
+          },
+          {
+            "key": "notInReply",
+            "optional": true,
+            "type": "string[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "payloadcms.api.versions.restoreAsDraft",
+      "shortPath": "versions.restoreAsDraft",
+      "description": "Makes a new draft from an older version and leaves the published text as it is (on Payload before 3.65 the site shows it at once). The draft has all languages as they were then, so a translation added since is missing in it. If publishing is planned for it in the admin panel, this text goes live at that time. Only in a collection that keeps drafts; publish it with documents.publish.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "collection",
+            "optional": false,
+            "type": "string",
+            "description": "Name of the collection, from site.listCollections"
+          },
+          {
+            "key": "versionId",
+            "optional": false,
+            "type": "string | number",
+            "description": "Id of the version"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "doc",
+            "optional": false,
+            "type": "{ id: string | number }"
+          },
+          {
+            "key": "notInReply",
+            "optional": true,
+            "type": "string[] | null"
+          }
+        ]
+      }
+    }
+  ],
+  "webhooks": [],
+  "db": []
+}

@@ -1,0 +1,2258 @@
+{
+  "id": "hasura",
+  "displayName": "Hasura",
+  "description": "Work with the databases behind your Hasura and with Hasura itself: find, count, add and change rows, run GraphQL and SQL, offer tables, link them, decide which role sees what, and set up event triggers and scheduled calls.",
+  "npmPackageName": "@corsair-dev/hasura",
+  "authTypes": ["api_key"],
+  "recommendedAuth": "api_key",
+  "counts": {
+    "api": 51,
+    "webhooks": 0,
+    "db": 0
+  },
+  "category": "databases",
+  "auth": [
+    {
+      "authType": "api_key",
+      "integrationFields": [],
+      "accountFields": ["api_key", "webhook_signature", "base_url"]
+    }
+  ],
+  "connect": {
+    "fields": {
+      "base_url": {
+        "required": true,
+        "label": "Server address",
+        "placeholder": "https://my-app.hasura.app"
+      },
+      "api_key": {
+        "required": true,
+        "label": "Admin secret",
+        "placeholder": "From Env vars > HASURA_GRAPHQL_ADMIN_SECRET"
+      }
+    },
+    "check": {
+      "op": "server.getInfo"
+    }
+  },
+  "api": [
+    {
+      "path": "hasura.api.actions.list",
+      "shortPath": "actions.list",
+      "description": "Lists the actions: GraphQL fields that call a service. With arguments, result type and the roles that may use them. Header values and the paths of addresses are left out.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "actions",
+            "optional": false,
+            "type": "{ name: string, type?: string | number | null, handler?: string | number | null, roles: string[] }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "hasura.api.cronTriggers.create",
+      "shortPath": "cronTriggers.create",
+      "description": "Has Hasura call an address again and again on a schedule, from now on.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string",
+            "description": "Name"
+          },
+          {
+            "key": "webhook",
+            "optional": false,
+            "type": "string",
+            "description": "Address Hasura calls. An environment variable of Hasura can stand in it, such as {{BACKEND}}/hook"
+          },
+          {
+            "key": "schedule",
+            "optional": false,
+            "type": "string",
+            "description": "Minute, hour, day, month and weekday in UTC, such as 0 3 * * 1 for Mondays at 3"
+          },
+          {
+            "key": "payload",
+            "optional": true,
+            "type": "string | number | boolean | null | JsonValue[] | Record<string, JsonValue>",
+            "description": "Values to send along"
+          },
+          {
+            "key": "headers",
+            "optional": true,
+            "type": "{ name: string, value?: string, env?: string }[]",
+            "description": "Headers Hasura sends along. A secret is best kept in an environment variable of Hasura and named in env"
+          },
+          {
+            "key": "comment",
+            "optional": true,
+            "type": "string",
+            "description": "What it is for"
+          },
+          {
+            "key": "retries",
+            "optional": true,
+            "type": "number",
+            "description": "How often Hasura tries again when the address does not answer with success. Left out, 0"
+          },
+          {
+            "key": "timeoutSeconds",
+            "optional": true,
+            "type": "number",
+            "description": "Seconds Hasura waits for an answer. Left out, 60"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "done",
+            "optional": false,
+            "type": "true"
+          }
+        ]
+      }
+    },
+    {
+      "path": "hasura.api.cronTriggers.delete",
+      "shortPath": "cronTriggers.delete",
+      "description": "Deletes a cron trigger and the calls it still had ahead.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string",
+            "description": "Name of the cron trigger, from cronTriggers.list"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "deleted",
+            "optional": false,
+            "type": "true"
+          }
+        ]
+      }
+    },
+    {
+      "path": "hasura.api.cronTriggers.list",
+      "shortPath": "cronTriggers.list",
+      "description": "Lists the cron triggers: which address is called when. Header values and the paths of addresses are left out, because they can hold keys.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "cronTriggers",
+            "optional": false,
+            "type": "{ name: string, schedule?: string | number | null, webhook?: string | number | null, payload?: JsonValue | null, comment?: string | number | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "hasura.api.eventTriggers.create",
+      "shortPath": "eventTriggers.create",
+      "description": "Has Hasura send every new, changed or deleted row of a table to an address, from now on. Only for Postgres databases.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "source",
+            "optional": true,
+            "type": "string",
+            "description": "Name of the database in Hasura, from sources.list. Left out, default"
+          },
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string",
+            "description": "Name"
+          },
+          {
+            "key": "table",
+            "optional": false,
+            "type": "{ schema: string, name: string } | string",
+            "description": "The table or view, such as {\"schema\":\"shop\",\"name\":\"article\"}. Without a schema, public"
+          },
+          {
+            "key": "webhook",
+            "optional": false,
+            "type": "string",
+            "description": "Address Hasura calls. An environment variable of Hasura can stand in it, such as {{BACKEND}}/hook"
+          },
+          {
+            "key": "insert",
+            "optional": true,
+            "type": "boolean",
+            "description": "true for new rows"
+          },
+          {
+            "key": "update",
+            "optional": true,
+            "type": "all | string[]",
+            "description": "For changed rows: all, or the columns whose change counts"
+          },
+          {
+            "key": "delete",
+            "optional": true,
+            "type": "boolean",
+            "description": "true for deleted rows"
+          },
+          {
+            "key": "manual",
+            "optional": true,
+            "type": "boolean",
+            "description": "true allows eventTriggers.run"
+          },
+          {
+            "key": "headers",
+            "optional": true,
+            "type": "{ name: string, value?: string, env?: string }[]",
+            "description": "Headers Hasura sends along. A secret is best kept in an environment variable of Hasura and named in env"
+          },
+          {
+            "key": "retries",
+            "optional": true,
+            "type": "number",
+            "description": "How often Hasura tries again when the address does not answer with success. Left out, 0"
+          },
+          {
+            "key": "timeoutSeconds",
+            "optional": true,
+            "type": "number",
+            "description": "Seconds Hasura waits for an answer. Left out, 60"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "done",
+            "optional": false,
+            "type": "true"
+          }
+        ]
+      }
+    },
+    {
+      "path": "hasura.api.eventTriggers.delete",
+      "shortPath": "eventTriggers.delete",
+      "description": "Deletes an event trigger. Changes no longer call its address, and what waits is not sent.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "source",
+            "optional": true,
+            "type": "string",
+            "description": "Name of the database in Hasura, from sources.list. Left out, default"
+          },
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string",
+            "description": "Name of the event trigger, from eventTriggers.list"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "deleted",
+            "optional": false,
+            "type": "true"
+          }
+        ]
+      }
+    },
+    {
+      "path": "hasura.api.eventTriggers.getEvent",
+      "shortPath": "eventTriggers.getEvent",
+      "description": "Shows one event and every attempt to deliver it, with what the service answered. An answer can repeat a key, so it is there only when the call sent no header of its own and no key in its address. Otherwise response_length tells how long it was. more tells that 1,000 were read and there can be others.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "source",
+            "optional": true,
+            "type": "string",
+            "description": "Name of the database in Hasura, from sources.list. Left out, default"
+          },
+          {
+            "key": "eventId",
+            "optional": false,
+            "type": "string",
+            "description": "Id of the event, from eventTriggers.listEvents"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "event",
+            "optional": false,
+            "type": "{ id: string, created_at?: string | number | null, delivered?: boolean | number | string | null, error?: boolean | number | string | null, tries?: number | string | null, next_retry_at?: string | number | null, operation?: string | number | null, data?: JsonValue | null }"
+          },
+          {
+            "key": "attempts",
+            "optional": false,
+            "type": "{ id?: string | number | null, status?: number | string | null, created_at?: string | number | null, response?: string | number | null, response_length?: number | string | null }[]"
+          },
+          {
+            "key": "more",
+            "optional": true,
+            "type": "boolean"
+          }
+        ]
+      }
+    },
+    {
+      "path": "hasura.api.eventTriggers.list",
+      "shortPath": "eventTriggers.list",
+      "description": "Lists the event triggers: which change in which table calls which service. Header values and the paths of addresses are left out, because they can hold keys.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "source",
+            "optional": true,
+            "type": "string",
+            "description": "Name of the database in Hasura, from sources.list. Left out, default"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "eventTriggers",
+            "optional": false,
+            "type": "{ name: string, table: { schema: string, name: string }, webhook?: string | number | null, on: string[] }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "hasura.api.eventTriggers.listEvents",
+      "shortPath": "eventTriggers.listEvents",
+      "description": "Lists what an event trigger sent or still has to send, newest first, with the rows in it.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "source",
+            "optional": true,
+            "type": "string",
+            "description": "Name of the database in Hasura, from sources.list. Left out, default"
+          },
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string",
+            "description": "Name of the event trigger, from eventTriggers.list"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "pending | processed",
+            "description": "pending waits, processed was delivered or given up. error in the answer tells which"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Records on one page. Left out, 50"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number",
+            "description": "How many records to skip"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "events",
+            "optional": false,
+            "type": "{ id: string, created_at?: string | number | null, delivered?: boolean | number | string | null, error?: boolean | number | string | null, tries?: number | string | null, next_retry_at?: string | number | null, operation?: string | number | null, data?: JsonValue | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "hasura.api.eventTriggers.redeliver",
+      "shortPath": "eventTriggers.redeliver",
+      "description": "Sends an event to its address once more. The service may do its work a second time.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "source",
+            "optional": true,
+            "type": "string",
+            "description": "Name of the database in Hasura, from sources.list. Left out, default"
+          },
+          {
+            "key": "eventId",
+            "optional": false,
+            "type": "string",
+            "description": "Id of the event, from eventTriggers.listEvents"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "queued",
+            "optional": false,
+            "type": "true"
+          }
+        ]
+      }
+    },
+    {
+      "path": "hasura.api.eventTriggers.run",
+      "shortPath": "eventTriggers.run",
+      "description": "Calls the address of an event trigger with values you give, as if a row had come in. Only for one that was made with manual.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "source",
+            "optional": true,
+            "type": "string",
+            "description": "Name of the database in Hasura, from sources.list. Left out, default"
+          },
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string",
+            "description": "Name of the event trigger, from eventTriggers.list"
+          },
+          {
+            "key": "row",
+            "optional": false,
+            "type": "Record<string, string | number | boolean | null | JsonValue[] | Record<string, JsonValue>>",
+            "description": "The row to send"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "event_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "hasura.api.functions.list",
+      "shortPath": "functions.list",
+      "description": "Lists the database functions Hasura offers in its APIs.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "source",
+            "optional": true,
+            "type": "string",
+            "description": "Name of the database in Hasura, from sources.list. Left out, default"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "functions",
+            "optional": false,
+            "type": "{ schema: string, name: string, exposed_as?: string | number | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "hasura.api.functions.track",
+      "shortPath": "functions.track",
+      "description": "Offers a database function in the APIs of Hasura. By default every role that may read its result table can call it at once.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "source",
+            "optional": true,
+            "type": "string",
+            "description": "Name of the database in Hasura, from sources.list. Left out, default"
+          },
+          {
+            "key": "function",
+            "optional": false,
+            "type": "{ schema: string, name: string } | string",
+            "description": "The function, such as {\"schema\":\"shop\",\"name\":\"search_articles\"}. Without a schema, public"
+          },
+          {
+            "key": "exposedAs",
+            "optional": true,
+            "type": "query | mutation",
+            "description": "Left out, a function that changes data becomes a mutation and the others a query. query is refused for a function the database marks as VOLATILE"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "done",
+            "optional": false,
+            "type": "true"
+          }
+        ]
+      }
+    },
+    {
+      "path": "hasura.api.functions.untrack",
+      "shortPath": "functions.untrack",
+      "description": "Takes a database function out of the APIs of Hasura. Apps that call it break. The function stays in the database.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "source",
+            "optional": true,
+            "type": "string",
+            "description": "Name of the database in Hasura, from sources.list. Left out, default"
+          },
+          {
+            "key": "function",
+            "optional": false,
+            "type": "{ schema: string, name: string } | string",
+            "description": "The function, such as {\"schema\":\"shop\",\"name\":\"search_articles\"}. Without a schema, public"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "deleted",
+            "optional": false,
+            "type": "true"
+          }
+        ]
+      }
+    },
+    {
+      "path": "hasura.api.graphql.explain",
+      "shortPath": "graphql.explain",
+      "description": "Shows the SQL a GraphQL query becomes and how the database plans to run it, without running it. Useful for a slow query.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "query",
+            "optional": false,
+            "type": "string",
+            "description": "GraphQL query, such as { article(limit: 5) { id title } }. graphql.listFields shows what there is"
+          },
+          {
+            "key": "variables",
+            "optional": true,
+            "type": "Record<string, string | number | boolean | null | JsonValue[] | Record<string, JsonValue>>",
+            "description": "Values of the variables in it"
+          },
+          {
+            "key": "operationName",
+            "optional": true,
+            "type": "string",
+            "description": "Which operation to run, where the document holds several"
+          },
+          {
+            "key": "role",
+            "optional": true,
+            "type": "string",
+            "description": "Act as this role, to see what its people see. Left out, as administrator"
+          },
+          {
+            "key": "session",
+            "optional": true,
+            "type": "Record<string, string>",
+            "description": "Session values the role needs, such as {\"x-hasura-user-id\":\"5\"}"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "plans",
+            "optional": false,
+            "type": "{ field?: string | number | null, sql?: string | number | null, plan?: string[] | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "hasura.api.graphql.getType",
+      "shortPath": "graphql.getType",
+      "description": "Shows a GraphQL type: its fields, the input it takes or the values it allows.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string",
+            "description": "Name of the type, such as article or article_bool_exp"
+          },
+          {
+            "key": "role",
+            "optional": true,
+            "type": "string",
+            "description": "Act as this role, to see what its people see. Left out, as administrator"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "kind",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "fields",
+            "optional": true,
+            "type": "{ name: string, type?: string | number | null, description?: string | number | null, arguments?: Record<string, string> | null }[] | null"
+          },
+          {
+            "key": "values",
+            "optional": true,
+            "type": "string[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "hasura.api.graphql.listFields",
+      "shortPath": "graphql.listFields",
+      "description": "Lists what can be asked for in GraphQL, with arguments and types. As a role, only what that role may use.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "kind",
+            "optional": false,
+            "type": "query | mutation | subscription",
+            "description": "Kind of operation"
+          },
+          {
+            "key": "search",
+            "optional": true,
+            "type": "string",
+            "description": "Only fields with this text in the name"
+          },
+          {
+            "key": "role",
+            "optional": true,
+            "type": "string",
+            "description": "Act as this role, to see what its people see. Left out, as administrator"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Fields on one page. Left out, 50"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number",
+            "description": "How many fields to skip"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "fields",
+            "optional": false,
+            "type": "{ name: string, type?: string | number | null, description?: string | number | null, arguments?: Record<string, string> | null }[]"
+          },
+          {
+            "key": "total",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      }
+    },
+    {
+      "path": "hasura.api.graphql.mutate",
+      "shortPath": "graphql.mutate",
+      "description": "Runs a GraphQL mutation. It can change or delete any number of rows, call remote services and start actions. rows.update and rows.delete stop at a number of rows.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "mutation",
+            "optional": false,
+            "type": "string",
+            "description": "GraphQL mutation. graphql.listFields shows what there is"
+          },
+          {
+            "key": "variables",
+            "optional": true,
+            "type": "Record<string, string | number | boolean | null | JsonValue[] | Record<string, JsonValue>>",
+            "description": "Values of the variables in it"
+          },
+          {
+            "key": "operationName",
+            "optional": true,
+            "type": "string",
+            "description": "Which operation to run, where the document holds several"
+          },
+          {
+            "key": "role",
+            "optional": true,
+            "type": "string",
+            "description": "Act as this role, to see what its people see. Left out, as administrator"
+          },
+          {
+            "key": "session",
+            "optional": true,
+            "type": "Record<string, string>",
+            "description": "Session values the role needs, such as {\"x-hasura-user-id\":\"5\"}"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{}"
+          }
+        ]
+      }
+    },
+    {
+      "path": "hasura.api.graphql.query",
+      "shortPath": "graphql.query",
+      "description": "Runs a GraphQL query over everything Hasura offers: every kind of database, remote services and actions. As a role, it shows what people with that role get. Actions, functions and other services that the setup offers as queries do what they were made for, which can be more than reading.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "query",
+            "optional": false,
+            "type": "string",
+            "description": "GraphQL query, such as { article(limit: 5) { id title } }. graphql.listFields shows what there is"
+          },
+          {
+            "key": "variables",
+            "optional": true,
+            "type": "Record<string, string | number | boolean | null | JsonValue[] | Record<string, JsonValue>>",
+            "description": "Values of the variables in it"
+          },
+          {
+            "key": "operationName",
+            "optional": true,
+            "type": "string",
+            "description": "Which operation to run, where the document holds several"
+          },
+          {
+            "key": "role",
+            "optional": true,
+            "type": "string",
+            "description": "Act as this role, to see what its people see. Left out, as administrator"
+          },
+          {
+            "key": "session",
+            "optional": true,
+            "type": "Record<string, string>",
+            "description": "Session values the role needs, such as {\"x-hasura-user-id\":\"5\"}"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{}"
+          }
+        ]
+      }
+    },
+    {
+      "path": "hasura.api.metadata.dropProblems",
+      "shortPath": "metadata.dropProblems",
+      "description": "Removes everything metadata.listProblems shows from the setup of Hasura for good, such as the permissions of a table that is gone. When a whole database or GraphQL service is among them, nothing happens, because it may only be out of reach for now. Tables and rows stay. removed is what was there right before.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "names",
+            "optional": false,
+            "type": "string[]",
+            "description": "The name of every problem metadata.listProblems showed. When it shows others now, nothing happens"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "removed",
+            "optional": false,
+            "type": "{ type?: string | number | null, name?: string | number | null, reason?: string | number | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "hasura.api.metadata.listProblems",
+      "shortPath": "metadata.listProblems",
+      "description": "Lists what is set up in Hasura but does not work, such as a table that is gone or a service that does not answer, with the reason.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "consistent",
+            "optional": false,
+            "type": "boolean"
+          },
+          {
+            "key": "problems",
+            "optional": false,
+            "type": "{ type?: string | number | null, name?: string | number | null, reason?: string | number | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "hasura.api.metadata.reload",
+      "shortPath": "metadata.reload",
+      "description": "Has Hasura look at its databases and remote services again, so that tables and columns changed elsewhere show up. The setup itself stays.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "remoteSchemas",
+            "optional": true,
+            "type": "boolean",
+            "description": "false leaves remote GraphQL services alone"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "consistent",
+            "optional": false,
+            "type": "boolean"
+          }
+        ]
+      }
+    },
+    {
+      "path": "hasura.api.permissions.delete",
+      "shortPath": "permissions.delete",
+      "description": "Takes away what a role may do with a table. It holds at once for everybody with this role.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "source",
+            "optional": true,
+            "type": "string",
+            "description": "Name of the database in Hasura, from sources.list. Left out, default"
+          },
+          {
+            "key": "table",
+            "optional": false,
+            "type": "{ schema: string, name: string } | string",
+            "description": "The table or view, such as {\"schema\":\"shop\",\"name\":\"article\"}. Without a schema, public"
+          },
+          {
+            "key": "role",
+            "optional": false,
+            "type": "string",
+            "description": "Name of the role. People who are not signed in have the role the server names for them, often anonymous"
+          },
+          {
+            "key": "action",
+            "optional": false,
+            "type": "select | insert | update | delete",
+            "description": "What the role may do"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "deleted",
+            "optional": false,
+            "type": "true"
+          }
+        ]
+      }
+    },
+    {
+      "path": "hasura.api.permissions.set",
+      "shortPath": "permissions.set",
+      "description": "Decides what a role may do with which rows and columns of a table. It holds at once for everybody with this role. One that is there is only replaced with replace.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "source",
+            "optional": true,
+            "type": "string",
+            "description": "Name of the database in Hasura, from sources.list. Left out, default"
+          },
+          {
+            "key": "table",
+            "optional": false,
+            "type": "{ schema: string, name: string } | string",
+            "description": "The table or view, such as {\"schema\":\"shop\",\"name\":\"article\"}. Without a schema, public"
+          },
+          {
+            "key": "role",
+            "optional": false,
+            "type": "string",
+            "description": "Name of the role. People who are not signed in have the role the server names for them, often anonymous"
+          },
+          {
+            "key": "action",
+            "optional": false,
+            "type": "select | insert | update | delete",
+            "description": "What the role may do"
+          },
+          {
+            "key": "rows",
+            "optional": false,
+            "type": "all | Record<string, JsonValue>",
+            "description": "Rows the role may use: all, or conditions such as {\"author_id\":{\"_eq\":\"X-Hasura-User-Id\"}}. For insert, what a new row has to be like"
+          },
+          {
+            "key": "columns",
+            "optional": true,
+            "type": "all | string[]",
+            "description": "Columns the role may read or fill in. Needed for select, insert and update. all covers columns added later as well"
+          },
+          {
+            "key": "after",
+            "optional": true,
+            "type": "Record<string, JsonValue> | null",
+            "description": "For update: what a changed row has to be like. Left out or null, nothing is checked, so a role could move a row out of its own reach"
+          },
+          {
+            "key": "preset",
+            "optional": true,
+            "type": "Record<string, string | number | boolean | null | JsonValue[] | Record<string, JsonValue>> | null",
+            "description": "For insert and update: values the role cannot choose, such as {\"author_id\":\"X-Hasura-User-Id\"}. null for none"
+          },
+          {
+            "key": "maxRows",
+            "optional": true,
+            "type": "number | null",
+            "description": "For select: the most rows of one query. null for no limit"
+          },
+          {
+            "key": "aggregates",
+            "optional": true,
+            "type": "boolean",
+            "description": "For select: true also allows counts and sums"
+          },
+          {
+            "key": "replace",
+            "optional": true,
+            "type": "boolean",
+            "description": "true puts this in place of the permission the role has. When that one has a preset, a check after changes or a limit, name it here as well, or null for none. When it has counts, give aggregates, or false for none"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "done",
+            "optional": false,
+            "type": "true"
+          }
+        ]
+      }
+    },
+    {
+      "path": "hasura.api.relationships.create",
+      "shortPath": "relationships.create",
+      "description": "Links two offered tables, so that the rows of the other table can be read inside a row of this one. What a role sees there is up to its permissions on the other table.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "source",
+            "optional": true,
+            "type": "string",
+            "description": "Name of the database in Hasura, from sources.list. Left out, default"
+          },
+          {
+            "key": "table",
+            "optional": false,
+            "type": "{ schema: string, name: string } | string",
+            "description": "The table or view, such as {\"schema\":\"shop\",\"name\":\"article\"}. Without a schema, public"
+          },
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string",
+            "description": "Name of the field, such as author or articles"
+          },
+          {
+            "key": "kind",
+            "optional": false,
+            "type": "object | array",
+            "description": "object for one row on the other side, array for many"
+          },
+          {
+            "key": "to",
+            "optional": false,
+            "type": "{ schema: string, name: string } | string",
+            "description": "The other table"
+          },
+          {
+            "key": "columns",
+            "optional": false,
+            "type": "Record<string, string>",
+            "description": "Which column belongs to which, such as {\"author_id\":\"id\"}: first the column of this table, then the one of the other table"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "done",
+            "optional": false,
+            "type": "true"
+          }
+        ]
+      }
+    },
+    {
+      "path": "hasura.api.relationships.delete",
+      "shortPath": "relationships.delete",
+      "description": "Removes a relationship. Queries that use it break. The rows and foreign keys stay.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "source",
+            "optional": true,
+            "type": "string",
+            "description": "Name of the database in Hasura, from sources.list. Left out, default"
+          },
+          {
+            "key": "table",
+            "optional": false,
+            "type": "{ schema: string, name: string } | string",
+            "description": "The table or view, such as {\"schema\":\"shop\",\"name\":\"article\"}. Without a schema, public"
+          },
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string",
+            "description": "Name of the relationship"
+          },
+          {
+            "key": "cascade",
+            "optional": true,
+            "type": "boolean",
+            "description": "true also removes what depends on it, such as relationships and permissions of other tables that use it. Left out, Hasura refuses when there is any"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "deleted",
+            "optional": false,
+            "type": "true"
+          }
+        ]
+      }
+    },
+    {
+      "path": "hasura.api.relationships.rename",
+      "shortPath": "relationships.rename",
+      "description": "Renames a relationship. Queries that use the old name break.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "source",
+            "optional": true,
+            "type": "string",
+            "description": "Name of the database in Hasura, from sources.list. Left out, default"
+          },
+          {
+            "key": "table",
+            "optional": false,
+            "type": "{ schema: string, name: string } | string",
+            "description": "The table or view, such as {\"schema\":\"shop\",\"name\":\"article\"}. Without a schema, public"
+          },
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string",
+            "description": "Name it has"
+          },
+          {
+            "key": "newName",
+            "optional": false,
+            "type": "string",
+            "description": "New name"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "done",
+            "optional": false,
+            "type": "true"
+          }
+        ]
+      }
+    },
+    {
+      "path": "hasura.api.relationships.suggest",
+      "shortPath": "relationships.suggest",
+      "description": "Lists the links between offered tables that follow from foreign keys and have no relationship yet.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "source",
+            "optional": true,
+            "type": "string",
+            "description": "Name of the database in Hasura, from sources.list. Left out, default"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "relationships",
+            "optional": false,
+            "type": "{ kind: string, table: { schema: string, name: string }, to: { schema: string, name: string }, columns: Record<string, string> }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "hasura.api.remoteSchemas.add",
+      "shortPath": "remoteSchemas.add",
+      "description": "Joins another GraphQL service to this Hasura. By default every role can use all of it at once.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string",
+            "description": "Name"
+          },
+          {
+            "key": "url",
+            "optional": false,
+            "type": "string",
+            "description": "Address of its GraphQL API. An environment variable of Hasura can stand in it, such as {{WEATHER}}/graphql"
+          },
+          {
+            "key": "headers",
+            "optional": true,
+            "type": "{ name: string, value?: string, env?: string }[]",
+            "description": "Headers Hasura sends along. A secret is best kept in an environment variable of Hasura and named in env"
+          },
+          {
+            "key": "comment",
+            "optional": true,
+            "type": "string",
+            "description": "What it is for"
+          },
+          {
+            "key": "timeoutSeconds",
+            "optional": true,
+            "type": "number",
+            "description": "Seconds Hasura waits for an answer. Left out, 60"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "done",
+            "optional": false,
+            "type": "true"
+          }
+        ]
+      }
+    },
+    {
+      "path": "hasura.api.remoteSchemas.delete",
+      "shortPath": "remoteSchemas.delete",
+      "description": "Takes a GraphQL service out of this Hasura, with its permissions. Apps that use it break. The service itself stays.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string",
+            "description": "Name of the service, from remoteSchemas.list"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "deleted",
+            "optional": false,
+            "type": "true"
+          }
+        ]
+      }
+    },
+    {
+      "path": "hasura.api.remoteSchemas.list",
+      "shortPath": "remoteSchemas.list",
+      "description": "Lists the GraphQL services joined to this Hasura. Header values and the paths of addresses are left out, because they can hold keys.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "remoteSchemas",
+            "optional": false,
+            "type": "{ name: string, url?: string | number | null, comment?: string | number | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "hasura.api.remoteSchemas.reload",
+      "shortPath": "remoteSchemas.reload",
+      "description": "Has Hasura read a joined GraphQL service again, so that its new fields show up. metadata.listProblems shows whether it works.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string",
+            "description": "Name of the service, from remoteSchemas.list"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "done",
+            "optional": false,
+            "type": "true"
+          }
+        ]
+      }
+    },
+    {
+      "path": "hasura.api.restEndpoints.list",
+      "shortPath": "restEndpoints.list",
+      "description": "Lists the REST addresses made from saved GraphQL queries, with the query behind each.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "endpoints",
+            "optional": false,
+            "type": "{ name: string, url?: string | number | null, methods?: string[] | null, query?: string | number | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "hasura.api.rows.count",
+      "shortPath": "rows.count",
+      "description": "Counts the rows of an offered table of a Postgres database.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "source",
+            "optional": true,
+            "type": "string",
+            "description": "Name of the database in Hasura, from sources.list. Left out, default"
+          },
+          {
+            "key": "table",
+            "optional": false,
+            "type": "{ schema: string, name: string } | string",
+            "description": "The table or view, such as {\"schema\":\"shop\",\"name\":\"article\"}. Without a schema, public"
+          },
+          {
+            "key": "where",
+            "optional": true,
+            "type": "Record<string, JsonValue>",
+            "description": "Conditions, such as {\"status\":{\"_eq\":\"draft\"}}. Tests: _eq, _neq, _gt, _gte, _lt, _lte, _in, _nin, _is_null, _like, _ilike, _regex, _contains and more. _and and _or take lists, _not takes conditions. A linked table is reached by its relationship, such as {\"author\":{\"name\":{\"_eq\":\"Kim\"}}}"
+          },
+          {
+            "key": "distinct",
+            "optional": true,
+            "type": "string[]",
+            "description": "Count different values of these columns"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "count",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      }
+    },
+    {
+      "path": "hasura.api.rows.delete",
+      "shortPath": "rows.delete",
+      "description": "Deletes every row that matches, all or none, for good. When more than max match, nothing happens. The table needs a primary key. Rows of other tables that need them are deleted too where the database is set up so. Triggers of the database and event triggers of Hasura run on it, and can call other services.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "source",
+            "optional": true,
+            "type": "string",
+            "description": "Name of the database in Hasura, from sources.list. Left out, default"
+          },
+          {
+            "key": "table",
+            "optional": false,
+            "type": "{ schema: string, name: string } | string",
+            "description": "The table or view, such as {\"schema\":\"shop\",\"name\":\"article\"}. Without a schema, public"
+          },
+          {
+            "key": "where",
+            "optional": false,
+            "type": "Record<string, JsonValue>",
+            "description": "Conditions, such as {\"status\":{\"_eq\":\"draft\"}}. Tests: _eq, _neq, _gt, _gte, _lt, _lte, _in, _nin, _is_null, _like, _ilike, _regex, _contains and more. _and and _or take lists, _not takes conditions. A linked table is reached by its relationship, such as {\"author\":{\"name\":{\"_eq\":\"Kim\"}}}"
+          },
+          {
+            "key": "max",
+            "optional": false,
+            "type": "number",
+            "description": "The most rows this may touch, up to 1000. When more match, nothing happens"
+          },
+          {
+            "key": "returning",
+            "optional": true,
+            "type": "string[]",
+            "description": "Columns to give back. Left out, only the number of rows"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "affected",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "rows",
+            "optional": true,
+            "type": "{}[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "hasura.api.rows.insert",
+      "shortPath": "rows.insert",
+      "description": "Adds up to 1000 rows to an offered table of a Postgres database, all or none. A row that breaks a unique value is refused. Triggers of the database and event triggers of Hasura run on it, and can call other services.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "source",
+            "optional": true,
+            "type": "string",
+            "description": "Name of the database in Hasura, from sources.list. Left out, default"
+          },
+          {
+            "key": "table",
+            "optional": false,
+            "type": "{ schema: string, name: string } | string",
+            "description": "The table or view, such as {\"schema\":\"shop\",\"name\":\"article\"}. Without a schema, public"
+          },
+          {
+            "key": "rows",
+            "optional": false,
+            "type": "Record<string, string | number | boolean | null | JsonValue[] | Record<string, JsonValue>>[]",
+            "description": "Values by column, such as {\"title\":\"Opening hours\"}. A whole number over 15 digits goes in as text"
+          },
+          {
+            "key": "returning",
+            "optional": true,
+            "type": "string[]",
+            "description": "Columns to give back. Left out, every column"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "affected",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "rows",
+            "optional": true,
+            "type": "{}[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "hasura.api.rows.list",
+      "shortPath": "rows.list",
+      "description": "Lists rows of an offered table of a Postgres database, with linked rows where asked for.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "source",
+            "optional": true,
+            "type": "string",
+            "description": "Name of the database in Hasura, from sources.list. Left out, default"
+          },
+          {
+            "key": "table",
+            "optional": false,
+            "type": "{ schema: string, name: string } | string",
+            "description": "The table or view, such as {\"schema\":\"shop\",\"name\":\"article\"}. Without a schema, public"
+          },
+          {
+            "key": "columns",
+            "optional": true,
+            "type": "(string | { name: string, columns: (string | { name: string, columns: string[], where?: Record<string, JsonValue>, limit?: number })[], where?: Record<string, JsonValue>, limit?: number })[]",
+            "description": "Columns, and linked rows as {\"name\":\"author\",\"columns\":[\"name\"]}. Left out, every column"
+          },
+          {
+            "key": "where",
+            "optional": true,
+            "type": "Record<string, JsonValue>",
+            "description": "Conditions, such as {\"status\":{\"_eq\":\"draft\"}}. Tests: _eq, _neq, _gt, _gte, _lt, _lte, _in, _nin, _is_null, _like, _ilike, _regex, _contains and more. _and and _or take lists, _not takes conditions. A linked table is reached by its relationship, such as {\"author\":{\"name\":{\"_eq\":\"Kim\"}}}"
+          },
+          {
+            "key": "orderBy",
+            "optional": true,
+            "type": "{ column: string, type?: asc | desc, nulls?: first | last }[]",
+            "description": "Order, such as [{\"column\":\"created_at\",\"type\":\"desc\"}]"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Records on one page. Left out, 50"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number",
+            "description": "How many records to skip"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "rows",
+            "optional": false,
+            "type": "{}[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "hasura.api.rows.update",
+      "shortPath": "rows.update",
+      "description": "Changes every row that matches, all or none. When more than max match, nothing happens. The table needs a primary key. Triggers of the database and event triggers of Hasura run on it, and can call other services.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "source",
+            "optional": true,
+            "type": "string",
+            "description": "Name of the database in Hasura, from sources.list. Left out, default"
+          },
+          {
+            "key": "table",
+            "optional": false,
+            "type": "{ schema: string, name: string } | string",
+            "description": "The table or view, such as {\"schema\":\"shop\",\"name\":\"article\"}. Without a schema, public"
+          },
+          {
+            "key": "where",
+            "optional": false,
+            "type": "Record<string, JsonValue>",
+            "description": "Conditions, such as {\"status\":{\"_eq\":\"draft\"}}. Tests: _eq, _neq, _gt, _gte, _lt, _lte, _in, _nin, _is_null, _like, _ilike, _regex, _contains and more. _and and _or take lists, _not takes conditions. A linked table is reached by its relationship, such as {\"author\":{\"name\":{\"_eq\":\"Kim\"}}}"
+          },
+          {
+            "key": "max",
+            "optional": false,
+            "type": "number",
+            "description": "The most rows this may touch, up to 1000. When more match, nothing happens"
+          },
+          {
+            "key": "set",
+            "optional": true,
+            "type": "Record<string, string | number | boolean | null | JsonValue[] | Record<string, JsonValue>>",
+            "description": "Values by column, such as {\"title\":\"Opening hours\"}. A whole number over 15 digits goes in as text"
+          },
+          {
+            "key": "increase",
+            "optional": true,
+            "type": "Record<string, number>",
+            "description": "Numbers to add to columns, such as {\"views\":1}"
+          },
+          {
+            "key": "returning",
+            "optional": true,
+            "type": "string[]",
+            "description": "Columns to give back. Left out, only the number of rows"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "affected",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "rows",
+            "optional": true,
+            "type": "{}[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "hasura.api.rows.upsert",
+      "shortPath": "rows.upsert",
+      "description": "Adds rows, and where one with the same unique value is there, writes the given columns over it. All or none. Triggers of the database and event triggers of Hasura run on it, and can call other services.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "source",
+            "optional": true,
+            "type": "string",
+            "description": "Name of the database in Hasura, from sources.list. Left out, default"
+          },
+          {
+            "key": "table",
+            "optional": false,
+            "type": "{ schema: string, name: string } | string",
+            "description": "The table or view, such as {\"schema\":\"shop\",\"name\":\"article\"}. Without a schema, public"
+          },
+          {
+            "key": "rows",
+            "optional": false,
+            "type": "Record<string, string | number | boolean | null | JsonValue[] | Record<string, JsonValue>>[]",
+            "description": "Values by column, such as {\"title\":\"Opening hours\"}. A whole number over 15 digits goes in as text"
+          },
+          {
+            "key": "match",
+            "optional": false,
+            "type": "string[]",
+            "description": "Columns that tell whether a row is there already. They need a unique constraint together"
+          },
+          {
+            "key": "returning",
+            "optional": true,
+            "type": "string[]",
+            "description": "Columns to give back. Left out, every column"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "affected",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "rows",
+            "optional": true,
+            "type": "{}[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "hasura.api.scheduledEvents.create",
+      "shortPath": "scheduledEvents.create",
+      "description": "Has Hasura call an address once at a set time.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "webhook",
+            "optional": false,
+            "type": "string",
+            "description": "Address Hasura calls. An environment variable of Hasura can stand in it, such as {{BACKEND}}/hook"
+          },
+          {
+            "key": "at",
+            "optional": false,
+            "type": "string",
+            "description": "When, with time zone, such as 2030-01-31T09:00:00Z. Up to 10 seconds later is normal"
+          },
+          {
+            "key": "payload",
+            "optional": true,
+            "type": "string | number | boolean | null | JsonValue[] | Record<string, JsonValue>",
+            "description": "Values to send along"
+          },
+          {
+            "key": "headers",
+            "optional": true,
+            "type": "{ name: string, value?: string, env?: string }[]",
+            "description": "Headers Hasura sends along. A secret is best kept in an environment variable of Hasura and named in env"
+          },
+          {
+            "key": "comment",
+            "optional": true,
+            "type": "string",
+            "description": "What it is for"
+          },
+          {
+            "key": "retries",
+            "optional": true,
+            "type": "number",
+            "description": "How often Hasura tries again when the address does not answer with success. Left out, 0"
+          },
+          {
+            "key": "timeoutSeconds",
+            "optional": true,
+            "type": "number",
+            "description": "Seconds Hasura waits for an answer. Left out, 60"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "event_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "hasura.api.scheduledEvents.delete",
+      "shortPath": "scheduledEvents.delete",
+      "description": "Deletes a planned call, one_off or of a cron trigger, so that it does not happen. One that is due at this moment can still go out.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "type",
+            "optional": false,
+            "type": "one_off | cron",
+            "description": "one_off for single calls, cron for the calls of a cron trigger"
+          },
+          {
+            "key": "trigger",
+            "optional": true,
+            "type": "string",
+            "description": "For cron: name of the cron trigger"
+          },
+          {
+            "key": "eventId",
+            "optional": false,
+            "type": "string",
+            "description": "Id of the call, from scheduledEvents.list"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "deleted",
+            "optional": false,
+            "type": "true"
+          }
+        ]
+      }
+    },
+    {
+      "path": "hasura.api.scheduledEvents.list",
+      "shortPath": "scheduledEvents.list",
+      "description": "Lists single calls that are planned or done, or the calls of a cron trigger.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "type",
+            "optional": false,
+            "type": "one_off | cron",
+            "description": "one_off for single calls, cron for the calls of a cron trigger"
+          },
+          {
+            "key": "trigger",
+            "optional": true,
+            "type": "string",
+            "description": "For cron: name of the cron trigger"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "(scheduled | locked | delivered | error | dead)[]",
+            "description": "Only these. dead was too late to send"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Records on one page. Left out, 50"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number",
+            "description": "How many records to skip"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "events",
+            "optional": false,
+            "type": "{ id: string, scheduled_time?: string | number | null, status?: string | number | null, tries?: number | string | null, created_at?: string | number | null, webhook?: string | number | null, payload?: JsonValue | null, comment?: string | number | null, trigger_name?: string | number | null }[]"
+          },
+          {
+            "key": "total",
+            "optional": true,
+            "type": "number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "hasura.api.scheduledEvents.listAttempts",
+      "shortPath": "scheduledEvents.listAttempts",
+      "description": "Lists the attempts to make planned calls, newest first, with what the service answered. An answer can repeat a key, so it is there only when the call sent no header of its own and no key in its address. Otherwise response_length tells how long it was.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "type",
+            "optional": false,
+            "type": "one_off | cron",
+            "description": "one_off for single calls, cron for the calls of a cron trigger"
+          },
+          {
+            "key": "eventId",
+            "optional": true,
+            "type": "string",
+            "description": "Only attempts for this call, from scheduledEvents.list"
+          },
+          {
+            "key": "trigger",
+            "optional": true,
+            "type": "string",
+            "description": "For cron: only attempts for this cron trigger"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Records on one page. Left out, 50"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number",
+            "description": "How many records to skip"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "attempts",
+            "optional": false,
+            "type": "{ id?: string | number | null, event_id?: string | number | null, status?: number | string | null, created_at?: string | number | null, response?: string | number | null, response_length?: number | string | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "hasura.api.server.getInfo",
+      "shortPath": "server.getInfo",
+      "description": "Shows the version of Hasura and how it is set up: whether roles, sign-in and an allow list are in use, and whether everything set up in it works.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "version",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "consistent",
+            "optional": false,
+            "type": "boolean"
+          },
+          {
+            "key": "problems",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      }
+    },
+    {
+      "path": "hasura.api.sources.list",
+      "shortPath": "sources.list",
+      "description": "Lists the databases connected to Hasura with their kind and how many tables and functions they offer. Addresses and passwords are left out.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "sources",
+            "optional": false,
+            "type": "{ name: string, kind: string, tables: number, functions: number }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "hasura.api.sql.query",
+      "shortPath": "sql.query",
+      "description": "Runs one SQL SELECT on a Postgres database and gives the rows. It runs as the database user of Hasura and sees all tables, in a transaction in which Postgres refuses changes. It counts as a change that wants approval all the same, because no check of SQL is complete: functions and operators the database marks as volatile are refused, but one behind a view, a cast or a rule for rows runs with it. rows.list, rows.count and graphql.query read without approval. Give columns of the same name different ones with AS.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "source",
+            "optional": true,
+            "type": "string",
+            "description": "Name of the database in Hasura, from sources.list. Left out, default"
+          },
+          {
+            "key": "sql",
+            "optional": false,
+            "type": "string",
+            "description": "One statement that starts with SELECT, WITH, VALUES or TABLE"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "The most rows. Left out, 200"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "rows",
+            "optional": false,
+            "type": "{}[]"
+          },
+          {
+            "key": "more",
+            "optional": false,
+            "type": "boolean"
+          }
+        ]
+      }
+    },
+    {
+      "path": "hasura.api.sql.run",
+      "shortPath": "sql.run",
+      "description": "Runs any SQL on a database, with the rights of the database user of Hasura. It can change or delete everything in it and do what else this user may on the server, and there is no undo. For reading, use sql.query.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "source",
+            "optional": true,
+            "type": "string",
+            "description": "Name of the database in Hasura, from sources.list. Left out, default"
+          },
+          {
+            "key": "sql",
+            "optional": false,
+            "type": "string",
+            "description": "One or more statements. They run in one transaction"
+          },
+          {
+            "key": "cascade",
+            "optional": true,
+            "type": "boolean",
+            "description": "true also removes what depends in Hasura on a dropped or changed column or table, such as permissions. Left out, Hasura refuses when there is any"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "columns",
+            "optional": false,
+            "type": "string[]"
+          },
+          {
+            "key": "rows",
+            "optional": false,
+            "type": "JsonValue[][]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "hasura.api.tables.get",
+      "shortPath": "tables.get",
+      "description": "Shows a table: columns with type, primary key, foreign keys, relationships, and which role may do what with which rows.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "source",
+            "optional": true,
+            "type": "string",
+            "description": "Name of the database in Hasura, from sources.list. Left out, default"
+          },
+          {
+            "key": "table",
+            "optional": false,
+            "type": "{ schema: string, name: string } | string",
+            "description": "The table or view, such as {\"schema\":\"shop\",\"name\":\"article\"}. Without a schema, public"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "schema",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "tracked",
+            "optional": false,
+            "type": "boolean"
+          },
+          {
+            "key": "columns",
+            "optional": false,
+            "type": "{ name: string, type?: string | number | null, nullable?: boolean | number | string | null }[]"
+          },
+          {
+            "key": "primary_key",
+            "optional": false,
+            "type": "string[]"
+          },
+          {
+            "key": "foreign_keys",
+            "optional": false,
+            "type": "{ columns: Record<string, string>, to: { schema: string, name: string } }[]"
+          },
+          {
+            "key": "relationships",
+            "optional": false,
+            "type": "{ name: string, kind: string }[]"
+          },
+          {
+            "key": "permissions",
+            "optional": false,
+            "type": "{ role: string, action: string }[]"
+          },
+          {
+            "key": "event_triggers",
+            "optional": false,
+            "type": "string[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "hasura.api.tables.list",
+      "shortPath": "tables.list",
+      "description": "Lists the tables and views of a Postgres database. tracked says whether Hasura offers a table in its APIs.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "source",
+            "optional": true,
+            "type": "string",
+            "description": "Name of the database in Hasura, from sources.list. Left out, default"
+          },
+          {
+            "key": "tracked",
+            "optional": true,
+            "type": "boolean",
+            "description": "true for tables Hasura offers, false for the others"
+          },
+          {
+            "key": "search",
+            "optional": true,
+            "type": "string",
+            "description": "Only tables with this text in the name"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "tables",
+            "optional": false,
+            "type": "{ schema: string, name: string, tracked: boolean }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "hasura.api.tables.track",
+      "shortPath": "tables.track",
+      "description": "Offers up to 100 tables or views in the APIs of Hasura, all or none. Only administrators can use them until permissions.set.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "source",
+            "optional": true,
+            "type": "string",
+            "description": "Name of the database in Hasura, from sources.list. Left out, default"
+          },
+          {
+            "key": "tables",
+            "optional": false,
+            "type": "({ schema: string, name: string } | string)[]",
+            "description": "The tables or views"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "done",
+            "optional": false,
+            "type": "true"
+          }
+        ]
+      }
+    },
+    {
+      "path": "hasura.api.tables.untrack",
+      "shortPath": "tables.untrack",
+      "description": "Takes a table out of the APIs of Hasura, with its permissions, relationships and event triggers, for good. Apps that use it break. The table and its rows stay in the database.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "source",
+            "optional": true,
+            "type": "string",
+            "description": "Name of the database in Hasura, from sources.list. Left out, default"
+          },
+          {
+            "key": "table",
+            "optional": false,
+            "type": "{ schema: string, name: string } | string",
+            "description": "The table or view, such as {\"schema\":\"shop\",\"name\":\"article\"}. Without a schema, public"
+          },
+          {
+            "key": "cascade",
+            "optional": true,
+            "type": "boolean",
+            "description": "true also removes what depends on it, such as relationships and permissions of other tables that use it. Left out, Hasura refuses when there is any"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "deleted",
+            "optional": false,
+            "type": "true"
+          }
+        ]
+      }
+    }
+  ],
+  "webhooks": [],
+  "db": []
+}
