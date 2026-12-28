@@ -18,13 +18,17 @@ const maxBytes = 32 * 1024 * 1024;
 const blocked = 600_000;
 /** The SEC allows 10 calls a second. Calls sent together go out 8 a second, so one script can't get its address blocked. */
 const spacing = 125;
-let nextCall = 0;
+let lastCall = 0;
+let queue = Promise.resolve();
 
-async function turn() {
-	const now = Date.now();
-	const at = Math.max(now, nextCall);
-	nextCall = at + spacing;
-	if (at > now) await new Promise((resolve) => setTimeout(resolve, at - now));
+/** One call waits at a time, and counts from when the one before it left. So a script that pauses doesn't let them all go at once. */
+function turn() {
+	queue = queue.then(async () => {
+		const wait = lastCall + spacing - Date.now();
+		if (wait > 0) await new Promise((resolve) => setTimeout(resolve, wait));
+		lastCall = Date.now();
+	});
+	return queue;
 }
 
 /** The domains that are kept for examples, such as the one in our own. */
