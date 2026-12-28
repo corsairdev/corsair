@@ -1,5 +1,5 @@
 import { send, server, tokens } from './client';
-import type { routes } from './endpoints/routes';
+import { routes } from './endpoints/routes';
 import {
 	frigateEndpointInputSchemas as inputs,
 	frigateEndpointOutputSchemas as outputs,
@@ -787,15 +787,54 @@ describe('deleting the last camera of a role', () => {
 		await refused(
 			'cameras.delete',
 			args,
-			'jo, mia could then see every camera, because Frigate deletes a role with its last camera. Give them another role or delete the user first',
+			'2 users have the role family, which Frigate deletes with its last camera. They would then see every camera. Give them another role first',
 		);
+		expect(await failure('cameras.delete', args)).not.toMatch(/\bjo\b|mia/);
 		state['/config'].auth.roles.family = ['front_door', 'front_door'];
-		await refused(
-			'cameras.delete',
-			args,
-			'jo, mia could then see every camera',
-		);
+		state['/users'].pop();
+		await refused('cameras.delete', args, '1 user has the role family');
 	});
+	it.each([
+		['the camera first', true],
+		['the role first', false],
+	])(
+		'leaves nobody with a role that is gone, when a user gets it at the same time: %s',
+		async (_, first) => {
+			changes['DELETE /cameras/front_door'] = () => {
+				state['/config'].cameras = {};
+				state['/config'].auth.roles = Object.fromEntries(
+					Object.entries(state['/config'].auth.roles).filter(
+						([name]) => name !== 'family',
+					),
+				);
+				return YES;
+			};
+			const both = [
+				() => run('cameras.delete', args),
+				() => run('users.setRole', { username: 'kim', role: 'family' }),
+			];
+			const ends = await Promise.allSettled(
+				(first ? both : both.reverse()).map((one) => one()),
+			);
+			expect(ends.map(({ status }) => status)).toEqual([
+				'fulfilled',
+				'rejected',
+			]);
+			expect(ends[1]).toMatchObject({
+				reason: {
+					status: 400,
+					message: expect.stringContaining(
+						first ? 'there is no such role' : '1 user has the role family',
+					),
+				},
+			});
+			const { role } = state['/users'].find(
+				({ username }: { username: string }) => username === 'kim',
+			);
+			expect(Object.keys(state['/config'].auth.roles)).toContain(role);
+			expect(wrote()).toHaveLength(1);
+		},
+	);
 	it('goes on when nobody has the role, or when it has another camera', async () => {
 		works();
 		expect(await run('cameras.delete', args)).toBeNull();
@@ -1405,8 +1444,11 @@ describe('faces', () => {
 		await refused(
 			'faces.addImage',
 			{ name: 'kim', image },
-			'there is a person with the name Kim already',
+			'there is a person with this name already, written with other capitals. Write it as faces.list shows it',
 		);
+		expect(
+			await failure('faces.addImage', { name: 'kim', image }),
+		).not.toContain('Kim');
 		for (const name of ['train', 'Train', '..', 'a/b', 'a%2fb', ' Kim', ''])
 			expect(taken('faces.addImage', { name, image })).toBe(false);
 	});
@@ -1420,8 +1462,11 @@ describe('faces', () => {
 		await refused(
 			'faces.rename',
 			{ name: 'Kim', new_name: 'lee' },
-			'there is a person with the name Lee already',
+			'there is a person with the new name already, or with other capitals in it',
 		);
+		expect(
+			await failure('faces.rename', { name: 'Kim', new_name: 'lee' }),
+		).not.toMatch(/Kim|Lee/i);
 		await refused(
 			'faces.rename',
 			{ name: 'Nobody', new_name: 'Lee' },
@@ -1607,4 +1652,59 @@ describe('the rest', () => {
 			'the role of this user does not allow it',
 		);
 	});
+});
+
+it('asks for the stronger approval where people can get a notification', () => {
+	expect([
+		routes['events.create'].riskLevel,
+		routes['events.end'].riskLevel,
+	]).toEqual(['destructive', 'destructive']);
+});
+
+it('declares the names, plates and descriptions of a detection and an item', async () => {
+	state[`/events/${E1}`] = event(
+		E1,
+		{ sub_label: 'Kim' },
+		{
+			sub_label_score: 0.9,
+			recognized_license_plate: 'B-AB 123',
+			recognized_license_plate_score: 0.8,
+		},
+	);
+	const { sub_label, sub_label_score, license_plate, license_plate_score } =
+		outputs['events.get'].parse(await run('events.get', { event_id: E1 }));
+	const shown: (string | number | null | undefined)[] = [
+		sub_label,
+		sub_label_score,
+		license_plate,
+		license_plate_score,
+	];
+	expect(shown).toEqual(['Kim', 0.9, 'B-AB 123', 0.8]);
+	const R1 = '1798411763.98-abc123';
+	state[`/review/${R1}`] = {
+		id: R1,
+		camera: 'front_door',
+		severity: 'alert',
+		start_time: 1_798_411_763,
+		end_time: null,
+		data: { metadata: { title: 'A parcel', other_concerns: ['late'] } },
+	};
+	const { description } = outputs['reviews.get'].parse(
+		await run('reviews.get', { review_id: R1 }),
+	);
+	const title: string | number | null | undefined = description?.title;
+	expect([title, description?.other_concerns]).toEqual(['A parcel', ['late']]);
+	// What is declared is checked too.
+	for (const wrong of [
+		{ sub_label: {} },
+		{ sub_label_score: [] },
+		{ license_plate: {} },
+		{ license_plate_score: [] },
+	])
+		expect(
+			outputs['events.get'].safeParse({ ...event(E1), ...wrong }).success,
+		).toBe(false);
+	expect(
+		outputs['reviews.get'].safeParse({ description: { title: {} } }).success,
+	).toBe(false);
 });

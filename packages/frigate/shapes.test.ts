@@ -52,6 +52,24 @@ describe('lines of a log', () => {
 			'http://127.0.0.1:5001 is up, rtsp://10.0.0.2:554/ too',
 		],
 		['robin:pw@10.0.0.2', '[hidden]@10.0.0.2'],
+		// The same without rtsp:// in front.
+		['robin:pw@10.0.0.2/live/key failed', '[hidden]@10.0.0.2/[hidden] failed'],
+		['robin:pw@10.0.0.2:554?key=abc', '[hidden]@10.0.0.2:554?[hidden]'],
+		['robin:p/w@10.0.0.2/live/key', '[hidden]'],
+		['robin@10.0.0.2/live/key', '[hidden]@10.0.0.2/[hidden]'],
+		// A password that looks like the begin of another address.
+		['rtsp://robin:abc://@10.0.0.2/live', 'rtsp://[hidden]'],
+		['rtsp://robinabc://@10.0.0.2/live', 'rtsp://[hidden]'],
+		['rtsp://robin:pw,abc://x@10.0.0.2/live', 'rtsp://[hidden]'],
+		['rtsp://robin:p@abc://x@10.0.0.2/live', 'rtsp://[hidden]'],
+		[
+			'["rtsp://robin:abc://@10.0.0.2/live","rtsp://10.0.0.3/key"]',
+			'["rtsp://[hidden]rtsp://10.0.0.3/[hidden]',
+		],
+		[
+			'["rtsp://kim:pw@10.0.0.2/a","rtsp://sam:pw@10.0.0.3/b"]',
+			'["rtsp://[hidden]@10.0.0.2/[hidden]rtsp://[hidden]@10.0.0.3/[hidden]',
+		],
 		['mqtt_password=abc def', 'mqtt_password= [hidden]'],
 		['"api_key": "abc"', '"api_key": [hidden]'],
 		['Authorization: Bearer abc', 'Authorization: [hidden]'],
@@ -86,6 +104,9 @@ describe('lines of a log', () => {
 			'a://'.repeat(50_000),
 			'a://b/@'.repeat(50_000),
 			'a-'.repeat(50_000),
+			`a://@${'b'.repeat(200_000)}-c://@`,
+			'a://@b,'.repeat(50_000),
+			`a:@${'/'.repeat(200_000)}`,
 		])
 			logLine(odd);
 		expect(performance.now() - start).toBeLessThan(1500);

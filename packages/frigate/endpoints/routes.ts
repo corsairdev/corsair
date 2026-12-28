@@ -465,15 +465,16 @@ export const routes = {
 		method: 'POST',
 		path: '/api/events/{camera}/{label}/create',
 		body: 'json',
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
 			'Makes a detection by hand, such as when a doorbell rings, and records it. It counts as an alert, so people can get a notification.',
 	},
 	'events.end': {
 		method: 'PUT',
 		path: '/api/events/{event_id}/end',
-		riskLevel: 'write',
-		description: 'Ends a detection that events.create made without a duration.',
+		riskLevel: 'destructive',
+		description:
+			'Ends a detection that events.create made without a duration. Its alert can end with it, and people can get a notification about that.',
 	},
 	'recordings.getClip': {
 		method: 'GET',

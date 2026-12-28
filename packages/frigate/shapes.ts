@@ -43,9 +43,8 @@ const EMAIL = /[\w.+-]{1,64}@(?:[a-z\d-]{1,63}\.){1,8}[a-z]{2,24}\b/gi;
 const ADDRESS = /(?=\b[a-z][a-z\d]{0,20}:\/\/)/i;
 const MOST = 2000;
 
-/** Leaves no more than the host of an address. For some cameras, such as those of UniFi, the path is the key. */
-function host(address: string) {
-	const from = address.indexOf('://') + 3;
+/** Leaves no more than the host of an address, which begins at from. For some cameras, such as those of UniFi, the path is the key. */
+function host(address: string, from = address.indexOf('://') + 3) {
 	const [name = ''] = address.slice(from).split(/[/?#]/, 1);
 	const end = from + name.length;
 	const more = address.slice(end + 1);
@@ -56,17 +55,38 @@ function host(address: string) {
 	return `${start}${login < 0 ? name : HIDDEN + name.slice(login)}${address.slice(end, end + 1)}${more && HIDDEN}`;
 }
 
+/** Whether an address has a login and a host, and a sign behind it that ends one. */
+const whole = (address: string) =>
+	/[,;"'`|<>()[\]{}=]$/.test(address.slice(-1)) &&
+	/\w/.test(address.slice(address.lastIndexOf('@'))) &&
+	address.includes('@');
+
+/** The addresses in a word. */
+function addresses(word: string) {
+	const found: string[][] = [];
+	let last = '';
+	for (const part of word.split(ADDRESS)) {
+		// A password can look like the begin of an address, as in rtsp://kim:abc://@10.0.0.2.
+		if (last.includes('://') && part.includes('@') && !whole(last))
+			found.at(-1)?.push(part);
+		else found.push([part]);
+		last = part;
+	}
+	return found.map((parts) => parts.join(''));
+}
+
 /** Hides what may be secret in an address, also in one that is not written well. */
 function bare(word: string) {
-	const shown = word.split(ADDRESS).map((one) => {
+	const shown = addresses(word).map((one) => {
 		if (one.includes('://')) return host(one);
 		const at = one.lastIndexOf('@');
-		const text =
-			at > 0 && one.slice(0, at).includes(':') ? HIDDEN + one.slice(at) : one;
-		const values = text.indexOf('?');
-		return values >= 0 && values < text.length - 1
-			? `${text.slice(0, values + 1)}${HIDDEN}`
-			: text;
+		// Without rtsp:// in front, a login is known by its password, or by the path behind it.
+		if (at > 0 && (one.lastIndexOf(':', at) >= 0 || one.includes('/', at)))
+			return host(one, 0);
+		const values = one.indexOf('?');
+		return values >= 0 && values < one.length - 1
+			? `${one.slice(0, values + 1)}${HIDDEN}`
+			: one;
 	});
 	return shown.join('').replace(EMAIL, HIDDEN);
 }

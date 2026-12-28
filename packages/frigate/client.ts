@@ -312,6 +312,8 @@ function about(id: Id, args: Loose) {
 	// An export that begins now would be lost with a restart.
 	if (group === 'server') return ['cameras', 'exports'];
 	if (group === 'profiles') return ['cameras'];
+	// With its last camera a role goes, so nobody may get one meanwhile.
+	if (id === 'cameras.delete') return ['cameras', 'users'];
 	return [group === 'cases' ? 'exports' : group];
 }
 
@@ -1261,7 +1263,7 @@ async function useFaces(id: Id, args: Loose, tools: Tools) {
 		);
 		if (other !== undefined)
 			tools.stop(
-				`there is a person with the name ${other} already. Write it the same way`,
+				'there is a person with this name already, written with other capitals. Write it as faces.list shows it',
 			);
 		const { success } = record(
 			await tools.call(
@@ -1289,7 +1291,7 @@ async function useFaces(id: Id, args: Loose, tools: Tools) {
 		);
 		if (other !== undefined)
 			tools.stop(
-				`there is a person with the name ${other} already, and their pictures would be mixed`,
+				'there is a person with the new name already, or with other capitals in it, and their pictures would be mixed. faces.list shows them',
 			);
 		await tools.change(`/faces/${path(name)}/rename`, { new_name });
 		const after = await tools.shows(
@@ -1427,12 +1429,12 @@ async function deleteCamera({ camera, delete_exports }: Loose, tools: Tools) {
 				? [role]
 				: [],
 	);
-	const who = users
-		.filter(({ role }) => roles.includes(String(role)))
-		.map(({ username }) => username);
-	if (who.length)
+	const held = users
+		.map(({ role }) => String(role))
+		.filter((role) => roles.includes(role));
+	if (held.length)
 		tools.stop(
-			`${who.join(', ')} could then see every camera, because Frigate deletes a role with its last camera. Give them another role or delete the user first`,
+			`${held.length === 1 ? '1 user has' : `${held.length} users have`} the role ${[...new Set(held)].join(' or ')}, which Frigate deletes with its last camera. They would then see every camera. Give them another role first`,
 		);
 	const { success } = record(
 		await tools.call(
