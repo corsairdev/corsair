@@ -20,12 +20,13 @@ import {
 	strings,
 	thin,
 	time,
+	waiting,
 	whole,
 	words,
 	yes,
 } from './shapes';
 import type { Guest, Id, Task, Tools } from './tools';
-import { TASK } from './tools';
+import { OLD, TASK } from './tools';
 import type { Raw } from './transport';
 
 /** Whoever approves a call sees the name in it, and not only a number. */
@@ -109,7 +110,10 @@ async function power(id: Id, args: Loose, tools: Tools): Promise<Raw> {
 			const answer = await go('reboot', { timeout: args.timeout_seconds });
 			if (!answer.done || answer.status !== 'stopped') return answer;
 			const again = await tools
-				.until(async () => (await tools.state(guest)).status, 'running')
+				.until(
+					async () => (await tools.state(guest, tools.rest)).status,
+					'running',
+				)
 				.catch(() => undefined);
 			return {
 				...answer,
@@ -286,6 +290,29 @@ const same = (one: Loose, other: Loose) =>
 			JSON.stringify(one[name]) === JSON.stringify(other[name]),
 	);
 
+const SECRET = 'cipassword';
+/** What waits for the next start for one setting. */
+const queued = (waits: Loose[], name: string) => {
+	const one = waits.find(({ key }) => key === name);
+	return JSON.stringify(one && [one.pending, Number(one.delete) > 0]);
+};
+/** The request that puts back what waited before. */
+function undo(names: string[], waited: Loose[]): Loose | undefined {
+	const before = (name: string) => waited.find(({ key }) => key === name);
+	const fresh = names.filter((name) => !before(name));
+	const gone = names.filter((name) => Number(before(name)?.delete) > 0);
+	const old = names.filter(
+		(name) => before(name)?.pending !== undefined && name !== SECRET,
+	);
+	return fresh.length + gone.length + old.length
+		? {
+				...Object.fromEntries(old.map((name) => [name, before(name)!.pending])),
+				revert: fresh.join(',') || undefined,
+				delete: gone.join(',') || undefined,
+			}
+		: undefined;
+}
+
 /** Sends settings of a guest. A virtual machine takes them in a task, a container within the request. */
 export async function configure(
 	guest: Guest,
@@ -294,7 +321,8 @@ export async function configure(
 	tools: Tools,
 	isSo = (now: Loose) => has(now, values),
 ) {
-	if (isSo(config)) return { config, changed: false, pending: [] as Loose[] };
+	if (isSo(config))
+		return { config, changed: false, pending: await tools.pending(guest) };
 	const gone = Object.keys(values).filter((name) => values[name] === null);
 	const body: Loose = {
 		...Object.fromEntries(
@@ -309,28 +337,46 @@ export async function configure(
 		digest: config.digest,
 	};
 	const look = () => tools.config(guest);
-	const waited = new Set(
-		(await tools.pending(guest)).map(({ setting }) => setting),
-	);
+	const waited = await tools.pending(guest);
 	const path = `${guest.path}/config`;
 	// A setting that a running guest does not take stays behind for its next start, which could then fail.
 	const failed = async (reason: string) => {
-		const left = (await tools.again(() => tools.pending(guest)))
-			.map(({ setting }) => setting)
-			.filter((name) => Object.hasOwn(values, name) && !waited.has(name));
-		if (left.length) {
-			const back = { revert: left.join(',') };
-			const stays = async () =>
-				tools.unsure(
-					`the server said no: ${reason}. It still keeps ${left.join(', ')} for the next start of the guest`,
-				);
-			await (guest.kind === 'vm'
-				? tools.run('POST', path, back, stays)
-				: tools.direct('PUT', path, back, stays));
-		}
+		if (OLD.test(reason)) return tools.kept(reason);
+		const other = async () => {
+			const waits = await tools.again(() => tools.pending(guest));
+			return Object.keys(values).filter(
+				(name) => queued(waits, name) !== queued(waited, name),
+			);
+		};
 		const now = await tools.again(look);
-		return same(now, config)
-			? tools.stop(reason)
+		// What somebody else has put there in the meantime is not touched.
+		const back = undo(
+			(await other()).filter(
+				(name) =>
+					name === SECRET || isSo(now) || has(now, { [name]: values[name] }),
+			),
+			waited,
+		);
+		if (back) {
+			const body = { ...back, digest: now.digest };
+			// How this went can be seen afterwards.
+			await (guest.kind === 'vm'
+				? tools.run('POST', path, body)
+				: tools.direct('PUT', path, body, async () => tools.unsure(reason))
+			).catch(() => undefined);
+		}
+		const left = await other();
+		if (left.length)
+			tools.unsure(
+				`${left.join(', ')} still waits for the next start of the guest, after the server said no: ${reason}`,
+			);
+		// The server never shows a password, so nobody can see which one it has now.
+		if (values[SECRET] !== undefined && config[SECRET] !== undefined)
+			tools.unsure(
+				`the password may be the new one already, after the server said no: ${reason}`,
+			);
+		return same(await tools.again(look), config)
+			? tools.kept(reason)
 			: tools.unsure(
 					`a part of it was done before the server said no: ${reason}. guests.getConfig shows how it is now`,
 				);
@@ -384,7 +430,7 @@ function find(guest: Guest, config: Loose, slot: Raw, tools: Tools) {
 }
 
 const where = (pending: Loose[], slot: string) =>
-	pending.some(({ setting }) => setting === slot);
+	pending.some(({ key }) => key === slot);
 
 async function storage(id: Id, args: Loose, tools: Tools): Promise<Raw> {
 	const guest = await tools.guest(args.vmid);
@@ -838,14 +884,27 @@ async function firewall(id: Id, args: Loose, tools: Tools): Promise<Raw> {
 			tools.stop(
 				'this rule would hold for all traffic. Give at least one of source, destination, protocol and macro, or set the policy with guests.setFirewall',
 			);
-		await tools.settle(
-			look,
-			(now) => now.length === rules.length + 1,
-			() => ({ method: 'POST', path: `${path}/rules`, body }),
-		);
-		return { ...(await answer(await tools.again(look))), changed: true };
+		// The same rule can stand there more than once, so what counts is one more of them.
+		const like = (all: Loose[]) =>
+			all.filter((one) =>
+				Object.entries(body).every(
+					([key, value]) => plain(one[key]) === plain(value),
+				),
+			).length;
+		return {
+			...(await answer(
+				await tools.make(look, rules, (now) => like(now) > like(rules), {
+					method: 'POST',
+					path: `${path}/rules`,
+					body,
+				}),
+			)),
+			changed: true,
+		};
 	}
-	const { position, digest, move_to } = args;
+	const { digest } = args;
+	const position = Number(args.position);
+	const place = args.move_to === undefined ? undefined : Number(args.move_to);
 	if (rules.length && rules[0]!.digest !== digest)
 		tools.stop(
 			'the rules have changed since then, so the positions may be others. Read them again with guests.getFirewall',
@@ -856,16 +915,17 @@ async function firewall(id: Id, args: Loose, tools: Tools): Promise<Raw> {
 			'there is no rule at this position. guests.getFirewall shows them',
 		);
 	if (id === 'guests.deleteFirewallRule') {
-		await tools.settle(
-			look,
-			(now) => now.length === rules.length - 1,
-			() => ({
-				method: 'DELETE',
-				path: `${path}/rules/${position}`,
-				body: { digest },
-			}),
-		);
-		return { ...(await answer(await tools.again(look))), changed: true };
+		const like = (all: Loose[]) => all.filter((one) => same(one, old)).length;
+		return {
+			...(await answer(
+				await tools.make(look, rules, (now) => like(now) < like(rules), {
+					method: 'DELETE',
+					path: `${path}/rules/${position}`,
+					body: { digest },
+				}),
+			)),
+			changed: true,
+		};
 	}
 	const values = sent(RULE, args);
 	const gone = Object.keys(values).filter((name) => values[name] === null);
@@ -887,10 +947,11 @@ async function firewall(id: Id, args: Loose, tools: Tools): Promise<Raw> {
 		tools.stop(
 			'this rule would then hold for all traffic. Leave at least one of source, destination, protocol and macro',
 		);
-	if (move_to !== undefined && Number(move_to) >= rules.length)
+	if (place !== undefined && place >= rules.length)
 		tools.stop(
 			`there are only ${rules.length} rules, so the last position is ${rules.length - 1}`,
 		);
+	let now = rules;
 	let changed = false;
 	if (Object.keys(values).length) {
 		const body = {
@@ -900,30 +961,24 @@ async function firewall(id: Id, args: Loose, tools: Tools): Promise<Raw> {
 			delete: gone.length ? gone.join(',') : undefined,
 			digest,
 		};
-		({ changed } = await tools.settle(
+		({ now, changed } = await tools.settle(
 			look,
-			(now) =>
-				now[Number(position)] !== undefined &&
-				same(now[Number(position)]!, next),
+			(all) => same(all[position] ?? {}, next),
 			() => ({ method: 'PUT', path: `${path}/rules/${position}`, body }),
 		));
 	}
-	if (move_to !== undefined && move_to !== position) {
-		// The server puts it in front of the rule that is at the new place now.
-		const target =
-			Number(move_to) > Number(position)
-				? Number(move_to) + 1
-				: Number(move_to);
-		await tools
-			.settle(
-				look,
-				(now) => same(now[Number(move_to)] ?? {}, next),
-				(now) => ({
-					method: 'PUT',
-					path: `${path}/rules/${position}`,
-					body: { moveto: target, digest: now[0]?.digest },
-				}),
-			)
+	if (place !== undefined && place !== position) {
+		// The server puts it in front of the rule that is at the new place now. The digest is of the rules that were just seen.
+		const body = {
+			moveto: place > position ? place + 1 : place,
+			digest: now[0]?.digest,
+		};
+		now = await tools
+			.make(look, now, (all) => same(all[place] ?? {}, next), {
+				method: 'PUT',
+				path: `${path}/rules/${position}`,
+				body,
+			})
 			.catch((error) => {
 				if (changed)
 					tools.unsure(
@@ -933,7 +988,7 @@ async function firewall(id: Id, args: Loose, tools: Tools): Promise<Raw> {
 			});
 		changed = true;
 	}
-	return { ...(await answer(await tools.again(look))), changed };
+	return { ...(await answer(now)), changed };
 }
 
 const POINTS: Record<string, [string, (value: Raw) => Raw]> = {
@@ -1081,7 +1136,11 @@ export async function guests(id: Id, args: Loose, tools: Tools): Promise<Raw> {
 				await tools.config(guest),
 				await tools.pending(guest),
 			];
-			return { ...about(guest), ...settings(guest.kind, config), pending };
+			return {
+				...about(guest),
+				...settings(guest.kind, config),
+				pending: waiting(pending),
+			};
 		}
 		case 'guests.getMetrics': {
 			const guest = await tools.guest(args.vmid);
@@ -1219,7 +1278,7 @@ export async function guests(id: Id, args: Loose, tools: Tools): Promise<Raw> {
 			return {
 				...about(guest),
 				...settings(guest.kind, done.config),
-				pending: done.pending,
+				pending: waiting(done.pending),
 				changed: done.changed,
 			};
 		}

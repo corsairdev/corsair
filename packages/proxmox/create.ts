@@ -261,7 +261,7 @@ async function cdrom(args: Loose, tools: Tools): Promise<Raw> {
 		slot,
 		iso: wanted,
 		changed: done.changed,
-		waits_for_restart: done.pending.some(({ setting }) => setting === slot),
+		waits_for_restart: done.pending.some(({ key }) => key === slot),
 	};
 }
 
@@ -321,7 +321,8 @@ const output = (one: Loose): Loose => ({
 async function agent(id: Id, args: Loose, tools: Tools): Promise<Raw> {
 	const guest = await tools.guest(args.vmid, 'vm');
 	const path = `${guest.path}/agent`;
-	const result = (pid: Raw) => tools.one(`${path}/exec-status`, { pid });
+	const result = (pid: Raw, timeout?: number) =>
+		tools.one(`${path}/exec-status`, { pid }, timeout);
 	if (id === 'vms.getCommandResult') {
 		const now = await result(args.pid).catch((error) => {
 			if (
@@ -372,7 +373,9 @@ async function agent(id: Id, args: Loose, tools: Tools): Promise<Raw> {
 	for (;;) {
 		let now: Loose;
 		try {
-			now = output(await result(pid));
+			now = output(
+				await result(pid, Math.max(1000, 10_000 - (Date.now() - start))),
+			);
 		} catch {
 			return { vmid: guest.vmid, pid, finished: false };
 		}

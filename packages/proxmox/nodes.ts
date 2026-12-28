@@ -18,7 +18,7 @@ import {
 	yes,
 } from './shapes';
 import type { Id, Tools } from './tools';
-import { place, TASK } from './tools';
+import { entries, place, TASK } from './tools';
 import type { Raw } from './transport';
 
 const seconds = (value: Raw) =>
@@ -437,7 +437,7 @@ export async function nodes(id: Id, args: Loose, tools: Tools): Promise<Raw> {
 				`${path}/journal`,
 				range
 					? { since: seconds(since), until: seconds(until) }
-					: { lastentries: filtered ? 5000 : lines },
+					: { lastentries: filtered ? 5000 : Number(lines) + 1 },
 			);
 			if (!Array.isArray(found)) return tools.stop('the log could not be read');
 			// The first and the last line are places in the log, for reading on.
@@ -498,7 +498,8 @@ export async function tasks(id: Id, args: Loose, tools: Tools): Promise<Raw> {
 			for (const node of names)
 				try {
 					const page = await tools.page(`/nodes/${place(node)}/tasks`, query);
-					const rows = list(page.data);
+					const rows =
+						entries(page.data) ?? tools.stop('the list could not be read');
 					found.push(...rows.map(shown));
 					total += whole(page.total) ?? rows.length;
 				} catch (error) {

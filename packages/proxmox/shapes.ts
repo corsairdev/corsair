@@ -123,9 +123,21 @@ export function line(raw: string) {
 	return text.slice(end).trim() ? `${cut}${HIDDEN}` : cut;
 }
 
-/** The lines of a log. A key can go over many lines. */
+/** A full line of a key, also behind the time and the program in a journal. A checksum has only small letters and digits. */
+const KEY_PART =
+	/(?:^|: )\s*(?![0-9a-f]+$)(?:[A-Za-z0-9+/]{64}|[A-Za-z0-9+/]{70}|[A-Za-z0-9+/]{76})$/;
+/** What can be the last line of a key. */
+const KEY_END = /(?:^|: )\s*[A-Za-z0-9+/]{1,76}={0,2}$/;
+
+/** The lines of a log. A key can go over many lines, and the log can begin in the middle of one. */
 export function log(lines: string[]) {
-	let inside = false;
+	const mark = lines.find((one) => /-----(?:BEGIN|END) /.test(one)) ?? '';
+	const [first, last] = [
+		mark.indexOf('-----BEGIN '),
+		mark.indexOf('-----END '),
+	];
+	let inside = last >= 0 && (first < 0 || last < first);
+	let part = false;
 	return lines.map((one) => {
 		const was = inside;
 		const [start, end] = [
@@ -133,7 +145,11 @@ export function log(lines: string[]) {
 			one.lastIndexOf('-----END '),
 		];
 		if (start >= 0 || end >= 0) inside = start > end;
-		return was ? HIDDEN : line(one);
+		const text = one.trimEnd();
+		const full = KEY_PART.test(text);
+		const hides = was || full || (part && KEY_END.test(text));
+		part = full;
+		return hides ? HIDDEN : line(one);
 	});
 }
 
@@ -343,19 +359,20 @@ export function settings(kind: Kind, config: Loose): Loose {
 	};
 }
 
-/** Changes that wait until the guest starts anew. */
+/** The settings that wait until the guest starts anew. */
+export const waits = (rows: Loose[]) =>
+	rows.filter((one) => one.pending !== undefined || Number(one.delete) > 0);
+/** The same for reading. */
 export const waiting = (rows: Loose[]) =>
-	rows
-		.filter((one) => one.pending !== undefined || Number(one.delete) > 0)
-		.map((one) => {
-			const name = String(one.key);
-			return {
-				setting: name,
-				now: one.value === undefined ? undefined : shown(name, one.value),
-				next: one.pending === undefined ? undefined : shown(name, one.pending),
-				removed: Number(one.delete) > 0,
-			};
-		});
+	rows.map((one) => {
+		const name = String(one.key);
+		return {
+			setting: name,
+			now: one.value === undefined ? undefined : shown(name, one.value),
+			next: one.pending === undefined ? undefined : shown(name, one.pending),
+			removed: Number(one.delete) > 0,
+		};
+	});
 
 /** A guest as it stands in the list of the whole cluster. */
 export const guest = (one: Loose): Loose => ({

@@ -22,6 +22,7 @@ import {
 	time,
 	volume,
 	waiting,
+	waits,
 } from './shapes';
 
 describe('settings of a guest', () => {
@@ -174,12 +175,14 @@ describe('settings of a guest', () => {
 
 	it('shows what waits for the next start', () => {
 		expect(
-			waiting([
-				{ key: 'cores', value: 1, pending: 2 },
-				{ key: 'net1', value: 'virtio', delete: 1 },
-				{ key: 'memory', value: 512 },
-				{ key: 'cipassword', value: 'old', pending: 'new' },
-			]),
+			waiting(
+				waits([
+					{ key: 'cores', value: 1, pending: 2 },
+					{ key: 'net1', value: 'virtio', delete: 1 },
+					{ key: 'memory', value: 512 },
+					{ key: 'cipassword', value: 'old', pending: 'new' },
+				]),
+			),
 		).toEqual([
 			{ setting: 'cores', now: '1', next: '2', removed: false },
 			{ setting: 'net1', now: 'virtio', next: undefined, removed: true },
@@ -380,6 +383,35 @@ describe('tasks, numbers and logs', () => {
 		const start = performance.now();
 		expect(line('key'.repeat(200_000)).length).toBeLessThan(2100);
 		expect(performance.now() - start).toBeLessThan(500);
+	});
+	it('hides a key also when the lines begin or end in the middle of it', () => {
+		const part =
+			'MIIEvQIBADANBgkqhkiG9w0BAQEFAASCBKcwggSjAgEAAoIBAQC7VJTUt9Us8cKj';
+		expect(part).toHaveLength(64);
+		expect(
+			log(['hush', 'hush=', '-----END PRIVATE KEY-----', 'after']),
+		).toEqual(['[hidden]', '[hidden]', '[hidden]', 'after']);
+		expect(log(['before', part, 'aGk4bWU=', 'after that'])).toEqual([
+			'before',
+			'[hidden]',
+			'[hidden]',
+			'after that',
+		]);
+		expect(
+			log([
+				`Dec 27 10:15:02 pve1 app[12]: ${part}`,
+				'Dec 27 10:15:02 pve1 app[12]: aGk4',
+				'Dec 27 10:15:03 pve1 app[12]: ready to go',
+			]),
+		).toEqual([
+			'[hidden]',
+			'[hidden]',
+			'Dec 27 10:15:03 pve1 app[12]: ready to go',
+		]);
+		// A checksum is no key.
+		const sum =
+			'9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08';
+		expect(log([`checksum: ${sum}`])).toEqual([`checksum: ${sum}`]);
 	});
 
 	it('gives the first line of a refusal, without a full stop', () => {

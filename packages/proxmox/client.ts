@@ -139,14 +139,26 @@ export async function send(resolved: string, id: Id, args: Loose) {
 			);
 		}
 	});
-	const work = async () => tidy(await perform(id, args, tools, name));
+	const work = async () => {
+		try {
+			return tidy(await perform(id, args, tools, name));
+		} catch (error) {
+			throw tools.told(error);
+		}
+	};
 	if (routes[id].riskLevel === 'read') return work();
-	// Changes to one guest go one after another, and so do those that take a new id.
-	const about =
-		args.vmid === undefined ||
-		args.new_vmid !== undefined ||
-		/^(?:vms|containers)\.create$|^guests\.clone$|^backups\.restore$/.test(id)
-			? 'new'
-			: args.vmid;
-	return inTurn([JSON.stringify([target.base, about])], work);
+	// Changes to one guest go one after another, and so do those that take a new id. A copy is about both guests.
+	const { vmid, new_vmid } = args;
+	const fresh =
+		vmid === undefined ||
+		/^(?:vms|containers)\.create$|^guests\.clone$|^backups\.restore$/.test(id);
+	const about = new Set(
+		[fresh ? 'new' : undefined, vmid, new_vmid]
+			.filter((one) => one !== undefined)
+			.map(String),
+	);
+	return inTurn(
+		[...about].map((one) => JSON.stringify([target.base, one])),
+		work,
+	);
 }

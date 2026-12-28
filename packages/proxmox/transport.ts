@@ -21,6 +21,8 @@ export type Route = {
 	mixed?: boolean;
 	riskLevel: 'read' | 'write' | 'destructive';
 	irreversible?: boolean;
+	/** How long to wait for the answer, in milliseconds. A minute, if nothing is said. */
+	timeout?: number;
 	description: string;
 };
 
@@ -281,7 +283,7 @@ export async function run(
 			headers,
 			body,
 			redirect: 'error',
-			signal: AbortSignal.timeout(60_000),
+			signal: AbortSignal.timeout(route.timeout ?? 60_000),
 		});
 	} catch {
 		// The cause can hold the address and headers, so it is not passed on.

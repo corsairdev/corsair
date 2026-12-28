@@ -2,16 +2,7 @@ import { ApiError } from 'corsair/http';
 import type { routes as Routes } from './endpoints/routes';
 import { routes } from './endpoints/routes';
 import type { Kind, Loose } from './shapes';
-import {
-	given,
-	list,
-	record,
-	said,
-	task,
-	tidy,
-	waiting,
-	whole,
-} from './shapes';
+import { given, list, record, said, task, tidy, waits, whole } from './shapes';
 import type { Raw, Route } from './transport';
 import { fault, ProxmoxAPIError } from './transport';
 
@@ -31,6 +22,9 @@ export type Guest = {
 	ha: boolean;
 };
 export type Task = { done: boolean; task_id: string; warnings?: string };
+type Change = { method: Route['method']; path: string; body: Loose };
+/** What the server says when somebody else changed something in the meantime. It does nothing then. */
+export const OLD = /detected modified configuration/i;
 
 /** A name in a path that the server gave. */
 export const place = (name: Raw) => {
@@ -40,23 +34,53 @@ export const place = (name: Raw) => {
 	return encodeURIComponent(text);
 };
 
+/** The entries of a list. One that is no record means that the list cannot be trusted. */
+export const entries = (found: Raw) =>
+	Array.isArray(found) && found.every((one) => one && typeof one === 'object')
+		? list(found)
+		: undefined;
+
 /** Calls of one operation, and the checks that several of them need. */
 export class Tools {
 	private readonly start = Date.now();
+	/** Whether something was changed, or may have been. From then on, no error may look as if nothing was. */
+	private changed = false;
 	constructor(
 		readonly id: Id,
 		/** Sends one request of this operation. Its reply is checked by the output schema later. */
 		readonly call: (sent: Loose, route: Partial<Route>) => Promise<Raw>,
 	) {}
 
-	/** Refuses before anything was changed. */
+	/** What comes out of the operation when it fails: a status only while nothing was changed. */
+	told(error: unknown) {
+		if (!this.changed || !(error instanceof ApiError)) return error;
+		const words = String(record(error.body).message ?? 'the server refused it')
+			.replace(NOTHING, '')
+			.replace(/\.$/, '');
+		return new ProxmoxAPIError(
+			this.id,
+			`a part of it was done, but then: ${words}. Check the outcome before retrying.`,
+		);
+	}
+
+	/** Refuses, or says what is wrong when a change went out already. */
 	stop(reason: string, status = 400): never {
+		if (this.changed) this.unsure(reason);
 		const { method, riskLevel } = routes[this.id];
 		throw fault(
 			this.id,
 			method,
 			status,
 			`${reason}.${riskLevel === 'read' ? '' : NOTHING}`,
+		);
+	}
+
+	/** The server said no, and everything is as it was. A task that was taken on still leaves no status. */
+	kept(reason: string): never {
+		if (!this.changed) this.stop(reason);
+		throw new ProxmoxAPIError(
+			this.id,
+			`the server said no: ${reason}. Nothing of this change is left.`,
 		);
 	}
 
@@ -68,8 +92,13 @@ export class Tools {
 		);
 	}
 
+	/** How long a look may take while a change waits for something. */
+	get rest() {
+		return Math.max(1000, PATIENCE - (Date.now() - this.start));
+	}
+
 	/** Reads something, with what stands beside the data. */
-	async page(path: string, query: Loose = {}) {
+	async page(path: string, query: Loose = {}, timeout?: number) {
 		const sent = given(query);
 		return record(
 			await this.call(sent, {
@@ -78,24 +107,26 @@ export class Tools {
 				body: undefined,
 				query: Object.keys(sent),
 				riskLevel: 'read',
+				timeout,
 			}),
 		);
 	}
 
-	async read(path: string, query: Loose = {}) {
-		return (await this.page(path, query)).data;
+	async read(path: string, query: Loose = {}, timeout?: number) {
+		return (await this.page(path, query, timeout)).data;
 	}
 
 	/** Reads a list. */
-	async rows(path: string, query: Loose = {}) {
-		const found = await this.read(path, query);
-		if (!Array.isArray(found)) this.stop('the list could not be read');
-		return list(found);
+	async rows(path: string, query: Loose = {}, timeout?: number) {
+		return (
+			entries(await this.read(path, query, timeout)) ??
+			this.stop('the list could not be read')
+		);
 	}
 
 	/** Reads one record. */
-	async one(path: string, query: Loose = {}) {
-		const found = await this.read(path, query);
+	async one(path: string, query: Loose = {}, timeout?: number) {
+		const found = await this.read(path, query, timeout);
 		if (!found || typeof found !== 'object' || Array.isArray(found))
 			this.stop('the record could not be read');
 		return record(found);
@@ -134,7 +165,9 @@ export class Tools {
 
 	/** Finds a guest by its id alone. The server wants to know where it is and what it is. */
 	async guest(vmid: Raw, only?: Kind): Promise<Guest> {
-		const one = (await this.guests()).find((row) => Number(row.vmid) === vmid);
+		const one = (await this.guests()).find(
+			(row) => Number(row.vmid) === Number(vmid),
+		);
 		if (!one)
 			return this.stop(
 				`there is no virtual machine or container ${vmid} that this token may see. guests.list shows them`,
@@ -158,8 +191,8 @@ export class Tools {
 	}
 
 	/** Whether a guest runs. A virtual machine can also be paused. */
-	async state(guest: Guest) {
-		const now = await this.one(`${guest.path}/status/current`);
+	async state(guest: Guest, timeout?: number) {
+		const now = await this.one(`${guest.path}/status/current`, {}, timeout);
 		const { status, qmpstatus, ha } = now;
 		const paused =
 			status === 'running' &&
@@ -180,8 +213,9 @@ export class Tools {
 		return this.one(`${guest.path}/config`);
 	}
 
+	/** What waits for the next start of a guest, as the server sends it. */
 	async pending(guest: Guest) {
-		return waiting(await this.rows(`${guest.path}/pending`));
+		return waits(await this.rows(`${guest.path}/pending`));
 	}
 
 	/**
@@ -196,16 +230,22 @@ export class Tools {
 	) {
 		const sent = given(body);
 		const query = method === 'DELETE' ? Object.keys(sent) : [];
-		return record(
-			await this.call(sent, {
+		try {
+			const reply = await this.call(sent, {
 				method,
 				path: `/api2/json${path}`,
 				body: method === 'DELETE' ? undefined : 'json',
 				query,
 				riskLevel: direct ? 'write' : 'destructive',
 				empty: false,
-			}),
-		).data;
+			});
+			this.changed = true;
+			return record(reply).data;
+		} catch (error) {
+			// Only a refusal is sure to have changed nothing.
+			if (!(error instanceof ApiError)) this.changed = true;
+			throw error;
+		}
 	}
 
 	/** Starts a program in a virtual machine, and gives its number. */
@@ -263,7 +303,7 @@ export class Tools {
 		for (let pause = 300; ; pause = Math.min(pause * 1.5, 1500)) {
 			let now: Loose | undefined;
 			try {
-				now = await this.taskOf(id);
+				now = await this.taskOf(id, this.rest);
 			} catch {
 				// The task goes on, whether it can be watched or not.
 			}
@@ -273,6 +313,10 @@ export class Tools {
 				throw new ProxmoxAPIError(
 					this.id,
 					`the task failed: ${now.reason ?? 'no reason given'}. tasks.readLog shows more for task ${id}.`,
+				);
+			if (now?.state === 'unknown')
+				return this.unsure(
+					`the server does not say how task ${id} ended. tasks.readLog shows more`,
 				);
 			if (now && now.state !== 'running')
 				return {
@@ -292,12 +336,11 @@ export class Tools {
 	/** The newest task of a kind for a guest. */
 	async last(guest: Guest, typefilter: string) {
 		return (
-			await this.rows(`/nodes/${place(guest.node)}/tasks`, {
-				vmid: guest.vmid,
-				source: 'all',
-				typefilter,
-				limit: 1,
-			})
+			await this.rows(
+				`/nodes/${place(guest.node)}/tasks`,
+				{ vmid: guest.vmid, source: 'all', typefilter, limit: 1 },
+				this.rest,
+			)
 		)[0];
 	}
 
@@ -326,28 +369,42 @@ export class Tools {
 		start: Raw,
 	): Promise<{ status: Raw; note?: string }> {
 		const since = Number.parseInt(made.split(':')[4] ?? '', 16);
-		let ended: Raw;
+		let begun: Loose | undefined;
 		for (
 			const from = Date.now();
-			start && ended === undefined && Date.now() - this.start < PATIENCE;
+			start && !begun?.endtime && Date.now() - this.start < PATIENCE;
 			await wait(700)
 		) {
 			const last = await this.maybe(() =>
 				this.last(guest, guest.kind === 'vm' ? 'qmstart' : 'vzstart'),
 			).catch(() => undefined);
-			const one = Number(last?.starttime) >= since ? last : undefined;
-			if (!one && Date.now() - from > 3000) break;
-			if (one?.endtime) ended = one.status;
+			if (Number(last?.starttime) >= since) begun = last;
+			if (!begun && Date.now() - from > 3000) break;
 		}
 		const status = (
-			await this.maybe(() => this.state(guest)).catch(() => undefined)
+			await this.maybe(() => this.state(guest, this.rest)).catch(
+				() => undefined,
+			)
 		)?.status;
-		if (!start || (status === 'running' && ended !== undefined))
-			return { status };
-		if (ended !== undefined || status === 'stopped')
+		if (!start) return { status };
+		const { state, reason } = begun?.endtime
+			? task(begun)
+			: { state: undefined, reason: undefined };
+		if (state === 'failed')
 			return {
 				status,
-				note: `It was made, but it did not start${ended ? `: ${ended}` : ''}. tasks.list with this vmid shows more`,
+				note: `It was made, but it did not start${reason ? `: ${reason}` : ''}. tasks.list with this vmid shows more`,
+			};
+		if (state && status === 'running') return { status };
+		if (state)
+			return {
+				status,
+				note: 'It started, and does not run any more. tasks.list with this vmid shows more',
+			};
+		if (!begun && status === 'stopped')
+			return {
+				status,
+				note: 'It was made, but it did not start. tasks.list with this vmid shows more',
 			};
 		return { status, note: 'It is starting. guests.get shows when it runs' };
 	}
@@ -361,36 +418,54 @@ export class Tools {
 		}
 	}
 
-	async taskOf(id: string) {
+	async taskOf(id: string, timeout?: number) {
 		const node = id.split(':')[1];
 		return task(
-			await this.one(`/nodes/${place(node)}/tasks/${place(id)}/status`),
+			await this.one(
+				`/nodes/${place(node)}/tasks/${place(id)}/status`,
+				{},
+				timeout,
+			),
 		);
+	}
+
+	/** Looks first, and makes a change only when it is needed. */
+	async settle<T>(
+		look: () => Promise<T>,
+		isSo: (now: T) => boolean,
+		send: (now: T) => Change,
+	): Promise<{ now: T; changed: boolean }> {
+		const before = await look();
+		return isSo(before)
+			? { now: before, changed: false }
+			: {
+					now: await this.make(look, before, isSo, send(before)),
+					changed: true,
+				};
 	}
 
 	/**
 	 * Makes a change that the server makes within the request. It can say no after some of it was done, so
 	 * a refusal only counts when all is as before.
 	 */
-	async settle<T>(
+	async make<T>(
 		look: () => Promise<T>,
+		before: T,
 		isSo: (now: T) => boolean,
-		send: (now: T) => { method: Route['method']; path: string; body: Loose },
-	): Promise<{ now: T; changed: boolean }> {
-		const before = await look();
-		if (isSo(before)) return { now: before, changed: false };
-		const { method, path, body } = send(before);
+		{ method, path, body }: Change,
+	): Promise<T> {
 		await this.direct(method, path, body, async (reason) => {
 			const after = await this.again(look);
-			return JSON.stringify(after) === JSON.stringify(before)
-				? this.stop(reason)
+			return OLD.test(reason) ||
+				JSON.stringify(after) === JSON.stringify(before)
+				? this.kept(reason)
 				: this.unsure(
 						`a part of it was done before the server said no: ${reason}`,
 					);
 		});
 		const after = await this.again(look);
 		return isSo(after)
-			? { now: after, changed: true }
+			? after
 			: this.unsure('the server shows other values than those sent');
 	}
 
@@ -414,7 +489,7 @@ export class Tools {
 				next ?? this.stop('the server gave no free id. Choose one with vmid')
 			);
 		}
-		if ((await this.guests()).some((one) => Number(one.vmid) === vmid))
+		if ((await this.guests()).some((one) => Number(one.vmid) === Number(vmid)))
 			this.stop(
 				`${vmid} belongs to another virtual machine or container. Choose another vmid, or leave it out`,
 			);
@@ -443,11 +518,12 @@ export class Tools {
 				);
 	}
 
-	/** Where a storage can be reached. The same name can be another disk on each node. */
+	/** Where a storage can be reached. The same name can be another disk on each node, which only a job for all nodes wants. */
 	async storage(
 		name: Raw,
 		node?: Raw,
 		content?: string,
+		everywhere = false,
 	): Promise<{ storage: string; node: string; shared: boolean }> {
 		const all = (
 			await this.rows('/cluster/resources', { type: 'storage' })
@@ -467,7 +543,7 @@ export class Tools {
 				`this storage does not take ${{ iso: 'ISO images', vztmpl: 'templates', import: 'disk images', backup: 'backups' }[content] ?? content}. storages.list shows what each one takes`,
 			);
 		const shared = Number(first.shared) === 1;
-		if (up.length > 1 && !shared)
+		if (up.length > 1 && !shared && !everywhere)
 			this.stop('each node has a storage of this name. Say which node');
 		return { storage: String(name), node: String(first.node), shared };
 	}

@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto';
 import { ApiError } from 'corsair/http';
 import { send, server, token } from './client';
 import type { routes } from './endpoints/routes';
@@ -95,6 +96,13 @@ const unclear = async (id: Id, args: object, why: string) => {
 	expect(reason).toBeInstanceOf(ProxmoxAPIError);
 	expect('status' in reason).toBe(false);
 	expect(reason.message).not.toContain('Nothing was changed');
+};
+/** It went out, the server said no afterwards, and nothing is left of it. */
+const kept = async (id: Id, args: object, why: string) => {
+	const reason = await failure(id, args);
+	expect(reason.message).toContain(why);
+	expect(reason.message).toContain('Nothing of this change is left');
+	expect('status' in reason).toBe(false);
 };
 const taken = (id: Id, args: object) => inputs[id].safeParse(args).success;
 
@@ -254,7 +262,17 @@ function guestRoute(
 	body: Loose,
 ): Response {
 	const { vmid, config } = guest;
-	const now = { ...config, digest: 'd1' };
+	// The configuration shows what waits for the next start as if it were so already.
+	const now = {
+		...config,
+		...Object.fromEntries(
+			Object.entries(guest.pending).map(([key, value]) => [
+				key,
+				value ?? undefined,
+			]),
+		),
+		digest: 'd1',
+	};
 	if (rest === '/config' && method === 'GET') return reply(now);
 	if (rest === '/config') {
 		if (method === 'PUT')
@@ -266,16 +284,17 @@ function guestRoute(
 		return start('qmconfig', vmid, () => undefined);
 	}
 	if (rest === '/pending')
-		return reply([
-			...Object.entries(config).map(([key, value]) => ({
-				key,
-				value,
-				pending: guest.pending[key],
-			})),
-			...Object.entries(guest.pending)
-				.filter(([key]) => config[key] === undefined)
-				.map(([key, pending]) => ({ key, pending })),
-		]);
+		return reply(
+			[...new Set([...Object.keys(config), ...Object.keys(guest.pending)])].map(
+				(key) => ({
+					key,
+					value: config[key],
+					...(guest.pending[key] === null
+						? { delete: 1 }
+						: { pending: guest.pending[key] }),
+				}),
+			),
+		);
 	if (rest === '/status/current')
 		return reply({
 			vmid,
@@ -317,12 +336,21 @@ function guestRoute(
 		return reply(guest.options);
 	if (rest === '/firewall/options')
 		return done(Object.assign(guest.options, body, { digest: undefined }));
+	const digest = createHash('sha1')
+		.update(JSON.stringify(guest.rules))
+		.digest('hex');
 	const rules = () =>
-		guest.rules.map((one: Loose, pos: number) => ({
-			...one,
-			pos,
-			digest: 'a'.repeat(39) + guest.rules.length,
-		}));
+		guest.rules.map((one: Loose, pos: number) => ({ ...one, pos, digest }));
+	if (
+		rest.startsWith('/firewall/rules') &&
+		![undefined, digest].includes(
+			body.digest ?? query.get('digest') ?? undefined,
+		)
+	)
+		return no(
+			500,
+			'detected modified configuration - file changed by other user? Try again.',
+		);
 	if (rest === '/firewall/rules' && method === 'GET') return reply(rules());
 	if (rest === '/firewall/rules') return done(guest.rules.unshift(body));
 	const [, at] = /^\/firewall\/rules\/(\d+)$/.exec(rest) ?? [];
@@ -721,6 +749,27 @@ describe('tasks', () => {
 		);
 	});
 
+	it('does not take an end that the server does not tell for a good one', async () => {
+		first = (at) =>
+			/\/tasks\/.*status$/.test(at)
+				? reply({ status: 'stopped', type: 'qmstart', node: 'pve1' })
+				: undefined;
+		await unclear('guests.start', V, 'does not say how task UPID:');
+	});
+
+	it('gives no list that has holes', async () => {
+		first = (at) =>
+			at === 'GET /nodes/pve1/tasks'
+				? reply([null])
+				: at === 'GET /cluster/resources'
+					? reply([...Object.values(all), 7])
+					: undefined;
+		for (const id of ['tasks.list', 'guests.list'] as const)
+			expect((await failure(id)).message).toContain(
+				'the list could not be read',
+			);
+	});
+
 	it('does not wait for ever', async () => {
 		ends.qmstart = undefined;
 		expect(await run('guests.start', V)).toMatchObject({
@@ -982,25 +1031,109 @@ describe('settings', () => {
 		expect(wrote().at(-1)!.body).toMatchObject({ delete: 'unused0' });
 	});
 
+	/** A guest that runs, and takes nothing before its next start. */
+	const stiff = (
+		guest: Loose,
+		{ delete: gone, revert: _, ...values }: Loose,
+	) => {
+		for (const [name, value] of Object.entries(values))
+			guest.pending[name] = String(value);
+		for (const name of String(gone ?? '')
+			.split(',')
+			.filter(Boolean))
+			guest.pending[name] = null;
+		return 'Parameter verification failed. hotplug problem - interface vmbr0 is down';
+	};
+	const LATE = 'POST /nodes/pve1/qemu/100/config';
+
 	it('takes back what a running guest did not take', async () => {
-		all[100]!.config.digest = undefined;
-		apply = (guest, body) => {
-			if (body.revert) return undefined;
-			guest.pending.net1 = body.net1;
-			return 'Parameter verification failed. net1: hotplug problem - interface vmbr0 is down';
-		};
-		await refused(
+		apply = stiff;
+		await kept(
 			'guests.setNetwork',
 			{ vmid: 100, bridge: 'vmbr0' },
 			'hotplug problem',
-			400,
-			2,
 		);
 		expect(wrote()[1]).toEqual({
-			at: 'POST /nodes/pve1/qemu/100/config',
-			body: { revert: 'net1' },
+			at: LATE,
+			body: { revert: 'net1', digest: 'd1' },
 		});
 		expect(all[100]!.pending).toEqual({});
+	});
+
+	it('puts back what waited before', async () => {
+		apply = stiff;
+		Object.assign(all[100]!.config, { tags: 'old', onboot: '1' });
+		Object.assign(all[100]!.pending, { cores: '4', tags: null, onboot: '0' });
+		await kept(
+			'guests.updateSettings',
+			{ vmid: 100, cores: 2, tags: ['new'], memory_mb: 1024 },
+			'hotplug problem',
+		);
+		expect(wrote()[1]).toEqual({
+			at: LATE,
+			body: { cores: '4', revert: 'memory', delete: 'tags', digest: 'd1' },
+		});
+		expect(all[100]!.pending).toEqual({ cores: '4', tags: null, onboot: '0' });
+	});
+
+	it('says what it could not take back, and leaves alone what somebody else has set', async () => {
+		apply = stiff;
+		first = (at, body) =>
+			at === LATE && body.revert ? no(500, 'VM is locked') : undefined;
+		await unclear(
+			'guests.setNetwork',
+			{ vmid: 100, bridge: 'vmbr0' },
+			'net1 still waits for the next start of the guest, after the server said no',
+		);
+		calls = [];
+		all[100]!.pending = {};
+		apply = (guest, body) => {
+			guest.pending.cores = '8';
+			return stiff(guest, { ...body, cores: 8 });
+		};
+		await unclear(
+			'guests.updateSettings',
+			{ vmid: 100, cores: 2 },
+			'cores still waits',
+		);
+		expect(wrote()).toHaveLength(1);
+	});
+
+	it('does not know which password a guest has after a failure', async () => {
+		Object.assign(all[101]!.config, {
+			ide2: 'local-lvm:vm-101-cloudinit,media=cdrom',
+			cipassword: '**********',
+		});
+		apply = () => 'no space left';
+		await unclear(
+			'vms.setCloudInit',
+			{ ...V, password: 'correct horse battery' },
+			'the password may be the new one already',
+		);
+	});
+
+	it('shows what waits also when nothing has to be changed', async () => {
+		all[100]!.pending.cores = '4';
+		expect(
+			await run('guests.updateSettings', { vmid: 100, cores: 4 }),
+		).toMatchObject({
+			changed: false,
+			pending: [{ setting: 'cores', now: '1', next: '4' }],
+		});
+		expect(wrote()).toEqual([]);
+	});
+
+	it('changes nothing when somebody else was faster', async () => {
+		all[101]!.config.cores = 3;
+		apply = (guest) => {
+			guest.config.memory = '4096';
+			return 'detected modified configuration - file changed by other user? Try again';
+		};
+		await kept(
+			'guests.updateSettings',
+			{ ...V, cores: 2 },
+			'detected modified configuration',
+		);
 	});
 
 	it('says so when only a part of it was done', async () => {
@@ -1121,6 +1254,32 @@ describe('making, copying and deleting', () => {
 			'It was made, but it did not start: startup for container failed',
 		);
 		expect(wrote().at(-1)!.body).toMatchObject({ unprivileged: 1 });
+	});
+
+	it('tells a start that goes on from one that ended', async () => {
+		ends.qmstart = undefined;
+		expect(
+			(await run('vms.create', { ...NEW, disk_gb: 8, start: true })).note,
+		).toContain('It is starting');
+		ends = {};
+		first = (at) =>
+			at.endsWith('/106/status/current')
+				? reply({ status: 'stopped' })
+				: undefined;
+		expect(
+			(await run('vms.create', { ...NEW, vmid: 106, disk_gb: 8, start: true }))
+				.note,
+		).toContain('It started, and does not run any more');
+	});
+
+	it('leaves the original alone while it is copied', async () => {
+		await Promise.all([
+			run('guests.clone', { ...V, name: 'web6' }),
+			run('guests.updateSettings', { ...V, cores: 2 }),
+		]);
+		const at = (what: RegExp) =>
+			calls.map((one) => one.at).findLastIndex((one) => what.test(one));
+		expect(at(/POST .*101\/config$/)).toBeGreaterThan(at(/qmclone.*status$/));
 	});
 
 	it('takes no id and no bridge that is not there', async () => {
@@ -1364,10 +1523,71 @@ describe('firewall', () => {
 			[0, 'ACCEPT', 'SSH', undefined],
 			[1, 'DROP', undefined, undefined],
 		]);
+		// The second request goes by the rules as they are after the first one.
+		const [, , moved] = wrote();
+		expect(moved).toBeUndefined();
+		expect(wrote()[1]!.body).toEqual({
+			moveto: 2,
+			digest: expect.not.stringMatching(digest),
+		});
 		expect(
-			(await run('guests.deleteFirewallRule', { ...V, position: 1, digest }))
-				.rules,
+			(
+				await run('guests.deleteFirewallRule', {
+					...V,
+					position: '1',
+					digest: changed.digest,
+				})
+			).rules,
 		).toHaveLength(1);
+	});
+
+	it('goes by the rules, not by how many there are', async () => {
+		const SSH = { ...IN, macro: 'SSH' };
+		const rules = all[101]!.rules as Loose[];
+		await run('guests.addFirewallRule', SSH);
+		expect((await run('guests.addFirewallRule', SSH)).rules).toHaveLength(2);
+		// Somebody else adds or deletes one, and this one gets lost.
+		first = (at) =>
+			at.startsWith('POST')
+				? (rules.unshift({ type: 'in', action: 'DROP', source: '10.0.0.1' }),
+					reply(null))
+				: undefined;
+		await unclear('guests.addFirewallRule', SSH, 'shows other values');
+		first = (at) =>
+			at.startsWith('DELETE') ? (rules.shift(), reply(null)) : undefined;
+		const { digest } = await run('guests.getFirewall', V);
+		await unclear(
+			'guests.deleteFirewallRule',
+			{ ...V, position: 1, digest },
+			'shows other values',
+		);
+	});
+
+	it('does not move another rule', async () => {
+		await run('guests.addFirewallRule', { ...IN, macro: 'SSH' });
+		const { digest } = await run('guests.addFirewallRule', {
+			...IN,
+			macro: 'HTTPS',
+		});
+		first = (_, body) => {
+			if (body.moveto !== undefined)
+				all[101]!.rules.unshift({
+					type: 'in',
+					action: 'DROP',
+					source: '10.0.0.1',
+				});
+			return undefined;
+		};
+		await unclear(
+			'guests.updateFirewallRule',
+			{ ...V, position: 0, digest, comment: 'Web', move_to: 1 },
+			'may still be at its old place',
+		);
+		expect(all[101]!.rules.map((one: Loose) => one.macro)).toEqual([
+			undefined,
+			'HTTPS',
+			'SSH',
+		]);
 	});
 
 	it('does not close a guest by surprise', async () => {
@@ -1470,12 +1690,10 @@ describe('backups', () => {
 		);
 		all[101]!.status = 'stopped';
 		ends.restore = "backup belongs to another guest: its uid 'a' differs";
-		await refused(
+		await kept(
 			'backups.restore',
 			{ ...F, vmid: 101, name: 'web1' },
 			'of another guest than the one that is 101 now',
-			400,
-			1,
 		);
 		ends.restore = 'no space left';
 		await unclear(
@@ -1585,8 +1803,44 @@ describe('backups', () => {
 		expect(
 			(await run('backupJobs.update', { ...K, enabled: true })).changed,
 		).toBe(false);
+		nodes = ['pve1', 'pve2'];
+		await refused(
+			'backupJobs.update',
+			{ ...K, node: 'pve2' },
+			'no storage of this name on this node',
+			400,
+			2,
+		);
+		// Without a node, a job runs on all of them, each with its own storage of this name.
+		stores.push({
+			storage: 'local',
+			node: 'pve2',
+			status: 'available',
+			content: 'backup',
+			shared: 0,
+		});
+		expect(
+			(await run('backupJobs.create', { ...J, vmids: [101] })).changed,
+		).toBe(true);
+		expect(
+			await run('backupJobs.update', { ...K, node: 'pve2' }),
+		).toMatchObject({ node: 'pve2', changed: true });
+		calls = calls.slice(0, 2);
+		jobs.at(-1)!.id = 'backup-two';
+		jobs[0]!.storage = 'nfs';
+		stores.push({
+			storage: 'local',
+			node: 'pve3',
+			status: 'available',
+			content: 'iso',
+			shared: 0,
+		});
+		expect(
+			(await run('backupJobs.update', { ...K, storage: 'local' })).node,
+		).toBe('pve2');
+		calls = [];
 		expect((await run('backupJobs.delete', K)).changed).toBe(true);
-		await refused('backupJobs.delete', K, 'no backup job with this id', 404, 3);
+		await refused('backupJobs.delete', K, 'no backup job with this id', 404, 1);
 	});
 });
 
@@ -1635,6 +1889,13 @@ describe('programs in a guest, and logs', () => {
 		expect((await run('nodes.readLog', { contains: 'hush' })).lines).toEqual(
 			[],
 		);
+		// One line more than asked for tells whether there are more.
+		expect(await run('nodes.readLog', { lines: 1 })).toMatchObject({
+			lines: [expect.stringContaining('fine')],
+			more: true,
+		});
+		expect(calls.at(-1)!.query.get('lastentries')).toBe('2');
+		expect((await run('nodes.readLog', { lines: 2 })).more).toBe(false);
 	});
 });
 

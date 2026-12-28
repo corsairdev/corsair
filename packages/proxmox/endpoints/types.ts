@@ -389,7 +389,7 @@ export const proxmoxEndpointInputSchemas = {
 				.enum(['snapshot', 'suspend', 'stop'])
 				.optional()
 				.describe(
-					'snapshot lets the guest run, suspend pauses it, stop shuts it down for the start of the backup. snapshot if left out',
+					'snapshot lets the guest run, suspend pauses it, stop shuts it down for the start of the backup',
 				),
 			comment: line.nullable().optional().describe('Note. null takes it away'),
 			node: node
@@ -756,6 +756,7 @@ export const proxmoxEndpointInputSchemas = {
 				.nullable()
 				.optional()
 				.describe('Only for this network card, such as net0'),
+			comment: line.nullable().optional().describe('Note'),
 			log: z
 				.enum([
 					'nolog',
@@ -769,8 +770,7 @@ export const proxmoxEndpointInputSchemas = {
 					'debug',
 				])
 				.optional()
-				.describe('How loud the log is about it. nolog if left out'),
-			comment: line.nullable().optional().describe('Note'),
+				.describe('How loud the log is about it'),
 			move_to: z
 				.number()
 				.int()
@@ -2250,9 +2250,9 @@ export const proxmoxEndpointOutputSchemas = {
 					enabled: flag.nullish(),
 					direction: text.nullish(),
 					action: text.nullish(),
+					macro: text.nullish(),
 					protocol: text.nullish(),
 					icmp_type: text.nullish(),
-					macro: text.nullish(),
 					network: text.nullish(),
 					source: text.nullish(),
 					destination: text.nullish(),
@@ -2328,6 +2328,13 @@ export const proxmoxEndpointOutputSchemas = {
 					protocol: text.nullish(),
 					icmp_type: text.nullish(),
 					macro: text.nullish(),
+					network: text.nullish(),
+					source: text.nullish(),
+					destination: text.nullish(),
+					source_port: text.nullish(),
+					destination_port: text.nullish(),
+					log: text.nullish(),
+					comment: text.nullish(),
 				}),
 			)
 			.nullish(),
@@ -2429,22 +2436,7 @@ export const proxmoxEndpointOutputSchemas = {
 		name: text.nullish(),
 		kind: text.nullish(),
 		node: text.nullish(),
-		points: z
-			.array(
-				z.looseObject({
-					at: text.nullish(),
-					network_out_bytes_per_second: count.nullish(),
-					cpu_percent: count.nullish(),
-					memory_used_bytes: count.nullish(),
-					disk_used_bytes: count.nullish(),
-					network_in_bytes_per_second: count.nullish(),
-					disk_write_bytes_per_second: count.nullish(),
-					disk_read_bytes_per_second: count.nullish(),
-					disk_total_bytes: count.nullish(),
-					memory_total_bytes: count.nullish(),
-				}),
-			)
-			.nullish(),
+		points: z.array(open).nullish(),
 	}),
 	'guests.getConfig': z.looseObject({
 		vmid: count.nullish(),

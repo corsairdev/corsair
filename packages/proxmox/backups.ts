@@ -226,7 +226,7 @@ async function restore(args: Loose, tools: Tools): Promise<Raw> {
 	// The server compares the backup with the guest before it deletes anything.
 	const failed = async (reason: string) => {
 		if (/belongs to another guest/.test(reason))
-			tools.stop(
+			tools.kept(
 				`the backup is of another guest than the one that is ${vmid} now. Restore it as a new guest with overwrite false`,
 			);
 	};
@@ -418,10 +418,17 @@ export async function jobs(id: Id, args: Loose, tools: Tools): Promise<Raw> {
 		};
 	const find = (name: Raw) => async () =>
 		(await look()).find((one) => one.id === name) ?? {};
-	const check = async () => {
-		if (args.storage !== undefined)
-			await tools.storage(args.storage, args.node ?? undefined, 'backup');
+	const check = async (before: Loose = {}) => {
 		if (args.node) await tools.node(args.node);
+		// Without a node, a job runs on all of them, each with its own storage of this name.
+		const node =
+			(args.node === undefined ? before.node : args.node) ?? undefined;
+		const storage = args.storage ?? before.storage;
+		if (
+			storage !== undefined &&
+			(args.storage !== undefined || args.node !== undefined)
+		)
+			await tools.storage(storage, node, 'backup', node === undefined);
 		const known = new Set(
 			(args.vmids ?? args.except_vmids) === undefined
 				? []
@@ -466,7 +473,7 @@ export async function jobs(id: Id, args: Loose, tools: Tools): Promise<Raw> {
 		);
 		return { ...job(before), next_run_at: undefined, changed: true };
 	}
-	await check();
+	await check(before);
 	const all = values(args);
 	const gone = Object.keys(all).filter((key) => all[key] === null);
 	const body = {
