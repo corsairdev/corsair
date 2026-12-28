@@ -468,7 +468,8 @@ type Repeated = {
 	until_date?: string;
 };
 const complete = (v: Repeated) =>
-	(!v.job_ids?.length || v.customer_id !== undefined) &&
+	(!v.job_ids?.length ||
+		(v.customer_id !== undefined && v.customer_id !== null)) &&
 	(v.occurence !== 'until_date' || v.until_date !== undefined);
 const COMPLETE =
 	'job_ids needs customer_id, and occurence until_date needs until_date';

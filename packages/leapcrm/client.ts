@@ -47,6 +47,7 @@ function errorCode(value: Unchecked): Unchecked {
 			return 'code' in value.error ? value.error.code : undefined;
 		return value.error;
 	}
+	if ('error_code' in value) return value.error_code;
 	return 'code' in value ? value.code : undefined;
 }
 
@@ -127,8 +128,17 @@ function saysItWorked(value: Unchecked): boolean {
 	if (Array.isArray(value))
 		return value.every((item) => !blank(item) && saysItWorked(item));
 	// Untrusted JSON: any of these can be missing or of any type.
-	const { status, code, success, message, error, errors, data, ...record } =
-		value as Partial<Record<string, Unchecked>>;
+	const {
+		status,
+		code,
+		success,
+		message,
+		detail,
+		error,
+		errors,
+		data,
+		...record
+	} = value as Partial<Record<string, Unchecked>>;
 	if (
 		!blank(error) ||
 		!blank(errors) ||
@@ -136,7 +146,14 @@ function saysItWorked(value: Unchecked): boolean {
 		[status, code].some((n) => Number(n) >= 400)
 	)
 		return false;
-	if (typeof message === 'string' && FAILED.test(message)) return false;
+	if (
+		[status, message].some(
+			(item) => typeof item === 'string' && FAILED.test(item),
+		)
+	)
+		return false;
+	// Django puts its errors there.
+	if (typeof detail === 'string' && !saysItWorked(detail)) return false;
 	// A frame promises a record. An empty one is only fine beside a clear yes.
 	if (!blank(data)) return saysItWorked(data);
 	if (
@@ -150,13 +167,11 @@ function saysItWorked(value: Unchecked): boolean {
 	if (Object.keys(record).length)
 		return (
 			!blank(record) &&
-			!Object.values(record).some(
-				(item) =>
-					typeof item === 'string' &&
-					/^(error|fail\w*|denied|rejected|refused)$/i.test(item),
+			!['result', 'state', 'outcome'].some((name) =>
+				/^(error|fail\w*|denied|rejected|refused)$/i.test(String(record[name])),
 			)
 		);
-	const words = [status, message]
+	const words = [status, message, detail]
 		.filter((item) => typeof item === 'string' && item)
 		.join(' ');
 	return (
