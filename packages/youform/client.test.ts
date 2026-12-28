@@ -183,6 +183,7 @@ test('the refill link is done only when the reply fits what was asked', async ()
 		{ message: 'The refill link is now active' },
 		{ success: true, message: 'Refill link turned on' },
 		{ data: { id: 761506, refill_link_enabled: 1 } },
+		{ message: 'ok', data: { refill_link_enabled: true } },
 	];
 	const off = [
 		{ message: 'Refill link disabled.' },
@@ -190,6 +191,7 @@ test('the refill link is done only when the reply fits what was asked', async ()
 		{ success: true, message: 'Refill link turned off' },
 		{ data: { id: 761506, refill_link_enabled: 0 } },
 		{ data: { id: 761506, refill_link_enabled: null } },
+		{ message: 'ok', data: { refill_link_enabled: false } },
 	];
 	for (const [enable, good, bad] of [
 		[true, [...both, ...on], [...neither, ...off]],

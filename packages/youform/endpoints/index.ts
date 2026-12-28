@@ -71,9 +71,10 @@ function fits(raw: unknown, on: boolean) {
 	const words = String(message ?? '');
 	const [yes, no] = [ON.test(words), OFF.test(words)];
 	if (yes !== no && yes !== on) return false;
-	// A plain yes or the saved record proves it. Anything else rests on the words.
+	// The state itself, a plain yes or the saved record proves it. Anything else rests on the words.
 	return (
 		!words ||
+		shown !== undefined ||
 		success === true ||
 		/^(ok|success)$/i.test(String(status)) ||
 		Boolean(Object(data).id) ||
