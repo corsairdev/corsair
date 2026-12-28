@@ -139,6 +139,10 @@ it('says when an import comes back with the name of a file that nobody sent', as
 	] as [object[], string[]][]) {
 		const error = await run(sources, names).catch((e) => e);
 		expect(error.message).toContain('the name of a file differs');
+		expect(error.message).toContain(
+			': look at supplierInvoices.list before you repeat this.',
+		);
+		expect(error.message.length).toBeLessThanOrEqual(200);
 		expect(error).not.toHaveProperty('status');
 	}
 });

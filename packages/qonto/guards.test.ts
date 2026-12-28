@@ -647,6 +647,14 @@ it.each(Object.keys(full))(
 		);
 	},
 );
+/** Says first where to look, and arrives whole where an error is cut. */
+function expectEarlier(id: string, { message }: Error) {
+	expect(message).toMatch(
+		/^Qonto [\w.]+: look at (the terminal|\w+\.\w+) before you repeat this\. The reply fits an earlier request with this idempotency_key, .+ differs\.$/,
+	);
+	expect(message).toContain('Qonto ' + id + ':');
+	expect([message, message.length <= 200]).toEqual([message, true]);
+}
 it.each(changed)(
 	'%s does not take the reply to an earlier request: %s',
 	async (id, path, value) => {
@@ -655,8 +663,7 @@ it.each(changed)(
 		const error = await failed(run(id, c.args, [...looks(c), c.response]));
 		// With a 4xx the core would take it for a call that never ran, and give the approval back.
 		expect(error).not.toHaveProperty('status');
-		expect(error.message).toContain('does not belong to this request');
-		expect(error.message).toContain('do not send this again before that');
+		expectEarlier(id, error);
 		expect(error.message).not.toMatch(/new (idempotency_)?key/);
 	},
 );
@@ -811,7 +818,7 @@ it('compares the two fields that only a flash card has', async () => {
 		expect(
 			(await failed(run(c.id, args, [{ card: { ...made.card, ...other } }])))
 				.message,
-		).toContain('does not belong');
+		).toContain('fits an earlier request');
 });
 it('knows every operation with a key', () => {
 	const keyed = cases
@@ -1016,9 +1023,10 @@ it('compares a new payee by name before and by IBAN after the transfer', async (
 		);
 		expect(error).not.toHaveProperty('status');
 		expect(error.message).toContain('the IBAN of the payee differs');
+		expectEarlier(id, error);
 		// A standing order that starts later is not in the list of transfers.
 		expect(error.message).toContain(
-			'Look at ' + id.replace('create', 'list') + ' to see',
+			': look at ' + id.replace('create', 'list') + ' before',
 		);
 		expect(error.message).not.toMatch(/DE89|FR76/);
 		// The money is on its way, so a payee that can't be read is a warning and no failure.
@@ -1144,6 +1152,7 @@ it('keeps it whole too when one field of the reply is not what the reference sho
 				)
 			: [path];
 	const odd: Record<string, number> = {};
+	const earlier = new Set<string>();
 	for (const c of keyed.filter(({ id }) => full[id])) {
 		for (const [args, response] of [[c.args, c.response], full[c.id]!] as const)
 			for (const path of leaves(response)) {
@@ -1153,6 +1162,10 @@ it('keeps it whole too when one field of the reply is not what the reference sho
 					() => undefined,
 					(e: Error) => e,
 				);
+				if (error?.message.includes('fits an earlier request')) {
+					expectEarlier(c.id, error);
+					earlier.add(c.id);
+				}
 				if (!error?.message.includes(', odd reply at ')) continue;
 				odd[c.id] = (odd[c.id] ?? 0) + 1;
 				expect(
@@ -1165,6 +1178,7 @@ it('keeps it whole too when one field of the reply is not what the reference sho
 	}
 	// The two uploads answer with an ID or with nothing.
 	expect(Object.keys(odd).sort()).toEqual(Object.keys(full).sort());
+	expect([...earlier].sort()).toEqual(Object.keys(full).sort());
 });
 it('says that a key works for 30 minutes only, where the call is approved', () => {
 	const text = (id: string) =>

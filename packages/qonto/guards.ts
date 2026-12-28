@@ -25,6 +25,7 @@ const PLACES: Partial<Record<string, string>> = {
 	'transactions.uploadAttachment': 'its attachments',
 	'attachments.upload': '',
 };
+const placeOf = (id: string) => PLACES[id] ?? 'the list';
 /**
  * The advice after an answer that was lost or can't be read. What shows an error can cut
  * it after 200 characters, and can take the word behind "key:" for a secret.
@@ -32,7 +33,7 @@ const PLACES: Partial<Record<string, string>> = {
 export const unsure = (id: string, headers: object = {}) => {
 	if (!('X-Qonto-Idempotency-Key' in headers))
 		return ' Check the outcome before retrying.';
-	const place = PLACES[id] ?? 'the list';
+	const place = placeOf(id);
 	return (
 		' It may be done' +
 		(place && ', so look at ' + place + ' first') +
@@ -51,7 +52,9 @@ export const nextStep = (
 	// Qonto does not say if it looks at the token or at the key first. So this can also be
 	// the repeat of a payment that went through.
 	return status === 412 && args.sca_session_token !== undefined
-		? ' This call did nothing, but an earlier one with this token may have. Look at the list first, then start again without the token' +
+		? ' This call did nothing, but an earlier one with this token may have. Look at ' +
+				placeOf(id) +
+				' first, then start again without the token' +
 				(args.idempotency_key === undefined ? '.' : ', with the same key.')
 		: '';
 };
@@ -496,12 +499,13 @@ export const unsentNames = (sent: string[], got: Unchecked[]) => {
 		(name) => name !== undefined && name !== null && !names.has(fold(name)),
 	);
 };
+/** Where to look comes first and the rest is short, for the same reason as above. */
 export const usedKey = (differs: string, look: string) =>
-	'the reply does not belong to this request: ' +
-	differs +
-	' differs. It looks like the answer to an earlier one with the same idempotency_key, which Qonto keeps for 30 minutes. Look at ' +
+	'look at ' +
 	look +
-	' to see what was really made, and do not send this again before that';
+	' before you repeat this. The reply fits an earlier request with this idempotency_key, ' +
+	differs +
+	' differs';
 const PAYMENTS: Partial<Record<Id, string>> = {
 	'sepaTransfers.create': 'transfer',
 	'recurringTransfers.create': 'recurring_transfer',
