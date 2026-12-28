@@ -917,15 +917,22 @@ it('keeps the status and the wait of an error whose text breaks off', async () =
 	expect(error.message).not.toContain('private');
 });
 it('names the refused fields and keeps their messages out', async () => {
+	const c = cases.find(
+		(x) => x.args.body && !Array.isArray(x.args.body) && !x.before,
+	)!;
+	const [name] = Object.keys(c.args.body as Json);
+	// Sam_Doe is no field of ours, so it can be a customer's.
+	const fields = {
+		['4.' + name]: ['private'],
+		Sam_Doe: [],
+		['Sam_Doe.' + name]: [],
+	};
 	mock().mockResolvedValueOnce(
-		Response.json(
-			{ error: { fields: { 'items.4.name': ['private'], 'a b': [] } } },
-			{ status: 422 },
-		),
+		Response.json({ error: { fields } }, { status: 422 }),
 	);
-	const { message } = await refusal(byRisk('destructive'));
-	expect(message).toContain('Fields: items.4.name.');
-	expect(message).not.toContain('private');
+	const { message } = await refusal(c);
+	expect(message).toContain('Fields: 4.' + name + '.');
+	expect(message).not.toMatch(/private|Sam_Doe/);
 });
 it('does not take an empty answer or a refused token for a working sign-in', async () => {
 	const check = cases.find((c) => c.id === 'channels.list')!;
@@ -996,18 +1003,22 @@ it('takes only the documented answer to a change for done', async () => {
 			'{"id":1,"message":"Not saved"}',
 			...['false', '0', '"Failed"', '["x"]'],
 		];
-		// Beside the record that the reference shows, a refusal counts as well.
+		// Beside the record that the reference shows, a refusal counts as well. Without an
+		// error in them, the same fields refuse nothing.
 		if (
 			c.response &&
 			typeof c.response === 'object' &&
 			!Array.isArray(c.response)
-		)
+		) {
 			for (const no of [
 				{ errors: ['private'] },
 				{ success: 'false' },
 				{ success: true, errors: { name: 'private' } },
 			])
 				words.push(JSON.stringify({ ...c.response, ...no }));
+			answer(c, Response.json({ ...c.response, errors: {}, error: '' }));
+			await expect(call(c.id, c.args)).resolves.toBeDefined();
+		}
 		if (empty) words.push('{"id":0}');
 		else if (!mayBeEmpty) words.push('{}');
 		for (const body of words) {
