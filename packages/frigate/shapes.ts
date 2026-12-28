@@ -39,19 +39,36 @@ const NAMED =
 	/(?:pass(?:word|wd|phrase|code)?|pwd|secret|token|api[_-]?key|access[_-]?key|private[_-]?key|credentials?|authorization|cookie)[\w-]{0,40}["']?\s{0,3}[:=]/i;
 const BEARER = /\b(?:bearer|basic|digest)\s/i;
 const EMAIL = /[\w.+-]{1,64}@(?:[a-z\d-]{1,63}\.){1,8}[a-z]{2,24}\b/gi;
+/** The place where an address begins, such as rtsp:// or rtspx://. */
+const ADDRESS = /(?=\b[a-z][a-z\d]{0,20}:\/\/)/i;
 const MOST = 2000;
 
-/** Hides the login and the values after a ? in an address, also in one that is not written well. */
+/** Leaves no more than the host of an address. For some cameras, such as those of UniFi, the path is the key. */
+function host(address: string) {
+	const from = address.indexOf('://') + 3;
+	const [name = ''] = address.slice(from).split(/[/?#]/, 1);
+	const end = from + name.length;
+	const more = address.slice(end + 1);
+	const start = address.slice(0, from);
+	// Then a password holds a /, and it is not clear where the host is.
+	if (more.includes('@')) return start + HIDDEN;
+	const login = name.lastIndexOf('@');
+	return `${start}${login < 0 ? name : HIDDEN + name.slice(login)}${address.slice(end, end + 1)}${more && HIDDEN}`;
+}
+
+/** Hides what may be secret in an address, also in one that is not written well. */
 function bare(word: string) {
-	let text = word;
-	const at = text.lastIndexOf('@');
-	const start = text.indexOf('://');
-	if (at > 0 && text.slice(0, at).includes(':'))
-		text = `${start >= 0 && start < at ? text.slice(0, start + 3) : ''}${HIDDEN}${text.slice(at)}`;
-	const values = text.indexOf('?');
-	if (values >= 0 && values < text.length - 1)
-		text = `${text.slice(0, values + 1)}${HIDDEN}`;
-	return text.replace(EMAIL, HIDDEN);
+	const shown = word.split(ADDRESS).map((one) => {
+		if (one.includes('://')) return host(one);
+		const at = one.lastIndexOf('@');
+		const text =
+			at > 0 && one.slice(0, at).includes(':') ? HIDDEN + one.slice(at) : one;
+		const values = text.indexOf('?');
+		return values >= 0 && values < text.length - 1
+			? `${text.slice(0, values + 1)}${HIDDEN}`
+			: text;
+	});
+	return shown.join('').replace(EMAIL, HIDDEN);
 }
 
 /**

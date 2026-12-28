@@ -13,7 +13,7 @@ Part of the [Frigate API reference](/plugins/frigate/api), which lists every ope
 
 `cameras.delete`
 
-Removes a camera from the configuration file and DELETES its recordings, detections, snapshots and review items. cameras.updateSettings with enabled false only switches it off.
+Removes a camera from the configuration file and DELETES its recordings, detections, snapshots and review items. Refused while a user has a role that sees only this camera: Frigate deletes that role too, and the user would then see EVERY camera. cameras.updateSettings with enabled false only switches it off.
 
 **Risk:** `destructive` · **Irreversible**
 
@@ -304,7 +304,7 @@ await corsair.frigate.api.cameras.setAreaEnabled({
 
 `cameras.updateSettings`
 
-Switches parts of a camera on or off: the camera itself, detection, recording, snapshots, alerts, notifications and more. Fields left out stay. Nothing in the configuration file changes.
+Switches parts of a camera on or off: the camera itself, detection, recording, snapshots, alerts, notifications and more. What you switch off STAYS OFF, also after a restart, until someone switches it on: the camera, detection, recording, snapshots and sound. The other changes go back with a restart. Fields left out stay, and so does the configuration file.
 
 **Risk:** `destructive`
 
@@ -318,15 +318,15 @@ await corsair.frigate.api.cameras.updateSettings({ camera: 'example_front_door',
 |------|------|----------|-------------|
 | `camera` | `string` | Yes | Name of the camera, as cameras.list shows it |
 | `enabled` | `boolean` | No | false switches the whole camera off: no picture, no recording, no detection. true needs it to be on in the configuration file |
-| `detect` | `boolean` | No | Whether it looks for objects. true also switches motion on |
-| `recordings` | `boolean` | No | Whether it records. false leaves a gap that nothing fills later. true needs it to be on in the configuration file |
+| `detect` | `boolean` | No | Whether it looks for objects. true also switches motion on. false can END RECORDING too: with 0 for continuous and motion in days_kept of cameras.get, only recordings of an alert or a detection are kept |
+| `recordings` | `boolean` | No | Whether it records. false leaves a gap that nothing fills later, and it also ends alerts, items on the Review page and notifications for this camera. true needs it to be on in the configuration file |
 | `snapshots` | `boolean` | No | Whether pictures of detections are kept |
 | `motion` | `boolean` | No | Whether it looks for motion. It can only be off while detect is off |
 | `audio` | `boolean` | No | Whether it listens for sounds such as barking. true needs it to be on in the configuration file |
 | `audio_transcription` | `boolean` | No | Whether speech is written down as it is heard. true needs it to be on in the configuration file |
 | `notifications` | `boolean` | No | Whether it sends notifications to phones. Both values also end a pause. true needs it to be on in the configuration file |
-| `review_alerts` | `boolean` | No | Whether it makes alerts. true needs it to be on in the configuration file |
-| `review_detections` | `boolean` | No | Whether it makes detections on the Review page. true needs it to be on in the configuration file |
+| `review_alerts` | `boolean` | No | Whether it makes alerts. With review_detections off too, recording can end as with detect false. true needs it to be on in the configuration file |
+| `review_detections` | `boolean` | No | Whether it makes detections on the Review page. With review_alerts off too, recording can end as with detect false. true needs it to be on in the configuration file |
 | `object_descriptions` | `boolean` | No | Whether the AI model describes detections. Pictures then go to the AI provider. true needs it to be on in the configuration file |
 | `review_descriptions` | `boolean` | No | Whether the AI model describes items of the Review page. Pictures then go to the AI provider. true needs it to be on in the configuration file |
 | `ptz_autotracker` | `boolean` | No | Whether a camera that can turn follows objects. true needs it to be on in the configuration file |

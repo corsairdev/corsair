@@ -91,7 +91,7 @@ export const frigateEndpointInputSchemas = {
 	'users.setRole': z.strictObject({
 		username: user.describe('Username, as users.list shows it'),
 		role: slug.describe(
-			'admin, viewer or a role of your own from the configuration file',
+			'admin, viewer or a role of your own from the configuration file. viewer sees every camera',
 		),
 	}),
 	'cameras.delete': z.strictObject({
@@ -1064,12 +1064,14 @@ export const frigateEndpointInputSchemas = {
 			detect: z
 				.boolean()
 				.optional()
-				.describe('Whether it looks for objects. true also switches motion on'),
+				.describe(
+					'Whether it looks for objects. true also switches motion on. false can END RECORDING too: with 0 for continuous and motion in days_kept of cameras.get, only recordings of an alert or a detection are kept',
+				),
 			recordings: z
 				.boolean()
 				.optional()
 				.describe(
-					'Whether it records. false leaves a gap that nothing fills later. true needs it to be on in the configuration file',
+					'Whether it records. false leaves a gap that nothing fills later, and it also ends alerts, items on the Review page and notifications for this camera. true needs it to be on in the configuration file',
 				),
 			snapshots: z
 				.boolean()
@@ -1103,13 +1105,13 @@ export const frigateEndpointInputSchemas = {
 				.boolean()
 				.optional()
 				.describe(
-					'Whether it makes alerts. true needs it to be on in the configuration file',
+					'Whether it makes alerts. With review_detections off too, recording can end as with detect false. true needs it to be on in the configuration file',
 				),
 			review_detections: z
 				.boolean()
 				.optional()
 				.describe(
-					'Whether it makes detections on the Review page. true needs it to be on in the configuration file',
+					'Whether it makes detections on the Review page. With review_alerts off too, recording can end as with detect false. true needs it to be on in the configuration file',
 				),
 			object_descriptions: z
 				.boolean()
@@ -1524,7 +1526,6 @@ export const frigateEndpointOutputSchemas = {
 				label: text.nullish(),
 				score: count.nullish(),
 				box: z.array(count).nullish(),
-				zones: z.array(text).nullish(),
 			}),
 		),
 	}),
@@ -1659,7 +1660,6 @@ export const frigateEndpointOutputSchemas = {
 				event_id: text.nullish(),
 				camera: text.nullish(),
 				label: text.nullish(),
-				description: text.nullish(),
 				start_time: text.nullish(),
 				end_time: text.nullish(),
 				in_progress: flag.nullish(),
@@ -1672,6 +1672,7 @@ export const frigateEndpointOutputSchemas = {
 				has_clip: flag.nullish(),
 				has_snapshot: flag.nullish(),
 				found_by: text.nullish(),
+				description: text.nullish(),
 			}),
 		),
 	}),
@@ -1695,7 +1696,7 @@ export const frigateEndpointOutputSchemas = {
 		start_time: text.nullish(),
 		end_time: text.nullish(),
 		in_progress: flag.nullish(),
-		zones: z.array(text).nullish(),
+		zones: z.array(open).nullish(),
 		type: text.nullish(),
 		score: count.nullish(),
 		top_score: count.nullish(),
@@ -1705,6 +1706,7 @@ export const frigateEndpointOutputSchemas = {
 		has_clip: flag.nullish(),
 		has_snapshot: flag.nullish(),
 		kept: flag.nullish(),
+		description: text.nullish(),
 	}),
 	'events.keep': z.looseObject({
 		event_id: text.nullish(),
@@ -1713,7 +1715,7 @@ export const frigateEndpointOutputSchemas = {
 		start_time: text.nullish(),
 		end_time: text.nullish(),
 		in_progress: flag.nullish(),
-		zones: z.array(text).nullish(),
+		zones: z.array(open).nullish(),
 		type: text.nullish(),
 		score: count.nullish(),
 		top_score: count.nullish(),
@@ -1724,6 +1726,7 @@ export const frigateEndpointOutputSchemas = {
 		has_snapshot: flag.nullish(),
 		kept: flag.nullish(),
 		changed: flag,
+		description: text.nullish(),
 	}),
 	'events.unkeep': z.looseObject({
 		event_id: text.nullish(),
@@ -1732,7 +1735,7 @@ export const frigateEndpointOutputSchemas = {
 		start_time: text.nullish(),
 		end_time: text.nullish(),
 		in_progress: flag.nullish(),
-		zones: z.array(text).nullish(),
+		zones: z.array(open).nullish(),
 		type: text.nullish(),
 		score: count.nullish(),
 		top_score: count.nullish(),
@@ -1743,6 +1746,7 @@ export const frigateEndpointOutputSchemas = {
 		has_snapshot: flag.nullish(),
 		kept: flag.nullish(),
 		changed: flag,
+		description: text.nullish(),
 	}),
 	'events.setSubLabel': z.looseObject({
 		event_id: text.nullish(),
@@ -1753,7 +1757,7 @@ export const frigateEndpointOutputSchemas = {
 		start_time: text.nullish(),
 		end_time: text.nullish(),
 		in_progress: flag.nullish(),
-		zones: z.array(text).nullish(),
+		zones: z.array(open).nullish(),
 		type: text.nullish(),
 		score: count.nullish(),
 		top_score: count.nullish(),
@@ -1764,6 +1768,7 @@ export const frigateEndpointOutputSchemas = {
 		has_snapshot: flag.nullish(),
 		kept: flag.nullish(),
 		changed: flag,
+		description: text.nullish(),
 	}),
 	'events.setPlate': z.looseObject({
 		event_id: text.nullish(),
@@ -1772,7 +1777,7 @@ export const frigateEndpointOutputSchemas = {
 		start_time: text.nullish(),
 		end_time: text.nullish(),
 		in_progress: flag.nullish(),
-		zones: z.array(text).nullish(),
+		zones: z.array(open).nullish(),
 		type: text.nullish(),
 		score: count.nullish(),
 		top_score: count.nullish(),
@@ -1785,6 +1790,7 @@ export const frigateEndpointOutputSchemas = {
 		has_snapshot: flag.nullish(),
 		kept: flag.nullish(),
 		changed: flag,
+		description: text.nullish(),
 	}),
 	'events.setAttributes': z.looseObject({
 		event_id: text.nullish(),
@@ -1793,7 +1799,7 @@ export const frigateEndpointOutputSchemas = {
 		start_time: text.nullish(),
 		end_time: text.nullish(),
 		in_progress: flag.nullish(),
-		zones: z.array(text).nullish(),
+		zones: z.array(open).nullish(),
 		type: text.nullish(),
 		score: count.nullish(),
 		top_score: count.nullish(),
@@ -1804,6 +1810,7 @@ export const frigateEndpointOutputSchemas = {
 		has_snapshot: flag.nullish(),
 		kept: flag.nullish(),
 		changed: flag,
+		description: text.nullish(),
 	}),
 	'events.setDescription': z.looseObject({
 		event_id: text.nullish(),
@@ -1813,7 +1820,7 @@ export const frigateEndpointOutputSchemas = {
 		start_time: text.nullish(),
 		end_time: text.nullish(),
 		in_progress: flag.nullish(),
-		zones: z.array(text).nullish(),
+		zones: z.array(open).nullish(),
 		type: text.nullish(),
 		score: count.nullish(),
 		top_score: count.nullish(),
@@ -1833,7 +1840,7 @@ export const frigateEndpointOutputSchemas = {
 		start_time: text.nullish(),
 		end_time: text.nullish(),
 		in_progress: flag.nullish(),
-		zones: z.array(text).nullish(),
+		zones: z.array(open).nullish(),
 		type: text.nullish(),
 		score: count.nullish(),
 		top_score: count.nullish(),

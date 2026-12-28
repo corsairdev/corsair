@@ -18,15 +18,38 @@ describe('lines of a log', () => {
 		['User: admin', 'User: admin'],
 		[
 			'\u001b[32mrtsp://robin:pw@10.0.0.2/live\u001b[0m',
-			'rtsp://[hidden]@10.0.0.2/live',
+			'rtsp://[hidden]@10.0.0.2/[hidden]',
 		],
 		[
 			'rtsp://robin:p@ss:w/rd@10.0.0.2:554/a?user=x&password=y',
-			'rtsp://[hidden]@10.0.0.2:554/a?[hidden] [hidden]',
+			'rtsp://[hidden] [hidden]',
 		],
 		[
 			'open rtsp://10.0.0.2/live?token=abc failed',
-			'open rtsp://10.0.0.2/live?[hidden] [hidden]',
+			'open rtsp://10.0.0.2/[hidden] [hidden]',
+		],
+		// The path is the key, as with the cameras of UniFi.
+		[
+			'rtspx://192.168.1.1:7441/abcdefghijk',
+			'rtspx://192.168.1.1:7441/[hidden]',
+		],
+		[
+			'url="rtsps://192.168.1.1:7441/abcdefghijk?enableSrtp" error=EOF',
+			'url="rtsps://192.168.1.1:7441/[hidden] error=EOF',
+		],
+		['rtmp://10.0.0.2/live/key: refused', 'rtmp://10.0.0.2/[hidden] refused'],
+		['srt://10.0.0.2:9000?streamid=key', 'srt://10.0.0.2:9000?[hidden]'],
+		[
+			'["http://kim:pw@10.0.0.2/flv/key","ffmpeg:rtsp://10.0.0.3/key#video=copy"]',
+			'["http://[hidden]@10.0.0.2/[hidden]rtsp://10.0.0.3/[hidden]',
+		],
+		[
+			'http://10.0.0.2/key@part and tapo://cloudpass@10.0.0.4',
+			'http://[hidden] and tapo://[hidden]@10.0.0.4',
+		],
+		[
+			'http://127.0.0.1:5001 is up, rtsp://10.0.0.2:554/ too',
+			'http://127.0.0.1:5001 is up, rtsp://10.0.0.2:554/ too',
 		],
 		['robin:pw@10.0.0.2', '[hidden]@10.0.0.2'],
 		['mqtt_password=abc def', 'mqtt_password= [hidden]'],
@@ -60,6 +83,9 @@ describe('lines of a log', () => {
 			'\u001b['.repeat(50_000),
 			`Value${' '.repeat(100_000)}`,
 			'a:@'.repeat(50_000),
+			'a://'.repeat(50_000),
+			'a://b/@'.repeat(50_000),
+			'a-'.repeat(50_000),
 		])
 			logLine(odd);
 		expect(performance.now() - start).toBeLessThan(1500);

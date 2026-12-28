@@ -30,7 +30,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'destructive',
 		description:
-			'Gives a user another role, which counts from their next sign-in. Where they are signed in already, THEY KEEP THE OLD RIGHTS until they sign out. Not for the connected user and not for admin.',
+			'Gives a user another role, which counts from their next sign-in. The role viewer sees EVERY camera, which is more than a role for some cameras. Where they are signed in already, THEY KEEP THE OLD RIGHTS until they sign out. Not for the connected user and not for admin.',
 	},
 	'cameras.delete': {
 		method: 'DELETE',
@@ -40,7 +40,7 @@ export const routes = {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
-			'Removes a camera from the configuration file and DELETES its recordings, detections, snapshots and review items. cameras.updateSettings with enabled false only switches it off.',
+			'Removes a camera from the configuration file and DELETES its recordings, detections, snapshots and review items. Refused while a user has a role that sees only this camera: Frigate deletes that role too, and the user would then see EVERY camera. cameras.updateSettings with enabled false only switches it off.',
 	},
 	'faces.list': {
 		method: 'GET',
@@ -184,14 +184,14 @@ export const routes = {
 		query: ['lines'],
 		riskLevel: 'read',
 		description:
-			'Reads the last lines of a log. Passwords, keys and logins are shown as [hidden] where they can be recognised, so read a log before you pass it on.',
+			'Reads the last lines of a log. Of an address only the host is shown. Passwords, keys and logins are shown as [hidden] where they can be recognised, so read a log before you pass it on.',
 	},
 	'server.restart': {
 		method: 'POST',
 		path: '/api/restart',
 		riskLevel: 'destructive',
 		description:
-			'Stops Frigate, and Docker starts it again. A container that is not set up to restart by itself STAYS OFF. For up to a minute nothing is recorded or detected, and some changes of cameras.updateSettings are gone. It is refused while an export is being made.',
+			'Stops Frigate, and Docker starts it again. A container that is not set up to restart by itself STAYS OFF. For up to a minute nothing is recorded or detected. A camera, detection, recording, snapshots or sound that cameras.updateSettings switched off STAY OFF; its other changes are gone. It is refused while an export is being made.',
 	},
 	'labels.list': {
 		method: 'GET',
@@ -579,7 +579,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'destructive',
 		description:
-			'Switches all cameras to a profile, or to none. That can switch cameras, recording or alerts off, and it undoes what cameras.updateSettings changed, also when the profile is the active one already.',
+			'Switches all cameras to a profile, or to none. That can switch cameras, recording or alerts off, and it undoes what cameras.updateSettings changed, also when the profile is the active one already. The profile stays after a restart.',
 	},
 	'cameras.getLatestImage': {
 		method: 'GET',
@@ -605,7 +605,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'destructive',
 		description:
-			'Switches parts of a camera on or off: the camera itself, detection, recording, snapshots, alerts, notifications and more. Fields left out stay. Nothing in the configuration file changes.',
+			'Switches parts of a camera on or off: the camera itself, detection, recording, snapshots, alerts, notifications and more. What you switch off STAYS OFF, also after a restart, until someone switches it on: the camera, detection, recording, snapshots and sound. The other changes go back with a restart. Fields left out stay, and so does the configuration file.',
 	},
 	'cameras.setAreaEnabled': {
 		method: 'PUT',

@@ -770,6 +770,55 @@ describe('cameras', () => {
 	});
 });
 
+describe('deleting the last camera of a role', () => {
+	const works = () => {
+		changes['DELETE /cameras/front_door'] = () => {
+			state['/config'].cameras = {};
+			return YES;
+		};
+	};
+	const args = { camera: 'front_door', delete_exports: false };
+	it('is refused while somebody has that role, who would then see every camera', async () => {
+		works();
+		state['/users'].push(
+			{ username: 'jo', role: 'family' },
+			{ username: 'mia', role: 'family' },
+		);
+		await refused(
+			'cameras.delete',
+			args,
+			'jo, mia could then see every camera, because Frigate deletes a role with its last camera. Give them another role or delete the user first',
+		);
+		state['/config'].auth.roles.family = ['front_door', 'front_door'];
+		await refused(
+			'cameras.delete',
+			args,
+			'jo, mia could then see every camera',
+		);
+	});
+	it('goes on when nobody has the role, or when it has another camera', async () => {
+		works();
+		expect(await run('cameras.delete', args)).toBeNull();
+		state['/config'].cameras.front_door = camera();
+		state['/config'].auth.roles.family = ['front_door', 'hidden'];
+		state['/users'].push({ username: 'jo', role: 'family' });
+		expect(await run('cameras.delete', args)).toBeNull();
+	});
+	it('is refused when the roles or the users cannot be read', async () => {
+		works();
+		state['/config'].auth = {};
+		await refused(
+			'cameras.delete',
+			args,
+			'it could not be read which roles see this camera',
+		);
+		state['/config'].auth.roles = {};
+		changes['GET /users'] = () => no(403, 'x');
+		expect((await thrown('cameras.delete', args)).status).toBe(403);
+		expect(wrote()).toEqual([]);
+	});
+});
+
 describe('detections', () => {
 	it('says so when the new values cannot be read', async () => {
 		for (const answer of [401, 403, 404, 429, 503]) {
@@ -1370,6 +1419,11 @@ describe('faces', () => {
 		);
 		await refused(
 			'faces.rename',
+			{ name: 'Kim', new_name: 'lee' },
+			'there is a person with the name Lee already',
+		);
+		await refused(
+			'faces.rename',
 			{ name: 'Nobody', new_name: 'Lee' },
 			'there is no person with this name',
 		);
@@ -1501,7 +1555,7 @@ describe('the rest', () => {
 			total: 3,
 			lines: [
 				'*** Password: [hidden]',
-				'rtsp://[hidden]@10.0.0.2/live?[hidden] [hidden]',
+				'rtsp://[hidden]@10.0.0.2/[hidden] [hidden]',
 				'all good',
 			],
 		});

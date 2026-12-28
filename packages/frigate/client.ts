@@ -501,8 +501,8 @@ class Tools {
 		};
 	}
 
-	async camera(name: Raw) {
-		const { cameras } = await this.configuration();
+	async camera(name: Raw, all?: { cameras: (readonly [string, Loose])[] }) {
+		const { cameras } = all ?? (await this.configuration());
 		return (
 			cameras.find(([one]) => one === name)?.[1] ??
 			this.stop(
@@ -1284,9 +1284,12 @@ async function useFaces(id: Id, args: Loose, tools: Tools) {
 		);
 	if (id === 'faces.rename') {
 		if (name === new_name) return { name, images: mine, changed: false };
-		if (now.has(new_name))
+		const other = [...now.keys()].find(
+			(one) => one !== name && one.toLowerCase() === new_name.toLowerCase(),
+		);
+		if (other !== undefined)
 			tools.stop(
-				'there is a person with the new name already, and their pictures would be mixed',
+				`there is a person with the name ${other} already, and their pictures would be mixed`,
 			);
 		await tools.change(`/faces/${path(name)}/rename`, { new_name });
 		const after = await tools.shows(
@@ -1407,6 +1410,43 @@ async function changeUsers(id: Id, args: Loose, tools: Tools) {
 	return after
 		? { username, role, changed: true }
 		: tools.unsure('the user has another role');
+}
+
+/** Frigate deletes a role together with its last camera. Whoever had it is a viewer from the next sign-in on, and sees every camera. */
+async function deleteCamera({ camera, delete_exports }: Loose, tools: Tools) {
+	const [config, users] = await Promise.all([
+		tools.configuration(),
+		tools.rows('/users'),
+	]);
+	await tools.camera(camera, config);
+	if (!config.auth.roles)
+		tools.stop('it could not be read which roles see this camera');
+	const roles = Object.entries(record(config.auth.roles)).flatMap(
+		([role, seen]) =>
+			strings(seen).length && strings(seen).every((one) => one === camera)
+				? [role]
+				: [],
+	);
+	const who = users
+		.filter(({ role }) => roles.includes(String(role)))
+		.map(({ username }) => username);
+	if (who.length)
+		tools.stop(
+			`${who.join(', ')} could then see every camera, because Frigate deletes a role with its last camera. Give them another role or delete the user first`,
+		);
+	const { success } = record(
+		await tools.call(
+			{ delete_exports: String(delete_exports) },
+			{ path: `/api/cameras/${camera}`, query: ['delete_exports'] },
+		),
+	);
+	if (success !== true) tools.unsure('its reply could not be read');
+	const gone = await tools.shows(
+		async () =>
+			(await tools.configuration()).cameras.every(([name]) => name !== camera),
+		Boolean,
+	);
+	return gone ? null : tools.unsure('the camera is still there');
 }
 
 async function changeCamera(args: Loose, tools: Tools) {
@@ -1620,24 +1660,8 @@ async function perform(id: Id, args: Loose, tools: Tools): Promise<Raw> {
 			return changeCamera(args, tools);
 		case 'cameras.setAreaEnabled':
 			return setArea(args, tools);
-		case 'cameras.delete': {
-			await tools.camera(args.camera);
-			const { success } = record(
-				await tools.call(
-					{ delete_exports: String(args.delete_exports) },
-					{ path: `/api/cameras/${args.camera}`, query: ['delete_exports'] },
-				),
-			);
-			if (success !== true) tools.unsure('its reply could not be read');
-			const gone = await tools.shows(
-				async () =>
-					(await tools.configuration()).cameras.every(
-						([name]) => name !== args.camera,
-					),
-				Boolean,
-			);
-			return gone ? null : tools.unsure('the camera is still there');
-		}
+		case 'cameras.delete':
+			return deleteCamera(args, tools);
 		case 'events.list':
 		case 'events.search':
 		case 'events.listLatest':
