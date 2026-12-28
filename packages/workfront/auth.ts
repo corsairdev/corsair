@@ -19,6 +19,14 @@ const TOKEN_URL = 'https://ims-na1.adobelogin.com/ims/token/v3';
 const nameOf = (credentials: Credentials) =>
 	createHash('sha256').update(JSON.stringify(credentials)).digest('hex');
 
+/** Only a refused credential is a reason to check it. */
+const signInAdvice = (status: number, check: string) =>
+	status === 401 || status === 403
+		? check
+		: status === 429 || status >= 500
+			? 'The sign-in service is busy or not available. Nothing was sent. Try again later.'
+			: 'The sign-in was refused. Nothing was sent.';
+
 async function exchange(credentials: Credentials): Promise<Token> {
 	let response: Response;
 	try {
@@ -57,7 +65,7 @@ async function exchange(credentials: Credentials): Promise<Token> {
 		const message =
 			refusal?.error === 'invalid_scope'
 				? 'Adobe refused the scopes. Copy them from the cURL command of the credential in the Developer Console, where they stand after scope=.'
-				: 'Check the client ID and client secret.';
+				: signInAdvice(status, 'Check the client ID and client secret.');
 		throw new ApiError(
 			{ method: 'POST', url: 'sign-in' },
 			{

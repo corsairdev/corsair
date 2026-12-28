@@ -1658,7 +1658,7 @@ export const routes = {
 		query: ['filters', 'fields'],
 		riskLevel: 'read',
 		description:
-			'List the tasks and issues that are assigned to you. You are the connected account here. With a server-to-server credential that is a technical account (techacct) and not a person. An empty list says nothing about a person then. For a person take tasks.list and issues.list with assignedToID, with the ID from users.list.',
+			'List the tasks and issues that are assigned to you. You are the connected account here. With a server-to-server credential that is a technical account (techacct) and not a person. An empty list says nothing about a person then. For a person take tasks.list and issues.list with assignedToID and actualCompletionDate_Mod isnull, with the ID from users.list.',
 		json: ['filters'],
 		csv: ['fields'],
 	},
@@ -1668,7 +1668,7 @@ export const routes = {
 		query: ['filters', 'fields'],
 		riskLevel: 'read',
 		description:
-			'List the open requests you handed in. You are the connected account here. With a server-to-server credential that is a technical account (techacct) and not a person. An empty list says nothing about a person then. For a person take issues.list with enteredByID, or submittedByID, with the ID from users.list.',
+			'List the open requests you handed in. You are the connected account here. With a server-to-server credential that is a technical account (techacct) and not a person. An empty list says nothing about a person then. For a person take issues.list with enteredByID, or submittedByID, and actualCompletionDate_Mod isnull, with the ID from users.list.',
 		json: ['filters'],
 		csv: ['fields'],
 	},
@@ -1678,7 +1678,7 @@ export const routes = {
 		query: ['filters', 'fields'],
 		riskLevel: 'read',
 		description:
-			'List the tasks and issues that wait for somebody in your teams. You are the connected account here. With a server-to-server credential that is a technical account (techacct) and not a person. For a team take tasks.list and issues.list with teamID, and the ID from teams.list. assignedToID_Mod isnull leaves out what somebody has already.',
+			'List the tasks and issues that wait for somebody in your teams. You are the connected account here. With a server-to-server credential that is a technical account (techacct) and not a person. For a team take tasks.list and issues.list with teamID, and the ID from teams.list. assignedToID_Mod isnull leaves out what somebody has already, and actualCompletionDate_Mod isnull what is finished.',
 		json: ['filters'],
 		csv: ['fields'],
 	},
@@ -1688,7 +1688,7 @@ export const routes = {
 		query: ['filters', 'fields'],
 		riskLevel: 'read',
 		description:
-			'List what you finished. You are the connected account here. With a server-to-server credential that is a technical account (techacct) and not a person. An empty list says nothing about a person then. For a person take tasks.list and issues.list with assignedToID and status CPL, with the ID from users.list.',
+			'List what you finished. You are the connected account here. With a server-to-server credential that is a technical account (techacct) and not a person. An empty list says nothing about a person then. For a person take tasks.list and issues.list with assignedToID and actualCompletionDate_Mod notnull, with the ID from users.list.',
 		json: ['filters'],
 		csv: ['fields'],
 	},

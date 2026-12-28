@@ -181,12 +181,13 @@ it('keeps path values inside their segment', async () => {
 	expect(checked).toBeGreaterThan(0);
 	expect(spy).not.toHaveBeenCalled();
 });
-it('names an unknown field without sending it', async () => {
+it('refuses an unknown field without repeating its name', async () => {
 	const spy = mock();
 	const c = byRisk('read');
-	await expect(call(c.id, { ...c.args, unknownField: 1 })).rejects.toThrow(
-		'Invalid Adobe Workfront',
-	);
+	const error = await call(c.id, { ...c.args, AliceSmith: 1 }).catch((e) => e);
+	expect(error.message).toContain('Invalid Adobe Workfront ' + c.id);
+	expect(error.message).toContain('a field that this does not know');
+	expect(error.message).not.toContain('AliceSmith');
 	expect(spy).not.toHaveBeenCalled();
 });
 it('reports the status, code and wait of a throttled read', async () => {
@@ -721,7 +722,7 @@ it('keeps a new project in planning and logs hours for a named person', async ()
 	});
 	await expect(
 		call('projects.create', { body: { name: 'Launch', status: 'CUR' } }),
-	).rejects.toThrow('It does not take status');
+	).rejects.toThrow('input at body. It has a field');
 	const hour = { hours: 3, entryDate: '2027-02-03', taskID: 'a1' };
 	await expect(call('hours.create', { body: hour })).rejects.toThrow(
 		'body.ownerID',
@@ -731,6 +732,37 @@ it('keeps a new project in planning and logs hours for a named person', async ()
 	await call('hours.create', { body: { ...hour, ownerID: 'this_connection' } });
 	expect(sent()).toEqual(hour);
 	expect(spy).toHaveBeenCalledTimes(3);
+});
+it('sends several IDs as repeated fields, as the API document describes them', async () => {
+	const spy = mock().mockImplementation(async () =>
+		Response.json({ data: { success: true } }),
+	);
+	const sent = () => [...new URL(String(spy.mock.lastCall![0])).searchParams];
+	await call('tasks.assign', {
+		task_id: 't1',
+		userIDs: ['u1', 'u2'],
+		roleIDs: ['r1', 'r2'],
+	});
+	expect(sent()).toEqual([
+		['userIDs', 'u1'],
+		['userIDs', 'u2'],
+		['roleIDs', 'r1'],
+		['roleIDs', 'r2'],
+	]);
+	await call('customForms.attach', {
+		objID: 'p1',
+		objCode: 'PROJ',
+		categoryIDs: ['c1', 'c2'],
+	});
+	expect(sent()).toEqual([
+		['objID', 'p1'],
+		['objCode', 'PROJ'],
+		['categoryIDs', 'c1'],
+		['categoryIDs', 'c2'],
+	]);
+	expect(spy.mock.calls.every(([, init]) => init?.body === undefined)).toBe(
+		true,
+	);
 });
 it('does not take words for a finished action', async () => {
 	const approve = (body: string) => {
