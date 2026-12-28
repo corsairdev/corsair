@@ -499,6 +499,7 @@ export const BaseProviders = [
 	'dolibarr',
 	'domo',
 	'donately',
+	'doorloop',
 	'doppler',
 	'dopplermarketingautomation',
 	'dotdigital',
@@ -2482,6 +2483,7 @@ export const ProviderDisplayNames = {
 	dolibarr: 'Dolibarr',
 	domo: 'Domo',
 	donately: 'Donately',
+	doorloop: 'DoorLoop',
 	doppler: 'Doppler',
 	dopplermarketingautomation: 'Doppler Marketing Automation',
 	dotdigital: 'Dotdigital',
@@ -4472,6 +4474,7 @@ export type AllProviders =
 	| 'dolibarr'
 	| 'domo'
 	| 'donately'
+	| 'doorloop'
 	| 'doppler'
 	| 'dopplermarketingautomation'
 	| 'dotdigital'

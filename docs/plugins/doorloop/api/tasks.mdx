@@ -1,0 +1,770 @@
+---
+title: "DoorLoop API: Tasks"
+sidebarTitle: "Tasks"
+description: "DoorLoop API reference for Tasks: 9 `doorloop.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [DoorLoop API reference](/plugins/doorloop/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`tasks.create`
+
+Create a task or a request and tell nobody. tasks.createAndNotify makes work orders for vendors and can notify people. It sends both notification switches as false. DoorLoop does not say whether it saves them, so later notices about this task could stay off too.
+
+**Risk:** `write`
+
+```ts
+await corsair.doorloop.api.tasks.create({
+	body: { type: 'INTERNAL_TASK', subject: 'Fire inspection', status: 'NOT_STARTED' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  type: INTERNAL_TASK | TENANT_REQUEST | OWNER_REQUEST | SHOWING,
+  reference?: string,
+  subject: string,
+  description?: string,
+  dueDate?: string,
+  dateType?: DATE,
+  status: NOT_STARTED | RECEIVED | IN_PROGRESS | COMPLETED | ARCHIVED,
+  priority?: LOW | MEDIUM | HIGH,
+  requestedByUser?: string,
+  requestedByTenant?: string,
+  requestedByOwner?: string,
+  assignedToUsers?: string[],
+  property?: string,
+  unit?: string,
+  entryNotes?: string,
+  entryPermission?: NOT_APPLICABLE | YES | NO,
+  linkedResource?: {
+    resourceId: number | string,
+    resourceType: TENANT | OWNER | VENDOR | PROPERTY | UNIT | LEASE | LEASE_DRAFT | TASK | RENTAL_APPLICATION | BILL | BILL_PAYMENT | VENDOR_CREDIT | NOTE | INSURANCE_POLICY | COMMUNICATION
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `reference` | `string \| null` | No | — |
+| `subject` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `dueDate` | `string \| null` | No | — |
+| `dateType` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `priority` | `string \| null` | No | — |
+| `requestedByUser` | `string \| null` | No | — |
+| `requestedByTenant` | `string \| null` | No | — |
+| `requestedByOwner` | `string \| null` | No | — |
+| `assignedToUsers` | `string[] \| null` | No | — |
+| `property` | `string \| null` | No | — |
+| `unit` | `string \| null` | No | — |
+| `notifyTenants` | `boolean \| null` | No | — |
+| `notifyAssignees` | `boolean \| null` | No | — |
+| `entryNotes` | `string \| null` | No | — |
+| `workOrder` | `object \| null` | No | — |
+| `entryPermission` | `string \| null` | No | — |
+| `createdAt` | `string \| null` | No | — |
+| `updatedAt` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="workOrder full type">
+
+```text
+{
+  assignedToVendor?: string | null,
+  instructionsToVendor?: string | null,
+  approvedByOwner?: boolean | null,
+  billed?: boolean | null,
+  vendorBill?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createAndNotify
+
+`tasks.createAndNotify`
+
+Create a task, request or work order and choose who is told. A work order goes to a vendor.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.doorloop.api.tasks.createAndNotify({
+	body: {
+		type: 'INTERNAL_TASK',
+		subject: 'Fire inspection',
+		status: 'NOT_STARTED',
+		notifyTenants: false,
+		notifyAssignees: true,
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  type: INTERNAL_TASK | TENANT_REQUEST | OWNER_REQUEST | WORK_ORDER | SHOWING,
+  reference?: string,
+  subject: string,
+  description?: string,
+  dueDate?: string,
+  dateType?: DATE,
+  status: NOT_STARTED | RECEIVED | IN_PROGRESS | COMPLETED | ARCHIVED,
+  priority?: LOW | MEDIUM | HIGH,
+  requestedByUser?: string,
+  requestedByTenant?: string,
+  requestedByOwner?: string,
+  assignedToUsers?: string[],
+  property?: string,
+  unit?: string,
+  notifyTenants: boolean,
+  notifyAssignees: boolean,
+  entryNotes?: string,
+  workOrder?: {
+    assignedToVendor: string,
+    instructionsToVendor?: string,
+    approvedByOwner?: boolean,
+    vendorBill?: string
+  },
+  entryPermission?: NOT_APPLICABLE | YES | NO,
+  linkedResource?: {
+    resourceId: number | string,
+    resourceType: TENANT | OWNER | VENDOR | PROPERTY | UNIT | LEASE | LEASE_DRAFT | TASK | RENTAL_APPLICATION | BILL | BILL_PAYMENT | VENDOR_CREDIT | NOTE | INSURANCE_POLICY | COMMUNICATION
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `reference` | `string \| null` | No | — |
+| `subject` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `dueDate` | `string \| null` | No | — |
+| `dateType` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `priority` | `string \| null` | No | — |
+| `requestedByUser` | `string \| null` | No | — |
+| `requestedByTenant` | `string \| null` | No | — |
+| `requestedByOwner` | `string \| null` | No | — |
+| `assignedToUsers` | `string[] \| null` | No | — |
+| `property` | `string \| null` | No | — |
+| `unit` | `string \| null` | No | — |
+| `notifyTenants` | `boolean \| null` | No | — |
+| `notifyAssignees` | `boolean \| null` | No | — |
+| `entryNotes` | `string \| null` | No | — |
+| `workOrder` | `object \| null` | No | — |
+| `entryPermission` | `string \| null` | No | — |
+| `createdAt` | `string \| null` | No | — |
+| `updatedAt` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="workOrder full type">
+
+```text
+{
+  assignedToVendor?: string | null,
+  instructionsToVendor?: string | null,
+  approvedByOwner?: boolean | null,
+  billed?: boolean | null,
+  vendorBill?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`tasks.delete`
+
+Delete a task. It cannot be undone.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.doorloop.api.tasks.delete({ task_id: '64a1f0c2e4b0a1b2c3d4e5ad' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `task_id` | `number \| string` | Yes | — |
+
+
+
+**Output:** `JsonValue`
+
+
+---
+
+## get
+
+`tasks.get`
+
+Read one task.
+
+**Risk:** `read`
+
+```ts
+await corsair.doorloop.api.tasks.get({ task_id: '64a1f0c2e4b0a1b2c3d4e5ad' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `task_id` | `number \| string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `reference` | `string \| null` | No | — |
+| `subject` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `dueDate` | `string \| null` | No | — |
+| `dateType` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `priority` | `string \| null` | No | — |
+| `requestedByUser` | `string \| null` | No | — |
+| `requestedByTenant` | `string \| null` | No | — |
+| `requestedByOwner` | `string \| null` | No | — |
+| `assignedToUsers` | `string[] \| null` | No | — |
+| `property` | `string \| null` | No | — |
+| `unit` | `string \| null` | No | — |
+| `notifyTenants` | `boolean \| null` | No | — |
+| `notifyAssignees` | `boolean \| null` | No | — |
+| `entryNotes` | `string \| null` | No | — |
+| `workOrder` | `object \| null` | No | — |
+| `entryPermission` | `string \| null` | No | — |
+| `createdAt` | `string \| null` | No | — |
+| `updatedAt` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="workOrder full type">
+
+```text
+{
+  assignedToVendor?: string | null,
+  instructionsToVendor?: string | null,
+  approvedByOwner?: boolean | null,
+  billed?: boolean | null,
+  vendorBill?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`tasks.list`
+
+List the tasks, tenant and owner requests and work orders, and search or filter them.
+
+**Risk:** `read`
+
+```ts
+await corsair.doorloop.api.tasks.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `filter_propertyGroup` | `string` | No | Filter by Portfolio Id |
+| `filter_property` | `string` | No | Filter by Property Id |
+| `filter_unit` | `string` | No | Filter by Unit Id |
+| `filter_type` | `INTERNAL_TASK \| WORK_ORDER \| TENANT_REQUEST \| OWNER_REQUEST` | No | Filter by Task Type |
+| `filter_status` | `NOT_STARTED \| IN_PROGRESS \| COMPLETED \| NOT_COMPLETED \| RECEIVED \| ARCHIVED` | No | Filter by Task Status |
+| `filter_createdAt_from` | `string \| string` | No | Format: YYYY-MM-DD |
+| `filter_createdAt_to` | `string \| string` | No | Format: YYYY-MM-DD |
+| `filter_dueDate_from` | `string \| string` | No | Format: YYYY-MM-DD |
+| `filter_dueDate_to` | `string \| string` | No | Format: YYYY-MM-DD |
+| `filter_completedAt_from` | `string \| string` | No | Format: YYYY-MM-DD |
+| `filter_completedAt_to` | `string \| string` | No | Format: YYYY-MM-DD |
+| `filter_assignedToUser` | `string` | No | Filter by User Id or "unassigned" |
+| `filter_text` | `string` | No | Search text. |
+| `filter_requestedById` | `number \| string` | No | Filter by Requested by User, Tenant or Owner Id |
+| `page_number` | `number` | No | Which page, from 1. |
+| `page_size` | `number` | No | How many on a page, up to 1000. DoorLoop takes 50 when you leave it out. |
+| `sort_by` | `string` | No | Name of a field in the reply, such as createdAt. |
+| `sort_descending` | `boolean` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `total` | `number \| string \| null` | No | — |
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | string | null,
+  type?: string | null,
+  reference?: string | null,
+  subject?: string | null,
+  description?: string | null,
+  dueDate?: string | null,
+  dateType?: string | null,
+  status?: string | null,
+  priority?: string | null,
+  requestedByUser?: string | null,
+  requestedByTenant?: string | null,
+  requestedByOwner?: string | null,
+  assignedToUsers?: string[] | null,
+  property?: string | null,
+  unit?: string | null,
+  notifyTenants?: boolean | null,
+  notifyAssignees?: boolean | null,
+  entryNotes?: string | null,
+  workOrder?: {
+    assignedToVendor?: string | null,
+    instructionsToVendor?: string | null,
+    approvedByOwner?: boolean | null,
+    billed?: boolean | null,
+    vendorBill?: string | null
+  } | null,
+  entryPermission?: string | null,
+  createdAt?: string | null,
+  updatedAt?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## postUpdate
+
+`tasks.postUpdate`
+
+Write an update on a task, with its new status, and notify nobody. DoorLoop does not say whether tenants can read it in their portal.
+
+**Risk:** `write`
+
+```ts
+await corsair.doorloop.api.tasks.postUpdate({
+	body: { taskId: '64a1f0c2e4b0a1b2c3d4e5ad', message: 'Plumber comes on Monday', status: 'IN_PROGRESS' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  taskId: number | string,
+  message?: string,
+  dueDate?: string,
+  dateType?: DATE,
+  priority?: LOW | MEDIUM | HIGH,
+  status: NOT_STARTED | RECEIVED | IN_PROGRESS | COMPLETED | ARCHIVED,
+  assignedToUsers?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `reference` | `string \| null` | No | — |
+| `subject` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `dueDate` | `string \| null` | No | — |
+| `dateType` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `priority` | `string \| null` | No | — |
+| `requestedByUser` | `string \| null` | No | — |
+| `requestedByTenant` | `string \| null` | No | — |
+| `requestedByOwner` | `string \| null` | No | — |
+| `assignedToUsers` | `string[] \| null` | No | — |
+| `property` | `string \| null` | No | — |
+| `unit` | `string \| null` | No | — |
+| `notifyTenants` | `boolean \| null` | No | — |
+| `notifyAssignees` | `boolean \| null` | No | — |
+| `entryNotes` | `string \| null` | No | — |
+| `workOrder` | `object \| null` | No | — |
+| `entryPermission` | `string \| null` | No | — |
+| `createdAt` | `string \| null` | No | — |
+| `updatedAt` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="workOrder full type">
+
+```text
+{
+  assignedToVendor?: string | null,
+  instructionsToVendor?: string | null,
+  approvedByOwner?: boolean | null,
+  billed?: boolean | null,
+  vendorBill?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## postUpdateAndNotify
+
+`tasks.postUpdateAndNotify`
+
+Write an update on a task, with its new status, and choose who is told.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.doorloop.api.tasks.postUpdateAndNotify({
+	body: {
+		taskId: '64a1f0c2e4b0a1b2c3d4e5ad',
+		message: 'Plumber comes on Monday',
+		status: 'IN_PROGRESS',
+		notifyTenants: true,
+		notifyAssignees: false,
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  taskId: number | string,
+  message?: string,
+  dueDate?: string,
+  dateType?: DATE,
+  priority?: LOW | MEDIUM | HIGH,
+  status: NOT_STARTED | RECEIVED | IN_PROGRESS | COMPLETED | ARCHIVED,
+  assignedToUsers?: string[],
+  notifyTenants: boolean,
+  notifyAssignees: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `reference` | `string \| null` | No | — |
+| `subject` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `dueDate` | `string \| null` | No | — |
+| `dateType` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `priority` | `string \| null` | No | — |
+| `requestedByUser` | `string \| null` | No | — |
+| `requestedByTenant` | `string \| null` | No | — |
+| `requestedByOwner` | `string \| null` | No | — |
+| `assignedToUsers` | `string[] \| null` | No | — |
+| `property` | `string \| null` | No | — |
+| `unit` | `string \| null` | No | — |
+| `notifyTenants` | `boolean \| null` | No | — |
+| `notifyAssignees` | `boolean \| null` | No | — |
+| `entryNotes` | `string \| null` | No | — |
+| `workOrder` | `object \| null` | No | — |
+| `entryPermission` | `string \| null` | No | — |
+| `createdAt` | `string \| null` | No | — |
+| `updatedAt` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="workOrder full type">
+
+```text
+{
+  assignedToVendor?: string | null,
+  instructionsToVendor?: string | null,
+  approvedByOwner?: boolean | null,
+  billed?: boolean | null,
+  vendorBill?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`tasks.update`
+
+Change a task and tell nobody. It sends both notification switches as false. DoorLoop does not say whether it saves them, so later notices about this task could stay off too. Fields that you leave out stay. A list is replaced as a whole.
+
+**Risk:** `write`
+
+```ts
+await corsair.doorloop.api.tasks.update({
+	task_id: '64a1f0c2e4b0a1b2c3d4e5ad',
+	body: { status: 'IN_PROGRESS' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `task_id` | `number \| string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  subject?: string,
+  description?: string | null,
+  dueDate?: string | null,
+  dateType?: DATE | null,
+  status?: NOT_STARTED | RECEIVED | IN_PROGRESS | COMPLETED | ARCHIVED,
+  priority?: LOW | MEDIUM | HIGH | null,
+  assignedToUsers?: string[] | null,
+  property?: string | null,
+  unit?: string | null,
+  entryNotes?: string | null,
+  entryPermission?: NOT_APPLICABLE | YES | NO | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `reference` | `string \| null` | No | — |
+| `subject` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `dueDate` | `string \| null` | No | — |
+| `dateType` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `priority` | `string \| null` | No | — |
+| `requestedByUser` | `string \| null` | No | — |
+| `requestedByTenant` | `string \| null` | No | — |
+| `requestedByOwner` | `string \| null` | No | — |
+| `assignedToUsers` | `string[] \| null` | No | — |
+| `property` | `string \| null` | No | — |
+| `unit` | `string \| null` | No | — |
+| `notifyTenants` | `boolean \| null` | No | — |
+| `notifyAssignees` | `boolean \| null` | No | — |
+| `entryNotes` | `string \| null` | No | — |
+| `workOrder` | `object \| null` | No | — |
+| `entryPermission` | `string \| null` | No | — |
+| `createdAt` | `string \| null` | No | — |
+| `updatedAt` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="workOrder full type">
+
+```text
+{
+  assignedToVendor?: string | null,
+  instructionsToVendor?: string | null,
+  approvedByOwner?: boolean | null,
+  billed?: boolean | null,
+  vendorBill?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateAndNotify
+
+`tasks.updateAndNotify`
+
+Change a task, also its type, requester or work order, and choose who is told. workOrder is replaced as a whole. Fields that you leave out stay. A list is replaced as a whole.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.doorloop.api.tasks.updateAndNotify({
+	task_id: '64a1f0c2e4b0a1b2c3d4e5ad',
+	body: { status: 'COMPLETED', notifyTenants: true, notifyAssignees: false },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `task_id` | `number \| string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  type?: INTERNAL_TASK | TENANT_REQUEST | OWNER_REQUEST | WORK_ORDER | SHOWING,
+  subject?: string,
+  description?: string | null,
+  dueDate?: string | null,
+  dateType?: DATE | null,
+  status?: NOT_STARTED | RECEIVED | IN_PROGRESS | COMPLETED | ARCHIVED,
+  priority?: LOW | MEDIUM | HIGH | null,
+  requestedByUser?: string | null,
+  requestedByTenant?: string | null,
+  requestedByOwner?: string | null,
+  assignedToUsers?: string[] | null,
+  property?: string | null,
+  unit?: string | null,
+  notifyTenants: boolean,
+  notifyAssignees: boolean,
+  entryNotes?: string | null,
+  workOrder?: {
+    assignedToVendor: string,
+    instructionsToVendor?: string,
+    approvedByOwner?: boolean,
+    vendorBill?: string
+  },
+  entryPermission?: NOT_APPLICABLE | YES | NO | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `reference` | `string \| null` | No | — |
+| `subject` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `dueDate` | `string \| null` | No | — |
+| `dateType` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `priority` | `string \| null` | No | — |
+| `requestedByUser` | `string \| null` | No | — |
+| `requestedByTenant` | `string \| null` | No | — |
+| `requestedByOwner` | `string \| null` | No | — |
+| `assignedToUsers` | `string[] \| null` | No | — |
+| `property` | `string \| null` | No | — |
+| `unit` | `string \| null` | No | — |
+| `notifyTenants` | `boolean \| null` | No | — |
+| `notifyAssignees` | `boolean \| null` | No | — |
+| `entryNotes` | `string \| null` | No | — |
+| `workOrder` | `object \| null` | No | — |
+| `entryPermission` | `string \| null` | No | — |
+| `createdAt` | `string \| null` | No | — |
+| `updatedAt` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="workOrder full type">
+
+```text
+{
+  assignedToVendor?: string | null,
+  instructionsToVendor?: string | null,
+  approvedByOwner?: boolean | null,
+  billed?: boolean | null,
+  vendorBill?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
