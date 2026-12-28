@@ -519,6 +519,7 @@ test('an email that was asked for has an id to follow it by', async () => {
 	for (const reply of [
 		{ status: 'IN-PROGRESS' },
 		{ requestId: '', status: 'IN-PROGRESS' },
+		{ requestId: ' ', status: 'IN-PROGRESS' },
 	]) {
 		serve(() => Response.json(reply));
 		await expect(

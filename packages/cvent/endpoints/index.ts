@@ -67,7 +67,9 @@ function doubt(route: Route, args: Record<string, unknown>, raw: unknown) {
 	if (route.riskLevel === 'read') return undefined;
 	if (onlyWords(raw))
 		return 'its reply is only a message, which does not say that it worked';
-	if (route.tells && !at(raw, route.tells))
+	const { id } = Object(raw);
+	if (typeof id === 'string' && !id.trim()) return 'its reply has a blank id';
+	if (route.tells && !String(at(raw, route.tells) ?? '').trim())
 		return 'its reply does not name the record';
 	for (const [where, name] of Object.entries(route.shows ?? {}))
 		if (

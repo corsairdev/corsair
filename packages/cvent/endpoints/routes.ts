@@ -665,7 +665,7 @@ export const routes = {
 		tells: 'id',
 		riskLevel: 'destructive',
 		description:
-			'Replace a discount. Every value you leave out goes back to its default, so send all of them: discounts.list shows them. A value with the method BY_AMOUNT is money, not percent.',
+			'Replace a discount. Every value you leave out goes back to its default, so send all of them. discounts.list shows them, beside values that can only be read: leave out id, level, capacity.used, created, createdBy, lastModified and lastModifiedBy. A value with the method BY_AMOUNT is money, not percent.',
 	},
 	'discounts.linkAgendaItem': {
 		method: 'PUT',
