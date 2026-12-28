@@ -134,7 +134,7 @@ export const perplexityAiGeneratedEndpointSchemas = {
 export const perplexityAiGeneratedEndpointMeta = {
 	'agent.ask': {
 		description:
-			"Ask Perplexity a question and get a researched answer with web sources. Set effort: fast for one fact, low for everyday questions, medium for research over many sources. medium can take minutes: set background true, then read the answer with agent.get. It searches and reads the web and can't act on it. Billed per token and per search. Perplexity keeps the answer unless store is false.",
+			"Ask Perplexity a question and get a researched answer with web sources. Set effort: fast for one fact, low for everyday questions, medium for research over many sources. medium can take minutes: set background true and keep store on, then read the answer with agent.get. It searches and reads the web and can't act on it. Billed per token and per search. Perplexity keeps the answer unless store is false.",
 		riskLevel: 'read',
 	},
 	'agent.cancel': {
@@ -148,7 +148,7 @@ export const perplexityAiGeneratedEndpointMeta = {
 	},
 	'agent.create': {
 		description:
-			"Run a Perplexity agent with any tool. Unlike agent.ask it can open a browser and click or submit on websites, call your Perplexity connectors (such as Slack or GitHub) and outside MCP servers, and run code with internet access; calls to those run without asking unless require_approval is set. effort high, xhigh and ultra bring the browser and the sandbox by themselves. Runs can take many minutes and cost dollars: set background true, then poll agent.get. If a call fails without an id, the run may still be going, and Perplexity has no list to find it: don't start it again without asking.",
+			'Run a Perplexity agent with any tool. Unlike agent.ask it can open a browser and click or submit on websites, call your Perplexity connectors (such as Slack or GitHub) and outside MCP servers, and run code with internet access; calls to connectors and MCP servers run without asking unless require_approval is "always". effort high, xhigh and ultra bring the browser and the sandbox by themselves. Runs can take many minutes and cost dollars: set background true and keep store on, then poll agent.get. If a call fails without an id, the run may still be going, and Perplexity has no list to find it: don\'t start it again without asking.',
 		riskLevel: 'destructive',
 	},
 	'agent.createLiveView': {
@@ -243,7 +243,7 @@ export const perplexityAiGeneratedEndpointMeta = {
 	},
 	'monitors.create': {
 		description:
-			'Start a monitor that runs on a schedule until it is paused or deleted: one search, up to 10 pages to watch for changes, or an agent task. Every run is billed: $0.001 per search run or page, an agent task as agent.create at its effort. The first run starts at once. Read findings with monitors.listRuns. With a webhook and no secret, the answer holds the signing secret, once.',
+			'Start a monitor that runs on a schedule until it is paused or deleted: one search, up to 10 pages to watch for changes, or an agent task. Every run is billed: $0.001 per search run or page, an agent task as agent.create at its effort. The first run starts at once. Read findings with monitors.listRuns. With a webhook, send your own secret if the first delivery must be verified; without one, the answer holds a new secret, once.',
 		riskLevel: 'destructive',
 	},
 	'monitors.delete': {
