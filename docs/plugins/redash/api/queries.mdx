@@ -338,6 +338,7 @@ await corsair.redash.api.queries.getResult({ queryId: 12, limit: 50 });
 | `jobId` | `string \| number \| null` | No | — |
 | `error` | `string \| number \| null` | No | — |
 | `note` | `string \| number \| null` | No | — |
+| `ranQuery` | `string \| number \| null` | No | — |
 | `resultId` | `number \| string \| null` | No | — |
 | `columns` | `object[] \| null` | No | — |
 | `rows` | `object[] \| null` | No | — |
@@ -555,7 +556,7 @@ await corsair.redash.api.queries.restore({ queryId: 900012 });
 
 `queries.run`
 
-Runs a saved query on its data source and gives the rows. Whatever its text says is done, also changing or deleting data: read it with queries.get first and give it in query, so that whoever approves the run can see it. A run with the saved values gives the result dashboards show and alerts are checked with. To read the last result without a run, use queries.getResult.
+Runs a saved query on its data source and gives the rows. Whatever its text says is done, also changing or deleting data: read it with queries.get first and give it in query, so that whoever approves the run can see it. Exactly this text runs. Only for a user who may just view the data source does Redash take the saved one, and the answer says when that was changed at the same moment. A run with the saved values gives the result dashboards show and alerts are checked with. To read the last result without a run, use queries.getResult.
 
 **Risk:** `destructive` · **Irreversible**
 
@@ -597,6 +598,7 @@ Record<string, string | number | string[] | {
 | `jobId` | `string \| number \| null` | No | — |
 | `error` | `string \| number \| null` | No | — |
 | `note` | `string \| number \| null` | No | — |
+| `ranQuery` | `string \| number \| null` | No | — |
 | `resultId` | `number \| string \| null` | No | — |
 | `columns` | `object[] \| null` | No | — |
 | `rows` | `object[] \| null` | No | — |
@@ -633,7 +635,7 @@ Record<string, string | number | string[] | {
 
 `queries.setSchedule`
 
-Has Redash run a query again and again, from now on. Each run does what its text says, puts load on the database and checks the alerts of the query. A query that never ran starts within a minute. Redash 10 never starts one without a saved result, so that is refused.
+Has Redash run a query again and again, from now on. Each run does what the text saved at that time says: a later queries.update, or a change by somebody in Redash, changes what runs. It puts load on the database and checks the alerts of the query. A query that never ran starts within a minute. Redash 10 never starts one without a saved result, so that is refused.
 
 **Risk:** `destructive`
 

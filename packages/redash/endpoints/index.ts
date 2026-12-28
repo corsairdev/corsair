@@ -47,7 +47,8 @@ function operation<K extends Id>(
 		if (!output.success && empty && riskLevel !== 'read' && done(raw))
 			return null as Output<K>;
 		if (!output.success) {
-			const place = named(output.error.issues[0]?.path ?? []) || 'the top level';
+			const place =
+				named(output.error.issues[0]?.path ?? []) || 'the top level';
 			throw new Error(
 				riskLevel === 'read'
 					? `Redash ${id} answered in a shape this operation does not know, at ${place}.`
@@ -74,20 +75,99 @@ export const endpointSchemas = Object.fromEntries(
 ) as { [K in Id]: { input: (typeof inputs)[K]; output: (typeof outputs)[K] } };
 
 export const endpoints = {
-account: { get: operation('account.get') },
-server: { getStatus: operation('server.getStatus') },
-activity: { list: operation('activity.list') },
-queries: { list: operation('queries.list'), create: operation('queries.create'), get: operation('queries.get'), update: operation('queries.update'), setSchedule: operation('queries.setSchedule'), stopSchedule: operation('queries.stopSchedule'), restore: operation('queries.restore'), archive: operation('queries.archive'), fork: operation('queries.fork'), run: operation('queries.run'), getResult: operation('queries.getResult'), listTags: operation('queries.listTags'), favorite: operation('queries.favorite'), unfavorite: operation('queries.unfavorite') },
-sql: { run: operation('sql.run') },
-jobs: { get: operation('jobs.get'), cancel: operation('jobs.cancel') },
-results: { get: operation('results.get') },
-visualizations: { create: operation('visualizations.create'), update: operation('visualizations.update'), delete: operation('visualizations.delete') },
-dashboards: { list: operation('dashboards.list'), create: operation('dashboards.create'), get: operation('dashboards.get'), update: operation('dashboards.update'), restore: operation('dashboards.restore'), archive: operation('dashboards.archive'), fork: operation('dashboards.fork'), share: operation('dashboards.share'), unshare: operation('dashboards.unshare'), listTags: operation('dashboards.listTags'), favorite: operation('dashboards.favorite'), unfavorite: operation('dashboards.unfavorite') },
-widgets: { add: operation('widgets.add'), update: operation('widgets.update'), remove: operation('widgets.remove') },
-alerts: { list: operation('alerts.list'), create: operation('alerts.create'), get: operation('alerts.get'), update: operation('alerts.update'), delete: operation('alerts.delete'), mute: operation('alerts.mute'), unmute: operation('alerts.unmute'), listSubscribers: operation('alerts.listSubscribers'), subscribe: operation('alerts.subscribe'), unsubscribe: operation('alerts.unsubscribe') },
-destinations: { list: operation('destinations.list') },
-dataSources: { list: operation('dataSources.list'), get: operation('dataSources.get'), getSchema: operation('dataSources.getSchema'), test: operation('dataSources.test'), pause: operation('dataSources.pause'), resume: operation('dataSources.resume') },
-groups: { list: operation('groups.list'), create: operation('groups.create'), rename: operation('groups.rename'), delete: operation('groups.delete'), listMembers: operation('groups.listMembers'), addMember: operation('groups.addMember'), removeMember: operation('groups.removeMember'), listDataSources: operation('groups.listDataSources'), setAccess: operation('groups.setAccess'), removeAccess: operation('groups.removeAccess') },
-users: { list: operation('users.list'), invite: operation('users.invite'), get: operation('users.get'), deletePending: operation('users.deletePending'), resendInvite: operation('users.resendInvite'), sendPasswordReset: operation('users.sendPasswordReset'), disable: operation('users.disable'), enable: operation('users.enable') },
-snippets: { list: operation('snippets.list'), create: operation('snippets.create'), update: operation('snippets.update'), delete: operation('snippets.delete') }
+	account: { get: operation('account.get') },
+	server: { getStatus: operation('server.getStatus') },
+	activity: { list: operation('activity.list') },
+	queries: {
+		list: operation('queries.list'),
+		create: operation('queries.create'),
+		get: operation('queries.get'),
+		update: operation('queries.update'),
+		setSchedule: operation('queries.setSchedule'),
+		stopSchedule: operation('queries.stopSchedule'),
+		restore: operation('queries.restore'),
+		archive: operation('queries.archive'),
+		fork: operation('queries.fork'),
+		run: operation('queries.run'),
+		getResult: operation('queries.getResult'),
+		listTags: operation('queries.listTags'),
+		favorite: operation('queries.favorite'),
+		unfavorite: operation('queries.unfavorite'),
+	},
+	sql: { run: operation('sql.run') },
+	jobs: { get: operation('jobs.get'), cancel: operation('jobs.cancel') },
+	results: { get: operation('results.get') },
+	visualizations: {
+		create: operation('visualizations.create'),
+		update: operation('visualizations.update'),
+		delete: operation('visualizations.delete'),
+	},
+	dashboards: {
+		list: operation('dashboards.list'),
+		create: operation('dashboards.create'),
+		get: operation('dashboards.get'),
+		update: operation('dashboards.update'),
+		restore: operation('dashboards.restore'),
+		archive: operation('dashboards.archive'),
+		fork: operation('dashboards.fork'),
+		share: operation('dashboards.share'),
+		unshare: operation('dashboards.unshare'),
+		listTags: operation('dashboards.listTags'),
+		favorite: operation('dashboards.favorite'),
+		unfavorite: operation('dashboards.unfavorite'),
+	},
+	widgets: {
+		add: operation('widgets.add'),
+		update: operation('widgets.update'),
+		remove: operation('widgets.remove'),
+	},
+	alerts: {
+		list: operation('alerts.list'),
+		create: operation('alerts.create'),
+		get: operation('alerts.get'),
+		update: operation('alerts.update'),
+		delete: operation('alerts.delete'),
+		mute: operation('alerts.mute'),
+		unmute: operation('alerts.unmute'),
+		listSubscribers: operation('alerts.listSubscribers'),
+		subscribe: operation('alerts.subscribe'),
+		unsubscribe: operation('alerts.unsubscribe'),
+	},
+	destinations: { list: operation('destinations.list') },
+	dataSources: {
+		list: operation('dataSources.list'),
+		get: operation('dataSources.get'),
+		getSchema: operation('dataSources.getSchema'),
+		test: operation('dataSources.test'),
+		pause: operation('dataSources.pause'),
+		resume: operation('dataSources.resume'),
+	},
+	groups: {
+		list: operation('groups.list'),
+		create: operation('groups.create'),
+		rename: operation('groups.rename'),
+		delete: operation('groups.delete'),
+		listMembers: operation('groups.listMembers'),
+		addMember: operation('groups.addMember'),
+		removeMember: operation('groups.removeMember'),
+		listDataSources: operation('groups.listDataSources'),
+		setAccess: operation('groups.setAccess'),
+		removeAccess: operation('groups.removeAccess'),
+	},
+	users: {
+		list: operation('users.list'),
+		invite: operation('users.invite'),
+		get: operation('users.get'),
+		deletePending: operation('users.deletePending'),
+		resendInvite: operation('users.resendInvite'),
+		sendPasswordReset: operation('users.sendPasswordReset'),
+		disable: operation('users.disable'),
+		enable: operation('users.enable'),
+	},
+	snippets: {
+		list: operation('snippets.list'),
+		create: operation('snippets.create'),
+		update: operation('snippets.update'),
+		delete: operation('snippets.delete'),
+	},
 };

@@ -8,8 +8,7 @@ const DAY =
 	/^\d{4}-\d\d-\d\d(?:[ T]\d\d:\d\d(?::\d\d(?:\.\d{1,9})?)?)?(?:Z|[+-]\d\d:?\d\d)?$/;
 
 const day = (value: Raw) => typeof value === 'string' && DAY.test(value);
-const days = (value: Raw) =>
-	day(Object(value).start) && day(Object(value).end);
+const days = (value: Raw) => day(Object(value).start) && day(Object(value).end);
 const among = (value: Raw, options: readonly Raw[], several: boolean) =>
 	Array.isArray(value)
 		? several && value.every((one) => options.includes(String(one)))
@@ -34,7 +33,11 @@ export function fits(
 			);
 		case 'enum':
 		case 'query':
-			return among(value, options, Object(multiValuesOptions) === multiValuesOptions);
+			return among(
+				value,
+				options,
+				Object(multiValuesOptions) === multiValuesOptions,
+			);
 		case 'date':
 		case 'datetime-local':
 		case 'datetime-with-seconds':
@@ -51,8 +54,11 @@ export function fits(
 /** Several values as they stand in the text, such as 'a','b'. */
 export function joined({ multiValuesOptions }: Loose, value: Raw): Raw {
 	if (!Array.isArray(value)) return value;
-	const { prefix = '', suffix = '', separator = ',' } =
-		Object(multiValuesOptions);
+	const {
+		prefix = '',
+		suffix = '',
+		separator = ',',
+	} = Object(multiValuesOptions);
 	return value.map((one) => `${prefix}${one}${suffix}`).join(String(separator));
 }
 
@@ -70,7 +76,11 @@ export function filled(text: string, values: Loose): string | undefined {
 				: Object(values[name.slice(0, dot)])[name.slice(dot + 1)];
 			const shown = String(value);
 			// Python writes such a number in another way.
-			if (!['string', 'number'].includes(typeof value) || (typeof value === 'number' && shown.includes('e'))) known = false;
+			if (
+				!['string', 'number'].includes(typeof value) ||
+				(typeof value === 'number' && shown.includes('e'))
+			)
+				known = false;
 			return shown;
 		},
 	);
@@ -120,6 +130,9 @@ export function isSame(ran: string, sent: string, limited: boolean): boolean {
 		if (isFrom(one, other)) return true;
 		if (!limited || i < found.length - 1) return false;
 		const limit = LIMITS.find((words) => one.endsWith(words));
-		return isFrom(limit ? one.slice(0, -limit.length) : one.replace(' TOP 1000', ''), other);
+		return isFrom(
+			limit ? one.slice(0, -limit.length) : one.replace(' TOP 1000', ''),
+			other,
+		);
 	});
 }

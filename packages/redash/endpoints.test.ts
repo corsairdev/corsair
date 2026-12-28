@@ -4,10 +4,9 @@ import { createCorsair } from 'corsair/core';
 import { ApiError } from 'corsair/http';
 import type { z } from 'zod';
 import { endpointMeta } from './endpoints';
-import type { Raw } from './transport';
 import { routes } from './endpoints/routes';
 import { redash, redashEndpointSchemas } from './index';
-import type { Route } from './transport';
+import type { Raw, Route } from './transport';
 
 type Id = keyof typeof redashEndpointSchemas;
 type Case = {
@@ -48,7 +47,8 @@ const examples: { id: Id; input?: Raw; output?: Raw }[] = JSON.parse(
 const options = { baseUrl: 'https://redash.example.org', key: 'fixture' };
 const plugin = redash({ ...options, permissions: { mode: 'open' } });
 // The cases name operations as text, so the typed tree is read by name.
-const api = createCorsair({ plugins: [plugin] }).redash.api as unknown as Record<
+const api = createCorsair({ plugins: [plugin] }).redash
+	.api as unknown as Record<
 	string,
 	Record<string, (args: Raw) => Promise<Raw>>
 >;
@@ -93,7 +93,11 @@ function form(name: string, value: Raw): Raw[] {
 	if (value === null || value === undefined) return [];
 	if (Array.isArray(value)) return value.flatMap((v) => form(`${name}[]`, v));
 	if (typeof value !== 'object') return [[name, String(value)]];
-	const file = value as { base64?: string; filename: string; contentType: string };
+	const file = value as {
+		base64?: string;
+		filename: string;
+		contentType: string;
+	};
 	if (file.base64)
 		return [
 			[
@@ -163,38 +167,45 @@ it('covers every operation', () => {
 	);
 });
 
-it.each(every.filter((c) => c.steps))('$id sends its requests in order', async (c) => {
-	const steps = c.steps!;
-	// The time and the waits between two requests are fixed here.
-	const now = globalThis.setTimeout;
-	const fixed = [
-		jest.spyOn(Date, 'now').mockReturnValue(1_800_000_000_000),
-		jest
-			.spyOn(globalThis, 'setTimeout')
-			.mockImplementation((then: () => void) => now(then, 0)),
-	];
-	for (const step of steps) mock.mockResolvedValueOnce(answer(step));
-	try {
-		const reply = await call(c.id, c.args);
-		expect(reply).toEqual(c.expected);
-	} finally {
-		for (const one of fixed) one.mockRestore();
-	}
-	expect(
-		await Promise.all(
-			mock.mock.calls.map(async ([url, init]) => ({
-				method: init?.method,
-				url: String(url),
-				body: await sent(init),
-				accept: new Headers(init?.headers).get('Accept'),
+it.each(every.filter((c) => c.steps))(
+	'$id sends its requests in order',
+	async (c) => {
+		const steps = c.steps!;
+		// The time and the waits between two requests are fixed here.
+		const now = globalThis.setTimeout;
+		const fixed = [
+			jest.spyOn(Date, 'now').mockReturnValue(1_800_000_000_000),
+			jest
+				.spyOn(globalThis, 'setTimeout')
+				.mockImplementation((then: () => void) => now(then, 0)),
+		];
+		for (const step of steps) mock.mockResolvedValueOnce(answer(step));
+		try {
+			const reply = await call(c.id, c.args);
+			expect(reply).toEqual(c.expected);
+		} finally {
+			for (const one of fixed) one.mockRestore();
+		}
+		expect(
+			await Promise.all(
+				mock.mock.calls.map(async ([url, init]) => ({
+					method: init?.method,
+					url: String(url),
+					body: await sent(init),
+					accept: new Headers(init?.headers).get('Accept'),
+				})),
+			),
+		).toEqual(
+			steps.map(({ method, url, body, accept }) => ({
+				method,
+				url,
+				body,
+				accept,
 			})),
-		),
-	).toEqual(
-		steps.map(({ method, url, body, accept }) => ({ method, url, body, accept })),
-	);
-	expect(endpointMeta[c.id].riskLevel).toBe(c.risk);
-});
-
+		);
+		expect(endpointMeta[c.id].riskLevel).toBe(c.risk);
+	},
+);
 
 it('accepts every example in the API reference', () => {
 	for (const example of examples) {
@@ -217,7 +228,19 @@ it('refuses an unknown argument and a path that leaves its place', async () => {
 		for (const name of Object.keys(c.args).filter((n) =>
 			PATHS[c.id]?.includes(n),
 		))
-			for (const bad of ['..', '.', 'a/b', 'a\\b', '', 'a\nb', 'a%2Fb', 'a%252Fb', 'a?b', 'a#b', 'a b'])
+			for (const bad of [
+				'..',
+				'.',
+				'a/b',
+				'a\\b',
+				'',
+				'a\nb',
+				'a%2Fb',
+				'a%252Fb',
+				'a?b',
+				'a#b',
+				'a b',
+			])
 				await expect(call(c.id, { ...c.args, [name]: bad })).rejects.toThrow(
 					name,
 				);
@@ -238,9 +261,14 @@ it('takes a change without an answer as done, and says when it cannot read one',
 		for (const [body, words] of [
 			['<html></html>', 'its reply could not be read'],
 			['{"id":', 'its reply could not be read'],
-			...['false', 'true', '0', '["done"]', '{"status":"rejected"}', '{"message":"Not saved"}'].map(
-				(odd) => [odd, 'its reply has a shape'] as const,
-			),
+			...[
+				'false',
+				'true',
+				'0',
+				'["done"]',
+				'{"status":"rejected"}',
+				'{"message":"Not saved"}',
+			].map((odd) => [odd, 'its reply has a shape'] as const),
 			['"Failed"', 'its reply has a shape'],
 			['{"error":"private"}', 'the answer reports an error'],
 		] as const) {
@@ -257,16 +285,27 @@ it('takes a change without an answer as done, and says when it cannot read one',
 });
 
 it('takes no odd answer to a change for its result', async () => {
-	const odd = [{}, { status: 'rejected' }, { message: 'Not saved' }, false, 0, 'Failed'];
+	const odd = [
+		{},
+		{ status: 'rejected' },
+		{ message: 'Not saved' },
+		false,
+		0,
+		'Failed',
+	];
 	for (const c of every.filter((v) => v.risk !== 'read')) {
 		// Read as plain schemas: the union of every operation is too large to infer.
 		const schema: z.ZodType = redashEndpointSchemas[c.id].output;
 		expect(odd.filter((body) => schema.safeParse(body).success)).toEqual([]);
 	}
-	for (const c of wire.filter((v) => v.risk !== 'read' && !(routes[v.id] as Route).empty))
+	for (const c of wire.filter(
+		(v) => v.risk !== 'read' && !(routes[v.id] as Route).empty,
+	))
 		for (const body of odd) {
 			mock.mockResolvedValueOnce(Response.json(body));
-			await expect(call(c.id, c.args)).rejects.toThrow('Check the outcome before retrying.');
+			await expect(call(c.id, c.args)).rejects.toThrow(
+				'Check the outcome before retrying.',
+			);
 		}
 });
 
@@ -331,7 +370,8 @@ function upTo(c: Case) {
 			JSON.stringify(step.body) === JSON.stringify(c.body),
 	);
 	mock.mockReset().mockRejectedValue(new Error('private address'));
-	for (const step of c.steps!.slice(0, at)) mock.mockResolvedValueOnce(answer(step));
+	for (const step of c.steps!.slice(0, at))
+		mock.mockResolvedValueOnce(answer(step));
 	return at;
 }
 
@@ -339,7 +379,9 @@ it('warns about an unclear change after the looks before it', async () => {
 	const several = every.filter(
 		(c) => c.steps && c.risk !== 'read' && c.method !== 'GET',
 	);
-	expect(several.length + wire.filter((c) => c.risk !== 'read').length).toBeGreaterThan(0);
+	expect(
+		several.length + wire.filter((c) => c.risk !== 'read').length,
+	).toBeGreaterThan(0);
 	for (const c of several)
 		for (const reply of [undefined, '<html>private</html>', '"Failed"']) {
 			// Some answers may be any text.
@@ -381,7 +423,7 @@ it('uses options only for the default account and refuses a broken key', async (
 		{},
 		{ hasExplicitAccount: true },
 		{ hasExplicitAccount: false, tenantId: 'other' },
-		])
+	])
 		await expect(build(scope)).rejects.toThrow();
 	// The address is good here, so only the key can be at fault.
 	await expect(
@@ -396,4 +438,61 @@ it('uses options only for the default account and refuses a broken key', async (
 	expect(mock).not.toHaveBeenCalled();
 });
 
-const PATHS: Partial<Record<Id, readonly string[]>> = {"queries.get": ["queryId"], "queries.update": ["queryId"], "queries.setSchedule": ["queryId"], "queries.stopSchedule": ["queryId"], "queries.restore": ["queryId"], "queries.archive": ["queryId"], "queries.fork": ["queryId"], "queries.run": ["queryId"], "queries.getResult": ["queryId"], "queries.favorite": ["queryId"], "queries.unfavorite": ["queryId"], "jobs.get": ["jobId"], "jobs.cancel": ["jobId"], "results.get": ["resultId"], "visualizations.update": ["visualizationId"], "visualizations.delete": ["visualizationId"], "dashboards.get": ["dashboardId"], "dashboards.update": ["dashboardId"], "dashboards.restore": ["dashboardId"], "dashboards.archive": ["dashboardId"], "dashboards.fork": ["dashboardId"], "dashboards.share": ["dashboardId"], "dashboards.unshare": ["dashboardId"], "dashboards.favorite": ["dashboardId"], "dashboards.unfavorite": ["dashboardId"], "widgets.update": ["widgetId"], "widgets.remove": ["widgetId"], "alerts.get": ["alertId"], "alerts.update": ["alertId"], "alerts.delete": ["alertId"], "alerts.mute": ["alertId"], "alerts.unmute": ["alertId"], "alerts.listSubscribers": ["alertId"], "alerts.subscribe": ["alertId"], "alerts.unsubscribe": ["alertId", "subscriptionId"], "dataSources.get": ["dataSourceId"], "dataSources.getSchema": ["dataSourceId"], "dataSources.test": ["dataSourceId"], "dataSources.pause": ["dataSourceId"], "dataSources.resume": ["dataSourceId"], "groups.rename": ["groupId"], "groups.delete": ["groupId"], "groups.listMembers": ["groupId"], "groups.addMember": ["groupId"], "groups.removeMember": ["groupId", "userId"], "groups.listDataSources": ["groupId"], "groups.setAccess": ["groupId"], "groups.removeAccess": ["groupId", "dataSourceId"], "users.get": ["userId"], "users.deletePending": ["userId"], "users.resendInvite": ["userId"], "users.sendPasswordReset": ["userId"], "users.disable": ["userId"], "users.enable": ["userId"], "snippets.update": ["snippetId"], "snippets.delete": ["snippetId"]};
+const PATHS: Partial<Record<Id, readonly string[]>> = {
+	'queries.get': ['queryId'],
+	'queries.update': ['queryId'],
+	'queries.setSchedule': ['queryId'],
+	'queries.stopSchedule': ['queryId'],
+	'queries.restore': ['queryId'],
+	'queries.archive': ['queryId'],
+	'queries.fork': ['queryId'],
+	'queries.run': ['queryId'],
+	'queries.getResult': ['queryId'],
+	'queries.favorite': ['queryId'],
+	'queries.unfavorite': ['queryId'],
+	'jobs.get': ['jobId'],
+	'jobs.cancel': ['jobId'],
+	'results.get': ['resultId'],
+	'visualizations.update': ['visualizationId'],
+	'visualizations.delete': ['visualizationId'],
+	'dashboards.get': ['dashboardId'],
+	'dashboards.update': ['dashboardId'],
+	'dashboards.restore': ['dashboardId'],
+	'dashboards.archive': ['dashboardId'],
+	'dashboards.fork': ['dashboardId'],
+	'dashboards.share': ['dashboardId'],
+	'dashboards.unshare': ['dashboardId'],
+	'dashboards.favorite': ['dashboardId'],
+	'dashboards.unfavorite': ['dashboardId'],
+	'widgets.update': ['widgetId'],
+	'widgets.remove': ['widgetId'],
+	'alerts.get': ['alertId'],
+	'alerts.update': ['alertId'],
+	'alerts.delete': ['alertId'],
+	'alerts.mute': ['alertId'],
+	'alerts.unmute': ['alertId'],
+	'alerts.listSubscribers': ['alertId'],
+	'alerts.subscribe': ['alertId'],
+	'alerts.unsubscribe': ['alertId', 'subscriptionId'],
+	'dataSources.get': ['dataSourceId'],
+	'dataSources.getSchema': ['dataSourceId'],
+	'dataSources.test': ['dataSourceId'],
+	'dataSources.pause': ['dataSourceId'],
+	'dataSources.resume': ['dataSourceId'],
+	'groups.rename': ['groupId'],
+	'groups.delete': ['groupId'],
+	'groups.listMembers': ['groupId'],
+	'groups.addMember': ['groupId'],
+	'groups.removeMember': ['groupId', 'userId'],
+	'groups.listDataSources': ['groupId'],
+	'groups.setAccess': ['groupId'],
+	'groups.removeAccess': ['groupId', 'dataSourceId'],
+	'users.get': ['userId'],
+	'users.deletePending': ['userId'],
+	'users.resendInvite': ['userId'],
+	'users.sendPasswordReset': ['userId'],
+	'users.disable': ['userId'],
+	'users.enable': ['userId'],
+	'snippets.update': ['snippetId'],
+	'snippets.delete': ['snippetId'],
+};

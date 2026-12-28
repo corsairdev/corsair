@@ -97,12 +97,17 @@ export function redash<const T extends RedashPluginOptions>(
 			const fallback =
 				ctx.tenantId === 'default' && ctx.hasExplicitAccount === false;
 			if (source !== 'endpoint') return '';
-			const stored = {baseUrl: await storedValue(() => ctx.keys?.get_base_url?.()), key: await storedValue(() => ctx.keys?.get_api_key?.())};
+			const stored = {
+				baseUrl: await storedValue(() => ctx.keys?.get_base_url?.()),
+				key: await storedValue(() => ctx.keys?.get_api_key?.()),
+			};
 			// A key belongs to one server, so options count only when nothing is stored.
 			const inline = fallback && Object.values(stored).every((value) => !value);
 			const { baseUrl, key } = inline ? options : stored;
-			if (!baseUrl || /[^!-~]/.test(baseUrl)) throw new AuthMissingError('redash', 'base_url');
-			if (!key || /[^!-~]/.test(key)) throw new AuthMissingError('redash', 'api_key');
+			if (!baseUrl || /[^!-~]/.test(baseUrl))
+				throw new AuthMissingError('redash', 'base_url');
+			if (!key || /[^!-~]/.test(key))
+				throw new AuthMissingError('redash', 'api_key');
 			return JSON.stringify({ baseUrl, key });
 		},
 	};

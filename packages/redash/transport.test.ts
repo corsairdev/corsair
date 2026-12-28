@@ -46,7 +46,9 @@ test('gives the content of a large file', async () => {
 });
 
 test('a refusal after a change has no status that says nothing has happened', () => {
-	const error = partly(refusal('things.copy', 404, 'There is no such thing.')) as Error;
+	const error = partly(
+		refusal('things.copy', 404, 'There is no such thing.'),
+	) as Error;
 	expect(error).not.toBeInstanceOf(ApiError);
 	expect(error.message).toBe(
 		'There is no such thing. An earlier step of this call went through. Check the outcome before retrying.',
