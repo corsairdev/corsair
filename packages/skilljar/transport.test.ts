@@ -54,6 +54,33 @@ test('gives the code of the API in the error and in its body', async () => {
 	mock.mockRestore();
 });
 
+test.each([
+	[408, 'write', true],
+	[503, 'write', true],
+	[408, 'read', false],
+	[422, 'write', false],
+] as const)(
+	'after a %i on a %s, says to check the outcome: %s',
+	async (status, riskLevel, said) => {
+		const mock = jest
+			.spyOn(globalThis, 'fetch')
+			.mockImplementation(async () => new Response('{}', { status }));
+		const error: Error & { body?: { message: string } } = await run(
+			id,
+			{ method: 'POST', path: '/', riskLevel, description: '' },
+			{ base: 'https://example.org', headers: {}, secrets: [] },
+			{},
+			() => ({}),
+		).then(
+			() => new Error('no failure'),
+			(error) => error,
+		);
+		for (const text of [error.message, error.body?.message])
+			expect(text?.includes('Check the outcome before retrying.')).toBe(said);
+		mock.mockRestore();
+	},
+);
+
 test('gives the content of a large file', async () => {
 	const mock = jest
 		.spyOn(globalThis, 'fetch')

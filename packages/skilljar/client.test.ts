@@ -39,6 +39,27 @@ it('sends the key as a user name without a password', async () => {
 	expect(url.href).toBe('https://api.skilljar.com/v1/domains');
 });
 
+it('takes the students as pages and as a plain list, since the reference shows both', async () => {
+	mock.mockResolvedValueOnce(
+		Response.json({
+			count: 1,
+			next: null,
+			previous: null,
+			results: [{ user }],
+		}),
+	);
+	await expect(api.students.list({})).resolves.toMatchObject({
+		count: 1,
+		results: [{ user }],
+	});
+	mock.mockResolvedValueOnce(Response.json([{ user }]));
+	await expect(api.students.list({})).resolves.toEqual({ results: [{ user }] });
+	mock.mockResolvedValueOnce(Response.json(['sam']));
+	expect((await failure(api.students.list({}))).message).toContain(
+		'does not know',
+	);
+});
+
 it('always names a page for students, because the answer has another form without one', async () => {
 	mock.mockImplementation(async () => Response.json({ results: [{ user }] }));
 	await api.students.list({ email: 'sam@example.org' });
@@ -414,19 +435,6 @@ it.each<[string, keyof typeof schemas, object]>([
 			{ group_id: 'g1', add: ['example.org', name] },
 		],
 	),
-	...(['enrollments.create', 'paths.enroll', 'plans.enroll'] as const).map(
-		(id): [string, keyof typeof schemas, object] => [
-			`${id} without a date`,
-			id,
-			{
-				...at,
-				published_course_id: 'p1',
-				published_path_id: 'h1',
-				plan_id: 'j1',
-				user: { id: 'u1' },
-			},
-		],
-	),
 	['no email domain', 'groups.updateEmailDomains', { group_id: 'g1' }],
 	[
 		'a new access code for a member',
@@ -436,6 +444,21 @@ it.each<[string, keyof typeof schemas, object]>([
 ])('refuses %s', (_, id, args) => {
 	expect(reads(id, args)).toBe(false);
 });
+
+it.each([
+	['enrollments.create', { published_course_id: 'p1' }],
+	['paths.enroll', { published_path_id: 'h1' }],
+	['plans.enroll', { plan_id: 'j1' }],
+] as const)(
+	'refuses %s without a date, and takes the same with one',
+	(id, to) => {
+		const args = { ...at, ...to, user: { id: 'u1' } };
+		expect(reads(id, args)).toBe(false);
+		expect(reads(id, { ...args, enrolled_at: '2027-01-15T09:00:00Z' })).toBe(
+			true,
+		);
+	},
+);
 
 it.each([
 	[401, 'the API key was not accepted'],

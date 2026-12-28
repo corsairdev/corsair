@@ -223,7 +223,8 @@ it('accepts every example in the API reference', () => {
 });
 
 it('takes its own parsed input again, as the adapters for agents send it', () => {
-	const inputs: [string, z.ZodType, unknown][] = [
+	// Arguments differ per operation.
+	const inputs: [string, z.ZodType, Raw][] = [
 		...every.map((c) => [c.id, c.args] as const),
 		...examples.flatMap((e) =>
 			'input' in e ? [[e.id, e.input] as const] : [],

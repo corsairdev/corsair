@@ -99,5 +99,7 @@ export async function send(
 			'Skilljar accepted members.addMany, but its reply has a shape this operation does not know. Look with members.list before you add them again.',
 		);
 	}
+	// The reference shows pages in its text and a plain list in its schema.
+	if (id === 'students.list' && Array.isArray(reply)) return { results: reply };
 	return PRIVATE[id] ? without(reply, PRIVATE[id]) : reply;
 }
