@@ -786,6 +786,7 @@ export const BaseProviders = [
 	'harvest',
 	'harvestapi',
 	'hashnode',
+	'hasura',
 	'haveibeenpwned',
 	'headout',
 	'healthchecks',
@@ -2786,6 +2787,7 @@ export const ProviderDisplayNames = {
 	harvest: 'Harvest',
 	harvestapi: 'HarvestAPI',
 	hashnode: 'Hashnode',
+	hasura: 'Hasura',
 	haveibeenpwned: 'Have I Been Pwned',
 	headout: 'Headout',
 	healthchecks: 'Healthchecks.io',
@@ -4793,6 +4795,7 @@ export type AllProviders =
 	| 'harvest'
 	| 'harvestapi'
 	| 'hashnode'
+	| 'hasura'
 	| 'haveibeenpwned'
 	| 'headout'
 	| 'healthchecks'

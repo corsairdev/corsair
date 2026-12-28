@@ -1,0 +1,248 @@
+---
+title: "Hasura API: Tables"
+sidebarTitle: "Tables"
+description: "Hasura API reference for Tables: 4 `hasura.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Hasura API reference](/plugins/hasura/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`tables.get`
+
+Shows a table: columns with type, primary key, foreign keys, relationships, and which role may do what with which rows.
+
+**Risk:** `read`
+
+```ts
+await corsair.hasura.api.tables.get({
+	table: { schema: 'shop', name: 'article' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `source` | `string` | No | Name of the database in Hasura, from sources.list. Left out, default |
+| `table` | `object \| string` | Yes | The table or view, such as &#123;"schema":"shop","name":"article"&#125;. Without a schema, public |
+
+<AccordionGroup>
+<Accordion title="table full type">
+
+```text
+{
+  schema: string,
+  name: string
+} | string
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `schema` | `string` | Yes | — |
+| `name` | `string` | Yes | — |
+| `tracked` | `boolean` | Yes | — |
+| `columns` | `object[]` | Yes | — |
+| `primary_key` | `string[]` | Yes | — |
+| `foreign_keys` | `object[]` | Yes | — |
+| `relationships` | `object[]` | Yes | — |
+| `permissions` | `object[]` | Yes | — |
+| `event_triggers` | `string[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="columns full type">
+
+```text
+{
+  name: string,
+  type?: string | number | null,
+  nullable?: boolean | number | string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="foreign_keys full type">
+
+```text
+{
+  columns: Record<string, string>,
+  to: {
+    schema: string,
+    name: string
+  }
+}[]
+```
+</Accordion>
+
+<Accordion title="relationships full type">
+
+```text
+{
+  name: string,
+  kind: string
+}[]
+```
+</Accordion>
+
+<Accordion title="permissions full type">
+
+```text
+{
+  role: string,
+  action: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`tables.list`
+
+Lists the tables and views of a Postgres database. tracked says whether Hasura offers a table in its APIs.
+
+**Risk:** `read`
+
+```ts
+await corsair.hasura.api.tables.list({ search: 'article' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `source` | `string` | No | Name of the database in Hasura, from sources.list. Left out, default |
+| `tracked` | `boolean` | No | true for tables Hasura offers, false for the others |
+| `search` | `string` | No | Only tables with this text in the name |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tables` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="tables full type">
+
+```text
+{
+  schema: string,
+  name: string,
+  tracked: boolean
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## track
+
+`tables.track`
+
+Offers up to 100 tables or views in the APIs of Hasura, all or none. Only administrators can use them until permissions.set.
+
+**Risk:** `write`
+
+```ts
+await corsair.hasura.api.tables.track({
+	tables: [{ schema: 'shop', name: 'article' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `source` | `string` | No | Name of the database in Hasura, from sources.list. Left out, default |
+| `tables` | `object[]` | Yes | The tables or views |
+
+<AccordionGroup>
+<Accordion title="tables full type">
+
+```text
+(
+  {
+    schema: string,
+    name: string
+  } | string
+)[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `done` | `true` | Yes | — |
+
+
+
+---
+
+## untrack
+
+`tables.untrack`
+
+Takes a table out of the APIs of Hasura, with its permissions, relationships and event triggers, for good. Apps that use it break. The table and its rows stay in the database.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.hasura.api.tables.untrack({
+	table: { schema: 'shop', name: 'article' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `source` | `string` | No | Name of the database in Hasura, from sources.list. Left out, default |
+| `table` | `object \| string` | Yes | The table or view, such as &#123;"schema":"shop","name":"article"&#125;. Without a schema, public |
+| `cascade` | `boolean` | No | true also removes what depends on it, such as relationships and permissions of other tables that use it. Left out, Hasura refuses when there is any |
+
+<AccordionGroup>
+<Accordion title="table full type">
+
+```text
+{
+  schema: string,
+  name: string
+} | string
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `deleted` | `true` | Yes | — |
+
+
+
+---
+
