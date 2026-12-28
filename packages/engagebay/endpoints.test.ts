@@ -393,6 +393,11 @@ it('does not take a reply for done that contradicts the change', async () => {
 		);
 	}
 	// The same value in another form, or not shown at all, is no contradiction.
+	const tagged = await change(
+		{ name: '[Premium] Widget' },
+		{ name: '[Basic] Widget' },
+	).catch((e) => e);
+	expect(tagged.message).toContain('now shows another name');
 	const right: Json[] = [{ price: 100, name: ' new' }, { price: '100.00' }, {}];
 	for (const reply of right)
 		await expect(
@@ -434,6 +439,22 @@ it('compares the milestones and properties that were asked for', async () => {
 		expect((await tracks(reply)).message).toContain(
 			'now shows another ' + other + '. Look',
 		);
+	// Two names that read the same when they are only put in a row.
+	const commas = [
+		stage('a'),
+		{ ...stage('b'), labelActualName: 'a_Actual,a_Actual' },
+	];
+	answer(
+		track,
+		Response.json({
+			...(track.response as Json),
+			name: body.name!,
+			milestones: [...commas].reverse(),
+		}),
+	);
+	await expect(
+		call(track.id, { body: { ...body, milestones: commas } }),
+	).rejects.toThrow('order of milestones');
 	expect(
 		await tracks([
 			stage('New', { probability: '0.50', color: '#e2e0e0' }),
@@ -505,6 +526,10 @@ it('compares the milestones and properties that were asked for', async () => {
 			[{ name: 'start', value: '1816992000' }],
 		],
 		[
+			[{ name: 'address', value: '{"city":"Rome","zip":"1"}' }],
+			[{ name: 'address', value: '{"zip":"1","city":"Rome"}' }],
+		],
+		[
 			[second],
 			[{ ...second, subtype: 'primary', value: 'jo@acme.test' }, second],
 		],
@@ -537,6 +562,8 @@ it('takes a change without a documented reply for done, but not other words', as
 			expect(await call(c.id, c.args)).toBeNull();
 		}
 	mock().mockResolvedValueOnce(Response.json({ id: 5 }));
+	expect(await call(plain.id, plain.args)).toBeNull();
+	mock().mockResolvedValueOnce(Response.json({ id: 5, errors: {} }));
 	expect(await call(plain.id, plain.args)).toBeNull();
 	for (const c of [record, plain]) {
 		mock().mockResolvedValueOnce(
@@ -806,15 +833,22 @@ it('keeps the status and the wait of an error whose text breaks off', async () =
 	expect(error.message).not.toContain('private');
 });
 it('names the refused fields and keeps their messages out', async () => {
+	const c = cases.find(
+		(x) => x.args.body && !Array.isArray(x.args.body) && !x.before,
+	)!;
+	const [name] = Object.keys(c.args.body as Json);
+	// Sam_Doe is no field of ours, so it can be a customer's.
+	const fields = {
+		['4.' + name]: ['private'],
+		Sam_Doe: [],
+		['Sam_Doe.' + name]: [],
+	};
 	mock().mockResolvedValueOnce(
-		Response.json(
-			{ error: { fields: { 'items.4.name': ['private'], 'a b': [] } } },
-			{ status: 422 },
-		),
+		Response.json({ error: { fields } }, { status: 422 }),
 	);
-	const { message } = await refusal(byRisk('destructive'));
-	expect(message).toContain('Fields: items.4.name.');
-	expect(message).not.toContain('private');
+	const { message } = await refusal(c);
+	expect(message).toContain('Fields: 4.' + name + '.');
+	expect(message).not.toMatch(/private|Sam_Doe/);
 });
 it('does not take an empty answer or a refused token for a working sign-in', async () => {
 	const check = cases.find((c) => c.id === 'users.getProfile')!;
@@ -888,18 +922,22 @@ it('takes only the documented answer to a change for done', async () => {
 			'{"id":1,"message":"Not saved"}',
 			...['false', '0', '"Failed"', '["x"]'],
 		];
-		// Beside the record that the reference shows, a refusal counts as well.
+		// Beside the record that the reference shows, a refusal counts as well. Without an
+		// error in them, the same fields refuse nothing.
 		if (
 			c.response &&
 			typeof c.response === 'object' &&
 			!Array.isArray(c.response)
-		)
+		) {
 			for (const no of [
 				{ errors: ['private'] },
 				{ success: 'false' },
 				{ success: true, errors: { name: 'private' } },
 			])
 				words.push(JSON.stringify({ ...c.response, ...no }));
+			answer(c, Response.json({ ...c.response, errors: {}, error: '' }));
+			await expect(call(c.id, c.args)).resolves.toBeDefined();
+		}
 		if (empty) words.push('{"id":0}');
 		else if (!mayBeEmpty) words.push('{}');
 		for (const body of words) {

@@ -3,7 +3,10 @@ import { ApiError } from 'corsair/http';
 import { z } from 'zod';
 import type { Route } from './endpoints/routes';
 import { routes } from './endpoints/routes';
-import { engagebayEndpointOutputSchemas as outputs } from './endpoints/types';
+import {
+	engagebayEndpointInputSchemas as inputs,
+	engagebayEndpointOutputSchemas as outputs,
+} from './endpoints/types';
 
 // What a caller or the vendor sent, before a schema has checked it.
 export type Unchecked = unknown;
@@ -79,10 +82,19 @@ function errorCode(value: Unchecked): Unchecked {
 	return 'code' in value ? value.code : undefined;
 }
 
-// Which fields were refused. Their names come from the reference. The messages
-// beside them can repeat customer data, so they stay out.
-function refusedFields(value: Unchecked) {
+// Only names from the schema are shown. A key that someone chose, such as a phone
+// number in a list of custom fields, stays out of every error.
+export const isOurs = (schema: z.ZodType) => {
+	const names = JSON.stringify(
+		z.toJSONSchema(schema, { io: 'input', unrepresentable: 'any' }),
+	);
+	return (name: PropertyKey) => names.includes(JSON.stringify(name) + ':');
+};
+// Which fields were refused. The messages beside them can repeat customer data, so they
+// stay out.
+function refusedFields(value: Unchecked, id: Id) {
 	if (!value || typeof value !== 'object') return '';
+	const ours = isOurs(inputs[id]);
 	const inner = 'error' in value ? value.error : undefined;
 	const all: Record<string, Unchecked> = {
 		...value,
@@ -95,7 +107,9 @@ function refusedFields(value: Unchecked) {
 		)
 		// The filter above leaves objects only, which TypeScript can't carry over.
 		.flatMap((group) => Object.keys(group as object))
-		.filter((name) => /^[\w.]{1,80}$/.test(name));
+		.filter((name) =>
+			name.split('.').every((part) => /^\d+$/.test(part) || ours(part)),
+		);
 	return names.length ? '. Fields: ' + names.slice(0, 8).join(', ') : '';
 }
 // The vendor's code or sentence picks one of these. It is never passed on itself.
@@ -107,6 +121,10 @@ const hints: [RegExp, string][] = [
 const hint = (value: Unchecked) =>
 	hints.find(([pattern]) => pattern.test(JSON.stringify(value) ?? ''))?.[1];
 
+const filled = (value: Unchecked) =>
+	value && typeof value === 'object'
+		? Object.keys(value).length > 0
+		: Boolean(value);
 const REFUSAL = ['success', 'status', 'error', 'errors', 'code', 'message'];
 // A 200 can still hold a refusal: success is false, or there is nothing but an
 // error in it. An error beside a record belongs to that record.
@@ -114,10 +132,9 @@ function saysNo(value: Unchecked, empty = false) {
 	if (!value || typeof value !== 'object' || Array.isArray(value)) return false;
 	if ('success' in value && typeof value.success === 'boolean')
 		return !value.success;
-	const errors = 'errors' in value ? value.errors : undefined;
-	const failed =
-		('error' in value && Boolean(value.error)) ||
-		(Array.isArray(errors) ? errors.length > 0 : Boolean(errors));
+	const failed = ['error', 'errors'].some((name) =>
+		filled(fieldOf(value, name)),
+	);
 	return (
 		failed && (empty || Object.keys(value).every((k) => REFUSAL.includes(k)))
 	);
@@ -131,10 +148,6 @@ const saysSuccess = (value: Unchecked) =>
 const REFUSED = /^(error|fail\w*|denied|rejected|refused|invalid)$/i;
 const DENIES =
 	/\b(not|nothing|never|cannot|unable|unsuccess\w*|fail\w*|errors?|denied|rejected|refused|invalid)\b|n['\u2019]t\b/i;
-const filled = (value: Unchecked) =>
-	value && typeof value === 'object'
-		? Object.keys(value).length > 0
-		: Boolean(value);
 // A refusal can stand beside the record: {"id":1,"status":"FAILED"}, {"id":1,"message":"Not
 // saved"}, {"id":1,"errors":["..."]} or {"id":1,"success":"false"}.
 const denies = (value: Unchecked) =>
@@ -170,13 +183,25 @@ function saysDone(value: Unchecked, route: Route) {
 }
 // Numbers, switches and short words come back as they went out. Times, addresses, phone
 // numbers, JSON and HTML can change their form on the way, so they prove nothing.
-const LOOSE = /[<>&]|:\/\/|\d[-/]\d|^\s*[{[]|^(?=.*[\s()+-])[\d\s()+.-]{7,}$/;
+const LOOSE = /[<>&]|:\/\/|\d[-/]\d|^(?=.*[\s()+-])[\d\s()+.-]{7,}$/;
+const isJson = (text: string) => {
+	if (!/^\s*[{[]/.test(text)) return false;
+	try {
+		JSON.parse(text);
+		return true;
+	} catch {
+		return false;
+	}
+};
 const comparable = (name: string, value: Unchecked) =>
 	// EngageBay sets the last three by rules of its own.
 	!/(^|_)(time|date)s?$|^(score|is_due|requester_name)$/.test(name) &&
 	(typeof value === 'number' ||
 		typeof value === 'boolean' ||
-		(typeof value === 'string' && /\S/.test(value) && !LOOSE.test(value)));
+		(typeof value === 'string' &&
+			/\S/.test(value) &&
+			!LOOSE.test(value) &&
+			!isJson(value)));
 const plain = (value: Unchecked) => {
 	const text = String(typeof value === 'boolean' ? Number(value) : value)
 		.trim()
@@ -297,7 +322,7 @@ async function readBody(response: Response) {
 
 export async function send(
 	key: string,
-	id: string,
+	id: Id,
 	args: Fields,
 	route: Route,
 	// The reply's shape depends on the operation, which checks it.
@@ -437,7 +462,7 @@ export async function send(
 				' with a refusal' +
 				(why ? ': ' + why : '') +
 				shortCode(errorCode(value), key) +
-				refusedFields(value) +
+				refusedFields(value, id) +
 				'.' +
 				warning,
 		);
@@ -458,7 +483,7 @@ export async function send(
 					reasons[status] ??
 					(status >= 500 ? 'Service unavailable' : 'Request refused')) +
 				shortCode(errorCode(value), key) +
-				refusedFields(value) +
+				refusedFields(value, id) +
 				'.' +
 				(status >= 500 || status === 408 ? warning : ''),
 			{ method: route.method, retryAfter: retryAfter(response.headers) },
@@ -559,7 +584,8 @@ function text(value: Unchecked) {
 	const list = (Array.isArray(value) ? value : [value ?? '']).map((item) =>
 		String(fieldOf(item, 'labelActualName') ?? item),
 	);
-	return list.sort().join(' ');
+	// As JSON, so that no name can be taken for two.
+	return list.some(Boolean) ? JSON.stringify(list.sort()) : '';
 }
 // Milestones go by the key that deals keep, custom and other properties by their name. One
 // name can be there twice, such as a second email.
@@ -596,7 +622,8 @@ function otherRows(sent: Unchecked, result: Unchecked) {
 				.map(keyOf)
 				.filter((key) => (i ? wanted : got).some((row) => keyOf(row) === key)),
 		);
-		return name === 'milestones' && String(before) !== String(after)
+		return name === 'milestones' &&
+			JSON.stringify(before) !== JSON.stringify(after)
 			? ['order of milestones']
 			: [];
 	});

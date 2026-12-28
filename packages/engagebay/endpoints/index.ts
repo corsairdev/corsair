@@ -1,6 +1,6 @@
 import type { CorsairEndpoint } from 'corsair/core';
-import { z } from 'zod';
-import { notSent, sendAuthorized, unclear } from '../client';
+import type { z } from 'zod';
+import { isOurs, notSent, sendAuthorized, unclear } from '../client';
 import type { EngagebayContext } from '../index';
 import type { Route } from './routes';
 import { routes } from './routes';
@@ -13,14 +13,6 @@ type Id = keyof typeof routes;
 type Input<K extends Id> = z.input<(typeof inputs)[K]>;
 type Output<K extends Id> = z.output<(typeof outputs)[K]>;
 
-// Only names from the schema are shown. A key that someone chose, such as a phone
-// number in a list of custom fields, becomes *.
-const isOurs = (schema: z.ZodType) => {
-	const names = JSON.stringify(
-		z.toJSONSchema(schema, { io: 'input', unrepresentable: 'any' }),
-	);
-	return (name: PropertyKey) => names.includes(JSON.stringify(name) + ':');
-};
 const place = (schema: z.ZodType, issue?: { path: PropertyKey[] }) => {
 	const ours = isOurs(schema);
 	return (
