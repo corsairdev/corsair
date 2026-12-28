@@ -3,6 +3,10 @@ import { z } from 'zod';
 import { send } from '../client';
 import type { OpenAlexContext } from '../index';
 
+/** The fields to ask for, always with the id, which the output schemas need. */
+const withId = (fields: string) =>
+	[...new Set(['id', ...fields.split(',').map((f) => f.trim())])].join(',');
+
 function operation<
 	// Only the schema supplied by the individual operation knows the field types.
 	I extends z.ZodType<Record<string, unknown>>,
@@ -30,7 +34,13 @@ function operation<
 				`Invalid OpenAlex ${id} ${String(field ?? 'input')}: ${detail}`,
 			);
 		}
-		const response = await send(ctx.key, method, path, parsed.data);
+		const { select: fields, ...args } = parsed.data;
+		const response = await send(
+			ctx.key,
+			method,
+			path,
+			typeof fields === 'string' ? { ...args, select: withId(fields) } : args,
+		);
 		const result = output.safeParse(response);
 		if (!result.success) throw new Error(`Invalid OpenAlex ${id} response`);
 		return result.data;
@@ -38,14 +48,10 @@ function operation<
 	return { endpoint, input, output, description, riskLevel: 'read' as const };
 }
 
-// A whole work is about 20 KB. The id always comes back, since the output schema needs it.
+// A whole work is about 20 KB.
 const select = z
 	.string()
 	.regex(/^\s*[a-z_]+(\s*,\s*[a-z_]+)*\s*$/, 'use field names with commas')
-	.transform((fields) => [
-		...new Set(['id', ...fields.split(',').map((f) => f.trim())]),
-	])
-	.transform((fields) => fields.join(','))
 	.describe(
 		'Fields to return, such as title,publication_year,cited_by_count,doi. Without it a record comes whole, about 20 KB for a work.',
 	)

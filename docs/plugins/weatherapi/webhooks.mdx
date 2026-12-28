@@ -36,7 +36,8 @@ export async function POST(request: Request) {
     if (!result.plugin) {
         return Response.json({ success: false }, { status: 404 });
     }
-    // Preserve explicit refusals such as 401. A refusal without a status defaults to 400.
+    // A refusal (bad signature) carries no status and answers 400; a handler
+    // that threw comes back with 500, so the sender retries it.
     const status =
         result.response?.success === false ? (result.response.statusCode ?? 400) : 200;
     return Response.json(result.response ?? { success: true }, {
@@ -85,9 +86,6 @@ weatherapi({
     webhookHooks: {
         weather: {
             alert: {
-                before(ctx, args) {
-                    return { ctx, args };
-                },
                 after(ctx, response) {
                 },
             },
@@ -133,9 +131,6 @@ weatherapi({
     webhookHooks: {
         weather: {
             cleared: {
-                before(ctx, args) {
-                    return { ctx, args };
-                },
                 after(ctx, response) {
                 },
             },
@@ -181,9 +176,6 @@ weatherapi({
     webhookHooks: {
         weather: {
             condition: {
-                before(ctx, args) {
-                    return { ctx, args };
-                },
                 after(ctx, response) {
                 },
             },
@@ -229,9 +221,6 @@ weatherapi({
     webhookHooks: {
         weather: {
             ping: {
-                before(ctx, args) {
-                    return { ctx, args };
-                },
                 after(ctx, response) {
                 },
             },
@@ -241,4 +230,3 @@ weatherapi({
 ```
 
 ---
-

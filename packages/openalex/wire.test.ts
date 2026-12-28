@@ -1,5 +1,6 @@
 import { createCorsair } from 'corsair/core';
-import { openalex } from './index';
+import { z } from 'zod';
+import { openalex, openalexEndpointInputSchemas } from './index';
 
 const key = 'mock +/?&';
 const api = createCorsair({ plugins: [openalex({ key })] }).openalex.api;
@@ -468,4 +469,11 @@ it('asks only for the selected fields, always with the id', async () => {
 		/use field names with commas/,
 	);
 	expect(wire).toHaveBeenCalledTimes(2);
+});
+
+it('takes select as plain text, so a form can offer it as a field', () => {
+	const input = z.toJSONSchema(openalexEndpointInputSchemas['works.list'], {
+		io: 'output',
+	});
+	expect(input.properties?.select).toMatchObject({ type: 'string' });
 });
