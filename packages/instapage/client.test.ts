@@ -363,6 +363,30 @@ it.each([
 		'could not be read',
 	],
 	[
+		'a result without its page',
+		() => api.pages.changeUrl(own),
+		[found([{}])],
+		'could not be read',
+	],
+	[
+		'a page without its state',
+		() => api.pages.publish(own),
+		[now({ publishStatus: undefined })],
+		'could not be read',
+	],
+	[
+		'a page that could be planned',
+		() => api.pages.updateContent({ ...page, content }),
+		[now({ isScheduled: undefined })],
+		'could not be read',
+	],
+	[
+		'another page than asked for',
+		() => api.pages.updateContent({ ...page, content }),
+		[now({ id: 5 })],
+		'could not be read',
+	],
+	[
 		'a search that fails',
 		() => api.pages.changeUrl(own),
 		[new Response('busy', { status: 503 })],
@@ -513,3 +537,30 @@ it('takes an error with a good status for no success', async () => {
 	expect(preview.message).toContain('the answer reports an error');
 	expect(preview.message).not.toContain('private');
 });
+
+it.each([
+	[
+		'https://127.0.0.7/private/offer.png',
+		'The file could not be read. Give a public https address',
+	],
+	[
+		'http://private.example.org/offer.png',
+		'The file could not be read. Give a public https address',
+	],
+	[
+		{ base64: 'A'.repeat(4) + 'private!' },
+		'The file could not be read. Give a public https address',
+	],
+])(
+	'sends nothing for a file it cannot read, whose address is not repeated',
+	async (file, words) => {
+		const error = await failure(
+			api.images.upload({ workspaceId: 7068, folderId: 'upload', image: file }),
+		);
+		expect(error.message).toContain(words);
+		expect(error.message).toContain('Nothing was changed.');
+		expect(error.message).not.toMatch(/private|127/);
+		expect(error).toHaveProperty('status', 400);
+		expect(mock).not.toHaveBeenCalled();
+	},
+);

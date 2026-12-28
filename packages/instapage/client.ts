@@ -96,6 +96,23 @@ const read = async (
 	args: Args,
 ) => Object(await run(id, routes[id], account, args, problem));
 
+/** An answer that doesn't show what is asked must not pass for a safe one. */
+const unread = (what: string) =>
+	notSent(`The answer about ${what} could not be read. Nothing was changed.`);
+
+/** The page as it is now. */
+async function present(account: Target, args: Args) {
+	const { data } = await read('pages.get', account, args);
+	const { id, publishStatus, isScheduled } = Object(data);
+	if (
+		String(id) !== String(args.pageId) ||
+		typeof publishStatus !== 'string' ||
+		typeof isScheduled !== 'boolean'
+	)
+		throw unread('this page');
+	return { publishStatus, isScheduled };
+}
+
 /** In Instapage, publishing at an address in use takes the page that has it offline. */
 async function freeAddress(account: Target, { pageId, targetUrl }: Args) {
 	if (targetUrl === undefined) return;
@@ -109,10 +126,11 @@ async function freeAddress(account: Target, { pageId, targetUrl }: Args) {
 			url: targetUrl,
 			page,
 		});
-		if (!Array.isArray(data))
-			throw notSent(
-				'The answer about other pages at this address could not be read. Nothing was changed.',
-			);
+		if (
+			!Array.isArray(data) ||
+			data.some((one) => Object(one).id === undefined)
+		)
+			throw unread('other pages at this address');
 		if (
 			data.some(
 				(one) =>
@@ -133,9 +151,9 @@ const CHECKS: Partial<
 	Record<Id, (account: Target, args: Args) => Promise<void>>
 > = {
 	async 'pages.publish'(account, args) {
-		const { data } = await read('pages.get', account, args);
+		const { publishStatus } = await present(account, args);
 		// published and publishedHasChanges are both live.
-		if (/^published/.test(String(Object(data).publishStatus)))
+		if (publishStatus.startsWith('published'))
 			throw notSent(
 				'This page is live already. pages.changeUrl brings its newest version live: give it the present address, which is url in pages.get. Nothing was changed.',
 			);
@@ -143,8 +161,7 @@ const CHECKS: Partial<
 	},
 	'pages.changeUrl': freeAddress,
 	async 'pages.updateContent'(account, args) {
-		const { data } = await read('pages.get', account, args);
-		if (Object(data).isScheduled === true)
+		if ((await present(account, args)).isScheduled)
 			throw notSent(
 				'A publishing of this page is planned, and it could bring this version live. Save it after that, or cancel the plan in Instapage first. Nothing was changed.',
 			);
