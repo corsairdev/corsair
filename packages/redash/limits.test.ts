@@ -38,11 +38,7 @@ it('waits as told, then answers', async () => {
 			new Response(null, { status: 429, headers: { 'Retry-After': '0' } }),
 		)
 		.mockResolvedValueOnce(new Response(null, { status: 404 }));
-	const app = createCorsair({
-		plugins: [
-			redash({ baseUrl: 'https://redash.example.org', key: 'fixture' }),
-		],
-	});
+	const app = createCorsair({ plugins: [redash({ baseUrl: 'https://redash.example.org', key: 'fixture' })] });
 	await expect(app.redash.api.account.get({})).rejects.toMatchObject({
 		status: 404,
 	});

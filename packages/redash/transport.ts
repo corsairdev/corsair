@@ -63,13 +63,7 @@ export const refusal = (
 ) =>
 	new ApiError(
 		{ method, url: id },
-		{
-			url: id,
-			ok: false,
-			status,
-			statusText: 'Request failed',
-			body: { message },
-		},
+		{ url: id, ok: false, status, statusText: 'Request failed', body: { message } },
 		message,
 		{ retryAfter: wait },
 	);
@@ -151,7 +145,8 @@ function refused(route: Route, data: Raw) {
 	return (
 		success === false ||
 		(!route.mixed &&
-			(ok === false || Boolean(error || Object.keys(Object(errors)).length)))
+			(ok === false ||
+				Boolean(error || Object.keys(Object(errors)).length)))
 	);
 }
 
@@ -274,7 +269,8 @@ export async function run(
 	const body = route.body
 		? await encode(route, args, used, headers)
 		: undefined;
-	const warning = route.riskLevel === 'read' ? '' : AGAIN;
+	const warning =
+		route.riskLevel === 'read' ? '' : AGAIN;
 	let response: Response;
 	try {
 		response = await fetch(url, {
@@ -310,12 +306,9 @@ export async function run(
 	};
 	if (!response.ok) {
 		const body = await read(response, MB).catch(() => Buffer.alloc(0));
-		const {
-			code,
-			fields,
-			text,
-			status: meant = status,
-		} = explain(parse(body.toString('utf8')));
+		const { code, fields, text, status: meant = status } = explain(
+			parse(body.toString('utf8')),
+		);
 		const words =
 			text ??
 			WORDS[status] ??
@@ -356,10 +349,11 @@ export async function run(
 		if (type === 'application/json' && !filename(response))
 			checked(parse(bytes.toString('utf8')));
 		if (!bytes.length) throw new Error(`Redash ${id}: the file is empty.`);
-		return toFileOutput(bytes, type || 'application/octet-stream', {
-			filename: filename(response),
-			maxBytes: 100 * MB,
-		});
+		return toFileOutput(
+			bytes,
+			type || 'application/octet-stream',
+			{ filename: filename(response), maxBytes: 100 * MB },
+		);
 	}
 	const text = bytes.toString('utf8');
 	if (route.reply === 'text') {

@@ -8,8 +8,7 @@ export function gridOf(version: Raw) {
 }
 
 type Place = { column?: number; row?: number; width?: number; height?: number };
-const whole = (value: Raw) =>
-	Number.isInteger(value) ? Number(value) : undefined;
+const whole = (value: Raw) => (Number.isInteger(value) ? Number(value) : undefined);
 
 /** Where a widget is, counted in twelfths. A place nobody chose yet is left out. */
 // Settings of a widget as Redash keeps them. Any part can be missing.
@@ -20,12 +19,7 @@ export function position(options: Raw, columns: number): Place {
 		const found = whole(value);
 		return found === undefined ? undefined : found * scale;
 	};
-	return {
-		column: wide(col),
-		row: whole(row),
-		width: wide(sizeX),
-		height: whole(sizeY),
-	};
+	return { column: wide(col), row: whole(row), width: wide(sizeX), height: whole(sizeY) };
 }
 
 /** Sizes Redash gives a new widget, by the type of its visualization. */
@@ -40,12 +34,7 @@ const SIZES: Record<string, [number, number]> = {
 
 /** The place as Redash keeps it. Without a wish it is the first free one, from the top. */
 // What people asked for, and the settings of the widgets that are there.
-export function size(
-	wish: Record<string, Raw>,
-	columns: number,
-	others: readonly Raw[],
-	type: string,
-) {
+export function size(wish: Record<string, Raw>, columns: number, others: readonly Raw[], type: string) {
 	const scale = WIDE / columns;
 	const [usual, tall] = SIZES[type] ?? [6, 8];
 	const width = whole(wish.width) ?? usual;
@@ -54,14 +43,8 @@ export function size(
 	if (column === undefined) {
 		const bottoms = Array<number>(WIDE).fill(0);
 		for (const other of others) {
-			const {
-				column: left = 0,
-				row: top = 0,
-				width: w = WIDE / 2,
-				height: h = 3,
-			} = position(other, columns);
-			for (let i = left; i < Math.min(left + w, WIDE); i++)
-				bottoms[i] = Math.max(bottoms[i]!, top + h);
+			const { column: left = 0, row: top = 0, width: w = WIDE / 2, height: h = 3 } = position(other, columns);
+			for (let i = left; i < Math.min(left + w, WIDE); i++) bottoms[i] = Math.max(bottoms[i]!, top + h);
 		}
 		let best = { column: 0, row: Number.POSITIVE_INFINITY };
 		for (let i = 0; i + width <= WIDE; i += scale) {
