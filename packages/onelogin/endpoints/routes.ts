@@ -583,7 +583,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description:
-			'Replace an app rule. OneLogin needs all of it each time, so read it first and send it back whole. Rules only run when a person changes or when somebody reapplies the mappings in OneLogin, not at once.',
+			'Replace an app rule. OneLogin needs all of it each time, so read it right before and send it back whole: what somebody else changed since then is overwritten. Rules only run when a person changes or when somebody reapplies the mappings in OneLogin, not at once.',
 		scopes: 'Manage All',
 		tells: ['id'],
 	},
@@ -680,7 +680,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description:
-			'Replace a user mapping. OneLogin needs all of it each time, so read it first and send it back whole. It can give or take roles, change the group and, with set_status, suspend everybody it fits, admins too. A mapping runs when a person is created or changed, or when somebody chooses Reapply Mappings in OneLogin, even weeks later. Do not switch off one that is on to test a change: people can lose what it gave them, and OneLogin does not document when. Test a copy that is off with mappings.test, then update this one. An app with provisioning can suspend or delete the account of the person there too, as its settings in OneLogin say.',
+			'Replace a user mapping. OneLogin needs all of it each time, so read it right before and send it back whole: what somebody else changed since then is overwritten. It can give or take roles, change the group and, with set_status, suspend everybody it fits, admins too. A mapping runs when a person is created or changed, or when somebody chooses Reapply Mappings in OneLogin, even weeks later. Do not switch off one that is on to test a change: people can lose what it gave them, and OneLogin does not document when. Test a copy that is off with mappings.test, then update this one. An app with provisioning can suspend or delete the account of the person there too, as its settings in OneLogin say.',
 		scopes: 'Manage All',
 		tells: ['id'],
 	},
