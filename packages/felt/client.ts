@@ -112,14 +112,47 @@ const NAMES = [
 /** Replaced first, such a secret would break a name, and the patterns would miss the value behind it. */
 const inName = (secret: string) =>
 	NAMES.some((name) => name.includes(secret.toLowerCase()));
-/** A secret as it stands in a text, also in JSON inside JSON: the most escaped first, or its backslashes would stay. */
+const JWT_MARKER = '[REDACTED_JWT]';
+/** A secret as it stands in a text, in JSON inside JSON, and in an address. */
 const forms = (secret: string) => {
 	const all = [secret];
 	while (all.length < 4) {
-		all.unshift(JSON.stringify(all[0]).slice(1, -1));
+		all.push(JSON.stringify(all.at(-1)).slice(1, -1));
 	}
-	return new Set(all);
+	return [...all, encodeURIComponent(secret)];
 };
+/**
+ * Replaces all of the secrets in one pass. Where they overlap, one marker stands for all of them.
+ * The marker counts as one too, so nothing is replaced inside it.
+ * Not a RegExp: a long secret makes it too large, and the error then shows the secret.
+ */
+function withoutSecrets(text: string, secrets: readonly string[]): string {
+	if (secrets.length === 0) return text;
+	// For each place, where the longest one that begins there ends.
+	const ends = new Uint32Array(text.length);
+	for (const form of new Set([
+		'[REDACTED]',
+		JWT_MARKER,
+		...secrets.flatMap(forms),
+	])) {
+		let at = form ? text.indexOf(form) : -1;
+		while (at !== -1) {
+			ends[at] = Math.max(ends[at] ?? 0, at + form.length);
+			at = text.indexOf(form, at + form.length);
+		}
+	}
+	let shown = '';
+	let end = 0;
+	for (const [at, last] of ends.entries()) {
+		if (last === 0) continue;
+		if (at >= end)
+			shown +=
+				text.slice(end, at) +
+				(text.startsWith(JWT_MARKER, at) ? JWT_MARKER : '[REDACTED]');
+		end = Math.max(end, last);
+	}
+	return shown + text.slice(end);
+}
 
 /**
  * Redacts tokens, passwords, and sensitive strings from error messages.
@@ -141,31 +174,15 @@ export function sanitizeErrorMessage(
 		}
 	}
 
-	// Longest secrets first so longer passwords/tokens are redacted before substrings
-	secretList.sort((a, b) => b.length - a.length);
-
-	const without = (text: string, known: string[]) => {
-		let sanitized = text;
-		for (const secret of known) {
-			for (const form of [...forms(secret), encodeURIComponent(secret)]) {
-				sanitized = sanitized.split(form).join('[REDACTED]');
-			}
-		}
-		return sanitized;
-	};
-
 	// Before the patterns: these end at a space, and would leave the rest of a password.
-	const sanitized = without(
+	const sanitized = withoutSecrets(
 		message,
 		secretList.filter((secret) => !inName(secret)),
 	)
 		.replace(BEARER, 'Bearer [REDACTED]')
-		.replace(
-			/eyJ[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+/g,
-			'[REDACTED_JWT]',
-		)
+		.replace(/eyJ[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+/g, JWT_MARKER)
 		.replace(NAMED, '$1$<b>$<q>[REDACTED]$<b>$<q>');
-	return without(sanitized, secretList.filter(inName));
+	return withoutSecrets(sanitized, secretList.filter(inName));
 }
 
 /**

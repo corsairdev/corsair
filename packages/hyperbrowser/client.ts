@@ -83,36 +83,53 @@ const NAMES = [
 /** Replaced first, such a secret would break a name, and the patterns would miss the value behind it. */
 const inName = (secret: string) =>
 	NAMES.some((name) => name.includes(secret.toLowerCase()));
-/** A secret as it stands in a text, also in JSON inside JSON: the most escaped first, or its backslashes would stay. */
+/** A secret as it stands in a text, also in JSON inside JSON. */
 const forms = (secret: string) => {
 	const all = [secret];
 	while (all.length < 4) {
-		all.unshift(JSON.stringify(all[0]).slice(1, -1));
+		all.push(JSON.stringify(all.at(-1)).slice(1, -1));
 	}
-	return new Set(all);
+	return all;
 };
+/**
+ * Replaces all of the secrets in one pass. Where they overlap, one marker stands for all of them.
+ * The marker counts as one too, so nothing is replaced inside it.
+ * Not a RegExp: a long secret makes it too large, and the error then shows the secret.
+ */
+function withoutSecrets(text: string, secrets: readonly string[]): string {
+	if (secrets.length === 0) return text;
+	// For each place, where the longest one that begins there ends.
+	const ends = new Uint32Array(text.length);
+	for (const form of new Set(['[redacted]', ...secrets.flatMap(forms)])) {
+		let at = form ? text.indexOf(form) : -1;
+		while (at !== -1) {
+			ends[at] = Math.max(ends[at] ?? 0, at + form.length);
+			at = text.indexOf(form, at + form.length);
+		}
+	}
+	let shown = '';
+	let end = 0;
+	for (const [at, last] of ends.entries()) {
+		if (last === 0) continue;
+		if (at >= end) shown += text.slice(end, at) + '[redacted]';
+		end = Math.max(end, last);
+	}
+	return shown + text.slice(end);
+}
 
 function redactSecretsInString(text: string, secrets: string[]): string {
-	// The longest first, so that one that begins another does not leave its end.
-	const known = secrets
-		.filter((secret) => secret.length > 0)
-		.sort((a, b) => b.length - a.length);
-	const without = (from: string, list: string[]) =>
-		list
-			.flatMap((secret) => [...forms(secret)])
-			.reduce((rest, form) => rest.split(form).join('[redacted]'), from);
 	const patterns = (from: string) =>
 		from
 			.replace(AUTHORIZATION, '$1$<b>$<q>$<scheme>$<bare>[redacted]$<b>$<q>')
 			.replace(NAMED, '$1$<b>$<q>[redacted]$<b>$<q>');
 	const result = patterns(
-		without(
+		withoutSecrets(
 			text,
-			known.filter((secret) => !inName(secret)),
+			secrets.filter((secret) => !inName(secret)),
 		),
 	);
 	// Once more, because a scheme that lost a part of its name counts as a value.
-	return patterns(without(result, known.filter(inName)));
+	return patterns(withoutSecrets(result, secrets.filter(inName)));
 }
 
 // `unknown` because payload data can be any arbitrary JSON structure before schema validation.

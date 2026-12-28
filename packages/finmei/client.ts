@@ -69,7 +69,7 @@ export function redactSensitiveData(
 ): unknown {
 	if (data === null || data === undefined) return data;
 	if (typeof data === 'string') {
-		return redactKnownCredentialValues(data, knownCredentials);
+		return withoutSecrets(data, knownCredentials);
 	}
 	if (typeof data === 'number' || typeof data === 'boolean') return data;
 	if (Array.isArray(data)) {
@@ -87,23 +87,6 @@ export function redactSensitiveData(
 		return sanitized;
 	}
 	return data;
-}
-
-function redactKnownCredentialValues(
-	text: string,
-	knownCredentials: readonly string[],
-): string {
-	let sanitized = text;
-	for (const credential of [...new Set(knownCredentials)].sort(
-		(a, b) => b.length - a.length,
-	)) {
-		if (credential.length > 0) {
-			for (const form of forms(credential)) {
-				sanitized = sanitized.split(form).join('[REDACTED]');
-			}
-		}
-	}
-	return sanitized;
 }
 
 export class FinmeiAPIError extends Error {
@@ -199,14 +182,47 @@ const NAMES = [
 /** Replaced first, such a secret would break a name, and the patterns would miss the value behind it. */
 const inName = (secret: string) =>
 	NAMES.some((name) => name.includes(secret.toLowerCase()));
-/** A secret as it stands in a text, also in JSON inside JSON: the most escaped first, or its backslashes would stay. */
+const JWT_MARKER = '[REDACTED_JWT]';
+/** A secret as it stands in a text, also in JSON inside JSON. */
 const forms = (secret: string) => {
 	const all = [secret];
 	while (all.length < 4) {
-		all.unshift(JSON.stringify(all[0]).slice(1, -1));
+		all.push(JSON.stringify(all.at(-1)).slice(1, -1));
 	}
-	return new Set(all);
+	return all;
 };
+/**
+ * Replaces all of the secrets in one pass. Where they overlap, one marker stands for all of them.
+ * The marker counts as one too, so nothing is replaced inside it.
+ * Not a RegExp: a long secret makes it too large, and the error then shows the secret.
+ */
+function withoutSecrets(text: string, secrets: readonly string[]): string {
+	if (secrets.length === 0) return text;
+	// For each place, where the longest one that begins there ends.
+	const ends = new Uint32Array(text.length);
+	for (const form of new Set([
+		'[REDACTED]',
+		JWT_MARKER,
+		...secrets.flatMap(forms),
+	])) {
+		let at = form ? text.indexOf(form) : -1;
+		while (at !== -1) {
+			ends[at] = Math.max(ends[at] ?? 0, at + form.length);
+			at = text.indexOf(form, at + form.length);
+		}
+	}
+	let shown = '';
+	let end = 0;
+	for (const [at, last] of ends.entries()) {
+		if (last === 0) continue;
+		if (at >= end)
+			shown +=
+				text.slice(end, at) +
+				(text.startsWith(JWT_MARKER, at) ? JWT_MARKER : '[REDACTED]');
+		end = Math.max(end, last);
+	}
+	return shown + text.slice(end);
+}
 
 /**
  * Redacts tokens, passwords, and sensitive strings from error messages.
@@ -219,17 +235,14 @@ export function sanitizeErrorMessage(
 	const credentials = [...knownCredentials, ...(apiKey ? [apiKey] : [])];
 
 	// Before the patterns: these end at a space, and would leave the rest of a password.
-	const sanitized = redactKnownCredentialValues(
+	const sanitized = withoutSecrets(
 		message,
 		credentials.filter((credential) => !inName(credential)),
 	)
 		.replace(BEARER, 'Bearer [REDACTED]')
-		.replace(
-			/eyJ[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+/g,
-			'[REDACTED_JWT]',
-		)
+		.replace(/eyJ[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+/g, JWT_MARKER)
 		.replace(NAMED, '$1$<b>$<q>[REDACTED]$<b>$<q>');
-	return redactKnownCredentialValues(sanitized, credentials.filter(inName));
+	return withoutSecrets(sanitized, credentials.filter(inName));
 }
 
 // `unknown` because caught exceptions in JavaScript have no static type.

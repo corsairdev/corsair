@@ -604,3 +604,35 @@ describe.each([0, 1])(
 		);
 	},
 );
+
+it.each([
+	['one, 12 times', Array<string>(12).fill('acte')],
+	['one, 200 times', Array<string>(200).fill('acte')],
+	['all its parts', ['[red', 'reda', 'edac', 'dact', 'acte', 'cted', 'ted]']],
+])(
+	'keeps the marker whole when known secrets are in it: %s',
+	(_name, known) => {
+		const line = 'password=foo acted token: foo ';
+		for (const text of ['password=foo', line, line.repeat(5000)]) {
+			const before = process.cpuUsage();
+			const shown = hide(text, known);
+			expect(process.cpuUsage(before).user).toBeLessThan(2_000_000);
+			expect(shown.length).toBeLessThanOrEqual(
+				text.length * '[redacted]'.length,
+			);
+			expect(shown.replaceAll('[redacted]', '')).not.toMatch(/foo|[[\]]/);
+			expect(hide(shown, known)).toBe(shown);
+		}
+	},
+);
+
+it('hides known secrets that overlap, and very long ones', () => {
+	expect(hide('no 12345678 here', ['123456', '345678'])).toBe(
+		'no [redacted] here',
+	);
+	const long = 'a "long" one\n'.repeat(5000);
+	expect(hide(`no ${long} here`, [long])).toBe('no [redacted] here');
+	expect(hide(JSON.stringify({ note: long }), [long])).toBe(
+		'{"note":"[redacted]"}',
+	);
+});
