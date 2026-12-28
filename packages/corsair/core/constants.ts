@@ -473,6 +473,7 @@ export const BaseProviders = [
 	'digistore24',
 	'digitalocean',
 	'digits',
+	'directus',
 	'discord',
 	'discourse',
 	'dittofeed',
@@ -2475,6 +2476,7 @@ export const ProviderDisplayNames = {
 	digistore24: 'Digistore24',
 	digitalocean: 'DigitalOcean',
 	digits: 'Digits',
+	directus: 'Directus',
 	discord: 'Discord',
 	discourse: 'Discourse',
 	dittofeed: 'Dittofeed',
@@ -4484,6 +4486,7 @@ export type AllProviders =
 	| 'digistore24'
 	| 'digitalocean'
 	| 'digits'
+	| 'directus'
 	| 'discord'
 	| 'discourse'
 	| 'dittofeed'
