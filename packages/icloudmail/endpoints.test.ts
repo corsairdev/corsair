@@ -727,6 +727,24 @@ BEGIN:VCALENDAR
 		expect(cloud.delivered[0]?.to).toEqual(['cy@example.com']);
 	});
 
+	it("keeps code in a stranger's text as text when the answer is HTML", async () => {
+		cloud.add('INBOX', mail({ text: '<script>alert(1)</script>' }));
+		const { messages } = await api().messages.list({});
+		const messageId = messages[0]?.id as string;
+		await api().messages.reply({ messageId, html: '<b>No</b>' });
+		await api().messages.forward({
+			messageId,
+			to: 'cy@example.com',
+			html: '<b>Look</b>',
+		});
+		for (const { raw } of cloud.delivered) {
+			const html = raw.slice(raw.indexOf('Content-Type: text/html'));
+			expect(html).toContain('&lt;script&gt;alert(1)');
+			expect(html).not.toContain('<script');
+		}
+		expect(cloud.delivered).toHaveLength(2);
+	});
+
 	it('forwards with the files, or without', async () => {
 		cloud.add('INBOX', RICH);
 		const messageId = await first();
