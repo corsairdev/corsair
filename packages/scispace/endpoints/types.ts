@@ -40,7 +40,7 @@ const folderPath = z
 	.string()
 	.refine(
 		(path) => path === '/' || isPath(path.replace(/\/$/, '')),
-		'a folder starts with /, such as /Trials, and / alone is the top',
+		'a path starts with /, such as /Trials, and / alone is the top',
 	);
 
 const yearNumber = z.int().min(1800).max(2200);
@@ -163,7 +163,7 @@ const filesSource = z
 	.strictObject({
 		type: z.literal('files'),
 		paths: z
-			.array(filePath)
+			.array(folderPath)
 			.optional()
 			.describe(
 				'Your files or folders by path. A folder brings everything below it.',
@@ -502,12 +502,6 @@ const queued = z.looseObject({
 	status,
 	created_at: text,
 });
-const saved = file.extend({
-	replaced: z
-		.boolean()
-		.describe('Whether a file was at this path and lost its content.'),
-});
-
 export const scispaceEndpointOutputSchemas = {
 	'papers.search': z.looseObject({
 		data: z.array(paper).describe('Best match first.'),
@@ -561,8 +555,14 @@ export const scispaceEndpointOutputSchemas = {
 	}),
 	'files.get': file,
 	'files.download': FileOutputSchema,
-	'files.upload': saved,
-	'files.replace': saved,
+	'files.upload': file,
+	'files.replace': file.extend({
+		replaced: z
+			.boolean()
+			.describe(
+				'false when the old file went away in the meantime, so that this is a new one.',
+			),
+	}),
 	'files.move': file,
 	'files.delete': z.looseObject({
 		id: z.string(),

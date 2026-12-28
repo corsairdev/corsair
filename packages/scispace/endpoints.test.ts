@@ -2,10 +2,12 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { ApiError } from 'corsair/http';
 import type { z } from 'zod';
+import type { Raw } from './client';
 import { API_VERSION } from './client';
 import { endpointMeta } from './endpoints';
 import { errorHandlers } from './error-handlers';
 import { scispace, scispaceEndpointSchemas } from './index';
+import type { Reply } from './mock';
 import { answer, api, FILE, failure, KEY, sent } from './mock';
 
 type Id = keyof typeof scispaceEndpointSchemas;
@@ -13,8 +15,8 @@ type Id = keyof typeof scispaceEndpointSchemas;
 const examples: {
 	id: Id;
 	from: string;
-	input?: unknown;
-	output?: unknown;
+	input?: Raw;
+	output?: Raw;
 }[] = JSON.parse(readFileSync(join(__dirname, 'examples.json'), 'utf8'));
 const published = (id: Id) => {
 	const found = examples.find((e) => e.id === id && 'output' in e);
@@ -109,7 +111,7 @@ const cases = [
 	},
 ] satisfies {
 	id: Id;
-	run: () => Promise<unknown>;
+	run: () => Reply;
 	sends: string;
 	body?: object;
 	answers?: object;
@@ -156,14 +158,14 @@ it('takes every request and answer in the documentation of SciSpace', () => {
 const none = async () => {
 	throw new Error('this should have been refused');
 };
-const caught = (promise: Promise<unknown>) =>
+const caught = (promise: Reply) =>
 	promise.then(none).catch((error: Error) => error);
 
 describe('refuses before anything is sent', () => {
 	const task = (more: object) => () =>
 		// These are wrong on purpose, so the types have to let them through.
 		api.tasks.create({ input: question, ...more } as never);
-	it.each<[string, () => Promise<unknown>, string]>([
+	it.each<[string, () => Reply, string]>([
 		['a blank query', () => api.papers.search({ query: '  ' }), 'query'],
 		[
 			'closed papers only, which SciSpace cannot do',
@@ -247,7 +249,7 @@ describe('refuses before anything is sent', () => {
 			'/a\nb.txt',
 			`/${'é'.repeat(128)}`,
 			`/${Array.from({ length: 9 }, () => 'a'.repeat(100)).join('/')}/b`,
-		].map((path): [string, () => Promise<unknown>, string] => [
+		].map((path): [string, () => Reply, string] => [
 			`the path ${JSON.stringify(path.slice(0, 20))}`,
 			() => api.files.move({ file_id: FILE.id, new_path: path }),
 			'a path starts with /',
@@ -268,6 +270,21 @@ describe('refuses before anything is sent', () => {
 		);
 		expect(error.message).toContain('metadata.[name]');
 		expect(error.message).not.toContain('ana@');
+		// The same for a field that does not exist.
+		const extra = await caught(
+			api.papers.search({ query: 'x', 'ana@example.org': 1, q: 2 } as never),
+		);
+		expect(extra.message).toContain('there is no field [name], q');
+		expect((extra as ApiError).body.message).not.toContain('ana@');
+		expect(sent).toHaveLength(0);
+	});
+	it('but takes whole folders as a source, also the top', async () => {
+		answer(Response.json(published('tasks.create')));
+		const sources = [
+			{ type: 'files' as const, paths: ['/', '/Trials/', '/Trials/a.pdf'] },
+		];
+		await api.tasks.create({ input: question, sources });
+		expect(await sent[0]!.json()).toMatchObject({ sources });
 	});
 	it('but takes long names and folders with a slash at the end', async () => {
 		answer(Response.json(FILE), Response.json({ data: [], total: 0 }));

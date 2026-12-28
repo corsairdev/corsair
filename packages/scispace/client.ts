@@ -30,7 +30,7 @@ const LOOK: Partial<Record<OperationId, string>> = {
 	'tasks.followUp':
 		'The run may have started: look with tasks.get before you send it again.',
 	'tasks.stop': 'Look with tasks.get before you send it again.',
-	'files.upload': 'Look with files.list before you send it again.',
+	'files.upload': 'Look with files.get before you send it again.',
 	'files.replace': 'Look with files.list before you send it again.',
 	'files.move': 'Look with files.get before you send it again.',
 	'files.delete': 'Look with files.get before you send it again.',
@@ -107,7 +107,8 @@ export const unclear = (id: OperationId, status: number, words: string) =>
 		? refusal(id, status, words)
 		: new SciSpaceUnclearError(id, words);
 
-function parse(text: string): Raw {
+/** JSON, or undefined when it is something else. */
+export function parse(text: string): Raw {
 	try {
 		return JSON.parse(text);
 	} catch {

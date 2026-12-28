@@ -84,7 +84,7 @@ it('tells what the agent does and leaves out the pieces', async () => {
 				index: 0,
 				delta: { type: 'text-delta', text: 'I start' },
 			}),
-			wrote(4, 'I start with recent papers.'),
+			wrote(4, 'I start with recent papers.'.repeat(30)),
 			event(5, 'messages', {
 				event: 'content-block-finish',
 				index: 1,
@@ -132,7 +132,12 @@ it('tells what the agent does and leaves out the pieces', async () => {
 	expect(
 		seen.events.map(({ id, type, tool, text }) => [id, type, tool, text]),
 	).toEqual([
-		[4, 'text', undefined, 'I start with recent papers.'],
+		[
+			4,
+			'text',
+			undefined,
+			`${'I start with recent papers.'.repeat(30).slice(0, 500)}…`,
+		],
 		[6, 'tool_started', 'execute', 'Search papers'],
 		[7, 'tool_finished', 'execute', `${'x'.repeat(500)}…`],
 		[9, 'tool_started', 'load_skill', '{"skill_name":"paper-search"}'],
@@ -185,6 +190,45 @@ it('reads letters and events that arrive in halves', async () => {
 		events: [{ text: 'β-blockers' }],
 		finished: true,
 	});
+});
+
+it('does not wait longer for a slow answer than it was told', async () => {
+	answer(
+		(request) =>
+			// Like the real thing, it never answers a request that was given up.
+			new Promise((_, reject) =>
+				request.signal.addEventListener('abort', () =>
+					reject(new Error('given up')),
+				),
+			),
+	);
+	const before = Date.now();
+	expect(
+		await api.tasks.listEvents({
+			task_id: TASK,
+			last_event_id: 7,
+			wait_seconds: 1,
+		}),
+	).toEqual({ events: [], last_event_id: 7, finished: false });
+	expect(Date.now() - before).toBeLessThan(5000);
+});
+
+it('reads a huge event in small pieces, and drops one without an end', async () => {
+	const pieces = (text: string) =>
+		Array.from({ length: Math.ceil(text.length / 16_384) }, (_, i) =>
+			text.slice(i * 16_384, (i + 1) * 16_384),
+		);
+	stream(
+		[
+			...pieces(wrote(1, 'x'.repeat(4_000_000))),
+			...pieces(wrote(2, 'y'.repeat(17_000_000))),
+			ended(3),
+		],
+		'close',
+	);
+	const seen = await api.tasks.listEvents({ task_id: TASK, wait_seconds: 20 });
+	expect(seen.events.map(({ id }) => id)).toEqual([1]);
+	expect(seen).toMatchObject({ last_event_id: 3, finished: true });
 });
 
 it('gives at most 100 events at a time', async () => {

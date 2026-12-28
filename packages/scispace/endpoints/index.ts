@@ -4,7 +4,7 @@ import type { z } from 'zod';
 import type { OperationId as Id, Raw } from '../client';
 import { json, readBytes, refusal, send, unclear } from '../client';
 import { listen } from '../events';
-import { nameOf, remove, save } from '../files';
+import { nameOf, remove, replace, upload } from '../files';
 import type { SciSpaceContext } from '../index';
 import { meta } from './meta';
 import {
@@ -79,8 +79,8 @@ const handlers: {
 			{ filename: nameOf(response), maxBytes: 25 * 1024 * 1024 },
 		);
 	},
-	'files.upload': (key, args) => save('files.upload', key, args),
-	'files.replace': (key, args) => save('files.replace', key, args),
+	'files.upload': upload,
+	'files.replace': replace,
 	'files.move': (key, { file_id, new_path }) =>
 		json({
 			id: 'files.move',
@@ -105,10 +105,15 @@ function operation<K extends Id>(
 		const input = inputs[id].safeParse(args ?? {});
 		if (!input.success) {
 			const issue = input.error.issues[0];
+			// Zod's own sentence for this one repeats the names as they came.
+			const why =
+				issue?.code === 'unrecognized_keys'
+					? `there is no field ${issue.keys.map((key) => named([key])).join(', ')}`
+					: (issue?.message ?? 'not accepted');
 			throw refusal(
 				id,
 				400,
-				`nothing was sent. At ${named(issue?.path ?? [])}: ${issue?.message ?? 'not accepted'}.`,
+				`nothing was sent. At ${named(issue?.path ?? [])}: ${why}.`,
 			);
 		}
 		// The schema for this id checked the value; indexing by id widened its type.

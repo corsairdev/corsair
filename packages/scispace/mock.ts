@@ -1,4 +1,5 @@
 import { createCorsair } from 'corsair/core';
+import type { Raw } from './client';
 import { scispace } from './index';
 
 export const KEY = 'fixture-key';
@@ -6,7 +7,13 @@ export const { api } = createCorsair({
 	plugins: [scispace({ key: KEY, permissions: { mode: 'open' } })],
 }).scispace;
 
-type Answer = Response | Error | ((request: Request) => Response);
+/** What an operation answers. It differs per operation, and the tests compare all of it. */
+export type Reply = Promise<Raw>;
+
+type Answer =
+	| Response
+	| Error
+	| ((request: Request) => Response | Promise<Response>);
 let answers: Answer[] = [];
 /** Every request that went out, in order. */
 export let sent: Request[] = [];

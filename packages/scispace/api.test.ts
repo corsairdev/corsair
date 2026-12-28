@@ -22,7 +22,8 @@ const folder = `/Corsair live test/${Date.now()}`;
 	async () => {
 		const path = `${folder}/note é.txt`;
 		const made = await api.files.upload({ path, file: text('one') });
-		expect(made).toMatchObject({ replaced: false, size_bytes: 3 });
+		expect(made).toMatchObject({ path, name: 'note é.txt', size_bytes: 3 });
+		expect(made.mime_type).toBe('text/plain');
 		await expect(
 			api.files.upload({ path, file: text('two') }),
 		).rejects.toMatchObject({ status: 409 });
@@ -92,7 +93,16 @@ const folder = `/Corsair live test/${Date.now()}`;
 		expect(await api.tasks.stop({ task_id: task.id })).toMatchObject({
 			status: 'cancelled',
 		});
-		await api.files.delete({ file_id: file.id, path });
 	},
 	180_000,
 );
+
+// Leaves nothing behind, also when a test stopped half way.
+afterAll(async () => {
+	if (!key) return;
+	const { data } = await api.files
+		.list({ path: folder })
+		.catch(() => ({ data: [] }));
+	for (const { id, path } of data)
+		await api.files.delete({ file_id: id, path });
+});

@@ -19,100 +19,126 @@ const lines = () =>
 	});
 
 describe('files.upload', () => {
-	it('looks into the folder, then sends the path and the file in this order', async () => {
-		answer(
-			list([{ ...FILE, path: '/Trials/other.txt' }]),
-			Response.json(FILE, { status: 201 }),
+	/** SciSpace takes the file at whatever path it comes with. */
+	const arrives = async (request: Request) => {
+		const path = (await request.clone().formData()).get('path');
+		return Response.json({ ...FILE, path }, { status: 201 });
+	};
+	const gone = () =>
+		Response.json({ object: 'file', id: FILE.id, path: '/', deleted: true });
+	const failed = () => api.files.upload(input).catch((error: Error) => error);
+
+	it('brings the file under a name of its own, then moves it to its place', async () => {
+		answer(arrives, Response.json(FILE));
+		expect(await api.files.upload(input)).toEqual(FILE);
+		const [post, patch] = sent;
+		expect(`${post!.method} ${post!.url}`).toBe(
+			'POST https://api.scispace.com/v1/files',
 		);
-		expect(await api.files.upload(input)).toEqual({ ...FILE, replaced: false });
-		expect(lines()).toEqual(['GET /v1/files /Trials', 'POST /v1/files']);
-		expect(new URL(sent[0]!.url).searchParams.get('recursive')).toBe('false');
-		expect(sent[1]!.headers.get('Content-Type')).toMatch(
+		expect(post!.headers.get('Content-Type')).toMatch(
 			/^multipart\/form-data; boundary=/,
 		);
-		const parts = [...(await sent[1]!.formData())];
+		const parts = [...(await post!.formData())];
 		expect(parts.map(([name]) => name)).toEqual(['path', 'file']);
-		expect(parts[0]![1]).toBe(FILE.path);
+		expect(parts[0]![1]).toMatch(/^\/corsair-upload-[0-9a-f-]{36}$/);
 		expect(await (parts[1]![1] as File).text()).toBe('Hello');
+		expect(`${patch!.method} ${patch!.url}`).toBe(
+			`PATCH https://api.scispace.com/v1/files/${FILE.id}`,
+		);
+		expect(await patch!.json()).toEqual({ new_path: FILE.path });
 	});
 
-	it('refuses a path that is taken, also far down a long folder', async () => {
-		const full = Array.from({ length: 100 }, (_, i) => ({
-			...FILE,
-			path: `/Trials/${i}.txt`,
-		}));
-		answer(list(full, 101), list([FILE], 101));
-		await expect(api.files.upload(input)).rejects.toMatchObject({
+	it('loses nothing when the path is taken, even at the last moment', async () => {
+		answer(arrives, failure(409, 'name_conflict', 'new_path'), gone());
+		expect(await failed()).toMatchObject({
 			status: 409,
 			message: expect.stringContaining('files.replace'),
 		});
-		expect(sent.map(({ method }) => method)).toEqual(['GET', 'GET']);
+		// The only file that goes is the one that was just sent.
+		expect(lines()).toEqual([
+			'POST /v1/files',
+			`PATCH /v1/files/${FILE.id}`,
+			`DELETE /v1/files/${FILE.id}`,
+		]);
 	});
 
-	it('knows a path in another form of the same letters', async () => {
-		answer(list([{ ...FILE, path: '/Trials/caf\u00e9.txt' }]));
-		await expect(
-			api.files.upload({ path: '/Trials/cafe\u0301.txt', file }),
-		).rejects.toMatchObject({ status: 409 });
-	});
-
-	it('takes a folder that is not there yet, and the top', async () => {
+	it('says where a copy is left when that cannot be cleared away', async () => {
 		answer(
-			failure(404, 'resource_not_found', 'path'),
-			Response.json(FILE, { status: 201 }),
-			list([]),
-			Response.json({ ...FILE, path: '/a.txt' }, { status: 201 }),
+			arrives,
+			failure(409, 'name_conflict'),
+			failure(503, 'service_unavailable'),
 		);
-		await api.files.upload(input);
-		await api.files.upload({ path: '/a.txt', file });
-		expect(lines()[2]).toBe('GET /v1/files /');
-	});
-
-	it('sends nothing when the look into the folder failed', async () => {
-		// Each one is from 400 to 499, so that an approval is not used up.
-		for (const [bad, status] of [
-			[failure(401, 'unauthorized'), 401],
-			[failure(503, 'service_unavailable'), 424],
-			[Response.json({ object: 'list' }), 424],
-			[new Error('offline'), 424],
-		] as const) {
-			answer(bad);
-			await expect(api.files.upload(input)).rejects.toMatchObject({ status });
-		}
-		expect(sent.every(({ method }) => method === 'GET')).toBe(true);
-	});
-
-	it('says when the file itself cannot be read', async () => {
-		await expect(
-			api.files.replace({ ...input, file: { url: 'http://example.org/a' } }),
-		).rejects.toMatchObject({
-			status: 400,
-			message: expect.stringContaining('nothing was sent'),
+		expect(await failed()).toMatchObject({
+			status: 409,
+			message: expect.stringMatching(/left at \/corsair-upload-/),
 		});
-		expect(sent).toHaveLength(0);
 	});
 
-	it('says so when another upload came in between', async () => {
-		answer(list([]), Response.json(FILE, { status: 200 }));
-		expect(await api.files.upload(input)).toMatchObject({ replaced: true });
+	it('asks the file where it is when the answer to the move is lost', async () => {
+		answer(arrives, new Error('offline'), Response.json(FILE));
+		expect(await api.files.upload(input)).toEqual(FILE);
+
+		let waiting = '';
+		answer(
+			async (request) => {
+				waiting = String((await request.clone().formData()).get('path'));
+				return arrives(request);
+			},
+			failure(502, 'bad_gateway'),
+			() => Response.json({ ...FILE, path: waiting }),
+			gone(),
+		);
+		expect(await failed()).toMatchObject({
+			status: 424,
+			message: expect.stringContaining('nothing was changed. Try again.'),
+		});
+
+		answer(arrives, new Error('offline'), new Error('offline'));
+		const open = await failed();
+		expect(open).toMatchObject({
+			name: 'SciSpaceUnclearError',
+			message: expect.stringContaining(FILE.id),
+		});
+		expect(open).not.toHaveProperty('status');
 	});
 
-	it('sends the reader to files.list when the answer is lost', async () => {
+	it('can be tried again when the file itself got lost on the way', async () => {
 		for (const lost of [
 			new Error('offline'),
 			failure(504, 'gateway_timeout'),
 			new Response('', { status: 201 }),
 			Response.json({}, { status: 201 }),
 		]) {
-			answer(list([]), lost);
-			const error: Error = await api.files.upload(input).catch((e) => e);
-			expect(error.name).toBe('SciSpaceUnclearError');
-			expect(error.message).toContain('files.list');
+			answer(lost);
+			// Nothing happened at the path that was asked for, so an approval stays good.
+			expect(await failed()).toMatchObject({
+				status: 424,
+				message: expect.stringContaining('Try again.'),
+			});
 		}
+		expect(sent.every(({ method }) => method === 'POST')).toBe(true);
+	});
+
+	it('passes a refusal on', async () => {
+		answer(failure(401, 'unauthorized'));
+		expect(await failed()).toMatchObject({ status: 401 });
+		answer(arrives, failure(401, 'unauthorized'), gone());
+		expect(await failed()).toMatchObject({
+			status: 401,
+			message: expect.stringContaining('did not accept the API key'),
+		});
+	});
+
+	it('writes a path the way SciSpace keeps it', async () => {
+		answer(arrives, Response.json(FILE));
+		await api.files.upload({ path: '/Trials/cafe\u0301.txt', file });
+		expect(await sent[1]!.json()).toEqual({
+			new_path: '/Trials/caf\u00e9.txt',
+		});
 	});
 
 	it('reads links over https only, up to 100 MB', async () => {
-		answer(list([]), Response.json(FILE, { status: 201 }));
+		answer(arrives, Response.json(FILE));
 		await api.files.upload(input);
 		expect(jest.mocked(resolveFileInput)).toHaveBeenLastCalledWith(
 			file,
@@ -121,15 +147,34 @@ describe('files.upload', () => {
 				maxBytes: 100 * 1024 * 1024,
 			}),
 		);
+		sent.length = 0;
+		await expect(
+			api.files.upload({ ...input, file: { url: 'http://example.org/a' } }),
+		).rejects.toMatchObject({
+			status: 400,
+			message: expect.stringContaining('nothing was sent'),
+		});
+		expect(sent).toHaveLength(0);
 	});
 });
 
 describe('files.replace', () => {
-	it('puts new content in a file that is there', async () => {
-		answer(list([FILE]), Response.json(FILE));
+	it('puts new content in a file that is there, also far down a long folder', async () => {
+		const full = Array.from({ length: 100 }, (_, i) => ({
+			...FILE,
+			path: `/Trials/${i}.txt`,
+		}));
+		answer(list(full, 101), list([FILE], 101), Response.json(FILE));
 		expect(await api.files.replace(input)).toEqual({ ...FILE, replaced: true });
-		expect(lines()).toEqual(['GET /v1/files /Trials', 'POST /v1/files']);
+		expect(lines()).toEqual([
+			'GET /v1/files /Trials',
+			'GET /v1/files /Trials',
+			'POST /v1/files',
+		]);
+		expect(new URL(sent[0]!.url).searchParams.get('recursive')).toBe('false');
+		expect((await sent[2]!.formData()).get('path')).toBe(FILE.path);
 	});
+
 	it('does not make a new one', async () => {
 		answer(list([]), failure(404, 'resource_not_found', 'path'));
 		for (let i = 0; i < 2; i++)
@@ -138,6 +183,34 @@ describe('files.replace', () => {
 				message: expect.stringContaining('files.upload'),
 			});
 		expect(sent.every(({ method }) => method === 'GET')).toBe(true);
+	});
+
+	it('says so when the old one went away in the meantime', async () => {
+		answer(list([FILE]), Response.json(FILE, { status: 201 }));
+		expect(await api.files.replace(input)).toMatchObject({ replaced: false });
+	});
+
+	it('sends nothing when the look into the folder failed', async () => {
+		// Each one is from 400 to 499 and not 408, so that an approval is not used up.
+		for (const [bad, status] of [
+			[failure(401, 'unauthorized'), 401],
+			[failure(408, 'timeout'), 424],
+			[failure(503, 'service_unavailable'), 424],
+			[Response.json({ object: 'list' }), 424],
+			[new Error('offline'), 424],
+		] as const) {
+			answer(bad);
+			await expect(api.files.replace(input)).rejects.toMatchObject({ status });
+		}
+		expect(sent.every(({ method }) => method === 'GET')).toBe(true);
+	});
+
+	it('sends the reader to files.list when the answer is lost', async () => {
+		answer(list([FILE]), new Error('offline'));
+		await expect(api.files.replace(input)).rejects.toMatchObject({
+			name: 'SciSpaceUnclearError',
+			message: expect.stringContaining('files.list'),
+		});
 	});
 });
 
