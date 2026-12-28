@@ -207,15 +207,12 @@ it.each(every.filter((c) => c.steps))(
 	},
 );
 
-it.each(
-	every.filter(
-		(c) => c.risk !== 'read' && c.steps?.some(({ method }) => method !== 'GET'),
-	),
-)(
+const writes = ({ method }: { method: string }) => method !== 'GET';
+it.each(every.filter((c) => c.risk !== 'read' && c.steps?.some(writes)))(
 	'$id says no only while nothing was done',
 	async (c) => {
 		const steps = c.steps!;
-		const first = steps.findIndex(({ method }) => method !== 'GET');
+		const first = steps.findIndex(writes);
 		const now = globalThis.setTimeout;
 		let clock = 1_800_000_000_000;
 		const fixed = [
@@ -240,18 +237,22 @@ it.each(
 						(e) => e,
 					);
 					// A status from 400 to 499 would say that nothing was done.
-					if (error)
-						expect({
-							at,
-							refuses,
-							status: error.status,
-							message: error.message,
-						}).toEqual({
-							at,
-							refuses,
-							status: undefined,
-							message: expect.stringContaining('Trilium Notes'),
-						});
+					expect({ at, refuses, error: !!error }).toEqual({
+						at,
+						refuses,
+						error: true,
+					});
+					expect({
+						at,
+						refuses,
+						status: error.status,
+						message: error.message,
+					}).toEqual({
+						at,
+						refuses,
+						status: undefined,
+						message: expect.stringContaining('Trilium Notes'),
+					});
 					if (at === first) expect(error?.message).toContain('Check');
 				}
 		} finally {

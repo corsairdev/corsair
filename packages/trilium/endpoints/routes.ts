@@ -109,7 +109,7 @@ export const routes = {
 		empty: true,
 		riskLevel: 'write',
 		description:
-			'Put another file in the place of the one in a file or picture note. The old file is saved as a revision first.',
+			'Put another file in the place of the one in a file or picture note. The old file is saved as a revision first. One over 25 MB can only be brought back in Trilium itself.',
 	},
 	'revisions.restore': {
 		method: 'PUT',
@@ -201,7 +201,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'destructive',
 		description:
-			'Make a note public: everyone with the address can read it and everything below it, also what is added there later, without signing in. It stays public until sharing.unpublish, or branches.delete when it was put under another shared note.',
+			'Make a note public: everyone with the address can read it and everything below it, also what is added there later, without signing in. It stays public while it is in any shared place, also through a note above it. sharing.unpublish ends only its own sharing, and branches.delete takes it out from under one shared note.',
 	},
 	'branches.get': {
 		method: 'GET',
