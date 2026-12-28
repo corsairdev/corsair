@@ -840,6 +840,130 @@ it('says where a refused release ended', async () => {
 	);
 	expect(error.message).not.toContain('private');
 });
+it('says when the last attempt to take a release step failed', async () => {
+	const c = cases.find((x) => x.id === 'releases.transition')!;
+	const entry = (
+		sequenceNumber: number | null,
+		summaryState: string | null,
+		errorMessage: string | null = null,
+	) => ({
+		sequenceNumber,
+		summaryState,
+		errorMessage,
+		lastStage: 'VERSION_CREATED',
+	});
+	const release = (...transitionStatus: Json[]) => ({
+		id: 'a',
+		workflow: { state: { name: 'PENDING' } },
+		transitionStatus,
+	});
+	for (const [list, reported] of [
+		[[entry(1, 'FAILED', 'private')], 'FAILED'],
+		[[entry(1, 'FAILED_PRECOMMIT')], 'FAILED_PRECOMMIT'],
+		[
+			[
+				entry(-2, 'HEALTHY'),
+				entry(3, 'FAILED_POSTCOMMIT', 'private'),
+				entry(1, 'HEALTHY'),
+			],
+			'FAILED_POSTCOMMIT',
+		],
+		[[entry(null, null, 'private')], 'an error'],
+	] as [Json[], string][]) {
+		// The older field for a refusal can stand beside it, and says less.
+		for (const extra of [{}, { workflowError: 'private' }]) {
+			answer(c, Response.json({ ...release(...list), ...extra }));
+			const error = await refusal(c);
+			// With a 4xx the core would take it for a call that never ran.
+			expect(error).not.toHaveProperty('status');
+			expect(error.message).toContain(
+				'Onshape releases.transition: Onshape reports ' +
+					reported +
+					' for the last attempt. The step may have taken effect or not: look at workflow.state with releases.get before you try again.',
+			);
+			expect(error.message).not.toContain('private');
+		}
+	}
+	for (const list of [
+		[],
+		[entry(4, 'HEALTHY'), entry(3, 'FAILED', 'private')],
+		[entry(3, 'FAILED', 'private'), entry(4, 'IN_PROGRESS')],
+		[entry(1, 'DEGRADED_POSTCOMMIT', 'private')],
+	]) {
+		answer(c, Response.json(release(...list)));
+		expect(await call(c.id, c.args)).toEqual(release(...list));
+	}
+	// Another change of the candidate is no attempt, so an old failure in the list is not its own.
+	for (const id of [
+		'releases.update',
+		'releases.addItems',
+		'releases.removeItems',
+	]) {
+		const other = cases.find((x) => x.id === id)!;
+		answer(other, Response.json(release(entry(1, 'FAILED', 'private'))));
+		expect(await call(id, other.args)).toEqual(
+			release(entry(1, 'FAILED', 'private')),
+		);
+	}
+});
+it('says when no part number was set, and gives all rows back when some were', async () => {
+	const c = cases.find((x) => x.id === 'standardContent.setPartNumbers')!;
+	const good = { error: 'NONE', errorMessage: null };
+	const bad = { error: 'INVALID_PARAMETER_ID', errorMessage: 'private' };
+	for (const [responses, text] of [
+		[[bad], 'Onshape reports INVALID_PARAMETER_ID, so nothing was set.'],
+		[
+			[bad, { ...bad, error: 'INVALID_PARAMETER_VALUE' }],
+			'Onshape reports INVALID_PARAMETER_ID for the first part and an error for every other one, so nothing was set.',
+		],
+		[
+			[{ errorMessage: 'private' }],
+			'Onshape reports an error, so nothing was set.',
+		],
+	] as [Json[], string][]) {
+		answer(c, Response.json({ responses }));
+		const error = await refusal(c);
+		expect(error).not.toHaveProperty('status');
+		expect(error.message).toContain(text);
+		expect(error.message).not.toContain('private');
+	}
+	for (const responses of [
+		[good],
+		[bad, good],
+		[good, bad, bad],
+		[{ error: null, errorMessage: null }],
+	]) {
+		answer(c, Response.json({ responses }));
+		expect(await call(c.id, c.args)).toEqual({ responses });
+	}
+});
+it('says when the workflow of a task reports an error', async () => {
+	for (const [id, text] of [
+		[
+			'tasks.create',
+			'The task a1 was created, but Onshape reports an error in its workflow.',
+		],
+		['tasks.update', 'so the change may not be saved'],
+		['tasks.transition', 'so the step may not be taken'],
+	] as const) {
+		const c = cases.find((x) => x.id === id)!;
+		const task = {
+			id: 'a1',
+			name: 'Check the housing',
+			workflowInfo: { workflowError: null },
+		};
+		answer(c, Response.json(task));
+		expect(await call(id, c.args)).toEqual(task);
+		answer(
+			c,
+			Response.json({ ...task, workflowInfo: { workflowError: 'private' } }),
+		);
+		const error = await refusal(c);
+		expect(error).not.toHaveProperty('status');
+		expect(error.message).toContain(text);
+		expect(error.message).not.toContain('private');
+	}
+});
 it('always says if an export stays out of the document and if events are collapsed', async () => {
 	const starts = cases.filter((c) => /\.export/.test(c.id));
 	expect(starts.length).toBe(10);

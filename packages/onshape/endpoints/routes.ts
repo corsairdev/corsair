@@ -1477,7 +1477,8 @@ export const routes = {
 		path: '/drawings/modify/status/{mrid}',
 		query: [],
 		riskLevel: 'read',
-		description: 'See if a change of a drawing is done.',
+		description:
+			'See if a change of a drawing is done. DONE does not mean that each part of it worked: output has a status for each.',
 	},
 	'drawings.listViews': {
 		method: 'GET',
@@ -1839,7 +1840,7 @@ export const routes = {
 		query: ['companyId'],
 		riskLevel: 'destructive',
 		description:
-			'Set the part number and the description of standard parts for the whole company.',
+			'Set the part number and the description of standard parts for the whole company. The reply has a row for each part: NONE in error means that it worked, and errorMessage says what is wrong with another one.',
 		tells: ['responses'],
 	},
 	'partNumbers.next': {
@@ -2084,7 +2085,7 @@ export const routes = {
 		query: ['wfaction'],
 		riskLevel: 'destructive',
 		description:
-			'Take the next step with a release candidate: submit, release, reject, make obsolete or discard. Approvers can be notified. A release cannot be taken back, and it makes the revision before it obsolete, which then can not be inserted any more. A company can have changed that. CREATE_AND_RELEASE skips the approval where the company allows it. workflow.state in the reply shows where the candidate ended.',
+			'Take the next step with a release candidate: submit, release, reject, make obsolete or discard. Approvers can be notified. A release cannot be taken back, and it makes the revision before it obsolete, which then can not be inserted any more. A company can have changed that. CREATE_AND_RELEASE skips the approval where the company allows it. workflow.state in the reply shows where the candidate ended. While transitionStatus says IN_PROGRESS the step still runs, so look again with releases.get.',
 		fault: {
 			field: 'workflowError',
 			say: 'Onshape did not take this step. releases.get shows where the candidate is and what is wrong with its items',
@@ -2306,6 +2307,10 @@ export const routes = {
 		riskLevel: 'write',
 		description:
 			'Create a task as a draft. tasks.transition takes it to the next step.',
+		fault: {
+			field: 'workflowInfo.workflowError',
+			say: 'The task {id} was created, but Onshape reports an error in its workflow. Look at it with tasks.get, and do not create it again',
+		},
 		tells: ['id'],
 	},
 	'tasks.update': {
@@ -2315,6 +2320,10 @@ export const routes = {
 		riskLevel: 'write',
 		description:
 			'Change a task: its text, its properties and what it refers to.',
+		fault: {
+			field: 'workflowInfo.workflowError',
+			say: 'Onshape reports an error in the workflow of this task, so the change may not be saved. Look at it with tasks.get',
+		},
 		tells: ['id'],
 	},
 	'tasks.transition': {
@@ -2324,6 +2333,10 @@ export const routes = {
 		riskLevel: 'destructive',
 		description:
 			'Take the next step with a task, such as to submit, approve or reject it. The people on it can be notified.',
+		fault: {
+			field: 'workflowInfo.workflowError',
+			say: 'Onshape reports an error in the workflow of this task, so the step may not be taken. Look with tasks.get before you try again',
+		},
 		tells: ['id'],
 	},
 	'workflows.getActive': {

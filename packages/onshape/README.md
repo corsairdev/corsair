@@ -83,7 +83,7 @@ pnpm add @corsair-dev/onshape
 | `drawings.create` | `onshape.api.drawings.create` | `write` | Create a drawing as a new tab, empty or of a part or an assembly of this document. For another document or a released part by its revision use drawings.createFromDocument. A template of another document brings its logo and title block along, for everyone who can open this one. |
 | `drawings.createFromDocument` | `onshape.api.drawings.createFromDocument` | `destructive` | Create a drawing as a new tab, of a part or an assembly of another document, or of a released part by its part number and revision. Everyone who can open this document can then see it, also people who cannot open the other one. documents.getAccess lists who can open a document. |
 | `drawings.export` | `onshape.api.drawings.export` | `write` | Start the export of a drawing to another format. drawings.listFormats names the formats. Follow it with translations.get, then get the file with translations.download. |
-| `drawings.getModification` | `onshape.api.drawings.getModification` | `read` | See if a change of a drawing is done. |
+| `drawings.getModification` | `onshape.api.drawings.getModification` | `read` | See if a change of a drawing is done. DONE does not mean that each part of it worked: output has a status for each. |
 | `drawings.getViewGeometry` | `onshape.api.drawings.getViewGeometry` | `read` | Read the lines of a view of a drawing. |
 | `drawings.listFormats` | `onshape.api.drawings.listFormats` | `read` | List the formats a drawing can be exported to. |
 | `drawings.listViews` | `onshape.api.drawings.listViews` | `read` | List the views of a drawing. |
@@ -189,7 +189,7 @@ pnpm add @corsair-dev/onshape
 | `releases.createObsoletion` | `onshape.api.releases.createObsoletion` | `write` | Create a candidate that makes a revision obsolete. This does not make it obsolete yet. Keep the ID in the reply for the next steps. |
 | `releases.get` | `onshape.api.releases.get` | `read` | Read a release candidate: its items, its properties and which steps are open in workflow.actions. |
 | `releases.removeItems` | `onshape.api.releases.removeItems` | `write` | Take items out of a release candidate. |
-| `releases.transition` | `onshape.api.releases.transition` | `destructive` | Take the next step with a release candidate: submit, release, reject, make obsolete or discard. Approvers can be notified. A release cannot be taken back, and it makes the revision before it obsolete, which then can not be inserted any more. A company can have changed that. CREATE_AND_RELEASE skips the approval where the company allows it. workflow.state in the reply shows where the candidate ended. |
+| `releases.transition` | `onshape.api.releases.transition` | `destructive` | Take the next step with a release candidate: submit, release, reject, make obsolete or discard. Approvers can be notified. A release cannot be taken back, and it makes the revision before it obsolete, which then can not be inserted any more. A company can have changed that. CREATE_AND_RELEASE skips the approval where the company allows it. workflow.state in the reply shows where the candidate ended. While transitionStatus says IN_PROGRESS the step still runs, so look again with releases.get. |
 | `releases.update` | `onshape.api.releases.update` | `destructive` | Change properties of a release candidate or of its items, such as the approvers or a part number. On a candidate that is submitted this can change who approves it, and Onshape does not say if they are told. |
 | `revisions.getByPartNumber` | `onshape.api.revisions.getByPartNumber` | `read` | Read a revision of a part number, the latest unless you name one. |
 | `revisions.getLatest` | `onshape.api.revisions.getLatest` | `read` | Read the latest revision of a part number. The answer is null when there is none. |
@@ -205,7 +205,7 @@ pnpm add @corsair-dev/onshape
 | `standardContent.getMetadata` | `onshape.api.standardContent.getMetadata` | `read` | Read the properties of a standard part. |
 | `standardContent.list` | `onshape.api.standardContent.list` | `read` | List the standard parts, such as screws and nuts. |
 | `standardContent.listParameters` | `onshape.api.standardContent.listParameters` | `read` | List the sizes and finishes of a standard part. |
-| `standardContent.setPartNumbers` | `onshape.api.standardContent.setPartNumbers` | `destructive` | Set the part number and the description of standard parts for the whole company. |
+| `standardContent.setPartNumbers` | `onshape.api.standardContent.setPartNumbers` | `destructive` | Set the part number and the description of standard parts for the whole company. The reply has a row for each part: NONE in error means that it worked, and errorMessage says what is wrong with another one. |
 | `standardContent.updateMetadata` | `onshape.api.standardContent.updateMetadata` | `destructive` | Change properties of a standard part for the whole company. |
 | `tableTemplates.create` | `onshape.api.tableTemplates.create` | `write` | Create a table template for a company. |
 | `tableTemplates.delete` | `onshape.api.tableTemplates.delete` | `destructive` | Delete a table template of a company. |
