@@ -3,6 +3,7 @@ import { z } from 'zod';
 import type { RequestAuth } from '../client';
 import { call } from '../client';
 import type { HousecallProContext } from '../index';
+import { inputError } from './input-error';
 
 const id = z.string().regex(/^[A-Za-z0-9_-]+$/);
 const text = z.string().trim().min(1);
@@ -122,10 +123,7 @@ function operation<I extends z.ZodType, O extends z.ZodType>(
 		z.output<O>
 	> = async (ctx, args) => {
 		const parsed = input.safeParse(args);
-		if (!parsed.success)
-			throw new Error(
-				'Invalid Housecall Pro request. Check the operation parameters.',
-			);
+		if (!parsed.success) throw inputError('Housecall Pro', parsed.error);
 		const result = output.safeParse(await run(ctx, parsed.data));
 		if (!result.success)
 			throw new Error(

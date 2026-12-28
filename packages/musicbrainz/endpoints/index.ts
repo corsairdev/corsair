@@ -4,6 +4,7 @@ import type { Request } from '../client';
 import { request } from '../client';
 import type { MusicBrainzContext } from '../index';
 import * as account from './account';
+import { inputError } from './input-error';
 import * as r from './resources';
 
 type Risk = 'read' | 'write' | 'destructive';
@@ -29,10 +30,7 @@ function operation<I extends z.ZodType, O extends z.ZodType>(
 	const output = r.page(schema);
 	const endpoint: Route<I, O>['endpoint'] = async (ctx, args) => {
 		const parsed = input.safeParse(args);
-		if (!parsed.success)
-			throw new Error(
-				'Invalid MusicBrainz request. Check the operation parameters.',
-			);
+		if (!parsed.success) throw inputError('MusicBrainz', parsed.error);
 		const options = route(parsed.data);
 		const response = await request(ctx.key, options);
 		const result = output.safeParse(response);

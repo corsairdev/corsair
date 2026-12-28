@@ -3,6 +3,7 @@ import { z } from 'zod';
 import { call } from '../client';
 import type { PatreonContext } from '../index';
 import { triggers } from '../webhooks/events';
+import { inputError } from './input-error';
 import {
 	campaign,
 	createdWebhook,
@@ -29,10 +30,7 @@ function operation<I extends z.ZodType, O extends z.ZodType>(
 		z.output<O>
 	> = async (ctx, args) => {
 		const parsed = input.safeParse(args);
-		if (!parsed.success)
-			throw new Error(
-				'Invalid Patreon request. Check the operation parameters.',
-			);
+		if (!parsed.success) throw inputError('Patreon', parsed.error);
 		const result = output.safeParse(await run(ctx.key, parsed.data));
 		if (!result.success)
 			throw new Error(

@@ -2,6 +2,7 @@ import type { CorsairEndpoint } from 'corsair/core';
 import { z } from 'zod';
 import { call } from '../client';
 import type { ContentfulContext } from '../index';
+import { inputError } from './input-error';
 
 const text = z.string().trim().min(1);
 const id = z
@@ -270,10 +271,7 @@ function operation<I extends z.ZodType, O extends z.ZodType>(
 		z.output<O>
 	> = async (ctx, args) => {
 		const parsed = input.safeParse(args);
-		if (!parsed.success)
-			throw new Error(
-				'Invalid Contentful request. Check the operation parameters.',
-			);
+		if (!parsed.success) throw inputError('Contentful', parsed.error);
 		const result = output.safeParse(await run(ctx.key, parsed.data));
 		if (!result.success)
 			throw new Error(

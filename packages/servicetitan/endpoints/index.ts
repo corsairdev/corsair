@@ -2,6 +2,7 @@ import type { CorsairEndpoint } from 'corsair/core';
 import { z } from 'zod';
 import { call, writeTarget } from '../client';
 import type { ServiceTitanContext } from '../index';
+import { inputError } from './input-error';
 
 const id = z.int().positive();
 const text = z.string().trim().min(1);
@@ -700,10 +701,7 @@ function operation<I extends z.ZodType, O extends z.ZodType>(
 		z.output<O>
 	> = async (ctx, args) => {
 		const parsed = input.safeParse(args);
-		if (!parsed.success)
-			throw new Error(
-				'Invalid ServiceTitan request. Check the operation parameters.',
-			);
+		if (!parsed.success) throw inputError('ServiceTitan', parsed.error);
 		if (riskLevel !== 'read') {
 			// Deferred approval can resolve a different Corsair login for the same ServiceTitan tenant.
 			const accountId = ctx.keys ? await ctx.$getAccountId() : 'default';
