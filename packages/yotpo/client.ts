@@ -101,18 +101,17 @@ const hint = (value: Unchecked) =>
 const REFUSAL = ['success', 'status', 'error', 'errors', 'code', 'message'];
 // A 200 can still hold a refusal: success is false, or there is nothing but an
 // error in it. An error beside a record belongs to that record.
-/** The status the older routes repeat in the reply, such as {"status":{"code":429}}. */
-function codeOf(value: object) {
-	const holder =
-		'status' in value && value.status && typeof value.status === 'object'
-			? value.status
-			: value;
-	return 'code' in holder ? Number(holder.code) : undefined;
+/** The status the older routes repeat in the reply, such as {"status":{"code":429}} or
+ * {"code":429}. In a loyalty reply, code is the coupon, which can be a number too. */
+function codeOf(value: object, loyalty: boolean) {
+	if ('status' in value && value.status && typeof value.status === 'object')
+		return 'code' in value.status ? Number(value.status.code) : undefined;
+	return 'code' in value && !loyalty ? Number(value.code) : undefined;
 }
-function saysNo(value: Unchecked, empty = false) {
+function saysNo(value: Unchecked, empty = false, loyalty = false) {
 	if (!value || typeof value !== 'object' || Array.isArray(value)) return false;
 	if ('success' in value && value.success === false) return true;
-	const code = codeOf(value);
+	const code = codeOf(value, loyalty);
 	// A code below 400 is a yes, also when some rows are listed under errors.
 	if (code) return code >= 400;
 	if ('success' in value && typeof value.success === 'boolean')
@@ -185,10 +184,10 @@ function saysDone(value: Unchecked, route: Route): boolean {
 	);
 }
 /** The status inside such a reply, such as {"status":422,"success":false}. */
-function innerStatus(value: Unchecked) {
+function innerStatus(value: Unchecked, loyalty: boolean) {
 	if (!value || typeof value !== 'object') return 400;
 	const status =
-		codeOf(value) ?? ('status' in value ? Number(value.status) : 400);
+		codeOf(value, loyalty) ?? ('status' in value ? Number(value.status) : 400);
 	return status >= 400 && status < 600 ? status : 400;
 }
 
@@ -370,13 +369,14 @@ export async function send(
 	} catch {
 		malformed = true;
 	}
-	const refused = response.ok && saysNo(value, route.empty);
+	const refused =
+		response.ok && saysNo(value, route.empty, route.auth === 'loyalty');
 	const off = !response.ok && lacksFeature(response.status, text, route);
 	if (!response.ok || refused) {
 		const status = off
 			? 403
 			: refused
-				? innerStatus(value)
+				? innerStatus(value, route.auth === 'loyalty')
 				: // A missing scope is a permission. A new token would not help.
 					response.status === 401 && lacksScope(text, response.headers)
 					? 403

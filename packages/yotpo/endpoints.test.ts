@@ -176,12 +176,13 @@ it('keeps path values inside their segment', async () => {
 	expect(checked).toBeGreaterThan(0);
 	expect(spy).not.toHaveBeenCalled();
 });
-it('names an unknown field without sending it', async () => {
+it('refuses an unknown field without repeating its name', async () => {
 	const spy = mock();
 	const c = byRisk('read');
-	await expect(call(c.id, { ...c.args, unknownField: 1 })).rejects.toThrow(
-		'Invalid Yotpo',
-	);
+	const error = await call(c.id, { ...c.args, AliceSmith: 1 }).catch((e) => e);
+	expect(error.message).toContain('Invalid Yotpo ' + c.id);
+	expect(error.message).toContain('a field that this does not know');
+	expect(error.message).not.toContain('AliceSmith');
 	expect(spy).not.toHaveBeenCalled();
 });
 it('reports the status, code and wait of a throttled read', async () => {
@@ -816,6 +817,56 @@ it('does not take a redemption without a coupon for done', async () => {
 		'body.points_to_redeem',
 	);
 	expect(spy).not.toHaveBeenCalled();
+});
+it('takes a coupon made of digits for a coupon, not for a status', async () => {
+	for (const code of ['123456', '404', '500']) {
+		mock().mockResolvedValueOnce(
+			Response.json({ id: 1, approved: true, code, reward_text: code }),
+		);
+		expect(
+			await call('loyaltyRewards.redeem', {
+				body: { customer_email: 'sam@example.org', redemption_option_id: 12 },
+			}),
+		).toMatchObject({ code });
+	}
+});
+it('finds a customer by email or by ID', async () => {
+	const spy = mock().mockImplementation(async () =>
+		Response.json({ id: 1, type: 'CustomAction', merchant_id: 1 }),
+	);
+	const tries: [string, Json][] = [
+		[
+			'loyaltyPoints.adjust',
+			{
+				point_adjustment_amount: 5,
+				apply_adjustment_to_points_earned: true,
+				visible_to_customer: true,
+			},
+		],
+		[
+			'loyaltyPoints.recordAction',
+			{ type: 'CustomAction', action_name: 'survey' },
+		],
+	];
+	for (const [id, body] of tries) {
+		await call(id, { body: { ...body, customer_id: '42' } });
+		expect(JSON.parse(String(spy.mock.lastCall![1]?.body))).toEqual({
+			...body,
+			customer_id: '42',
+		});
+		await call(id, { body: { ...body, customer_email: 'sam@example.org' } });
+		await expect(call(id, { body })).rejects.toThrow(
+			'input at body.customer_email',
+		);
+	}
+	spy.mockImplementation(async () => new Response(''));
+	await call('loyaltyCustomers.setBirthday', {
+		body: { customer_id: '42', day: 4, month: 1 },
+	});
+	await expect(
+		call('loyaltyCustomers.setBirthday', { body: { day: 4, month: 1 } }),
+	).rejects.toThrow('customer_email or customer_id');
+	expect(spy).toHaveBeenCalledTimes(5);
 });
 it('stops review emails only with a value Yotpo knows', async () => {
 	const order = (custom_properties: Json) => ({

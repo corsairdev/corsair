@@ -117,6 +117,11 @@ const metadataFields = z
 const oneShopper = (names: string[]) => (v: object) =>
 	names.filter((name) => Reflect.get(v, name) !== undefined).length === 1;
 // Yotpo only knows these. Any other word is taken without an error and stops nothing.
+// Yotpo looks a customer up by either.
+const named = (v: {
+	customer_email?: string;
+	customer_id?: z.infer<typeof identifier>;
+}) => v.customer_email !== undefined || v.customer_id !== undefined;
 const yesOrNo = z.union([z.boolean(), z.enum(['true', 'false'])]);
 // A store names properties of its own beside the ones Yotpo describes.
 const properties = <T extends z.ZodRawShape>(known: T) =>
@@ -4387,35 +4392,42 @@ const loyaltyCustomersSaveInput = z.strictObject({
 	}),
 });
 const loyaltyCustomersSetBirthdayInput = z.strictObject({
-	body: z.strictObject({
-		customer_email: email.describe(
-			"The customer's email address. Required if no customer_id is passed.",
-		),
-		customer_id: identifier
-			.optional()
-			.describe(
-				'The identifier used to uniquely identify the customer in your system. Required if no customer_email is passed.',
-			),
-		day: z
-			.number()
-			.int()
-			.describe(
-				'The day of the month the customer was born (1-31). For example, pass a value of `9` if the customer was born on the 9th of January.',
-			),
-		month: z
-			.number()
-			.int()
-			.describe(
-				'The month the customer was born (1-12). For example, pass a value of `1` if the customer was born in January.',
-			),
-		year: z
-			.number()
-			.int()
-			.optional()
-			.describe(
-				'The four-digit year the customer was born. For example, `1982`.',
-			),
-	}),
+	body: z
+		.strictObject({
+			customer_email: email
+				.optional()
+				.describe(
+					"The customer's email address. Required if no customer_id is passed.",
+				),
+			customer_id: identifier
+				.optional()
+				.describe(
+					'The identifier used to uniquely identify the customer in your system. Required if no customer_email is passed.',
+				),
+			day: z
+				.number()
+				.int()
+				.describe(
+					'The day of the month the customer was born (1-31). For example, pass a value of `9` if the customer was born on the 9th of January.',
+				),
+			month: z
+				.number()
+				.int()
+				.describe(
+					'The month the customer was born (1-12). For example, pass a value of `1` if the customer was born in January.',
+				),
+			year: z
+				.number()
+				.int()
+				.optional()
+				.describe(
+					'The four-digit year the customer was born. For example, `1982`.',
+				),
+		})
+		.refine(named, {
+			path: ['customer_email'],
+			message: 'Give customer_email or customer_id',
+		}),
 });
 const loyaltyCustomersGetAnniversaryInput = z.strictObject({
 	customer_email: email.describe("The customer's email address."),
@@ -4518,91 +4530,105 @@ const loyaltyCustomersRemoveTagsInput = z.strictObject({
 		}),
 });
 const loyaltyPointsAdjustInput = z.strictObject({
-	body: z.strictObject({
-		customer_email: email.describe(
-			"The customer's email address. Required if no customer_id is passed.",
-		),
-		customer_id: identifier
-			.optional()
-			.describe(
-				'The identifier used to uniquely identify the customer in your system. Required if implementing a generic e-commerce integration.',
-			),
-		point_adjustment_amount: z
-			.number()
-			.int()
-			.refine((v) => v !== 0, '0 changes nothing')
-			.describe('Points to add, such as 50, or to take away, such as -50.'),
-		apply_adjustment_to_points_earned: z
-			.boolean()
-			.describe(
-				"Choose if this should also apply to the customer's total points earned value. Set to `true` when rewarding a customer or removing earned points. Set to `false` when refunding points deducted by redemption/expiration, redeeming points for a discount, or expiring points.",
-			),
-		history_title: z
-			.string()
-			.optional()
-			.describe(
-				'Use this to override the normal description shown to the user in their history. Will default to the campaign settings otherwise.',
-			),
-		visible_to_customer: z
-			.boolean()
-			.describe(
-				'Choose whether the adjustment is visible to the customer on-site. The default is true.',
-			),
-	}),
+	body: z
+		.strictObject({
+			customer_email: email
+				.optional()
+				.describe(
+					"The customer's email address. Required if no customer_id is passed.",
+				),
+			customer_id: identifier
+				.optional()
+				.describe(
+					'The identifier used to uniquely identify the customer in your system. Required if implementing a generic e-commerce integration.',
+				),
+			point_adjustment_amount: z
+				.number()
+				.int()
+				.refine((v) => v !== 0, '0 changes nothing')
+				.describe('Points to add, such as 50, or to take away, such as -50.'),
+			apply_adjustment_to_points_earned: z
+				.boolean()
+				.describe(
+					"Choose if this should also apply to the customer's total points earned value. Set to `true` when rewarding a customer or removing earned points. Set to `false` when refunding points deducted by redemption/expiration, redeeming points for a discount, or expiring points.",
+				),
+			history_title: z
+				.string()
+				.optional()
+				.describe(
+					'Use this to override the normal description shown to the user in their history. Will default to the campaign settings otherwise.',
+				),
+			visible_to_customer: z
+				.boolean()
+				.describe(
+					'Choose whether the adjustment is visible to the customer on-site. The default is true.',
+				),
+		})
+		.refine(named, {
+			path: ['customer_email'],
+			message: 'Give customer_email or customer_id',
+		}),
 });
 const loyaltyPointsRecordActionInput = z.strictObject({
-	body: z.strictObject({
-		type: z
-			.enum(['CustomAction'])
-			.describe(
-				'The type of action. Almost always set this to `CustomAction`. The default is CustomAction.',
-			),
-		customer_email: email.describe(
-			'The email address used to identify the customer who performed the action. Required if no customer_id is passed.',
-		),
-		customer_id: identifier
-			.optional()
-			.describe(
-				'The unique identifier of the customer who performed the action in your system. Required if no customer_email is passed.',
-			),
-		action_name: z
-			.string()
-			.min(1)
-			.describe(
-				'The name of the action that was performed. This must match the name set for one of your Custom Action Campaigns.',
-			),
-		ip_address: z
-			.string()
-			.optional()
-			.describe(
-				'The ip address of the user when the action was performed. This is required if this action completes a referral program requirement.',
-			),
-		user_agent: z
-			.string()
-			.optional()
-			.describe(
-				'The browser user agent of the user when the action was performed. This is strongly recommended if this action completes a referral program requirements.',
-			),
-		created_at: z
-			.string()
-			.optional()
-			.describe(
-				'The time the action was performed. This will default to the current time. Use this if you need to back date an action.',
-			),
-		reward_points: z
-			.number()
-			.int()
-			.optional()
-			.describe(
-				'Use this to override the normal amount of points awarded for performing the action. Will default to the rules of the campaign otherwise.',
-			),
-		history_title: z
-			.string()
-			.optional()
-			.describe(
-				'Use this to override the normal description shown to the user in their history. Will default to the campaign settings otherwise.',
-			),
-	}),
+	body: z
+		.strictObject({
+			type: z
+				.enum(['CustomAction'])
+				.describe(
+					'The type of action. Almost always set this to `CustomAction`. The default is CustomAction.',
+				),
+			customer_email: email
+				.optional()
+				.describe(
+					'The email address used to identify the customer who performed the action. Required if no customer_id is passed.',
+				),
+			customer_id: identifier
+				.optional()
+				.describe(
+					'The unique identifier of the customer who performed the action in your system. Required if no customer_email is passed.',
+				),
+			action_name: z
+				.string()
+				.min(1)
+				.describe(
+					'The name of the action that was performed. This must match the name set for one of your Custom Action Campaigns.',
+				),
+			ip_address: z
+				.string()
+				.optional()
+				.describe(
+					'The ip address of the user when the action was performed. This is required if this action completes a referral program requirement.',
+				),
+			user_agent: z
+				.string()
+				.optional()
+				.describe(
+					'The browser user agent of the user when the action was performed. This is strongly recommended if this action completes a referral program requirements.',
+				),
+			created_at: z
+				.string()
+				.optional()
+				.describe(
+					'The time the action was performed. This will default to the current time. Use this if you need to back date an action.',
+				),
+			reward_points: z
+				.number()
+				.int()
+				.optional()
+				.describe(
+					'Use this to override the normal amount of points awarded for performing the action. Will default to the rules of the campaign otherwise.',
+				),
+			history_title: z
+				.string()
+				.optional()
+				.describe(
+					'Use this to override the normal description shown to the user in their history. Will default to the campaign settings otherwise.',
+				),
+		})
+		.refine(named, {
+			path: ['customer_email'],
+			message: 'Give customer_email or customer_id',
+		}),
 });
 const loyaltyPointsEndActionTierInput = z.strictObject({
 	body: z
