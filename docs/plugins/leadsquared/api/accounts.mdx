@@ -1,0 +1,406 @@
+---
+title: "LeadSquared API: Accounts"
+sidebarTitle: "Accounts"
+description: "LeadSquared API reference for Accounts: 6 `leadsquared.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [LeadSquared API reference](/plugins/leadsquared/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## addActivity
+
+`accounts.addActivity`
+
+Record an activity on an account. The automations and webhooks of the account can start on it and message people.
+
+**Risk:** `write`
+
+```ts
+await corsair.leadsquared.api.accounts.addActivity({
+	body: {
+		RelatedCompanyId: '8933fa5e-5b39-11e9-826a-0622360da6fe',
+		ActivityEvent: 10001,
+		ActivityNote: 'Activity Notes',
+		Fields: [{ SchemaName: 'Status', Value: 'Active' }, { SchemaName: 'Owner', Value: '643f6525-3e7a-11e6-b61b-22000aa8e760' }, { SchemaName: 'mx_Custom_1', Value: 'String' }],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  RelatedCompanyId: string,
+  ActivityEvent: number | string,
+  ActivityNote?: string,
+  Fields?: {
+    SchemaName: string,
+    Value: string | number | boolean | null,
+    Fields?: {
+      SchemaName: string,
+      Value: string | number | boolean | null
+    }[]
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Status` | `Success` | Yes | — |
+| `Message` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="Message full type">
+
+```text
+{
+  Id?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## create
+
+`accounts.create`
+
+Create an account. CompanyName is needed. The automations and webhooks of the account can start on it and message people.
+
+**Risk:** `write`
+
+```ts
+await corsair.leadsquared.api.accounts.create({
+	body: {
+		CompanyType: { CompanyTypeName: 'Partners' },
+		CompanyProperties: [{ Attribute: 'CompanyName', Value: 'Partner Name' }, { Attribute: 'Phone', Value: '+91-8923748971' }, { Attribute: 'Website', Value: 'www.partner.com' }],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  CompanyType: {
+    CompanyTypeName: string
+  },
+  CompanyProperties: {
+    Attribute: string,
+    Value: string | number | boolean | null
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Status` | `Success` | Yes | — |
+| `Message` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="Message full type">
+
+```text
+{
+  Id?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`accounts.delete`
+
+Delete an account. with_leads true also deletes all its leads for good, false only takes the leads out of it.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.leadsquared.api.accounts.delete({ account_id: '66e996af-db9b-433b-9a4e-589195e69e5c', with_leads: false });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string` | Yes | ID in LeadSquared, such as 5492ac10-3fc9-4114-8d07-04a5e8917b3e. |
+| `with_leads` | `boolean` | Yes | true deletes the leads of the account too. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Status` | `Success` | Yes | — |
+| `Message` | `JsonValue \| null` | No | — |
+
+
+
+---
+
+## listActivities
+
+`accounts.listActivities`
+
+List the activities on an account between two moments.
+
+**Risk:** `read`
+
+```ts
+await corsair.leadsquared.api.accounts.listActivities({
+	account_id: '66e996af-db9b-433b-9a4e-589195e69e5c',
+	body: {
+		Parameter: { FromDate: '2019-03-01 00:00:00', ToDate: '2019-03-31 23:59:59' },
+		Paging: { PageIndex: '1', PageSize: '100' },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string` | Yes | ID in LeadSquared, such as 5492ac10-3fc9-4114-8d07-04a5e8917b3e. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  Parameter: {
+    FromDate: string,
+    ToDate: string
+  },
+  Paging?: {
+    PageIndex: number | string,
+    PageSize: number | string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `RecordCount` | `number \| string \| null` | No | — |
+| `CompanyActivities` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="CompanyActivities full type">
+
+```text
+{
+  CompanyActivityId?: number | string | null,
+  RelatedCompanyId?: number | string | null,
+  ActivityEvent?: number | string | null,
+  ActivityNote?: string | null,
+  ActivityDateTime?: string | null,
+  ActivityType?: number | string | null,
+  CreatedByName?: string | null,
+  ActivityDisplayName?: string | null,
+  CreatedOn?: string | null,
+  ModifiedOn?: string | null,
+  CreatedBy?: string | null,
+  ModifiedBy?: string | null,
+  ModifiedByName?: string | null,
+  ActivityFields?: {
+    Status?: string | null,
+    Owner?: string | null,
+    mx_Custom_1?: string | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## search
+
+`accounts.search`
+
+List and search the accounts of one type. LeadSquared calls the companies behind leads accounts.
+
+**Risk:** `read`
+
+```ts
+await corsair.leadsquared.api.accounts.search({
+	body: {
+		Query: {
+			CompanyType: { CompanyTypeName: 'Partners' },
+			SearchText: 'Partner',
+			DateRange: { DateField: 'ModifiedOn', FromDate: '2018-09-23 18:30:00', ToDate: '2018-09-24 18:29:59' },
+			FilterBy: { LookupName: 'Stage', LookupValue: 'Partner', SqlOperator: '=' },
+		},
+		Columns: { Include_CSV: 'CompanyId,CompanyName,Phone,Website' },
+		Sorting: { ColumnName: 'ModifiedOn', Direction: '1' },
+		Paging: { PageIndex: 1, PageSize: 100 },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  Query: {
+    CompanyType: {
+      CompanyTypeName: string
+    },
+    SearchText?: string,
+    DateRange?: {
+      DateField: string,
+      FromDate: string,
+      ToDate: string
+    },
+    FilterBy?: {
+      LookupName: string,
+      LookupValue: string,
+      SqlOperator: string
+    }
+  },
+  Columns?: {
+    Include_CSV: string
+  },
+  Sorting?: {
+    ColumnName: string,
+    Direction?: 0 | 1 | 0 | 1
+  },
+  Paging?: {
+    PageIndex: number | string,
+    PageSize: number | string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `RecordCount` | `number \| string \| null` | No | — |
+| `Companies` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="Companies full type">
+
+```text
+{
+  companyPropertyList?: {
+    Attribute?: string | null,
+    Value?: string | null
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`accounts.update`
+
+Change fields of an account. Fields you leave out stay. The automations and webhooks of the account can start on it and message people.
+
+**Risk:** `write`
+
+```ts
+await corsair.leadsquared.api.accounts.update({
+	account_id: '66e996af-db9b-433b-9a4e-589195e69e5c',
+	body: {
+		CompanyProperties: [{ Attribute: 'City', Value: 'Bangalore' }, { Attribute: 'State', Value: 'Karnataka' }],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string` | Yes | ID in LeadSquared, such as 5492ac10-3fc9-4114-8d07-04a5e8917b3e. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  CompanyProperties: {
+    Attribute: string,
+    Value: string | number | boolean | null
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Status` | `Success` | Yes | — |
+| `Message` | `JsonValue \| null` | No | — |
+
+
+
+---
+
