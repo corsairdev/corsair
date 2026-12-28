@@ -1,0 +1,108 @@
+---
+title: "authentik API: Blueprints"
+sidebarTitle: "Blueprints"
+description: "authentik API reference for Blueprints: 2 `authentik.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [authentik API reference](/plugins/authentik/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## apply
+
+`blueprints.apply`
+
+Applies a blueprint again. Everything it describes is set back to what the file says, over changes made by hand. It runs after the answer: blueprints.list shows how it went.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.authentik.api.blueprints.apply({ blueprintId: 'c2e4f6a8-1b3d-4f5e-8a7c-9d0e1f2a3b4c' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `blueprintId` | `string` | Yes | Id of the blueprint, from blueprints.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `blueprint` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="blueprint full type">
+
+```text
+{
+  id: string,
+  name?: string | number | null,
+  path?: string | number | null,
+  status?: string | number | null,
+  enabled?: boolean | number | string | null,
+  last_applied?: string | number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`blueprints.list`
+
+Lists blueprints, the files that set up flows, groups and other parts of authentik, and whether each went through.
+
+**Risk:** `read`
+
+```ts
+await corsair.authentik.api.blueprints.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `search` | `string` | No | Words in name or path |
+| `page` | `number` | No | Page number, from 1 |
+| `limit` | `number` | No | Records on one page. Left out, 25. The server may allow fewer |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `blueprints` | `object[]` | Yes | — |
+| `total` | `number \| string \| null` | No | — |
+| `page` | `number \| string \| null` | No | — |
+| `pages` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="blueprints full type">
+
+```text
+{
+  id: string,
+  name?: string | number | null,
+  path?: string | number | null,
+  status?: string | number | null,
+  enabled?: boolean | number | string | null,
+  last_applied?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

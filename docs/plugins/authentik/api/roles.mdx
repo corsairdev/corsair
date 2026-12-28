@@ -1,0 +1,425 @@
+---
+title: "authentik API: Roles"
+sidebarTitle: "Roles"
+description: "authentik API reference for Roles: 10 `authentik.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [authentik API reference](/plugins/authentik/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## addMember
+
+`roles.addMember`
+
+Gives a role to a user. groups.update gives it to a group.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.authentik.api.roles.addMember({ roleId: '8b7c0f7e-5a0b-4c3d-9e61-0f6f0c1d2e3a', userId: 900012 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `roleId` | `string` | Yes | Id of the role, from roles.list |
+| `userId` | `number` | Yes | Id of the user, from users.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `done` | `true` | Yes | — |
+
+
+
+---
+
+## addPermission
+
+`roles.addPermission`
+
+Lets everybody with a role do one more thing in authentik, everywhere or only with one record.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.authentik.api.roles.addPermission({ roleId: '8b7c0f7e-5a0b-4c3d-9e61-0f6f0c1d2e3a', permission: 'authentik_core.reset_user_password' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `roleId` | `string` | Yes | Id of the role, from roles.list |
+| `permission` | `string` | Yes | Right, such as authentik_core.view_user, from permissions.list |
+| `object` | `object` | No | Only for this record. Left out, for all |
+
+<AccordionGroup>
+<Accordion title="object full type">
+
+```text
+{
+  model: string,
+  id: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `done` | `true` | Yes | — |
+
+
+
+---
+
+## create
+
+`roles.create`
+
+Adds a role without rights.
+
+**Risk:** `write`
+
+```ts
+await corsair.authentik.api.roles.create({ name: 'Help desk' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Name |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `role` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="role full type">
+
+```text
+{
+  id: string,
+  url: string,
+  name?: string | number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`roles.delete`
+
+Deletes a role for good. Everybody who has it loses its rights. A role the user of the token has is refused.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.authentik.api.roles.delete({ roleId: '8b7c0f7e-5a0b-4c3d-9e61-0f6f0c1d2e3a' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `roleId` | `string` | Yes | Id of the role, from roles.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `deleted` | `true` | Yes | — |
+
+
+
+---
+
+## get
+
+`roles.get`
+
+Shows a role. roles.listPermissions shows what it may do.
+
+**Risk:** `read`
+
+```ts
+await corsair.authentik.api.roles.get({ roleId: '8b7c0f7e-5a0b-4c3d-9e61-0f6f0c1d2e3a' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `roleId` | `string` | Yes | Id of the role, from roles.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `role` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="role full type">
+
+```text
+{
+  id: string,
+  url: string,
+  name?: string | number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`roles.list`
+
+Lists roles. A role is a set of rights inside authentik, for users and groups.
+
+**Risk:** `read`
+
+```ts
+await corsair.authentik.api.roles.list({ userId: 12, inherited: true });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `search` | `string` | No | Words in the name |
+| `userId` | `number` | No | Only roles of this user |
+| `groupId` | `string` | No | Only roles of this group |
+| `inherited` | `boolean` | No | With userId or groupId: also roles that come from groups |
+| `page` | `number` | No | Page number, from 1 |
+| `limit` | `number` | No | Records on one page. Left out, 25. The server may allow fewer |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `roles` | `object[]` | Yes | — |
+| `total` | `number \| string \| null` | No | — |
+| `page` | `number \| string \| null` | No | — |
+| `pages` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="roles full type">
+
+```text
+{
+  id: string,
+  url: string,
+  name?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listPermissions
+
+`roles.listPermissions`
+
+Lists what a role may do everywhere, or with onSingleObjects what it may do with single records.
+
+**Risk:** `read`
+
+```ts
+await corsair.authentik.api.roles.listPermissions({ roleId: '8b7c0f7e-5a0b-4c3d-9e61-0f6f0c1d2e3a' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `roleId` | `string` | Yes | Id of the role, from roles.list |
+| `onSingleObjects` | `boolean` | No | true for rights on single records. Left out, rights that count everywhere |
+| `page` | `number` | No | Page number, from 1 |
+| `limit` | `number` | No | Records on one page. Left out, 25. The server may allow fewer |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `permissions` | `object[]` | Yes | — |
+| `total` | `number \| string \| null` | No | — |
+| `page` | `number \| string \| null` | No | — |
+| `pages` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="permissions full type">
+
+```text
+{
+  permission: string,
+  name?: string | number | null,
+  object?: {
+    model: string,
+    id: string,
+    name?: string | number | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## removeMember
+
+`roles.removeMember`
+
+Takes a role from a user. What comes from a group stays. The user the token belongs to is refused.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.authentik.api.roles.removeMember({ roleId: '8b7c0f7e-5a0b-4c3d-9e61-0f6f0c1d2e3a', userId: 900012 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `roleId` | `string` | Yes | Id of the role, from roles.list |
+| `userId` | `number` | Yes | Id of the user, from users.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `done` | `true` | Yes | — |
+
+
+
+---
+
+## removePermission
+
+`roles.removePermission`
+
+Takes a right from a role. A role the user of the token has is refused.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.authentik.api.roles.removePermission({ roleId: '8b7c0f7e-5a0b-4c3d-9e61-0f6f0c1d2e3a', permission: 'authentik_core.reset_user_password' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `roleId` | `string` | Yes | Id of the role, from roles.list |
+| `permission` | `string` | Yes | Right, from roles.listPermissions |
+| `object` | `object` | No | Only for this record. Left out, the right that counts everywhere |
+
+<AccordionGroup>
+<Accordion title="object full type">
+
+```text
+{
+  model: string,
+  id: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `done` | `true` | Yes | — |
+
+
+
+---
+
+## rename
+
+`roles.rename`
+
+Gives a role another name.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.authentik.api.roles.rename({ roleId: '8b7c0f7e-5a0b-4c3d-9e61-0f6f0c1d2e3a', name: 'Support' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `roleId` | `string` | Yes | Id of the role, from roles.list |
+| `name` | `string` | Yes | Name |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `role` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="role full type">
+
+```text
+{
+  id: string,
+  url: string,
+  name?: string | number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

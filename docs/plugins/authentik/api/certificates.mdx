@@ -1,0 +1,196 @@
+---
+title: "authentik API: Certificates"
+sidebarTitle: "Certificates"
+description: "authentik API reference for Certificates: 4 `authentik.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [authentik API reference](/plugins/authentik/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## delete
+
+`certificates.delete`
+
+Deletes a certificate and its private key for good. One that something still uses is refused.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.authentik.api.certificates.delete({ certificateId: 'c2e4f6a8-1b3d-4f5e-8a7c-9d0e1f2a3b4c' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `certificateId` | `string` | Yes | Id of the certificate, from certificates.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `deleted` | `true` | Yes | — |
+
+
+
+---
+
+## generate
+
+`certificates.generate`
+
+Makes a new self-signed certificate with a private key, which stays in authentik. Nothing uses it yet.
+
+**Risk:** `write`
+
+```ts
+await corsair.authentik.api.certificates.generate({ name: 'Signing 2027', days: 365 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Name, also the common name |
+| `altNames` | `string[]` | No | Host names it is for |
+| `days` | `number` | Yes | How many days it is valid |
+| `algorithm` | `rsa \| ecdsa \| ed25519 \| ed448` | No | Kind of key. Left out, rsa. SAML only takes rsa and ecdsa |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `certificate` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="certificate full type">
+
+```text
+{
+  id: string,
+  name?: string | number | null,
+  subject?: string | number | null,
+  expires?: string | number | null,
+  key_type?: string | number | null,
+  has_private_key?: boolean | number | string | null,
+  fingerprint_sha256?: string | number | null,
+  managed?: string | number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`certificates.get`
+
+Shows a certificate with its public part as PEM text and what uses it. authentik keeps an event of this look.
+
+**Risk:** `read`
+
+```ts
+await corsair.authentik.api.certificates.get({ certificateId: 'c2e4f6a8-1b3d-4f5e-8a7c-9d0e1f2a3b4c' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `certificateId` | `string` | Yes | Id of the certificate, from certificates.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `certificate` | `object` | Yes | — |
+| `pem` | `string` | Yes | — |
+| `used_by` | `string[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="certificate full type">
+
+```text
+{
+  id: string,
+  name?: string | number | null,
+  subject?: string | number | null,
+  expires?: string | number | null,
+  key_type?: string | number | null,
+  has_private_key?: boolean | number | string | null,
+  fingerprint_sha256?: string | number | null,
+  managed?: string | number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`certificates.list`
+
+Lists certificates with the day they end. Private keys never come back.
+
+**Risk:** `read`
+
+```ts
+await corsair.authentik.api.certificates.list({ hasPrivateKey: true });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `search` | `string` | No | Words in the name |
+| `hasPrivateKey` | `boolean` | No | true for those that can sign |
+| `page` | `number` | No | Page number, from 1 |
+| `limit` | `number` | No | Records on one page. Left out, 25. The server may allow fewer |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `certificates` | `object[]` | Yes | — |
+| `total` | `number \| string \| null` | No | — |
+| `page` | `number \| string \| null` | No | — |
+| `pages` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="certificates full type">
+
+```text
+{
+  id: string,
+  name?: string | number | null,
+  subject?: string | number | null,
+  expires?: string | number | null,
+  key_type?: string | number | null,
+  has_private_key?: boolean | number | string | null,
+  fingerprint_sha256?: string | number | null,
+  managed?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -1,0 +1,657 @@
+---
+title: "authentik API: Users"
+sidebarTitle: "Users"
+description: "authentik API reference for Users: 13 `authentik.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [authentik API reference](/plugins/authentik/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`users.create`
+
+Adds a user, without a password and without an email to them. In the groups given, they get what these groups may do. They can sign in once a password is set or a source knows them.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.authentik.api.users.create({
+	username: 'kim',
+	name: 'Kim Example',
+	email: 'kim@example.org',
+	groupIds: ['3f6a1c52-7d1e-4b0a-9c55-1d2e3f4a5b6c'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `username` | `string` | Yes | Username |
+| `name` | `string` | Yes | Name people see |
+| `email` | `string` | No | Email address |
+| `type` | `internal \| external \| service_account` | No | internal for your own people, external for customers and guests, service_account for programs. Left out, internal |
+| `path` | `string` | No | Folder the user is in, such as users or customers/acme. Left out, users |
+| `groupIds` | `string[]` | No | Groups to put the user in, from groups.list |
+| `attributes` | `Record<string, JsonValue>` | No | Values of your own, such as &#123;"department":"Sales"&#125; |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="user full type">
+
+```text
+{
+  id: number,
+  url: string,
+  username?: string | number | null,
+  name?: string | number | null,
+  email?: string | number | null,
+  type?: string | number | null,
+  path?: string | number | null,
+  is_active?: boolean | number | string | null,
+  is_superuser?: boolean | number | string | null,
+  last_login?: string | number | null,
+  date_joined?: string | number | null,
+  password_locked?: boolean | number | string | null,
+  groups?: {
+    id: string,
+    name?: string | number | null
+  }[] | null,
+  roles?: {
+    id: string,
+    name?: string | number | null
+  }[] | null,
+  attributes?: JsonValue | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createServiceAccount
+
+`users.createServiceAccount`
+
+Adds a user for a program, with an app password. The password does not come back here: copy it at passwordPage, where it stands under the name of the account.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.authentik.api.users.createServiceAccount({ name: 'backup-script' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Username of the account |
+| `createGroup` | `boolean` | No | Also make a group with the same name and put the account in it. Left out, false |
+| `expiring` | `boolean` | No | Whether the app password ends one day. Left out, true |
+| `expires` | `string` | No | When it ends. Left out, after 360 days |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user` | `object` | Yes | — |
+| `groupId` | `string \| number \| null` | No | — |
+| `passwordPage` | `string` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="user full type">
+
+```text
+{
+  id: number,
+  username?: string | number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`users.delete`
+
+Deletes a user for good, with sessions, consents, devices, tokens and memberships. users.disable keeps them. The user the token belongs to is refused.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.authentik.api.users.delete({ userId: 900012 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userId` | `number` | Yes | Id of the user, from users.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `deleted` | `true` | Yes | — |
+
+
+
+---
+
+## deleteDevice
+
+`users.deleteDevice`
+
+Removes a second factor from a user for good, for example after a lost phone. Without another one they may sign in with only a password, or be asked to set up a new one.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.authentik.api.users.deleteDevice({ kind: 'totp', deviceId: '900004', userId: 900012 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `kind` | `duo \| email \| endpoint \| sms \| static \| totp \| webauthn` | Yes | Kind of device, from users.listDevices |
+| `deviceId` | `string` | Yes | Id of the device, from users.listDevices |
+| `userId` | `number` | Yes | Id of the user, from users.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `deleted` | `true` | Yes | — |
+
+
+
+---
+
+## disable
+
+`users.disable`
+
+Locks a user out: the account can no longer sign in, its sessions end and its tokens stop working. users.enable undoes the lock. The user the token belongs to is refused.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.authentik.api.users.disable({ userId: 900012 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userId` | `number` | Yes | Id of the user, from users.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="user full type">
+
+```text
+{
+  id: number,
+  url: string,
+  username?: string | number | null,
+  name?: string | number | null,
+  email?: string | number | null,
+  type?: string | number | null,
+  path?: string | number | null,
+  is_active?: boolean | number | string | null,
+  is_superuser?: boolean | number | string | null,
+  last_login?: string | number | null,
+  date_joined?: string | number | null,
+  password_locked?: boolean | number | string | null,
+  groups?: {
+    id: string,
+    name?: string | number | null
+  }[] | null,
+  roles?: {
+    id: string,
+    name?: string | number | null
+  }[] | null,
+  attributes?: JsonValue | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## enable
+
+`users.enable`
+
+Lets a disabled user sign in again, with all groups and roles they had.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.authentik.api.users.enable({ userId: 900012 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userId` | `number` | Yes | Id of the user, from users.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="user full type">
+
+```text
+{
+  id: number,
+  url: string,
+  username?: string | number | null,
+  name?: string | number | null,
+  email?: string | number | null,
+  type?: string | number | null,
+  path?: string | number | null,
+  is_active?: boolean | number | string | null,
+  is_superuser?: boolean | number | string | null,
+  last_login?: string | number | null,
+  date_joined?: string | number | null,
+  password_locked?: boolean | number | string | null,
+  groups?: {
+    id: string,
+    name?: string | number | null
+  }[] | null,
+  roles?: {
+    id: string,
+    name?: string | number | null
+  }[] | null,
+  attributes?: JsonValue | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`users.get`
+
+Shows a user with groups, roles and attributes.
+
+**Risk:** `read`
+
+```ts
+await corsair.authentik.api.users.get({ userId: 12 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userId` | `number` | Yes | Id of the user, from users.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="user full type">
+
+```text
+{
+  id: number,
+  url: string,
+  username?: string | number | null,
+  name?: string | number | null,
+  email?: string | number | null,
+  type?: string | number | null,
+  path?: string | number | null,
+  is_active?: boolean | number | string | null,
+  is_superuser?: boolean | number | string | null,
+  last_login?: string | number | null,
+  date_joined?: string | number | null,
+  password_locked?: boolean | number | string | null,
+  groups?: {
+    id: string,
+    name?: string | number | null
+  }[] | null,
+  roles?: {
+    id: string,
+    name?: string | number | null
+  }[] | null,
+  attributes?: JsonValue | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`users.list`
+
+Lists or searches users. A token without all rights only sees the users it may see.
+
+**Risk:** `read`
+
+```ts
+await corsair.authentik.api.users.list({ search: 'example.org', limit: 10 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `search` | `string` | No | Words in username, name or email address |
+| `username` | `string` | No | Exact username |
+| `email` | `string` | No | Exact email address |
+| `groupId` | `string` | No | Only direct members of this group, from groups.list |
+| `roleId` | `string` | No | Only users who have this role themselves, from roles.list |
+| `active` | `boolean` | No | true for active users, false for disabled ones |
+| `superuser` | `boolean` | No | true for users with full rights, also through a parent group |
+| `type` | `internal \| external \| service_account \| internal_service_account` | No | Kind of user |
+| `pathPrefix` | `string` | No | Only users in folders that start with this |
+| `neverSignedIn` | `boolean` | No | true for users who never signed in, false for the others |
+| `lastLoginBefore` | `string` | No | Only users whose last sign-in was before this time |
+| `joinedAfter` | `string` | No | Only users added after this time |
+| `sort` | `username \| -username \| name \| -name \| last_login \| -last_login \| date_joined \| -date_joined` | No | Order, with - for the other way round. Left out, by username |
+| `page` | `number` | No | Page number, from 1 |
+| `limit` | `number` | No | Records on one page. Left out, 25. The server may allow fewer |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `users` | `object[]` | Yes | — |
+| `total` | `number \| string \| null` | No | — |
+| `page` | `number \| string \| null` | No | — |
+| `pages` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="users full type">
+
+```text
+{
+  id: number,
+  url: string,
+  username?: string | number | null,
+  name?: string | number | null,
+  email?: string | number | null,
+  type?: string | number | null,
+  path?: string | number | null,
+  is_active?: boolean | number | string | null,
+  is_superuser?: boolean | number | string | null,
+  last_login?: string | number | null,
+  date_joined?: string | number | null,
+  password_locked?: boolean | number | string | null,
+  groups?: {
+    id: string,
+    name?: string | number | null
+  }[] | null,
+  roles?: {
+    id: string,
+    name?: string | number | null
+  }[] | null,
+  attributes?: JsonValue | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listDevices
+
+`users.listDevices`
+
+Lists the second factors of a user: authenticator apps, security keys and passkeys, recovery codes, phones.
+
+**Risk:** `read`
+
+```ts
+await corsair.authentik.api.users.listDevices({ userId: 12 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userId` | `number` | Yes | Id of the user, from users.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `devices` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="devices full type">
+
+```text
+{
+  id: string,
+  kind: string,
+  name?: string | number | null,
+  confirmed?: boolean | number | string | null,
+  created?: string | number | null,
+  last_used?: string | number | null,
+  details?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listPaths
+
+`users.listPaths`
+
+Lists the folders users are in.
+
+**Risk:** `read`
+
+```ts
+await corsair.authentik.api.users.listPaths({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `paths` | `string[]` | Yes | — |
+
+
+
+---
+
+## sendRecoveryEmail
+
+`users.sendRecoveryEmail`
+
+Emails a user a link to choose a new password. The brand needs a recovery flow, and authentik has to be able to send email. authentik sends it after the answer: tasks.list shows whether it went out.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.authentik.api.users.sendRecoveryEmail({ userId: 900012, validFor: 'hours=2' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userId` | `number` | Yes | Id of the user, from users.list |
+| `emailStageId` | `string` | No | Email stage whose text and mail server to use, from stages.list. Left out, the only one there is |
+| `validFor` | `string` | No | How long the link works, such as hours=2. Left out, the time set in authentik |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `done` | `true` | Yes | — |
+
+
+
+---
+
+## setPassword
+
+`users.setPassword`
+
+Sets a new password for a user, who is not told. The old one stops working. Password policies are not checked. users.sendRecoveryEmail lets people choose their own. The user the token belongs to is refused.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.authentik.api.users.setPassword({ userId: 900012, password: 'correct-horse-battery-staple' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userId` | `number` | Yes | Id of the user, from users.list |
+| `password` | `string` | Yes | New password, at least 12 characters |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `done` | `true` | Yes | — |
+
+
+
+---
+
+## update
+
+`users.update`
+
+Changes a user. What is left out stays. A new username or email address can break the sign-in to applications that know the user by it.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.authentik.api.users.update({
+	userId: 900012,
+	attributes: { department: 'Sales' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userId` | `number` | Yes | Id of the user, from users.list |
+| `username` | `string` | No | Username |
+| `name` | `string` | No | Name people see |
+| `email` | `string \| ""` | No | Email address. An empty text removes it |
+| `path` | `string` | No | Folder the user is in, such as users or customers/acme |
+| `attributes` | `Record<string, JsonValue>` | No | Values to add or change, by their names on the top level, each whole. null removes one, the others stay |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="user full type">
+
+```text
+{
+  id: number,
+  url: string,
+  username?: string | number | null,
+  name?: string | number | null,
+  email?: string | number | null,
+  type?: string | number | null,
+  path?: string | number | null,
+  is_active?: boolean | number | string | null,
+  is_superuser?: boolean | number | string | null,
+  last_login?: string | number | null,
+  date_joined?: string | number | null,
+  password_locked?: boolean | number | string | null,
+  groups?: {
+    id: string,
+    name?: string | number | null
+  }[] | null,
+  roles?: {
+    id: string,
+    name?: string | number | null
+  }[] | null,
+  attributes?: JsonValue | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

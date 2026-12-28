@@ -130,6 +130,7 @@ export const BaseProviders = [
 	'attio',
 	'audd',
 	'auth0',
+	'authentik',
 	'autobound',
 	'autodesk',
 	'autom',
@@ -2100,6 +2101,7 @@ export const ProviderDisplayNames = {
 	attio: 'Attio',
 	audd: 'AudD',
 	auth0: 'Auth0',
+	authentik: 'authentik',
 	autobound: 'Autobound',
 	autodesk: 'Autodesk Platform Services',
 	autom: 'Autom',
@@ -4077,6 +4079,7 @@ export type AllProviders =
 	| 'attio'
 	| 'audd'
 	| 'auth0'
+	| 'authentik'
 	| 'autobound'
 	| 'autodesk'
 	| 'autom'

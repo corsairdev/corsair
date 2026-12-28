@@ -1,0 +1,1028 @@
+import { send, server } from './client';
+import type { routes } from './endpoints/routes';
+import { authentikEndpointInputSchemas as inputs } from './index';
+
+const ORIGIN = 'https://auth.example.org';
+const options = JSON.stringify({ baseUrl: ORIGIN, key: 'fixture' });
+type Id = keyof typeof routes;
+// Each test checks its own body.
+let calls: { method?: string; url: string; body: unknown }[];
+// Some replies are broken on purpose.
+const json = (body: unknown, status = 200) =>
+	new Response(JSON.stringify(body), { status });
+const done = () => new Response(null, { status: 204 });
+const failure = async (call: Promise<unknown>): Promise<Error> =>
+	call.then(
+		() => {
+			throw new Error('The call was expected to fail');
+		},
+		(error) => error,
+	);
+const run = (id: Id, args: object) => send(options, id, { ...args });
+
+beforeEach(() => {
+	calls = [];
+	jest.spyOn(globalThis, 'fetch');
+});
+afterEach(() => jest.restoreAllMocks());
+
+const TEAM = '3f6a1c52-7d1e-4b0a-9c55-1d2e3f4a5b6c';
+const ABOVE = '5b0c7d11-2f3e-4a4b-8c5d-6e7f80912a3b';
+const DESK = '8b7c0f7e-5a0b-4c3d-9e61-0f6f0c1d2e3a';
+const APP = '7f1980a7-2245-40aa-9c3d-e118d51c4b75';
+const RULE = 'a1d5e8c4-2b7f-4e16-8f3a-6c9b0d1e2f34';
+const FLOW = '98751c92-d88e-49d5-af6a-cf356a5e356a';
+const CERT = 'fb955e4b-f317-419e-8fbe-66407cfa831b';
+const MAPPING = 'd917343c-3fce-4eb5-8cbb-58d694f587e0';
+const INVITED = 'cb5f98bf-fc9f-4b00-9b0e-44cc8b80f06f';
+const me = {
+	pk: 4,
+	username: 'admin',
+	is_superuser: true,
+	groups: [{ pk: ABOVE, name: 'Admins' }],
+	roles: [{ pk: DESK, name: 'Desk' }],
+	system_permissions: [],
+};
+const person = {
+	pk: 12,
+	username: 'kim',
+	name: 'Kim Example',
+	email: 'kim@example.org',
+	attributes: { department: 'Sales', phone: '1', api_token: 'key-of-user' },
+	groups_obj: [],
+	roles_obj: [],
+};
+const team = {
+	pk: TEAM,
+	name: 'Team',
+	is_superuser: false,
+	parents: [],
+	children: [],
+	users: [12],
+	users_obj: [person],
+	roles_obj: [],
+	attributes: {},
+};
+const wiki = {
+	pk: APP,
+	slug: 'wiki',
+	name: 'Wiki',
+	launch_url: '/launch',
+	meta_launch_url: '',
+	policy_engine_mode: 'any',
+	provider_obj: null,
+};
+const access = {
+	pk: RULE,
+	target: APP,
+	group: TEAM,
+	group_obj: { pk: TEAM, name: 'Team' },
+	user: null,
+	policy: null,
+	enabled: true,
+	negate: false,
+	dry_run: false,
+	order: 3,
+};
+const oauth = {
+	pk: 7,
+	name: 'Wiki',
+	meta_model_name: 'authentik_providers_oauth2.oauth2provider',
+	client_id: 'public-id',
+	client_secret: 'key-of-client',
+	client_type: 'confidential',
+	redirect_uris: [
+		{
+			url: 'https://wiki.example.org/cb',
+			matching_mode: 'strict',
+			redirect_uri_type: 'authorization',
+		},
+	],
+	property_mappings: [MAPPING],
+	signing_key: CERT,
+};
+const invited = {
+	pk: INVITED,
+	name: 'sam',
+	flow_obj: { slug: 'join' },
+	expires: '2099-01-31T00:00:00Z',
+	single_use: true,
+	fixed_data: { email: 'sam@example.org', password: 'key-of-guest' },
+};
+const matcher = {
+	pk: MAPPING,
+	name: 'Failed',
+	component: 'ak-policy-event-matcher-form',
+	bound_to: 1,
+	action: 'login_failed',
+};
+const alarm = {
+	pk: RULE,
+	name: 'Failed',
+	severity: 'notice',
+	transports: [],
+	destination_group_obj: { pk: TEAM, name: 'Team' },
+	destination_event_user: false,
+};
+const page = (...results: unknown[]) => ({
+	pagination: { next: 0, count: results.length, current: 1, total_pages: 1 },
+	results,
+});
+
+/** A small authentik. A list of replies is used up one by one, and the last one stays. */
+let authentik: Record<string, unknown>;
+class Status {
+	constructor(
+		readonly status: number,
+		readonly body: unknown = { detail: 'vendor words' },
+	) {}
+}
+class Turns {
+	constructor(readonly replies: unknown[]) {}
+}
+const NOTHING = new Status(204);
+beforeEach(() => {
+	authentik = {
+		'GET /core/users/me/': { user: me },
+		'GET /core/users/12/': person,
+		'GET /core/users/12/used_by/': [],
+		'GET /core/users/9/': { ...person, pk: 9 },
+		[`GET /core/groups/${TEAM}/`]: team,
+		[`GET /core/groups/${TEAM}/used_by/`]: [],
+		[`GET /core/groups/${ABOVE}/`]: {
+			...team,
+			pk: ABOVE,
+			name: 'Above',
+			parents: [TEAM],
+		},
+		[`GET /rbac/roles/${RULE}/`]: { pk: RULE, name: 'Support' },
+		'GET /core/applications/wiki/': wiki,
+		'GET /policies/bindings/': page(access),
+		[`GET /policies/bindings/${RULE}/`]: access,
+		'GET /providers/all/7/': oauth,
+		'GET /providers/oauth2/7/': oauth,
+		'GET /flows/instances/': page({ pk: FLOW, slug: 'x' }),
+		'GET /flows/instances/join/': {
+			pk: FLOW,
+			slug: 'join',
+			designation: 'enrollment',
+		},
+		'GET /crypto/certificatekeypairs/': page({ pk: CERT, name: 'Self-signed' }),
+		'GET /propertymappings/provider/scope/': page(
+			{ pk: MAPPING, managed: 'goauthentik.io/providers/oauth2/scope-openid' },
+			{
+				pk: FLOW,
+				managed: 'goauthentik.io/providers/oauth2/scope-offline_access',
+			},
+		),
+		'GET /stages/invitation/stages/': page({
+			pk: 'x',
+			flow_set: [{ slug: 'join' }],
+		}),
+		'GET /stages/invitation/invitations/': page(invited),
+		[`GET /events/rules/${RULE}/`]: alarm,
+	};
+	jest.mocked(globalThis.fetch).mockImplementation(async (url, init) => {
+		const path = String(url).replace(`${ORIGIN}/api/v3`, '');
+		calls.push({
+			method: init?.method,
+			url: path,
+			body: typeof init?.body === 'string' ? JSON.parse(init.body) : undefined,
+		});
+		const name = `${init?.method} ${path.split('?')[0]}`;
+		let reply = authentik[name];
+		if (reply instanceof Turns)
+			reply =
+				reply.replies.length > 1 ? reply.replies.shift() : reply.replies[0];
+		if (reply instanceof Status)
+			return reply.status === 204 ? done() : json(reply.body, reply.status);
+		return name in authentik
+			? json(reply)
+			: json({ detail: 'Not found.' }, 404);
+	});
+});
+/** What changed something on the server. */
+const changes = () =>
+	calls
+		.filter(({ method }) => method !== 'GET')
+		.map(({ method, url, body }) =>
+			body === undefined ? [`${method} ${url}`] : [`${method} ${url}`, body],
+		);
+
+describe('address and token', () => {
+	it.each([
+		['auth.example.org', 'https://auth.example.org'],
+		[
+			'https://auth.example.org/if/admin/#/core/applications',
+			'https://auth.example.org',
+		],
+		['https://auth.example.org/if/user/', 'https://auth.example.org'],
+		['https://example.org/sso/api/v3/', 'https://example.org/sso'],
+		[
+			'https://auth.example.org/application/o/wiki/.well-known/openid-configuration',
+			'https://auth.example.org',
+		],
+		['http://127.0.0.1:9000/', 'http://127.0.0.1:9000'],
+	])('reads %s', (given, wanted) => expect(server(given)).toBe(wanted));
+	it.each([
+		'http://auth.example.org',
+		'https://a:b@auth.example.org',
+		'https://auth.example.org\\@evil.example',
+		'ftp://127.0.0.1',
+		'https://',
+	])('refuses %s', (given) =>
+		expect(() => server(given)).toThrow('Invalid server URL'),
+	);
+
+	it('takes the 403 for a wrong token as a refused token', async () => {
+		authentik['GET /core/users/me/'] = new Status(403, {
+			detail: 'Token invalid/expired',
+		});
+		expect(await failure(run('account.get', {}))).toMatchObject({
+			status: 401,
+			message: expect.stringMatching(/\(401\).*token was not accepted/),
+		});
+	});
+	it('keeps the 403 for a missing right', async () => {
+		authentik['PATCH /core/users/12/'] = new Status(403, {
+			detail: 'You do not have permission to perform this action.',
+		});
+		expect(await failure(run('users.enable', { userId: 12 }))).toMatchObject({
+			status: 403,
+			message: expect.stringContaining('may not do this'),
+		});
+	});
+	it('reads a 405 as the fault it stands for', async () => {
+		authentik['PATCH /core/users/12/'] = new Status(405, '');
+		expect(await failure(run('users.enable', { userId: 12 }))).toMatchObject({
+			status: 500,
+			message: expect.stringMatching(/server had a fault.*Check the outcome/),
+		});
+	});
+	it('names a field the way it was given', async () => {
+		authentik['POST /core/users/'] = new Status(400, {
+			groups: ['Invalid pk "x" - object does not exist.'],
+		});
+		expect(
+			(
+				await failure(
+					run('users.create', { username: 'a', name: 'a', groupIds: [TEAM] }),
+				)
+			).message,
+		).toMatch(/no record with the id given.*Check groupIds/);
+	});
+});
+
+describe('what never comes back', () => {
+	const mail = {
+		pk: RULE,
+		action: 'email_sent',
+		context: {
+			body: '<a href="https://auth.example.org/if/flow/join/?itoken=key-of-link">',
+			subject: 'Join',
+		},
+	};
+	it.each<[Id, object, string, unknown]>([
+		['users.get', { userId: 12 }, 'GET /core/users/12/', person],
+		[
+			'users.createServiceAccount',
+			{ name: 'a' },
+			'POST /core/users/service_account/',
+			{ user_pk: 13, username: 'a', token: 'key-of-account' },
+		],
+		[
+			'tokens.create',
+			{ identifier: 'a', userId: 12, kind: 'api' },
+			'POST /core/tokens/',
+			{ pk: RULE, identifier: 'a', user: 12, key: 'key-of-token' },
+		],
+		[
+			'grants.list',
+			{ kind: 'refresh' },
+			'GET /oauth2/refresh_tokens/',
+			page({
+				pk: 1,
+				scope: ['openid'],
+				id_token: 'key-of-token',
+				provider: oauth,
+			}),
+		],
+		['providers.get', { providerId: 7 }, 'GET /providers/oauth2/7/', oauth],
+		[
+			'invitations.list',
+			{},
+			'GET /stages/invitation/invitations/',
+			page(invited),
+		],
+		['events.get', { eventId: RULE }, `GET /events/events/${RULE}/`, mail],
+		[
+			'events.list',
+			{},
+			'GET /events/events/',
+			page({ pk: RULE, context: { note: { secret: 'key-of-app' } } }),
+		],
+		[
+			'policies.get',
+			{ policyId: RULE },
+			`GET /policies/all/${RULE}/`,
+			{ pk: RULE, name: 'a', api_key: 'key-of-service' },
+		],
+		[
+			'notificationTransports.list',
+			{},
+			'GET /events/transports/',
+			page({
+				pk: RULE,
+				name: 'Slack',
+				mode: 'webhook_slack',
+				webhook_url: 'https://hooks.example.org/key-of-hook',
+			}),
+		],
+	])('%s leaves out keys', async (id, args, path, reply) => {
+		authentik[path] = reply;
+		expect(JSON.stringify(await run(id, args))).not.toMatch(/key-of|itoken/);
+	});
+	it('hides the id of an invitation in events and notifications', async () => {
+		const bare = INVITED.replaceAll('-', '');
+		const model = {
+			pk: bare,
+			app: 'authentik_stages_invitation',
+			model_name: 'invitation',
+			name: 'sam',
+		};
+		const context = {
+			model,
+			http_request: {
+				method: 'POST',
+				path: `/api/v3/stages/invitation/invitations/${INVITED}/send_email/`,
+				args: { itoken: INVITED },
+			},
+			invitation_uuid: bare,
+		};
+		authentik['GET /events/events/'] = page({
+			pk: RULE,
+			action: 'model_updated',
+			context,
+		});
+		authentik['GET /events/notifications/'] = page({
+			pk: RULE,
+			body: `model_updated: {'model': {'pk': '${bare}'}}`,
+			event: { pk: RULE, action: 'model_updated' },
+		});
+		const seen = JSON.stringify([
+			await run('events.list', {}),
+			await run('notifications.list', {}),
+		]);
+		expect(seen).toContain('"name":"sam"');
+		expect(seen).not.toMatch(new RegExp(`${INVITED}|${bare}`));
+	});
+	it('gives the link of an invitation where it is asked for', async () =>
+		expect(await run('invitations.getLink', { name: 'sam' })).toEqual({
+			link: `${ORIGIN}/if/flow/join/?itoken=${INVITED}`,
+			expires: '2099-01-31T00:00:00Z',
+			singleUse: true,
+		}));
+});
+
+describe('users', () => {
+	it.each<[Id, object]>([
+		['users.disable', { userId: 4 }],
+		['users.delete', { userId: 4 }],
+		['users.setPassword', { userId: 4, password: 'long enough' }],
+		['groups.removeMember', { groupId: TEAM, userId: 4 }],
+		['roles.removeMember', { roleId: DESK, userId: 4 }],
+	])('%s does not touch the user of the token', async (id, args) => {
+		expect((await failure(run(id, args))).message).toContain(
+			'the user the token belongs to',
+		);
+		expect(changes()).toEqual([]);
+	});
+	it('does not go on when it cannot tell who that is', async () => {
+		authentik['GET /core/users/me/'] = {};
+		expect(
+			(await failure(run('users.delete', { userId: 12 }))).message,
+		).toContain('nothing was changed');
+		expect(changes()).toEqual([]);
+	});
+	it('merges attributes, and takes one off with null', async () => {
+		authentik['PATCH /core/users/12/'] = person;
+		await run('users.update', {
+			userId: 12,
+			attributes: { phone: null, city: 'Pune' },
+		});
+		expect(changes()).toEqual([
+			[
+				'PATCH /core/users/12/',
+				{
+					attributes: {
+						department: 'Sales',
+						api_token: 'key-of-user',
+						city: 'Pune',
+					},
+				},
+			],
+		]);
+	});
+	it('does not write a number back that it could not read', async () => {
+		authentik['GET /core/users/12/'] = {
+			...person,
+			attributes: { badge: 12345678901234567000 },
+		};
+		expect(
+			(await failure(run('users.update', { userId: 12, attributes: { a: 1 } })))
+				.message,
+		).toContain('more than 15 digits');
+		expect(await run('users.get', { userId: 12 })).toMatchObject({
+			user: { attributes: { badge: '[number with more than 15 digits]' } },
+		});
+	});
+	it('takes the only email stage, and asks when there are more', async () => {
+		authentik['POST /core/users/12/recovery_email/'] = NOTHING;
+		authentik['GET /stages/email/'] = new Turns([
+			page({ pk: FLOW, name: 'a' }),
+			page({ pk: FLOW, name: 'a' }, { pk: CERT, name: 'b' }),
+		]);
+		expect(await run('users.sendRecoveryEmail', { userId: 12 })).toEqual({
+			done: true,
+		});
+		expect(changes()).toEqual([
+			['POST /core/users/12/recovery_email/', { email_stage: FLOW }],
+		]);
+		expect(
+			(await failure(run('users.sendRecoveryEmail', { userId: 12 }))).message,
+		).toContain(`a (${FLOW}), b (${CERT})`);
+	});
+	it('only deletes a device of this user', async () => {
+		authentik['GET /authenticators/admin/all/'] = [
+			{
+				pk: 4,
+				meta_model_name: 'authentik_stages_authenticator_totp.totpdevice',
+			},
+		];
+		authentik['DELETE /authenticators/admin/totp/4/'] = NOTHING;
+		expect(
+			(
+				await failure(
+					run('users.deleteDevice', {
+						userId: 12,
+						kind: 'static',
+						deviceId: '4',
+					}),
+				)
+			).message,
+		).toContain('no such device');
+		expect(
+			await run('users.deleteDevice', {
+				userId: 12,
+				kind: 'totp',
+				deviceId: '4',
+			}),
+		).toEqual({ deleted: true });
+	});
+});
+
+describe('groups and roles', () => {
+	it('does not make a circle of groups', async () => {
+		expect(
+			(
+				await failure(
+					run('groups.update', { groupId: TEAM, parentIds: [ABOVE] }),
+				)
+			).message,
+		).toContain('below itself');
+		expect(changes()).toEqual([]);
+	});
+	it.each<[Id, object, string]>([
+		['groups.update', { groupId: ABOVE, roleIds: [] }, 'is in this group'],
+		['groups.delete', { groupId: ABOVE }, 'is in this group'],
+		[
+			'groups.removeMember',
+			{ groupId: TEAM, userId: 9 },
+			'not a direct member',
+		],
+		['roles.delete', { roleId: DESK }, 'has this role'],
+		[
+			'roles.removePermission',
+			{ roleId: DESK, permission: 'a.b' },
+			'has this role',
+		],
+	])('%s refuses %j', async (id, args, words) => {
+		expect((await failure(run(id, args))).message).toContain(words);
+		expect(changes()).toEqual([]);
+	});
+	it('keeps a group with full rights', async () => {
+		authentik[`GET /core/groups/${TEAM}/`] = { ...team, is_superuser: true };
+		expect(
+			(await failure(run('groups.delete', { groupId: TEAM }))).message,
+		).toContain('full rights');
+	});
+	it.each<[Id, object, string]>([
+		['groups.delete', { groupId: TEAM }, `GET /core/groups/${TEAM}/used_by/`],
+		['users.delete', { userId: 12 }, 'GET /core/users/12/used_by/'],
+	])('%s does not open an application to everybody', async (id, args, path) => {
+		authentik[path] = [
+			{
+				model_name: 'policybinding',
+				pk: RULE,
+				name: 'Binding from Wiki #3 to Group Team',
+			},
+		];
+		expect((await failure(run(id, args))).message).toContain(
+			'keeps Wiki from being open to everybody',
+		);
+		expect(changes()).toEqual([]);
+	});
+	it.each([
+		['another rule stays', page(access, { ...access, pk: DESK })],
+		['the rule was off', page({ ...access, enabled: false })],
+	])('deletes a group when %s', async (_, rules) => {
+		authentik[`GET /core/groups/${TEAM}/used_by/`] = [
+			{ model_name: 'policybinding', pk: RULE, name: 'x' },
+		];
+		authentik['GET /policies/bindings/'] = rules;
+		authentik[`DELETE /core/groups/${TEAM}/`] = NOTHING;
+		expect(await run('groups.delete', { groupId: TEAM })).toEqual({
+			deleted: true,
+		});
+	});
+	it('looks a permission up before it gives it', async () => {
+		authentik['GET /rbac/permissions/'] = page({
+			app_label: 'authentik_core',
+			codename: 'view_user',
+			model: 'user',
+		});
+		const args = {
+			roleId: RULE,
+			permission: 'authentik_core.view_user',
+			object: { model: 'authentik_core.group', id: TEAM },
+		};
+		expect((await failure(run('roles.addPermission', args))).message).toContain(
+			'for a record of the kind authentik_core.user',
+		);
+		authentik['GET /rbac/permissions/'] = page();
+		expect((await failure(run('roles.addPermission', args))).message).toContain(
+			'no such permission',
+		);
+		expect(changes()).toEqual([]);
+	});
+});
+
+describe('applications', () => {
+	it.each<[Id, object]>([
+		['applications.removeAccess', {}],
+		['applications.updateAccess', { enabled: false }],
+	])('%s does not open an application unless told to', async (id, more) => {
+		authentik[`DELETE /policies/bindings/${RULE}/`] = NOTHING;
+		authentik[`PATCH /policies/bindings/${RULE}/`] = access;
+		const args = { application: 'wiki', accessId: RULE, ...more };
+		expect((await failure(run(id, args))).message).toContain('allowEverybody');
+		expect(changes()).toEqual([]);
+		await run(id, { ...args, allowEverybody: true });
+		expect(changes()).toHaveLength(1);
+	});
+	it('names the group again when a rule changes', async () => {
+		authentik[`PATCH /policies/bindings/${RULE}/`] = access;
+		await run('applications.updateAccess', {
+			application: 'wiki',
+			accessId: RULE,
+			order: 5,
+		});
+		expect(changes()).toEqual([
+			[
+				`PATCH /policies/bindings/${RULE}/`,
+				{ target: APP, group: TEAM, order: 5 },
+			],
+		]);
+	});
+	it('puts a new rule last, and only once', async () => {
+		authentik['POST /policies/bindings/'] = access;
+		await run('applications.addAccess', { application: 'wiki', userId: 12 });
+		expect(changes()).toEqual([
+			[
+				'POST /policies/bindings/',
+				{ target: APP, user: 12, enabled: true, order: 4 },
+			],
+		]);
+		expect(
+			(
+				await failure(
+					run('applications.addAccess', { application: 'wiki', groupId: TEAM }),
+				)
+			).message,
+		).toContain('a rule for this already');
+	});
+	it('does not answer for somebody else what authentik would answer for the token', async () => {
+		authentik['GET /core/users/me/'] = { user: { ...me, is_superuser: false } };
+		expect(
+			await failure(
+				run('applications.checkAccess', { application: 'wiki', userId: 12 }),
+			),
+		).toMatchObject({ status: 403 });
+		authentik['GET /core/applications/wiki/check_access/'] = {
+			passing: true,
+			messages: [],
+			log_messages: [],
+		};
+		expect(
+			await run('applications.checkAccess', { application: 'wiki', userId: 4 }),
+		).toEqual({ passing: true, messages: [], log: [] });
+	});
+	it.each([
+		['2026.8.2', '/core/applications/?'],
+		['2026.11.1', '/core/applications/@accessible/?'],
+		['2027.2.0', '/core/applications/@accessible/?'],
+	])(
+		'asks %s for the applications of a user where it answers',
+		async (version_current, path) => {
+			authentik['GET /admin/version/'] = { version_current };
+			authentik['GET /core/applications/'] = authentik[
+				'GET /core/applications/@accessible/'
+			] = page(wiki);
+			expect(
+				await run('applications.listForUser', { userId: 12 }),
+			).toMatchObject({
+				applications: [{ slug: 'wiki', opens_at: `${ORIGIN}/launch` }],
+			});
+			expect(calls.at(-1)?.url).toContain(`${path}for_user=12`);
+		},
+	);
+});
+
+describe('providers', () => {
+	it('fills in what authentik fills in on its own page', async () => {
+		authentik['POST /providers/oauth2/'] = oauth;
+		await run('providers.createOAuth2', {
+			name: 'Wiki',
+			redirectUris: [{ url: 'https://wiki.example.org/cb' }],
+		});
+		expect(changes()[0]?.[1]).toEqual({
+			name: 'Wiki',
+			client_type: 'confidential',
+			grant_types: ['authorization_code', 'refresh_token'],
+			authorization_flow: FLOW,
+			invalidation_flow: FLOW,
+			signing_key: CERT,
+			property_mappings: [MAPPING],
+			redirect_uris: [
+				{
+					url: 'https://wiki.example.org/cb',
+					matching_mode: 'strict',
+					redirect_uri_type: 'authorization',
+				},
+			],
+		});
+	});
+	it('asks which certificate to sign with when there are several', async () => {
+		authentik['GET /crypto/certificatekeypairs/'] = page(
+			{ pk: CERT, name: 'a' },
+			{ pk: MAPPING, name: 'b' },
+		);
+		expect(
+			(
+				await failure(
+					run('providers.createOAuth2', { name: 'Wiki', redirectUris: [] }),
+				)
+			).message,
+		).toContain(`a (${CERT}), b (${MAPPING})`);
+		expect(changes()).toEqual([]);
+	});
+	it('shows settings in the form it takes', async () => {
+		const { provider } = Object(await run('providers.get', { providerId: 7 }));
+		const { redirectUris, mappingIds, clientType } = provider.settings;
+		expect(
+			inputs['providers.updateOAuth2'].safeParse({
+				providerId: 7,
+				redirectUris,
+				mappingIds,
+				clientType,
+			}).success,
+		).toBe(true);
+	});
+	it('does not give an outpost a provider it cannot serve', async () => {
+		authentik[`GET /outposts/instances/${RULE}/`] = {
+			pk: RULE,
+			type: 'ldap',
+			providers: [],
+		};
+		expect(
+			(
+				await failure(
+					run('outposts.addProvider', { outpostId: RULE, providerId: 7 }),
+				)
+			).message,
+		).toContain('serves ldap providers');
+		expect(changes()).toEqual([]);
+	});
+	it('keeps the other providers of an outpost', async () => {
+		authentik[`GET /outposts/instances/${RULE}/`] = {
+			pk: RULE,
+			type: 'proxy',
+			providers: [3, 7],
+		};
+		authentik[`PATCH /outposts/instances/${RULE}/`] = { pk: RULE };
+		await run('outposts.removeProvider', { outpostId: RULE, providerId: 7 });
+		expect(changes()[0]?.[1]).toEqual({ providers: [3] });
+	});
+	it('keeps a certificate that is in use', async () => {
+		authentik[`GET /crypto/certificatekeypairs/${CERT}/used_by/`] = [
+			{ name: 'Wiki' },
+		];
+		expect(
+			(await failure(run('certificates.delete', { certificateId: CERT })))
+				.message,
+		).toContain('still used by Wiki');
+	});
+});
+
+describe('notification rules', () => {
+	const make = { name: 'Failed', action: 'login_failed', groupId: TEAM };
+	beforeEach(() => {
+		authentik['POST /policies/event_matcher/'] = matcher;
+		authentik['POST /events/rules/'] = alarm;
+		authentik['POST /policies/bindings/'] = access;
+		authentik['GET /policies/bindings/'] = page({
+			target: RULE,
+			policy: MAPPING,
+			policy_obj: matcher,
+			enabled: true,
+		});
+		authentik[`DELETE /policies/all/${MAPPING}/`] = authentik[
+			`DELETE /events/rules/${RULE}/`
+		] = NOTHING;
+	});
+	it('makes the rule with what it looks for', async () => {
+		expect(await run('notificationRules.create', make)).toMatchObject({
+			rule: {
+				id: RULE,
+				matches: [{ policy: 'Failed', action: 'login_failed' }],
+			},
+		});
+		expect(changes().map(([what]) => what)).toEqual([
+			'POST /policies/event_matcher/',
+			'POST /events/rules/',
+			'POST /policies/bindings/',
+		]);
+	});
+	it.each([
+		['POST /events/rules/', [`DELETE /policies/all/${MAPPING}/`]],
+		[
+			'POST /policies/bindings/',
+			[`DELETE /events/rules/${RULE}/`, `DELETE /policies/all/${MAPPING}/`],
+		],
+	])('takes back what it made when %s fails', async (path, back) => {
+		authentik[path] = new Status(400);
+		// Nothing is left of it, so it is a plain refusal.
+		expect(await failure(run('notificationRules.create', make))).toMatchObject({
+			status: 400,
+		});
+		expect(
+			changes()
+				.map(([what]) => what)
+				.slice(-back.length),
+		).toEqual(back);
+	});
+	it('gives no status of a refusal when a part of it is left', async () => {
+		authentik['POST /policies/bindings/'] = new Status(400);
+		authentik[`DELETE /policies/all/${MAPPING}/`] = new Status(405, '');
+		const error = await failure(run('notificationRules.create', make));
+		expect(error).not.toHaveProperty('status');
+		expect(error.message).toContain(
+			'An earlier step of this call went through. Check the outcome before retrying.',
+		);
+	});
+	it.each([
+		['its own matcher', matcher, 2],
+		['no matcher others use', { ...matcher, bound_to: 2 }, 1],
+		['no policy with another name', { ...matcher, name: 'Shared' }, 1],
+	])('deletes %s', async (_, policy_obj, count) => {
+		authentik['GET /policies/bindings/'] = page({
+			target: RULE,
+			policy: MAPPING,
+			policy_obj,
+		});
+		expect(await run('notificationRules.delete', { ruleId: RULE })).toEqual({
+			deleted: true,
+		});
+		expect(changes()).toHaveLength(count);
+	});
+});
+
+describe('a rule without its matcher', () => {
+	it('says what is left when only the rule could be deleted', async () => {
+		authentik['GET /policies/bindings/'] = page({
+			target: RULE,
+			policy: MAPPING,
+			policy_obj: matcher,
+		});
+		authentik[`DELETE /events/rules/${RULE}/`] = NOTHING;
+		authentik[`DELETE /policies/all/${MAPPING}/`] = new Status(405, '');
+		expect(await run('notificationRules.delete', { ruleId: RULE })).toEqual({
+			deleted: true,
+			note: expect.stringContaining(`matcher ${MAPPING} could not be deleted`),
+		});
+	});
+});
+
+describe('invitations', () => {
+	const invite = { name: 'new', flow: 'join', expires: '2099-01-31T00:00:00Z' };
+	beforeEach(() => {
+		authentik['POST /stages/invitation/invitations/'] = invited;
+	});
+	it('makes one that works once', async () => {
+		authentik['GET /stages/invitation/invitations/'] = page();
+		await run('invitations.create', invite);
+		expect(changes()[0]?.[1]).toEqual({
+			name: 'new',
+			flow: FLOW,
+			expires: '2099-01-31T00:00:00Z',
+			single_use: true,
+		});
+	});
+	it.each<[string, string, unknown]>([
+		[
+			'with this name already',
+			'GET /stages/invitation/invitations/',
+			page(invited),
+		],
+		[
+			'not an enrollment flow',
+			'GET /flows/instances/join/',
+			{ pk: FLOW, designation: 'authentication' },
+		],
+		['no invitation stage', 'GET /stages/invitation/stages/', page()],
+		['could not be read', 'GET /stages/invitation/stages/', { results: {} }],
+	])('refuses one: %s', async (words, path, reply) => {
+		authentik[path] = reply;
+		expect(
+			(await failure(run('invitations.create', invite))).message,
+		).toContain(words);
+		expect(changes()).toEqual([]);
+	});
+	it('does not guess between two with one name', async () => {
+		authentik['GET /stages/invitation/invitations/'] = page(invited, invited);
+		for (const id of [
+			'invitations.getLink',
+			'invitations.delete',
+			'invitations.sendEmail',
+		] as const)
+			expect(
+				(await failure(run(id, { name: 'sam', to: ['sam@example.org'] })))
+					.message,
+			).toContain('2 invitations with this name');
+		expect(changes()).toEqual([]);
+	});
+});
+
+describe('tokens', () => {
+	it('deletes a token authentik made for the wrong user', async () => {
+		authentik['POST /core/tokens/'] = { pk: RULE, identifier: 'a', user: 4 };
+		authentik['DELETE /core/tokens/a/'] = NOTHING;
+		expect(
+			(
+				await failure(
+					run('tokens.create', { identifier: 'a', userId: 12, kind: 'api' }),
+				)
+			).message,
+		).toContain('deleted again');
+		expect(changes()).toHaveLength(2);
+	});
+	it.each([
+		[{ intent: 'api', user: 4 }, 'token of this connection'],
+		[
+			{ intent: 'api', user: 12, managed: 'goauthentik.io/outpost/x' },
+			'for itself',
+		],
+	])('keeps %j', async (token, words) => {
+		authentik['GET /core/tokens/a/'] = { pk: RULE, identifier: 'a', ...token };
+		expect(
+			(await failure(run('tokens.delete', { token: 'a' }))).message,
+		).toContain(words);
+		expect(changes()).toEqual([]);
+	});
+});
+
+describe('odd answers', () => {
+	it.each<[Id, object, string]>([
+		[
+			'groups.addMember',
+			{ groupId: TEAM, userId: 12 },
+			`POST /core/groups/${TEAM}/add_user/`,
+		],
+		[
+			'applications.delete',
+			{ application: 'wiki' },
+			'DELETE /core/applications/wiki/',
+		],
+		['groups.create', { name: 'a' }, 'POST /core/groups/'],
+		[
+			'sessions.endAll',
+			{ userId: 12 },
+			'DELETE /core/authenticated_sessions/bulk_delete/',
+		],
+	])('%s does not call an unknown answer a success', async (id, args, path) => {
+		authentik[path] = 'maintenance';
+		expect((await failure(run(id, args))).message).toContain(
+			'Check the outcome before retrying',
+		);
+	});
+	it('does not take an odd list for an empty one', async () => {
+		authentik['GET /policies/bindings/'] = { results: [] };
+		expect(
+			(
+				await failure(
+					run('applications.removeAccess', {
+						application: 'wiki',
+						accessId: RULE,
+					}),
+				)
+			).message,
+		).toContain('nothing was changed');
+		expect(changes()).toEqual([]);
+	});
+	it('reads every page of a list', async () => {
+		authentik['GET /policies/bindings/'] = new Turns([
+			{ ...page({ ...access, pk: DESK }), pagination: { next: 2 } },
+			page(access),
+		]);
+		authentik[`DELETE /policies/bindings/${RULE}/`] = NOTHING;
+		expect(
+			await run('applications.removeAccess', {
+				application: 'wiki',
+				accessId: RULE,
+			}),
+		).toEqual({ deleted: true });
+	});
+});
+
+describe('input', () => {
+	it.each<[Id, object]>([
+		['users.update', { userId: 12 }],
+		['users.update', { userId: 12, attributes: { a: ['[hidden]'] } }],
+		['users.update', { userId: 12, attributes: { a: 12345678901234567000 } }],
+		['users.create', { username: 'a', name: 'a', path: 'a//b' }],
+		['users.sendRecoveryEmail', { userId: 12, validFor: '2h' }],
+		['applications.create', { name: 'a', slug: 'a b' }],
+		[
+			'applications.create',
+			{ name: 'a', slug: 'a', launchUrl: 'javascript:alert(1)' },
+		],
+		['applications.addAccess', { application: 'a' }],
+		['applications.addAccess', { application: 'a', userId: 1, groupId: TEAM }],
+		[
+			'providers.createOAuth2',
+			{ name: 'a', redirectUris: [{ url: '.*', matching: 'regex' }] },
+		],
+		[
+			'providers.createOAuth2',
+			{
+				name: 'a',
+				redirectUris: [
+					{ url: '^https?://.*\\.example\\.org/cb', matching: 'regex' },
+				],
+			},
+		],
+		[
+			'providers.createOAuth2',
+			{
+				name: 'a',
+				redirectUris: [
+					{
+						url: '(https:\\/\\/wiki[a-z]\\.example\\.org.*)',
+						matching: 'regex',
+					},
+				],
+			},
+		],
+		[
+			'providers.createOAuth2',
+			{ name: 'a', redirectUris: [{ url: '/callback' }] },
+		],
+		[
+			'providers.createProxy',
+			{ name: 'a', mode: 'proxy', externalUrl: 'https://a.example.org' },
+		],
+		[
+			'providers.createProxy',
+			{
+				name: 'a',
+				mode: 'forward_domain',
+				externalUrl: 'https://a.example.org',
+			},
+		],
+		['invitations.sendEmail', { name: 'a', to: ['nobody'] }],
+		['notificationRules.create', { name: 'a', groupId: TEAM }],
+	])('%s does not take %j', (id, args) =>
+		expect(inputs[id].safeParse(args).success).toBe(false),
+	);
+	it.each([
+		'https://[^/.]+\\.example\\.org/cb',
+		'https://wiki\\.example\\.org/.*',
+	])('takes the pattern %s', (url) =>
+		expect(
+			inputs['providers.createOAuth2'].safeParse({
+				name: 'a',
+				redirectUris: [{ url, matching: 'regex' }],
+			}).success,
+		).toBe(true),
+	);
+});

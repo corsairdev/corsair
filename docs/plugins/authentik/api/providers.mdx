@@ -1,0 +1,705 @@
+---
+title: "authentik API: Providers"
+sidebarTitle: "Providers"
+description: "authentik API reference for Providers: 14 `authentik.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [authentik API reference](/plugins/authentik/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## createOAuth2
+
+`providers.createOAuth2`
+
+Adds an OpenID Connect and OAuth 2 provider for an application that is not there yet. Give its id to applications.create, then read the addresses with providers.getSetupUrls. The client secret does not come back here: copy it in authentik.
+
+**Risk:** `write`
+
+```ts
+await corsair.authentik.api.providers.createOAuth2({
+	name: 'Wiki',
+	redirectUris: [{ url: 'https://wiki.example.org/oauth/callback' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Name |
+| `redirectUris` | `object[]` | Yes | Addresses the application may send people back to |
+| `clientType` | `confidential \| public` | No | confidential for applications that can keep a secret, public for apps in the browser or on a phone, which use PKCE. Left out, confidential |
+| `grantTypes` | `(authorization_code \| implicit \| hybrid \| refresh_token \| client_credentials \| password \| urn:ietf:params:oauth:grant-type:device_code \| urn:ietf:params:oauth:grant-type:token-exchange)[]` | No | Ways to get a token. Left out, authorization_code and refresh_token |
+| `accessTokenValidity` | `string` | No | How long access tokens work, such as hours=1 |
+| `refreshTokenValidity` | `string` | No | How long refresh tokens work, such as days=30 |
+| `subject` | `hashed_user_id \| user_id \| user_uuid \| user_username \| user_email \| user_upn` | No | What the application knows a user by. A change makes it take people for new ones |
+| `mappingIds` | `string[]` | No | Scopes, as ids from mappings.list with kind oauth2. Left out, openid, email and profile. offline_access is needed for refresh tokens |
+| `logoutUrl` | `string` | No | Address of the application that authentik tells when somebody signs out |
+| `signingKeyId` | `string` | No | Certificate that signs the tokens, from certificates.list. Left out, the only one with a private key |
+| `authorizationFlowId` | `string` | No | Flow people pass on the way to the application, from flows.list with designation authorization. Left out, the default one that does not ask for consent |
+| `invalidationFlowId` | `string` | No | Flow for signing out, with designation invalidation. Left out, the default one |
+
+<AccordionGroup>
+<Accordion title="redirectUris full type">
+
+```text
+{
+  url: string,
+  matching?: strict | regex,
+  type?: authorization | logout
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `provider` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="provider full type">
+
+```text
+{
+  id: number,
+  url: string,
+  name?: string | number | null,
+  kind?: string | number | null,
+  application?: string | number | null,
+  settings?: {
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createProxy
+
+`providers.createProxy`
+
+Adds a proxy provider, which puts a sign-in in front of an application that has none. It works once it has an application (applications.create) and an outpost (outposts.addProvider)
+
+**Risk:** `write`
+
+```ts
+await corsair.authentik.api.providers.createProxy({
+	name: 'Printer',
+	mode: 'proxy',
+	externalUrl: 'https://printer.example.org',
+	internalUrl: 'http://printer.internal',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Name |
+| `mode` | `proxy \| forward_single \| forward_domain` | Yes | proxy when authentik passes the pages on, forward_single when nginx, Traefik or the like asks authentik for one application, forward_domain for a whole domain |
+| `externalUrl` | `string` | Yes | Address people open |
+| `internalUrl` | `string` | No | Address of the application inside your network, for mode proxy |
+| `cookieDomain` | `string` | No | For forward_domain: the domain the sign-in counts for, such as example.org |
+| `checkCertificate` | `boolean` | No | Check the certificate of the inside address. Left out, true |
+| `openPaths` | `string` | No | Regular expressions, one on each line, for addresses anybody may open without signing in |
+| `accessTokenValidity` | `string` | No | How long a sign-in counts, such as hours=1 |
+| `authorizationFlowId` | `string` | No | Flow people pass on the way to the application, from flows.list with designation authorization. Left out, the default one that does not ask for consent |
+| `invalidationFlowId` | `string` | No | Flow for signing out, with designation invalidation. Left out, the default one |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `provider` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="provider full type">
+
+```text
+{
+  id: number,
+  url: string,
+  name?: string | number | null,
+  kind?: string | number | null,
+  application?: string | number | null,
+  settings?: {
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createSaml
+
+`providers.createSaml`
+
+Adds a SAML provider for an application that is not there yet. Give its id to applications.create, then read its addresses with providers.get and its metadata with providers.getSamlMetadata.
+
+**Risk:** `write`
+
+```ts
+await corsair.authentik.api.providers.createSaml({
+	name: 'Payroll',
+	acsUrl: 'https://payroll.example.org/saml/acs',
+	audience: 'https://payroll.example.org',
+	binding: 'post',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Name |
+| `acsUrl` | `string` | Yes | ACS address of the application |
+| `audience` | `string` | No | Who the answer is for, mostly the entity id of the application |
+| `logoutUrl` | `string` | No | Address of the application for signing out |
+| `binding` | `redirect \| post` | No | How the answer gets to the application. Left out, redirect |
+| `issuer` | `string` | No | Name authentik gives itself. Left out, its own address for the application |
+| `signAssertion` | `boolean` | No | Sign the assertion. Left out, true |
+| `signResponse` | `boolean` | No | Sign the whole answer. Left out, false |
+| `mappingIds` | `string[]` | No | Attributes to send, as ids from mappings.list with kind saml. Left out, the ones that come with authentik |
+| `nameIdMappingId` | `string \| null` | No | Mapping for the NameID. Left out or null, what the application asks for |
+| `signingKeyId` | `string` | No | Certificate that signs, from certificates.list. Left out, the only one with a private key |
+| `authorizationFlowId` | `string` | No | Flow people pass on the way to the application, from flows.list with designation authorization. Left out, the default one that does not ask for consent |
+| `invalidationFlowId` | `string` | No | Flow for signing out, with designation invalidation. Left out, the default one |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `provider` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="provider full type">
+
+```text
+{
+  id: number,
+  url: string,
+  name?: string | number | null,
+  kind?: string | number | null,
+  application?: string | number | null,
+  settings?: {
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`providers.delete`
+
+Deletes a provider for good, with its client id, secret and grants. Nobody can sign in to its application until it has a new one.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.authentik.api.providers.delete({ providerId: 900007 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `providerId` | `number` | Yes | Id of the provider, from providers.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `deleted` | `true` | Yes | — |
+
+
+
+---
+
+## get
+
+`providers.get`
+
+Shows a provider with its settings. Secrets are left out: an administrator can read them in authentik.
+
+**Risk:** `read`
+
+```ts
+await corsair.authentik.api.providers.get({ providerId: 7 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `providerId` | `number` | Yes | Id of the provider, from providers.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `provider` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="provider full type">
+
+```text
+{
+  id: number,
+  url: string,
+  name?: string | number | null,
+  kind?: string | number | null,
+  application?: string | number | null,
+  settings?: {
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getSamlMetadata
+
+`providers.getSamlMetadata`
+
+Gives the SAML metadata as XML to put into the application, with the public certificate. The provider needs an application first.
+
+**Risk:** `read`
+
+```ts
+await corsair.authentik.api.providers.getSamlMetadata({ providerId: 7 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `providerId` | `number` | Yes | Id of the provider, from providers.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `metadata` | `string` | Yes | — |
+
+
+
+---
+
+## getSetupUrls
+
+`providers.getSetupUrls`
+
+Shows the addresses to put into the application for an OpenID Connect provider: issuer, authorize, token, user info, keys and logout. Some are only there once the provider has an application.
+
+**Risk:** `read`
+
+```ts
+await corsair.authentik.api.providers.getSetupUrls({ providerId: 7 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `providerId` | `number` | Yes | Id of the provider, from providers.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `issuer` | `string \| number \| null` | No | — |
+| `authorize` | `string \| number \| null` | No | — |
+| `token` | `string \| number \| null` | No | — |
+| `user_info` | `string \| number \| null` | No | — |
+| `provider_info` | `string \| number \| null` | No | — |
+| `logout` | `string \| number \| null` | No | — |
+| `jwks` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## getSyncStatus
+
+`providers.getSyncStatus`
+
+Shows whether a provider that sends users to another system is at it now, and how the last run went.
+
+**Risk:** `read`
+
+```ts
+await corsair.authentik.api.providers.getSyncStatus({ protocol: 'scim', providerId: 7 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `protocol` | `scim \| google_workspace \| microsoft_entra` | Yes | Kind of the provider |
+| `providerId` | `number` | Yes | Id of the provider, from providers.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `is_running` | `boolean \| number \| string \| null` | No | — |
+| `last_successful_sync` | `string \| number \| null` | No | — |
+| `last_sync_status` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## list
+
+`providers.list`
+
+Lists providers. A provider is the part that signs people in to an application, or that sends users to one.
+
+**Risk:** `read`
+
+```ts
+await corsair.authentik.api.providers.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `search` | `string` | No | Words in the name |
+| `unused` | `boolean` | No | true for providers without an application, false for the others |
+| `page` | `number` | No | Page number, from 1 |
+| `limit` | `number` | No | Records on one page. Left out, 25. The server may allow fewer |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `providers` | `object[]` | Yes | — |
+| `total` | `number \| string \| null` | No | — |
+| `page` | `number \| string \| null` | No | — |
+| `pages` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="providers full type">
+
+```text
+{
+  id: number,
+  url: string,
+  name?: string | number | null,
+  kind?: string | number | null,
+  application?: string | number | null,
+  settings?: {
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## previewClaims
+
+`providers.previewClaims`
+
+Shows what an application would be told about a user by an OpenID Connect or SAML provider. Nobody is signed in.
+
+**Risk:** `read`
+
+```ts
+await corsair.authentik.api.providers.previewClaims({ protocol: 'oauth2', providerId: 7, userId: 12 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `protocol` | `oauth2 \| saml` | Yes | Kind of the provider |
+| `providerId` | `number` | Yes | Id of the provider, from providers.list |
+| `userId` | `number` | Yes | Id of the user, from users.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `claims` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="claims full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## syncObject
+
+`providers.syncObject`
+
+Sends one user or group to the other system now, where it is added or changed.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.authentik.api.providers.syncObject({ protocol: 'scim', providerId: 900007, userId: 900012 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `protocol` | `scim \| google_workspace \| microsoft_entra` | Yes | Kind of the provider |
+| `providerId` | `number` | Yes | Id of the provider, from providers.list |
+| `userId` | `number` | No | Id of the user, from users.list |
+| `groupId` | `string` | No | Id of the group, from groups.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `messages` | `string[]` | Yes | — |
+
+
+
+---
+
+## updateOAuth2
+
+`providers.updateOAuth2`
+
+Changes an OpenID Connect provider at once for everybody who signs in with it. What is left out stays.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.authentik.api.providers.updateOAuth2({
+	providerId: 900007,
+	redirectUris: [{ url: 'https://wiki.example.org/oauth/callback' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `providerId` | `number` | Yes | Id of the provider, from providers.list |
+| `name` | `string` | No | Name |
+| `redirectUris` | `object[]` | No | Addresses the application may send people back to. Replaces all of them: providers.get shows the present ones in the same form |
+| `clientType` | `confidential \| public` | No | confidential for applications that can keep a secret, public for apps in the browser or on a phone, which use PKCE |
+| `grantTypes` | `(authorization_code \| implicit \| hybrid \| refresh_token \| client_credentials \| password \| urn:ietf:params:oauth:grant-type:device_code \| urn:ietf:params:oauth:grant-type:token-exchange)[]` | No | Ways to get a token, all it should have |
+| `accessTokenValidity` | `string` | No | How long access tokens work, such as hours=1 |
+| `refreshTokenValidity` | `string` | No | How long refresh tokens work, such as days=30 |
+| `subject` | `hashed_user_id \| user_id \| user_uuid \| user_username \| user_email \| user_upn` | No | What the application knows a user by. A change makes it take people for new ones |
+| `mappingIds` | `string[]` | No | All scopes it should have, as ids from mappings.list with kind oauth2 |
+| `logoutUrl` | `string` | No | Address of the application that authentik tells when somebody signs out |
+| `signingKeyId` | `string` | No | Certificate that signs the tokens. Applications that keep the old one have to read it again |
+| `authorizationFlowId` | `string` | No | Flow people pass on the way to the application, with designation authorization |
+| `invalidationFlowId` | `string` | No | Flow for signing out, with designation invalidation |
+
+<AccordionGroup>
+<Accordion title="redirectUris full type">
+
+```text
+{
+  url: string,
+  matching?: strict | regex,
+  type?: authorization | logout
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `provider` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="provider full type">
+
+```text
+{
+  id: number,
+  url: string,
+  name?: string | number | null,
+  kind?: string | number | null,
+  application?: string | number | null,
+  settings?: {
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateProxy
+
+`providers.updateProxy`
+
+Changes a proxy provider at once for everybody who uses it. What is left out stays. openPaths takes the sign-in away from the addresses it names.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.authentik.api.providers.updateProxy({ providerId: 900007, internalUrl: 'http://printer.internal:8080' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `providerId` | `number` | Yes | Id of the provider, from providers.list |
+| `name` | `string` | No | Name |
+| `externalUrl` | `string` | No | Address people open |
+| `internalUrl` | `string` | No | Address of the application inside your network, for mode proxy |
+| `cookieDomain` | `string` | No | For forward_domain: the domain the sign-in counts for, such as example.org |
+| `checkCertificate` | `boolean` | No | Check the certificate of the inside address |
+| `openPaths` | `string` | No | Regular expressions, one on each line, for addresses anybody may open without signing in |
+| `accessTokenValidity` | `string` | No | How long a sign-in counts, such as hours=1 |
+| `authorizationFlowId` | `string` | No | Flow people pass on the way to the application, with designation authorization |
+| `invalidationFlowId` | `string` | No | Flow for signing out, with designation invalidation |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `provider` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="provider full type">
+
+```text
+{
+  id: number,
+  url: string,
+  name?: string | number | null,
+  kind?: string | number | null,
+  application?: string | number | null,
+  settings?: {
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateSaml
+
+`providers.updateSaml`
+
+Changes a SAML provider at once for everybody who signs in with it. What is left out stays.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.authentik.api.providers.updateSaml({ providerId: 900007, audience: 'https://payroll.example.org' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `providerId` | `number` | Yes | Id of the provider, from providers.list |
+| `name` | `string` | No | Name |
+| `acsUrl` | `string` | No | ACS address of the application |
+| `audience` | `string` | No | Who the answer is for, mostly the entity id of the application |
+| `logoutUrl` | `string` | No | Address of the application for signing out |
+| `binding` | `redirect \| post` | No | How the answer gets to the application |
+| `issuer` | `string` | No | Name authentik gives itself. Left out, its own address for the application |
+| `signAssertion` | `boolean` | No | Sign the assertion |
+| `signResponse` | `boolean` | No | Sign the whole answer |
+| `mappingIds` | `string[]` | No | All attributes it should send, as ids from mappings.list with kind saml |
+| `nameIdMappingId` | `string \| null` | No | Mapping for the NameID. Left out or null, what the application asks for |
+| `signingKeyId` | `string` | No | Certificate that signs. The application has to know the new one first |
+| `authorizationFlowId` | `string` | No | Flow people pass on the way to the application, with designation authorization |
+| `invalidationFlowId` | `string` | No | Flow for signing out, with designation invalidation |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `provider` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="provider full type">
+
+```text
+{
+  id: number,
+  url: string,
+  name?: string | number | null,
+  kind?: string | number | null,
+  application?: string | number | null,
+  settings?: {
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

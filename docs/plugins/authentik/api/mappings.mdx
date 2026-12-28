@@ -1,0 +1,144 @@
+---
+title: "authentik API: Mappings"
+sidebarTitle: "Mappings"
+description: "authentik API reference for Mappings: 3 `authentik.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [authentik API reference](/plugins/authentik/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`mappings.get`
+
+Shows a property mapping with its text.
+
+**Risk:** `read`
+
+```ts
+await corsair.authentik.api.mappings.get({ mappingId: 'c2e4f6a8-1b3d-4f5e-8a7c-9d0e1f2a3b4c' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `mappingId` | `string` | Yes | Id of the mapping, from mappings.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `mapping` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="mapping full type">
+
+```text
+{
+  id: string,
+  name?: string | number | null,
+  kind?: string | number | null,
+  scope?: string | number | null,
+  managed?: string | number | null,
+  expression?: string | number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`mappings.list`
+
+Lists property mappings: small pieces of Python that say what applications are told about people, or what is taken over from a source.
+
+**Risk:** `read`
+
+```ts
+await corsair.authentik.api.mappings.list({ kind: 'oauth2' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `search` | `string` | No | Words in the name |
+| `kind` | `oauth2 \| saml \| scim \| google_workspace \| microsoft_entra \| rac \| radius \| ldap_source` | No | Only those for this kind of provider, or for LDAP sources. oauth2 are scopes |
+| `page` | `number` | No | Page number, from 1 |
+| `limit` | `number` | No | Records on one page. Left out, 25. The server may allow fewer |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `mappings` | `object[]` | Yes | — |
+| `total` | `number \| string \| null` | No | — |
+| `page` | `number \| string \| null` | No | — |
+| `pages` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="mappings full type">
+
+```text
+{
+  id: string,
+  name?: string | number | null,
+  kind?: string | number | null,
+  scope?: string | number | null,
+  managed?: string | number | null,
+  expression?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## test
+
+`mappings.test`
+
+Runs a property mapping for a user now and shows its result. It runs its own code, which can also send or change something.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.authentik.api.mappings.test({ mappingId: 'c2e4f6a8-1b3d-4f5e-8a7c-9d0e1f2a3b4c', userId: 900012 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `mappingId` | `string` | Yes | Id of the mapping, from mappings.list |
+| `userId` | `number` | No | Id of the user, from users.list |
+| `groupId` | `string` | No | Id of the group, from groups.list |
+| `context` | `Record<string, JsonValue>` | No | Values the mapping can read |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `successful` | `boolean` | Yes | — |
+| `result` | `JsonValue \| null` | No | — |
+| `error` | `string \| number \| null` | No | — |
+
+
+
+---
+

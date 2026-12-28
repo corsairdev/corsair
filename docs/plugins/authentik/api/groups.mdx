@@ -1,0 +1,351 @@
+---
+title: "authentik API: Groups"
+sidebarTitle: "Groups"
+description: "authentik API reference for Groups: 7 `authentik.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [authentik API reference](/plugins/authentik/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## addMember
+
+`groups.addMember`
+
+Puts a user in a group, with all its roles and access. In a group with is_superuser, or below one, they may do everything.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.authentik.api.groups.addMember({ groupId: '3f6a1c52-7d1e-4b0a-9c55-1d2e3f4a5b6c', userId: 900012 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupId` | `string` | Yes | Id of the group, from groups.list |
+| `userId` | `number` | Yes | Id of the user, from users.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `done` | `true` | Yes | — |
+
+
+
+---
+
+## create
+
+`groups.create`
+
+Adds an empty group without rights of its own.
+
+**Risk:** `write`
+
+```ts
+await corsair.authentik.api.groups.create({ name: 'Design team' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Name |
+| `attributes` | `Record<string, JsonValue>` | No | Values of your own, which members get too |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `group` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="group full type">
+
+```text
+{
+  id: string,
+  url: string,
+  name?: string | number | null,
+  is_superuser?: boolean | number | string | null,
+  parentIds?: string[] | null,
+  childIds?: string[] | null,
+  roles?: {
+    id: string,
+    name?: string | number | null
+  }[] | null,
+  member_count?: number | string | null,
+  members?: {
+    id: number,
+    username?: string | number | null,
+    name?: string | number | null,
+    email?: string | number | null
+  }[] | null,
+  attributes?: JsonValue | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`groups.delete`
+
+Deletes a group for good. Its members stay, but lose what it gave them, and access rules for it go too: an application left without rules may then be open to everybody, and such a group is refused. So is one the user of the token is in, and one with full rights. Notification rules for it then tell nobody.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.authentik.api.groups.delete({ groupId: '3f6a1c52-7d1e-4b0a-9c55-1d2e3f4a5b6c' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupId` | `string` | Yes | Id of the group, from groups.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `deleted` | `true` | Yes | — |
+
+
+
+---
+
+## get
+
+`groups.get`
+
+Shows a group with its roles, the groups above and below it, and its first 100 direct members. users.list with groupId shows all.
+
+**Risk:** `read`
+
+```ts
+await corsair.authentik.api.groups.get({ groupId: '3f6a1c52-7d1e-4b0a-9c55-1d2e3f4a5b6c' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupId` | `string` | Yes | Id of the group, from groups.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `group` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="group full type">
+
+```text
+{
+  id: string,
+  url: string,
+  name?: string | number | null,
+  is_superuser?: boolean | number | string | null,
+  parentIds?: string[] | null,
+  childIds?: string[] | null,
+  roles?: {
+    id: string,
+    name?: string | number | null
+  }[] | null,
+  member_count?: number | string | null,
+  members?: {
+    id: number,
+    username?: string | number | null,
+    name?: string | number | null,
+    email?: string | number | null
+  }[] | null,
+  attributes?: JsonValue | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`groups.list`
+
+Lists or searches groups, with the number of direct members.
+
+**Risk:** `read`
+
+```ts
+await corsair.authentik.api.groups.list({ search: 'team' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `search` | `string` | No | Words in the name |
+| `name` | `string` | No | Exact name |
+| `userId` | `number` | No | Only groups this user is a direct member of |
+| `superuser` | `boolean` | No | true for groups that give full rights themselves |
+| `page` | `number` | No | Page number, from 1 |
+| `limit` | `number` | No | Records on one page. Left out, 25. The server may allow fewer |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groups` | `object[]` | Yes | — |
+| `total` | `number \| string \| null` | No | — |
+| `page` | `number \| string \| null` | No | — |
+| `pages` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="groups full type">
+
+```text
+{
+  id: string,
+  url: string,
+  name?: string | number | null,
+  is_superuser?: boolean | number | string | null,
+  parentIds?: string[] | null,
+  childIds?: string[] | null,
+  roles?: {
+    id: string,
+    name?: string | number | null
+  }[] | null,
+  member_count?: number | string | null,
+  members?: {
+    id: number,
+    username?: string | number | null,
+    name?: string | number | null,
+    email?: string | number | null
+  }[] | null,
+  attributes?: JsonValue | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## removeMember
+
+`groups.removeMember`
+
+Takes a user out of a group, so they lose what it gave them. The user the token belongs to is refused.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.authentik.api.groups.removeMember({ groupId: '3f6a1c52-7d1e-4b0a-9c55-1d2e3f4a5b6c', userId: 900012 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupId` | `string` | Yes | Id of the group, from groups.list |
+| `userId` | `number` | Yes | Id of the user, from users.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `done` | `true` | Yes | — |
+
+
+
+---
+
+## update
+
+`groups.update`
+
+Changes a group. What is left out stays. Members get the roles, access and full rights of all groups above. Applications that sort people by the name of a group follow a new name. Parents and roles of a group the user of the token is in are refused.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.authentik.api.groups.update({
+	groupId: '3f6a1c52-7d1e-4b0a-9c55-1d2e3f4a5b6c',
+	attributes: { room: '2.14' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupId` | `string` | Yes | Id of the group, from groups.list |
+| `name` | `string` | No | Name |
+| `parentIds` | `string[]` | No | All groups it should be in. An empty list takes it out of all |
+| `roleIds` | `string[]` | No | All roles it should give, from roles.list. An empty list removes them |
+| `attributes` | `Record<string, JsonValue>` | No | Values to add or change, by their names on the top level, each whole. null removes one, the others stay |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `group` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="group full type">
+
+```text
+{
+  id: string,
+  url: string,
+  name?: string | number | null,
+  is_superuser?: boolean | number | string | null,
+  parentIds?: string[] | null,
+  childIds?: string[] | null,
+  roles?: {
+    id: string,
+    name?: string | number | null
+  }[] | null,
+  member_count?: number | string | null,
+  members?: {
+    id: number,
+    username?: string | number | null,
+    name?: string | number | null,
+    email?: string | number | null
+  }[] | null,
+  attributes?: JsonValue | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
