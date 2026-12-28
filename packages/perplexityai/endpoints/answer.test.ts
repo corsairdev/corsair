@@ -113,6 +113,13 @@ describe('an answer in short', () => {
 			]),
 		);
 		expect(short.sources?.map(({ id }) => id)).toEqual(['web:2']);
+		const linked = agentAnswer(
+			run([
+				{ type: 'search_results', results: [page(1), page(2)] },
+				message('See [2](https://example.com/1).'),
+			]),
+		);
+		expect(linked.sources?.map(({ id }) => id)).toEqual(['web:1']);
 	});
 
 	it('takes the citations Perplexity attaches to the text', () => {

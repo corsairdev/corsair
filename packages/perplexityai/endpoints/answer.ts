@@ -39,7 +39,8 @@ const KINDS = new Map([
 	['people_search_results', 'people'],
 ]);
 const CITED = /\b(?:web|people):\d+/g;
-const CITED_FAST = /\[(\d+)\]/g;
+/** Not `[3](https://…)`, a link that happens to be labelled with a number. */
+const CITED_FAST = /\[(\d+)\](?!\()/g;
 
 /** The most pages listed for an answer that cites none. */
 const MAX_UNCITED = 50;
@@ -66,6 +67,7 @@ export function agentAnswer(run: AgentRun): AgentAnswer {
 		...(text.match(CITED) ?? []),
 		...[...text.matchAll(CITED_FAST)].map(([, id]) => `web:${id}`),
 	]);
+	// Ids are unique in a run. A page cited under two of them is listed under both.
 	const cited = found.filter(({ id }) => id && ids.has(id));
 	const linked = pages.filter(
 		({ url }) => noted.has(url) || text.includes(`](${url})`),

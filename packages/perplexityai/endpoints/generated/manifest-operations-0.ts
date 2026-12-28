@@ -10,7 +10,6 @@ export const operationData0: Record<string, () => PerplexityAiOperation> = {
 		fields: [
 			['input', 'body', 'input'],
 			['instructions', 'body', 'instructions'],
-			['include', 'body', 'include'],
 			['language_preference', 'body', 'language_preference'],
 			['max_output_tokens', 'body', 'max_output_tokens'],
 			['max_steps', 'body', 'max_steps'],
@@ -116,11 +115,6 @@ export const operationData0: Record<string, () => PerplexityAiOperation> = {
 					type: 'integer',
 				},
 				reasoning: { $ref: 'ReasoningConfig' },
-				include: {
-					description: 'Extra output data to include in the response.',
-					type: 'array',
-					items: { $ref: 'ResponseIncludable' },
-				},
 				language_preference: {
 					description: 'ISO 639-1 language code for response language',
 					type: 'string',
@@ -539,7 +533,6 @@ export const operationData0: Record<string, () => PerplexityAiOperation> = {
 			['input', 'body', 'input'],
 			['background', 'body', 'background'],
 			['instructions', 'body', 'instructions'],
-			['include', 'body', 'include'],
 			['language_preference', 'body', 'language_preference'],
 			['max_output_tokens', 'body', 'max_output_tokens'],
 			['max_steps', 'body', 'max_steps'],
@@ -621,11 +614,6 @@ export const operationData0: Record<string, () => PerplexityAiOperation> = {
 					type: 'integer',
 				},
 				reasoning: { $ref: 'ReasoningConfig' },
-				include: {
-					description: 'Extra output data to include in the response.',
-					type: 'array',
-					items: { $ref: 'ResponseIncludable' },
-				},
 				language_preference: {
 					description: 'ISO 639-1 language code for response language',
 					type: 'string',

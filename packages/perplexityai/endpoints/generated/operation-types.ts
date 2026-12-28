@@ -1927,7 +1927,6 @@ export type PerplexityAiOperationInputs = {
 		max_steps?: number;
 		max_output_tokens?: number;
 		reasoning?: In_ReasoningConfig;
-		include?: Array<In_ResponseIncludable>;
 		language_preference?: string;
 		temperature?: number;
 		top_p?: number;
@@ -2012,7 +2011,6 @@ export type PerplexityAiOperationInputs = {
 		previous_response_id?: string;
 		max_output_tokens?: number;
 		reasoning?: In_ReasoningConfig;
-		include?: Array<In_ResponseIncludable>;
 		language_preference?: string;
 		metadata?: { [key: string]: string };
 	};
