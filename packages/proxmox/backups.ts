@@ -550,6 +550,16 @@ export async function jobs(id: Id, args: Loose, tools: Tools): Promise<Raw> {
 		);
 		return { ...job(before), next_run_at: undefined, changed: true };
 	}
+	// The server drops exceptions of a pool without a word, and takes none beside single guests.
+	const other = before.pool
+		? 'a pool'
+		: before.vmid
+			? 'single guests'
+			: undefined;
+	if (other && strings(args.except_vmids).length && !args.all_guests)
+		tools.stop(
+			`except_vmids is only for a job that covers all guests, and this one is for ${other}. To back up all guests but these, give all_guests true too`,
+		);
 	await check(before);
 	// Without a rule of its own, the server goes by that of the storage, which nobody has seen here.
 	const { storage, vmids, pool, all_guests, except_vmids, node, enabled } =

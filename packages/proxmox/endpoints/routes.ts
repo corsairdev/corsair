@@ -464,7 +464,7 @@ export const routes = {
 		],
 		riskLevel: 'read',
 		description:
-			'Lists what the server did and does, the newest first: starts, backups, copies and the like, with who asked for it and how it ended.',
+			'Lists what the server did and does, the newest of a page first: starts, backups, copies and the like, with who asked for it and how it ended. Tasks that still run are on the earlier pages, so one of them can be older than what a later page has.',
 	},
 	'tasks.stop': {
 		method: 'DELETE',

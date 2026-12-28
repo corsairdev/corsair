@@ -579,17 +579,22 @@ function serve(
 	if (job) {
 		const one = jobs.find((each) => each.id === job);
 		const { delete: gone, ...values } = body;
-		// Exceptions stay when the job covers all guests again.
+		// As update_job of Proxmox VE does it: exceptions stay when the job covers all guests again, and go when it is for a pool.
+		const next = { ...one, ...values };
+		for (const name of String(gone ?? '').split(',')) delete next[name];
+		if (next.exclude !== undefined && !next.pool) next.all = 1;
 		for (const name of values.vmid
 			? ['pool', 'all', 'exclude']
 			: values.all
 				? ['vmid', 'pool']
-				: values.pool
+				: next.pool
 					? ['vmid', 'all', 'exclude']
 					: [])
-			delete one[name];
-		for (const name of String(gone ?? '').split(',')) delete one[name];
-		return done(Object.assign(one, values));
+			delete next[name];
+		if (next.vmid && (next.all || next.exclude))
+			return no(400, "option conflicts with option 'vmid'");
+		jobs[jobs.indexOf(one)] = next;
+		return done(null);
 	}
 	return no(501, `no route ${method} ${path}`);
 }
@@ -2391,18 +2396,40 @@ describe('backups', () => {
 		expect(
 			(await run('backupJobs.update', { ...K, except_vmids: [101] })).changed,
 		).toBe(true);
-		// The exceptions of a job for a pool say nothing about guests outside it.
-		Object.assign(jobs[0]!, { exclude: '109', pool: 'lab', all: undefined });
-		all[108]!.pool = undefined;
-		expect(
-			(await run('backupJobs.update', { ...K, except_vmids: [101] })).changed,
-		).toBe(true);
-		all[108]!.pool = 'lab';
-		Object.assign(jobs[0]!, { exclude: '108', pool: undefined, all: 1 });
+		jobs[0]!.exclude = '108';
 		jobs[0]!.storage = 'hidden';
 		expect(
 			(await run('backupJobs.update', { ...K, except_vmids: [109] })).changed,
 		).toBe(true);
+	});
+
+	it('refuses exceptions on a job for a pool or for single guests, before anything is sent', async () => {
+		const K = { job_id: 'backup-one' };
+		const all_ = { ...K, all_guests: true, except_vmids: [103] };
+		for (const [now, words] of [
+			[{ vmid: '101,103' }, 'single guests'],
+			[{ vmid: undefined, pool: 'lab' }, 'a pool'],
+		] as const) {
+			Object.assign(jobs[0]!, now);
+			await refused(
+				'backupJobs.update',
+				{ ...K, except_vmids: [103] },
+				`except_vmids is only for a job that covers all guests, and this one is for ${words}. To back up all guests but these, give all_guests true too`,
+			);
+			// None of them is what it has already.
+			expect(
+				(await run('backupJobs.update', { ...K, except_vmids: [] })).changed,
+			).toBe(false);
+		}
+		expect(await run('backupJobs.update', all_)).toMatchObject({
+			guests: 'all',
+			except_vmids: [103],
+			changed: true,
+		});
+		expect(
+			(await run('backupJobs.update', { ...K, except_vmids: [101, 103] }))
+				.except_vmids,
+		).toEqual([101, 103]);
 	});
 
 	it('keeps jobs as they are but for the values given', async () => {

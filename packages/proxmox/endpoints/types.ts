@@ -328,7 +328,7 @@ export const proxmoxEndpointInputSchemas = {
 				.array(vmid)
 				.max(1000)
 				.optional()
-				.describe('All but these. It goes with all_guests'),
+				.describe('All but these. Only for a job that covers all guests'),
 			mode: z
 				.enum(['snapshot', 'suspend', 'stop'])
 				.optional()
@@ -386,7 +386,7 @@ export const proxmoxEndpointInputSchemas = {
 				.array(vmid)
 				.max(1000)
 				.optional()
-				.describe('All but these. It goes with all_guests'),
+				.describe('All but these. Only for a job that covers all guests'),
 			mode: z
 				.enum(['snapshot', 'suspend', 'stop'])
 				.optional()
