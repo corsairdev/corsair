@@ -1,6 +1,7 @@
 import { send, server } from './client';
 import type { routes } from './endpoints/routes';
 import { hasuraEndpointInputSchemas as inputs } from './index';
+import { exact, exactly } from './numbers';
 
 const ORIGIN = 'https://my-app.hasura.app';
 const options = JSON.stringify({ baseUrl: ORIGIN, key: 'fixture' });
@@ -413,7 +414,7 @@ it.each(['rows.update', 'rows.delete'] as const)(
 	},
 );
 
-it('names rows by all columns of their key, and counts where there is none', async () => {
+it('names rows by all columns of their key, and changes nothing where there is none', async () => {
 	const table = (primary_key: string[] | null) => ({
 		columns: [{ name: 'a' }, { name: 'b' }],
 		primary_key,
@@ -426,21 +427,17 @@ it('names rows by all columns of their key, and counts where there is none', asy
 		where: { _and: [{ a: 1 }, { _or: [{ a: { _eq: 1 }, b: { _eq: 2 } }] }] },
 	});
 	calls = [];
+	// Without a key nothing keeps a row that comes in between from changing too.
 	serve({ pg_get_table_info: table(null) });
-	expect(await says('rows.delete', args)).toContain(
-		'2 rows match, so nothing changed',
+	expect(await says('rows.delete', args)).toContain('has no primary key');
+	expect(await says('rows.update', { ...args, set: { b: 1 } })).toContain(
+		'has no primary key',
 	);
-	await run('rows.delete', { ...args, max: 2 });
-	expect(changes()).toEqual([
-		{
-			type: 'delete',
-			args: {
-				source: 'default',
-				table: { schema: 'public', name: 'pair' },
-				where: { a: 1 },
-			},
-		},
-	]);
+	serve({ select: { rows: [] } });
+	expect(
+		await says('rows.delete', { ...args, table: T, where: { id: { _eq: 1 } } }),
+	).toContain('could not be read');
+	expect(changes()).toEqual([]);
 });
 
 it('adds rows and gives back every column', async () => {
@@ -545,7 +542,9 @@ it('runs a query so that it can change nothing', async () => {
 		{
 			source: 'default',
 			read_only: true,
-			sql: "select distinct proname from pg_catalog.pg_proc where provolatile = 'v' and proname in ('count','Odd''s')",
+			sql: expect.stringContaining(
+				"p.proname in ('count','Odd''s','random') and not (",
+			),
 		},
 		{
 			source: 'default',
@@ -1142,20 +1141,35 @@ it('deletes a planned call only when it is there', async () => {
 	expect(changes()).toEqual([
 		{ type: 'delete_scheduled_event', args: { type: 'one_off', event_id: NO } },
 	]);
-	serve({ get_scheduled_events: { events: [] } });
+	serve({
+		get_scheduled_events: ({ offset }: { offset: number }) => ({
+			events: offset < 12_000 ? page : [{ id: NO }],
+		}),
+	});
 	expect(
-		await says('scheduledEvents.delete', { type: 'one_off', eventId: NO }),
-	).toContain('no planned call has this id');
-	expect(changes()).toHaveLength(1);
+		await run('scheduledEvents.delete', { type: 'one_off', eventId: NO }),
+	).toEqual({ deleted: true });
+	for (const [events, words] of [
+		[[], 'no planned call has this id'],
+		[page, 'too many planned calls'],
+		[undefined, 'could not be read'],
+	] as const) {
+		serve({ get_scheduled_events: { events } });
+		expect(
+			await says('scheduledEvents.delete', { type: 'one_off', eventId: NO }),
+		).toContain(words);
+	}
+	expect(changes()).toHaveLength(2);
 });
 
-it('removes only as many problems as were seen', async () => {
+it('removes only the problems that were seen', async () => {
 	serve();
-	expect(await says('metadata.dropProblems', { problems: 2 })).toContain(
-		'shows 1 now, so nothing was removed',
-	);
+	for (const names of [['y'], ['x', 'x'], ['x', 'y']])
+		expect(await says('metadata.dropProblems', { names })).toContain(
+			'shows others now, so nothing was removed',
+		);
 	expect(changes()).toEqual([]);
-	expect(await run('metadata.dropProblems', { problems: 1 })).toMatchObject({
+	expect(await run('metadata.dropProblems', { names: ['x'] })).toMatchObject({
 		removed: [{ name: 'x' }],
 	});
 	expect(changes()).toEqual([{ type: 'drop_inconsistent_metadata', args: {} }]);
@@ -1252,4 +1266,121 @@ it('takes no odd answer for a done change', async () => {
 			{ source: 'default', table: { schema: 'public', name: 'a' } },
 		],
 	});
+});
+
+it('shows every attempt to deliver', async () => {
+	const tries = (count: number, from: number) =>
+		Array.from({ length: count }, (_, i) => ({
+			id: String(from + i),
+			http_status: 500,
+		}));
+	serve({
+		pg_get_event_by_id: ({
+			invocation_log_offset,
+		}: {
+			invocation_log_offset: number;
+		}) => ({
+			event: { id: NO },
+			invocations: tries(
+				invocation_log_offset < 200 ? 100 : 3,
+				invocation_log_offset,
+			),
+		}),
+	});
+	const { attempts, more } = Object(
+		await run('eventTriggers.getEvent', { eventId: NO }),
+	);
+	expect([attempts.length, more]).toEqual([203, undefined]);
+	serve({
+		pg_get_event_by_id: ({
+			invocation_log_offset,
+		}: {
+			invocation_log_offset: number;
+		}) => ({
+			event: { id: NO },
+			invocations: tries(
+				100,
+				invocation_log_offset && invocation_log_offset - 1,
+			),
+		}),
+	});
+	const all = Object(await run('eventTriggers.getEvent', { eventId: NO }));
+	// One came in after the first page, so the last one of that page comes twice.
+	expect([all.attempts.length, all.more]).toEqual([999, true]);
+});
+
+it.each([
+	[
+		'a header as it was sent',
+		'{"headers":{"authorization":"Bearer key-in-header","x-env":"key-in-variable"}}',
+	],
+	['the token alone', 'wrong token key-in-header'],
+	['a plain text', 'X-Env: key-in-variable\nHost: a'],
+	['a list', '{"X-ENV": ["key-in-variable"], "a": 1}'],
+	[
+		'its own address',
+		'called https://hooks.example.org/key-in-path?token=key-in-query',
+	],
+])('hides what a service repeats: %s', async (_, body) => {
+	const request = {
+		headers: [
+			{ name: 'Content-Type', value: 'application/json' },
+			{ name: 'Authorization', value: 'Bearer key-in-header' },
+			{ name: 'X-Env', value_from_env: 'HOOK_KEY' },
+		],
+	};
+	const invocation = {
+		id: NO,
+		http_status: 500,
+		request,
+		response: { data: { body } },
+	};
+	serve({
+		pg_get_event_by_id: { event: { id: NO }, invocations: [invocation] },
+		get_scheduled_event_invocations: { invocations: [invocation] },
+	});
+	for (const [id, args] of [
+		['eventTriggers.getEvent', { eventId: NO }],
+		['scheduledEvents.listAttempts', { type: 'one_off' }],
+	] as const) {
+		const said = JSON.stringify(await run(id, args));
+		expect(said).not.toContain('key-in-');
+		expect(said).toMatch(/\[(hidden|address)\]/);
+	}
+});
+
+it('looks up who made a function', async () => {
+	serve({
+		run_sql: { result_type: 'TuplesOk', result: [['proname'], ['random']] },
+	});
+	expect(await says('sql.query', { sql: 'select public.random()' })).toContain(
+		'random can have an effect',
+	);
+	expect(String(Object(calls.at(-1)!.body).args.sql)).toContain(
+		"p.proname in ('random')",
+	);
+	expect(changes()).toHaveLength(1);
+});
+
+it.each([
+	['7', 7],
+	['-0.25', -0.25],
+	['1e3', 1000],
+	['9007199254740991', 9007199254740991],
+	['1234567.8901234567', 1234567.8901234567],
+	['1234567.89012345678', '1234567.89012345678'],
+	['9007199254740992', '9007199254740992'],
+	['-9007199254740993', '-9007199254740993'],
+	['1000000000000000100', '1000000000000000100'],
+	['1e30', '1e30'],
+	['-1E+30', '-1E+30'],
+	['1e309', '1e309'],
+	['1e-400', '1e-400'],
+	['0e5', 0],
+	['0.0000000000000001', 1e-16],
+])('reads the number %s as it is', (text, value) => {
+	expect(exactly(`{"a":[${text},"${text} 12345678901234567"]}`)).toEqual({
+		a: [value, `${text} 12345678901234567`],
+	});
+	expect(exact(exactly(text))).toBe(true);
 });

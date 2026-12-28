@@ -31,7 +31,7 @@ export function narrow(part: Raw): boolean {
 function operator(name: string, value: Raw) {
 	const word = /^[_$]([a-z_]+)$/.exec(name)?.[1];
 	const takes =
-		/^(and|or|not|exists|n?eq|contain|st_|matches|ancestor|descendant)/;
+		/^(and|or|not|exists|n?eq|contains|contained_in|st_[a-z_]+|matches(_fulltext)?|(ancestor|descendant)(_any)?)$/;
 	return word && isObject(value) && !takes.test(word) ? undefined : word;
 }
 const isObject = (value: Raw) =>

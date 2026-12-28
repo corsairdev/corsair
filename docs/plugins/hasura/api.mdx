@@ -276,7 +276,7 @@ await corsair.hasura.api.eventTriggers.delete({ name: 'article_added' });
 
 `eventTriggers.getEvent`
 
-Shows one event and every attempt to deliver it, with what the service answered.
+Shows one event and every attempt to deliver it, with what the service answered. Addresses in an answer and the headers it repeats are left out. more tells that there are over 1,000 attempts.
 
 **Risk:** `read`
 
@@ -299,6 +299,7 @@ await corsair.hasura.api.eventTriggers.getEvent({ eventId: '8b7c0f7e-5a0b-4c3d-9
 |------|------|----------|-------------|
 | `event` | `object` | Yes | — |
 | `attempts` | `object[]` | Yes | — |
+| `more` | `boolean` | No | — |
 
 <AccordionGroup>
 <Accordion title="event full type">
@@ -881,19 +882,21 @@ await corsair.hasura.api.graphql.query({
 
 `metadata.dropProblems`
 
-Removes everything metadata.listProblems shows from the setup of Hasura for good, such as the permissions of a table that is gone. A database or service that is only out of reach for now goes too, with all its setup. Tables and rows stay.
+Removes everything metadata.listProblems shows from the setup of Hasura for good, such as the permissions of a table that is gone. A database or service that is only out of reach for now goes too, with all its setup. Tables and rows stay. removed is what was there right before.
 
 **Risk:** `destructive` · **Irreversible**
 
 ```ts
-await corsair.hasura.api.metadata.dropProblems({ problems: 1 });
+await corsair.hasura.api.metadata.dropProblems({
+	names: ['table shop.old_orders in source default'],
+});
 ```
 
 **Input**
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `problems` | `number` | Yes | How many metadata.listProblems showed. When there are more or fewer now, nothing happens |
+| `names` | `string[]` | Yes | The name of every problem metadata.listProblems showed. When it shows others now, nothing happens |
 
 
 
@@ -1561,7 +1564,7 @@ await corsair.hasura.api.rows.count({
 
 `rows.delete`
 
-Deletes every row that matches, all or none, for good. When more than max match, nothing happens. Rows of other tables that need them are deleted too where the database is set up so. Triggers of the database and event triggers of Hasura run on it, and can call other services.
+Deletes every row that matches, all or none, for good. When more than max match, nothing happens. The table needs a primary key. Rows of other tables that need them are deleted too where the database is set up so. Triggers of the database and event triggers of Hasura run on it, and can call other services.
 
 **Risk:** `destructive` · **Irreversible**
 
@@ -1781,7 +1784,7 @@ await corsair.hasura.api.rows.list({
 
 `rows.update`
 
-Changes every row that matches, all or none. When more than max match, nothing happens. Triggers of the database and event triggers of Hasura run on it, and can call other services.
+Changes every row that matches, all or none. When more than max match, nothing happens. The table needs a primary key. Triggers of the database and event triggers of Hasura run on it, and can call other services.
 
 **Risk:** `destructive`
 
@@ -2054,7 +2057,7 @@ await corsair.hasura.api.scheduledEvents.list({
 
 `scheduledEvents.listAttempts`
 
-Lists the attempts to make planned calls, newest first, with what the service answered.
+Lists the attempts to make planned calls, newest first, with what the service answered. Addresses in an answer and the headers it repeats are left out.
 
 **Risk:** `read`
 
@@ -2175,7 +2178,7 @@ await corsair.hasura.api.sources.list({});
 
 `sql.query`
 
-Runs one SQL SELECT on a Postgres database and gives the rows. It runs as the database user of Hasura and sees all tables, in a transaction in which Postgres refuses changes. Functions the database marks as volatile are refused. Give columns of the same name different ones with AS.
+Runs one SQL SELECT on a Postgres database and gives the rows. It runs as the database user of Hasura and sees all tables, in a transaction in which Postgres refuses changes. Functions the database marks as volatile are refused, but views are not looked into: a function in one runs with it. Give columns of the same name different ones with AS.
 
 **Risk:** `read`
 

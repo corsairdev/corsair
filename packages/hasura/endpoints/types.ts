@@ -116,13 +116,12 @@ export const hasuraEndpointInputSchemas = {
 			.describe('false leaves remote GraphQL services alone'),
 	}),
 	'metadata.dropProblems': z.strictObject({
-		problems: z
-			.number()
-			.int()
+		names: z
+			.array(z.string().max(2000))
 			.min(1)
-			.max(100000)
+			.max(1000)
 			.describe(
-				'How many metadata.listProblems showed. When there are more or fewer now, nothing happens',
+				'The name of every problem metadata.listProblems showed. When it shows others now, nothing happens',
 			),
 	}),
 	'sources.list': z.strictObject({}),
@@ -1228,6 +1227,7 @@ export const hasuraEndpointOutputSchemas = {
 				response: text.nullish(),
 			}),
 		),
+		more: z.boolean().optional(),
 	}),
 	'eventTriggers.redeliver': z.looseObject({ queued: z.literal(true) }),
 	'eventTriggers.run': z.looseObject({ event_id: z.string() }),

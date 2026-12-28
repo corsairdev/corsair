@@ -1,4 +1,5 @@
-import { run } from './transport';
+import { ApiError } from 'corsair/http';
+import { partly, refusal, run } from './transport';
 
 test('never repeats the key in an error, also as part of a longer name', async () => {
 	const mock = jest
@@ -41,5 +42,34 @@ test('gives the content of a large file', async () => {
 	);
 	expect(file).toMatchObject({ byteLength: 800_000 });
 	expect(file).toHaveProperty('contentBase64');
+	mock.mockRestore();
+});
+
+test('a refusal after a change has no status that says nothing has happened', () => {
+	const error = partly(
+		refusal('things.copy', 404, 'There is no such thing.'),
+	) as Error;
+	expect(error).not.toBeInstanceOf(ApiError);
+	expect(error.message).toBe(
+		'There is no such thing. An earlier step of this call went through. Check the outcome before retrying.',
+	);
+	const other = new Error('no answer');
+	expect(partly(other)).toBe(other);
+});
+
+test('says when a request that changes something was accepted', async () => {
+	const changed = jest.fn();
+	const mock = jest
+		.spyOn(globalThis, 'fetch')
+		.mockImplementation(async () => new Response('{}'));
+	for (const riskLevel of ['read', 'write'] as const)
+		await run(
+			'things.touch',
+			{ method: 'POST', path: '/', riskLevel, description: '' },
+			{ base: 'https://example.org', headers: {}, secrets: [], changed },
+			{},
+			() => ({}),
+		);
+	expect(changed).toHaveBeenCalledTimes(1);
 	mock.mockRestore();
 });

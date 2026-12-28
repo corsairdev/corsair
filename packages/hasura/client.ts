@@ -1,9 +1,8 @@
-import { ApiError } from 'corsair/http';
 import { routes } from './endpoints/routes';
 import { called, single } from './language';
 import { exactly } from './numbers';
 import type { Problem, Raw, Route, Target } from './transport';
-import { run } from './transport';
+import { partly, refusal, run } from './transport';
 
 /** Accepts the address as people copy it, and returns it without a trailing slash, the console or an API path. */
 export function server(raw: string) {
@@ -11,7 +10,7 @@ export function server(raw: string) {
 	try {
 		url = new URL(raw.includes('://') ? raw : `https://${raw}`);
 	} catch {
-		throw new Error('Invalid server URL');
+		throw refusal('connection', 400, 'Invalid server URL');
 	}
 	const local =
 		url.protocol === 'http:' &&
@@ -22,7 +21,7 @@ export function server(raw: string) {
 		raw.includes('\\') ||
 		(url.protocol !== 'https:' && !local)
 	)
-		throw new Error('Invalid server URL');
+		throw refusal('connection', 400, 'Invalid server URL');
 	return (
 		url.origin +
 		url.pathname
@@ -196,6 +195,8 @@ const FAMILY: Record<string, string> = {
 
 class Call {
 	private readonly target: Target;
+	/** A request that changes something was accepted. */
+	changed = false;
 
 	constructor(
 		resolved: string,
@@ -206,22 +207,15 @@ class Call {
 			base: server(baseUrl),
 			headers: { 'X-Hasura-Admin-Secret': key },
 			secrets: [key],
+			changed: () => {
+				this.changed = true;
+			},
 		};
 	}
 
 	/** Stops before anything has changed. */
 	refuse(why: string, status = 400): never {
-		throw new ApiError(
-			{ method: 'GET', url: this.id },
-			{
-				url: this.id,
-				ok: false,
-				status,
-				statusText: 'Request failed',
-				body: undefined,
-			},
-			`Hasura ${this.id}: ${why}.`,
-		);
+		throw refusal(this.id, status, `Hasura ${this.id}: ${why}.`);
 	}
 
 	/** The request that does what the operation is for. */
@@ -332,11 +326,15 @@ export async function send(
 		cronTriggers: times,
 		scheduledEvents: times,
 	};
-	return (id === 'functions.list' ? setup : (handlers[group] ?? setup))(
-		call,
-		id,
-		args,
-	);
+	try {
+		return await (id === 'functions.list' ? setup : (handlers[group] ?? setup))(
+			call,
+			id,
+			args,
+		);
+	} catch (error) {
+		throw call.changed ? partly(error) : error;
+	}
 }
 
 /** The parts of a record that are there. */
@@ -426,9 +424,10 @@ async function setup(call: Call, id: Id, args: Loose): Promise<Raw> {
 		}
 		case 'metadata.dropProblems': {
 			const found = problems(await call.look('get_inconsistent_metadata'));
-			if (found.length !== args.problems)
+			const names = (all: Raw[]) => JSON.stringify(all.map(String).sort());
+			if (names(found.map((one) => one.name)) !== names(list(args.names)))
 				call.refuse(
-					`metadata.listProblems shows ${found.length} now, so nothing was removed`,
+					'metadata.listProblems shows others now, so nothing was removed. Look at them again',
 				);
 			await call.change('drop_inconsistent_metadata', {});
 			return { removed: found };
@@ -900,45 +899,33 @@ async function rows(call: Call, id: Id, args: Loose): Promise<Raw> {
 		default: {
 			const { key } = await call.columns(source, table);
 			const max = Number(args.max);
-			// With a primary key only the rows seen here can change, whatever happens meanwhile.
-			const found = key.length
-				? list(
-						await call.look(
-							'select',
-							{ ...own, columns: key, where, limit: max + 1 },
-							'/v2/query',
-						),
-					).map(Object)
-				: undefined;
-			const many =
-				found?.length ??
-				Number(
-					Object(await call.look('count', { ...own, where }, '/v2/query'))
-						.count,
-				);
-			if (many > max)
+			if (!key.length)
 				call.refuse(
-					found
-						? `more than ${max} rows match, so nothing changed`
-						: `${many} rows match, so nothing changed`,
+					'this table has no primary key, so more rows than max could change. sql.run can change it',
 				);
-			if (many === 0) return { affected: 0, rows: returning && [] };
+			const found = await call.look(
+				'select',
+				{ ...own, columns: key, where, limit: max + 1 },
+				'/v2/query',
+			);
+			if (!Array.isArray(found))
+				call.refuse('the rows could not be read, so nothing changed');
+			const seen = list(found).map(Object);
+			if (seen.length > max)
+				call.refuse(`more than ${max} rows match, so nothing changed`);
+			if (!seen.length) return { affected: 0, rows: returning && [] };
+			// Only the rows seen here can change, whatever happens meanwhile.
 			const these =
-				found &&
-				(key.length === 1
-					? { [key[0]!]: { _in: found.map((row) => row[key[0]!]) } }
+				key.length === 1
+					? { [key[0]!]: { _in: seen.map((row) => row[key[0]!]) } }
 					: {
-							_or: found.map((row) =>
+							_or: seen.map((row) =>
 								Object.fromEntries(
 									key.map((name) => [name, { _eq: row[name] }]),
 								),
 							),
-						});
-			const target = {
-				...own,
-				where: these ? { _and: [where, these] } : where,
-				returning,
-			};
+						};
+			const target = { ...own, where: { _and: [where, these] }, returning };
 			return changed(
 				id === 'rows.delete'
 					? await call.command('delete', target)
@@ -1057,8 +1044,30 @@ async function graphql(call: Call, id: Id, args: Loose): Promise<Raw> {
 }
 
 /** Volatile in the books of Postgres, but without an effect. */
-const HARMLESS =
-	/^(random|clock_timestamp|timeofday|gen_random_uuid|uuid_generate_v4|pg_(total_relation|relation|table|indexes|database|tablespace)_size)$/;
+const HARMLESS = [
+	'random',
+	'clock_timestamp',
+	'timeofday',
+	'gen_random_uuid',
+	'uuid_generate_v4',
+	'pg_total_relation_size',
+	'pg_relation_size',
+	'pg_table_size',
+	'pg_indexes_size',
+	'pg_database_size',
+	'pg_tablespace_size',
+];
+const quoted = (names: readonly string[]) =>
+	names.map((name) => `'${name.replaceAll("'", "''")}'`).join();
+/** Looks up which functions can have an effect. One that somebody made under a harmless name counts. */
+const effects = (
+	names: readonly string[],
+) => `select distinct p.proname from pg_catalog.pg_proc p
+where p.provolatile = 'v' and p.proname in (${quoted(names)}) and not (p.proname in (${quoted(HARMLESS)}) and (
+	p.pronamespace = 'pg_catalog'::pg_catalog.regnamespace or exists (
+		select from pg_catalog.pg_depend d join pg_catalog.pg_extension e on e.oid = d.refobjid
+		where d.classid = 'pg_catalog.pg_proc'::pg_catalog.regclass and d.objid = p.oid and d.deptype = 'e'
+			and d.refclassid = 'pg_catalog.pg_extension'::pg_catalog.regclass and e.extname in ('uuid-ossp', 'pgcrypto'))))`;
 
 async function sql(call: Call, id: Id, args: Loose): Promise<Raw> {
 	const { limit = 200, cascade = false } = args;
@@ -1083,28 +1092,23 @@ async function sql(call: Call, id: Id, args: Loose): Promise<Raw> {
 		);
 	const command = kind === 'citus' ? 'citus_run_sql' : 'run_sql';
 	const statement = single(String(args.sql));
-	const names = called(statement).filter((name) => !HARMLESS.test(name));
+	const names = called(statement);
 	if (names.length) {
-		const texts = names.map((name) => `'${name.replaceAll("'", "''")}'`).join();
 		const { result } = Object(
 			await call.look(
 				command,
-				{
-					source,
-					read_only: true,
-					sql: `select distinct proname from pg_catalog.pg_proc where provolatile = 'v' and proname in (${texts})`,
-				},
+				{ source, read_only: true, sql: effects(names) },
 				'/v2/query',
 			),
 		);
-		const effects = list(result)
+		const found = list(result)
 			.slice(1)
 			.map((row) => list(row)[0]);
 		if (!Array.isArray(result))
 			call.refuse('the functions in it could not be looked up');
-		if (effects.length)
+		if (found.length)
 			call.refuse(
-				`${effects.join(', ')} can have an effect outside this query, such as a change or a message. sql.run runs it`,
+				`${found.join(', ')} can have an effect outside this query, such as a change or a message. sql.run runs it`,
 			);
 	}
 	const { result } = await call.command(command, {
@@ -1229,15 +1233,26 @@ async function events(call: Call, id: Id, args: Loose): Promise<Raw> {
 			return { events: Array.isArray(found) ? found.map(event) : found };
 		}
 		case 'eventTriggers.getEvent': {
-			const found = await call.command('pg_get_event_by_id', {
-				source,
-				event_id,
-			});
-			if (!found.event) call.refuse('there is no such event', 404);
-			return {
-				event: event(found.event),
-				attempts: list(found.invocations).map(attempt),
-			};
+			const attempts = new Map<Raw, Raw>();
+			for (let page = 0; ; page++) {
+				const found = await call.command('pg_get_event_by_id', {
+					source,
+					event_id,
+					invocation_log_limit: 100,
+					invocation_log_offset: page * 100,
+				});
+				if (!found.event) call.refuse('there is no such event', 404);
+				// An attempt made while the pages are read moves the others down, so one can come twice.
+				for (const one of list(found.invocations))
+					attempts.set(Object(one).id ?? one, attempt(one));
+				const more = list(found.invocations).length === 100;
+				if (!more || page === 9)
+					return {
+						event: event(found.event),
+						attempts: [...attempts.values()],
+						...(more && { more }),
+					};
+			}
 		}
 		case 'eventTriggers.redeliver':
 			await call.change('pg_redeliver_event', { source, event_id });
@@ -1251,6 +1266,32 @@ async function events(call: Call, id: Id, args: Loose): Promise<Raw> {
 	}
 }
 
+/** The headers every request has. What they say is no secret. */
+const COMMON = /^(content-|user-agent$|accept|host$|connection$)/i;
+
+/** An answer without what was sent to get it: a service can repeat the headers, and with them their keys. */
+function hush(text: string, request: Raw) {
+	let said = plain(text);
+	for (const { name, value } of list(Object(request).headers).map(Object)) {
+		if (typeof name !== 'string' || !name || COMMON.test(name)) continue;
+		// Of Bearer x, the x alone counts as well.
+		for (const part of typeof value === 'string'
+			? [value, value.slice(value.indexOf(' ') + 1)]
+			: [])
+			if (part.length > 3) said = said.replaceAll(part, '[hidden]');
+		// Hasura keeps no value that came from a variable, so that one is told by its name.
+		const field = name.replace(/[^\w-]/g, '\\$&');
+		said = said.replace(
+			new RegExp(
+				`(["']?\\b${field}["']?\\s*[:=]\\s*)("[^"]*"|'[^']*'|\\[[^\\]]*\\]|[^\\s,;}]+)`,
+				'gi',
+			),
+			'$1[hidden]',
+		);
+	}
+	return said;
+}
+
 /** One attempt to deliver. What was sent along holds the headers with their keys, so it is left out. */
 function attempt(raw: Raw) {
 	const about = Object(raw);
@@ -1259,12 +1300,12 @@ function attempt(raw: Raw) {
 	return {
 		...part(about, ['id', 'event_id', 'created_at']),
 		status: about.status ?? about.http_status,
-		response: answered(body ?? message),
+		response: answered(body ?? message, about.request),
 	};
 }
 
 /** What the service said. Where it said nothing, Hasura repeats its own request with the keys in it, so only the reason is taken. */
-function answered(raw: Raw) {
+function answered(raw: Raw, request: Raw) {
 	if (raw === undefined || raw === null) return undefined;
 	const text = typeof raw === 'string' ? raw : JSON.stringify(raw);
 	try {
@@ -1273,7 +1314,7 @@ function answered(raw: Raw) {
 	} catch {
 		// Any text is an answer.
 	}
-	return text.slice(0, 2000);
+	return hush(text, request).slice(0, 2000);
 }
 
 async function times(call: Call, id: Id, args: Loose): Promise<Raw> {
@@ -1383,7 +1424,11 @@ async function times(call: Call, id: Id, args: Loose): Promise<Raw> {
 		case 'scheduledEvents.delete': {
 			// Hasura answers "success" for an id that is not there.
 			let there = false;
-			for (let page = 0; !there && page < 10; page++) {
+			for (let page = 0; !there; page++) {
+				if (page === 100)
+					call.refuse(
+						'there are too many planned calls to look through, so nothing was deleted',
+					);
 				const { events } = Object(
 					await call.look('get_scheduled_events', {
 						type,
@@ -1393,6 +1438,10 @@ async function times(call: Call, id: Id, args: Loose): Promise<Raw> {
 						offset: page * 1000,
 					}),
 				);
+				if (!Array.isArray(events))
+					call.refuse(
+						'the planned calls could not be read, so nothing was deleted',
+					);
 				there = list(events).some((one) => Object(one).id === event_id);
 				if (list(events).length < 1000) break;
 			}

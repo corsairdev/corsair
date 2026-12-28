@@ -35,7 +35,7 @@ export const routes = {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
-			'Removes everything metadata.listProblems shows from the setup of Hasura for good, such as the permissions of a table that is gone. A database or service that is only out of reach for now goes too, with all its setup. Tables and rows stay.',
+			'Removes everything metadata.listProblems shows from the setup of Hasura for good, such as the permissions of a table that is gone. A database or service that is only out of reach for now goes too, with all its setup. Tables and rows stay. removed is what was there right before.',
 	},
 	'sources.list': {
 		method: 'POST',
@@ -260,7 +260,7 @@ export const routes = {
 		whole: true,
 		riskLevel: 'read',
 		description:
-			'Shows one event and every attempt to deliver it, with what the service answered.',
+			'Shows one event and every attempt to deliver it, with what the service answered. Addresses in an answer and the headers it repeats are left out. more tells that there are over 1,000 attempts.',
 	},
 	'eventTriggers.redeliver': {
 		method: 'POST',
@@ -345,7 +345,7 @@ export const routes = {
 		whole: true,
 		riskLevel: 'read',
 		description:
-			'Lists the attempts to make planned calls, newest first, with what the service answered.',
+			'Lists the attempts to make planned calls, newest first, with what the service answered. Addresses in an answer and the headers it repeats are left out.',
 	},
 	'actions.list': {
 		method: 'POST',
@@ -407,7 +407,7 @@ export const routes = {
 		whole: true,
 		riskLevel: 'destructive',
 		description:
-			'Changes every row that matches, all or none. When more than max match, nothing happens. Triggers of the database and event triggers of Hasura run on it, and can call other services.',
+			'Changes every row that matches, all or none. When more than max match, nothing happens. The table needs a primary key. Triggers of the database and event triggers of Hasura run on it, and can call other services.',
 	},
 	'rows.delete': {
 		method: 'POST',
@@ -417,7 +417,7 @@ export const routes = {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
-			'Deletes every row that matches, all or none, for good. When more than max match, nothing happens. Rows of other tables that need them are deleted too where the database is set up so. Triggers of the database and event triggers of Hasura run on it, and can call other services.',
+			'Deletes every row that matches, all or none, for good. When more than max match, nothing happens. The table needs a primary key. Rows of other tables that need them are deleted too where the database is set up so. Triggers of the database and event triggers of Hasura run on it, and can call other services.',
 	},
 	'sql.query': {
 		method: 'POST',
@@ -426,7 +426,7 @@ export const routes = {
 		whole: true,
 		riskLevel: 'read',
 		description:
-			'Runs one SQL SELECT on a Postgres database and gives the rows. It runs as the database user of Hasura and sees all tables, in a transaction in which Postgres refuses changes. Functions the database marks as volatile are refused. Give columns of the same name different ones with AS.',
+			'Runs one SQL SELECT on a Postgres database and gives the rows. It runs as the database user of Hasura and sees all tables, in a transaction in which Postgres refuses changes. Functions the database marks as volatile are refused, but views are not looked into: a function in one runs with it. Give columns of the same name different ones with AS.',
 	},
 	'sql.run': {
 		method: 'POST',
