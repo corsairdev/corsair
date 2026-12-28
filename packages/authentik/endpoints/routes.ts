@@ -215,7 +215,7 @@ export const routes = {
 		whole: true,
 		riskLevel: 'destructive',
 		description:
-			'Changes a group. What is left out stays. Members get the roles, access and full rights of all groups above. Applications that sort people by the name of a group follow a new name. Parents and roles of a group the user of the token is in are refused, and so is taking full rights from the last person who has them. Such changes sent here run one after the other, but another program that does the same at that moment can still leave nobody. SCIM apps delete the accounts of people who lose access, at the next full sync: taking the group out of one that opens an application with such a provider needs deleteSyncedAccounts.',
+			'Changes a group. What is left out stays. Members get the roles, access and full rights of all groups above. Applications that sort people by the name of a group follow a new name. Parents and roles of a group the user of the token is in are refused, and so is taking full rights from the last person who has them. Such changes sent here run one after the other, but another program that does the same at that moment can still leave nobody. SCIM apps delete the accounts of people who lose access, at the next full sync: taking the group out of one that opens an application with such a provider needs deleteSyncedAccounts. New parents do not ask, and an access rule with negate can shut the members out there.',
 	},
 	'groups.delete': {
 		method: 'DELETE',
@@ -234,7 +234,7 @@ export const routes = {
 		empty: true,
 		riskLevel: 'destructive',
 		description:
-			'Puts a user in a group, with all its roles and access. In a group with is_superuser, or below one, they may do everything.',
+			'Puts a user in a group, with all its roles and access. In a group with is_superuser, or below one, they may do everything. An access rule with negate shuts out who comes into its group. Where the application has a SCIM provider, their account there is deleted at the next full sync, and this does not ask first.',
 	},
 	'groups.removeMember': {
 		method: 'POST',
@@ -244,7 +244,7 @@ export const routes = {
 		empty: true,
 		riskLevel: 'destructive',
 		description:
-			'Takes a user out of a group, so they lose what it gave them. Where that was the access to an application with a SCIM provider, their account there is deleted at the next full sync. The last person with full rights is refused. Such changes sent here run one after the other, but another program that does the same at that moment can still leave nobody. The user the token belongs to is refused.',
+			'Takes a user out of a group, so they lose what it gave them. Where that was the access to an application with a SCIM provider, their account there is deleted at the next full sync, and this does not ask first. The last person with full rights is refused. Such changes sent here run one after the other, but another program that does the same at that moment can still leave nobody. The user the token belongs to is refused.',
 	},
 	'roles.list': {
 		method: 'GET',

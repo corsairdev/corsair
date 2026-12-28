@@ -483,6 +483,34 @@ describe('users', () => {
 		await run('users.update', { userId: 12, attributes: { vpn: null } });
 		expect(changes()).toEqual([['PATCH /core/users/12/', { attributes: {} }]]);
 	});
+	it.each<[Id, string, object, Raw]>(
+		['Kim', true, null, 5, { on: true }].flatMap(
+			(value): [Id, string, object, Raw][] => [
+				['users.update', '/core/users/12/', { userId: 12 }, value],
+				['groups.update', `/core/groups/${TEAM}/`, { groupId: TEAM }, value],
+			],
+		),
+	)('%s keeps a name that is not shown', async (id, path, args, value) => {
+		const attributes = { api_keys: { 'a1b2-c3d4': value, door: true } };
+		const saved = { ...(id === 'users.update' ? person : team), attributes };
+		authentik[`GET ${path}`] = saved;
+		authentik[`PATCH ${path}`] = saved;
+		for (const less of [{}, { door: true }, { '1': value, door: true }]) {
+			const error = await failure(
+				run(id, { ...args, attributes: { api_keys: less } }),
+			);
+			expect(error).toMatchObject({
+				status: 400,
+				message: expect.stringContaining(
+					'api_keys.[hidden] 1 is not shown, and this would delete it',
+				),
+			});
+			expect(error.message).not.toContain('a1b2');
+		}
+		expect(changes()).toEqual([]);
+		await run(id, { ...args, attributes });
+		expect(changes()).toEqual([[`PATCH ${path}`, { attributes }]]);
+	});
 	it('hides in claims and mappings what it hides in the user', async () => {
 		authentik['GET /core/users/12/'] = {
 			...person,
@@ -1264,6 +1292,24 @@ describe('names of secrets', () => {
 		['password', 'a', 'b', undefined],
 		['badge', { no: 12345678901234567000 }, {}, 'badge.no'],
 		['new', undefined, { a: 1 }, undefined],
+		['api_keys', { 'a1b2-c3d4': 'Kim' }, { 'a1b2-c3d4': 'Kim' }, undefined],
+		['api_keys', { 'a1b2-c3d4': 'Kim' }, {}, 'api_keys.[hidden] 1'],
+		[
+			'api_keys',
+			{ door: 'a', 'a1b2-c3d4': true },
+			{ door: 'b' },
+			'api_keys.[hidden] 2',
+		],
+		['api_keys', { 'a1b2-c3d4': true }, { 'a1b2-c3d4': null }, undefined],
+		[
+			'api_keys',
+			{ 'a1b2-c3d4': { pin: 1 } },
+			{ 'a1b2-c3d4': {} },
+			'api_keys.[hidden] 1.pin',
+		],
+		['api_keys', { 'a1b2-c3d4': { on: true } }, 'off', 'api_keys.[hidden] 1'],
+		['api_keys', { constructor: 'a' }, {}, 'api_keys.constructor'],
+		['vpn', { 'a1b2-c3d4': true }, {}, undefined],
 	])('%s: %j to %j loses %s', (name, saved, next, wanted) =>
 		expect(lost(name, saved, next)).toBe(wanted),
 	);

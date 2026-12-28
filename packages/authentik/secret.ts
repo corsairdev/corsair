@@ -225,10 +225,14 @@ function remover(
 
 /**
  * Values people keep in a record of their own, without the secrets among them. What is below a
- * secret is one too. `known` are secrets to hide wherever they stand.
+ * secret is one too. `known` are secrets to hide wherever they stand, `from` is the place of the value.
  */
 // Any JSON.
-export function clean(value: Raw, known: readonly Raw[] = []): Raw {
+export function clean(
+	value: Raw,
+	known: readonly Raw[] = [],
+	from: Place = false,
+): Raw {
 	const whole = new Set(known.map(same).filter(Boolean));
 	const without = remover(known, whole);
 	const walk = (one: Raw, place: Place): Raw => {
@@ -248,7 +252,7 @@ export function clean(value: Raw, known: readonly Raw[] = []): Raw {
 		if (hides(one, place) || whole.has(same(one))) return HIDDEN;
 		return typeof one === 'number' ? one : veil(without(one));
 	};
-	return walk(value, false);
+	return walk(value, from);
 }
 
 /** Whether a value has something in it that only stands for another. */
@@ -269,20 +273,32 @@ export const secrets = (value: Raw, place: Place = false): Raw[] =>
 			? [value]
 			: [];
 
-/** Where a new value for `name` leaves out a part of the saved one that is not shown. */
+/**
+ * Where a new value for `name` leaves out a part of the saved one that is not shown, be it a value or
+ * its name. Both are compared by the names as they are saved. The place has the ones that are shown.
+ */
 export function lost(name: string, saved: Raw, next: Raw): string | undefined {
-	const look = (shown: Raw, now: Raw, at: string): string | undefined => {
-		if (Object(shown) !== shown)
-			return masked(shown) && now === undefined ? at : undefined;
-		for (const [key, one] of Object.entries(Object(shown))) {
-			const found = look(
-				one,
-				Object(now) === now ? Object(now)[key] : undefined,
-				`${at}.${key}`,
-			);
+	const look = (
+		was: Raw,
+		place: Place,
+		now: Raw,
+		at: string,
+	): string | undefined => {
+		if (Object(was) !== was)
+			return now === undefined && masked(clean(was, [], place))
+				? at
+				: undefined;
+		const left: Record<string, Raw> = Object(now) === now ? Object(now) : {};
+		for (const [index, [key, one, below]] of parts(was, place).entries()) {
+			const hidden = odd(key, was, place);
+			const here = `${at}.${hidden ? `${HIDDEN} ${index + 1}` : key}`;
+			const then = Object.hasOwn(left, key) ? left[key] : undefined;
+			const found =
+				hidden && then === undefined ? here : look(one, below, then, here);
 			if (found) return found;
 		}
 		return undefined;
 	};
-	return look(Object(clean({ [name]: saved }))[name], next, name);
+	const [[, , place] = [name, saved, false]] = parts({ [name]: saved }, false);
+	return look(saved, place, next, name);
 }
