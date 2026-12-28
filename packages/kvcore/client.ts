@@ -79,11 +79,9 @@ function saysNo(value: Unchecked, empty = false) {
 	if ('success' in value && typeof value.success === 'boolean')
 		return !value.success;
 	const bare = Object.keys(value).every((k) => REFUSAL.includes(k));
-	// {"status":"error","message":"..."} refuses. A status alone can be the one field that
-	// somebody asked for.
+	// {"status":"error","message":"..."} refuses. A record can have a status of its own.
 	if (
 		bare &&
-		Object.keys(value).length > 1 &&
 		'status' in value &&
 		/^(error|fail\w*|denied|refused)$/i.test(String(value.status))
 	)
@@ -134,7 +132,12 @@ function saysItWorked(value: Unchecked): boolean {
 		[status, code].some((n) => Number(n) >= 400)
 	)
 		return false;
-	if (typeof message === 'string' && FAILED.test(message)) return false;
+	if (
+		[status, message].some(
+			(item) => typeof item === 'string' && FAILED.test(item),
+		)
+	)
+		return false;
 	// Django puts its errors there.
 	if (typeof detail === 'string' && !saysItWorked(detail)) return false;
 	// A frame promises a record. An empty one is only fine beside a clear yes.
@@ -150,13 +153,11 @@ function saysItWorked(value: Unchecked): boolean {
 	if (Object.keys(record).length)
 		return (
 			!blank(record) &&
-			!Object.values(record).some(
-				(item) =>
-					typeof item === 'string' &&
-					/^(error|fail\w*|denied|rejected|refused)$/i.test(item),
+			!['result', 'state', 'outcome'].some((name) =>
+				/^(error|fail\w*|denied|rejected|refused)$/i.test(String(record[name])),
 			)
 		);
-	const words = [status, message]
+	const words = [status, message, detail]
 		.filter((item) => typeof item === 'string' && item)
 		.join(' ');
 	return (
@@ -469,6 +470,11 @@ async function withPermissions(
 	const found = savedContact.safeParse(
 		await send(ctx.key, 'contacts.get', args, routes['contacts.get']),
 	);
+	// Whoever names all three needs none of the saved ones: an opt-out has to get through.
+	const named = ['text_on', 'email_optin', 'phone_on'].every(
+		(name) => at(args.body, name) !== undefined,
+	);
+	if (!found.success && named && id === 'contacts.updateSettings') return args;
 	if (!found.success)
 		throw stop(
 			"the contact's saved permissions for texts, emails and calls could not be read. Nothing was changed.",
@@ -554,17 +560,19 @@ const vacation = z.object({
 	vacation_start_date: z.string().nullish(),
 	vacation_end_date: z.string().nullish(),
 });
-const DAY = 86_400_000;
+// BoldTrail's times are UTC. A day alone starts at midnight.
+const timeOf = (v: string) =>
+	Date.parse(v.slice(0, 10) + 'T' + (v.slice(11) || '00:00:00') + 'Z');
 // A vacation that starts later answers with 0 until then, so its dates are compared, and
-// the switch only when the day is behind us in every time zone.
+// the switch only while the vacation runs.
 function checkVacation(reply: Unchecked, args: Fields) {
 	const asked = vacation.parse(args.body);
 	const saved = vacation.safeParse(reply).data;
 	const date = (v?: string | null) => v?.slice(0, 10);
 	const { vacation_start_date: start, vacation_end_date: end } = asked;
 	const running =
-		(!start || Date.parse(date(start)!) < Date.now() - 2 * DAY) &&
-		(!end || Date.parse(date(end)!) > Date.now() + DAY);
+		(!start || timeOf(start) <= Date.now()) &&
+		(!end || timeOf(end) > Date.now());
 	const wrong =
 		!saved ||
 		(start && date(saved.vacation_start_date) !== date(start)) ||

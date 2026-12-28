@@ -118,6 +118,19 @@ it('takes the request examples in the reference', () => {
 		expect([id, input.safeParse(args).error?.issues]).toEqual([id, undefined]);
 	}
 });
+it('takes arguments again that a framework has parsed already', () => {
+	const all = [
+		...examples.requests,
+		...cases.map((c): [string, Json] => [c.id, c.args]),
+	];
+	for (const [id, args] of all) {
+		const { input } = endpointSchemas[id as keyof typeof endpointSchemas];
+		expect([id, input.safeParse(input.parse(args)).error?.issues]).toEqual([
+			id,
+			undefined,
+		]);
+	}
+});
 it('takes the reply examples in the reference', () => {
 	expect(examples.replies.length).toBeGreaterThan(0);
 	for (const [id, body] of examples.replies) {
@@ -256,6 +269,7 @@ it('does not return a refusal inside a 200 as a record', async () => {
 			[{ success: false }, 400],
 			[{ error: { code: 'no_stock', message: 'private' } }, 400],
 			[{ status: 'error', message: 'private' }, 400],
+			[{ status: 'failed' }, 400],
 		] as const) {
 			mock().mockResolvedValueOnce(Response.json(body));
 			const error = await refusal(c);
@@ -567,7 +581,15 @@ it('reads a reply the reference does not show', async () => {
 		(c) => byId[c.id]!.open && !byId[c.id]!.tells && !c.before,
 	)!;
 	const good = [
-		...['', '{}', 'true', '{"id":7}', '{"message":"Successfully updated"}'],
+		...[
+			'',
+			'{}',
+			'true',
+			'{"id":7}',
+			'{"message":"Successfully updated"}',
+			'{"detail":"Successfully updated"}',
+			'{"id":9,"name":"Error"}',
+		],
 		...[
 			'{"success":true}',
 			'{"success":true,"data":null}',
@@ -604,6 +626,10 @@ it('reads a reply the reference does not show', async () => {
 			'in a way it does not document. Check the outcome before retrying',
 		);
 	}
+	mock().mockResolvedValueOnce(
+		Response.json({ message: 'Saved', status: 'error', success: true }),
+	);
+	await expect(call(change.id, change.args)).rejects.toThrow(change.id);
 	mock().mockResolvedValueOnce(new Response('Successfully created'));
 	expect(await call(change.id, change.args)).toEqual({
 		message: 'Successfully created',
@@ -622,6 +648,10 @@ it('takes only the documented yes for done', async () => {
 	expect(some.length).toBeGreaterThan(0);
 	for (const c of some) {
 		const yes = [c.response].flat()[0] as Json;
+		mock().mockResolvedValueOnce(
+			Response.json({ message: 'Saved', status: 'error', success: true }),
+		);
+		await expect(call(c.id, c.args)).rejects.toThrow(c.id);
 		for (const body of [
 			'',
 			'[]',

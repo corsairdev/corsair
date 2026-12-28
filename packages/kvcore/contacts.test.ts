@@ -68,6 +68,17 @@ it.each([{}, { text_on: 1 }, [], { ...saved, text_on: 'yes' }])(
 		expect(spy).toHaveBeenCalledTimes(1);
 	},
 );
+it('lets an opt-out through when the saved permissions cannot be read', async () => {
+	const opted = { text_on: 0, email_optin: 0, phone_on: 0 } as const;
+	const spy = mock()
+		.mockResolvedValueOnce(Response.json({ id: 123, text_on: 'yes' }))
+		.mockResolvedValueOnce(Response.json({ ...after, ...opted }));
+	await endpoints.contacts.updateSettings(ctx, {
+		contact_id: 123,
+		body: { ...opted, skip_new_notification: true },
+	});
+	expect(body(spy)).toEqual({ ...opted, skip_new_notification: true });
+});
 it('works in the child account for the read and for the change', async () => {
 	const spy = mock()
 		.mockResolvedValueOnce(Response.json(saved))
@@ -236,6 +247,10 @@ it('takes a vacation that starts later for saved, by its dates', async () => {
 	};
 	const later = { vacation_start_date: day(10), vacation_end_date: day(20) };
 	const now = { vacation_start_date: day(-10), vacation_end_date: day(20) };
+	const today = {
+		vacation_start_date: day(0) + ' 00:00:00',
+		vacation_end_date: day(2),
+	};
 	await expect(set(later, later)).resolves.toMatchObject({ vacation: 0 });
 	await expect(set(now, { ...now, vacation: 1 })).resolves.toMatchObject({
 		vacation: 1,
@@ -250,6 +265,7 @@ it('takes a vacation that starts later for saved, by its dates', async () => {
 		[later, {}],
 		[later, { ...later, vacation_end_date: day(30) }],
 		[now, now],
+		[today, today],
 		[{}, {}],
 		[{ vacation: 0 }, { vacation: 1 }],
 	] as const)
