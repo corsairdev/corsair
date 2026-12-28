@@ -35,6 +35,7 @@ const RATE_LIMIT_CONFIG: RateLimitConfig = {
 	headerNames: { retryAfter: 'retry-after' },
 };
 
+/** POST or GET with a JSON body and answer: chat.completions' way in. */
 export async function makePerplexityAiRequest<T>(
 	endpoint: string,
 	apiKey: string,
@@ -45,6 +46,24 @@ export async function makePerplexityAiRequest<T>(
 	} = {},
 ): Promise<T> {
 	const { method = 'GET', body, query } = options;
+	return sendPerplexityAiRequest<T>(apiKey, {
+		method,
+		url: endpoint,
+		body:
+			method === 'POST' || method === 'PUT' || method === 'PATCH'
+				? body
+				: undefined,
+		mediaType: 'application/json; charset=utf-8',
+		query: method === 'GET' ? query : undefined,
+	});
+}
+
+/** One call with the key. `secrets`: other credentials the call carries, which no error may repeat. */
+export async function sendPerplexityAiRequest<T>(
+	apiKey: string,
+	options: ApiRequestOptions,
+	secrets: readonly string[] = [],
+): Promise<T> {
 	const token = apiKey.trim();
 	if (!token) throw new AuthMissingError('perplexityai', 'api_key');
 	// A control character makes the Headers constructor throw a TypeError that
@@ -61,31 +80,21 @@ export async function makePerplexityAiRequest<T>(
 		WITH_CREDENTIALS: false,
 		CREDENTIALS: 'omit',
 		HEADERS: {
-			'Content-Type': 'application/json',
+			// A file goes out as multipart, and fetch writes that Content-Type.
+			...(options.formData ? {} : { 'Content-Type': 'application/json' }),
 			Authorization: `Bearer ${token}`,
 			'X-Pplx-Integration': 'corsair',
 		},
 	};
-
-	const requestOptions: ApiRequestOptions = {
-		method,
-		url: endpoint,
-		body:
-			method === 'POST' || method === 'PUT' || method === 'PATCH'
-				? body
-				: undefined,
-		mediaType: 'application/json; charset=utf-8',
-		query: method === 'GET' ? query : undefined,
-	};
-
+	const hidden = [token, ...secrets];
 	try {
-		return await request<T>(config, requestOptions, {
+		return await request<T>(config, options, {
 			rateLimitConfig: RATE_LIMIT_CONFIG,
 		});
 	} catch (error: unknown) {
-		if (error instanceof ApiError) throw withoutRequestData(error, token);
+		if (error instanceof ApiError) throw withoutRequestData(error, hidden);
 		if (error instanceof Error) {
-			throw new PerplexityAiAPIError(scrub(error.message, token));
+			throw new PerplexityAiAPIError(scrub(error.message, hidden));
 		}
 		throw new PerplexityAiAPIError('Unknown error');
 	}
@@ -165,9 +174,12 @@ const SCAN_LIMIT = 1000;
 // Characters that end an email match (EMAIL_PATTERN excludes them).
 const TOKEN_BREAK = /[\s'"<>()]/;
 
-/** The key replaced first (over the whole text), then emails, in a bounded slice. */
-function scrub(text: string, key: string): string {
-	let bounded = text.split(key).join('[redacted]');
+/** The credentials replaced first (over the whole text), then emails, in a bounded slice. */
+function scrub(text: string, hidden: readonly string[]): string {
+	// The longest first: a short one can be part of it.
+	let bounded = [...hidden]
+		.sort((a, b) => b.length - a.length)
+		.reduce((left, value) => left.split(value).join('[redacted]'), text);
 	if (bounded.length > SCAN_LIMIT) {
 		// The cut can split an email, and a split one no longer matches, so the
 		// last, possibly partial, token is dropped.
@@ -185,13 +197,16 @@ function scrub(text: string, key: string): string {
  * reason (key and emails scrubbed, length capped) and the rate-limit fields
  * the error handlers read. Managed calls pass this message on to Hub.
  */
-function withoutRequestData(error: ApiError, key: string): ApiError {
+function withoutRequestData(
+	error: ApiError,
+	hidden: readonly string[],
+): ApiError {
 	const parsed = providerError(error.body);
 	// Read from the full reason before it is shortened, so a quota notice past
 	// the cut still stops the retry.
 	const spentQuota = reportsSpentQuota(parsed);
 	const clean = (field?: string) =>
-		field ? scrub(field, key).slice(0, 300) : undefined;
+		field ? scrub(field, hidden).slice(0, 300) : undefined;
 	const message = clean(parsed.message);
 	const type = clean(parsed.type);
 	const code = clean(parsed.code);

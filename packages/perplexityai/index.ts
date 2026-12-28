@@ -20,6 +20,11 @@ import {
 } from 'corsair/hub';
 import { tryGetStoredKey } from './client';
 import { Chat } from './endpoints';
+import {
+	perplexityAiGeneratedEndpointMeta,
+	perplexityAiGeneratedEndpointSchemas,
+	perplexityAiGeneratedEndpointsNested,
+} from './endpoints/generated/catalog';
 import type {
 	PerplexityAiEndpointInputs,
 	PerplexityAiEndpointOutputs,
@@ -74,7 +79,10 @@ export type PerplexityAiWebhooks = Record<string, never>;
 
 export type PerplexityAiBoundWebhooks = Record<string, never>;
 
+// The rest of Perplexity's API is generated from its OpenAPI description
+// (endpoints/generated); chat.completions is written by hand.
 const perplexityAiEndpointsNested = {
+	...perplexityAiGeneratedEndpointsNested,
 	chat: {
 		completions: Chat.completions,
 	},
@@ -83,6 +91,7 @@ const perplexityAiEndpointsNested = {
 const perplexityAiWebhooksNested = {} as const;
 
 export const perplexityAiEndpointSchemas = {
+	...perplexityAiGeneratedEndpointSchemas,
 	'chat.completions': {
 		input: PerplexityAiEndpointInputSchemas.chatCompletions,
 		output: PerplexityAiEndpointOutputSchemas.chatCompletions,
@@ -103,9 +112,11 @@ const defaultAuthType: AuthTypes = 'api_key' as const;
 const perplexityAiManagedPricingCache = createManagedPricingCredentialCache();
 
 const perplexityAiEndpointMeta = {
+	...perplexityAiGeneratedEndpointMeta,
 	'chat.completions': {
 		riskLevel: 'read',
-		description: 'Create a chat completion',
+		description:
+			'Ask a Sonar model and get an answer with web sources. Perplexity has replaced Sonar with its Agent API and still answers these calls: for something new, use agent.ask. max_tokens is at least 16. Billed per token and request.',
 	},
 } as const satisfies RequiredPluginEndpointMeta<
 	typeof perplexityAiEndpointsNested
@@ -202,6 +213,11 @@ export function perplexityai<const T extends PerplexityAiPluginOptions>(
 	} satisfies InternalPerplexityAiPlugin;
 }
 
+export type {
+	PerplexityAiOperationId,
+	PerplexityAiOperationInputs,
+	PerplexityAiOperationOutputs,
+} from './endpoints/generated/operation-types';
 export type {
 	ChatCompletionsInput,
 	ChatCompletionsResponse,
