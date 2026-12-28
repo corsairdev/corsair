@@ -1,5 +1,5 @@
 import { routes } from './endpoints/routes';
-import type { Problem, Raw, Route } from './transport';
+import type { Problem, Raw, Route, Target } from './transport';
 import { before, notSent, run } from './transport';
 
 type Id = keyof typeof routes;
@@ -66,14 +66,11 @@ const MEANS: Partial<Record<Id, Record<number, string>>> = {
 		400: 'the file is too large, or not an image Instapage takes',
 		403: `nothing can be uploaded to this folder, or ${KEY}`,
 	},
-	'images.delete': {
-		403: `images of the free folder cannot be deleted, or ${KEY}`,
-	},
 };
 const ANY: Record<number, string> = {
 	401: 'the API key was not accepted. It can be wrong, expired or revoked',
 	403: KEY,
-	429: 'the calls of this minute or of this day are used up',
+	429: 'the calls of this minute or of this day are used up. Instapage counts a minute for each IP address too, so calls of other people can use it up',
 };
 
 // The body of a refusal can be anything.
@@ -92,8 +89,82 @@ function problem(status: number, body: Raw, id: string): Problem {
 /** How the lead emails look. Instapage takes these without an error while a page has no branded email, and ignores them. */
 const LOOKS = ['fromName', 'replyTo', 'subject', 'customHtml', 'logo'];
 
+type Args = Record<string, Raw>;
+const read = async (
+	id: 'pages.get' | 'pages.search' | 'leadNotifications.get',
+	account: Target,
+	args: Args,
+) => Object(await run(id, routes[id], account, args, problem));
+
+/** In Instapage, publishing at an address in use takes the page that has it offline. */
+async function freeAddress(account: Target, { pageId, targetUrl }: Args) {
+	if (targetUrl === undefined) return;
+	const plain = (address: Raw) =>
+		String(address)
+			.toLowerCase()
+			.replace(/^https?:\/\//, '')
+			.replace(/\/+$/, '');
+	for (let page = 1; page; ) {
+		const { data, meta } = await read('pages.search', account, {
+			url: targetUrl,
+			page,
+		});
+		if (!Array.isArray(data))
+			throw notSent(
+				'The answer about other pages at this address could not be read. Nothing was changed.',
+			);
+		if (
+			data.some(
+				(one) =>
+					plain(Object(one).url) === plain(targetUrl) &&
+					String(Object(one).id) !== String(pageId),
+			)
+		)
+			throw notSent(
+				'Another page is live at this address and could go offline. pages.search with this url shows it. Unpublish it first, or take another address. Nothing was changed.',
+			);
+		const next = Number(Object(Object(meta).pagination).nextPage);
+		page = next > page ? next : 0;
+	}
+}
+
+/** What is looked up before a change. Each one stops the change with an error. */
+const CHECKS: Partial<
+	Record<Id, (account: Target, args: Args) => Promise<void>>
+> = {
+	async 'pages.publish'(account, args) {
+		const { data } = await read('pages.get', account, args);
+		// published and publishedHasChanges are both live.
+		if (/^published/.test(String(Object(data).publishStatus)))
+			throw notSent(
+				'This page is live already. pages.changeUrl brings its newest version live: give it the present address, which is url in pages.get. Nothing was changed.',
+			);
+		await freeAddress(account, args);
+	},
+	'pages.changeUrl': freeAddress,
+	async 'pages.updateContent'(account, args) {
+		const { data } = await read('pages.get', account, args);
+		if (Object(data).isScheduled === true)
+			throw notSent(
+				'A publishing of this page is planned, and it could bring this version live. Save it after that, or cancel the plan in Instapage first. Nothing was changed.',
+			);
+	},
+	async 'leadNotifications.update'(account, args) {
+		if (
+			args.isBranded !== undefined ||
+			LOOKS.every((name) => args[name] === undefined)
+		)
+			return;
+		const { data } = await read('leadNotifications.get', account, args);
+		if (Object(Object(data).setup).isBranded !== true)
+			throw notSent(
+				'This page sends the standard email of Instapage, which ignores these values. Give isBranded true with fromName, replyTo and subject. Nothing was changed.',
+			);
+	},
+};
+
 /** The team calls take a bare list where the operation has a name for it. */
-function prepare(id: Id, args: Record<string, Raw>) {
+function prepare(id: Id, args: Args) {
 	const { members, emails, ...rest } = args;
 	if (id === 'teamMembers.invite' || id === 'teamMembers.update')
 		return { ...rest, body: members };
@@ -103,14 +174,12 @@ function prepare(id: Id, args: Record<string, Raw>) {
 			// The input schema holds a list of addresses here.
 			body: (emails as string[]).map((email) => ({ email })),
 		};
+	// WordPress and Drupal have no address here. Instapage asks for null then.
+	if (id === 'pages.publish') return { targetUrl: null, ...args };
 	return args;
 }
 
-export async function send(
-	resolved: string,
-	id: Id,
-	args: Record<string, Raw>,
-) {
+export async function send(resolved: string, id: Id, args: Args) {
 	const { key } = JSON.parse(resolved);
 	const route: Route = routes[id];
 	const account = {
@@ -118,24 +187,12 @@ export async function send(
 		headers: { Authorization: `Bearer ${key}` },
 		secrets: [key],
 	};
-	if (
-		id === 'leadNotifications.update' &&
-		args.isBranded === undefined &&
-		LOOKS.some((name) => args[name] !== undefined)
-	) {
-		const { data } = Object(
-			await before(() =>
-				run(id, routes['leadNotifications.get'], account, args, problem),
-			),
-		);
-		if (Object(Object(data).setup).isBranded !== true)
-			throw notSent(
-				`Instapage ${id}: this page sends the standard email of Instapage, which ignores these values. Give isBranded true with fromName, replyTo and subject. Nothing was changed.`,
-			);
-	}
+	await before(async () => CHECKS[id]?.(account, args));
 	const reply = await run(id, route, account, prepare(id, args), problem);
 	// A preview is HTML. In its place Instapage can send a refusal as JSON with a good status.
 	if (route.reply === 'text' && /^\s*[[{]/.test(String(reply)))
 		throw new Error(`Instapage ${id}: the answer reports an error.`);
+	if (route.reply === 'text' && !String(reply).trim())
+		throw new Error(`Instapage ${id}: the preview is empty.`);
 	return reply;
 }

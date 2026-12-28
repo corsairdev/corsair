@@ -169,6 +169,46 @@ it('covers every operation', () => {
 	);
 });
 
+it.each(every.filter((c) => c.steps))(
+	'$id sends its requests in order',
+	async (c) => {
+		const steps = c.steps!;
+		// The time and the waits between two requests are fixed here.
+		const now = globalThis.setTimeout;
+		const fixed = [
+			jest.spyOn(Date, 'now').mockReturnValue(1_800_000_000_000),
+			jest
+				.spyOn(globalThis, 'setTimeout')
+				.mockImplementation((then: () => void) => now(then, 0)),
+		];
+		for (const step of steps) mock.mockResolvedValueOnce(answer(step));
+		try {
+			const reply = await call(c.id, c.args);
+			expect(reply).toEqual(c.expected);
+		} finally {
+			for (const one of fixed) one.mockRestore();
+		}
+		expect(
+			await Promise.all(
+				mock.mock.calls.map(async ([url, init]) => ({
+					method: init?.method,
+					url: String(url),
+					body: await sent(init),
+					accept: new Headers(init?.headers).get('Accept'),
+				})),
+			),
+		).toEqual(
+			steps.map(({ method, url, body, accept }) => ({
+				method,
+				url,
+				body,
+				accept,
+			})),
+		);
+		expect(endpointMeta[c.id].riskLevel).toBe(c.risk);
+	},
+);
+
 it('accepts every example in the API reference', () => {
 	for (const example of examples) {
 		const io = 'input' in example ? 'input' : 'output';
@@ -380,7 +420,6 @@ it('uses options only for the default account and refuses a broken key', async (
 const PATHS: Partial<Record<Id, readonly string[]>> = {
 	'workspaces.get': ['workspaceId'],
 	'workspaces.rename': ['workspaceId'],
-	'workspaces.delete': ['workspaceId'],
 	'teamMembers.list': ['workspaceId'],
 	'teamMembers.invite': ['workspaceId'],
 	'teamMembers.update': ['workspaceId'],
@@ -424,7 +463,6 @@ const PATHS: Partial<Record<Id, readonly string[]>> = {
 	'experiments.list': ['workspaceId'],
 	'analytics.get': ['workspaceId'],
 	'submissions.list': ['workspaceId'],
-	'submissions.delete': ['workspaceId'],
 	'leadNotifications.get': ['workspaceId', 'pageId'],
 	'leadNotifications.replace': ['workspaceId', 'pageId'],
 	'leadNotifications.update': ['workspaceId', 'pageId'],
@@ -435,5 +473,4 @@ const PATHS: Partial<Record<Id, readonly string[]>> = {
 	'images.listFolders': ['workspaceId'],
 	'images.list': ['workspaceId', 'folderId'],
 	'images.upload': ['workspaceId', 'folderId'],
-	'images.delete': ['workspaceId', 'imageId'],
 };

@@ -31,15 +31,6 @@ export const routes = {
 		riskLevel: 'write',
 		description: 'Give a workspace another name.',
 	},
-	'workspaces.delete': {
-		method: 'DELETE',
-		path: '/workspaces/{workspaceId}',
-		empty: true,
-		riskLevel: 'destructive',
-		irreversible: true,
-		description:
-			'Delete a workspace with everything in it. The API cannot bring it back: only Instapage Support can restore one.',
-	},
 	'teamMembers.list': {
 		method: 'GET',
 		path: '/workspaces/{workspaceId}/team-members',
@@ -120,7 +111,7 @@ export const routes = {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
-			'Delete a page with its personalizations. The API cannot bring it back. Running experiments on it have to be stopped first.',
+			'Delete a page with its personalizations. A live page goes offline at once. The API cannot bring it back. In Instapage itself a person can restore it for three days. Running experiments on it have to be stopped first.',
 	},
 	'pages.search': {
 		method: 'GET',
@@ -137,7 +128,7 @@ export const routes = {
 		empty: true,
 		riskLevel: 'destructive',
 		description:
-			'Put the newest version of a page live, or bring a live page up to date. That is the newest one at this moment, also when someone else saved it after you looked: pages.listVersions shows it. Everyone can open it at once. A planned publishing or unpublishing of the page is dropped. The plan limits how many pages are live.',
+			'Put the newest version of a page live that is not live yet. For a live page use pages.changeUrl. The newest one can be a version someone else saved after you looked: pages.listVersions shows it. A planned publishing or unpublishing is dropped, and the plan limits how many pages are live. Before that, the plugin looks whether another page is at this address and stops if so. It sees only landing pages the API key can reach. Instapage only accepts the request: read pages.get until publishStatus is published and url is the address before you say that the page is live.',
 	},
 	'pages.changeUrl': {
 		method: 'PUT',
@@ -146,7 +137,7 @@ export const routes = {
 		empty: true,
 		riskLevel: 'destructive',
 		description:
-			'Move a live page to another address or another way of publishing. The page no longer opens at the old address. It has to be published and without a running experiment.',
+			'Move a live page to another address, or bring its saved changes live at the same one. Both put the newest saved version live, so look at it first with pages.preview. With a new address the page no longer opens at the old one. The page has to be published and without a running experiment. Before that, the plugin looks whether another page is at this address and stops if so. It sees only landing pages the API key can reach. Instapage only accepts the request: read pages.get until publishStatus is published and url is the address before you say that it is done.',
 	},
 	'pages.unpublish': {
 		method: 'DELETE',
@@ -154,7 +145,7 @@ export const routes = {
 		empty: true,
 		riskLevel: 'destructive',
 		description:
-			'Take a live page offline. Visitors can no longer open it. A planned publishing or unpublishing of the page is dropped.',
+			'Take a live page offline, with all its personalized experiences. Visitors can no longer open it. A planned publishing or unpublishing of the page is dropped.',
 	},
 	'pages.create': {
 		method: 'POST',
@@ -162,14 +153,14 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'write',
 		description:
-			'Make a new page from Instapage JSON, such as the content of pages.getContent. It is not live until it is published. AMP pages cannot be made this way, and trial accounts and viewers cannot use it.',
+			'Make a new page from Instapage JSON, such as the content of pages.getContent. It is not live until it is published. Nobody gets an email about its leads yet: set that with leadNotifications.addRecipients, and check its integrations, such as a CRM, in Instapage before it goes live. AMP pages cannot be made this way, and trial accounts and viewers cannot use it.',
 	},
 	'pages.getContent': {
 		method: 'GET',
 		path: '/workspaces/{workspaceId}/pages/{pageId}/json',
 		riskLevel: 'read',
 		description:
-			'Get the whole content of a page as Instapage JSON: every variation with its blocks and elements. Use it to copy, change or keep a page. Not for AMP pages. Trial accounts and viewers cannot use it.',
+			'Get the whole content of a page as Instapage JSON: every variation with its blocks and elements. Use it to copy, change or keep a page. The version for phones can be an item of its own. Not for AMP pages. Trial accounts and viewers cannot use it.',
 	},
 	'pages.updateContent': {
 		method: 'PATCH',
@@ -177,7 +168,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'write',
 		description:
-			'Save changed content as a new version of a page. Older versions stay, and a live page does not change until pages.publish. Each variation you send replaces the one with the same id as a whole, the others stay as they are.',
+			'Save changed content as a new version of a page. Visitors see it only after pages.publish, or pages.changeUrl for a live page. The plugin stops if a publishing of the page is planned, since that could bring the new version live. Each item you send replaces the one with the same id as a whole, the others stay. The version for phones can be an item of its own, so change that too. Keep the reply of pages.getContent first: the API shows older versions only as a preview.',
 	},
 	'pages.listVersions': {
 		method: 'GET',
@@ -193,7 +184,7 @@ export const routes = {
 		query: ['version'],
 		riskLevel: 'read',
 		description:
-			'List the A/B variations of a page with their names, which one is the control and which are paused. Instapage allows 5 of these calls a minute.',
+			'List the A/B variations of a page with their names, which one is the control and which are paused. Instapage allows 5 of these calls a minute for each IP address, which other people can share.',
 	},
 	'pages.preview': {
 		method: 'GET',
@@ -203,7 +194,7 @@ export const routes = {
 		accept: 'text/html',
 		riskLevel: 'read',
 		description:
-			'Get a saved version of a page as finished HTML, without publishing it. Nothing changes. The HTML can be long. Instapage allows 5 previews a minute, together with pages.previewContent.',
+			'Get a saved version of a page as finished HTML, without publishing it. Nothing changes. The HTML can be long. Instapage allows 5 previews a minute for each IP address, together with pages.previewContent, and other people can share that address.',
 	},
 	'pages.previewContent': {
 		method: 'POST',
@@ -213,7 +204,7 @@ export const routes = {
 		accept: 'text/html',
 		riskLevel: 'read',
 		description:
-			'Get the HTML that changed content would give, before saving it with pages.updateContent. Nothing is saved. The content can be up to 5 MB. Instapage allows 5 previews a minute, together with pages.preview.',
+			'Get the HTML that changed content would give, before saving it with pages.updateContent. Nothing is saved. The content can be up to 5 MB. Instapage allows 5 previews a minute for each IP address, together with pages.preview, and other people can share that address.',
 	},
 	'pages.getSeo': {
 		method: 'GET',
@@ -229,7 +220,7 @@ export const routes = {
 		empty: true,
 		riskLevel: 'destructive',
 		description:
-			'Change what search engines see of a page. Only the values you give change, and the old ones are not kept. Publish the page afterwards to bring them live. If one value is not accepted, none is saved.',
+			'Change what search engines see of a page. Only the values you give change, and the old ones are not kept. They go live when the page is published again: pages.publish, or pages.changeUrl for a live page. A planned publishing does it too. If one value is not accepted, none is saved.',
 	},
 	'groups.list': {
 		method: 'GET',
@@ -308,7 +299,7 @@ export const routes = {
 		empty: true,
 		riskLevel: 'destructive',
 		description:
-			'Put a page of a collection live. Everyone can open it shortly after.',
+			'Put a page of a collection live. Instapage only accepts the request: read collections.listPages until its status is published before you say that it is live.',
 	},
 	'collections.unpublishPage': {
 		method: 'DELETE',
@@ -316,7 +307,7 @@ export const routes = {
 		empty: true,
 		riskLevel: 'destructive',
 		description:
-			'Take a page of a collection offline. Visitors can no longer open it.',
+			'Take a page of a collection offline. Instapage only accepts the request: read collections.listPages until its status is not_published before you say that it is offline.',
 	},
 	'collections.deletePage': {
 		method: 'DELETE',
@@ -325,7 +316,7 @@ export const routes = {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
-			'Delete a page from a collection. The API cannot bring it back.',
+			'Delete a page from a collection for good. If it is live, it goes offline.',
 	},
 	'experiments.list': {
 		method: 'GET',
@@ -351,22 +342,12 @@ export const routes = {
 		description:
 			'Read what visitors sent through the forms of your pages, with the page, the variation and the time. This is personal data. 100 come at once: give meta.nextPageToken back as nextPageToken for more, until it is null.',
 	},
-	'submissions.delete': {
-		method: 'DELETE',
-		path: '/workspaces/{workspaceId}/submissions',
-		body: 'json',
-		empty: true,
-		riskLevel: 'destructive',
-		irreversible: true,
-		description:
-			'Delete up to 100 form submissions for good. The leads in them are lost.',
-	},
 	'leadNotifications.get': {
 		method: 'GET',
 		path: '/workspaces/{workspaceId}/pages/{pageId}/lead-notifications',
 		riskLevel: 'read',
 		description:
-			'Get who receives an email for each new lead of a page, and how that email looks. pending is a person who has not confirmed yet.',
+			'Get who receives an email for each new lead of a page, and how that email looks. pending is a person who has not confirmed yet, unsubscribed is one who stopped the emails. A personalized experience can have its own setup in Instapage.',
 	},
 	'leadNotifications.replace': {
 		method: 'POST',
@@ -444,14 +425,5 @@ export const routes = {
 		riskLevel: 'write',
 		description:
 			'Add an image to a folder of a workspace, for use on pages and in collections.',
-	},
-	'images.delete': {
-		method: 'DELETE',
-		path: '/workspaces/{workspaceId}/assets/images/items/{imageId}',
-		empty: true,
-		riskLevel: 'destructive',
-		irreversible: true,
-		description:
-			'Delete an image from a workspace for good. Images of the free folder cannot be deleted.',
 	},
 } as const satisfies Record<string, Route>;

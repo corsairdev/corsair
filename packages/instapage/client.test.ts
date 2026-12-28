@@ -21,6 +21,19 @@ const mail = {
 	replyTo: 'sam@example.org',
 	subject: 'New lead',
 };
+/** The page as pages.get gives it, and what pages.search finds. */
+const now = (state: object) =>
+	Response.json({
+		data: {
+			id: 9371,
+			publishStatus: 'unpublished',
+			isScheduled: false,
+			...state,
+		},
+		meta: {},
+	});
+const found = (data: object[] | null, nextPage: number | null = null) =>
+	Response.json({ data, meta: { pagination: { nextPage } } });
 const failure = (work: Promise<object | string | null>) =>
 	work.then(
 		() => new Error('no failure'),
@@ -195,15 +208,26 @@ it.each([
 				],
 			}),
 	],
-	[
-		'101 submissions',
-		() =>
-			schemas['submissions.delete'].input.safeParse({
-				workspaceId: 1,
-				submissions: Array(101).fill('a'),
-			}),
-	],
-])('refuses %s', (_, parse) => {
+	...[
+		'https://example.org',
+		'example.org/',
+		'example.org/a/',
+		'example.org?a=1',
+		'example',
+		'example.org/a b',
+	].map(
+		(targetUrl) =>
+			[
+				`the address ${targetUrl}`,
+				() =>
+					schemas['pages.publish'].input.safeParse({
+						...page,
+						publicationMethod: 'customDomain',
+						targetUrl,
+					}),
+			] as const,
+	),
+] as const)('refuses %s', (_, parse) => {
 	expect(parse().success).toBe(false);
 });
 
@@ -224,6 +248,7 @@ it('keeps everything in the content of a page', async () => {
 	);
 	const read = await api.pages.getContent(page);
 	expect(read.data.content).toEqual(content);
+	mock.mockResolvedValueOnce(now({}));
 	mock.mockResolvedValueOnce(
 		Response.json({
 			data: { pageId: 9371, versionId: 22, publishedVersionId: null },
@@ -231,7 +256,7 @@ it('keeps everything in the content of a page', async () => {
 		}),
 	);
 	await api.pages.updateContent({ ...page, content });
-	expect(JSON.parse(String(mock.mock.calls[1]![1]?.body))).toEqual({ content });
+	expect(JSON.parse(String(mock.mock.calls[2]![1]?.body))).toEqual({ content });
 });
 
 it('reads a workspace without submissions', async () => {
@@ -245,16 +270,6 @@ it('reads a workspace without submissions', async () => {
 
 it.each([
 	[401, () => api.workspaces.list({}), 'wrong, expired or revoked'],
-	[
-		403,
-		() =>
-			api.pages.changeUrl({
-				...page,
-				targetUrl: 'example.org',
-				publicationMethod: 'customDomain',
-			}),
-		'has a running experiment',
-	],
 	[
 		400,
 		() => api.groups.delete({ workspaceId: 1, groupId: 2 }),
@@ -280,7 +295,132 @@ it.each([
 	expect(error.message).not.toContain('private');
 });
 
+const own = {
+	...page,
+	publicationMethod: 'customDomain' as const,
+	targetUrl: 'offer.example.com',
+};
+const content = [
+	{ id: 1, type: 1, variation_name: 'A', page_blocks: [], elements: [] },
+];
+
+it('explains why a live page could not move', async () => {
+	mock.mockResolvedValueOnce(found([]));
+	mock.mockResolvedValueOnce(
+		Response.json({ title: 'ExampleException' }, { status: 403 }),
+	);
+	const error = await failure(api.pages.changeUrl(own));
+	expect(error.message).toContain('has a running experiment');
+	expect(error).toHaveProperty(
+		'body.message',
+		expect.stringContaining('(ExampleException)'),
+	);
+});
+
+it.each([
+	[
+		'a page that is live',
+		() => api.pages.publish(own),
+		[now({ publishStatus: 'published' })],
+		'pages.changeUrl',
+	],
+	[
+		'a live page with changes',
+		() => api.pages.publish(own),
+		[now({ publishStatus: 'publishedHasChanges' })],
+		'pages.changeUrl',
+	],
+	[
+		'an address in use',
+		() => api.pages.publish(own),
+		[now({}), found([{ id: 5, url: 'Offer.example.com' }])],
+		'Another page is live at this address',
+	],
+	[
+		'a new address in use',
+		() => api.pages.changeUrl(own),
+		[
+			found([
+				{ id: 9371, url: 'offer.example.com' },
+				{ id: 5, url: 'https://offer.example.com/' },
+			]),
+		],
+		'Another page is live at this address',
+	],
+	[
+		'an address in use on a later page of results',
+		() => api.pages.changeUrl(own),
+		[
+			found([{ id: 4, url: 'offer.example.com/a' }], 2),
+			found([{ id: 5, url: 'offer.example.com' }]),
+		],
+		'Another page is live at this address',
+	],
+	[
+		'a search that gives no list',
+		() => api.pages.changeUrl(own),
+		[found(null)],
+		'could not be read',
+	],
+	[
+		'a search that fails',
+		() => api.pages.changeUrl(own),
+		[new Response('busy', { status: 503 })],
+		'Nothing was changed.',
+	],
+	[
+		'new content while a publishing is planned',
+		() => api.pages.updateContent({ ...page, content }),
+		[now({ isScheduled: true })],
+		'is planned',
+	],
+] as const)(
+	'stops before the change for %s',
+	async (_, call, answers, words) => {
+		for (const answer of answers) mock.mockResolvedValueOnce(answer.clone());
+		const error = await failure(call());
+		expect(error).toBeInstanceOf(ApiError);
+		expect(error).toHaveProperty('status', 400);
+		expect(error.message).toContain(words);
+		expect(mock.mock.calls.map(([, init]) => init?.method)).toEqual(
+			answers.map(() => 'GET'),
+		);
+	},
+);
+
+it('publishes to WordPress without an address', async () => {
+	mock.mockResolvedValueOnce(now({}));
+	mock.mockResolvedValueOnce(new Response(null, { status: 202 }));
+	await expect(
+		api.pages.publish({ ...page, publicationMethod: 'wordpress' }),
+	).resolves.toBeNull();
+	expect(JSON.parse(String(mock.mock.calls[1]![1]?.body))).toEqual({
+		publicationMethod: 'wordpress',
+		targetUrl: null,
+	});
+});
+
+it.each([
+	{ data: 'Failed' },
+	{ data: false },
+	{ data: { success: false } },
+	{ data: { error: 'private' } },
+])('does not take %j for a change that worked', async (answer) => {
+	mock.mockResolvedValueOnce(Response.json(answer));
+	const error = await failure(api.pages.unpublish(page));
+	expect(error.message).toContain('Check the outcome before retrying.');
+	expect(error).not.toHaveProperty('status');
+});
+
+it('refuses an empty preview', async () => {
+	mock.mockResolvedValueOnce(new Response(''));
+	expect((await failure(api.pages.preview(page))).message).toContain(
+		'is empty',
+	);
+});
+
 it('names the fields of a page that were not accepted', async () => {
+	mock.mockResolvedValueOnce(now({}));
 	mock.mockResolvedValueOnce(
 		Response.json(
 			{

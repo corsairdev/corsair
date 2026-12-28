@@ -133,8 +133,9 @@ export async function before<T>(work: () => Promise<T>): Promise<T> {
 	try {
 		return await work();
 	} catch (error) {
-		// A refusal by the API keeps its status: a 401 has to stay a 401.
-		if (error instanceof ApiError && error.status < 500) throw error;
+		// A refusal by the API keeps its status: a 401 has to stay a 401. A 408 would say that the change may have run.
+		if (error instanceof ApiError && error.status < 500 && error.status !== 408)
+			throw error;
 		throw notSent(
 			`${error instanceof Error ? error.message : 'The check before it failed.'} Nothing was changed.`,
 		);
@@ -341,10 +342,11 @@ export async function run(
 			text ??
 			WORDS[status] ??
 			(status >= 500 ? 'the server had a fault' : 'the request failed');
-		const said =
-			`${words}.` +
+		const said = (mark: string) =>
+			`${words}${mark}.` +
 			(fields.length ? ` Check ${fields.join(', ')}.` : '') +
-			(status >= 500 ? warning : '');
+			// A 408 can come after the change was made.
+			(status >= 500 || status === 408 ? warning : '');
 		throw new ApiError(
 			{ method: route.method, url: id },
 			{
@@ -352,10 +354,14 @@ export async function run(
 				ok: false,
 				status,
 				statusText: 'Request failed',
-				// Whoever shows the body gets this sentence, never the text of the API.
-				body: { message: said },
+				// Whoever shows the body gets this sentence with the code, never the text of the API.
+				body: {
+					message: said(
+						code && code !== ` ${status}` ? ` (${code.trim()})` : '',
+					),
+				},
 			},
-			`Instapage ${id} failed (${status}${code}): ${said}`,
+			`Instapage ${id} failed (${status}${code}): ${said('')}`,
 			{ retryAfter: retryAfter(response) },
 		);
 	}

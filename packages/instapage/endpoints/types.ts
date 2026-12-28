@@ -61,6 +61,14 @@ const content = z
 	)
 	.min(1);
 
+/** An address as Instapage writes it. Any other form would hide a page that has it already. */
+const site = z
+	.string()
+	.regex(
+		/^[^\s/:?#@]+\.[^\s/:?#@]+(?:\/[^\s/?#]+)*$/,
+		'Give the address without https://, without a slash at the end and without anything after a question mark',
+	);
+
 const name = z.string().min(1).max(255);
 const placeholders = z.array(
 	z.discriminatedUnion('type', [
@@ -82,7 +90,18 @@ const placeholders = z.array(
 /** The API reference shows no answer for these changes, so only the usual envelope passes. */
 const accepted = z
 	.strictObject({ data: z.json().optional(), meta: z.json().optional() })
-	.refine((answer) => Object.keys(answer).length > 0);
+	.refine((answer) => Object.keys(answer).length > 0)
+	.refine(({ data }) => {
+		// A refusal can sit inside data.
+		const { success, error, errors } = Object(data);
+		return (
+			typeof data !== 'string' &&
+			data !== false &&
+			success !== false &&
+			!error &&
+			!Object.keys(Object(errors)).length
+		);
+	});
 
 type Mail = {
 	isBranded?: boolean;
@@ -126,9 +145,6 @@ export const instapageEndpointInputSchemas = {
 			.string()
 			.min(1)
 			.describe('The new name. No other workspace of the owner may have it'),
-	}),
-	'workspaces.delete': z.strictObject({
-		workspaceId: whole.describe('Workspace ID, from workspaces.list'),
 	}),
 	'teamMembers.list': z.strictObject({
 		workspaceId: whole.describe('Workspace ID, from workspaces.list'),
@@ -259,16 +275,20 @@ export const instapageEndpointInputSchemas = {
 			.string()
 			.min(1)
 			.optional()
-			.describe('Text in the title. Capitals do not matter'),
-		url: z.string().min(1).optional().describe('The published address'),
+			.describe(
+				'Title of the page. Capitals do not matter. Give all of it, a part may find nothing',
+			),
+		url: z
+			.string()
+			.min(1)
+			.optional()
+			.describe('The whole published address without https://'),
 	}),
 	'pages.publish': z
 		.strictObject({
 			workspaceId: whole.describe('Workspace ID, from workspaces.list'),
 			pageId: whole.describe('Page ID, from pages.list or pages.search'),
-			targetUrl: z
-				.string()
-				.min(1)
+			targetUrl: site
 				.optional()
 				.describe(
 					'Address without https://, such as offer.example.com or name.pagedemo.co. Leave it out for wordpress and drupal',
@@ -276,7 +296,7 @@ export const instapageEndpointInputSchemas = {
 			publicationMethod: z
 				.enum(['customDomain', 'freeDomain', 'wordpress', 'drupal'])
 				.describe(
-					'customDomain for an own domain from domains.list, freeDomain for name.pagedemo.co, or wordpress or drupal for a site with the Instapage plugin',
+					'customDomain for an own domain from domains.list, freeDomain for name.pagedemo.co, or wordpress or drupal for a site with the Instapage plugin.',
 				),
 		})
 		.refine(
@@ -288,16 +308,13 @@ export const instapageEndpointInputSchemas = {
 	'pages.changeUrl': z.strictObject({
 		workspaceId: whole.describe('Workspace ID, from workspaces.list'),
 		pageId: whole.describe('Page ID, from pages.list or pages.search'),
-		targetUrl: z
-			.string()
-			.min(1)
-			.describe(
-				'The new address without https://, such as offer.example.com or name.pagedemo.co',
-			),
+		targetUrl: site.describe(
+			'Address without https://. Take url from pages.get to stay at the present one',
+		),
 		publicationMethod: z
 			.enum(['customDomain', 'freeDomain', 'wordpress', 'drupal'])
 			.describe(
-				'customDomain for an own domain from domains.list, freeDomain for name.pagedemo.co, or wordpress or drupal for a site with the Instapage plugin',
+				'customDomain for an own domain from domains.list, freeDomain for name.pagedemo.co, or wordpress or drupal for a site with the Instapage plugin. To keep the present way, look at pages.get: customDomain is the same here, pageDemo is freeDomain, and cmsPlugin is wordpress or drupal, whichever pageType says',
 			),
 	}),
 	'pages.unpublish': z.strictObject({
@@ -600,14 +617,6 @@ export const instapageEndpointInputSchemas = {
 			.optional()
 			.describe('From meta.nextPageToken of the page before'),
 	}),
-	'submissions.delete': z.strictObject({
-		workspaceId: whole.describe('Workspace ID, from workspaces.list'),
-		submissions: z
-			.array(z.string().min(1))
-			.min(1)
-			.max(100)
-			.describe('IDs from submissions.list'),
-	}),
 	'leadNotifications.get': z.strictObject({
 		workspaceId: whole.describe('Workspace ID, from workspaces.list'),
 		pageId: whole.describe('Page ID, from pages.list or pages.search'),
@@ -620,7 +629,7 @@ export const instapageEndpointInputSchemas = {
 				.array(z.email())
 				.max(15)
 				.describe(
-					'Everyone who gets the emails, up to 15. Others drop out, and an empty list stops the emails',
+					'Everyone who gets the emails, up to 15. Others drop out, and an empty list stops the emails. Leave out people who are unsubscribed, or they may be asked again',
 				),
 			isBranded: z
 				.boolean()
@@ -644,10 +653,12 @@ export const instapageEndpointInputSchemas = {
 				.string()
 				.min(1)
 				.max(16_550)
+				.nullable()
 				.optional()
 				.describe('The email as HTML. Instapage uses its own if left out'),
 			logo: z
 				.url({ protocol: /^https?$/ })
+				.nullable()
 				.optional()
 				.describe('Address of the logo in the email'),
 		})
@@ -667,7 +678,7 @@ export const instapageEndpointInputSchemas = {
 				.max(15)
 				.optional()
 				.describe(
-					'Everyone who gets the emails, up to 15. Others drop out, and an empty list stops the emails',
+					'Everyone who gets the emails, up to 15. Others drop out, and an empty list stops the emails. Leave out people who are unsubscribed, or they may be asked again',
 				),
 			isBranded: z
 				.boolean()
@@ -774,10 +785,6 @@ export const instapageEndpointInputSchemas = {
 			'The image file. Instapage advises at most 4000 by 4000 pixels',
 		),
 	}),
-	'images.delete': z.strictObject({
-		workspaceId: whole.describe('Workspace ID, from workspaces.list'),
-		imageId: whole.describe('Image ID, from images.list'),
-	}),
 };
 
 export const instapageEndpointOutputSchemas = {
@@ -843,7 +850,6 @@ export const instapageEndpointOutputSchemas = {
 			createdAt: count.nullish(),
 		}),
 	}),
-	'workspaces.delete': accepted.nullable(),
 	'teamMembers.list': z.looseObject({
 		data: z.array(
 			z.looseObject({
@@ -1308,7 +1314,6 @@ export const instapageEndpointOutputSchemas = {
 			])
 			.nullish(),
 	}),
-	'submissions.delete': accepted.nullable(),
 	'leadNotifications.get': z.looseObject({
 		data: z.union([
 			z.looseObject({
@@ -1450,5 +1455,4 @@ export const instapageEndpointOutputSchemas = {
 			title: text.nullish(),
 		}),
 	}),
-	'images.delete': accepted.nullable(),
 };

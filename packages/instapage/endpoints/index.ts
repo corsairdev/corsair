@@ -88,7 +88,6 @@ export const endpoints = {
 		create: operation('workspaces.create'),
 		get: operation('workspaces.get'),
 		rename: operation('workspaces.rename'),
-		delete: operation('workspaces.delete'),
 	},
 	teamMembers: {
 		list: operation('teamMembers.list'),
@@ -133,10 +132,7 @@ export const endpoints = {
 	},
 	experiments: { list: operation('experiments.list') },
 	analytics: { get: operation('analytics.get') },
-	submissions: {
-		list: operation('submissions.list'),
-		delete: operation('submissions.delete'),
-	},
+	submissions: { list: operation('submissions.list') },
 	leadNotifications: {
 		get: operation('leadNotifications.get'),
 		replace: operation('leadNotifications.replace'),
@@ -150,6 +146,5 @@ export const endpoints = {
 		listFolders: operation('images.listFolders'),
 		list: operation('images.list'),
 		upload: operation('images.upload'),
-		delete: operation('images.delete'),
 	},
 };
