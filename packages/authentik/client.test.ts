@@ -1,6 +1,9 @@
 import { send, server } from './client';
 import type { routes } from './endpoints/routes';
-import { authentikEndpointInputSchemas as inputs } from './index';
+import {
+	authentikEndpointInputSchemas as inputs,
+	authentikEndpointOutputSchemas as outputs,
+} from './index';
 import { clean, lost, secret, veil } from './secret';
 import type { Raw } from './transport';
 
@@ -8,12 +11,12 @@ const ORIGIN = 'https://auth.example.org';
 const options = JSON.stringify({ baseUrl: ORIGIN, key: 'fixture' });
 type Id = keyof typeof routes;
 // Each test checks its own body.
-let calls: { method?: string; url: string; body: unknown }[];
+let calls: { method?: string; url: string; body: Raw }[];
 // Some replies are broken on purpose.
-const json = (body: unknown, status = 200) =>
+const json = (body: Raw, status = 200) =>
 	new Response(JSON.stringify(body), { status });
 const done = () => new Response(null, { status: 204 });
-const failure = async (call: Promise<unknown>): Promise<Error> =>
+const failure = async (call: Promise<Raw>): Promise<Error> =>
 	call.then(
 		() => {
 			throw new Error('The call was expected to fail');
@@ -129,21 +132,21 @@ const alarm = {
 	destination_group_obj: { pk: TEAM, name: 'Team' },
 	destination_event_user: false,
 };
-const page = (...results: unknown[]) => ({
+const page = (...results: Raw[]) => ({
 	pagination: { next: 0, count: results.length, current: 1, total_pages: 1 },
 	results,
 });
 
 /** A small authentik. A list of replies is used up one by one, and the last one stays. */
-let authentik: Record<string, unknown>;
+let authentik: Record<string, Raw>;
 class Status {
 	constructor(
 		readonly status: number,
-		readonly body: unknown = { detail: 'vendor words' },
+		readonly body: Raw = { detail: 'vendor words' },
 	) {}
 }
 class Turns {
-	constructor(readonly replies: unknown[]) {}
+	constructor(readonly replies: Raw[]) {}
 }
 const NOTHING = new Status(204);
 beforeEach(() => {
@@ -536,6 +539,136 @@ describe('users', () => {
 		expect(
 			await run('mappings.test', { mappingId: MAPPING, userId: 12 }),
 		).toEqual({ successful: true, result: '[hidden]' });
+	});
+	it('hides a short secret where it is the whole value', async () => {
+		authentik['GET /core/users/12/'] = {
+			...person,
+			attributes: {
+				pin: 1234,
+				otp: '0042',
+				vpn: { password: 'abc', secret_set: true, token: '' },
+			},
+			groups_obj: [{ pk: TEAM, attributes: { wifi_key: 77 } }],
+		};
+		authentik[`GET /core/groups/${TEAM}/`] = {
+			pk: TEAM,
+			attributes: { wifi_key: 77 },
+		};
+		const claims = {
+			door: 1234,
+			text: '1234',
+			codes: ['0042', 42],
+			vpn: { a: 'abc' },
+			wifi: '77',
+			empty: '',
+			on: true,
+			other: 12345,
+			note: 'abcdef since 1234',
+			sub: '12',
+		};
+		const shown = {
+			door: '[hidden]',
+			text: '[hidden]',
+			codes: ['[hidden]', 42],
+			vpn: { a: '[hidden]' },
+			wifi: '[hidden]',
+			empty: '',
+			on: true,
+			other: 12345,
+			note: 'abcdef since 1234',
+			sub: '12',
+		};
+		authentik['GET /providers/oauth2/7/preview_user/'] = { preview: claims };
+		authentik[`POST /propertymappings/all/${MAPPING}/test/`] = new Turns(
+			[claims, 1234, '0042', { wifi: 77, door: 1234 }].map((result) => ({
+				successful: true,
+				result: JSON.stringify(result),
+			})),
+		);
+		expect(
+			await run('providers.previewClaims', {
+				protocol: 'oauth2',
+				providerId: 7,
+				userId: 12,
+			}),
+		).toEqual({ claims: shown });
+		for (const result of [shown, '[hidden]', '[hidden]'])
+			expect(
+				await run('mappings.test', { mappingId: MAPPING, userId: 12 }),
+			).toEqual({ successful: true, result });
+		// Only what this group has, as no user was named.
+		expect(
+			await run('mappings.test', { mappingId: MAPPING, groupId: TEAM }),
+		).toEqual({ successful: true, result: { wifi: '[hidden]', door: 1234 } });
+	});
+	it('hides it in the texts of policies and of a mapping that fails', async () => {
+		authentik['GET /core/users/12/'] = {
+			...person,
+			attributes: { app_password: 'key-of-app', pin: 1234 },
+		};
+		authentik['GET /core/users/me/'] = { user: { ...me, is_superuser: true } };
+		const reply = {
+			passing: false,
+			messages: ['code key-of-app', '1234', 'since 1234'],
+			log_messages: [{ event: 'got key-of-app' }],
+		};
+		const shown = {
+			passing: false,
+			messages: ['code [hidden]', '[hidden]', 'since 1234'],
+			log: ['got [hidden]'],
+		};
+		authentik[`POST /policies/all/${RULE}/test/`] = reply;
+		authentik['GET /core/applications/wiki/check_access/'] = reply;
+		authentik[`POST /propertymappings/all/${MAPPING}/test/`] = {
+			successful: false,
+			result: "ValueError: invalid literal: 'key-of-app'",
+		};
+		expect(await run('policies.test', { policyId: RULE, userId: 12 })).toEqual(
+			shown,
+		);
+		expect(
+			await run('applications.checkAccess', {
+				application: 'wiki',
+				userId: 12,
+			}),
+		).toEqual(shown);
+		expect(
+			await run('mappings.test', { mappingId: MAPPING, userId: 12 }),
+		).toEqual({
+			successful: false,
+			error: "ValueError: invalid literal: '[hidden]'",
+		});
+		// A policy runs its code, so the look comes before it.
+		authentik['GET /core/users/12/'] = new Status(404, {
+			detail: 'No User matches the given query.',
+		});
+		calls = [];
+		expect(
+			await failure(run('policies.test', { policyId: RULE, userId: 12 })),
+		).toMatchObject({ status: 404 });
+		expect(changes()).toEqual([]);
+	});
+	it('leaves out the texts of a check when the token may not read its own user', async () => {
+		authentik['GET /core/applications/wiki/check_access/'] = {
+			passing: true,
+			messages: ['code key-of-app'],
+			log_messages: [],
+		};
+		for (const status of [403, 404]) {
+			authentik['GET /core/users/4/'] = new Status(status, { detail: 'x' });
+			expect(
+				await run('applications.checkAccess', {
+					application: 'wiki',
+					userId: 4,
+				}),
+			).toEqual({ passing: true });
+		}
+		authentik['GET /core/users/4/'] = new Status(503, {});
+		expect(
+			await failure(
+				run('applications.checkAccess', { application: 'wiki', userId: 4 }),
+			),
+		).toMatchObject({ status: 503 });
 	});
 	it.each([
 		'users.list',
@@ -1062,7 +1195,7 @@ describe('applications', () => {
 		expect(changes()).toHaveLength(1);
 	});
 	const other = { ...access, pk: DESK, group: ABOVE };
-	it.each<[Id, object, string, unknown[]]>([
+	it.each<[Id, object, string, Raw[]]>([
 		[
 			'applications.removeAccess',
 			{},
@@ -1211,6 +1344,7 @@ describe('applications', () => {
 			messages: [],
 			log_messages: [],
 		};
+		authentik['GET /core/users/4/'] = { ...me, attributes: {} };
 		expect(
 			await run('applications.checkAccess', { application: 'wiki', userId: 4 }),
 		).toEqual({ passing: true, messages: [], log: [] });
@@ -1285,6 +1419,37 @@ describe('providers', () => {
 				clientType,
 			}).success,
 		).toBe(true);
+	});
+	it('has a type for the settings of each kind', async () => {
+		const { provider } = outputs['providers.get'].parse(
+			await run('providers.get', { providerId: 7 }),
+		);
+		const type: string | null | undefined = provider.settings?.clientType;
+		const [address]: (string | null | undefined)[] = (
+			provider.settings?.redirectUris ?? []
+		).map(({ url }) => url);
+		expect([type, address]).toEqual([
+			oauth.client_type,
+			oauth.redirect_uris[0]?.url,
+		]);
+		// Nothing has to be there, and what authentik adds later gets through.
+		const later = {
+			provider: { id: 7, url: 'x', settings: { clientType: null, later: 1 } },
+		};
+		for (const id of [
+			'providers.get',
+			'providers.createOAuth2',
+			'providers.updateSaml',
+			'providers.createProxy',
+		] as const)
+			expect(outputs[id].parse(later)).toEqual(later);
+		const saml: boolean | null | undefined =
+			outputs['providers.updateSaml'].parse(later).provider.settings
+				?.signAssertion;
+		const proxy: string | null | undefined =
+			outputs['providers.updateProxy'].parse(later).provider.settings
+				?.externalUrl;
+		expect([saml, proxy]).toEqual([undefined, undefined]);
 	});
 	it('does not give an outpost a provider it cannot serve', async () => {
 		authentik[`GET /outposts/instances/${RULE}/`] = {

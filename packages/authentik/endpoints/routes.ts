@@ -383,7 +383,7 @@ export const routes = {
 		path: '/api/v3/core/applications/{application}/check_access/',
 		riskLevel: 'read',
 		description:
-			'Says whether a user may open an application, by working through its access rules now. A policy with Python runs its code, as in every sign-in. Asking for another user needs a token with full rights.',
+			'Says whether a user may open an application, by working through its access rules now. A policy with Python runs its code, as in every sign-in. Asking for another user needs a token with full rights. messages and log come without the values users.get hides, and are left out when the token may not read the user.',
 	},
 	'applications.listForUser': {
 		method: 'GET',
@@ -727,7 +727,7 @@ export const routes = {
 		whole: true,
 		riskLevel: 'destructive',
 		description:
-			'Runs a policy for a user now and says whether it lets them pass. An expression policy runs its own code, which can also send or change something.',
+			'Runs a policy for a user now and says whether it lets them pass. An expression policy runs its own code, which can also send or change something. messages and log come without the values users.get hides.',
 	},
 	'reputation.list': {
 		method: 'GET',
@@ -766,7 +766,7 @@ export const routes = {
 		whole: true,
 		riskLevel: 'destructive',
 		description:
-			'Runs a property mapping for a user now and shows its result, without the values users.get hides. It runs its own code, which can also send or change something.',
+			'Runs a property mapping for a user now and shows its result or error, without the values users.get hides. It runs its own code, which can also send or change something.',
 	},
 	'sources.list': {
 		method: 'GET',

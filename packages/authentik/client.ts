@@ -1411,12 +1411,15 @@ const rule = (raw: Loose): Loose => ({
 /** A rule for a try only is looked at, but does not count. One that ends some day leaves the application open then. */
 const active = (raw: Loose) =>
 	raw.enabled !== false && raw.dry_run !== true && raw.expiring !== true;
-const tests = (raw: Raw) => {
+/** Policies and mappings can put anything into a text, also what the user has and users.get hides (`known`). */
+const told = (text: Raw, known: readonly Raw[]) =>
+	plain(clean(String(text ?? ''), known));
+const tests = (raw: Raw, known: readonly Raw[]) => {
 	const { passing, messages, log_messages: log } = Object(raw);
 	return {
 		passing,
-		messages: list(messages).map(plain),
-		log: list(log).map((entry) => plain(entry.event)),
+		messages: list(messages).map((text) => told(text, known)),
+		log: list(log).map((entry) => told(entry.event, known)),
 	};
 };
 
@@ -1531,9 +1534,20 @@ async function applications(call: Call, id: Id, args: Loose): Promise<Raw> {
 		case 'applications.delete':
 			await call.change(path);
 			return { deleted: true };
-		case 'applications.checkAccess':
+		case 'applications.checkAccess': {
 			await askable();
-			return tests(await call.main(path, { query: { for_user: userId } }));
+			// A token may ask about its own user without the right to read it. What the texts repeat is not known then.
+			const known = await hiddenOf(call, userId).catch((error) => {
+				if (error instanceof ApiError && [403, 404].includes(error.status))
+					return undefined;
+				throw error;
+			});
+			const { passing, ...texts } = tests(
+				await call.main(path, { query: { for_user: userId } }),
+				known ?? [],
+			);
+			return { passing, ...(known && texts) };
+		}
 		case 'applications.listForUser': {
 			await askable();
 			const { version_current } = Object(await call.look('/admin/version/'));
@@ -2483,13 +2497,16 @@ async function policies(call: Call, id: Id, args: Loose): Promise<Raw> {
 					),
 				),
 			}));
-		case 'policies.test':
+		case 'policies.test': {
+			const known = await hiddenOf(call, userId);
 			return tests(
 				await call.main(
 					{ policyId },
 					{ body: { user: userId, context: context ?? {} } },
 				),
+				known,
 			);
+		}
 		case 'reputation.list': {
 			const query = given({
 				identifier: args.identifier,
@@ -2561,7 +2578,8 @@ async function policies(call: Call, id: Id, args: Loose): Promise<Raw> {
 					},
 				),
 			);
-			if (successful === false) return { successful, error: plain(result) };
+			if (successful === false)
+				return { successful, error: told(result, known) };
 			try {
 				return { successful, result: clean(JSON.parse(String(result)), known) };
 			} catch {

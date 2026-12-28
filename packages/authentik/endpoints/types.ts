@@ -167,6 +167,73 @@ const eventAction = z.enum([
 	'access_request_denied',
 	'access_request_revoked',
 ]);
+// What each kind of provider has. Any of it can be missing, and a value authentik adds later still gets through.
+const line = z.string().nullish();
+const yesNo = z.boolean().nullish();
+const lines = z.array(z.string()).nullish();
+const providerFlows = { authorizationFlowId: line, invalidationFlowId: line };
+const oauth2Settings = z.looseObject({
+	clientType: line,
+	clientId: line,
+	grantTypes: lines,
+	accessTokenValidity: line,
+	refreshTokenValidity: line,
+	subject: line,
+	issuerMode: line,
+	mappingIds: lines,
+	logoutUrl: line,
+	signingKeyId: line,
+	redirectUris: z
+		.array(z.looseObject({ url: line, matching: line, type: line }))
+		.nullish(),
+	...providerFlows,
+});
+const samlSettings = z.looseObject({
+	acsUrl: line,
+	audience: line,
+	issuer: line,
+	binding: line,
+	logoutUrl: line,
+	signAssertion: yesNo,
+	signResponse: yesNo,
+	mappingIds: lines,
+	nameIdMappingId: line,
+	signingKeyId: line,
+	addresses: z
+		.looseObject({
+			issuer: line,
+			ssoRedirect: line,
+			ssoPost: line,
+			ssoInit: line,
+			sloRedirect: line,
+			sloPost: line,
+		})
+		.nullish(),
+	...providerFlows,
+});
+const proxySettings = z.looseObject({
+	mode: line,
+	externalUrl: line,
+	internalUrl: line,
+	cookieDomain: line,
+	checkCertificate: yesNo,
+	openPaths: line,
+	accessTokenValidity: line,
+	...providerFlows,
+});
+/** providers.get shows every kind. LDAP and SCIM providers are only read here. */
+const providerSettings = z.looseObject({
+	...oauth2Settings.shape,
+	...samlSettings.shape,
+	...proxySettings.shape,
+	baseDn: line,
+	bindMode: line,
+	searchMode: line,
+	codeWithPassword: yesNo,
+	compatibility: line,
+	tryOnly: yesNo,
+	groupMappingIds: lines,
+});
 
 export const authentikEndpointInputSchemas = {
 	'account.get': z.strictObject({}),
@@ -2720,7 +2787,6 @@ export const authentikEndpointOutputSchemas = {
 				name: text.nullish(),
 				kind: text.nullish(),
 				application: text.nullish(),
-				settings: z.looseObject({}).nullish(),
 			}),
 		),
 		total: count.nullish(),
@@ -2734,7 +2800,7 @@ export const authentikEndpointOutputSchemas = {
 			name: text.nullish(),
 			kind: text.nullish(),
 			application: text.nullish(),
-			settings: z.looseObject({}).nullish(),
+			settings: providerSettings.nullish(),
 		}),
 	}),
 	'providers.delete': z.looseObject({ deleted: z.literal(true) }),
@@ -2745,7 +2811,7 @@ export const authentikEndpointOutputSchemas = {
 			name: text.nullish(),
 			kind: text.nullish(),
 			application: text.nullish(),
-			settings: z.looseObject({}).nullish(),
+			settings: oauth2Settings.nullish(),
 		}),
 	}),
 	'providers.updateOAuth2': z.looseObject({
@@ -2755,7 +2821,7 @@ export const authentikEndpointOutputSchemas = {
 			name: text.nullish(),
 			kind: text.nullish(),
 			application: text.nullish(),
-			settings: z.looseObject({}).nullish(),
+			settings: oauth2Settings.nullish(),
 		}),
 	}),
 	'providers.createSaml': z.looseObject({
@@ -2765,7 +2831,7 @@ export const authentikEndpointOutputSchemas = {
 			name: text.nullish(),
 			kind: text.nullish(),
 			application: text.nullish(),
-			settings: z.looseObject({}).nullish(),
+			settings: samlSettings.nullish(),
 		}),
 	}),
 	'providers.updateSaml': z.looseObject({
@@ -2775,7 +2841,7 @@ export const authentikEndpointOutputSchemas = {
 			name: text.nullish(),
 			kind: text.nullish(),
 			application: text.nullish(),
-			settings: z.looseObject({}).nullish(),
+			settings: samlSettings.nullish(),
 		}),
 	}),
 	'providers.createProxy': z.looseObject({
@@ -2785,7 +2851,7 @@ export const authentikEndpointOutputSchemas = {
 			name: text.nullish(),
 			kind: text.nullish(),
 			application: text.nullish(),
-			settings: z.looseObject({}).nullish(),
+			settings: proxySettings.nullish(),
 		}),
 	}),
 	'providers.updateProxy': z.looseObject({
@@ -2795,7 +2861,7 @@ export const authentikEndpointOutputSchemas = {
 			name: text.nullish(),
 			kind: text.nullish(),
 			application: text.nullish(),
-			settings: z.looseObject({}).nullish(),
+			settings: proxySettings.nullish(),
 		}),
 	}),
 	'providers.getSetupUrls': z.looseObject({

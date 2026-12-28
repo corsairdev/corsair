@@ -4,6 +4,8 @@ import type { Raw } from './transport';
 /** Stands for a value that is not shown. */
 export const HIDDEN = '[hidden]';
 const LONG = '[number with more than 15 digits]';
+/** So few characters can also be a part of something else, such as 1234 in a date. */
+const SHORT = 5;
 
 const PARTS =
 	/pass(?:word|wd|wort|phrase|code)|secret|token|credential|private|cookie|authorization|signature|webhook/;
@@ -115,7 +117,7 @@ const VALUES = new Set(['value', 'Value', 'values', 'Values']);
 
 /**
  * Values people keep in a record of their own, without the secrets among them. What is below a
- * secret is one too. `known` are secrets to hide wherever they stand.
+ * secret is one too. `known` are secrets to hide wherever they stand, short ones only as a whole value.
  */
 // Any JSON.
 export function clean(
@@ -150,16 +152,19 @@ export function clean(
 		);
 	}
 	if (!exact(value)) return LONG;
+	// 1234 and "1234" are the same PIN.
+	const whole = known.some((one) => String(one) === String(value));
 	if (typeof value !== 'string')
-		return typeof value === 'number' && (below || known.includes(value))
-			? HIDDEN
-			: value;
-	if (below && value !== '' && !PUBLIC.test(value)) return HIDDEN;
+		return typeof value === 'number' && (below || whole) ? HIDDEN : value;
+	if (whole || (below && value !== '' && !PUBLIC.test(value))) return HIDDEN;
 	return veil(
-		known.reduce<string>(
-			(text, one) => text.replaceAll(String(one), HIDDEN),
-			value,
-		),
+		known
+			.map(String)
+			.reduce(
+				(text, one) =>
+					one.length > SHORT ? text.replaceAll(one, HIDDEN) : text,
+				value,
+			),
 	);
 }
 
@@ -169,12 +174,12 @@ export const masked = (value: Raw): boolean =>
 		? value.includes(HIDDEN) || value === LONG
 		: Object(value) === value && Object.values(Object(value)).some(masked);
 
-/** The secrets among such values. A short one could be a part of something else. */
+/** The secrets among such values. */
 export function secrets(value: Raw, below = false): Raw[] {
 	if (Object(value) !== value)
 		return below &&
-			String(value ?? '').length > 5 &&
-			!PUBLIC.test(String(value))
+			(typeof value === 'number' ||
+				(typeof value === 'string' && value !== '' && !PUBLIC.test(value)))
 			? [value]
 			: [];
 	return Object.entries(Object(value)).flatMap(([name, one]) =>
