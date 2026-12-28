@@ -1,0 +1,2738 @@
+---
+title: "Commas API reference"
+sidebarTitle: "API"
+description: "API reference for the Commas plugin in Corsair: every `commas.api.*` operation with its input and output types, taken from the plugin's Zod schemas."
+---
+
+<Info>
+**New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## Checkout Sessions
+
+### create
+
+`checkoutSessions.create`
+
+Create a payment link for something you sell: once, for one buyer, or as a subscription. The link works at once for anyone who has it. The price is in cents. For a payment at sign-up use products.create.
+
+**Risk:** `write`
+
+```ts
+await corsair.commas.api.checkoutSessions.create({
+	product: { title: 'Pro Monthly Membership', description: 'Full access including private Discord + weekly calls' },
+	amount_cents: 2999,
+	type: 'subscription',
+	subscription: { frequency_days: 30, free_trial_days: 7 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `product` | `object` | Yes | — |
+| `amount_cents` | `number` | Yes | Price in cents: 2999 is $29.99. The lowest price is 100. |
+| `type` | `subscription \| onetime_reusable \| onetime_non_reusable` | Yes | subscription bills again and again. onetime_reusable is one link for any number of buyers. onetime_non_reusable is a link that stops working after the first payment. |
+| `subscription` | `object` | No | Needed for the type subscription. |
+| `discount_code` | `string` | No | A discount code to apply at checkout. |
+| `metadata` | `object` | No | Your own names and values. Commas stores them on the session and sends them with its webhooks. Values are text, apart from allowed_payment_methods. |
+| `expiration_date` | `string` | No | Day on which the link stops taking payments, such as 2027-07-01. Commas does not give the hour, and the link may already be closed on that day, so give the day after the last one you want. Left out, it works until you delete it. |
+| `success_url` | `string` | No | Where buyers go after paying. |
+
+<AccordionGroup>
+<Accordion title="product full type">
+
+```text
+{
+  title: string,
+  description?: string
+}
+```
+</Accordion>
+
+<Accordion title="subscription full type">
+
+```text
+{
+  frequency_days: number,
+  auto_expire_after_x_periods?: number | null,
+  free_trial_days?: number
+}
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+  allowed_payment_methods?: (card | cashapp | affirm | klarna | afterpay_clearpay | apple_pay | google_pay | link | zip | sezzle | crypto | us_bank_account | payva | climb | paypal | paypal_later | creditkey | amazon_pay | claritypay)[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `success` | Yes | — |
+| `message` | `string \| null` | No | — |
+| `data` | `object` | Yes | — |
+| `request_id` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string | number,
+  checkout_session_id?: string | number | null,
+  payment_link?: string | number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### createEmbedded
+
+`checkoutSessions.createEmbedded`
+
+Create a secret for a checkout inside your own website. The page is https://embedded.fanbasis.io/session/&#123;your handle&#125;/&#123;product id&#125;/&#123;checkout_session_secret&#125;, and one secret works for all your products.
+
+**Risk:** `write`
+
+```ts
+await corsair.commas.api.checkoutSessions.createEmbedded({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `metadata` | `object` | No | Your own names and values. Commas stores them on the session and sends them with its webhooks. Values are text, apart from allowed_payment_methods. |
+
+<AccordionGroup>
+<Accordion title="metadata full type">
+
+```text
+{
+  allowed_payment_methods?: (card | cashapp | affirm | klarna | afterpay_clearpay | apple_pay | google_pay | link | zip | sezzle | crypto | us_bank_account | payva | climb | paypal | paypal_later | creditkey | amazon_pay | claritypay)[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `success` | Yes | — |
+| `message` | `string \| null` | No | — |
+| `data` | `object` | Yes | — |
+| `request_id` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  checkout_session_secret: string,
+  metadata?: Record<string, JsonValue> | JsonValue[] | null,
+  created_at?: string | number | null,
+  updated_at?: string | number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### delete
+
+`checkoutSessions.delete`
+
+Delete a checkout session for good. Its payment link stops working. Payments and subscriptions made through it stay.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.commas.api.checkoutSessions.delete({ checkoutSessionId: 'NLxj6' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `checkoutSessionId` | `string \| number` | Yes | The id in letters and digits that checkoutSessions.create and products.list give, such as NLxj6. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `success` | Yes | — |
+| `message` | `string \| null` | No | — |
+| `data` | `null \| JsonValue[]` | No | — |
+| `request_id` | `string \| null` | No | — |
+
+
+
+---
+
+### get
+
+`checkoutSessions.get`
+
+Get the product, price, subscription terms and end date behind a payment link. product.id is the number of the product, which some other operations need.
+
+**Risk:** `read`
+
+```ts
+await corsair.commas.api.checkoutSessions.get({ checkoutSessionId: 'NLxj6' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `checkoutSessionId` | `string \| number` | Yes | The id in letters and digits that checkoutSessions.create and products.list give, such as NLxj6. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `success` | Yes | — |
+| `message` | `string \| null` | No | — |
+| `data` | `object` | Yes | — |
+| `request_id` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  product: {
+    id: string | number,
+    title?: string | number | null,
+    description?: string | number | null
+  },
+  amount_cents?: number | string | null,
+  type?: string | number | null,
+  metadata?: Record<string, JsonValue> | JsonValue[] | null,
+  expiration_date?: string | number | null,
+  subscription?: {
+    frequency_days?: number | string | null,
+    auto_expire_after_x_periods?: number | string | null,
+    free_trial_days?: number | string | null,
+    initial_fee?: number | string | null,
+    initial_fee_days?: number | string | null
+  } | null,
+  success_url?: string | number | null,
+  webhook_url?: string | number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### listTransactions
+
+`checkoutSessions.listTransactions`
+
+List the payments made through one checkout session. Amounts are in dollars.
+
+**Risk:** `read`
+
+```ts
+await corsair.commas.api.checkoutSessions.listTransactions({ checkoutSessionId: 'NLxj6' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `checkoutSessionId` | `string \| number` | Yes | The id in letters and digits that checkoutSessions.create and products.list give, such as NLxj6. |
+| `page` | `number` | No | Page number, from 1. |
+| `per_page` | `number` | No | Results per page, at most 100. How many come without it differs, so go on until pagination.has_more is false. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `success` | Yes | — |
+| `message` | `string \| null` | No | — |
+| `data` | `object` | Yes | — |
+| `request_id` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  transactions: {
+    id: string | number,
+    transaction_date?: string | number | null,
+    fan?: {
+      id: string | number,
+      name?: string | number | null,
+      email?: string | number | null,
+      phone?: string | number | null,
+      country_code?: string | number | null
+    } | null,
+    servicePayment?: {
+      id?: string | number | null,
+      payment_type?: string | number | null,
+      fund_release_on?: string | number | null,
+      fund_released?: boolean | number | string | null
+    } | null,
+    service?: {
+      id: string | number,
+      title?: string | number | null,
+      internal_name?: string | number | null,
+      description?: string | number | null,
+      price?: number | string | null,
+      payment_link?: string | number | null
+    } | null,
+    product?: {
+      id: string | number,
+      title?: string | number | null,
+      internal_name?: string | number | null,
+      description?: string | number | null,
+      price?: number | string | null,
+      payment_link?: string | number | null
+    } | null,
+    refunds?: JsonValue[] | null,
+    amount?: number | string | null,
+    fee_amount?: number | string | null,
+    net_amount?: number | string | null,
+    customFields?: JsonValue[] | null
+  }[],
+  pagination: {
+    current_page: number | string,
+    per_page?: number | string | null,
+    total_items?: number | string | null,
+    total_pages?: number | string | null,
+    has_more: boolean
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### updateEmbedded
+
+`checkoutSessions.updateEmbedded`
+
+Add or change values on an embedded checkout session. One secret can stand in a whole website, so the change counts at once for every checkout and product that uses it. Names you leave out stay. allowed_payment_methods takes the place of the list there: with only crypto in it, nobody can pay by card any more.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.commas.api.checkoutSessions.updateEmbedded({
+	checkoutSessionId: '550e8400-e29b-41d4-a716-446655440000',
+	metadata: {
+		allowed_payment_methods: ['card', 'klarna'],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `checkoutSessionId` | `string \| number` | Yes | The checkout_session_secret that checkoutSessions.createEmbedded gave. |
+| `metadata` | `object` | Yes | Your own names and values. Commas stores them on the session and sends them with its webhooks. Values are text, apart from allowed_payment_methods. |
+
+<AccordionGroup>
+<Accordion title="metadata full type">
+
+```text
+{
+  allowed_payment_methods?: (card | cashapp | affirm | klarna | afterpay_clearpay | apple_pay | google_pay | link | zip | sezzle | crypto | us_bank_account | payva | climb | paypal | paypal_later | creditkey | amazon_pay | claritypay)[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `success` | Yes | — |
+| `message` | `string \| null` | No | — |
+| `data` | `object` | Yes | — |
+| `request_id` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  checkout_session_secret: string,
+  metadata?: Record<string, JsonValue> | JsonValue[] | null,
+  created_at?: string | number | null,
+  updated_at?: string | number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Customers
+
+### charge
+
+`customers.charge`
+
+Charge a saved payment method now, without a checkout page. You give cents and the reply has dollars. Commas must have turned on manual rebilling for you, and the customer needs an earlier paid purchase and an authorized subscription. "No authorized subscription" is about that, not about a wrong id. Only the status succeeded means paid: a bank payment can still be under way, and the reply then says so in note.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.commas.api.customers.charge({
+	customerId: 102482,
+	payment_method_id: '01KNHTPEASJ6WCGWZ66C5RGYB5',
+	amount_cents: 1999,
+	description: 'Monthly premium subscription charge',
+	idempotency_key: 'charge-2026-09-01-001',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `customerId` | `number \| string` | Yes | The number customers.list gives as id, such as 102482. The id in letters from a transaction or subscriber is another one and finds nobody. |
+| `payment_method_id` | `string \| number` | Yes | The id of a saved payment method, from customers.listPaymentMethods. |
+| `amount_cents` | `number` | Yes | Amount to charge in cents: 1999 is $19.99. |
+| `description` | `string` | Yes | What the charge is for. |
+| `idempotency_key` | `string` | Yes | Any text that is new for each charge. A repeat with the same text within 10 minutes is refused. After 10 minutes the same text charges again, so look at transactions.list first. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `success` | Yes | — |
+| `message` | `string \| null` | No | — |
+| `data` | `object` | Yes | — |
+| `request_id` | `string \| null` | No | — |
+| `note` | `string` | No | Set by the plugin while the charge is not paid. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  charge_id: string | number,
+  amount?: number | string | null,
+  status?: string | number | null,
+  created_at?: string | number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### list
+
+`customers.list`
+
+List customers, or find them by name, email or phone, with what they spent in dollars. The id here is the number other customer operations need.
+
+**Risk:** `read`
+
+```ts
+await corsair.commas.api.customers.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `search` | `string` | No | Part of a name, an email or a phone number. |
+| `page` | `number` | No | Page number, from 1. |
+| `per_page` | `number` | No | Results per page, at most 100. How many come without it differs, so go on until pagination.has_more is false. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `success` | Yes | — |
+| `message` | `string \| null` | No | — |
+| `data` | `object` | Yes | — |
+| `request_id` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  customers: {
+    id: string | number,
+    name?: string | number | null,
+    email?: string | number | null,
+    total_transactions?: number | string | null,
+    total_spent?: number | string | null,
+    last_transaction_date?: string | number | null
+  }[],
+  pagination: {
+    current_page: number | string,
+    per_page?: number | string | null,
+    total_items?: number | string | null,
+    total_pages?: number | string | null,
+    has_more: boolean
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### listPaymentMethods
+
+`customers.listPaymentMethods`
+
+List the saved payment methods of a customer. Of a card you see the brand, the last four digits and the month it ends.
+
+**Risk:** `read`
+
+```ts
+await corsair.commas.api.customers.listPaymentMethods({ customerId: 102482 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `customerId` | `number \| string` | Yes | The number customers.list gives as id, such as 102482. The id in letters from a transaction or subscriber is another one and finds nobody. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `success` | Yes | — |
+| `message` | `string \| null` | No | — |
+| `data` | `object` | Yes | — |
+| `request_id` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  customer?: {
+    id: string | number,
+    name?: string | number | null,
+    email?: string | number | null,
+    phone?: string | number | null,
+    country_code?: string | number | null
+  } | null,
+  payment_methods: {
+    id: string | number,
+    type?: string | number | null,
+    last4?: string | number | null,
+    payment_method_uuid?: string | number | null,
+    is_default?: boolean | number | string | null,
+    mandate_status?: string | number | null,
+    metadata?: JsonValue | null
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Discount Codes
+
+### create
+
+`discountCodes.create`
+
+Create a discount code, which buyers can use at once. A cash value is in dollars: 1000 takes $1,000 off.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.commas.api.discountCodes.create({
+	code: 'SUMMER20',
+	discount_type: 'percentage',
+	value: 20,
+	duration: 'once',
+	service_ids: [101],
+	expiry: '2027-08-31',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `string` | Yes | What buyers type in, such as SUMMER20. |
+| `description` | `string` | No | Note for yourself. |
+| `discount_type` | `percentage \| cash` | Yes | percentage, or cash for a fixed amount. |
+| `value` | `number` | Yes | For percentage 20 is 20% off. For cash the amount in dollars, not cents: 5 is $5.00 off. |
+| `duration` | `once \| forever \| multiple_months` | Yes | once is the first payment, forever every payment, multiple_months the number of months in no_of_months. |
+| `no_of_months` | `number` | No | Number of months. Needed for multiple_months. |
+| `expiry` | `string` | No | Day the code ends, such as 2027-08-31. |
+| `expiry_time` | `string` | No | Time of that day at which it ends, such as 18:00. Left out, it can be 00:00, the start of the day. |
+| `limited_redemptions` | `boolean` | No | Set a limit on how often the code can be used. Give usable_number too. |
+| `usable_number` | `number` | No | How often the code can be used in total. |
+| `one_time` | `boolean` | No | Each customer can use the code once. |
+| `service_ids` | `number[]` | Yes | Products the code is for, as numbers. checkoutSessions.get shows the number of a product as product.id. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `success` | Yes | — |
+| `message` | `string \| null` | No | — |
+| `data` | `object` | Yes | — |
+| `request_id` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  code: string | number,
+  description?: string | number | null,
+  type?: string | number | null,
+  value?: number | string | null,
+  duration?: string | number | null,
+  expiry?: string | number | null,
+  expiry_time?: string | number | null,
+  limited_redemptions?: boolean | number | string | null,
+  usable_number?: number | string | null,
+  one_time?: boolean | number | string | null,
+  code_type?: string | number | null,
+  service_count?: number | string | null,
+  usage_count?: number | string | null,
+  services?: {
+    id: string | number,
+    title?: string | number | null,
+    internal_name?: string | number | null,
+    description?: string | number | null,
+    price?: number | string | null,
+    payment_link?: string | number | null
+  }[] | null,
+  created_at?: string | number | null,
+  updated_at?: string | number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### delete
+
+`discountCodes.delete`
+
+Delete a discount code. Subscribers who used it keep their discount.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.commas.api.discountCodes.delete({ discountCodeId: 'z41y' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `discountCodeId` | `string \| number` | Yes | The id in letters and digits that discountCodes.list gives, such as z41y. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `success` | Yes | — |
+| `message` | `string \| null` | No | — |
+| `data` | `null \| JsonValue[]` | No | — |
+| `request_id` | `string \| null` | No | — |
+
+
+
+---
+
+### get
+
+`discountCodes.get`
+
+Get one discount code with its terms and how often it was used.
+
+**Risk:** `read`
+
+```ts
+await corsair.commas.api.discountCodes.get({ discountCodeId: 'z41y' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `discountCodeId` | `string \| number` | Yes | The id in letters and digits that discountCodes.list gives, such as z41y. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `success` | Yes | — |
+| `message` | `string \| null` | No | — |
+| `data` | `object` | Yes | — |
+| `request_id` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  code: string | number,
+  description?: string | number | null,
+  type?: string | number | null,
+  value?: number | string | null,
+  duration?: string | number | null,
+  expiry?: string | number | null,
+  expiry_time?: string | number | null,
+  limited_redemptions?: boolean | number | string | null,
+  usable_number?: number | string | null,
+  one_time?: boolean | number | string | null,
+  code_type?: string | number | null,
+  service_count?: number | string | null,
+  usage_count?: number | string | null,
+  services?: {
+    id: string | number,
+    title?: string | number | null,
+    internal_name?: string | number | null,
+    description?: string | number | null,
+    price?: number | string | null,
+    payment_link?: string | number | null
+  }[] | null,
+  created_at?: string | number | null,
+  updated_at?: string | number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### list
+
+`discountCodes.list`
+
+List discount codes with their terms and how often each was used. value is a percentage or dollars, by type.
+
+**Risk:** `read`
+
+```ts
+await corsair.commas.api.discountCodes.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `search` | `string` | No | Part of the code, its type or value, or the name of a product it is for. |
+| `page` | `number` | No | Page number, from 1. |
+| `per_page` | `number` | No | Results per page. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `success` | Yes | — |
+| `message` | `string \| null` | No | — |
+| `data` | `object` | Yes | — |
+| `request_id` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  current_page: number | string,
+  data: {
+    id: string,
+    code: string | number,
+    description?: string | number | null,
+    type?: string | number | null,
+    value?: number | string | null,
+    duration?: string | number | null,
+    expiry?: string | number | null,
+    expiry_time?: string | number | null,
+    limited_redemptions?: boolean | number | string | null,
+    usable_number?: number | string | null,
+    one_time?: boolean | number | string | null,
+    code_type?: string | number | null,
+    service_count?: number | string | null,
+    usage_count?: number | string | null,
+    services?: {
+      id: string | number,
+      title?: string | number | null,
+      internal_name?: string | number | null,
+      description?: string | number | null,
+      price?: number | string | null,
+      payment_link?: string | number | null
+    }[] | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null
+  }[],
+  total?: number | string | null,
+  per_page?: number | string | null,
+  last_page?: number | string | null,
+  next_page_url?: string | number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### update
+
+`discountCodes.update`
+
+Replace a discount code. Send every value, because this is a full replacement: what is missing is gone. discountCodes.get shows them under other names: type is discount_type here, and services have ids in letters where service_ids takes numbers.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.commas.api.discountCodes.update({
+	discountCodeId: 'z41y',
+	code: 'SUMMER20',
+	description: '20% off for new subscribers',
+	discount_type: 'percentage',
+	value: 20,
+	duration: 'once',
+	expiry: '2027-12-31',
+	limited_redemptions: true,
+	one_time: true,
+	service_ids: [101],
+	usable_number: 200,
+	expiry_time: '18:00',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `discountCodeId` | `string \| number` | Yes | The id in letters and digits that discountCodes.list gives, such as z41y. |
+| `code` | `string` | Yes | What buyers type in, such as SUMMER20. |
+| `description` | `string \| null` | Yes | Note for yourself, or null for none. |
+| `discount_type` | `percentage \| cash` | Yes | percentage, or cash for a fixed amount. |
+| `value` | `number` | Yes | For percentage 20 is 20% off. For cash the amount in dollars, not cents: 5 is $5.00 off. |
+| `duration` | `once \| forever \| multiple_months` | Yes | once is the first payment, forever every payment, multiple_months the number of months in no_of_months. |
+| `no_of_months` | `number` | No | Number of months. Needed for multiple_months. |
+| `expiry` | `string \| null` | Yes | Day the code ends, such as 2027-12-31, or null for no end. discountCodes.get shows the present one. |
+| `expiry_time` | `string` | No | Time of that day at which it ends, such as 18:00. discountCodes.get shows the present one. Left out, it can become 00:00, the start of the day. |
+| `limited_redemptions` | `boolean` | Yes | Whether there is a limit on how often the code can be used. Give usable_number with true. |
+| `usable_number` | `number` | No | How often the code can be used in total. |
+| `one_time` | `boolean` | Yes | Whether each customer can use the code only once. |
+| `service_ids` | `number[]` | Yes | Products the code is for, as numbers. checkoutSessions.get shows the number of a product as product.id. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `success` | Yes | — |
+| `message` | `string \| null` | No | — |
+| `data` | `object` | Yes | — |
+| `request_id` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  code: string | number,
+  description?: string | number | null,
+  type?: string | number | null,
+  value?: number | string | null,
+  duration?: string | number | null,
+  expiry?: string | number | null,
+  expiry_time?: string | number | null,
+  limited_redemptions?: boolean | number | string | null,
+  usable_number?: number | string | null,
+  one_time?: boolean | number | string | null,
+  code_type?: string | number | null,
+  service_count?: number | string | null,
+  usage_count?: number | string | null,
+  services?: {
+    id: string | number,
+    title?: string | number | null,
+    internal_name?: string | number | null,
+    description?: string | number | null,
+    price?: number | string | null,
+    payment_link?: string | number | null
+  }[] | null,
+  created_at?: string | number | null,
+  updated_at?: string | number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Invoices
+
+### create
+
+`invoices.create`
+
+Create an invoice and email it to the recipient at once, with a page to pay on. Prices are in cents. No call changes it afterwards. invoices.void cancels it.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.commas.api.invoices.create({
+	invoiceNo: 'INV-001',
+	issueDate: '2026-09-01',
+	dueDate: '2026-09-15',
+	lineItems: [{ name: 'Consulting', quantity: 1, unitPrice: 50000 }],
+	newInvoiceRecipient: { name: 'Jane Doe', email: 'jane@example.com' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `invoiceNo` | `string` | Yes | Invoice number. invoices.getNextNumber gives the next one. |
+| `issueDate` | `string` | Yes | Day of the invoice, such as 2026-09-01. Not in the future. |
+| `dueDate` | `string` | Yes | Day the invoice is due. |
+| `newInvoiceRecipient` | `object` | No | A recipient by name and email. Commas knows a recipient again by the email. It takes company and address fields too, without naming them. |
+| `invoiceRecipientId` | `string \| number` | No | Id of a recipient that exists, in place of newInvoiceRecipient. |
+| `lineItems` | `object[]` | Yes | 1 to 10 lines. |
+| `memo` | `string` | No | Note shown on the invoice. |
+| `footer` | `string` | No | Text at the foot of the invoice. |
+| `ccEmail` | `string` | No | Send a copy of the email to this address. |
+| `bccEmail` | `string` | No | Send a hidden copy to this address. |
+| `taxes` | `object[]` | No | Taxes to add. |
+
+<AccordionGroup>
+<Accordion title="newInvoiceRecipient full type">
+
+```text
+{
+  name: string,
+  email: string
+}
+```
+</Accordion>
+
+<Accordion title="lineItems full type">
+
+```text
+{
+  name: string,
+  quantity: number,
+  unitPrice: number,
+  description?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="taxes full type">
+
+```text
+{
+  label: string,
+  type: percentage | fixed,
+  value: number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `success` | Yes | — |
+| `message` | `string \| null` | No | — |
+| `data` | `object` | Yes | — |
+| `request_id` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  publicId?: string | number | null,
+  invoiceNo?: string | number | null,
+  status?: string | number | null,
+  issueDate?: string | number | null,
+  dueDate?: string | number | null,
+  subtotal?: number | string | null,
+  discountAmount?: number | string | null,
+  taxTotal?: number | string | null,
+  total?: number | string | null,
+  currency?: string | number | null,
+  memo?: string | number | null,
+  footer?: string | number | null,
+  invoiceRecipient?: {
+    name?: string | number | null,
+    email?: string | number | null
+  } | null,
+  lineItems?: {
+    name?: string | number | null,
+    description?: string | number | null,
+    quantity?: number | string | null,
+    unitPrice?: number | string | null,
+    total?: number | string | null
+  }[] | null,
+  activities?: {
+    type?: string | number | null,
+    description?: string | number | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### get
+
+`invoices.get`
+
+Get one invoice with its lines, taxes and history. Amounts are in cents.
+
+**Risk:** `read`
+
+```ts
+await corsair.commas.api.invoices.get({ invoiceId: '11190ef8-763a-42db-8198-a6c43c02cd15' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `invoiceId` | `string \| number` | Yes | The id from invoices.list, a UUID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `success` | Yes | — |
+| `message` | `string \| null` | No | — |
+| `data` | `object` | Yes | — |
+| `request_id` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  publicId?: string | number | null,
+  invoiceNo?: string | number | null,
+  status?: string | number | null,
+  issueDate?: string | number | null,
+  dueDate?: string | number | null,
+  subtotal?: number | string | null,
+  discountAmount?: number | string | null,
+  taxTotal?: number | string | null,
+  total?: number | string | null,
+  currency?: string | number | null,
+  memo?: string | number | null,
+  footer?: string | number | null,
+  invoiceRecipient?: {
+    name?: string | number | null,
+    email?: string | number | null
+  } | null,
+  lineItems?: {
+    name?: string | number | null,
+    description?: string | number | null,
+    quantity?: number | string | null,
+    unitPrice?: number | string | null,
+    total?: number | string | null
+  }[] | null,
+  activities?: {
+    type?: string | number | null,
+    description?: string | number | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### getNextNumber
+
+`invoices.getNextNumber`
+
+Get the next free invoice number of the account.
+
+**Risk:** `read`
+
+```ts
+await corsair.commas.api.invoices.getNextNumber({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `success` | Yes | — |
+| `message` | `string \| null` | No | — |
+| `data` | `object` | Yes | — |
+| `request_id` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  nextNumber: string,
+  prefix?: string | number | null,
+  sequence?: number | string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### list
+
+`invoices.list`
+
+List invoices, or find them by status, date, number or recipient. Amounts are in cents.
+
+**Risk:** `read`
+
+```ts
+await corsair.commas.api.invoices.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `pending \| paid \| paid_off_platform \| canceled \| overdue` | No | Only invoices with this status. |
+| `search` | `string` | No | Part of the invoice number or the recipient. |
+| `dateFrom` | `string` | No | First issue date. |
+| `dateTo` | `string` | No | Last issue date. |
+| `dueDateFrom` | `string` | No | First due date. |
+| `dueDateTo` | `string` | No | Last due date. |
+| `limit` | `number` | No | Number of invoices to give, up to 100. |
+| `offset` | `number` | No | Number of invoices to skip. total in the reply says how many there are. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `success` | Yes | — |
+| `message` | `string \| null` | No | — |
+| `data` | `object` | Yes | — |
+| `request_id` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  invoices: {
+    id: string,
+    publicId?: string | number | null,
+    invoiceNo?: string | number | null,
+    status?: string | number | null,
+    issueDate?: string | number | null,
+    dueDate?: string | number | null,
+    subtotal?: number | string | null,
+    discountAmount?: number | string | null,
+    taxTotal?: number | string | null,
+    total?: number | string | null,
+    currency?: string | number | null,
+    memo?: string | number | null,
+    footer?: string | number | null,
+    invoiceRecipient?: {
+      name?: string | number | null,
+      email?: string | number | null
+    } | null,
+    lineItems?: {
+      name?: string | number | null,
+      description?: string | number | null,
+      quantity?: number | string | null,
+      unitPrice?: number | string | null,
+      total?: number | string | null
+    }[] | null,
+    activities?: {
+      type?: string | number | null,
+      description?: string | number | null
+    }[] | null
+  }[],
+  total?: number | string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### markPaid
+
+`invoices.markPaid`
+
+Record that an invoice was paid outside Commas. No card is charged. The status becomes paid_off_platform, and there is no call that takes it back.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.commas.api.invoices.markPaid({ invoiceId: '11190ef8-763a-42db-8198-a6c43c02cd15' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `invoiceId` | `string \| number` | Yes | The id from invoices.list, a UUID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `success` | Yes | — |
+| `message` | `string \| null` | No | — |
+| `data` | `object` | Yes | — |
+| `request_id` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  publicId?: string | number | null,
+  invoiceNo?: string | number | null,
+  status?: string | number | null,
+  issueDate?: string | number | null,
+  dueDate?: string | number | null,
+  subtotal?: number | string | null,
+  discountAmount?: number | string | null,
+  taxTotal?: number | string | null,
+  total?: number | string | null,
+  currency?: string | number | null,
+  memo?: string | number | null,
+  footer?: string | number | null,
+  invoiceRecipient?: {
+    name?: string | number | null,
+    email?: string | number | null
+  } | null,
+  lineItems?: {
+    name?: string | number | null,
+    description?: string | number | null,
+    quantity?: number | string | null,
+    unitPrice?: number | string | null,
+    total?: number | string | null
+  }[] | null,
+  activities?: {
+    type?: string | number | null,
+    description?: string | number | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### resend
+
+`invoices.resend`
+
+Email an open invoice to its recipient again, as a reminder. Paid and canceled ones are refused.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.commas.api.invoices.resend({ invoiceId: '11190ef8-763a-42db-8198-a6c43c02cd15' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `invoiceId` | `string \| number` | Yes | The id from invoices.list, a UUID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `success` | Yes | — |
+| `message` | `string \| null` | No | — |
+| `data` | `null \| JsonValue[]` | No | — |
+| `request_id` | `string \| null` | No | — |
+
+
+
+---
+
+### void
+
+`invoices.void`
+
+Void an open invoice, so that nobody can pay it any more. Its status becomes canceled.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.commas.api.invoices.void({ invoiceId: '11190ef8-763a-42db-8198-a6c43c02cd15' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `invoiceId` | `string \| number` | Yes | The id from invoices.list, a UUID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `success` | Yes | — |
+| `message` | `string \| null` | No | — |
+| `data` | `object` | Yes | — |
+| `request_id` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  publicId?: string | number | null,
+  invoiceNo?: string | number | null,
+  status?: string | number | null,
+  issueDate?: string | number | null,
+  dueDate?: string | number | null,
+  subtotal?: number | string | null,
+  discountAmount?: number | string | null,
+  taxTotal?: number | string | null,
+  total?: number | string | null,
+  currency?: string | number | null,
+  memo?: string | number | null,
+  footer?: string | number | null,
+  invoiceRecipient?: {
+    name?: string | number | null,
+    email?: string | number | null
+  } | null,
+  lineItems?: {
+    name?: string | number | null,
+    description?: string | number | null,
+    quantity?: number | string | null,
+    unitPrice?: number | string | null,
+    total?: number | string | null
+  }[] | null,
+  activities?: {
+    type?: string | number | null,
+    description?: string | number | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Products
+
+### create
+
+`products.create`
+
+Create a product and get its payment link, which works at once for anyone who has it. The price is in dollars: 19.99, not 1999.
+
+**Risk:** `write`
+
+```ts
+await corsair.commas.api.products.create({ title: '1:1 Coaching Call', price: 199 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `title` | `string` | Yes | Name of the product. |
+| `price` | `number` | Yes | Price in dollars, not cents: 19.99. At least 1. |
+| `type` | `onetime \| subscription` | No | onetime or subscription. Left out, Commas uses onetime. |
+| `payment_frequency_days` | `number` | No | Days between payments. Needed for a subscription. |
+| `description` | `string` | No | Text for buyers. |
+| `free_trial_days` | `number` | No | Free days before the first payment. Not together with initial_fee. |
+| `initial_fee` | `number` | No | Payment at sign-up in dollars. Not together with free_trial_days. |
+| `initial_fee_days` | `number` | No | Days the sign-up payment covers. |
+| `auto_expire_after_x_periods` | `number` | No | End the subscription after this many payments. |
+| `successful_payment_redirect` | `string` | No | Where buyers go after paying. |
+| `metadata` | `string` | No | Your own values as JSON text, such as &#123;"plan":"pro"&#125;. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `success` | Yes | — |
+| `message` | `string \| null` | No | — |
+| `data` | `object` | Yes | — |
+| `request_id` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  product_id: string | number,
+  payment_link?: string | number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### list
+
+`products.list`
+
+List your products with price in dollars and payment link. Courses and community products are not in it.
+
+**Risk:** `read`
+
+```ts
+await corsair.commas.api.products.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | Page number, from 1. |
+| `per_page` | `number` | No | Results per page, at most 100. Go on with the next page only while data.next_page_url holds an address. Missing or null, this was the last page. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `success` | Yes | — |
+| `message` | `string \| null` | No | — |
+| `data` | `object` | Yes | — |
+| `request_id` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  current_page: number | string,
+  data: {
+    id: string | number,
+    title?: string | number | null,
+    internal_name?: string | number | null,
+    description?: string | number | null,
+    price?: number | string | null,
+    payment_link?: string | number | null
+  }[],
+  total?: number | string | null,
+  per_page?: number | string | null,
+  last_page?: number | string | null,
+  next_page_url?: string | number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### listTransactions
+
+`products.listTransactions`
+
+List the payments for one product. It takes the number of the product. Amounts are in dollars.
+
+**Risk:** `read`
+
+```ts
+await corsair.commas.api.products.listTransactions({ productId: 1023864 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `productId` | `number \| string` | Yes | The product as a number. products.list gives an id in letters: checkoutSessions.get with that id shows the number as product.id. |
+| `page` | `number` | No | Page number, from 1. |
+| `per_page` | `number` | No | Results per page, at most 100. How many come without it differs, so go on until pagination.has_more is false. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `success` | Yes | — |
+| `message` | `string \| null` | No | — |
+| `data` | `object` | Yes | — |
+| `request_id` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  transactions: {
+    id: string | number,
+    transaction_date?: string | number | null,
+    fan?: {
+      id: string | number,
+      name?: string | number | null,
+      email?: string | number | null,
+      phone?: string | number | null,
+      country_code?: string | number | null
+    } | null,
+    servicePayment?: {
+      id?: string | number | null,
+      payment_type?: string | number | null,
+      fund_release_on?: string | number | null,
+      fund_released?: boolean | number | string | null
+    } | null,
+    service?: {
+      id: string | number,
+      title?: string | number | null,
+      internal_name?: string | number | null,
+      description?: string | number | null,
+      price?: number | string | null,
+      payment_link?: string | number | null
+    } | null,
+    product?: {
+      id: string | number,
+      title?: string | number | null,
+      internal_name?: string | number | null,
+      description?: string | number | null,
+      price?: number | string | null,
+      payment_link?: string | number | null
+    } | null,
+    refunds?: JsonValue[] | null,
+    amount?: number | string | null,
+    fee_amount?: number | string | null,
+    net_amount?: number | string | null,
+    customFields?: JsonValue[] | null
+  }[],
+  pagination: {
+    current_page: number | string,
+    per_page?: number | string | null,
+    total_items?: number | string | null,
+    total_pages?: number | string | null,
+    has_more: boolean
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Subscription Links
+
+### create
+
+`subscriptionLinks.create`
+
+Create a payment link for a subscription with all that belongs to it: courses, Discord roles, Telegram chats, extra products. The link works at once for anyone who has it. The price is in dollars. checkoutSessions.delete removes it.
+
+**Risk:** `write`
+
+```ts
+await corsair.commas.api.subscriptionLinks.create({
+	title: 'Pro Monthly Membership',
+	price: 29.99,
+	payment_frequency: 30,
+	is_free_trial: true,
+	free_trial_days: 7,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `title` | `string` | Yes | Name of the subscription. |
+| `price` | `number` | Yes | Price per payment in dollars, not cents: 49.99. |
+| `payment_frequency` | `number` | Yes | Days between payments: 30 for monthly. |
+| `internal_name` | `string` | No | Name only you see. |
+| `description` | `string` | No | Text for buyers. |
+| `is_free_trial` | `boolean` | No | Start with a free trial. Give free_trial_days too. |
+| `free_trial_days` | `number` | No | Length of the free trial in days. |
+| `is_joining_fees` | `boolean` | No | Charge once at sign-up. Give joining_fees and joining_fee_days too. |
+| `joining_fees` | `number` | No | Payment at sign-up in dollars. |
+| `joining_fee_days` | `number` | No | Days the sign-up payment covers before the regular payments start. |
+| `is_subscription_period` | `boolean` | No | End after a number of payments. Give subscription_period too. |
+| `subscription_period` | `number` | No | Number of payments after which the subscription ends. |
+| `course_ids` | `number[]` | No | Courses that buyers get access to. |
+| `discord_role_ids` | `number[]` | No | Discord roles that buyers get. |
+| `telegram_chat_ids` | `number[]` | No | Telegram chats that buyers get into. |
+| `addon_ids` | `number[]` | No | Products offered next to this one at checkout, as numbers. |
+| `upsell_ids` | `number[]` | No | Products offered after the payment, as numbers. |
+| `successfull__payment_redirect` | `string` | No | Where buyers go after paying. Commas spells the name this way. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `success` | Yes | — |
+| `message` | `string \| null` | No | — |
+| `data` | `object` | Yes | — |
+| `request_id` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string | number,
+  product_id_hash?: string | number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### preview
+
+`subscriptionLinks.preview`
+
+See what subscriptionLinks.create would make of the same values. Commas says it returns this "without persisting anything".
+
+**Risk:** `read`
+
+```ts
+await corsair.commas.api.subscriptionLinks.preview({
+	title: 'Example',
+	price: 25,
+	payment_frequency: 25,
+	is_free_trial: true,
+	free_trial_days: 7,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `title` | `string` | Yes | Name of the subscription. |
+| `price` | `number` | Yes | Price per payment in dollars, not cents: 49.99. |
+| `payment_frequency` | `number` | Yes | Days between payments: 30 for monthly. |
+| `internal_name` | `string` | No | Name only you see. |
+| `description` | `string` | No | Text for buyers. |
+| `is_free_trial` | `boolean` | No | Start with a free trial. Give free_trial_days too. |
+| `free_trial_days` | `number` | No | Length of the free trial in days. |
+| `is_joining_fees` | `boolean` | No | Charge once at sign-up. Give joining_fees and joining_fee_days too. |
+| `joining_fees` | `number` | No | Payment at sign-up in dollars. |
+| `joining_fee_days` | `number` | No | Days the sign-up payment covers before the regular payments start. |
+| `is_subscription_period` | `boolean` | No | End after a number of payments. Give subscription_period too. |
+| `subscription_period` | `number` | No | Number of payments after which the subscription ends. |
+| `course_ids` | `number[]` | No | Courses that buyers get access to. |
+| `discord_role_ids` | `number[]` | No | Discord roles that buyers get. |
+| `telegram_chat_ids` | `number[]` | No | Telegram chats that buyers get into. |
+| `addon_ids` | `number[]` | No | Products offered next to this one at checkout, as numbers. |
+| `upsell_ids` | `number[]` | No | Products offered after the payment, as numbers. |
+| `successfull__payment_redirect` | `string` | No | Where buyers go after paying. Commas spells the name this way. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `success` | Yes | — |
+| `message` | `string \| null` | No | — |
+| `data` | `Record<string, JsonValue>` | Yes | — |
+| `request_id` | `string \| null` | No | — |
+
+
+
+---
+
+## Subscriptions
+
+### cancel
+
+`subscriptions.cancel`
+
+Cancel a subscription now. No further payment is taken, and access mostly lasts until the end of the paid period. In a free trial or sign-up period, Discord and Telegram access ends at once. "Not found or not active" also comes back for one that was cancelled before.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.commas.api.subscriptions.cancel({ checkoutSessionId: 'NLxj6', subscriptionId: 111388 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `checkoutSessionId` | `string \| number` | Yes | The product the subscription belongs to: its id in letters, such as NLxj6. |
+| `subscriptionId` | `number \| string` | Yes | The number subscriptions.list gives as id, such as 111388. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `success` | Yes | — |
+| `message` | `string \| null` | No | — |
+| `data` | `object` | Yes | — |
+| `request_id` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string | number,
+  cancelled_at?: string | number | null,
+  subscription_status?: string | number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### extend
+
+`subscriptions.extend`
+
+Move the next payment of a customer back by a number of days, so they pay later. Commas has no call that takes it back, and calling it again adds the days again. Only for active subscriptions.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.commas.api.subscriptions.extend({ checkoutSessionId: 'NLxj6', user_id: 102482, duration_days: 30 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `checkoutSessionId` | `string \| number` | Yes | The product the subscription belongs to: its id in letters, such as NLxj6. |
+| `user_id` | `string \| number` | Yes | The customer: the number from customers.list, or the id in letters from subscriptions.list. |
+| `duration_days` | `number` | Yes | Days to add before the next payment. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `success` | Yes | — |
+| `message` | `string \| null` | No | — |
+| `data` | `object` | Yes | — |
+| `request_id` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  subscription_id: string | number,
+  user_id?: string | number | null,
+  product_id?: string | number | null,
+  duration_extended_days?: number | string | null,
+  new_completion_date?: string | number | null,
+  extended_at?: string | number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### list
+
+`subscriptions.list`
+
+List who is subscribed to what, over all products. One-time buyers can be in it, with the status onetime_service. Take the number in id for the other subscription operations.
+
+**Risk:** `read`
+
+```ts
+await corsair.commas.api.subscriptions.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `product_id` | `string \| number` | No | Only subscribers of this product: the id in letters from products.list. |
+| `customer_id` | `number \| string` | No | Only this customer: the number customers.list gives as id. The id in letters does not match anyone here. |
+| `page` | `number` | No | Page number, from 1. |
+| `per_page` | `number` | No | Results per page, at most 100. How many come without it differs, so go on until pagination.has_more is false. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `success` | Yes | — |
+| `message` | `string \| null` | No | — |
+| `data` | `object` | Yes | — |
+| `request_id` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  subscribers: {
+    id: string | number,
+    customer?: {
+      id: string | number,
+      name?: string | number | null,
+      email?: string | number | null,
+      phone?: string | number | null,
+      country_code?: string | number | null
+    } | null,
+    product?: {
+      id: string | number,
+      title?: string | number | null,
+      internal_name?: string | number | null,
+      description?: string | number | null,
+      price?: number | string | null,
+      payment_link?: string | number | null
+    } | null,
+    subscription?: {
+      id?: string | number | null,
+      status?: string | number | null,
+      service_type?: string | number | null,
+      payment_frequency?: string | number | null,
+      completion_date?: string | number | null,
+      cancelled_at?: string | number | null,
+      auto_renew_count?: number | string | null,
+      charge_consent?: boolean | number | string | null,
+      created_at?: string | number | null,
+      updated_at?: string | number | null
+    } | null
+  }[],
+  pagination: {
+    current_page: number | string,
+    per_page?: number | string | null,
+    total_items?: number | string | null,
+    total_pages?: number | string | null,
+    has_more: boolean
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### listForProduct
+
+`subscriptions.listForProduct`
+
+List the subscriptions of one product, with the next payment date. It takes the number of the product.
+
+**Risk:** `read`
+
+```ts
+await corsair.commas.api.subscriptions.listForProduct({ productId: 1023864 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `productId` | `number \| string` | Yes | The product as a number. products.list gives an id in letters: checkoutSessions.get with that id shows the number as product.id. |
+| `page` | `number` | No | Page number, from 1. |
+| `per_page` | `number` | No | Results per page, at most 100. How many come without it differs, so go on until pagination.has_more is false. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `success` | Yes | — |
+| `message` | `string \| null` | No | — |
+| `data` | `object` | Yes | — |
+| `request_id` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  subscriptions: {
+    id: string | number,
+    user_id?: string | number | null,
+    first_name?: string | number | null,
+    last_name?: string | number | null,
+    email?: string | number | null,
+    phone?: string | number | null,
+    country_code?: string | number | null,
+    subscription_status?: string | number | null,
+    next_renewal_date?: string | number | null,
+    created_at?: string | number | null
+  }[],
+  pagination: {
+    current_page: number | string,
+    per_page?: number | string | null,
+    total_items?: number | string | null,
+    total_pages?: number | string | null,
+    has_more: boolean
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### listForSession
+
+`subscriptions.listForSession`
+
+List the subscriptions that came from one checkout session, with the next payment date.
+
+**Risk:** `read`
+
+```ts
+await corsair.commas.api.subscriptions.listForSession({ checkoutSessionId: 'NLxj6' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `checkoutSessionId` | `string \| number` | Yes | The id in letters and digits that checkoutSessions.create and products.list give, such as NLxj6. |
+| `page` | `number` | No | Page number, from 1. |
+| `per_page` | `number` | No | Results per page, at most 100. How many come without it differs, so go on until pagination.has_more is false. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `success` | Yes | — |
+| `message` | `string \| null` | No | — |
+| `data` | `object` | Yes | — |
+| `request_id` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  subscriptions: {
+    id: string | number,
+    user_id?: string | number | null,
+    first_name?: string | number | null,
+    last_name?: string | number | null,
+    email?: string | number | null,
+    phone?: string | number | null,
+    country_code?: string | number | null,
+    subscription_status?: string | number | null,
+    next_renewal_date?: string | number | null,
+    created_at?: string | number | null
+  }[],
+  pagination: {
+    current_page: number | string,
+    per_page?: number | string | null,
+    total_items?: number | string | null,
+    total_pages?: number | string | null,
+    has_more: boolean
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### listUpgrades
+
+`subscriptions.listUpgrades`
+
+List the dearer plans a subscriber can move to, with what each costs now in dollars. The list is empty when upgrades are off for your account, or the subscription is not active.
+
+**Risk:** `read`
+
+```ts
+await corsair.commas.api.subscriptions.listUpgrades({ subscriptionId: 111388 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `subscriptionId` | `number \| string` | Yes | The number subscriptions.list gives as id, such as 111388. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `success` | Yes | — |
+| `message` | `string \| null` | No | — |
+| `data` | `object` | Yes | — |
+| `request_id` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  subscription_id?: string | number | null,
+  subscription_status?: string | number | null,
+  current_tier?: {
+    id: string | number,
+    title?: string | number | null,
+    price?: number | string | null,
+    payment_frequency?: number | string | null
+  } | null,
+  proration_credit?: number | string | null,
+  available_upgrades: {
+    service: {
+      id: string | number,
+      title?: string | number | null,
+      price?: number | string | null,
+      payment_frequency?: number | string | null
+    },
+    calculation?: {
+      current_service?: {
+        id: string | number,
+        title?: string | number | null,
+        price?: number | string | null,
+        payment_frequency?: number | string | null
+      } | null,
+      target_service?: {
+        id: string | number,
+        title?: string | number | null,
+        price?: number | string | null,
+        payment_frequency?: number | string | null
+      } | null,
+      price_difference?: number | string | null,
+      days_remaining?: number | string | null,
+      total_cycle_days?: number | string | null,
+      proration_ratio?: number | string | null,
+      upgrade_charge?: number | string | null,
+      renewal_credit?: number | string | null,
+      existing_credit?: number | string | null,
+      amount_due: number | string,
+      completion_date?: string | number | null,
+      available_credit?: number | string | null
+    } | null
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### previewUpgrade
+
+`subscriptions.previewUpgrade`
+
+Work out what a move to one plan costs now, in amount_due. Commas says that this neither charges the buyer nor modifies the subscription.
+
+**Risk:** `read`
+
+```ts
+await corsair.commas.api.subscriptions.previewUpgrade({ subscriptionId: 111388, target_service_id: '1003' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `subscriptionId` | `number \| string` | Yes | The number subscriptions.list gives as id, such as 111388. |
+| `target_service_id` | `number \| string` | Yes | The product to move to, as a number: service.id from subscriptions.listUpgrades. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `success` | Yes | — |
+| `message` | `string \| null` | No | — |
+| `data` | `object` | Yes | — |
+| `request_id` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  current_service?: {
+    id: string | number,
+    title?: string | number | null,
+    price?: number | string | null,
+    payment_frequency?: number | string | null
+  } | null,
+  target_service?: {
+    id: string | number,
+    title?: string | number | null,
+    price?: number | string | null,
+    payment_frequency?: number | string | null
+  } | null,
+  price_difference?: number | string | null,
+  days_remaining?: number | string | null,
+  total_cycle_days?: number | string | null,
+  proration_ratio?: number | string | null,
+  upgrade_charge?: number | string | null,
+  renewal_credit?: number | string | null,
+  existing_credit?: number | string | null,
+  amount_due: number | string,
+  completion_date?: string | number | null,
+  available_credit?: number | string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### upgrade
+
+`subscriptions.upgrade`
+
+Move a subscriber to a dearer plan. The old subscription ends for good and a new one starts, with a new id. immediate charges the saved payment method now. Look at subscriptions.previewUpgrade first and agree the amount with the customer.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.commas.api.subscriptions.upgrade({ subscriptionId: 111388, target_service_id: 1003, billing_mode: 'next_cycle' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `subscriptionId` | `number \| string` | Yes | The number subscriptions.list gives as id, such as 111388. |
+| `target_service_id` | `number` | Yes | The product to move to, as a number: service.id from subscriptions.listUpgrades. |
+| `billing_mode` | `immediate \| next_cycle` | Yes | immediate charges the difference now. next_cycle charges nothing now and keeps the credit for the next payment. |
+| `payment_method_id` | `string \| number` | No | Saved payment method to charge, from customers.listPaymentMethods. Needed for immediate. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `success` | Yes | — |
+| `message` | `string \| null` | No | — |
+| `data` | `object` | Yes | — |
+| `request_id` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  upgrade_id: string | number,
+  base_subscription?: {
+    subscription_id: string | number,
+    subscription_status?: string | number | null,
+    current_tier?: {
+      id: string | number,
+      title?: string | number | null,
+      price?: number | string | null,
+      payment_frequency?: number | string | null
+    } | null,
+    proration_credit?: number | string | null
+  } | null,
+  new_subscription?: {
+    subscription_id: string | number,
+    subscription_status?: string | number | null,
+    current_tier?: {
+      id: string | number,
+      title?: string | number | null,
+      price?: number | string | null,
+      payment_frequency?: number | string | null
+    } | null,
+    proration_credit?: number | string | null
+  } | null,
+  calculation?: {
+    current_service?: {
+      id: string | number,
+      title?: string | number | null,
+      price?: number | string | null,
+      payment_frequency?: number | string | null
+    } | null,
+    target_service?: {
+      id: string | number,
+      title?: string | number | null,
+      price?: number | string | null,
+      payment_frequency?: number | string | null
+    } | null,
+    price_difference?: number | string | null,
+    days_remaining?: number | string | null,
+    total_cycle_days?: number | string | null,
+    proration_ratio?: number | string | null,
+    upgrade_charge?: number | string | null,
+    renewal_credit?: number | string | null,
+    existing_credit?: number | string | null,
+    amount_due?: number | string,
+    completion_date?: string | number | null,
+    available_credit?: number | string | null
+  } | null,
+  charge?: {
+    payment_id?: string | number | null,
+    amount_charged?: number | string | null,
+    payment_method_type?: string | number | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Transactions
+
+### get
+
+`transactions.get`
+
+Get one payment with customer, product, fee, payout and refunds. Amounts are in dollars.
+
+**Risk:** `read`
+
+```ts
+await corsair.commas.api.transactions.get({ transactionId: 'pX9vQ' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `transactionId` | `string \| number` | Yes | The id in letters and digits, such as pX9vQ, or the order ID from an event, such as ORD-8F3K-2MQ9-X7LP. The number that lists give as id also works when Commas finds the same transaction by it, which is checked first. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `success` | Yes | — |
+| `message` | `string \| null` | No | — |
+| `data` | `object` | Yes | — |
+| `request_id` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string | number,
+  transaction_date?: string | number | null,
+  fan?: {
+    id: string | number,
+    name?: string | number | null,
+    email?: string | number | null,
+    phone?: string | number | null,
+    country_code?: string | number | null
+  } | null,
+  servicePayment?: {
+    id?: string | number | null,
+    payment_type?: string | number | null,
+    fund_release_on?: string | number | null,
+    fund_released?: boolean | number | string | null
+  } | null,
+  service?: {
+    id: string | number,
+    title?: string | number | null,
+    internal_name?: string | number | null,
+    description?: string | number | null,
+    price?: number | string | null,
+    payment_link?: string | number | null
+  } | null,
+  product?: {
+    id: string | number,
+    title?: string | number | null,
+    internal_name?: string | number | null,
+    description?: string | number | null,
+    price?: number | string | null,
+    payment_link?: string | number | null
+  } | null,
+  refunds?: JsonValue[] | null,
+  amount?: number | string | null,
+  fee_amount?: number | string | null,
+  net_amount?: number | string | null,
+  customFields?: JsonValue[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### list
+
+`transactions.list`
+
+List payments over all products, with fee and payout in dollars. The id here is a number, and transactions.get and transactions.refund may not find a payment by it. The order ID (ORD-...) or the id in letters works: paymentId of the event payment.succeeded.
+
+**Risk:** `read`
+
+```ts
+await corsair.commas.api.transactions.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `product_id` | `string \| number` | No | Only this product: its id in letters from products.list. |
+| `customer_id` | `number \| string` | No | Only this customer: the number customers.list gives as id. Commas lists everyone when it does not know the number, so the customer is looked up first, which needs the customers permission. |
+| `page` | `number` | No | Page number, from 1. |
+| `per_page` | `number` | No | Results per page, at most 100. How many come without it differs, so go on until pagination.has_more is false. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `success` | Yes | — |
+| `message` | `string \| null` | No | — |
+| `data` | `object` | Yes | — |
+| `request_id` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  transactions: {
+    id: string | number,
+    transaction_date?: string | number | null,
+    fan?: {
+      id: string | number,
+      name?: string | number | null,
+      email?: string | number | null,
+      phone?: string | number | null,
+      country_code?: string | number | null
+    } | null,
+    servicePayment?: {
+      id?: string | number | null,
+      payment_type?: string | number | null,
+      fund_release_on?: string | number | null,
+      fund_released?: boolean | number | string | null
+    } | null,
+    service?: {
+      id: string | number,
+      title?: string | number | null,
+      internal_name?: string | number | null,
+      description?: string | number | null,
+      price?: number | string | null,
+      payment_link?: string | number | null
+    } | null,
+    product?: {
+      id: string | number,
+      title?: string | number | null,
+      internal_name?: string | number | null,
+      description?: string | number | null,
+      price?: number | string | null,
+      payment_link?: string | number | null
+    } | null,
+    refunds?: JsonValue[] | null,
+    amount?: number | string | null,
+    fee_amount?: number | string | null,
+    net_amount?: number | string | null,
+    customFields?: JsonValue[] | null
+  }[],
+  pagination: {
+    current_page: number | string,
+    per_page?: number | string | null,
+    total_items?: number | string | null,
+    total_pages?: number | string | null,
+    has_more: boolean
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### refund
+
+`transactions.refund`
+
+Give back all or part of a payment, now, to the way it was paid. You also pay the processing fee, shown as proportional_fee. A bank transfer (ACH) can be refunded only once it has settled.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.commas.api.transactions.refund({
+	transactionId: 'pX9vQ',
+	amount_cents: 2500,
+	reason: 'Customer requested partial refund for unused portion',
+	idempotency_key: 'refund-2026-09-01-001',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `transactionId` | `string \| number` | Yes | The id in letters and digits, such as pX9vQ, or the order ID from an event, such as ORD-8F3K-2MQ9-X7LP. The number that lists give as id also works when Commas finds the same transaction by it, which is checked first. |
+| `amount_cents` | `number` | Yes | Amount to give back in cents: 2500 is $25.00. For a full refund give all that is left. |
+| `reason` | `string` | Yes | Why, in 3 to 255 characters. The customer may see it. |
+| `idempotency_key` | `string` | Yes | Any text that is new for each refund. A repeat with the same text within 10 minutes is refused. After 10 minutes the same text refunds again, so look at transactions.list first. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `success` | Yes | — |
+| `message` | `string \| null` | No | — |
+| `data` | `object` | Yes | — |
+| `request_id` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  refund_id: string | number,
+  transaction_id?: string | number | null,
+  refund_amount?: number | string | null,
+  refund_amount_cents?: number | string | null,
+  refund_type?: string | number | null,
+  refund_cost?: number | string | null,
+  proportional_fee?: number | string | null,
+  creator_amount_deduction?: number | string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Webhooks
+
+### create
+
+`webhooks.create`
+
+Send events, with details of buyers and payments, to an address. The signing secret in secret_key is shown only here.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.commas.api.webhooks.create({
+	webhook_url: 'https://example.com/hooks/commas',
+	event_types: ['payment.succeeded', 'payment.failed', 'subscription.created', 'subscription.canceled'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webhook_url` | `string` | Yes | Public https address that takes the events. |
+| `event_types` | `(payment.succeeded \| payment.failed \| payment.expired \| payment.canceled \| product.purchased \| subscription.created \| subscription.renewed \| subscription.completed \| subscription.canceled \| subscription.past_due \| subscription.recovered \| refund.created \| dispute.created \| dispute.updated)[]` | Yes | Events to send. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `success` | Yes | — |
+| `message` | `string \| null` | No | — |
+| `data` | `object` | Yes | — |
+| `request_id` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string | number,
+  webhook_url?: string | number | null,
+  event_types: (string | number)[],
+  is_active?: boolean | number | string | null,
+  last_used_at?: string | number | null,
+  created_at?: string | number | null,
+  updated_at?: string | number | null,
+  secret_key: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### delete
+
+`webhooks.delete`
+
+Delete a webhook. Its address gets no more events.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.commas.api.webhooks.delete({ webhookSubscriptionId: '184' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webhookSubscriptionId` | `string \| number` | Yes | The id from webhooks.list, such as 184. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `success` | Yes | — |
+| `message` | `string \| null` | No | — |
+| `data` | `null \| JsonValue[]` | No | — |
+| `request_id` | `string \| null` | No | — |
+
+
+
+---
+
+### list
+
+`webhooks.list`
+
+List all webhooks with their events. It takes no paging. Of each address only the server is shown, so to make one again the whole address has to come from the person.
+
+**Risk:** `read`
+
+```ts
+await corsair.commas.api.webhooks.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `success` | Yes | — |
+| `message` | `string \| null` | No | — |
+| `data` | `object[]` | Yes | — |
+| `request_id` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string | number,
+  webhook_url?: string | number | null,
+  event_types: (string | number)[],
+  is_active?: boolean | number | string | null,
+  last_used_at?: string | number | null,
+  created_at?: string | number | null,
+  updated_at?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### test
+
+`webhooks.test`
+
+Send a made-up event to the address of a webhook, which may act on it as if someone had paid. For payments and most subscription events the test has another shape than a real event.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.commas.api.webhooks.test({ webhookSubscriptionId: '184', event_type: 'payment.succeeded' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webhookSubscriptionId` | `string \| number` | Yes | The id from webhooks.list, such as 184. |
+| `event_type` | `payment.succeeded \| payment.failed \| payment.expired \| payment.canceled \| subscription.created \| subscription.renewed \| subscription.completed \| subscription.canceled \| refund.created \| dispute.created \| dispute.updated` | Yes | An event this webhook is subscribed to. Commas cannot test product.purchased, subscription.past_due and subscription.recovered. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `success` | Yes | — |
+| `message` | `string \| null` | No | — |
+| `data` | `object` | Yes | — |
+| `request_id` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  event_sent: boolean,
+  response_status?: number | string | null,
+  response_body?: JsonValue | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

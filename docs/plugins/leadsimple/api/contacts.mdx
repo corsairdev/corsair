@@ -1,0 +1,397 @@
+---
+title: "LeadSimple API: Contacts"
+sidebarTitle: "Contacts"
+description: "LeadSimple API reference for Contacts: 3 `leadsimple.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [LeadSimple API reference](/plugins/leadsimple/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`contacts.create`
+
+Create a contact. LeadSimple does not say what happens when one with the same email exists, so look with contacts.list first.
+
+**Risk:** `write`
+
+```ts
+await corsair.leadsimple.api.contacts.create({
+	body: {
+		first_name: 'Sam',
+		last_name: 'Rivera',
+		email_addresses: ['sam@example.org'],
+		phone_numbers: [{ phone: '+13605550123', kind: 'mobile' }],
+		tags: ['owner'],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  company_name?: string,
+  email_addresses?: string[],
+  first_name?: string,
+  last_name?: string,
+  mailing_address?: string,
+  mailing_city?: string,
+  mailing_state?: string,
+  mailing_zip_code?: string,
+  phone_numbers?: {
+    phone: string,
+    kind?: string
+  }[],
+  tags?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_name` | `string \| null` | No | — |
+| `contact_type` | `string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `custom_fields` | `object[] \| object \| null` | No | — |
+| `emails` | `JsonValue \| null` | No | — |
+| `first_name` | `string \| null` | No | — |
+| `id` | `number \| string \| null` | No | — |
+| `last_name` | `string \| null` | No | — |
+| `link` | `string \| null` | No | — |
+| `mailing_address` | `object \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `phone_numbers` | `JsonValue \| null` | No | — |
+| `tags` | `JsonValue[] \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="custom_fields full type">
+
+```text
+{
+  category?: string | null,
+  created_at?: string | null,
+  data_type?: string | null,
+  key?: string | null,
+  label?: string | null,
+  label_id?: number | string | null,
+  options?: JsonValue[] | null,
+  updated_at?: string | null,
+  value?: string | number | boolean | null
+}[] | {
+  category?: string | null,
+  created_at?: string | null,
+  data_type?: string | null,
+  key?: string | null,
+  label?: string | null,
+  label_id?: number | string | null,
+  options?: JsonValue[] | null,
+  updated_at?: string | null,
+  value?: string | number | boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="mailing_address full type">
+
+```text
+{
+  country?: string | number | boolean | null,
+  created_at?: string | null,
+  full_address?: string | null,
+  id?: number | string | null,
+  line_1?: string | null,
+  line_2?: string | null,
+  line_3?: string | null,
+  line_4?: string | null,
+  locality?: string | null,
+  postal_code?: string | null,
+  region?: string | null,
+  updated_at?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`contacts.list`
+
+List the contacts, and search them by name, email or phone.
+
+**Risk:** `read`
+
+```ts
+await corsair.leadsimple.api.contacts.list({ page: 1, per_page: 25 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | Which page, from 1. |
+| `per_page` | `number` | No | How many on a page, from 1 to 200. LeadSimple takes 25 when you leave it out. |
+| `search` | `string` | No | Filters contacts by name, email, or phone number |
+| `updated_since` | `number` | No | Changed since this Unix time in seconds. |
+| `include_custom_fields` | `boolean` | No | true adds the custom fields. The request takes longer, and a page holds 100 at most. |
+
+
+
+**Output:** `object \| object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data: {
+    company_name?: string | null,
+    contact_type?: string | null,
+    created_at?: string | null,
+    custom_fields?: {
+      category?: string | null,
+      created_at?: string | null,
+      data_type?: string | null,
+      key?: string | null,
+      label?: string | null,
+      label_id?: number | string | null,
+      options?: JsonValue[] | null,
+      updated_at?: string | null,
+      value?: string | number | boolean | null
+    }[] | {
+      category?: string | null,
+      created_at?: string | null,
+      data_type?: string | null,
+      key?: string | null,
+      label?: string | null,
+      label_id?: number | string | null,
+      options?: JsonValue[] | null,
+      updated_at?: string | null,
+      value?: string | number | boolean | null
+    } | null,
+    emails?: JsonValue | null,
+    first_name?: string | null,
+    id?: number | string | null,
+    last_name?: string | null,
+    link?: string | null,
+    mailing_address?: {
+      country?: string | number | boolean | null,
+      created_at?: string | null,
+      full_address?: string | null,
+      id?: number | string | null,
+      line_1?: string | null,
+      line_2?: string | null,
+      line_3?: string | null,
+      line_4?: string | null,
+      locality?: string | null,
+      postal_code?: string | null,
+      region?: string | null,
+      updated_at?: string | null
+    } | null,
+    name?: string | null,
+    phone_numbers?: JsonValue | null,
+    tags?: JsonValue[] | null,
+    updated_at?: string | null
+  }[],
+  meta?: {
+    page_number?: number | string | null,
+    per_page?: number | string | null,
+    total_count?: number | string | null,
+    total_pages?: number | string | null,
+    total_count_exact?: boolean | null
+  } | null
+} | {
+  company_name?: string | null,
+  contact_type?: string | null,
+  created_at?: string | null,
+  custom_fields?: {
+    category?: string | null,
+    created_at?: string | null,
+    data_type?: string | null,
+    key?: string | null,
+    label?: string | null,
+    label_id?: number | string | null,
+    options?: JsonValue[] | null,
+    updated_at?: string | null,
+    value?: string | number | boolean | null
+  }[] | {
+    category?: string | null,
+    created_at?: string | null,
+    data_type?: string | null,
+    key?: string | null,
+    label?: string | null,
+    label_id?: number | string | null,
+    options?: JsonValue[] | null,
+    updated_at?: string | null,
+    value?: string | number | boolean | null
+  } | null,
+  emails?: JsonValue | null,
+  first_name?: string | null,
+  id?: number | string | null,
+  last_name?: string | null,
+  link?: string | null,
+  mailing_address?: {
+    country?: string | number | boolean | null,
+    created_at?: string | null,
+    full_address?: string | null,
+    id?: number | string | null,
+    line_1?: string | null,
+    line_2?: string | null,
+    line_3?: string | null,
+    line_4?: string | null,
+    locality?: string | null,
+    postal_code?: string | null,
+    region?: string | null,
+    updated_at?: string | null
+  } | null,
+  name?: string | null,
+  phone_numbers?: JsonValue | null,
+  tags?: JsonValue[] | null,
+  updated_at?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`contacts.update`
+
+Change a contact. LeadSimple does not say whether emails, phone numbers and tags replace the saved ones, so send all that the contact should have and look at the reply. When LeadSimple is connected to accounting software such as Rentvine, the change can be written there too.
+
+**Risk:** `write`
+
+```ts
+await corsair.leadsimple.api.contacts.update({
+	contact_id: 'c7Yp2L',
+	body: { last_name: 'Rivera-Lopez' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contact_id` | `number \| string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  company_name?: string,
+  email_addresses?: string[],
+  first_name?: string,
+  last_name?: string,
+  mailing_address?: string,
+  mailing_city?: string,
+  mailing_state?: string,
+  mailing_zip_code?: string,
+  phone_numbers?: {
+    phone: string,
+    kind?: string
+  }[],
+  secondary_name?: string,
+  tags?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_name` | `string \| null` | No | — |
+| `contact_type` | `string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `custom_fields` | `object[] \| object \| null` | No | — |
+| `emails` | `JsonValue \| null` | No | — |
+| `first_name` | `string \| null` | No | — |
+| `id` | `number \| string \| null` | No | — |
+| `last_name` | `string \| null` | No | — |
+| `link` | `string \| null` | No | — |
+| `mailing_address` | `object \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `phone_numbers` | `JsonValue \| null` | No | — |
+| `tags` | `JsonValue[] \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="custom_fields full type">
+
+```text
+{
+  category?: string | null,
+  created_at?: string | null,
+  data_type?: string | null,
+  key?: string | null,
+  label?: string | null,
+  label_id?: number | string | null,
+  options?: JsonValue[] | null,
+  updated_at?: string | null,
+  value?: string | number | boolean | null
+}[] | {
+  category?: string | null,
+  created_at?: string | null,
+  data_type?: string | null,
+  key?: string | null,
+  label?: string | null,
+  label_id?: number | string | null,
+  options?: JsonValue[] | null,
+  updated_at?: string | null,
+  value?: string | number | boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="mailing_address full type">
+
+```text
+{
+  country?: string | number | boolean | null,
+  created_at?: string | null,
+  full_address?: string | null,
+  id?: number | string | null,
+  line_1?: string | null,
+  line_2?: string | null,
+  line_3?: string | null,
+  line_4?: string | null,
+  locality?: string | null,
+  postal_code?: string | null,
+  region?: string | null,
+  updated_at?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
