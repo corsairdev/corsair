@@ -261,6 +261,13 @@ it.each(every.filter((c) => c.risk !== 'read' && c.steps?.some(writes)))(
 						(e) => e,
 					);
 					// A status from 400 to 499 would say that nothing was done.
+					// A look that fails after the change is no error where the reply says so: done is false, or the value is left out.
+					if (error || writes(steps[at]!))
+						expect({ at, refuses, error: !!error }).toEqual({
+							at,
+							refuses,
+							error: true,
+						});
 					if (error)
 						expect({
 							at,

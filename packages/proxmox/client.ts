@@ -61,8 +61,8 @@ function refusal(status: number, body: Raw) {
 export async function send(resolved: string, id: Id, args: Loose) {
 	const { baseUrl, username, key } = JSON.parse(resolved);
 	const { name, secret } = token(username, key);
-	const no = (status: number, words: string) =>
-		fault(id, routes[id].method, status, words);
+	const no = (status: number, words: string, wait?: number) =>
+		fault(id, routes[id].method, status, words, { wait });
 	if (!NAME.test(name))
 		throw no(
 			401,
@@ -83,7 +83,8 @@ export async function send(resolved: string, id: Id, args: Loose) {
 		let words: string | undefined;
 		const problem = (code: number, body: Raw): Problem => {
 			status = code;
-			words = refusal(code, body);
+			const found = refusal(code, body);
+			words = secret && found?.includes(secret) ? undefined : found;
 			return { text: words };
 		};
 		try {
@@ -136,6 +137,7 @@ export async function send(resolved: string, id: Id, args: Loose) {
 			throw no(
 				status >= 400 && status < 500 && status !== 408 ? status : 424,
 				`${text ?? 'the server could not be reached'}.${NOTHING}`,
+				error instanceof ApiError ? error.retryAfter : undefined,
 			);
 		}
 	});

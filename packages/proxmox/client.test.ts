@@ -140,6 +140,9 @@ const ct = (vmid: number, name: string, more: object = {}) => ({
 const BACKUP = 'local:backup/vzdump-qemu-101-2026_12_01-03_00_00.vma.zst';
 const V = { vmid: 101 };
 
+/** A removal that waits, and takes the disk itself with it. */
+const FORCED = 'forced';
+
 beforeEach(() => {
 	calls = [];
 	tasks = [];
@@ -268,7 +271,7 @@ function guestRoute(
 		...Object.fromEntries(
 			Object.entries(guest.pending).map(([key, value]) => [
 				key,
-				value ?? undefined,
+				value === FORCED ? undefined : (value ?? undefined),
 			]),
 		),
 		digest: 'd1',
@@ -291,7 +294,9 @@ function guestRoute(
 					value: config[key],
 					...(guest.pending[key] === null
 						? { delete: 1 }
-						: { pending: guest.pending[key] }),
+						: guest.pending[key] === FORCED
+							? { delete: 2 }
+							: { pending: guest.pending[key] }),
 				}),
 			),
 		);
@@ -757,17 +762,36 @@ describe('tasks', () => {
 		await unclear('guests.start', V, 'does not say how task UPID:');
 	});
 
+	it('says how long to wait when a look before a change was refused for now', async () => {
+		first = () =>
+			new Response('', { status: 429, headers: { 'Retry-After': '90' } });
+		expect(await failure('guests.start', V)).toMatchObject({
+			status: 429,
+			retryAfter: 90_000,
+			message: expect.stringContaining('Nothing was changed'),
+		});
+		expect(wrote()).toEqual([]);
+	});
+
+	it('repeats no refusal that has the secret of the token in it', async () => {
+		first = () => no(403, `no such token ${SECRET}`);
+		expect((await failure('nodes.list')).message).toContain('nodes.list');
+		await refused('guests.start', V, 'Nothing was changed', 403);
+	});
+
 	it('gives no list that has holes', async () => {
-		first = (at) =>
-			at === 'GET /nodes/pve1/tasks'
-				? reply([null])
-				: at === 'GET /cluster/resources'
-					? reply([...Object.values(all), 7])
-					: undefined;
-		for (const id of ['tasks.list', 'guests.list'] as const)
-			expect((await failure(id)).message).toContain(
-				'the list could not be read',
-			);
+		for (const hole of [null, [], 7]) {
+			first = (at) =>
+				at === 'GET /nodes/pve1/tasks'
+					? reply([hole])
+					: at === 'GET /cluster/resources'
+						? reply([...Object.values(all), hole])
+						: undefined;
+			for (const id of ['tasks.list', 'guests.list'] as const)
+				expect((await failure(id)).message).toContain(
+					'the list could not be read',
+				);
+		}
 	});
 
 	it('does not wait for ever', async () => {
@@ -1060,6 +1084,19 @@ describe('settings', () => {
 		expect(all[100]!.pending).toEqual({});
 	});
 
+	it('names the task that is still taking a change back', async () => {
+		apply = stiff;
+		first = (at) =>
+			/:qmconfig:.*status$/.test(decodeURIComponent(at)) && wrote().length > 1
+				? reply({ status: 'running', type: 'qmconfig', node: 'pve1' })
+				: undefined;
+		await unclear(
+			'guests.setNetwork',
+			{ vmid: 100, bridge: 'vmbr0' },
+			'is still taking the change back. tasks.get shows how task UPID:pve1:',
+		);
+	});
+
 	it('puts back what waited before', async () => {
 		apply = stiff;
 		Object.assign(all[100]!.config, { tags: 'old', onboot: '1' });
@@ -1074,6 +1111,33 @@ describe('settings', () => {
 			body: { cores: '4', revert: 'memory', delete: 'tags', digest: 'd1' },
 		});
 		expect(all[100]!.pending).toEqual({ cores: '4', tags: null, onboot: '0' });
+	});
+
+	it('does not ask again for a removal by force, and says so', async () => {
+		apply = stiff;
+		Object.assign(all[100]!.pending, { tags: FORCED });
+		await unclear(
+			'guests.updateSettings',
+			{ vmid: 100, tags: ['new'] },
+			'what waited for tags before does not wait any more, after the server said no',
+		);
+		expect(wrote()[1]).toEqual({
+			at: LATE,
+			body: { revert: 'tags', digest: 'd1' },
+		});
+	});
+
+	it('does not say that something waits when somebody else took it out', async () => {
+		all[100]!.pending = { cores: '4' };
+		apply = (guest) => {
+			guest.pending = {};
+			return 'hotplug problem';
+		};
+		await unclear(
+			'guests.updateSettings',
+			{ vmid: 100, cores: 2 },
+			'what waited for cores before does not wait any more',
+		);
 	});
 
 	it('says what it could not take back, and leaves alone what somebody else has set', async () => {
@@ -1270,6 +1334,15 @@ describe('making, copying and deleting', () => {
 			(await run('vms.create', { ...NEW, vmid: 106, disk_gb: 8, start: true }))
 				.note,
 		).toContain('It started, and does not run any more');
+		first = (at) => {
+			if (at.endsWith('/107/status/current'))
+				throw new TypeError('fetch failed');
+			return undefined;
+		};
+		expect(
+			(await run('vms.create', { ...NEW, vmid: 107, disk_gb: 8, start: true }))
+				.note,
+		).toBe('It started. guests.get shows whether it runs');
 	});
 
 	it('leaves the original alone while it is copied', async () => {
@@ -1822,6 +1895,31 @@ describe('backups', () => {
 		expect(
 			(await run('backupJobs.create', { ...J, vmids: [101] })).changed,
 		).toBe(true);
+		// Only a node that has guests of the job needs the storage.
+		all[108] = vm(108, 'far', { node: 'pve4' });
+		expect(
+			(await run('backupJobs.create', { ...J, vmids: [101] })).changed,
+		).toBe(true);
+		expect(
+			(
+				await run('backupJobs.create', {
+					...J,
+					all_guests: true,
+					except_vmids: [108],
+				})
+			).changed,
+		).toBe(true);
+		const before = wrote().length;
+		await refused(
+			'backupJobs.create',
+			{ ...J, all_guests: true },
+			'pve4 has no storage of this name that this token may see, and the job covers guest 108 there',
+			400,
+			before,
+		);
+		all = Object.fromEntries(
+			Object.entries(all).filter(([vmid]) => vmid !== '108'),
+		);
 		expect(
 			await run('backupJobs.update', { ...K, node: 'pve2' }),
 		).toMatchObject({ node: 'pve2', changed: true });

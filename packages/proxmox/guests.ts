@@ -294,13 +294,15 @@ const SECRET = 'cipassword';
 /** What waits for the next start for one setting. */
 const queued = (waits: Loose[], name: string) => {
 	const one = waits.find(({ key }) => key === name);
-	return JSON.stringify(one && [one.pending, Number(one.delete) > 0]);
+	return JSON.stringify(one && [one.pending, Number(one.delete) || 0]);
 };
-/** The request that puts back what waited before. */
+/** The request that puts back what waited before. A removal by force deletes the disk itself, so nobody but the person who wanted it asks for that again. */
 function undo(names: string[], waited: Loose[]): Loose | undefined {
 	const before = (name: string) => waited.find(({ key }) => key === name);
-	const fresh = names.filter((name) => !before(name));
-	const gone = names.filter((name) => Number(before(name)?.delete) > 0);
+	const fresh = names.filter(
+		(name) => !before(name) || Number(before(name)!.delete) > 1,
+	);
+	const gone = names.filter((name) => Number(before(name)?.delete) === 1);
 	const old = names.filter(
 		(name) => before(name)?.pending !== undefined && name !== SECRET,
 	);
@@ -344,31 +346,47 @@ export async function configure(
 		if (OLD.test(reason)) return tools.kept(reason);
 		const other = async () => {
 			const waits = await tools.again(() => tools.pending(guest));
-			return Object.keys(values).filter(
-				(name) => queued(waits, name) !== queued(waited, name),
-			);
+			return Object.keys(values)
+				.filter((name) => queued(waits, name) !== queued(waited, name))
+				.map((name) => ({
+					name,
+					waits: waits.some(({ key }) => key === name),
+				}));
 		};
 		const now = await tools.again(look);
 		// What somebody else has put there in the meantime is not touched.
 		const back = undo(
-			(await other()).filter(
-				(name) =>
-					name === SECRET || isSo(now) || has(now, { [name]: values[name] }),
-			),
+			(await other())
+				.map(({ name }) => name)
+				.filter(
+					(name) =>
+						name === SECRET || isSo(now) || has(now, { [name]: values[name] }),
+				),
 			waited,
 		);
 		if (back) {
 			const body = { ...back, digest: now.digest };
 			// How this went can be seen afterwards.
-			await (guest.kind === 'vm'
-				? tools.run('POST', path, body)
-				: tools.direct('PUT', path, body, async () => tools.unsure(reason))
-			).catch(() => undefined);
+			if (guest.kind === 'vm') {
+				const task = await tools.run('POST', path, body).catch(() => undefined);
+				if (task && !task.done)
+					tools.unsure(
+						`the server said no, and is still taking the change back. tasks.get shows how task ${task.task_id} ends`,
+					);
+			} else
+				await tools
+					.direct('PUT', path, body, async () => tools.unsure(reason))
+					.catch(() => undefined);
 		}
 		const left = await other();
+		const still = left.filter((one) => one.waits);
+		if (still.length)
+			tools.unsure(
+				`${still.map(({ name }) => name).join(', ')} still waits for the next start of the guest, after the server said no: ${reason}`,
+			);
 		if (left.length)
 			tools.unsure(
-				`${left.join(', ')} still waits for the next start of the guest, after the server said no: ${reason}`,
+				`what waited for ${left.map(({ name }) => name).join(', ')} before does not wait any more, after the server said no: ${reason}`,
 			);
 		// The server never shows a password, so nobody can see which one it has now.
 		if (values[SECRET] !== undefined && config[SECRET] !== undefined)
@@ -385,7 +403,7 @@ export async function configure(
 		const task = await tools.run('POST', path, body, failed);
 		if (!task.done)
 			return tools.unsure(
-				`it takes long. tasks.get shows how task ${task.task_id} ends`,
+				`it takes long. tasks.get shows how task ${task.task_id} ends, and guests.getConfig what waits for the next start then`,
 			);
 	} else await tools.direct('PUT', path, body, failed);
 	const after = await tools.again(look);
@@ -1011,8 +1029,11 @@ const POINTS: Record<string, [string, (value: Raw) => Raw]> = {
 	swaptotal: ['swap_total_bytes', whole],
 };
 /** Values over time. Points at which nothing was measured are left out. */
-export const metrics = (rows: Loose[]) =>
-	thin(rows.filter((one) => Object.keys(one).length > 1)).map((one) => ({
+export const metrics = (rows: Loose[], highest: Raw) =>
+	thin(
+		rows.filter((one) => Object.keys(one).length > 1),
+		highest === true,
+	).map((one) => ({
 		at: time(one.time),
 		...Object.fromEntries(
 			Object.entries(one)
@@ -1151,6 +1172,7 @@ export async function guests(id: Id, args: Loose, tools: Tools): Promise<Raw> {
 						timeframe: args.period,
 						cf: args.highest ? 'MAX' : 'AVERAGE',
 					}),
+					args.highest,
 				),
 			};
 		}

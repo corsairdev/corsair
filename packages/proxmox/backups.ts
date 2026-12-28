@@ -423,23 +423,47 @@ export async function jobs(id: Id, args: Loose, tools: Tools): Promise<Raw> {
 		// Without a node, a job runs on all of them, each with its own storage of this name.
 		const node =
 			(args.node === undefined ? before.node : args.node) ?? undefined;
-		const storage = args.storage ?? before.storage;
-		if (
-			storage !== undefined &&
+		const name = args.storage ?? before.storage;
+		const there =
+			name !== undefined &&
 			(args.storage !== undefined || args.node !== undefined)
-		)
-			await tools.storage(storage, node, 'backup', node === undefined);
-		const known = new Set(
-			(args.vmids ?? args.except_vmids) === undefined
-				? []
-				: (await tools.guests()).map(({ vmid }) => Number(vmid)),
-		);
-		const missing = strings(args.vmids ?? args.except_vmids)
+				? (await tools.storage(name, node, 'backup', node === undefined)).nodes
+				: undefined;
+		const listed = args.vmids ?? args.except_vmids;
+		const guests =
+			listed !== undefined || (there && node === undefined)
+				? await tools.guests()
+				: [];
+		const known = new Set(guests.map(({ vmid }) => Number(vmid)));
+		const missing = strings(listed)
 			.map(Number)
 			.find((vmid) => !known.has(vmid));
 		if (missing !== undefined)
 			tools.stop(
 				`there is no virtual machine or container ${missing} that this token may see`,
+			);
+		if (!there || node !== undefined) return;
+		// Each node saves its own guests, so each one that has some of this job needs the storage.
+		const which: Loose = [
+			args.vmids,
+			args.except_vmids,
+			args.pool,
+			args.all_guests,
+		].some((one) => one !== undefined)
+			? args
+			: job(before);
+		const [only, except] = [strings(which.vmids), strings(which.except_vmids)];
+		const lost = guests.find(
+			(one) =>
+				!there.includes(one.node) &&
+				(only.length
+					? only.includes(String(one.vmid))
+					: !except.includes(String(one.vmid)) &&
+						(!which.pool || one.pool === which.pool)),
+		);
+		if (lost)
+			tools.stop(
+				`${lost.node} has no storage of this name that this token may see, and the job covers guest ${lost.vmid} there. Choose another storage, or say which node`,
 			);
 	};
 	if (id === 'backupJobs.create') {

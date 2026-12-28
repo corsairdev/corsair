@@ -530,8 +530,8 @@ export const rule = (one: Loose): Loose => ({
 	comment: one.comment,
 });
 
-/** At most so many points, each with the middle of what it stands for. */
-export function thin(rows: Loose[], most = 100) {
+/** At most so many points, each with the middle of what it stands for, or with the highest value. */
+export function thin(rows: Loose[], highest = false, most = 100) {
 	const size = Math.ceil(rows.length / most) || 1;
 	return Array.from({ length: Math.ceil(rows.length / size) }, (_, place) => {
 		const some = rows.slice(place * size, (place + 1) * size);
@@ -547,9 +547,11 @@ export function thin(rows: Loose[], most = 100) {
 					name,
 					name === 'time'
 						? some[0]?.time
-						: values.length
-							? values.reduce((sum, value) => sum + value, 0) / values.length
-							: undefined,
+						: !values.length
+							? undefined
+							: highest
+								? Math.max(...values)
+								: values.reduce((sum, value) => sum + value, 0) / values.length,
 				];
 			}),
 		) as Loose;

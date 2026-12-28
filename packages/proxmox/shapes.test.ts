@@ -342,6 +342,15 @@ describe('tasks, numbers and logs', () => {
 		expect(all[0]).toEqual({ time: 0, cpu: 4.5, mem: 1 });
 		expect(thin([])).toEqual([]);
 	});
+	it('keeps the highest of many points when that is wanted', () => {
+		const rows = Array.from({ length: 101 }, (_, place) => ({
+			time: place,
+			cpu: place % 2,
+			mem: undefined,
+		}));
+		expect(thin(rows, true)[0]).toEqual({ time: 0, cpu: 1, mem: undefined });
+		expect(thin(rows)[0]).toMatchObject({ cpu: 0.5 });
+	});
 
 	it.each([
 		[

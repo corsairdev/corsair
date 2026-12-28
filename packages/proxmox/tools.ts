@@ -36,7 +36,8 @@ export const place = (name: Raw) => {
 
 /** The entries of a list. One that is no record means that the list cannot be trusted. */
 export const entries = (found: Raw) =>
-	Array.isArray(found) && found.every((one) => one && typeof one === 'object')
+	Array.isArray(found) &&
+	found.every((one) => one && typeof one === 'object' && !Array.isArray(one))
 		? list(found)
 		: undefined;
 
@@ -396,6 +397,8 @@ export class Tools {
 				note: `It was made, but it did not start${reason ? `: ${reason}` : ''}. tasks.list with this vmid shows more`,
 			};
 		if (state && status === 'running') return { status };
+		if (state && status === undefined)
+			return { status, note: 'It started. guests.get shows whether it runs' };
 		if (state)
 			return {
 				status,
@@ -524,7 +527,7 @@ export class Tools {
 		node?: Raw,
 		content?: string,
 		everywhere = false,
-	): Promise<{ storage: string; node: string; shared: boolean }> {
+	): Promise<{ storage: string; node: string; shared: boolean; nodes: Raw[] }> {
 		const all = (
 			await this.rows('/cluster/resources', { type: 'storage' })
 		).filter(
@@ -545,7 +548,12 @@ export class Tools {
 		const shared = Number(first.shared) === 1;
 		if (up.length > 1 && !shared && !everywhere)
 			this.stop('each node has a storage of this name. Say which node');
-		return { storage: String(name), node: String(first.node), shared };
+		return {
+			storage: String(name),
+			node: String(first.node),
+			shared,
+			nodes: all.map((one) => one.node),
+		};
 	}
 }
 

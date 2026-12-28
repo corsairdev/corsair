@@ -305,6 +305,7 @@ export async function nodes(id: Id, args: Loose, tools: Tools): Promise<Raw> {
 						timeframe: args.period,
 						cf: args.highest ? 'MAX' : 'AVERAGE',
 					}),
+					args.highest,
 				),
 			};
 		case 'nodes.listDisks':
