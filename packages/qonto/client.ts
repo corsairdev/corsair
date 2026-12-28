@@ -6,14 +6,16 @@ import {
 	at,
 	bodyFor,
 	checksPayees,
-	keepKey,
+	LOOK,
 	newPayee,
 	newPayeesOf,
+	nextStep,
 	payeesOf,
 	problemWith,
 	reasonToStop,
 	sameIban,
 	sameName,
+	unsure,
 	usedKey,
 } from './guards';
 
@@ -131,8 +133,6 @@ const hint = (
 			(route.scope ?? 'for this') +
 			'. Add it to your Qonto app and to extraScopes, and connect again. Corsair Cloud does not ask for scopes that move money or change cards, accounts and members at first'
 		);
-	if (status === 412 && args.sca_session_token !== undefined)
-		return 'The confirmation has run out or is not valid, so nothing was done. Start again: send the same request without sca_session_token, and with the same idempotency_key when it has one';
 	return;
 };
 
@@ -296,10 +296,7 @@ export async function send(
 		if (content !== undefined) body = JSON.stringify(content);
 		if (route.method !== 'GET') headers.set('Content-Type', 'application/json');
 	}
-	const warning =
-		route.riskLevel === 'read'
-			? ''
-			: ' Check the outcome before retrying.' + keepKey(route.headers);
+	const warning = route.riskLevel === 'read' ? '' : unsure(id, route.headers);
 	let response: Response;
 	try {
 		response = await fetch(url, {
@@ -326,8 +323,9 @@ export async function send(
 			throw new Error(
 				'Qonto ' +
 					id +
-					' reply is over 32 MB, which is more than this can read.' +
-					warning,
+					(warning
+						? ' reply is over 32 MB.' + warning
+						: ' reply is over 32 MB, which is more than this can read.'),
 			);
 		bytes = Buffer.alloc(0);
 	}
@@ -378,12 +376,8 @@ export async function send(
 	const refused = response.ok && saysNo(value, route.empty);
 	if (!response.ok || refused) {
 		const status = refused ? innerStatus(value) : response.status;
-		const message =
-			'Qonto ' +
-			id +
-			' failed with ' +
-			status +
-			'. ' +
+		const reason = () =>
+			' ' +
 			(hint(value, id, route, args, status) ??
 				reasons[status] ??
 				(status >= 500 ? 'Service unavailable' : 'Request refused')) +
@@ -391,6 +385,13 @@ export async function send(
 			refusedFields(value) +
 			'.' +
 			(status >= 500 || status === 408 ? warning : '');
+		const message =
+			'Qonto ' +
+			id +
+			' failed with ' +
+			status +
+			'.' +
+			(nextStep(status, id, route.headers, args) || reason());
 		throw new ApiError(
 			{ method: route.method, url: id },
 			// The body is what reaches the caller, so it holds our own sentence.
@@ -543,7 +544,7 @@ export async function sendAuthorized(ctx: Caller, id: Id, args: Fields) {
 		// An IBAN that is hidden or missing can't be compared.
 		unread = typeof iban !== 'string' || /[*•]|X{4}/.test(iban);
 		if (!unread && !sameIban(iban, payee.iban))
-			problem = usedKey('the IBAN of the payee', 'sepaTransfers.list');
+			problem = usedKey('the IBAN of the payee', LOOK[id] ?? 'requests.list');
 	}
 	if (!problem)
 		return unread

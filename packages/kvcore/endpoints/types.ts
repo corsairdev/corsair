@@ -51,7 +51,7 @@ const stamp = z
 	.string()
 	.regex(/^\d{4}-\d\d-\d\d( ([01]\d|2[0-3]):[0-5]\d:[0-5]\d)?$/)
 	.refine(exists, 'Use a date that exists')
-	.describe('YYYY-MM-DD or YYYY-MM-DD HH:MM:SS, in UTC.');
+	.describe('YYYY-MM-DD or YYYY-MM-DD HH:MM:SS.');
 const seconds = z
 	.number()
 	.int()
@@ -413,7 +413,7 @@ const contactsCreateLeadInput = z.strictObject({
 			.optional(),
 		tcpa_optin_date: stamp
 			.describe(
-				'When the contact agreed to automated texts, in UTC. Send it only when they did.',
+				'When the contact agreed to automated texts. Send it only when they did.',
 			)
 			.optional(),
 		avg_price: z
@@ -687,7 +687,7 @@ const contactsUpdateSettingsInput = z.strictObject({
 			.optional(),
 		tcpa_optin_date: stamp
 			.describe(
-				'When the contact agreed to automated texts, in UTC. Send it only when they did.',
+				'When the contact agreed to automated texts. Send it only when they did.',
 			)
 			.optional(),
 		is_private: flag
@@ -2145,12 +2145,12 @@ const usersSetVacationInput = z.strictObject({
 		vacation_start_date: stamp
 			.optional()
 			.describe(
-				'Set start date of vacation (YYYY-MM-DD HH:MM:SS). If vacation is set to 0, default is null. If vacation is set to 1, default is current date/time. If future start date is specified, vacation status will be set to 0 until date specified.',
+				'Set start date of vacation (YYYY-MM-DD HH:MM:SS). If vacation is set to 0, default is null. If vacation is set to 1, default is current date/time. If future start date is specified, vacation status will be set to 0 until date specified. BoldTrail does not say in which time zone.',
 			),
 		vacation_end_date: stamp
 			.optional()
 			.describe(
-				'When the vacation period should end (YYYY-MM-DD HH:MM:SS). If omitted then user will be on vacation indefinitely until `vacation` is explicitly set to 0.',
+				'When the vacation period should end (YYYY-MM-DD HH:MM:SS). If omitted then user will be on vacation indefinitely until `vacation` is explicitly set to 0. BoldTrail does not say in which time zone.',
 			),
 	}),
 	child_account_id: childAccount,

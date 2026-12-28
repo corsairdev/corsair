@@ -79,6 +79,101 @@ it('lets an opt-out through when the saved permissions cannot be read', async ()
 	});
 	expect(body(spy)).toEqual({ ...opted, skip_new_notification: true });
 });
+const opted = { text_on: 0, email_optin: 0, phone_on: 0 } as const;
+const unread: [string, () => Promise<Response>, number | null][] = [
+	['a 500', async () => Response.json({}, { status: 500 }), 500],
+	[
+		'a 429',
+		async () =>
+			Response.json({}, { status: 429, headers: { 'Retry-After': '7' } }),
+		429,
+	],
+	['a lost connection', () => Promise.reject(new Error('private')), null],
+	['a page', async () => new Response('<html>'), null],
+];
+it.each(unread)(
+	'lets an opt-out of everything through when the look-up ends in %s',
+	async (_, read) => {
+		const spy = mock()
+			.mockClear()
+			.mockImplementationOnce(read)
+			.mockResolvedValueOnce(Response.json({ ...after, ...opted }));
+		await expect(
+			endpoints.contacts.updateSettings(ctx, {
+				contact_id: 123,
+				body: { ...opted, skip_new_notification: true },
+			}),
+		).resolves.toMatchObject(opted);
+		expect(spy.mock.calls.map(([, init]) => init?.method)).toEqual([
+			'GET',
+			'PUT',
+		]);
+		expect(body(spy)).toEqual({ ...opted, skip_new_notification: true });
+	},
+);
+it.each([
+	...unread,
+	[
+		'odd fields',
+		async () => Response.json({ id: 123, text_on: 'yes' }),
+		null,
+	] as (typeof unread)[number],
+])(
+	'says how to opt out anyway when the look-up ends in %s',
+	async (_, read, status) => {
+		const change = (settings: object) =>
+			endpoints.contacts
+				.updateSettings(ctx, {
+					contact_id: 123,
+					body: { ...settings, skip_new_notification: true },
+				})
+				.then(
+					() => Promise.reject(new Error('not refused')),
+					(
+						error: Error & {
+							status?: number;
+							retryAfter?: number;
+							body?: object;
+						},
+					) => error,
+				);
+		const spy = mock().mockClear().mockImplementation(read);
+		const error = await change({ text_on: 0 });
+		expect(error.message).toMatch(
+			/ Nothing was changed\. Set text_on, email_optin and phone_on to 0 to opt out anyway\.$/,
+		);
+		expect(error.message).not.toContain('private');
+		expect(error.status ?? null).toBe(status);
+		if (status) expect(error.body).toEqual({ message: error.message });
+		if (status === 429) expect(error.retryAfter).toBeGreaterThan(0);
+		// Naming all three is not enough: with one of them on it is no opt-out.
+		for (const on of ['text_on', 'email_optin', 'phone_on'])
+			expect((await change({ ...opted, [on]: 1 })).message).toContain(
+				'Nothing was changed. Set text_on',
+			);
+		expect(
+			(await change({ text_on: 1, email_optin: 1, phone_on: true })).message,
+		).toMatch(/ Nothing was changed\.$/);
+		// A change that is no opt-out gets no such advice.
+		expect((await change({ status: 4 })).message).toMatch(
+			/ Nothing was changed\.$/,
+		);
+		expect(spy.mock.calls.every(([, init]) => init?.method === 'GET')).toBe(
+			true,
+		);
+	},
+);
+it('takes false for off in an opt-out', async () => {
+	const off = { text_on: false, email_optin: false, phone_on: false };
+	const spy = mock()
+		.mockResolvedValueOnce(Response.json({}, { status: 500 }))
+		.mockResolvedValueOnce(Response.json({ ...after, ...opted }));
+	await endpoints.contacts.updateSettings(ctx, {
+		contact_id: 123,
+		body: { ...off, skip_new_notification: true },
+	});
+	expect(spy).toHaveBeenCalledTimes(2);
+});
 it('works in the child account for the read and for the change', async () => {
 	const spy = mock()
 		.mockResolvedValueOnce(Response.json(saved))
@@ -247,10 +342,6 @@ it('takes a vacation that starts later for saved, by its dates', async () => {
 	};
 	const later = { vacation_start_date: day(10), vacation_end_date: day(20) };
 	const now = { vacation_start_date: day(-10), vacation_end_date: day(20) };
-	const today = {
-		vacation_start_date: day(0) + ' 00:00:00',
-		vacation_end_date: day(2),
-	};
 	await expect(set(later, later)).resolves.toMatchObject({ vacation: 0 });
 	await expect(set(now, { ...now, vacation: 1 })).resolves.toMatchObject({
 		vacation: 1,
@@ -265,11 +356,38 @@ it('takes a vacation that starts later for saved, by its dates', async () => {
 		[later, {}],
 		[later, { ...later, vacation_end_date: day(30) }],
 		[now, now],
-		[today, today],
 		[{}, {}],
 		[{ vacation: 0 }, { vacation: 1 }],
 	] as const)
 		await expect(set(asked, saved)).rejects.toThrow('shows another vacation');
+});
+it('leaves the switch open within a day of the start or the end, because no time zone is named', async () => {
+	const at = (hours: number) =>
+		new Date(Date.now() + hours * 3_600_000)
+			.toISOString()
+			.slice(0, 19)
+			.replace('T', ' ');
+	for (const [start, end] of [
+		[-1, 48],
+		[-14, 48],
+		[1, 48],
+		[-48, 1],
+		[-48, 14],
+	] as const) {
+		const dates = {
+			vacation_start_date: at(start),
+			vacation_end_date: at(end),
+		};
+		for (const vacation of [0, 1]) {
+			mock().mockResolvedValueOnce(Response.json({ vacation, ...dates }));
+			await expect(
+				endpoints.users.setVacation(ctx, {
+					user_id: 1,
+					body: { vacation: 1, ...dates },
+				}),
+			).resolves.toMatchObject({ vacation });
+		}
+	}
 });
 it('keeps what the plain operations leave out', () => {
 	expect(routes['contacts.create'].riskLevel).toBe('write');

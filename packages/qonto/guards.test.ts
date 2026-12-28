@@ -17,9 +17,11 @@ const cases: Case[] = JSON.parse(
 );
 const find = (id: string) => structuredClone(cases.find((c) => c.id === id)!);
 const mock = () => jest.spyOn(globalThis, 'fetch');
-function run(id: string, args: object, replies: Unchecked[]) {
-	const spy = mock().mockReset();
-	for (const body of replies) spy.mockResolvedValueOnce(Response.json(body));
+/** Without replies it leaves the mock as it is. */
+function run(id: string, args: object, replies?: Unchecked[]) {
+	if (replies) mock().mockReset();
+	for (const body of replies ?? [])
+		mock().mockResolvedValueOnce(Response.json(body));
 	const [group, action] = id.split('.') as [string, string];
 	// The fixture names the operation, so its input type is only known at run time. The
 	// tree and this record don't overlap for TypeScript, which is why it goes over unknown.
@@ -645,6 +647,14 @@ it.each(Object.keys(full))(
 		);
 	},
 );
+/** Says first where to look, and arrives whole where an error is cut. */
+function expectEarlier(id: string, { message }: Error) {
+	expect(message).toMatch(
+		/^Qonto [\w.]+: look at (the terminal|\w+\.\w+) before you repeat this\. The reply fits an earlier request with this idempotency_key, .+ differs\.$/,
+	);
+	expect(message).toContain('Qonto ' + id + ':');
+	expect([message, message.length <= 200]).toEqual([message, true]);
+}
 it.each(changed)(
 	'%s does not take the reply to an earlier request: %s',
 	async (id, path, value) => {
@@ -653,8 +663,7 @@ it.each(changed)(
 		const error = await failed(run(id, c.args, [...looks(c), c.response]));
 		// With a 4xx the core would take it for a call that never ran, and give the approval back.
 		expect(error).not.toHaveProperty('status');
-		expect(error.message).toContain('does not belong to this request');
-		expect(error.message).toContain('do not send this again before that');
+		expectEarlier(id, error);
 		expect(error.message).not.toMatch(/new (idempotency_)?key/);
 	},
 );
@@ -809,7 +818,7 @@ it('compares the two fields that only a flash card has', async () => {
 		expect(
 			(await failed(run(c.id, args, [{ card: { ...made.card, ...other } }])))
 				.message,
-		).toContain('does not belong');
+		).toContain('fits an earlier request');
 });
 it('knows every operation with a key', () => {
 	const keyed = cases
@@ -909,7 +918,7 @@ it('takes no transfer without an ID for a payment', async () => {
 	])
 		expect(
 			(await failed(run(c.id, c.args, [...looks(c), body]))).message,
-		).toContain('Check the outcome before retrying');
+		).toContain(ADVICE);
 });
 it('keeps the status of what Qonto refused, because nothing ran then', async () => {
 	const c = find('sepaTransfers.create');
@@ -1014,6 +1023,11 @@ it('compares a new payee by name before and by IBAN after the transfer', async (
 		);
 		expect(error).not.toHaveProperty('status');
 		expect(error.message).toContain('the IBAN of the payee differs');
+		expectEarlier(id, error);
+		// A standing order that starts later is not in the list of transfers.
+		expect(error.message).toContain(
+			': look at ' + id.replace('create', 'list') + ' before',
+		);
 		expect(error.message).not.toMatch(/DE89|FR76/);
 		// The money is on its way, so a payee that can't be read is a warning and no failure.
 		for (const unread of [{}, saved('FRXXXXXXXXXXXXXXXXXXXXXXXXX')])
@@ -1054,6 +1068,139 @@ it('takes the first reply when the same request is repeated, and never asks for 
 	expect(docs).toContain('Keep the same one to repeat a payment');
 	expect(docs).not.toMatch(/new key for each request|use-a-new-one/);
 });
+const advice = (look: string) =>
+	' It may be done' +
+	look +
+	'. Repeat it only with the same idempotency_key, within 30 minutes.';
+const ADVICE = advice(', so look at the list first');
+const LOOKS: Record<string, string> = {
+	'terminals.createPayment': ', so look at the terminal first',
+	'transactions.uploadAttachment': ', so look at its attachments first',
+	'attachments.upload': '',
+};
+const pdf = {
+	file: {
+		base64: 'JVBERi0xLjQ=',
+		filename: 'a.pdf',
+		contentType: 'application/pdf',
+	},
+	idempotency_key: 'k-1',
+};
+const keyed: Case[] = [
+	...cases.filter((c) => 'idempotency_key' in c.args),
+	{ id: 'attachments.upload', args: pdf, response: { id: 'a1' } },
+	{
+		id: 'transactions.uploadAttachment',
+		args: { ...pdf, id: 't1' },
+		response: {},
+	},
+];
+/** More than 32 MB, from one small piece. */
+const huge = () => {
+	const piece = new Uint8Array(4 * 1024 * 1024);
+	let left = 9;
+	return new Response(
+		new ReadableStream({
+			pull: (stream) => (left-- ? stream.enqueue(piece) : stream.close()),
+		}),
+	);
+};
+it('has a key for these operations', () => {
+	expect(keyed.length).toBe(Object.keys(full).length + 2);
+	expect(keyed.length).toBe(14);
+});
+it.each(keyed)(
+	'$id keeps the advice about the key whole where an error is cut or searched for secrets',
+	async ({ id, args, before }) => {
+		const code = { errors: [{ code: 'internal_error', detail: 'private' }] };
+		for (const [last, text] of [
+			[async () => Response.json(code, { status: 500 }), ' failed with 500.'],
+			[async () => Response.json(code, { status: 408 }), ' failed with 408.'],
+			[() => Promise.reject(new Error('private')), ' connection failed.'],
+			[async () => huge(), ' reply is over 32 MB.'],
+			[async () => new Response('<html>'), ", but its reply couldn't be read."],
+			[
+				async () => Response.json({ status: 'rejected' }),
+				id === 'attachments.upload'
+					? ', but its reply was unexpected.'
+					: ' in a way it does not document.',
+			],
+		] as [() => Promise<Response>, string][]) {
+			const spy = mock().mockReset();
+			for (const look of before ?? [])
+				spy.mockResolvedValueOnce(Response.json(look.response));
+			spy.mockImplementationOnce(last);
+			const { message, body } = await failed(run(id, args));
+			expect(message).toContain(id + text);
+			expect(
+				message.endsWith(
+					text + advice(LOOKS[id] ?? ', so look at the list first'),
+				),
+			).toBe(true);
+			expect(message.length).toBeLessThanOrEqual(200);
+			expect(message).not.toMatch(/(key|token)["']?\s*[:=]|private/i);
+			if (body) expect(body).toEqual({ message });
+		}
+	},
+);
+it('keeps it whole too when one field of the reply is not what the reference shows', async () => {
+	/** Every field of a reply, down to the last one. */
+	const leaves = (node: Unchecked, path = ''): string[] =>
+		node && typeof node === 'object'
+			? Object.entries(node).flatMap(([name, item]) =>
+					leaves(item, path ? path + '.' + name : name),
+				)
+			: [path];
+	const odd: Record<string, number> = {};
+	const earlier = new Set<string>();
+	for (const c of keyed.filter(({ id }) => full[id])) {
+		for (const [args, response] of [[c.args, c.response], full[c.id]!] as const)
+			for (const path of leaves(response)) {
+				const reply = structuredClone(response);
+				put(reply, path, { odd: ['x'] });
+				const error = await run(c.id, args, [...looks(c), reply]).then(
+					() => undefined,
+					(e: Error) => e,
+				);
+				if (error?.message.includes('fits an earlier request')) {
+					expectEarlier(c.id, error);
+					earlier.add(c.id);
+				}
+				if (!error?.message.includes(', odd reply at ')) continue;
+				odd[c.id] = (odd[c.id] ?? 0) + 1;
+				expect(
+					error.message.endsWith(
+						'.' + advice(LOOKS[c.id] ?? ', so look at the list first'),
+					),
+				).toBe(true);
+				expect([path, error.message.length <= 200]).toEqual([path, true]);
+			}
+	}
+	// The two uploads answer with an ID or with nothing.
+	expect(Object.keys(odd).sort()).toEqual(Object.keys(full).sort());
+	expect([...earlier].sort()).toEqual(Object.keys(full).sort());
+});
+it('says that a key works for 30 minutes only, where the call is approved', () => {
+	const text = (id: string) =>
+		endpointMeta[id as keyof typeof endpointMeta].description;
+	for (const id of Object.keys(full))
+		expect(text(id)).toMatch(
+			id === 'terminals.createPayment'
+				? /After that the same key pays again\. No operation lists the payments of a terminal.+ look at the terminal or in the Qonto app first\./
+				: /first reply for 30 minutes\. After that the same key (pays|does it) again, so look at \w+\.\w+ first\./,
+		);
+	expect(text('transactions.uploadAttachment')).toContain(
+		'look at transactions.listAttachments',
+	);
+	expect(text('attachments.upload')).toContain(
+		'attachments.get shows its file. A lost reply leaves no ID',
+	);
+	// Every list that a text names is an operation.
+	const named = Object.keys(full).flatMap(
+		(id) => /so look at (\w+\.\w+) first/.exec(text(id))?.[1] ?? [],
+	);
+	expect(named.filter((name) => !(name in endpointMeta))).toEqual([]);
+});
 it('says to keep the key when the answer to a payment is lost or can not be read', async () => {
 	const c = find('sepaTransfers.create');
 	const pay = (last: () => Promise<Response>) => {
@@ -1073,11 +1220,7 @@ it('says to keep the key when the answer to a payment is lost or can not be read
 		async () => Response.json({}, { status: 502 }),
 		async () => Response.json({ transfer: {} }),
 	]) {
-		const { message } = await pay(last);
-		expect(message).toContain('Check the outcome before retrying.');
-		expect(message).toContain(
-			'keep the same idempotency_key: with a new one it can happen twice',
-		);
+		expect((await pay(last)).message).toContain(ADVICE);
 	}
 	// One without a key can't keep it.
 	const card = find('cards.createMany');

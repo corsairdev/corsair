@@ -13,7 +13,7 @@ Part of the [Qonto API reference](/plugins/qonto/api), which lists every operati
 
 `bulkTransfers.create`
 
-Send up to 400 SEPA transfers in one go. Run payees.verifyMany first. Qonto works on them afterwards: read the outcome with bulkTransfers.get, since single transfers can fail. Qonto may ask the person to confirm it first: the reply then says sca_required and what to do next. When all beneficiaries are trusted, Qonto asks nobody, and this approval is the only check. Only settled means paid: read each one with sepaTransfers.get. Qonto answers a used idempotency_key with its first reply. The plugin compares what that reply shows with your request, but not the account, the payees, the amounts and the days, which it does not show. For a new batch give each transfer a new client_transfer_id: an earlier reply shows by it. To repeat the same batch, or to go on after a confirmation, keep the ids and the key as they were.
+Send up to 400 SEPA transfers in one go. Run payees.verifyMany first. Qonto works on them afterwards: read the outcome with bulkTransfers.get, since single transfers can fail. Qonto may ask the person to confirm it first: the reply then says sca_required and what to do next. When all beneficiaries are trusted, Qonto asks nobody, and this approval is the only check. Only settled means paid: read each one with sepaTransfers.get. Qonto answers a used idempotency_key with its first reply for 30 minutes. After that the same key pays again, so look at bulkTransfers.list first. The plugin compares what that reply shows with your request, but not the account, the payees, the amounts and the days, which it does not show. For a new batch give each transfer a new client_transfer_id: an earlier reply shows by it. To repeat the same batch, or to go on after a confirmation, keep the ids and the key as they were.
 
 **Risk:** `destructive`
 
@@ -40,7 +40,7 @@ await corsair.qonto.api.bulkTransfers.create({
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `body` | `object` | Yes | — |
-| `idempotency_key` | `string` | Yes | A unique text, such as a UUID: a new one for each new request, and the same one to repeat a request whose answer was lost or that had to be confirmed. A new one there can do it twice. Qonto keeps it for 30 minutes: the same text returns the first answer, even if the request differs, and nothing new is made. |
+| `idempotency_key` | `string` | Yes | A unique text, such as a UUID: a new one for each new request, and the same one to repeat a request whose answer was lost or that had to be confirmed. A new one there can do it twice. Qonto keeps it for 30 minutes: the same text returns the first answer, even if the request differs, and nothing new is made. After that the same text does it again, so look at the list first. |
 | `sca_session_token` | `string` | No | Leave it out at first. When the reply says sca_required, wait until scaSessions.get answers allow, then send the same request again, with the same idempotency_key when it has one, and the token of that reply. |
 | `sca_method` | `paired-device \| passkey` | No | How the person confirms: in the Qonto app on their phone (paired-device, the default) or with a passkey. Send the same value both times. |
 

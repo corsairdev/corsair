@@ -115,6 +115,7 @@ export const BaseProviders = [
 	'arizephoenix',
 	'artificialanalysis',
 	'arxiv',
+	'aryeo',
 	'aryn',
 	'asana',
 	'ascora',
@@ -147,6 +148,7 @@ export const BaseProviders = [
 	'backblaze',
 	'backendless',
 	'bamboohr',
+	'bandwidth',
 	'bannerbear',
 	'bart',
 	'base44',
@@ -173,6 +175,7 @@ export const BaseProviders = [
 	'bigcommerce',
 	'bigdatacloud',
 	'bigmailer',
+	'bigmarker',
 	'bigml',
 	'bigpictureio',
 	'bikaai',
@@ -318,6 +321,7 @@ export const BaseProviders = [
 	'clicksend',
 	'clickup',
 	'clientary',
+	'clientify',
 	'climatiq',
 	'clio',
 	'clockify',
@@ -498,6 +502,7 @@ export const BaseProviders = [
 	'dolibarr',
 	'domo',
 	'donately',
+	'doorloop',
 	'doppler',
 	'dopplermarketingautomation',
 	'dotdigital',
@@ -544,6 +549,7 @@ export const BaseProviders = [
 	'employmenthero',
 	'encodian',
 	'endorsal',
+	'engagebay',
 	'enginemailer',
 	'enigma',
 	'enrichlayer',
@@ -833,6 +839,7 @@ export const BaseProviders = [
 	'metricool',
 	'mindee',
 	'nifty',
+	'ninety',
 	'officernd',
 	'novu',
 	'onepagecrm',
@@ -942,6 +949,7 @@ export const BaseProviders = [
 	'imejisio',
 	'imgbb',
 	'imgix',
+	'impact',
 	'importly',
 	'inboxkit',
 	'incidentio',
@@ -1053,6 +1061,7 @@ export const BaseProviders = [
 	'leadsforge',
 	'leadsimple',
 	'leadsquared',
+	'leapcrm',
 	'leapsome',
 	'learnworlds',
 	'leewou',
@@ -1279,6 +1288,7 @@ export const BaseProviders = [
 	'onedesk',
 	'onedrive',
 	'oneflow',
+	'onelogin',
 	'onenote',
 	'onepassword',
 	'onesignal',
@@ -1920,6 +1930,7 @@ export const BaseProviders = [
 	'workday',
 	'workdayadaptiveplanning',
 	'workflowy',
+	'workfront',
 	'workiom',
 	'workiz',
 	'workos',
@@ -2093,6 +2104,7 @@ export const ProviderDisplayNames = {
 	arizephoenix: 'Arize Phoenix',
 	artificialanalysis: 'Artificial Analysis',
 	arxiv: 'arXiv',
+	aryeo: 'Aryeo',
 	aryn: 'Aryn',
 	asana: 'Asana',
 	ascora: 'Ascora',
@@ -2125,6 +2137,7 @@ export const ProviderDisplayNames = {
 	backblaze: 'Backblaze B2',
 	backendless: 'Backendless',
 	bamboohr: 'BambooHR',
+	bandwidth: 'Bandwidth',
 	bannerbear: 'Bannerbear',
 	bart: 'BART',
 	base44: 'Base44',
@@ -2151,6 +2164,7 @@ export const ProviderDisplayNames = {
 	bigcommerce: 'BigCommerce',
 	bigdatacloud: 'BigDataCloud',
 	bigmailer: 'BigMailer',
+	bigmarker: 'BigMarker',
 	bigml: 'BigML',
 	bigpictureio: 'BigPicture.io',
 	bikaai: 'Bika.ai',
@@ -2296,6 +2310,7 @@ export const ProviderDisplayNames = {
 	clicksend: 'ClickSend',
 	clickup: 'ClickUp',
 	clientary: 'Clientary',
+	clientify: 'Clientify',
 	climatiq: 'Climatiq',
 	clio: 'Clio',
 	clockify: 'Clockify',
@@ -2476,6 +2491,7 @@ export const ProviderDisplayNames = {
 	dolibarr: 'Dolibarr',
 	domo: 'Domo',
 	donately: 'Donately',
+	doorloop: 'DoorLoop',
 	doppler: 'Doppler',
 	dopplermarketingautomation: 'Doppler Marketing Automation',
 	dotdigital: 'Dotdigital',
@@ -2522,6 +2538,7 @@ export const ProviderDisplayNames = {
 	employmenthero: 'Employment Hero',
 	encodian: 'Encodian',
 	endorsal: 'Endorsal',
+	engagebay: 'EngageBay',
 	enginemailer: 'Enginemailer',
 	enigma: 'Enigma',
 	enrichlayer: 'Enrich Layer',
@@ -2811,6 +2828,7 @@ export const ProviderDisplayNames = {
 	metricool: 'Metricool',
 	mindee: 'Mindee',
 	nifty: 'Nifty',
+	ninety: 'Ninety',
 	officernd: 'OfficeRnD Flex',
 	novu: 'Novu',
 	onepagecrm: 'OnePageCRM',
@@ -2920,6 +2938,7 @@ export const ProviderDisplayNames = {
 	imejisio: 'Imejis.io',
 	imgbb: 'ImgBB',
 	imgix: 'Imgix',
+	impact: 'impact.com',
 	importly: 'Importly',
 	inboxkit: 'InboxKit',
 	incidentio: 'incident.io',
@@ -3031,6 +3050,7 @@ export const ProviderDisplayNames = {
 	leadsforge: 'LeadsForge',
 	leadsimple: 'LeadSimple',
 	leadsquared: 'LeadSquared',
+	leapcrm: 'Leap CRM',
 	leapsome: 'Leapsome',
 	learnworlds: 'LearnWorlds',
 	leewou: 'Leewou',
@@ -3257,6 +3277,7 @@ export const ProviderDisplayNames = {
 	onedesk: 'OneDesk',
 	onedrive: 'OneDrive',
 	oneflow: 'Oneflow',
+	onelogin: 'OneLogin',
 	onenote: 'OneNote',
 	onepassword: '1Password',
 	onesignal: 'OneSignal',
@@ -3898,6 +3919,7 @@ export const ProviderDisplayNames = {
 	workday: 'Workday',
 	workdayadaptiveplanning: 'Workday Adaptive Planning',
 	workflowy: 'Workflowy',
+	workfront: 'Adobe Workfront',
 	workiom: 'Workiom',
 	workiz: 'Workiz',
 	workos: 'WorkOS',
@@ -4078,6 +4100,7 @@ export type AllProviders =
 	| 'arizephoenix'
 	| 'artificialanalysis'
 	| 'arxiv'
+	| 'aryeo'
 	| 'aryn'
 	| 'asana'
 	| 'ascora'
@@ -4110,6 +4133,7 @@ export type AllProviders =
 	| 'backblaze'
 	| 'backendless'
 	| 'bamboohr'
+	| 'bandwidth'
 	| 'bannerbear'
 	| 'bart'
 	| 'base44'
@@ -4136,6 +4160,7 @@ export type AllProviders =
 	| 'bigcommerce'
 	| 'bigdatacloud'
 	| 'bigmailer'
+	| 'bigmarker'
 	| 'bigml'
 	| 'bigpictureio'
 	| 'bikaai'
@@ -4281,6 +4306,7 @@ export type AllProviders =
 	| 'clicksend'
 	| 'clickup'
 	| 'clientary'
+	| 'clientify'
 	| 'climatiq'
 	| 'clio'
 	| 'clockify'
@@ -4461,6 +4487,7 @@ export type AllProviders =
 	| 'dolibarr'
 	| 'domo'
 	| 'donately'
+	| 'doorloop'
 	| 'doppler'
 	| 'dopplermarketingautomation'
 	| 'dotdigital'
@@ -4507,6 +4534,7 @@ export type AllProviders =
 	| 'employmenthero'
 	| 'encodian'
 	| 'endorsal'
+	| 'engagebay'
 	| 'enginemailer'
 	| 'enigma'
 	| 'enrichlayer'
@@ -4796,6 +4824,7 @@ export type AllProviders =
 	| 'metricool'
 	| 'mindee'
 	| 'nifty'
+	| 'ninety'
 	| 'officernd'
 	| 'novu'
 	| 'onepagecrm'
@@ -4905,6 +4934,7 @@ export type AllProviders =
 	| 'imejisio'
 	| 'imgbb'
 	| 'imgix'
+	| 'impact'
 	| 'importly'
 	| 'inboxkit'
 	| 'incidentio'
@@ -5016,6 +5046,7 @@ export type AllProviders =
 	| 'leadsforge'
 	| 'leadsimple'
 	| 'leadsquared'
+	| 'leapcrm'
 	| 'leapsome'
 	| 'learnworlds'
 	| 'leewou'
@@ -5242,6 +5273,7 @@ export type AllProviders =
 	| 'onedesk'
 	| 'onedrive'
 	| 'oneflow'
+	| 'onelogin'
 	| 'onenote'
 	| 'onepassword'
 	| 'onesignal'
@@ -5883,6 +5915,7 @@ export type AllProviders =
 	| 'workday'
 	| 'workdayadaptiveplanning'
 	| 'workflowy'
+	| 'workfront'
 	| 'workiom'
 	| 'workiz'
 	| 'workos'

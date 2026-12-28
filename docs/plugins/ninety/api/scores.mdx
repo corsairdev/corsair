@@ -1,0 +1,360 @@
+---
+title: "Ninety API: Scores"
+sidebarTitle: "Scores"
+description: "Ninety API reference for Scores: 7 `ninety.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Ninety API reference](/plugins/ninety/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`scores.create`
+
+Enter the score of a KPI for a period that has none. Give a day in the middle of the period: one at its edge can land in the period beside it. Ninety would overwrite a score that is there, so the plugin looks first and refuses. A score that somebody else enters in the same moment can still be lost. To replace one use scores.update. A calculated KPI takes no score.
+
+**Risk:** `write`
+
+```ts
+await corsair.ninety.api.scores.create({ kpiId: '64d6a32564d6a32564d6a325', value: 42, periodStartDate: '2026-12-02' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `kpiId` | `string \| number` | Yes | Id of the KPI, from kpis.list. |
+| `value` | `number` | Yes | The score value |
+| `periodStartDate` | `string \| string` | Yes | A day in the middle of the period. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `value` | `number \| string \| null` | No | — |
+| `periodStartDate` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## delete
+
+`scores.delete`
+
+Delete the score of a KPI for one period, for good. Take periodStartDate from scores.get: another day can delete the score of the period beside it.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.ninety.api.scores.delete({ kpiId: '64d6a32564d6a32564d6a325', periodStartDate: '2026-11-30T00:00:00.000Z' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `kpiId` | `string \| number` | Yes | Id of the KPI, from kpis.list. |
+| `periodStartDate` | `string \| string` | Yes | The periodStartDate that scores.get gives for the period. |
+
+
+
+**Output:** `null`
+
+
+---
+
+## deleteNote
+
+`scores.deleteNote`
+
+Delete the note of a KPI for one period, for good. The score stays. Take periodStartDate from scores.get: another day can delete the note of the period beside it.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.ninety.api.scores.deleteNote({ kpiId: '64d6a32564d6a32564d6a325', periodStartDate: '2026-11-30T00:00:00.000Z' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `kpiId` | `string \| number` | Yes | Id of the KPI, from kpis.list. |
+| `periodStartDate` | `string \| string` | Yes | The periodStartDate that scores.get gives for the period. |
+
+
+
+**Output:** `null`
+
+
+---
+
+## enterMany
+
+`scores.enterMany`
+
+Enter up to 100 scores in one call. Each one replaces the score and note there are for its period, and the earlier values are not kept. Take each periodStartDate from scores.get, because a day at the edge of a period can land in the one beside it. They succeed or fail one by one: read summary.failed and the error of each result, and send only the failed ones again.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.ninety.api.scores.enterMany({
+	items: [{
+		kpiId: '64d6a32564d6a32564d6a325',
+		periodStartDate: '2026-11-30T00:00:00.000Z',
+		value: 42,
+		note: 'Two deals slipped to next week.',
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | Between 1 and 100 scores to write. Each one names a KPI and a period; a KPI may appear more than once as long as each appearance targets a different period. |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  kpiId: string | number,
+  periodStartDate: string | string,
+  value: number,
+  note?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `results` | `object[]` | Yes | — |
+| `summary` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  index: number | string,
+  kpiId: string | number,
+  status: string | number,
+  periodStartDate?: string | number | null,
+  score?: JsonValue | null,
+  error?: {
+    code: string | number,
+    message: string | number
+  } | null
+}[]
+```
+</Accordion>
+
+<Accordion title="summary full type">
+
+```text
+{
+  written: number | string,
+  failed: number | string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`scores.get`
+
+Get the score of one KPI for the period with date in it. value null means that nobody entered one yet.
+
+**Risk:** `read`
+
+```ts
+await corsair.ninety.api.scores.get({ kpiId: '64d6a32564d6a32564d6a325', date: '2024-07-06' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `kpiId` | `string \| number` | Yes | Id of the KPI, from kpis.list. |
+| `date` | `string` | Yes | The score returned is the one for the period containing this calendar date. Any date inside the period works - Ninety moves it to the period boundary using the company's weekly start day and fiscal calendar, so for a weekly KPI every day of the same week returns that week's score. The period actually resolved is reported back as periodStartDate and label. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `kpiId` | `string \| number \| null` | No | — |
+| `title` | `string \| number \| null` | No | — |
+| `unit` | `string \| number \| null` | No | — |
+| `currency` | `string \| number \| null` | No | — |
+| `periodStartDate` | `string \| number \| null` | No | — |
+| `periodDisplayDate` | `string \| number \| null` | No | — |
+| `label` | `string \| number \| null` | No | — |
+| `isFuture` | `boolean \| number \| string \| null` | No | — |
+| `value` | `number \| string \| string \| number \| null` | No | — |
+| `goal` | `JsonValue \| null` | No | — |
+| `note` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## getScorecard
+
+`scores.getScorecard`
+
+Read the Scorecard of a team: its KPIs with their scores for the last 13 periods, or for the one with date in it. Match the label of a period, not its dates.
+
+**Risk:** `read`
+
+```ts
+await corsair.ninety.api.scores.getScorecard({ teamId: '507f1f77bcf86cd799439011' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `teamId` | `string \| number` | Yes | The id of the Team whose Scorecard should be read |
+| `periodInterval` | `weekly \| monthly \| quarterly \| annual` | No | Which of the Team's Scorecards to read. Every Team has one Scorecard per interval. Defaults to weekly. |
+| `window` | `default \| qtd \| ytd \| currentQuarter \| currentYear` | No | Which periods to give. Left out, it is the last 13. Leave it out when you give date: the two do not go together. Not every window fits every interval. |
+| `date` | `string` | No | Only the period this day is in. Leave out window then. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `name` | `string \| number \| null` | No | — |
+| `periodInterval` | `string \| number \| null` | No | — |
+| `teamId` | `string \| number \| null` | No | — |
+| `periods` | `object[] \| null` | No | — |
+| `groups` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="periods full type">
+
+```text
+{
+  label?: string | number | null,
+  periodStartDate?: string | number | null,
+  isFuture?: boolean | number | string | null,
+  partialInterval?: boolean | number | string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="groups full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null,
+  kpis?: {
+    id?: string | number | null,
+    title?: string | number | null,
+    unit?: string | number | null,
+    currency?: string | number | null,
+    ownerName?: string | number | null,
+    defaultGoal?: JsonValue | null,
+    average?: number | string | null,
+    total?: number | string | null,
+    scores?: {
+      label?: string | number | null,
+      periodStartDate?: string | number | null,
+      isFuture?: boolean | number | string | null,
+      partialInterval?: boolean | number | string | null,
+      value?: number | string | null,
+      goal?: JsonValue | null,
+      note?: string | number | null
+    }[] | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`scores.update`
+
+Replace the score, note or goal of a KPI for one period. The earlier value is not kept, so read scores.get first, and give the periodStartDate from there: another day can land in the period beside it. What you leave out stays, and null clears it. The goal counts for this period only.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.ninety.api.scores.update({
+	kpiId: '64d6a32564d6a32564d6a325',
+	periodStartDate: '2026-11-30T00:00:00.000Z',
+	value: 42,
+	note: 'Two deals slipped to next week.',
+	goal: { orientation: 'gte', value: 40 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `kpiId` | `string \| number` | Yes | Id of the KPI, from kpis.list. |
+| `periodStartDate` | `string \| string` | Yes | The periodStartDate that scores.get gives for the period. |
+| `value` | `number \| null` | No | The score value. Omit to leave unchanged; null clears it. |
+| `note` | `string \| null` | No | The note. Omit to leave unchanged; null clears it. |
+| `goal` | `object \| null` | No | Goal for this period only. null takes it away. The goal of the KPI itself stays. |
+
+<AccordionGroup>
+<Accordion title="goal full type">
+
+```text
+{
+  orientation: gt | gte | lt | lte | equal,
+  value: number
+} | {
+  orientation: inside | outside,
+  min: number,
+  max: number
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `periodStartDate` | `string \| number \| null` | No | — |
+| `value` | `number \| string \| null` | No | — |
+| `note` | `string \| number \| null` | No | — |
+| `goal` | `JsonValue \| null` | No | — |
+
+
+
+---
+

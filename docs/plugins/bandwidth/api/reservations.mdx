@@ -1,0 +1,112 @@
+---
+title: "Bandwidth API: Reservations"
+sidebarTitle: "Reservations"
+description: "Bandwidth API reference for Reservations: 3 `bandwidth.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Bandwidth API reference](/plugins/bandwidth/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`reservations.create`
+
+Hold an available number for 4 hours, so that nobody else orders it. The ID that comes back is for reservations.get, reservations.delete and reservationIds in numberOrders.create.
+
+**Risk:** `write`
+
+```ts
+await corsair.bandwidth.api.reservations.create({
+	body: { phoneNumber: '+14354770625' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  phoneNumber: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `reservation_id` | `string` | Yes | — |
+
+
+
+---
+
+## delete
+
+`reservations.delete`
+
+Let go of a held number. Somebody else can order it at once.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.bandwidth.api.reservations.delete({ reservationid: '4bf48140-59ba-45d0-8d52-661574781ab0' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `reservationid` | `number \| string` | Yes | — |
+
+
+
+**Output:** `null`
+
+
+---
+
+## get
+
+`reservations.get`
+
+Read a held number and when the hold ends.
+
+**Risk:** `read`
+
+```ts
+await corsair.bandwidth.api.reservations.get({ reservationid: '4bf48140-59ba-45d0-8d52-661574781ab0' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `reservationid` | `number \| string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountId` | `number \| string \| null` | No | — |
+| `phoneNumber` | `string \| null` | No | — |
+| `reservationExpires` | `number \| string \| null` | No | — |
+| `reservationId` | `number \| string \| null` | No | — |
+
+
+
+---
+

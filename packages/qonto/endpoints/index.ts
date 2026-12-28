@@ -1,7 +1,7 @@
 import type { CorsairEndpoint } from 'corsair/core';
 import { z } from 'zod';
 import { sendAuthorized } from '../client';
-import { keepKey } from '../guards';
+import { unsure } from '../guards';
 import type { QontoContext } from '../index';
 import {
 	attachToTransaction,
@@ -86,18 +86,21 @@ function operation<K extends Id>(
 			typeof raw === 'object' &&
 			!Array.isArray(raw) &&
 			!Object.keys(raw).length;
-		if (!output.success || empty)
+		if (!output.success || empty) {
+			const where = place(outputs[id], output.error?.issues[0]);
 			throw new Error(
-				(routes[id].riskLevel === 'read'
-					? 'Invalid or empty Qonto ' + id + ' response at '
-					: // The change is made by now. Only the reply is not what the reference shows.
-						'Qonto accepted ' + id + ', but its reply was unexpected at ') +
-					place(outputs[id], output.error?.issues[0]) +
-					'.' +
-					(routes[id].riskLevel === 'read'
-						? ''
-						: ' Check the outcome before retrying.' + keepKey(route.headers)),
+				routes[id].riskLevel === 'read'
+					? 'Invalid or empty Qonto ' + id + ' response at ' + where + '.'
+					: // The change is made by now. Only the reply is not what the reference shows. The
+						// last name is enough to find it, and leaves room for what to do.
+						'Qonto accepted ' +
+							id +
+							', odd reply at ' +
+							where.split('.').at(-1) +
+							'.' +
+							unsure(id, route.headers),
 			);
+		}
 		// The schema chosen by this ID checked the value. Indexing by it widened the type.
 		return output.data as Output<K>;
 	};

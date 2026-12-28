@@ -1,0 +1,441 @@
+---
+title: "Bandwidth API: Moves"
+sidebarTitle: "Moves"
+description: "Bandwidth API reference for Moves: 5 `bandwidth.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Bandwidth API reference](/plugins/bandwidth/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## check
+
+`moves.check`
+
+Try out a move: it says which numbers could be moved and what is wrong with the others. Nothing is moved.
+
+**Risk:** `read`
+
+```ts
+await corsair.bandwidth.api.moves.check({
+	body: {
+		subAccountId: 487,
+		locationId: 538036,
+		phoneNumbers: ['+442046008993', '+442046008994'],
+		sourceAccountId: 9902975,
+		voiceConfigurationPackageId: 'c1dfbfd3-3099-4f7f-bf4c-4ff6b5f8ea85',
+		requirementsPackageId: '1b2c3d4e-5f6a-7b8c-9d0e-f1a2b3c4d5e6',
+		messagingService: 'USE_DESTINATION_SETTINGS',
+		e911ServiceAction: 'MOVE',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  subAccountId: number | string,
+  locationId: number | string,
+  phoneNumbers: string[],
+  sourceAccountId?: number | string,
+  messagingService?: USE_DESTINATION_SETTINGS | USE_CURRENT_NUMBER_SETTINGS,
+  e911ServiceAction?: MOVE | DELETE,
+  voiceConfigurationPackageId?: number | string,
+  requirementsPackageId?: number | string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `links` | `object[] \| null` | No | — |
+| `data` | `object \| null` | No | — |
+| `errors` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="links full type">
+
+```text
+{
+  href?: string | null,
+  rel?: string | null,
+  method?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  validPhoneNumbers?: string[] | null,
+  errors?: {
+    code?: string | null,
+    description?: string | null,
+    meta?: {
+      phoneNumbers?: string[] | null
+    } | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="errors full type">
+
+```text
+{
+  code?: number | string | null,
+  description?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## create
+
+`moves.create`
+
+Move numbers to another sub-account and location. They take the settings of the new place, so calls can go elsewhere. One call takes up to 5,000. With sourceAccountId the numbers leave another account that this credential reaches, and e911ServiceAction DELETE then also removes the emergency address. Try moves.check first. This only places the order. Read moves.get before you say that it worked.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.bandwidth.api.moves.create({
+	body: {
+		name: 'Q3 number consolidation',
+		customerOrderId: 'example-customer-order-id',
+		sourceAccountId: 999999999,
+		subAccountId: 999999999,
+		locationId: 999999999,
+		e911ServiceAction: 'MOVE',
+		messagingService: 'USE_DESTINATION_SETTINGS',
+		voiceConfigurationPackageId: 'example-voice-configuration-package-id',
+		requirementsPackageId: 'example-requirements-package-id',
+		phoneNumbers: ['+18012141003', '+18012141004'],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  phoneNumbers: string[],
+  subAccountId: number | string,
+  customerOrderId?: number | string,
+  locationId: number | string,
+  sourceAccountId?: number | string,
+  e911ServiceAction?: MOVE | DELETE,
+  voiceConfigurationPackageId?: number | string,
+  requirementsPackageId?: number | string,
+  messagingService?: USE_DESTINATION_SETTINGS | USE_CURRENT_NUMBER_SETTINGS,
+  name?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `orderId` | `number \| string \| null` | No | — |
+| `accountId` | `number \| string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `lastModifiedDate` | `string \| null` | No | — |
+| `lastModifiedBy` | `string \| null` | No | — |
+| `createdByUser` | `string \| null` | No | — |
+| `customerOrderId` | `number \| string \| null` | No | — |
+| `subAccountId` | `number \| string \| null` | No | — |
+| `sourceAccountId` | `number \| string \| null` | No | — |
+| `locationId` | `number \| string \| null` | No | — |
+| `e911ServiceAction` | `string \| null` | No | — |
+| `messagingService` | `string \| null` | No | — |
+| `voiceConfigurationPackageId` | `number \| string \| null` | No | — |
+| `requirementsPackageId` | `number \| string \| null` | No | — |
+| `orderCreateDate` | `string \| null` | No | — |
+| `phoneNumbers` | `string[] \| null` | No | — |
+| `orderStatus` | `string \| null` | No | — |
+| `errors` | `object[] \| null` | No | — |
+| `warnings` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="errors full type">
+
+```text
+{
+  code?: number | string | null,
+  description?: string | null,
+  phoneNumbers?: string[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="warnings full type">
+
+```text
+{
+  phoneNumber?: string | null,
+  type?: string | null,
+  description?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`moves.get`
+
+Read an order that moved numbers. PARTIAL means that some were not moved.
+
+**Risk:** `read`
+
+```ts
+await corsair.bandwidth.api.moves.get({ orderId: '4bf48140-59ba-45d0-8d52-661574781ab0' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `orderId` | `number \| string` | Yes | ID of order to retrieve |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `orderId` | `number \| string \| null` | No | — |
+| `accountId` | `number \| string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `lastModifiedDate` | `string \| null` | No | — |
+| `lastModifiedBy` | `string \| null` | No | — |
+| `createdByUser` | `string \| null` | No | — |
+| `customerOrderId` | `number \| string \| null` | No | — |
+| `subAccountId` | `number \| string \| null` | No | — |
+| `sourceAccountId` | `number \| string \| null` | No | — |
+| `locationId` | `number \| string \| null` | No | — |
+| `e911ServiceAction` | `string \| null` | No | — |
+| `messagingService` | `string \| null` | No | — |
+| `voiceConfigurationPackageId` | `number \| string \| null` | No | — |
+| `requirementsPackageId` | `number \| string \| null` | No | — |
+| `orderCreateDate` | `string \| null` | No | — |
+| `phoneNumbers` | `string[] \| null` | No | — |
+| `orderStatus` | `string \| null` | No | — |
+| `errors` | `object[] \| null` | No | — |
+| `warnings` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="errors full type">
+
+```text
+{
+  code?: number | string | null,
+  description?: string | null,
+  phoneNumbers?: string[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="warnings full type">
+
+```text
+{
+  phoneNumber?: string | null,
+  type?: string | null,
+  description?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getHistory
+
+`moves.getHistory`
+
+List what happened to an order that moved numbers.
+
+**Risk:** `read`
+
+```ts
+await corsair.bandwidth.api.moves.getHistory({ orderId: '4bf48140-59ba-45d0-8d52-661574781ab0' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `orderId` | `number \| string` | Yes | ID of order to retrieve |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `orderHistory` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="orderHistory full type">
+
+```text
+{
+  orderDate?: string | null,
+  note?: string | null,
+  author?: string | null,
+  status?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`moves.list`
+
+List the orders that moved numbers between sub-accounts or locations.
+
+**Risk:** `read`
+
+```ts
+await corsair.bandwidth.api.moves.list({ size: 50, page: '1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string` | No | The status of the Move TNs order being searched for. |
+| `tn` | `string` | No | A Phone Number (TN) that is referenced in the order. |
+| `customerOrderId` | `number \| string` | No | Filter orders by a customer-assigned reference ID. Because `customerOrderId` is not unique — Bandwidth applies no uniqueness constraint — this query may return multiple orders if the same value was used across multiple orders. Each result will have a distinct Bandwidth-assigned `orderId`. |
+| `createdDateFrom` | `string` | No | Checks the order's creation date against this value. Orders that have a creation date after this date will be included. Format is yyyy-MM-dd. |
+| `createdDateTo` | `string` | No | Checks the order's creation date against this value. Orders that have a creation date before this date will be included. Format is yyyy-MM-dd. |
+| `modifiedDateFrom` | `string` | No | For Date-based searches, the starting date of a date range (inclusive) that will be used to find Move TNs orders that were modified within the date range. It is in the form yyyy-MM-dd. |
+| `modifiedDateTo` | `string` | No | For Date-based searches, the ending date of a date range (inclusive) that will be used to find Move TNs orders that were modified within the date range. It is in the form yyyy-MM-dd. |
+| `size` | `number` | No | The number of order records to return. If not specified, the default size is 500. |
+| `page` | `string` | No | The number of the page to return. If not specified, the default page is 1. |
+| `orderDetails` | `boolean` | No | When true, the full details of each order are returned instead of the order summary. Defaults to false. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `totalCount` | `number \| string \| null` | No | — |
+| `links` | `object \| null` | No | — |
+| `orders` | `object[] \| null` | No | — |
+| `moveTnsOrder` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="links full type">
+
+```text
+{
+  first?: string | null,
+  next?: string | null,
+  previous?: string | null,
+  last?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="orders full type">
+
+```text
+{
+  accountId?: number | string | null,
+  sourceAccountId?: number | string | null,
+  userId?: number | string | null,
+  orderId?: number | string | null,
+  customerOrderId?: number | string | null,
+  lastModifiedDate?: string | null,
+  phoneNumberCount?: number | string | null,
+  orderType?: string | null,
+  orderDate?: string | null,
+  orderStatus?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="moveTnsOrder full type">
+
+```text
+{
+  orderId?: number | string | null,
+  accountId?: number | string | null,
+  name?: string | null,
+  lastModifiedDate?: string | null,
+  lastModifiedBy?: string | null,
+  createdByUser?: string | null,
+  customerOrderId?: number | string | null,
+  subAccountId?: number | string | null,
+  sourceAccountId?: number | string | null,
+  locationId?: number | string | null,
+  e911ServiceAction?: string | null,
+  messagingService?: string | null,
+  voiceConfigurationPackageId?: number | string | null,
+  requirementsPackageId?: number | string | null,
+  orderCreateDate?: string | null,
+  phoneNumbers?: string[] | null,
+  orderStatus?: string | null,
+  errors?: {
+    code?: number | string | null,
+    description?: string | null,
+    phoneNumbers?: string[] | null
+  }[] | null,
+  warnings?: {
+    phoneNumber?: string | null,
+    type?: string | null,
+    description?: string | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

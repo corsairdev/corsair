@@ -1,0 +1,1081 @@
+---
+title: "Clientify API: Conversations"
+sidebarTitle: "Conversations"
+description: "Clientify API reference for Conversations: 20 `clientify.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Clientify API reference](/plugins/clientify/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## addNote
+
+`conversations.addNote`
+
+Add a note to a conversation. Only the team sees it. It needs the Advanced API add-on, and 60 of these calls are allowed per minute.
+
+**Risk:** `write`
+
+```ts
+await corsair.clientify.api.conversations.addNote({
+	conversation_id: 101,
+	body: { message: 'Asked the warehouse' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `conversation_id` | `number \| string` | Yes | — |
+| `body` | `object` | Yes | — |
+| `time_zone` | `string` | No | Zone of the times in the request and the reply, such as Europe/Madrid. Without it Clientify uses the zone of the user. It ignores a name it does not know. |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  message: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `JsonValue[] \| object \| string \| true \| null`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+JsonValue[] | {
+} | string | true | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## addTags
+
+`conversations.addTags`
+
+Put inbox tags on a conversation. It needs the Advanced API add-on, and 60 of these calls are allowed per minute.
+
+**Risk:** `write`
+
+```ts
+await corsair.clientify.api.conversations.addTags({
+	conversation_id: 101,
+	body: {
+		tag_ids: [3],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `conversation_id` | `number \| string` | Yes | — |
+| `body` | `object` | Yes | — |
+| `time_zone` | `string` | No | Zone of the times in the request and the reply, such as Europe/Madrid. Without it Clientify uses the zone of the user. It ignores a name it does not know. |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  tag_ids: number[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+| `tags` | `Record<string, JsonValue>[]` | Yes | — |
+
+
+
+---
+
+## assign
+
+`conversations.assign`
+
+Give a conversation to a user with a seat in the inbox. It needs the Advanced API add-on, and 60 of these calls are allowed per minute.
+
+**Risk:** `write`
+
+```ts
+await corsair.clientify.api.conversations.assign({
+	conversation_id: 101,
+	body: { owner: 101 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `conversation_id` | `number \| string` | Yes | — |
+| `body` | `object` | Yes | — |
+| `time_zone` | `string` | No | Zone of the times in the request and the reply, such as Europe/Madrid. Without it Clientify uses the zone of the user. It ignores a name it does not know. |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  owner: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+| `created` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `is_read` | `boolean \| null` | No | — |
+| `tags` | `object[]` | Yes | — |
+| `bot_can_interact` | `boolean \| null` | No | — |
+| `channel_id` | `number \| string \| null` | No | — |
+| `owner_id` | `number \| string \| null` | No | — |
+| `contact_id` | `number \| string \| null` | No | — |
+| `is_favorite` | `boolean \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="tags full type">
+
+```text
+{
+  id?: number | string | null,
+  name?: string | null,
+  color?: string | null,
+  tag_id?: number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## close
+
+`conversations.close`
+
+Close a conversation. A bot or AI agent in it stops. Each channel can be set to send the customer a survey about the conversation when it is closed, and to let an AI rate it. It needs the Advanced API add-on, and 60 of these calls are allowed per minute.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.clientify.api.conversations.close({ conversation_id: 101 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `conversation_id` | `number \| string` | Yes | — |
+| `time_zone` | `string` | No | Zone of the times in the request and the reply, such as Europe/Madrid. Without it Clientify uses the zone of the user. It ignores a name it does not know. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+| `created` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `is_read` | `boolean \| null` | No | — |
+| `tags` | `object[]` | Yes | — |
+| `bot_can_interact` | `boolean \| null` | No | — |
+| `channel_id` | `number \| string \| null` | No | — |
+| `owner_id` | `number \| string \| null` | No | — |
+| `contact_id` | `number \| string \| null` | No | — |
+| `is_favorite` | `boolean \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="tags full type">
+
+```text
+{
+  id?: number | string | null,
+  name?: string | null,
+  color?: string | null,
+  tag_id?: number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`conversations.get`
+
+Read one conversation. It needs the Advanced API add-on, and 60 of these calls are allowed per minute.
+
+**Risk:** `read`
+
+```ts
+await corsair.clientify.api.conversations.get({ conversation_id: 101 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `conversation_id` | `number \| string` | Yes | — |
+| `fields` | `string[]` | No | Only these fields, such as id and name. |
+| `time_zone` | `string` | No | Zone of the times in the request and the reply, such as Europe/Madrid. Without it Clientify uses the zone of the user. It ignores a name it does not know. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+| `created` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `is_read` | `boolean \| null` | No | — |
+| `tags` | `object[] \| null` | No | — |
+| `bot_can_interact` | `boolean \| null` | No | — |
+| `channel_id` | `number \| string \| null` | No | — |
+| `owner_id` | `number \| string \| null` | No | — |
+| `contact_id` | `number \| string \| null` | No | — |
+| `is_favorite` | `boolean \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="tags full type">
+
+```text
+{
+  id?: number | string | null,
+  name?: string | null,
+  color?: string | null,
+  tag_id?: number | string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## launchAgent
+
+`conversations.launchAgent`
+
+Let an AI agent take over a conversation. It tries to answer the last message of the customer at once. It needs the Advanced API add-on, and 60 of these calls are allowed per minute.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.clientify.api.conversations.launchAgent({
+	body: { conversation_id: 5, agent_id: 9 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+| `time_zone` | `string` | No | Zone of the times in the request and the reply, such as Europe/Madrid. Without it Clientify uses the zone of the user. It ignores a name it does not know. |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  conversation_id: number,
+  agent_id: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `engine` | `string \| null` | No | — |
+| `agent_id` | `number \| string \| null` | No | — |
+| `agent_name` | `string \| null` | No | — |
+| `replaced_bot` | `boolean \| null` | No | — |
+| `first_turn` | `string \| null` | No | — |
+
+
+
+---
+
+## launchChatbot
+
+`conversations.launchChatbot`
+
+Let a chatbot take over a conversation from its first step. It messages the customer at once. It needs the Advanced API add-on, and 60 of these calls are allowed per minute.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.clientify.api.conversations.launchChatbot({
+	body: { conversation_id: 5, chatbot_id: 7 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+| `time_zone` | `string` | No | Zone of the times in the request and the reply, such as Europe/Madrid. Without it Clientify uses the zone of the user. It ignores a name it does not know. |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  conversation_id: number,
+  chatbot_id: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `JsonValue[] \| object \| string \| true \| null`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+JsonValue[] | {
+} | string | true | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`conversations.list`
+
+List the conversations of the inbox. 15 come back unless you ask for more, up to 100. It needs the Advanced API add-on, and 60 of these calls are allowed per minute.
+
+**Risk:** `read`
+
+```ts
+await corsair.clientify.api.conversations.list({ page: 1, page_size: 25, status: 'open' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `can_call` | `false \| true \| unknown` | No | — |
+| `channel_id` | `number \| string` | No | — |
+| `contact_id` | `number \| string` | No | — |
+| `created_end` | `string` | No | — |
+| `created_start` | `string` | No | — |
+| `interaction_type` | `ai_agent_only \| bot_only \| human_only \| hybrid` | No | — |
+| `is_read` | `boolean` | No | — |
+| `ordering` | `string` | No | — |
+| `page` | `number` | No | Which page, from 1. |
+| `page_size` | `number` | No | How many on a page, up to 100. |
+| `search` | `string` | No | A search term. |
+| `status` | `string` | No | open, closed, pending |
+| `time_zone` | `string` | No | Zone of the times in the request and the reply, such as Europe/Madrid. Without it Clientify uses the zone of the user. It ignores a name it does not know. |
+| `fields` | `string[]` | No | Only these fields, such as id and name. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `count` | `number \| string \| null` | No | — |
+| `next` | `string \| null` | No | — |
+| `previous` | `string \| null` | No | — |
+| `results` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  id?: number | string | null,
+  created?: string | null,
+  status?: string | null,
+  is_read?: boolean | null,
+  tags?: {
+    id?: number | string | null,
+    name?: string | null,
+    color?: string | null,
+    tag_id?: number | string | null
+  }[] | null,
+  bot_can_interact?: boolean | null,
+  channel_id?: number | string | null,
+  owner_id?: number | string | null,
+  contact_id?: number | string | null,
+  is_favorite?: boolean | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listMessages
+
+`conversations.listMessages`
+
+List the messages of a conversation. It needs the Advanced API add-on, and 60 of these calls are allowed per minute.
+
+**Risk:** `read`
+
+```ts
+await corsair.clientify.api.conversations.listMessages({ conversation_id: 101, page: 1, page_size: 25 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `conversation_id` | `number \| string` | Yes | — |
+| `page` | `number` | No | A page number within the paginated result set. |
+| `page_size` | `number` | No | Number of results to return per page. |
+| `fields` | `string[]` | No | Only these fields, such as id and name. |
+| `time_zone` | `string` | No | Zone of the times in the request and the reply, such as Europe/Madrid. Without it Clientify uses the zone of the user. It ignores a name it does not know. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `next` | `string \| null` | No | — |
+| `previous` | `string \| null` | No | — |
+| `results` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  id?: number | string | null,
+  media?: string | null,
+  created?: string | null,
+  path?: string | null,
+  text?: string | null,
+  type?: string | null,
+  channel_id?: number | string | null,
+  owner_id?: number | string | null,
+  conversation_id?: number | string | null,
+  contact_id?: number | string | null,
+  referral?: Record<string, JsonValue> | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listSavedReplies
+
+`conversations.listSavedReplies`
+
+List the saved replies of the team. It needs the Advanced API add-on, and 60 of these calls are allowed per minute.
+
+**Risk:** `read`
+
+```ts
+await corsair.clientify.api.conversations.listSavedReplies({ page: 1, page_size: 25 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | A page number within the paginated result set. |
+| `page_size` | `number` | No | Number of results to return per page. |
+| `search` | `string` | No | — |
+| `fields` | `string[]` | No | Only these fields, such as id and name. |
+| `time_zone` | `string` | No | Zone of the times in the request and the reply, such as Europe/Madrid. Without it Clientify uses the zone of the user. It ignores a name it does not know. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `count` | `number \| string \| null` | No | — |
+| `next` | `string \| null` | No | — |
+| `previous` | `string \| null` | No | — |
+| `results` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  id?: number | string | null,
+  name?: string | null,
+  body?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listTags
+
+`conversations.listTags`
+
+List the inbox tags. It needs the Advanced API add-on, and 60 of these calls are allowed per minute.
+
+**Risk:** `read`
+
+```ts
+await corsair.clientify.api.conversations.listTags({ page: 1, page_size: 25 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | A page number within the paginated result set. |
+| `page_size` | `number` | No | Number of results to return per page. |
+| `search` | `string` | No | — |
+| `fields` | `string[]` | No | Only these fields, such as id and name. |
+| `time_zone` | `string` | No | Zone of the times in the request and the reply, such as Europe/Madrid. Without it Clientify uses the zone of the user. It ignores a name it does not know. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `count` | `number \| string \| null` | No | — |
+| `next` | `string \| null` | No | — |
+| `previous` | `string \| null` | No | — |
+| `results` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  id?: number | string | null,
+  tag_id?: number | string | null,
+  name?: string | null,
+  color?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## markRead
+
+`conversations.markRead`
+
+Mark a conversation as read or unread for the team. The customer sees nothing of it. It needs the Advanced API add-on, and 60 of these calls are allowed per minute.
+
+**Risk:** `write`
+
+```ts
+await corsair.clientify.api.conversations.markRead({
+	conversation_id: 101,
+	body: { is_read: true },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `conversation_id` | `number \| string` | Yes | — |
+| `body` | `object` | Yes | — |
+| `time_zone` | `string` | No | Zone of the times in the request and the reply, such as Europe/Madrid. Without it Clientify uses the zone of the user. It ignores a name it does not know. |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  is_read: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+| `is_read` | `boolean \| null` | No | — |
+| `is_favorite` | `boolean \| null` | No | — |
+| `is_spam` | `boolean \| null` | No | — |
+| `bot_can_interact` | `boolean \| null` | No | — |
+
+
+
+---
+
+## removeTag
+
+`conversations.removeTag`
+
+Take an inbox tag off a conversation. It needs the Advanced API add-on, and 60 of these calls are allowed per minute.
+
+**Risk:** `write`
+
+```ts
+await corsair.clientify.api.conversations.removeTag({ conversation_id: 101, tag_id: 101 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `conversation_id` | `number \| string` | Yes | — |
+| `tag_id` | `number \| string` | Yes | — |
+| `time_zone` | `string` | No | Zone of the times in the request and the reply, such as Europe/Madrid. Without it Clientify uses the zone of the user. It ignores a name it does not know. |
+
+
+
+**Output:** `null`
+
+
+---
+
+## reopen
+
+`conversations.reopen`
+
+Open a conversation again. It needs the Advanced API add-on, and 60 of these calls are allowed per minute.
+
+**Risk:** `write`
+
+```ts
+await corsair.clientify.api.conversations.reopen({ conversation_id: 101 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `conversation_id` | `number \| string` | Yes | — |
+| `time_zone` | `string` | No | Zone of the times in the request and the reply, such as Europe/Madrid. Without it Clientify uses the zone of the user. It ignores a name it does not know. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+| `created` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `is_read` | `boolean \| null` | No | — |
+| `tags` | `object[]` | Yes | — |
+| `bot_can_interact` | `boolean \| null` | No | — |
+| `channel_id` | `number \| string \| null` | No | — |
+| `owner_id` | `number \| string \| null` | No | — |
+| `contact_id` | `number \| string \| null` | No | — |
+| `is_favorite` | `boolean \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="tags full type">
+
+```text
+{
+  id?: number | string | null,
+  name?: string | null,
+  color?: string | null,
+  tag_id?: number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## sendMessage
+
+`conversations.sendMessage`
+
+Send a message to the customer in a conversation, at once or at programed_date_time. The bot or AI agent of the conversation stops when a person answers. Outside of 24 hours after the last message of the customer, WhatsApp takes only an approved template. It needs the Advanced API add-on, and 60 of these calls are allowed per minute.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.clientify.api.conversations.sendMessage({
+	conversation_id: 101,
+	body: { message: 'Your order is on its way.' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `conversation_id` | `number \| string` | Yes | — |
+| `body` | `object` | Yes | — |
+| `time_zone` | `string` | No | Zone of the times in the request and the reply, such as Europe/Madrid. Without it Clientify uses the zone of the user. It ignores a name it does not know. |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  message?: string,
+  file?: string,
+  template_id?: number,
+  location?: {
+    latitude: number,
+    longitude: number,
+    name?: string,
+    address?: string
+  },
+  programed_date_time?: string,
+  client_msg_id?: string,
+  deal_id?: number,
+  company_id?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `id` | `number \| string \| null` | No | — |
+| `client_msg_id` | `number \| string \| null` | No | — |
+
+
+
+---
+
+## setBot
+
+`conversations.setBot`
+
+Stop the bot or AI agent of a conversation, or let it answer the customer again. It needs the Advanced API add-on, and 60 of these calls are allowed per minute.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.clientify.api.conversations.setBot({
+	conversation_id: 101,
+	body: { bot_can_interact: true },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `conversation_id` | `number \| string` | Yes | — |
+| `body` | `object` | Yes | — |
+| `time_zone` | `string` | No | Zone of the times in the request and the reply, such as Europe/Madrid. Without it Clientify uses the zone of the user. It ignores a name it does not know. |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  bot_can_interact: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+| `is_read` | `boolean \| null` | No | — |
+| `is_favorite` | `boolean \| null` | No | — |
+| `is_spam` | `boolean \| null` | No | — |
+| `bot_can_interact` | `boolean \| null` | No | — |
+
+
+
+---
+
+## setFavorite
+
+`conversations.setFavorite`
+
+Mark a conversation as a favorite, or take the mark away. It needs the Advanced API add-on, and 60 of these calls are allowed per minute.
+
+**Risk:** `write`
+
+```ts
+await corsair.clientify.api.conversations.setFavorite({
+	conversation_id: 101,
+	body: { is_favorite: true },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `conversation_id` | `number \| string` | Yes | — |
+| `body` | `object` | Yes | — |
+| `time_zone` | `string` | No | Zone of the times in the request and the reply, such as Europe/Madrid. Without it Clientify uses the zone of the user. It ignores a name it does not know. |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  is_favorite: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+| `is_read` | `boolean \| null` | No | — |
+| `is_favorite` | `boolean \| null` | No | — |
+| `is_spam` | `boolean \| null` | No | — |
+| `bot_can_interact` | `boolean \| null` | No | — |
+
+
+
+---
+
+## setSpam
+
+`conversations.setSpam`
+
+Mark a conversation as spam, which takes it out of the usual list, or take the mark away. It needs the Advanced API add-on, and 60 of these calls are allowed per minute.
+
+**Risk:** `write`
+
+```ts
+await corsair.clientify.api.conversations.setSpam({
+	conversation_id: 101,
+	body: { is_spam: true },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `conversation_id` | `number \| string` | Yes | — |
+| `body` | `object` | Yes | — |
+| `time_zone` | `string` | No | Zone of the times in the request and the reply, such as Europe/Madrid. Without it Clientify uses the zone of the user. It ignores a name it does not know. |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  is_spam: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+| `is_read` | `boolean \| null` | No | — |
+| `is_favorite` | `boolean \| null` | No | — |
+| `is_spam` | `boolean \| null` | No | — |
+| `bot_can_interact` | `boolean \| null` | No | — |
+
+
+
+---
+
+## snooze
+
+`conversations.snooze`
+
+Put a conversation away until a time. It then opens by itself. It needs the Advanced API add-on, and 60 of these calls are allowed per minute.
+
+**Risk:** `write`
+
+```ts
+await corsair.clientify.api.conversations.snooze({
+	conversation_id: 101,
+	body: { until: '2027-01-05T09:00:00Z' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `conversation_id` | `number \| string` | Yes | — |
+| `body` | `object` | Yes | — |
+| `time_zone` | `string` | No | Zone of the times in the request and the reply, such as Europe/Madrid. Without it Clientify uses the zone of the user. It ignores a name it does not know. |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  until: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+| `created` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `is_read` | `boolean \| null` | No | — |
+| `tags` | `object[]` | Yes | — |
+| `bot_can_interact` | `boolean \| null` | No | — |
+| `channel_id` | `number \| string \| null` | No | — |
+| `owner_id` | `number \| string \| null` | No | — |
+| `contact_id` | `number \| string \| null` | No | — |
+| `is_favorite` | `boolean \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="tags full type">
+
+```text
+{
+  id?: number | string | null,
+  name?: string | null,
+  color?: string | null,
+  tag_id?: number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## start
+
+`conversations.start`
+
+Open a WhatsApp conversation with a contact and send the first message. A template can cost money for each conversation. 10 a minute and 500 a day are allowed. Outside of 24 hours after the last message of the customer, WhatsApp takes only an approved template. It needs the Advanced API add-on, and 60 of these calls are allowed per minute.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.clientify.api.conversations.start({
+	body: { channel_id: 12, contact_id: 88123456, template_id: 101 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+| `time_zone` | `string` | No | Zone of the times in the request and the reply, such as Europe/Madrid. Without it Clientify uses the zone of the user. It ignores a name it does not know. |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  channel_id: number,
+  contact_id: number,
+  phone_number?: string,
+  message?: string,
+  template_id?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `JsonValue[] \| object \| string \| true \| null`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+JsonValue[] | {
+} | string | true | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

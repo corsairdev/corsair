@@ -8,14 +8,17 @@ import {
 } from 'corsair/http';
 import { z } from 'zod';
 import { send, withRenewal } from '../client';
-import { at, isExampleKey, keepKey, unsentNames, usedKey } from '../guards';
+import { at, isExampleKey, unsentNames, unsure, usedKey } from '../guards';
 import type { QontoContext } from '../index';
 import type { Route } from './routes';
 import { headerText, segment } from './types';
 
 const KEY = { 'X-Qonto-Idempotency-Key': 'idempotency_key' };
-const repeatKey = headerText.describe(
-	'A new unique text for each upload, such as a UUID, and the same one to repeat an upload whose answer was lost. The same text within 30 minutes returns the first answer and uploads nothing.',
+const REPEAT =
+	'A new unique text for each upload, such as a UUID, and the same one to repeat an upload whose answer was lost. The same text within 30 minutes returns the first answer and uploads nothing. After that it uploads the file again';
+const repeatKey = headerText.describe(REPEAT + '.');
+const attachKey = headerText.describe(
+	REPEAT + ', so wait a little and look at transactions.listAttachments first.',
 );
 const locale = z
 	.enum(['en', 'fr', 'it', 'de', 'es', 'pt', 'nl'])
@@ -45,14 +48,14 @@ const routes = {
 	'attachments.upload': {
 		...upload(
 			'/v2/attachments',
-			'Upload a PDF, JPEG or PNG. Transfers, requests and supplier invoices take the ID this returns. With a used idempotency_key Qonto answers with the ID of the earlier file. The plugin cannot notice that, because the reply is only an ID: look with attachments.get when in doubt.',
+			'Upload a PDF, JPEG or PNG. Transfers, requests and supplier invoices take the ID this returns. With an idempotency_key of the last 30 minutes Qonto answers with the ID of the earlier file. The plugin cannot notice that, because the reply is only an ID: attachments.get shows its file. A lost reply leaves no ID to look at. Uploading the file again then stores it twice, and nothing uses the one whose ID nobody has.',
 		),
 		headers: KEY,
 	},
 	'transactions.uploadAttachment': {
 		...upload(
 			'/v2/transactions/{id}/attachments',
-			'Attach a receipt or an invoice to a transaction, as a PDF, JPEG or PNG. Qonto works on the file first, so it shows up a little later. The reply is empty, so nobody can see from it if an idempotency_key was used before.',
+			'Attach a receipt or an invoice to a transaction, as a PDF, JPEG or PNG. Qonto works on the file first, so it shows up a little later. The reply is empty, so nobody can see from it if an idempotency_key was used before. Before you upload a file again, wait a little and look at transactions.listAttachments.',
 		),
 		headers: KEY,
 		empty: true,
@@ -111,7 +114,7 @@ export const fileSchemas = {
 		input: z.strictObject({
 			...id,
 			file: FileInputSchema,
-			idempotency_key: repeatKey,
+			idempotency_key: attachKey,
 		}),
 		output: z.null(),
 	},
@@ -250,8 +253,8 @@ async function submit<K extends Name>(
 		throw new Error(
 			'Qonto accepted ' +
 				name +
-				', but its reply was unexpected. Check the outcome before retrying.' +
-				keepKey(routes[name].headers),
+				', but its reply was unexpected.' +
+				unsure(name, routes[name].headers),
 		);
 	// The schema chosen by this name checked the value. Indexing by it widened the type.
 	return checked.data as Output<K>;

@@ -652,7 +652,7 @@ const bankAccountsCreateInput = z.strictObject({
 		}),
 	}),
 	idempotency_key: headerText.describe(
-		'A unique text, such as a UUID: a new one for each new request, and the same one to repeat a request whose answer was lost or that had to be confirmed. A new one there can do it twice. Qonto keeps it for 30 minutes: the same text returns the first answer, even if the request differs, and nothing new is made.',
+		'A unique text, such as a UUID: a new one for each new request, and the same one to repeat a request whose answer was lost or that had to be confirmed. A new one there can do it twice. Qonto keeps it for 30 minutes: the same text returns the first answer, even if the request differs, and nothing new is made. After that the same text does it again, so look at the list first.',
 	),
 });
 const bankAccountsRenameInput = z.strictObject({
@@ -1270,7 +1270,7 @@ const sepaTransfersCreateInput = z.strictObject({
 			},
 		),
 	idempotency_key: headerText.describe(
-		'A unique text, such as a UUID: a new one for each new request, and the same one to repeat a request whose answer was lost or that had to be confirmed. A new one there can do it twice. Qonto keeps it for 30 minutes: the same text returns the first answer, even if the request differs, and nothing new is made.',
+		'A unique text, such as a UUID: a new one for each new request, and the same one to repeat a request whose answer was lost or that had to be confirmed. A new one there can do it twice. Qonto keeps it for 30 minutes: the same text returns the first answer, even if the request differs, and nothing new is made. After that the same text does it again, so look at the list first.',
 	),
 	sca_session_token: headerText
 		.optional()
@@ -1371,7 +1371,7 @@ const recurringTransfersCreateInput = z.strictObject({
 			},
 		),
 	idempotency_key: headerText.describe(
-		'A unique text, such as a UUID: a new one for each new request, and the same one to repeat a request whose answer was lost or that had to be confirmed. A new one there can do it twice. Qonto keeps it for 30 minutes: the same text returns the first answer, even if the request differs, and nothing new is made.',
+		'A unique text, such as a UUID: a new one for each new request, and the same one to repeat a request whose answer was lost or that had to be confirmed. A new one there can do it twice. Qonto keeps it for 30 minutes: the same text returns the first answer, even if the request differs, and nothing new is made. After that the same text does it again, so look at the list first.',
 	),
 	sca_session_token: headerText
 		.optional()
@@ -1493,7 +1493,7 @@ const bulkTransfersCreateInput = z.strictObject({
 			message: 'Give the reference that the one line on the account shows',
 		}),
 	idempotency_key: headerText.describe(
-		'A unique text, such as a UUID: a new one for each new request, and the same one to repeat a request whose answer was lost or that had to be confirmed. A new one there can do it twice. Qonto keeps it for 30 minutes: the same text returns the first answer, even if the request differs, and nothing new is made.',
+		'A unique text, such as a UUID: a new one for each new request, and the same one to repeat a request whose answer was lost or that had to be confirmed. A new one there can do it twice. Qonto keeps it for 30 minutes: the same text returns the first answer, even if the request differs, and nothing new is made. After that the same text does it again, so look at the list first.',
 	),
 	sca_session_token: headerText
 		.optional()
@@ -1526,7 +1526,7 @@ const internalTransfersCreateInput = z.strictObject({
 		}),
 	}),
 	idempotency_key: headerText.describe(
-		'A unique text, such as a UUID: a new one for each new request, and the same one to repeat a request whose answer was lost or that had to be confirmed. A new one there can do it twice. Qonto keeps it for 30 minutes: the same text returns the first answer, even if the request differs, and nothing new is made.',
+		'A unique text, such as a UUID: a new one for each new request, and the same one to repeat a request whose answer was lost or that had to be confirmed. A new one there can do it twice. Qonto keeps it for 30 minutes: the same text returns the first answer, even if the request differs, and nothing new is made. After that the same text does it again, so look at the list first.',
 	),
 });
 const beneficiariesListInput = z.strictObject({
@@ -1562,7 +1562,7 @@ const beneficiariesGetInput = z.strictObject({
 const beneficiariesCreateInput = z.strictObject({
 	body: z.strictObject({ beneficiary: inSepaBeneficiaryCreate }),
 	idempotency_key: headerText.describe(
-		'A unique text, such as a UUID: a new one for each new request, and the same one to repeat a request whose answer was lost or that had to be confirmed. A new one there can do it twice. Qonto keeps it for 30 minutes: the same text returns the first answer, even if the request differs, and nothing new is made.',
+		'A unique text, such as a UUID: a new one for each new request, and the same one to repeat a request whose answer was lost or that had to be confirmed. A new one there can do it twice. Qonto keeps it for 30 minutes: the same text returns the first answer, even if the request differs, and nothing new is made. After that the same text does it again, so look at the list first.',
 	),
 });
 const beneficiariesUpdateInput = z.strictObject({
@@ -1809,7 +1809,7 @@ const internationalCreateTransferInput = z.strictObject({
 		}),
 	}),
 	idempotency_key: headerText.describe(
-		'A unique text, such as a UUID: a new one for each new request, and the same one to repeat a request whose answer was lost or that had to be confirmed. A new one there can do it twice. Qonto keeps it for 30 minutes: the same text returns the first answer, even if the request differs, and nothing new is made.',
+		'A unique text, such as a UUID: a new one for each new request, and the same one to repeat a request whose answer was lost or that had to be confirmed. A new one there can do it twice. Qonto keeps it for 30 minutes: the same text returns the first answer, even if the request differs, and nothing new is made. After that the same text does it again, so look at the list first.',
 	),
 	sca_session_token: headerText
 		.optional()
@@ -1878,7 +1878,7 @@ const requestsDeclineInput = z.strictObject({
 	id: segment.describe('UUID of the request to be processed.'),
 	body: z.strictObject({ declined_note: z.string().min(1) }),
 	idempotency_key: headerText.describe(
-		'A unique text, such as a UUID: a new one for each new request, and the same one to repeat a request whose answer was lost or that had to be confirmed. A new one there can do it twice. Qonto keeps it for 30 minutes: the same text returns the first answer, even if the request differs, and nothing new is made.',
+		'A unique text, such as a UUID: a new one for each new request, and the same one to repeat a request whose answer was lost or that had to be confirmed. A new one there can do it twice. Qonto keeps it for 30 minutes: the same text returns the first answer, even if the request differs, and nothing new is made. After that the same text does it again, so look at the list first.',
 	),
 });
 const requestsCreateTransferInput = z.strictObject({
@@ -1968,7 +1968,7 @@ const requestsCreateTransferInput = z.strictObject({
 			},
 		})),
 	idempotency_key: headerText.describe(
-		'A unique text, such as a UUID: a new one for each new request, and the same one to repeat a request whose answer was lost or that had to be confirmed. A new one there can do it twice. Qonto keeps it for 30 minutes: the same text returns the first answer, even if the request differs, and nothing new is made.',
+		'A unique text, such as a UUID: a new one for each new request, and the same one to repeat a request whose answer was lost or that had to be confirmed. A new one there can do it twice. Qonto keeps it for 30 minutes: the same text returns the first answer, even if the request differs, and nothing new is made. After that the same text does it again, so look at the list first.',
 	),
 });
 const requestsCreateTransfersInput = z.strictObject({
@@ -2036,7 +2036,7 @@ const requestsCreateTransfersInput = z.strictObject({
 		}),
 	}),
 	idempotency_key: headerText.describe(
-		'A unique text, such as a UUID: a new one for each new request, and the same one to repeat a request whose answer was lost or that had to be confirmed. A new one there can do it twice. Qonto keeps it for 30 minutes: the same text returns the first answer, even if the request differs, and nothing new is made.',
+		'A unique text, such as a UUID: a new one for each new request, and the same one to repeat a request whose answer was lost or that had to be confirmed. A new one there can do it twice. Qonto keeps it for 30 minutes: the same text returns the first answer, even if the request differs, and nothing new is made. After that the same text does it again, so look at the list first.',
 	),
 });
 const requestsCreateFlashCardInput = z.strictObject({
@@ -2440,7 +2440,7 @@ const cardsCreateInput = z.strictObject({
 				'With cash switched on give atm_monthly_limit and atm_daily_limit_option too',
 		}),
 	idempotency_key: headerText.describe(
-		'A unique text, such as a UUID: a new one for each new request, and the same one to repeat a request whose answer was lost or that had to be confirmed. A new one there can do it twice. Qonto keeps it for 30 minutes: the same text returns the first answer, even if the request differs, and nothing new is made.',
+		'A unique text, such as a UUID: a new one for each new request, and the same one to repeat a request whose answer was lost or that had to be confirmed. A new one there can do it twice. Qonto keeps it for 30 minutes: the same text returns the first answer, even if the request differs, and nothing new is made. After that the same text does it again, so look at the list first.',
 	),
 	sca_session_token: headerText
 		.optional()
@@ -3210,7 +3210,7 @@ const terminalsCreatePaymentInput = z.strictObject({
 			),
 	}),
 	idempotency_key: headerText.describe(
-		'A unique text, such as a UUID: a new one for each new request, and the same one to repeat a request whose answer was lost or that had to be confirmed. A new one there can do it twice. Qonto keeps it for 30 minutes: the same text returns the first answer, even if the request differs, and nothing new is made.',
+		'A unique text, such as a UUID: a new one for each new request, and the same one to repeat a request whose answer was lost or that had to be confirmed. A new one there can do it twice. Qonto keeps it for 30 minutes: the same text returns the first answer, even if the request differs, and nothing new is made. After that the same text asks for the payment again. When the reply is lost, ask a person to look at the terminal or in the Qonto app first.',
 	),
 });
 const directDebitMandatesListInput = z.strictObject({

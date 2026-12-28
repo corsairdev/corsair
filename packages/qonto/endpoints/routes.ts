@@ -163,7 +163,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description:
-			'Open another business account with its own IBAN. The price plan decides how many are possible. Qonto answers a used idempotency_key with its first reply. The plugin compares what that reply shows with your request.',
+			'Open another business account with its own IBAN. The price plan decides how many are possible. Qonto answers a used idempotency_key with its first reply for 30 minutes. After that the same key does it again, so look at bankAccounts.list first. The plugin compares what that reply shows with your request.',
 		headers: { 'X-Qonto-Idempotency-Key': 'idempotency_key' },
 		scope: 'bank_account.write',
 		tells: ['bank_account.id'],
@@ -477,7 +477,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description:
-			'Send money by SEPA transfer. Run payees.verify first. It goes out at once as an instant transfer unless you set scheduled_date. Above EUR 5,000, or 10,000 to a trusted payee, and above the limits of 24 hours it goes as a normal one. A transfer of more than EUR 30,000 needs attachment_ids. Qonto may ask the person to confirm it first: the reply then says sca_required and what to do next. When the beneficiary is trusted, Qonto asks nobody, and this approval is the only check. Only settled means paid. Read it again with sepaTransfers.get. Qonto answers a used idempotency_key with its first reply. The plugin compares what that reply shows with your request, but not the attachments, which it does not show.',
+			'Send money by SEPA transfer. Run payees.verify first. It goes out at once as an instant transfer unless you set scheduled_date. Above EUR 5,000, or 10,000 to a trusted payee, and above the limits of 24 hours it goes as a normal one. A transfer of more than EUR 30,000 needs attachment_ids. Qonto may ask the person to confirm it first: the reply then says sca_required and what to do next. When the beneficiary is trusted, Qonto asks nobody, and this approval is the only check. Only settled means paid. Read it again with sepaTransfers.get. Qonto answers a used idempotency_key with its first reply for 30 minutes. After that the same key pays again, so look at sepaTransfers.list first. The plugin compares what that reply shows with your request, but not the attachments, which it does not show.',
 		headers: {
 			'X-Qonto-Idempotency-Key': 'idempotency_key',
 			'X-Qonto-Sca-Session-Token': 'sca_session_token',
@@ -516,7 +516,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description:
-			'Set up a SEPA transfer that repeats. Run payees.verify first. A transfer of more than EUR 30,000 needs attachment_ids. Qonto may ask the person to confirm it first: the reply then says sca_required and what to do next. When the beneficiary is trusted, Qonto asks nobody, and this approval is the only check. Only settled means paid: read each payment with sepaTransfers.list. Qonto answers a used idempotency_key with its first reply. The plugin compares what that reply shows with your request, but not the attachments, which it does not show.',
+			'Set up a SEPA transfer that repeats. Run payees.verify first. A transfer of more than EUR 30,000 needs attachment_ids. Qonto may ask the person to confirm it first: the reply then says sca_required and what to do next. When the beneficiary is trusted, Qonto asks nobody, and this approval is the only check. Only settled means paid: read each payment with sepaTransfers.list. Qonto answers a used idempotency_key with its first reply for 30 minutes. After that the same key pays again, so look at recurringTransfers.list first. The plugin compares what that reply shows with your request, but not the attachments, which it does not show.',
 		headers: {
 			'X-Qonto-Idempotency-Key': 'idempotency_key',
 			'X-Qonto-Sca-Session-Token': 'sca_session_token',
@@ -557,7 +557,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description:
-			'Send up to 400 SEPA transfers in one go. Run payees.verifyMany first. Qonto works on them afterwards: read the outcome with bulkTransfers.get, since single transfers can fail. Qonto may ask the person to confirm it first: the reply then says sca_required and what to do next. When all beneficiaries are trusted, Qonto asks nobody, and this approval is the only check. Only settled means paid: read each one with sepaTransfers.get. Qonto answers a used idempotency_key with its first reply. The plugin compares what that reply shows with your request, but not the account, the payees, the amounts and the days, which it does not show. For a new batch give each transfer a new client_transfer_id: an earlier reply shows by it. To repeat the same batch, or to go on after a confirmation, keep the ids and the key as they were.',
+			'Send up to 400 SEPA transfers in one go. Run payees.verifyMany first. Qonto works on them afterwards: read the outcome with bulkTransfers.get, since single transfers can fail. Qonto may ask the person to confirm it first: the reply then says sca_required and what to do next. When all beneficiaries are trusted, Qonto asks nobody, and this approval is the only check. Only settled means paid: read each one with sepaTransfers.get. Qonto answers a used idempotency_key with its first reply for 30 minutes. After that the same key pays again, so look at bulkTransfers.list first. The plugin compares what that reply shows with your request, but not the account, the payees, the amounts and the days, which it does not show. For a new batch give each transfer a new client_transfer_id: an earlier reply shows by it. To repeat the same batch, or to go on after a confirmation, keep the ids and the key as they were.',
 		headers: {
 			'X-Qonto-Idempotency-Key': 'idempotency_key',
 			'X-Qonto-Sca-Session-Token': 'sca_session_token',
@@ -573,7 +573,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description:
-			'Move money between two business accounts of the company. The reply always says pending. Only a transaction with the status completed means that it went through: look for it with transactions.list. Qonto answers a used idempotency_key with its first reply. The plugin compares what that reply shows with your request, but not the two accounts, which it does not show.',
+			'Move money between two business accounts of the company. The reply always says pending. Only a transaction with the status completed means that it went through: look for it with transactions.list. Qonto answers a used idempotency_key with its first reply for 30 minutes. After that the same key pays again, so look at transactions.list first. The plugin compares what that reply shows with your request, but not the two accounts, which it does not show.',
 		headers: { 'X-Qonto-Idempotency-Key': 'idempotency_key' },
 		scope: 'internal_transfer.write',
 		tells: ['internal_transfer.id'],
@@ -599,7 +599,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description:
-			'Save someone who can receive SEPA transfers. They are not trusted, so a transfer to them has to be confirmed. Only a person can trust someone, in the Qonto app. Qonto answers a used idempotency_key with its first reply. The plugin compares what that reply shows with your request.',
+			'Save someone who can receive SEPA transfers. They are not trusted, so a transfer to them has to be confirmed. Only a person can trust someone, in the Qonto app. Qonto answers a used idempotency_key with its first reply for 30 minutes. After that the same key does it again, so look at beneficiaries.list first. The plugin compares what that reply shows with your request.',
 		headers: { 'X-Qonto-Idempotency-Key': 'idempotency_key' },
 		scope: 'payment.write',
 		tells: ['beneficiary.id'],
@@ -738,7 +738,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description:
-			'Send money outside SEPA with a quote. When the quote has run out, Qonto takes a new one by itself, and the rate and the fees may differ. So look at expired_at in the reply of international.createQuote, and make a new quote when it is over or close: the confirmation can take 15 minutes. When the company needs a second person for this amount, it is refused and has to be sent in the Qonto app. Qonto may ask the person to confirm it first: the reply then says sca_required and what to do next. Only settled means paid. Read it again with international.getTransfer. Qonto answers a used idempotency_key with its first reply. The plugin compares what that reply shows with your request, but not the quote, the account of the payee, the details and the attachments, which it does not show. One of the two amounts may differ, because a new quote can change it. Qonto calls this a beta.',
+			'Send money outside SEPA with a quote. When the quote has run out, Qonto takes a new one by itself, and the rate and the fees may differ. So look at expired_at in the reply of international.createQuote, and make a new quote when it is over or close: the confirmation can take 15 minutes. When the company needs a second person for this amount, it is refused and has to be sent in the Qonto app. Qonto may ask the person to confirm it first: the reply then says sca_required and what to do next. Only settled means paid. Read it again with international.getTransfer. Qonto answers a used idempotency_key with its first reply for 30 minutes. After that the same key pays again, so look at international.listTransfers first. The plugin compares what that reply shows with your request, but not the quote, the account of the payee, the details and the attachments, which it does not show. One of the two amounts may differ, because a new quote can change it. Qonto calls this a beta.',
 		headers: {
 			'X-Qonto-Idempotency-Key': 'idempotency_key',
 			'X-Qonto-Sca-Session-Token': 'sca_session_token',
@@ -771,7 +771,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description:
-			'Decline a request, with a note that says why. Qonto answers a used idempotency_key with its first reply. The plugin compares what that reply shows with your request.',
+			'Decline a request, with a note that says why. Qonto answers a used idempotency_key with its first reply for 30 minutes. After that the same key does it again, so look at requests.list first. The plugin compares what that reply shows with your request.',
 		headers: { 'X-Qonto-Idempotency-Key': 'idempotency_key' },
 		scope: 'request_review.write',
 		tells: ['request_virtual_card'],
@@ -782,7 +782,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description:
-			'Ask a colleague to approve a transfer. The money goes out once they do, in the Qonto app. This is also the way when sepaTransfers.create says a second person has to approve. Only settled means paid: read it with sepaTransfers.list. Qonto answers a used idempotency_key with its first reply. The plugin compares what that reply shows with your request, but not the two IBANs, which it does not show.',
+			'Ask a colleague to approve a transfer. The money goes out once they do, in the Qonto app. This is also the way when sepaTransfers.create says a second person has to approve. Only settled means paid: read it with sepaTransfers.list. Qonto answers a used idempotency_key with its first reply for 30 minutes. After that the same key does it again, so look at requests.list first. The plugin compares what that reply shows with your request, but not the two IBANs, which it does not show.',
 		headers: { 'X-Qonto-Idempotency-Key': 'idempotency_key' },
 		tells: ['request_transfer.id'],
 	},
@@ -792,7 +792,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description:
-			'Ask a colleague to approve up to 400 transfers in one request. Each one of EUR 30,000 or more needs attachment_ids. Only settled means paid: read each one with sepaTransfers.list. Qonto answers a used idempotency_key with its first reply. The plugin compares what that reply shows with your request, but not the IBANs and the attachments, which it does not show.',
+			'Ask a colleague to approve up to 400 transfers in one request. Each one of EUR 30,000 or more needs attachment_ids. Only settled means paid: read each one with sepaTransfers.list. Qonto answers a used idempotency_key with its first reply for 30 minutes. After that the same key does it again, so look at requests.list first. The plugin compares what that reply shows with your request, but not the IBANs and the attachments, which it does not show.',
 		headers: { 'X-Qonto-Idempotency-Key': 'idempotency_key' },
 		tells: ['request_multi_transfer.id'],
 	},
@@ -848,7 +848,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description:
-			'Order a card. Limits are in whole EUR. card_level says which kind: standard, plus or metal are plastic or metal cards that are shipped and can cost money. Qonto may ask the person to confirm it first: the reply then says sca_required and what to do next. Qonto answers a used idempotency_key with its first reply. The plugin compares what that reply shows with your request, but not the address and the switch of the monthly limit, which it does not show. Qonto calls this a beta.',
+			'Order a card. Limits are in whole EUR. card_level says which kind: standard, plus or metal are plastic or metal cards that are shipped and can cost money. Qonto may ask the person to confirm it first: the reply then says sca_required and what to do next. Qonto answers a used idempotency_key with its first reply for 30 minutes. After that the same key does it again, so look at cards.list first. The plugin compares what that reply shows with your request, but not the address and the switch of the monthly limit, which it does not show. Qonto calls this a beta.',
 		headers: {
 			'X-Qonto-Idempotency-Key': 'idempotency_key',
 			'X-Qonto-Sca-Session-Token': 'sca_session_token',
@@ -1040,7 +1040,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description:
-			'Ask for a card payment on a terminal, from EUR 0.10 to 100,000. The terminal has to be on and online. The answer comes before the payment: read it with terminals.getPayment. Qonto answers a used idempotency_key with its first reply. The plugin compares what that reply shows with your request.',
+			'Ask for a card payment on a terminal, from EUR 0.10 to 100,000. The terminal has to be on and online. The answer comes before the payment: read it with terminals.getPayment. Qonto answers a used idempotency_key with its first reply for 30 minutes. After that the same key pays again. No operation lists the payments of a terminal, and terminals.getPayment needs the ID from the reply. When the reply is lost, ask a person to look at the terminal or in the Qonto app first. The plugin compares what that reply shows with your request.',
 		headers: { 'X-Qonto-Idempotency-Key': 'idempotency_key' },
 		scope: 'terminal.write',
 		tells: ['terminal_payment.id'],
