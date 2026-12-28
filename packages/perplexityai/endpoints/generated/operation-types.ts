@@ -759,6 +759,25 @@ type In_WebSearchTool = {
 	user_location?: In_ToolUserLocation;
 	allowed_callers?: In_AllowedToolCallers;
 };
+type Out_AgentAnswer = {
+	id?: string | null;
+	status?: Out_Status | null;
+	answer?: string | null | null;
+	sources?: Array<
+		{
+			id?: number | null;
+			title?: string | null;
+			url?: string | null;
+			date?: string | null;
+		} & { [key: string]: unknown }
+	> | null;
+	sources_found?: number | null;
+	calls?: Array<Out_OutputItem> | null;
+	model?: string | null;
+	usage?: Out_ResponsesUsage | null;
+	error?: Out_ErrorInfo | null;
+	incomplete_details?: Out_IncompleteDetails | null;
+} & { [key: string]: unknown };
 type Out_Annotation = {
 	end_index?: number | null;
 	start_index?: number | null;
@@ -1904,7 +1923,6 @@ export type PerplexityAiOperationInputs = {
 		tool_choice?: In_ToolChoice;
 		response_format?: In_ResponseFormat;
 		previous_response_id?: string;
-		background?: boolean;
 		store?: boolean;
 		max_steps?: number;
 		max_output_tokens?: number;
@@ -1961,12 +1979,42 @@ export type PerplexityAiOperationInputs = {
 	'agent.get': {
 		id: string;
 	};
+	'agent.getAnswer': {
+		id: string;
+	};
 	'agent.getChild': {
 		id: string;
 		agent: string;
 	};
 	'agent.listFiles': {
 		id: string;
+	};
+	'agent.research': {
+		input:
+			| string
+			| Array<
+					| In_AskInputMessage
+					| In_AskFunctionCallInput
+					| In_AskFunctionCallOutputInput
+			  >;
+		instructions?: string;
+		effort?: string;
+		model?: string;
+		tools?: Array<
+			| In_AskWebSearchTool
+			| In_AskFinanceSearchTool
+			| In_AskPeopleSearchTool
+			| In_AskFetchUrlTool
+			| In_AskFileSearchTool
+		>;
+		max_steps?: number;
+		response_format?: In_ResponseFormat;
+		previous_response_id?: string;
+		max_output_tokens?: number;
+		reasoning?: In_ReasoningConfig;
+		include?: Array<In_ResponseIncludable>;
+		language_preference?: string;
+		metadata?: { [key: string]: string };
 	};
 	'batches.cancel': {
 		batch_id: string;
@@ -2189,7 +2237,7 @@ export type PerplexityAiOperationInputs = {
 	};
 };
 export type PerplexityAiOperationOutputs = {
-	'agent.ask': Out_ResponsesResponse;
+	'agent.ask': Out_AgentAnswer;
 	'agent.cancel': {
 		response_id?: string | null;
 		status?: 'cancelling' | (string & {}) | null;
@@ -2205,8 +2253,10 @@ export type PerplexityAiOperationOutputs = {
 	} & { [key: string]: unknown };
 	'agent.downloadFile': FileOutput;
 	'agent.get': Out_ResponsesResponse;
+	'agent.getAnswer': Out_AgentAnswer;
 	'agent.getChild': Out_ResponsesResponse;
 	'agent.listFiles': Out_ResponseFileList;
+	'agent.research': Out_AgentAnswer;
 	'batches.cancel': Out_Batch;
 	'batches.create': Out_Batch;
 	'batches.get': Out_Batch;

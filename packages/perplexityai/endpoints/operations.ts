@@ -12,6 +12,7 @@ import {
 	sendPerplexityAiRequest,
 } from '../client';
 import type { PerplexityAiContext } from '../index';
+import { agentAnswer, withDefaults } from './answer';
 import type {
 	PerplexityAiOperationId,
 	PerplexityAiOperationInputs,
@@ -27,6 +28,8 @@ export type PerplexityAiOperationEndpoint<Id extends PerplexityAiOperationId> =
 		PerplexityAiOperationInputs[Id],
 		PerplexityAiOperationOutputs[Id]
 	>;
+
+type AgentRun = PerplexityAiOperationOutputs['agent.get'];
 
 /** Perplexity takes batch files up to 200 MB; skill bundles are smaller. */
 const MAX_UPLOAD_BYTES = 200 * 1024 * 1024;
@@ -210,24 +213,36 @@ export function describeIssues(id: string, issues: readonly Issue[]): string {
 			const count = issue.keys?.length ?? 1;
 			const unknown = `${count} unknown field${count === 1 ? '' : 's'}`;
 			if (issue.path.length) return `${where}: ${unknown}`;
-			const accepted = perplexityAiOperation(id).fields.map(([field]) => field);
+			const accepted = Object.keys(
+				perplexityAiOperation(id).input.properties ?? {},
+			);
 			return `${unknown}; ${id} takes ${accepted.join(', ') || 'no fields'}`;
 		})
 		.join('; ');
 }
 
-/** What agent.ask leaves out, and where it is: said by name, since the schema alone only says "invalid". */
-export function askRefusal(input: Record<string, unknown>): string | undefined {
+/** The operations that only search and read, whatever they are given. */
+const READING = new Set(['agent.ask', 'agent.research']);
+
+/** What they leave out, and where it is: said by name, since the schema alone only says "invalid". */
+export function readingRefusal(
+	id: string,
+	input: Record<string, unknown>,
+): string | undefined {
+	if (!READING.has(id)) return undefined;
+	const { effort, tools, input: said } = input;
+	const level = typeof effort === 'string' ? effort.split('@')[0] : undefined;
+	if (id === 'agent.ask' && level === 'medium')
+		return 'perplexityai: agent.ask answers in seconds, and effort medium can take minutes. Use agent.research for that: it comes back at once and agent.getAnswer reads the report.';
 	const acting = ['skills', 'profile', 'multi_agent'].filter(
 		(field) => input[field] !== undefined,
 	);
-	const { effort, tools, input: said } = input;
 	for (const item of Array.isArray(said) ? said : []) {
 		if (asRecord(item)?.type === 'mcp_approval_response')
 			acting.push('an MCP approval');
 	}
-	if (typeof effort === 'string' && /^(?:high|xhigh|ultra)\b/.test(effort))
-		acting.push(`effort ${effort.split('@')[0]}`);
+	if (level && /^(?:high|xhigh|ultra)$/.test(level))
+		acting.push(`effort ${level}`);
 	for (const tool of Array.isArray(tools) ? tools : []) {
 		const type = asRecord(tool)?.type;
 		if (
@@ -246,7 +261,7 @@ export function askRefusal(input: Record<string, unknown>): string | undefined {
 			acting.push('file_search with read_write');
 	}
 	if (acting.length === 0) return undefined;
-	return `perplexityai: agent.ask only searches and reads the web, so it doesn't take ${acting.join(', ')}. Use agent.create for that: it can act on websites and connected services.`;
+	return `perplexityai: ${id} only searches and reads the web, so it doesn't take ${acting.join(', ')}. Use agent.create for that: it can act on websites and connected services.`;
 }
 
 export function createPerplexityAiOperation<Id extends PerplexityAiOperationId>(
@@ -258,8 +273,7 @@ export function createPerplexityAiOperation<Id extends PerplexityAiOperationId>(
 				`perplexityai: ${id} isn't available on authType 'managed_pricing'. Use authType 'api_key' with your own Perplexity key.`,
 			);
 		}
-		const refusal =
-			id === 'agent.ask' ? askRefusal(asRecord(input) ?? {}) : undefined;
+		const refusal = readingRefusal(id, asRecord(input) ?? {});
 		if (refusal) throw new Error(refusal);
 		const validated = inputSchema(id).safeParse(input ?? {});
 		if (!validated.success) {
@@ -267,7 +281,7 @@ export function createPerplexityAiOperation<Id extends PerplexityAiOperationId>(
 				`Invalid Perplexity request for ${id}: ${describeIssues(id, validated.error.issues)}`,
 			);
 		}
-		const fields = asRecord(validated.data) ?? {};
+		const fields = withDefaults(id, asRecord(validated.data) ?? {});
 		const operation = perplexityAiOperation(id);
 		const options = await requestOptions(operation, fields);
 		// `unknown` until outputSchema(id) has checked it, just below.
@@ -306,6 +320,10 @@ function answerOf(
 	fields: Record<string, unknown>,
 ): unknown {
 	if (operation.response === 'empty') return { deleted: true };
+	if (operation.response === 'answer') {
+		// Anything but a run is returned as it came, and the output check says so.
+		return asRecord(sent) ? agentAnswer(sent as AgentRun) : sent;
+	}
 	if (operation.response !== 'file') return sent;
 	const file = sent as BinaryResponse;
 	// Batch files are JSON Lines sent as application/octet-stream: the name is
