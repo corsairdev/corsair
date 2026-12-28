@@ -47,6 +47,7 @@ function errorCode(value: Unchecked): Unchecked {
 			return 'code' in value.error ? value.error.code : undefined;
 		return value.error;
 	}
+	if ('error_code' in value) return value.error_code;
 	return 'code' in value ? value.code : undefined;
 }
 
@@ -462,4 +463,14 @@ export async function send(
 }
 
 export const sendAuthorized = (ctx: { key: string }, id: Id, args: Fields) =>
-	send(ctx.key, id, args, routes[id]);
+	send(ctx.key, id, asSent(args), routes[id]);
+// LeadSquared documents only true for the switch and only a name for the field. false and
+// null are our words for leaving them out.
+function asSent({ start_automations, body, ...rest }: Fields): Fields {
+	const sent = { ...rest, ...(start_automations ? { start_automations } : {}) };
+	if (body === undefined) return sent;
+	if (at(body, 'RecipientEmailFields') !== null) return { ...sent, body };
+	// Only an object has that field.
+	const { RecipientEmailFields: _, ...fields } = body as Fields;
+	return { ...sent, body: fields };
+}

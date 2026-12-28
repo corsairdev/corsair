@@ -37,6 +37,9 @@ export type Route = {
 	 * blank body or a sentence that says it worked is a finished change. With tells, the
 	 * sentence has to be there. */
 	open?: true;
+	/** Only the status of the answer is documented. Any answer is a finished change, unless
+	 * it names an error. */
+	anyAnswer?: true;
 	/** An empty object is a real answer here, such as nothing found. */
 	mayBeEmpty?: true;
 	/** A finished change answers with at least one of these fields, such as data.id. */
@@ -607,7 +610,7 @@ export const routes = {
 		tells: ['CreatedOpportunityId', 'ConflictedOpportunityId'],
 		becomes: { Status: [0, 2] },
 		advice:
-			'Nothing new was saved. ConflictedOpportunityId names the opportunity that LeadSquared takes for the same one.',
+			'Look at the opportunity that ConflictedOpportunityId names, and at the lead and its activities, before you try again: LeadSquared does not say whether the lead was changed.',
 	},
 	'opportunities.update': {
 		method: 'POST',

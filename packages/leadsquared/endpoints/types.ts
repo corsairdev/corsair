@@ -187,7 +187,6 @@ const leadsUpdateSettingsInput = z.strictObject({
 	lead_id: recordId,
 	start_automations: z
 		.boolean()
-		.transform((v) => v || undefined)
 		.describe(
 			'true starts the automations, webhooks and rules of the account that wait for a changed lead. They can message people. false starts none.',
 		),
@@ -1067,7 +1066,6 @@ const emailsSendToLeadInput = z.strictObject({
 				.string()
 				.min(1)
 				.nullable()
-				.transform((v) => v ?? undefined)
 				.describe(
 					'Schema name of the custom email field to send to, from leads.listFields. null sends it to every address on the lead, those in all custom fields too.',
 				),

@@ -130,6 +130,19 @@ it('takes the request examples in the reference', () => {
 		expect([id, input.safeParse(args).error?.issues]).toEqual([id, undefined]);
 	}
 });
+it('takes arguments again that a framework has parsed already', () => {
+	const all = [
+		...examples.requests,
+		...cases.map((c): [string, Json] => [c.id, c.args]),
+	];
+	for (const [id, args] of all) {
+		const { input } = endpointSchemas[id as keyof typeof endpointSchemas];
+		expect([id, input.safeParse(input.parse(args)).error?.issues]).toEqual([
+			id,
+			undefined,
+		]);
+	}
+});
 it('takes the reply examples in the reference', () => {
 	expect(examples.replies.length).toBeGreaterThan(0);
 	for (const [id, body] of examples.replies) {
@@ -260,6 +273,24 @@ it('leaves automations alone unless somebody asks for them', async () => {
 		call(c.id, { ...c.args, start_automations: null }),
 	).rejects.toThrow('start_automations');
 });
+it('leaves the choice of an address out when every address is meant', async () => {
+	const c = cases.find((x) => x.id === 'emails.sendToLead')!;
+	const { input } = endpointSchemas['emails.sendToLead'];
+	for (const [RecipientEmailFields, sent] of [
+		[null, undefined],
+		['mx_Secondary_Email', 'mx_Secondary_Email'],
+	] as const) {
+		// Parsed once by a framework, and once more by the operation.
+		const args = input.parse({
+			body: { ...(c.args.body as Json), RecipientEmailFields },
+		});
+		const spy = mock().mockResolvedValueOnce(reply(c.response));
+		await call(c.id, args as Json);
+		expect(
+			JSON.parse(String(spy.mock.calls.at(-1)![1]?.body)).RecipientEmailFields,
+		).toBe(sent);
+	}
+});
 it('says so when an opportunity was not saved', async () => {
 	const c = cases.find((x) => x.id === 'opportunities.capture')!;
 	const row = c.response as Json;
@@ -274,7 +305,7 @@ it('says so when an opportunity was not saved', async () => {
 	}
 	mock().mockResolvedValueOnce(Response.json({ ...twin, Status: 1 }));
 	await expect(call(c.id, c.args)).rejects.toThrow(
-		'Status is 1 and not 0. Nothing new was saved',
+		'Status is 1 and not 0. Look at the opportunity',
 	);
 	mock().mockResolvedValueOnce(
 		Response.json({ ...twin, ConflictedOpportunityId: false }),
@@ -346,6 +377,7 @@ it('does not return a refusal inside a 200 as a record', async () => {
 			[{ success: false }, 400],
 			[{ error: { code: 'no_stock', message: 'private' } }, 400],
 			[{ status: 'error', message: 'private' }, 400],
+			[{ status: 'failed' }, 400],
 		] as const) {
 			mock().mockResolvedValueOnce(Response.json(body));
 			const error = await refusal(c);
@@ -358,7 +390,8 @@ it('takes only the documented answer to a change for done', async () => {
 	const changes = cases.filter((c) => byId[c.id]!.riskLevel !== 'read');
 	expect(changes.length).toBeGreaterThan(0);
 	for (const c of changes) {
-		const { empty, mayBeEmpty, open, tells } = byId[c.id]!;
+		const { empty, mayBeEmpty, open, tells, anyAnswer } = byId[c.id]!;
+		if (anyAnswer) continue;
 		const words = [
 			'{"status":"rejected"}',
 			'{"message":"Not saved"}',
