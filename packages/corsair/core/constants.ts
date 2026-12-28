@@ -861,6 +861,7 @@ export const BaseProviders = [
 	'plunk',
 	'pocketbase',
 	'portainer',
+	'pushpress',
 	'repairdesk',
 	'prefect',
 	'productive',
@@ -2853,6 +2854,7 @@ export const ProviderDisplayNames = {
 	plunk: 'Plunk',
 	pocketbase: 'PocketBase',
 	portainer: 'Portainer',
+	pushpress: 'PushPress',
 	repairdesk: 'RepairDesk',
 	prefect: 'Prefect',
 	productive: 'Productive',
@@ -4852,6 +4854,7 @@ export type AllProviders =
 	| 'plunk'
 	| 'pocketbase'
 	| 'portainer'
+	| 'pushpress'
 	| 'repairdesk'
 	| 'prefect'
 	| 'productive'
