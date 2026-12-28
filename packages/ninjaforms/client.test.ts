@@ -41,6 +41,12 @@ const fails = (id: Id, args: object) =>
 		() => 'no failure',
 		(error: Error) => error.message,
 	);
+/** What kind of error it is: a status says that nothing ran, so an approval is given back. */
+const status = (id: Id, args: object) =>
+	call(id, args).then(
+		() => 'no failure',
+		(error: object) => ('status' in error ? error.status : 'none'),
+	);
 const refusal = (status: number, code?: string, message = 'private words') =>
 	Response.json({ code, message, data: { status } }, { status });
 const last = () => ran.at(-1)!;
@@ -291,7 +297,7 @@ it('refuses a field, an action or an answer that is not part of the form', async
 		[
 			'fields.add',
 			{ type: 'nonsense', label: 'x' },
-			'no field of the type nonsense',
+			'does not have this type of field.',
 		],
 		[
 			'actions.update',
@@ -332,7 +338,7 @@ it('refuses a field, an action or an answer that is not part of the form', async
 				{ type: 'nonsense', label: 'b' },
 			],
 		}),
-	).toContain('nonsense');
+	).toContain('this type of field (field 2)');
 	expect(names()).toEqual(['list-field-types']);
 });
 
@@ -543,11 +549,21 @@ it('puts a form next to a block only when the page has it', async () => {
 });
 
 it('changes nothing when the form cannot be read', async () => {
-	site({ ...BASE, 'get-form': { success: true }, 'add-field': DONE });
-	expect(
-		await fails('fields.add', { form_id: 7, type: 'textbox', label: 'Phone' }),
-	).toContain('could not be read. Nothing was changed');
-	expect(names()).not.toContain('add-field');
+	const change = [
+		'fields.add',
+		{ form_id: 7, type: 'textbox', label: 'Phone' },
+	] as const;
+	for (const reply of [
+		{ success: true },
+		{ success: true, form: { ...FORM, id: null } },
+	]) {
+		site({ ...BASE, 'get-form': reply, 'add-field': DONE });
+		expect(await fails(...change)).toContain(
+			'could not be read. Nothing was changed',
+		);
+		expect(await status(...change)).toBe(400);
+		expect(names()).not.toContain('add-field');
+	}
 });
 
 it('trashes or deletes a submission, never the other one', async () => {
@@ -580,6 +596,18 @@ it('says when it is not clear whether a change was made', async () => {
 	// The change itself was never sent when the look before it failed.
 	site({ ...BASE, 'get-form': () => new Response('busy', { status: 400 }) });
 	expect(await fails(...change)).not.toContain('Check the outcome');
+	for (const [reply, code] of [
+		[() => new Response('busy', { status: 503 }), 400],
+		[() => new Response('<html>'), 400],
+		[() => refusal(401, 'rest_forbidden'), 401],
+	] as const) {
+		site({ ...BASE, 'get-form': reply, 'update-field': DONE });
+		expect(await status(...change)).toBe(code);
+		expect(names()).not.toContain('update-field');
+	}
+	// Once it is out, only a refusal of the site says that nothing ran.
+	site({ ...BASE, 'update-field': { success: false, message: 'x' } });
+	expect(await status(...change)).toBe('none');
 });
 
 it('refuses what Ninja Forms would take and get wrong', () => {

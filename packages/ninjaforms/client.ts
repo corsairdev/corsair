@@ -1,7 +1,7 @@
 import { routes } from './endpoints/routes';
 import { inTurn, siteTarget } from './site';
 import type { Problem, Raw, Target } from './transport';
-import { run } from './transport';
+import { before, notSent, run } from './transport';
 
 type Id = keyof typeof routes;
 // Arguments are typed per operation; here they are looked up by name.
@@ -106,7 +106,7 @@ async function lookUp(site: Site, form_id: Raw, parts: Args = {}) {
 		...parts,
 	});
 	// Without this, a change would go out for a form that nobody has seen.
-	if (Object(form).id === undefined)
+	if (Object(form).id == null)
 		throw site.fail('the form could not be read. Nothing was changed');
 	return Object(form);
 }
@@ -115,10 +115,10 @@ async function lookUp(site: Site, form_id: Raw, parts: Args = {}) {
 async function knowTypes(site: Site, fields: Raw) {
 	const { field_types } = await site.ask('fields.listTypes', {});
 	const known = new Set(rows(field_types).map((row) => Object(row).name));
-	const strange = rows(fields).find(({ type }) => !known.has(type));
-	if (strange)
+	const strange = rows(fields).findIndex(({ type }) => !known.has(type));
+	if (strange >= 0)
 		throw site.fail(
-			`this site has no field of the type ${strange.type}. fields.listTypes shows the ones it has`,
+			`this site does not have this type of field${rows(fields).length > 1 ? ` (field ${strange + 1})` : ''}. fields.listTypes shows the ones it has`,
 		);
 }
 
@@ -433,13 +433,16 @@ export async function send(resolved: string, id: Id, args: Args): Promise<Raw> {
 			),
 		may: (ability) =>
 			allowed(ability, target, `this needs ${ability}, which `, site.fail),
-		fail: (text) => new Error(`Ninja Forms ${id}: ${text}.`),
+		fail: (text) => notSent(`Ninja Forms ${id}: ${text}.`),
 	};
-	const work = async () => {
+	const ready = async () => {
 		if (riskLevel !== 'read' || id.startsWith('submissions.'))
 			await allowed(id, target, 'this ', site.fail);
 		if (NEEDS_FORM.has(id)) await lookUp(site, args.form_id);
-		const input = (await PREPARE[id]?.(args, site)) ?? args;
+		return (await PREPARE[id]?.(args, site)) ?? args;
+	};
+	const work = async () => {
+		const input = await (riskLevel === 'read' ? ready() : before(ready));
 		return tidy(id, await site.ask(id, input));
 	};
 	if (riskLevel === 'read') return work();

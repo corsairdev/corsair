@@ -1,5 +1,6 @@
 import type { FileInput } from 'corsair/http';
 import { ApiError, resolveFileInput, toFileOutput } from 'corsair/http';
+import { ninjaformsEndpointInputSchemas as inputs } from './endpoints/types';
 
 export type Route = {
 	method: 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE';
@@ -113,6 +114,57 @@ function refused(route: Route, data: Raw) {
 	);
 }
 
+/** A refusal of our own before a change goes out. The status says that nothing ran. */
+export const notSent = (message: string) =>
+	new ApiError(
+		{ method: 'POST', url: 'input' },
+		{
+			url: 'input',
+			ok: false,
+			status: 400,
+			statusText: 'Not sent',
+			body: { message },
+		},
+		message,
+	);
+
+/** Runs what comes before a change. When that fails, the change was never sent, and the error says so. */
+export async function before<T>(work: () => Promise<T>): Promise<T> {
+	try {
+		return await work();
+	} catch (error) {
+		// A refusal by the API keeps its status: a 401 has to stay a 401.
+		if (error instanceof ApiError && error.status < 500) throw error;
+		throw notSent(
+			`${error instanceof Error ? error.message : 'The check before it failed.'} Nothing was changed.`,
+		);
+	}
+}
+
+/** Every field name a schema has, at any depth. Any other name was made up by the caller and can be personal. */
+export function fieldsOf(
+	schema: unknown,
+	found = new Set<string>(),
+): Set<string> {
+	// Each kind of schema keeps its parts under another name.
+	const {
+		shape = {},
+		options = [],
+		items = [],
+		...one
+	} = Object(Object(schema).def);
+	for (const name of Object.keys(shape)) found.add(name);
+	const { element, innerType, valueType, in: input, out, left, right } = one;
+	for (const part of [
+		...Object.values(shape),
+		...options,
+		...items,
+		...[element, innerType, valueType, input, out, left, right],
+	])
+		if (part) fieldsOf(part, found);
+	return found;
+}
+
 /** One path part. A value that would leave its place in the path is refused. */
 // Arguments are typed per operation; here they are looked up by name.
 function segment(name: string, value: Raw) {
@@ -122,7 +174,7 @@ function segment(name: string, value: Raw) {
 		!text ||
 		/^\.{1,2}$|[\\/%?#\s\u0000-\u001f\u007f]/.test(text)
 	)
-		throw new Error(`Invalid ${name}`);
+		throw notSent(`Invalid ${name}`);
 	return encodeURIComponent(text);
 }
 
@@ -233,7 +285,7 @@ export async function run(
 		...target.headers,
 	};
 	const body = route.body
-		? await encode(route, args, used, headers)
+		? await before(() => encode(route, args, used, headers))
 		: undefined;
 	const warning =
 		route.riskLevel === 'read' ? '' : ' Check the outcome before retrying.';
@@ -266,8 +318,20 @@ export async function run(
 			safe(String(found.code))
 				? ` ${found.code}`
 				: '';
+		const known = new Set(
+			[...fieldsOf(Object(inputs)[id])].map((name) => name.toLowerCase()),
+		);
 		const fields = (Array.isArray(found.fields) ? found.fields : [])
-			.filter((name) => typeof name === 'string' && safe(name))
+			.filter(
+				(name) =>
+					typeof name === 'string' &&
+					safe(name) &&
+					name
+						.split(/[.[\]:]+/)
+						.every(
+							(part) => /^\d*$/.test(part) || known.has(part.toLowerCase()),
+						),
+			)
 			.slice(0, 12);
 		return { code, fields, text: found.text };
 	};
