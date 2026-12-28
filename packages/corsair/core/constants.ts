@@ -36,6 +36,7 @@ export const BaseProviders = [
 	'addevent',
 	'addressfinder',
 	'addresszen',
+	'adguardhome',
 	'adyen',
 	'adyntel',
 	'aeroleads',
@@ -2041,6 +2042,7 @@ export const ProviderDisplayNames = {
 	addevent: 'AddEvent',
 	addressfinder: 'Addressfinder',
 	addresszen: 'Addresszen',
+	adguardhome: 'AdGuard Home',
 	adyen: 'Adyen',
 	adyntel: 'Adyntel',
 	aeroleads: 'Aeroleads',
@@ -4053,6 +4055,7 @@ export type AllProviders =
 	| 'addevent'
 	| 'addressfinder'
 	| 'addresszen'
+	| 'adguardhome'
 	| 'adyen'
 	| 'adyntel'
 	| 'aeroleads'
