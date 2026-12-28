@@ -49,10 +49,13 @@ function pillarExtra(id: (typeof PILLARS)[number]['id']): string[] {
 		];
 	}
 	if (id === 'control') {
-		return LINK_MODES.map(
-			(mode) =>
-				`- ${mode.name}${'isDefault' in mode ? ' (default)' : ''}: ${mode.note}`,
-		);
+		return [
+			...LINK_MODES.map(
+				(mode) =>
+					`- ${mode.name}${'isDefault' in mode ? ' (default)' : ''}: ${mode.note}`,
+			),
+			`Change the mode at ${APP_URL}/me.`,
+		];
 	}
 	return [`Example: "${ROUTINE_EXAMPLE}"`];
 }
