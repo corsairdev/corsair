@@ -25,10 +25,11 @@ overviewNote: 'Qonto offers OAuth to outside products, so this plugin signs in w
   Two things are not here, because Qonto keeps them away from AI tools: trusting a beneficiary and approving a request. A person does them in the Qonto app.
 
 
-  Every payment needs an `idempotency_key`, a new text for each one. Qonto keeps it for 30 minutes and answers a second request with the same key with the first reply. The
-  plugin compares every field that the reply repeats and says when it belongs to another request. Some replies do not show everything: internalTransfers.create shows neither
-  account, so a used key with the same amount and reference goes unnoticed there. The text of each operation says what can''t be compared. A new key for each request is the
-  only sure way.
+  Every payment needs an `idempotency_key`. Take a new text for each new payment. **Keep the same one to repeat a payment** whose reply was lost, and to go on after the person
+  confirmed it: with a new key the same money can go out twice. Qonto keeps a key for 30 minutes and answers a second request with it with the first reply. After that time,
+  and whenever you are in doubt, look at the list of transfers before you repeat anything. The plugin compares what the reply repeats and says when it belongs to another request.
+  Outside SEPA one of the two amounts may differ, because a new quote can change it. Some replies do not show everything: internalTransfers.create shows neither account, so
+  a used key with the same amount and reference goes unnoticed there. The text of each operation says what can''t be compared.
 
 
   These scopes are not asked for at first, because they move money or change cards, accounts and members. Corsair Cloud does not ask for them, so the operations that need one
@@ -125,7 +126,7 @@ apiExamples:
       body:
         bank_account:
           name: Secondary business account
-      idempotency_key: example-bankAccounts-create-use-a-new-one
+      idempotency_key: example-bankAccounts-create-put-your-own-here
   bankAccounts.rename:
     args:
       id: a1b2c3
@@ -276,7 +277,7 @@ apiExamples:
           attachment_ids:
           - 394f77f1-0d2c-46fb-8a7e-a959dbdeee63
           scheduled_date: '2097-01-11'
-      idempotency_key: example-sepaTransfers-create-use-a-new-one
+      idempotency_key: example-sepaTransfers-create-put-your-own-here
   sepaTransfers.cancel:
     args:
       id: a1b2c3
@@ -304,7 +305,7 @@ apiExamples:
           note: Lease payment for offices in Paris
           attachment_ids:
           - 394f77f1-0d2c-46fb-8a7e-a959dbdeee63
-      idempotency_key: example-recurringTransfers-create-use-a-new-one
+      idempotency_key: example-recurringTransfers-create-put-your-own-here
   recurringTransfers.cancel:
     args:
       id: a1b2c3
@@ -327,7 +328,7 @@ apiExamples:
           payee_name: Acme
           match_result: MATCH_RESULT_MATCH
           client_transfer_id: 5c1f4e3a-9b7d-4a1e-8f2c-3d6b8a0e7f11
-      idempotency_key: example-bulkTransfers-create-use-a-new-one
+      idempotency_key: example-bulkTransfers-create-put-your-own-here
   internalTransfers.create:
     args:
       body:
@@ -337,7 +338,7 @@ apiExamples:
           reference: Internal transfer
           amount: '12345.67'
           currency: EUR
-      idempotency_key: example-internalTransfers-create-use-a-new-one
+      idempotency_key: example-internalTransfers-create-put-your-own-here
   beneficiaries.list:
     args:
       page: 1
@@ -351,7 +352,7 @@ apiExamples:
         beneficiary:
           name: Acme
           iban: IT60X0542811101000000123456
-      idempotency_key: example-beneficiaries-create-use-a-new-one
+      idempotency_key: example-beneficiaries-create-put-your-own-here
   beneficiaries.update:
     args:
       id: a1b2c3
@@ -466,7 +467,7 @@ apiExamples:
         target_amount:
           currency: EUR
           value: '100.00'
-      idempotency_key: example-international-createTransfer-use-a-new-one
+      idempotency_key: example-international-createTransfer-put-your-own-here
   requests.list:
     args:
       page: 1
@@ -477,7 +478,7 @@ apiExamples:
       id: a1b2c3
       body:
         declined_note: Contact your manager please
-      idempotency_key: example-requests-decline-use-a-new-one
+      idempotency_key: example-requests-decline-put-your-own-here
   requests.createTransfer:
     args:
       body:
@@ -489,7 +490,7 @@ apiExamples:
           amount: '12.50'
           currency: EUR
           reference: Invoice 2026-01
-      idempotency_key: example-requests-createTransfer-use-a-new-one
+      idempotency_key: example-requests-createTransfer-put-your-own-here
   requests.createTransfers:
     args:
       body:
@@ -502,7 +503,7 @@ apiExamples:
             credit_account_name: Acme SAS
             credit_account_currency: EUR
             reference: Invoice 2026-02
-      idempotency_key: example-requests-createTransfers-use-a-new-one
+      idempotency_key: example-requests-createTransfers-put-your-own-here
   requests.createFlashCard:
     args:
       body:
@@ -536,7 +537,7 @@ apiExamples:
           atm_monthly_limit: 100
           atm_daily_limit_option: true
           atm_daily_limit: 50
-      idempotency_key: example-cards-create-use-a-new-one
+      idempotency_key: example-cards-create-put-your-own-here
   cards.createMany:
     args:
       body:
@@ -648,7 +649,7 @@ apiExamples:
         metadata:
           order_id: order-456
           table: '12'
-      idempotency_key: example-terminals-createPayment-use-a-new-one
+      idempotency_key: example-terminals-createPayment-put-your-own-here
   directDebitMandates.list:
     args:
       page: 1
@@ -1142,12 +1143,12 @@ apiExamples:
   attachments.upload:
     args:
       file: https://example.org/invoice.pdf
-      idempotency_key: example-attachments-upload-use-a-new-one
+      idempotency_key: example-attachments-upload-put-your-own-here
   transactions.uploadAttachment:
     args:
       id: 4d5418bb-bd0d-4df4-865c-c07afab8bb48
       file: https://example.org/invoice.pdf
-      idempotency_key: example-transactions-uploadAttachment-use-a-new-one
+      idempotency_key: example-transactions-uploadAttachment-put-your-own-here
   clientInvoices.uploadFile:
     args:
       file: https://example.org/invoice.pdf
@@ -1160,7 +1161,7 @@ apiExamples:
     args:
       supplier_invoices:
       - file: https://example.org/invoice.pdf
-        idempotency_key: example-supplierInvoices-importFiles-1-use-a-new-one
+        idempotency_key: example-supplierInvoices-importFiles-1-put-your-own-here
   bankAccounts.downloadIbanCertificate:
     args:
       id: 4d5418bb-bd0d-4df4-865c-c07afab8bb48

@@ -84,7 +84,7 @@ await corsair.qonto.api.requests.createFlashCard({
 
 `requests.createTransfer`
 
-Ask a colleague to approve a transfer. The money goes out once they do, in the Qonto app. This is also the way when sepaTransfers.create says a second person has to approve. Only settled means paid: read it with sepaTransfers.list. Qonto answers a used idempotency_key with its first reply. The plugin compares that reply with your request, but not the two IBANs, which it does not show.
+Ask a colleague to approve a transfer. The money goes out once they do, in the Qonto app. This is also the way when sepaTransfers.create says a second person has to approve. Only settled means paid: read it with sepaTransfers.list. Qonto answers a used idempotency_key with its first reply. The plugin compares what that reply shows with your request, but not the two IBANs, which it does not show.
 
 **Risk:** `destructive`
 
@@ -101,7 +101,7 @@ await corsair.qonto.api.requests.createTransfer({
 			reference: 'Invoice 2026-01',
 		},
 	},
-	idempotency_key: 'example-requests-createTransfer-use-a-new-one',
+	idempotency_key: 'example-requests-createTransfer-put-your-own-here',
 });
 ```
 
@@ -110,7 +110,7 @@ await corsair.qonto.api.requests.createTransfer({
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `body` | `object` | Yes | — |
-| `idempotency_key` | `string` | Yes | A new unique text for each request, such as a UUID. Qonto keeps it for 30 minutes: the same text returns the first answer, even if the request differs, and nothing new is made. So use it again only to repeat the same request. |
+| `idempotency_key` | `string` | Yes | A unique text, such as a UUID: a new one for each new request, and the same one to repeat a request whose answer was lost or that had to be confirmed. A new one there can do it twice. Qonto keeps it for 30 minutes: the same text returns the first answer, even if the request differs, and nothing new is made. |
 
 <AccordionGroup>
 <Accordion title="body full type">
@@ -179,7 +179,7 @@ await corsair.qonto.api.requests.createTransfer({
 
 `requests.createTransfers`
 
-Ask a colleague to approve up to 400 transfers in one request. Each one of EUR 30,000 or more needs attachment_ids. Only settled means paid: read each one with sepaTransfers.list. Qonto answers a used idempotency_key with its first reply. The plugin compares that reply with your request, but not the IBANs and the attachments, which it does not show.
+Ask a colleague to approve up to 400 transfers in one request. Each one of EUR 30,000 or more needs attachment_ids. Only settled means paid: read each one with sepaTransfers.list. Qonto answers a used idempotency_key with its first reply. The plugin compares what that reply shows with your request, but not the IBANs and the attachments, which it does not show.
 
 **Risk:** `destructive`
 
@@ -198,7 +198,7 @@ await corsair.qonto.api.requests.createTransfers({
 			}],
 		},
 	},
-	idempotency_key: 'example-requests-createTransfers-use-a-new-one',
+	idempotency_key: 'example-requests-createTransfers-put-your-own-here',
 });
 ```
 
@@ -207,7 +207,7 @@ await corsair.qonto.api.requests.createTransfers({
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `body` | `object` | Yes | — |
-| `idempotency_key` | `string` | Yes | A new unique text for each request, such as a UUID. Qonto keeps it for 30 minutes: the same text returns the first answer, even if the request differs, and nothing new is made. So use it again only to repeat the same request. |
+| `idempotency_key` | `string` | Yes | A unique text, such as a UUID: a new one for each new request, and the same one to repeat a request whose answer was lost or that had to be confirmed. A new one there can do it twice. Qonto keeps it for 30 minutes: the same text returns the first answer, even if the request differs, and nothing new is made. |
 
 <AccordionGroup>
 <Accordion title="body full type">
@@ -352,7 +352,7 @@ await corsair.qonto.api.requests.createVirtualCard({
 
 `requests.decline`
 
-Decline a request, with a note that says why. Qonto answers a used idempotency_key with its first reply. The plugin compares that reply with your request.
+Decline a request, with a note that says why. Qonto answers a used idempotency_key with its first reply. The plugin compares what that reply shows with your request.
 
 **Risk:** `destructive`
 
@@ -361,7 +361,7 @@ await corsair.qonto.api.requests.decline({
 	request_type: 'transfers',
 	id: 'a1b2c3',
 	body: { declined_note: 'Contact your manager please' },
-	idempotency_key: 'example-requests-decline-use-a-new-one',
+	idempotency_key: 'example-requests-decline-put-your-own-here',
 });
 ```
 
@@ -372,7 +372,7 @@ await corsair.qonto.api.requests.decline({
 | `request_type` | `flash_cards \| virtual_cards \| transfers \| multi_transfers` | Yes | Type of a request to be declined. |
 | `id` | `number \| string` | Yes | UUID of the request to be processed. |
 | `body` | `object` | Yes | — |
-| `idempotency_key` | `string` | Yes | A new unique text for each request, such as a UUID. Qonto keeps it for 30 minutes: the same text returns the first answer, even if the request differs, and nothing new is made. So use it again only to repeat the same request. |
+| `idempotency_key` | `string` | Yes | A unique text, such as a UUID: a new one for each new request, and the same one to repeat a request whose answer was lost or that had to be confirmed. A new one there can do it twice. Qonto keeps it for 30 minutes: the same text returns the first answer, even if the request differs, and nothing new is made. |
 
 <AccordionGroup>
 <Accordion title="body full type">

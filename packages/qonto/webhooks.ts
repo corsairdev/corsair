@@ -308,9 +308,11 @@ export const webhookContract = {
 		];
 		const made: string[] = [];
 		let denied: Unchecked;
+		let asking: string | undefined;
 		try {
 			for (const kind of kinds)
 				try {
+					asking = kind;
 					// The secret can't be changed later, so an older one of ours is no use.
 					const reply = await sendAuthorized(
 						ctx,
@@ -332,13 +334,20 @@ export const webhookContract = {
 			if (!made.length) throw denied;
 		} catch (error) {
 			// Nothing would know about these. The first error says what went wrong.
-			// One can be there although its answer was lost. It is on our address and was not
-			// there before.
-			const now = await hooksAt(ctx, (url) => url === target).catch(() => []);
+			// One can be there although its answer was lost: on our address, of the kind that was
+			// asked for last, and new. After a refusal there is none.
+			const refused =
+				error instanceof ApiError && error.status < 500 && error.status !== 408;
+			const lost = refused ? undefined : asking;
+			const now = lost
+				? await hooksAt(ctx, (url) => url === target).catch(() => [])
+				: [];
 			const known = new Set(before.map(({ id }) => id));
 			const ours = new Set([
 				...made,
-				...now.map(({ id }) => id).filter((id) => !known.has(id)),
+				...now
+					.filter(({ id, types }) => !known.has(id) && types?.join() === lost)
+					.map(({ id }) => id),
 			]);
 			const undone = await Promise.allSettled(
 				[...ours].map((id) => remove(ctx, id)),

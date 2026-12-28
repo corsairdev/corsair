@@ -6,6 +6,7 @@ import {
 	at,
 	bodyFor,
 	checksPayees,
+	keepKey,
 	newPayee,
 	newPayeesOf,
 	payeesOf,
@@ -131,7 +132,7 @@ const hint = (
 			'. Add it to your Qonto app and to extraScopes, and connect again. Corsair Cloud does not ask for scopes that move money or change cards, accounts and members at first'
 		);
 	if (status === 412 && args.sca_session_token !== undefined)
-		return 'The confirmation has run out or is not valid, so nothing was done. Start again: send the same request without sca_session_token';
+		return 'The confirmation has run out or is not valid, so nothing was done. Start again: send the same request without sca_session_token, and with the same idempotency_key when it has one';
 	return;
 };
 
@@ -296,7 +297,9 @@ export async function send(
 		if (route.method !== 'GET') headers.set('Content-Type', 'application/json');
 	}
 	const warning =
-		route.riskLevel === 'read' ? '' : ' Check the outcome before retrying.';
+		route.riskLevel === 'read'
+			? ''
+			: ' Check the outcome before retrying.' + keepKey(route.headers);
 	let response: Response;
 	try {
 		response = await fetch(url, {
@@ -352,7 +355,7 @@ export async function send(
 			return {
 				sca_required: true,
 				sca_session_token: token,
-				next: 'Nothing was done yet. Ask the person to confirm it in Qonto, wait until scaSessions.get answers allow, then send the same request again with this sca_session_token.',
+				next: 'Nothing was done yet. Ask the person to confirm it in Qonto, wait until scaSessions.get answers allow, then send the same request again, with this sca_session_token and the same idempotency_key when it has one.',
 			};
 	}
 	// The bank of the payee did not answer. Qonto gives a token all the same, so that the

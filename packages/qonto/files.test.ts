@@ -94,6 +94,54 @@ it('keeps each supplier invoice next to its key and returns the errors', async (
 		['skip_attachment_matcher', 'true'],
 	]);
 });
+it('says when an import comes back with the name of a file that nobody sent', async () => {
+	const run = (sources: object[], names: (string | undefined)[]) => {
+		mock()
+			.mockReset()
+			.mockResolvedValueOnce(
+				Response.json({
+					supplier_invoices: names.map((file_name, n) => ({
+						id: 's' + n,
+						file_name,
+					})),
+				}),
+			);
+		const supplier_invoices = sources.map((source, n) => ({
+			...source,
+			idempotency_key: 'k-' + n,
+		}));
+		// The two kinds of source are mixed here, and the operation checks each of them.
+		return endpoints.supplierInvoices.importFiles(ctx(), {
+			supplier_invoices,
+		} as never);
+	};
+	const own = { file: file() };
+	const saved = { attachment_id: 'a1' };
+	for (const [sources, names] of [
+		[[own], ['invoice.pdf']],
+		[[own], ['INVOICE pdf']],
+		[[own], [undefined]],
+		// The name of an attachment is not known, so one new name is fine here.
+		[
+			[own, saved],
+			['invoice.pdf', 'rent.pdf'],
+		],
+	] as [object[], (string | undefined)[]][])
+		expect((await run(sources, names)).supplier_invoices).toHaveLength(
+			names.length,
+		);
+	for (const [sources, names] of [
+		[[own], ['earlier.pdf']],
+		[
+			[own, saved],
+			['earlier.pdf', 'rent.pdf'],
+		],
+	] as [object[], string[]][]) {
+		const error = await run(sources, names).catch((e) => e);
+		expect(error.message).toContain('the name of a file differs');
+		expect(error).not.toHaveProperty('status');
+	}
+});
 it('sends nothing when the input or the size is wrong', async () => {
 	const spy = mock();
 	const both = { file: file(), attachment_id: 'a1', idempotency_key: 'k' };

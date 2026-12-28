@@ -1,6 +1,7 @@
 import type { CorsairEndpoint } from 'corsair/core';
 import { z } from 'zod';
 import { sendAuthorized } from '../client';
+import { keepKey } from '../guards';
 import type { QontoContext } from '../index';
 import {
 	attachToTransaction,
@@ -95,7 +96,7 @@ function operation<K extends Id>(
 					'.' +
 					(routes[id].riskLevel === 'read'
 						? ''
-						: ' Check the outcome before retrying.'),
+						: ' Check the outcome before retrying.' + keepKey(route.headers)),
 			);
 		// The schema chosen by this ID checked the value. Indexing by it widened the type.
 		return output.data as Output<K>;

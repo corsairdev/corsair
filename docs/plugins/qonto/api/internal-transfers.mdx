@@ -13,7 +13,7 @@ Part of the [Qonto API reference](/plugins/qonto/api), which lists every operati
 
 `internalTransfers.create`
 
-Move money between two business accounts of the company. The reply always says pending. Only a transaction with the status completed means that it went through: look for it with transactions.list. Qonto answers a used idempotency_key with its first reply. The plugin compares that reply with your request, but not the two accounts, which it does not show.
+Move money between two business accounts of the company. The reply always says pending. Only a transaction with the status completed means that it went through: look for it with transactions.list. Qonto answers a used idempotency_key with its first reply. The plugin compares what that reply shows with your request, but not the two accounts, which it does not show.
 
 **Risk:** `destructive`
 
@@ -28,7 +28,7 @@ await corsair.qonto.api.internalTransfers.create({
 			currency: 'EUR',
 		},
 	},
-	idempotency_key: 'example-internalTransfers-create-use-a-new-one',
+	idempotency_key: 'example-internalTransfers-create-put-your-own-here',
 });
 ```
 
@@ -37,7 +37,7 @@ await corsair.qonto.api.internalTransfers.create({
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `body` | `object` | Yes | — |
-| `idempotency_key` | `string` | Yes | A new unique text for each request, such as a UUID. Qonto keeps it for 30 minutes: the same text returns the first answer, even if the request differs, and nothing new is made. So use it again only to repeat the same request. |
+| `idempotency_key` | `string` | Yes | A unique text, such as a UUID: a new one for each new request, and the same one to repeat a request whose answer was lost or that had to be confirmed. A new one there can do it twice. Qonto keeps it for 30 minutes: the same text returns the first answer, even if the request differs, and nothing new is made. |
 
 <AccordionGroup>
 <Accordion title="body full type">

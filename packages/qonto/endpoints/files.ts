@@ -8,14 +8,14 @@ import {
 } from 'corsair/http';
 import { z } from 'zod';
 import { send, withRenewal } from '../client';
-import { at, isExampleKey, onlyThese, usedKey } from '../guards';
+import { at, isExampleKey, keepKey, unsentNames, usedKey } from '../guards';
 import type { QontoContext } from '../index';
 import type { Route } from './routes';
 import { headerText, segment } from './types';
 
 const KEY = { 'X-Qonto-Idempotency-Key': 'idempotency_key' };
 const repeatKey = headerText.describe(
-	'A new unique text for each upload, such as a UUID. The same text within 30 minutes returns the first answer and uploads nothing.',
+	'A new unique text for each upload, such as a UUID, and the same one to repeat an upload whose answer was lost. The same text within 30 minutes returns the first answer and uploads nothing.',
 );
 const locale = z
 	.enum(['en', 'fr', 'it', 'de', 'es', 'pt', 'nl'])
@@ -67,7 +67,7 @@ const routes = {
 	),
 	'supplierInvoices.importFiles': upload(
 		'/v2/supplier_invoices/bulk',
-		'Add up to 20 supplier invoices from files or from attachments that are uploaded already. The reply lists the invoices and, separately, the errors. With a used idempotency_key Qonto answers with the earlier invoice. The plugin compares the names of the files, but not what is in them, and not attachment_id, which the reply does not show.',
+		'Add up to 20 supplier invoices from files or from attachments that are uploaded already. The reply lists the invoices and, separately, the errors. With a used idempotency_key Qonto answers with the earlier invoice. The plugin compares the names of the files that the reply shows. It cannot tell a used key when only what is in a file changed, or when an attachment_id did. When a name does not fit, it says so after the import and does not return the reply.',
 	),
 	'bankAccounts.downloadIbanCertificate': {
 		...download(
@@ -154,7 +154,7 @@ export const fileSchemas = {
 								.optional()
 								.describe('From attachments.upload, in place of a file.'),
 							idempotency_key: headerText.describe(
-								'A unique text for this invoice. Sending it again does not add the invoice twice.',
+								'A unique text for this invoice. Keep it when you send the same invoice again: then it is not added twice.',
 							),
 						})
 						.refine(
@@ -213,7 +213,7 @@ function check<K extends Name>(name: K, args: Input<K>) {
 			throw new Error(
 				'Qonto ' +
 					name +
-					' sent nothing: the idempotency_key is the one of an example. Make a new one for each file.',
+					' sent nothing: the idempotency_key is the one of an example. Make one for each file, and keep it to send the same file again.',
 			);
 		return parsed.data;
 	}
@@ -250,7 +250,8 @@ async function submit<K extends Name>(
 		throw new Error(
 			'Qonto accepted ' +
 				name +
-				', but its reply was unexpected. Check the outcome before retrying.',
+				', but its reply was unexpected. Check the outcome before retrying.' +
+				keepKey(routes[name].headers),
 		);
 	// The schema chosen by this name checked the value. Indexing by it widened the type.
 	return checked.data as Output<K>;
@@ -352,13 +353,15 @@ export const importSupplierInvoices: Endpoint<
 				form.append('skip_attachment_matcher', String(skip_attachment_matcher));
 		},
 	);
-	// The name of an attachment that was there before is not known here.
+	// The name of an attachment that was there before is not known here, so as many
+	// names can be new as attachments were sent.
+	const attachments = found.filter(({ file }) => !file).length;
 	const names = found.flatMap(({ file }) => (file ? [file[1]] : []));
 	const shown = reply.supplier_invoices.map((invoice) =>
 		at(invoice, 'file_name'),
 	);
 	// No status: a 4xx says that nothing ran, and an approval would be good once more.
-	if (names.length === found.length && !onlyThese(names, shown))
+	if (unsentNames(names, shown).length > attachments)
 		throw new Error(
 			'Qonto supplierInvoices.importFiles: ' +
 				usedKey('the name of a file', 'supplierInvoices.list') +

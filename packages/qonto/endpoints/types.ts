@@ -652,7 +652,7 @@ const bankAccountsCreateInput = z.strictObject({
 		}),
 	}),
 	idempotency_key: headerText.describe(
-		'A new unique text for each request, such as a UUID. Qonto keeps it for 30 minutes: the same text returns the first answer, even if the request differs, and nothing new is made. So use it again only to repeat the same request.',
+		'A unique text, such as a UUID: a new one for each new request, and the same one to repeat a request whose answer was lost or that had to be confirmed. A new one there can do it twice. Qonto keeps it for 30 minutes: the same text returns the first answer, even if the request differs, and nothing new is made.',
 	),
 });
 const bankAccountsRenameInput = z.strictObject({
@@ -668,7 +668,7 @@ const bankAccountsCloseInput = z.strictObject({
 	sca_session_token: headerText
 		.optional()
 		.describe(
-			'Leave it out at first. When the reply says sca_required, wait until scaSessions.get answers allow, then send the same request again with the token of that reply.',
+			'Leave it out at first. When the reply says sca_required, wait until scaSessions.get answers allow, then send the same request again, with the same idempotency_key when it has one, and the token of that reply.',
 		),
 	sca_method: z
 		.enum(['paired-device', 'passkey'])
@@ -1270,12 +1270,12 @@ const sepaTransfersCreateInput = z.strictObject({
 			},
 		),
 	idempotency_key: headerText.describe(
-		'A new unique text for each request, such as a UUID. Qonto keeps it for 30 minutes: the same text returns the first answer, even if the request differs, and nothing new is made. So use it again only to repeat the same request.',
+		'A unique text, such as a UUID: a new one for each new request, and the same one to repeat a request whose answer was lost or that had to be confirmed. A new one there can do it twice. Qonto keeps it for 30 minutes: the same text returns the first answer, even if the request differs, and nothing new is made.',
 	),
 	sca_session_token: headerText
 		.optional()
 		.describe(
-			'Leave it out at first. When the reply says sca_required, wait until scaSessions.get answers allow, then send the same request again with the token of that reply.',
+			'Leave it out at first. When the reply says sca_required, wait until scaSessions.get answers allow, then send the same request again, with the same idempotency_key when it has one, and the token of that reply.',
 		),
 	sca_method: z
 		.enum(['paired-device', 'passkey'])
@@ -1371,12 +1371,12 @@ const recurringTransfersCreateInput = z.strictObject({
 			},
 		),
 	idempotency_key: headerText.describe(
-		'A new unique text for each request, such as a UUID. Qonto keeps it for 30 minutes: the same text returns the first answer, even if the request differs, and nothing new is made. So use it again only to repeat the same request.',
+		'A unique text, such as a UUID: a new one for each new request, and the same one to repeat a request whose answer was lost or that had to be confirmed. A new one there can do it twice. Qonto keeps it for 30 minutes: the same text returns the first answer, even if the request differs, and nothing new is made.',
 	),
 	sca_session_token: headerText
 		.optional()
 		.describe(
-			'Leave it out at first. When the reply says sca_required, wait until scaSessions.get answers allow, then send the same request again with the token of that reply.',
+			'Leave it out at first. When the reply says sca_required, wait until scaSessions.get answers allow, then send the same request again, with the same idempotency_key when it has one, and the token of that reply.',
 		),
 	sca_method: z
 		.enum(['paired-device', 'passkey'])
@@ -1467,7 +1467,7 @@ const bulkTransfersCreateInput = z.strictObject({
 								'You can link up to 5 attachments per transfer by passing the `attachment_ids` parameter. You can upload your attachments using our with attachments.upload endpoint. Note: For SEPA transfers above 30,000 EUR at least one attachment is required',
 							),
 						client_transfer_id: identifier.describe(
-							'A unique identifier provided by the client to track and distinguish individual transfers within a bulk transfer creation request.',
+							'Your own ID for this transfer: a new one for each new transfer, and the same one when the same batch is sent again.',
 						),
 						payee_name: payeeName,
 						match_result: matchResult,
@@ -1493,12 +1493,12 @@ const bulkTransfersCreateInput = z.strictObject({
 			message: 'Give the reference that the one line on the account shows',
 		}),
 	idempotency_key: headerText.describe(
-		'A new unique text for each request, such as a UUID. Qonto keeps it for 30 minutes: the same text returns the first answer, even if the request differs, and nothing new is made. So use it again only to repeat the same request.',
+		'A unique text, such as a UUID: a new one for each new request, and the same one to repeat a request whose answer was lost or that had to be confirmed. A new one there can do it twice. Qonto keeps it for 30 minutes: the same text returns the first answer, even if the request differs, and nothing new is made.',
 	),
 	sca_session_token: headerText
 		.optional()
 		.describe(
-			'Leave it out at first. When the reply says sca_required, wait until scaSessions.get answers allow, then send the same request again with the token of that reply.',
+			'Leave it out at first. When the reply says sca_required, wait until scaSessions.get answers allow, then send the same request again, with the same idempotency_key when it has one, and the token of that reply.',
 		),
 	sca_method: z
 		.enum(['paired-device', 'passkey'])
@@ -1526,7 +1526,7 @@ const internalTransfersCreateInput = z.strictObject({
 		}),
 	}),
 	idempotency_key: headerText.describe(
-		'A new unique text for each request, such as a UUID. Qonto keeps it for 30 minutes: the same text returns the first answer, even if the request differs, and nothing new is made. So use it again only to repeat the same request.',
+		'A unique text, such as a UUID: a new one for each new request, and the same one to repeat a request whose answer was lost or that had to be confirmed. A new one there can do it twice. Qonto keeps it for 30 minutes: the same text returns the first answer, even if the request differs, and nothing new is made.',
 	),
 });
 const beneficiariesListInput = z.strictObject({
@@ -1562,7 +1562,7 @@ const beneficiariesGetInput = z.strictObject({
 const beneficiariesCreateInput = z.strictObject({
 	body: z.strictObject({ beneficiary: inSepaBeneficiaryCreate }),
 	idempotency_key: headerText.describe(
-		'A new unique text for each request, such as a UUID. Qonto keeps it for 30 minutes: the same text returns the first answer, even if the request differs, and nothing new is made. So use it again only to repeat the same request.',
+		'A unique text, such as a UUID: a new one for each new request, and the same one to repeat a request whose answer was lost or that had to be confirmed. A new one there can do it twice. Qonto keeps it for 30 minutes: the same text returns the first answer, even if the request differs, and nothing new is made.',
 	),
 });
 const beneficiariesUpdateInput = z.strictObject({
@@ -1809,12 +1809,12 @@ const internationalCreateTransferInput = z.strictObject({
 		}),
 	}),
 	idempotency_key: headerText.describe(
-		'A new unique text for each request, such as a UUID. Qonto keeps it for 30 minutes: the same text returns the first answer, even if the request differs, and nothing new is made. So use it again only to repeat the same request.',
+		'A unique text, such as a UUID: a new one for each new request, and the same one to repeat a request whose answer was lost or that had to be confirmed. A new one there can do it twice. Qonto keeps it for 30 minutes: the same text returns the first answer, even if the request differs, and nothing new is made.',
 	),
 	sca_session_token: headerText
 		.optional()
 		.describe(
-			'Leave it out at first. When the reply says sca_required, wait until scaSessions.get answers allow, then send the same request again with the token of that reply.',
+			'Leave it out at first. When the reply says sca_required, wait until scaSessions.get answers allow, then send the same request again, with the same idempotency_key when it has one, and the token of that reply.',
 		),
 	sca_method: z
 		.enum(['paired-device', 'passkey'])
@@ -1878,7 +1878,7 @@ const requestsDeclineInput = z.strictObject({
 	id: segment.describe('UUID of the request to be processed.'),
 	body: z.strictObject({ declined_note: z.string().min(1) }),
 	idempotency_key: headerText.describe(
-		'A new unique text for each request, such as a UUID. Qonto keeps it for 30 minutes: the same text returns the first answer, even if the request differs, and nothing new is made. So use it again only to repeat the same request.',
+		'A unique text, such as a UUID: a new one for each new request, and the same one to repeat a request whose answer was lost or that had to be confirmed. A new one there can do it twice. Qonto keeps it for 30 minutes: the same text returns the first answer, even if the request differs, and nothing new is made.',
 	),
 });
 const requestsCreateTransferInput = z.strictObject({
@@ -1968,7 +1968,7 @@ const requestsCreateTransferInput = z.strictObject({
 			},
 		})),
 	idempotency_key: headerText.describe(
-		'A new unique text for each request, such as a UUID. Qonto keeps it for 30 minutes: the same text returns the first answer, even if the request differs, and nothing new is made. So use it again only to repeat the same request.',
+		'A unique text, such as a UUID: a new one for each new request, and the same one to repeat a request whose answer was lost or that had to be confirmed. A new one there can do it twice. Qonto keeps it for 30 minutes: the same text returns the first answer, even if the request differs, and nothing new is made.',
 	),
 });
 const requestsCreateTransfersInput = z.strictObject({
@@ -2036,7 +2036,7 @@ const requestsCreateTransfersInput = z.strictObject({
 		}),
 	}),
 	idempotency_key: headerText.describe(
-		'A new unique text for each request, such as a UUID. Qonto keeps it for 30 minutes: the same text returns the first answer, even if the request differs, and nothing new is made. So use it again only to repeat the same request.',
+		'A unique text, such as a UUID: a new one for each new request, and the same one to repeat a request whose answer was lost or that had to be confirmed. A new one there can do it twice. Qonto keeps it for 30 minutes: the same text returns the first answer, even if the request differs, and nothing new is made.',
 	),
 });
 const requestsCreateFlashCardInput = z.strictObject({
@@ -2440,12 +2440,12 @@ const cardsCreateInput = z.strictObject({
 				'With cash switched on give atm_monthly_limit and atm_daily_limit_option too',
 		}),
 	idempotency_key: headerText.describe(
-		'A new unique text for each request, such as a UUID. Qonto keeps it for 30 minutes: the same text returns the first answer, even if the request differs, and nothing new is made. So use it again only to repeat the same request.',
+		'A unique text, such as a UUID: a new one for each new request, and the same one to repeat a request whose answer was lost or that had to be confirmed. A new one there can do it twice. Qonto keeps it for 30 minutes: the same text returns the first answer, even if the request differs, and nothing new is made.',
 	),
 	sca_session_token: headerText
 		.optional()
 		.describe(
-			'Leave it out at first. When the reply says sca_required, wait until scaSessions.get answers allow, then send the same request again with the token of that reply.',
+			'Leave it out at first. When the reply says sca_required, wait until scaSessions.get answers allow, then send the same request again, with the same idempotency_key when it has one, and the token of that reply.',
 		),
 	sca_method: z
 		.enum(['paired-device', 'passkey'])
@@ -2748,7 +2748,7 @@ const cardsCreateManyInput = z.strictObject({
 	sca_session_token: headerText
 		.optional()
 		.describe(
-			'Leave it out at first. When the reply says sca_required, wait until scaSessions.get answers allow, then send the same request again with the token of that reply.',
+			'Leave it out at first. When the reply says sca_required, wait until scaSessions.get answers allow, then send the same request again, with the same idempotency_key when it has one, and the token of that reply.',
 		),
 	sca_method: z
 		.enum(['paired-device', 'passkey'])
@@ -2936,7 +2936,7 @@ const cardsUpdateLimitsInput = z.strictObject({
 	sca_session_token: headerText
 		.optional()
 		.describe(
-			'Leave it out at first. When the reply says sca_required, wait until scaSessions.get answers allow, then send the same request again with the token of that reply.',
+			'Leave it out at first. When the reply says sca_required, wait until scaSessions.get answers allow, then send the same request again, with the same idempotency_key when it has one, and the token of that reply.',
 		),
 	sca_method: z
 		.enum(['paired-device', 'passkey'])
@@ -3210,7 +3210,7 @@ const terminalsCreatePaymentInput = z.strictObject({
 			),
 	}),
 	idempotency_key: headerText.describe(
-		'A new unique text for each request, such as a UUID. Qonto keeps it for 30 minutes: the same text returns the first answer, even if the request differs, and nothing new is made. So use it again only to repeat the same request.',
+		'A unique text, such as a UUID: a new one for each new request, and the same one to repeat a request whose answer was lost or that had to be confirmed. A new one there can do it twice. Qonto keeps it for 30 minutes: the same text returns the first answer, even if the request differs, and nothing new is made.',
 	),
 });
 const directDebitMandatesListInput = z.strictObject({

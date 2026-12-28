@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import type { ApiError } from 'corsair/http';
 import type { Unchecked } from './client';
-import { endpoints } from './endpoints';
+import { endpointMeta, endpoints } from './endpoints';
 import { at } from './guards';
 
 // Every operation has a body and a reply of its own, and these come from a JSON file. So
@@ -1023,11 +1023,61 @@ it('compares a new payee by name before and by IBAN after the transfer', async (
 			});
 	}
 });
+it('takes the first reply when the same request is repeated, and never asks for a new key then', async () => {
+	// The reply to a payment was lost. Sent once more as it was, Qonto gives the first reply.
+	for (const id of Object.keys(full)) {
+		const c = base(id);
+		expect(await run(id, c.args, [...looks(c), c.response])).toEqual(
+			c.response,
+		);
+		expect(
+			endpointMeta[id as keyof typeof endpointMeta].description,
+		).not.toMatch(/new (key|client_transfer_id) (for each request|every time)/);
+	}
+	const docs = readFileSync(__dirname + '/plugin-docs.yaml', 'utf8').replace(
+		/\s+/g,
+		' ',
+	);
+	expect(docs).toContain('Keep the same one to repeat a payment');
+	expect(docs).not.toMatch(/new key for each request|use-a-new-one/);
+});
+it('says to keep the key when the answer to a payment is lost or can not be read', async () => {
+	const c = find('sepaTransfers.create');
+	const pay = (last: () => Promise<Response>) => {
+		const spy = mock().mockReset();
+		for (const body of looks(c)) spy.mockResolvedValueOnce(Response.json(body));
+		spy.mockImplementationOnce(last);
+		return failed(
+			endpoints.sepaTransfers.create(
+				{ key: 'mock-access' } as never,
+				c.args as never,
+			),
+		);
+	};
+	for (const last of [
+		() => Promise.reject(new Error('private')),
+		async () => new Response('<html>'),
+		async () => Response.json({}, { status: 502 }),
+		async () => Response.json({ transfer: {} }),
+	]) {
+		const { message } = await pay(last);
+		expect(message).toContain('Check the outcome before retrying.');
+		expect(message).toContain(
+			'keep the same idempotency_key: with a new one it can happen twice',
+		);
+	}
+	// One without a key can't keep it.
+	const card = find('cards.createMany');
+	expect(
+		(await failed(run(card.id, card.args, [{ cards: 'x' }]))).message,
+	).not.toContain('idempotency_key');
+});
 it('sends no key of an example, and no date in the past', async () => {
 	for (const c of cases.filter((x) => 'idempotency_key' in x.args)) {
 		const args = {
 			...c.args,
-			idempotency_key: 'example-' + c.id.replace('.', '-') + '-use-a-new-one',
+			idempotency_key:
+				'example-' + c.id.replace('.', '-') + '-put-your-own-here',
 		};
 		expect((await failed(run(c.id, args, []))).message).toContain(
 			'the idempotency_key is the one of an example',

@@ -13,7 +13,7 @@ Part of the [Qonto API reference](/plugins/qonto/api), which lists every operati
 
 `terminals.createPayment`
 
-Ask for a card payment on a terminal, from EUR 0.10 to 100,000. The terminal has to be on and online. The answer comes before the payment: read it with terminals.getPayment. Qonto answers a used idempotency_key with its first reply. The plugin compares that reply with your request.
+Ask for a card payment on a terminal, from EUR 0.10 to 100,000. The terminal has to be on and online. The answer comes before the payment: read it with terminals.getPayment. Qonto answers a used idempotency_key with its first reply. The plugin compares what that reply shows with your request.
 
 **Risk:** `destructive`
 
@@ -24,7 +24,7 @@ await corsair.qonto.api.terminals.createPayment({
 		amount: { value: '13.30', currency: 'EUR' },
 		metadata: { order_id: 'order-456', table: '12' },
 	},
-	idempotency_key: 'example-terminals-createPayment-use-a-new-one',
+	idempotency_key: 'example-terminals-createPayment-put-your-own-here',
 });
 ```
 
@@ -34,7 +34,7 @@ await corsair.qonto.api.terminals.createPayment({
 |------|------|----------|-------------|
 | `id` | `number \| string` | Yes | Terminal UUID (from terminals.list). |
 | `body` | `object` | Yes | — |
-| `idempotency_key` | `string` | Yes | A new unique text for each request, such as a UUID. Qonto keeps it for 30 minutes: the same text returns the first answer, even if the request differs, and nothing new is made. So use it again only to repeat the same request. |
+| `idempotency_key` | `string` | Yes | A unique text, such as a UUID: a new one for each new request, and the same one to repeat a request whose answer was lost or that had to be confirmed. A new one there can do it twice. Qonto keeps it for 30 minutes: the same text returns the first answer, even if the request differs, and nothing new is made. |
 
 <AccordionGroup>
 <Accordion title="body full type">

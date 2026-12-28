@@ -26,7 +26,7 @@ await corsair.qonto.api.bankAccounts.close({ id: 'a1b2c3' });
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `id` | `number \| string` | Yes | ID of the business account to close |
-| `sca_session_token` | `string` | No | Leave it out at first. When the reply says sca_required, wait until scaSessions.get answers allow, then send the same request again with the token of that reply. |
+| `sca_session_token` | `string` | No | Leave it out at first. When the reply says sca_required, wait until scaSessions.get answers allow, then send the same request again, with the same idempotency_key when it has one, and the token of that reply. |
 | `sca_method` | `paired-device \| passkey` | No | How the person confirms: in the Qonto app on their phone (paired-device, the default) or with a passkey. Send the same value both times. |
 
 
@@ -71,7 +71,7 @@ await corsair.qonto.api.bankAccounts.close({ id: 'a1b2c3' });
 
 `bankAccounts.create`
 
-Open another business account with its own IBAN. The price plan decides how many are possible. Qonto answers a used idempotency_key with its first reply. The plugin compares that reply with your request.
+Open another business account with its own IBAN. The price plan decides how many are possible. Qonto answers a used idempotency_key with its first reply. The plugin compares what that reply shows with your request.
 
 **Risk:** `destructive`
 
@@ -80,7 +80,7 @@ await corsair.qonto.api.bankAccounts.create({
 	body: {
 		bank_account: { name: 'Secondary business account' },
 	},
-	idempotency_key: 'example-bankAccounts-create-use-a-new-one',
+	idempotency_key: 'example-bankAccounts-create-put-your-own-here',
 });
 ```
 
@@ -89,7 +89,7 @@ await corsair.qonto.api.bankAccounts.create({
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `body` | `object` | Yes | — |
-| `idempotency_key` | `string` | Yes | A new unique text for each request, such as a UUID. Qonto keeps it for 30 minutes: the same text returns the first answer, even if the request differs, and nothing new is made. So use it again only to repeat the same request. |
+| `idempotency_key` | `string` | Yes | A unique text, such as a UUID: a new one for each new request, and the same one to repeat a request whose answer was lost or that had to be confirmed. A new one there can do it twice. Qonto keeps it for 30 minutes: the same text returns the first answer, even if the request differs, and nothing new is made. |
 
 <AccordionGroup>
 <Accordion title="body full type">

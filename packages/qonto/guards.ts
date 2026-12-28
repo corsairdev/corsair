@@ -19,6 +19,12 @@ type Fields = Record<string, Unchecked>;
 export const isExampleKey = (key: Unchecked) =>
 	/^example-/i.test(String(key ?? ''));
 
+/** The advice after an answer that was lost or can't be read. */
+export const keepKey = (headers: object = {}) =>
+	'X-Qonto-Idempotency-Key' in headers
+		? ' To repeat it within 30 minutes keep the same idempotency_key: with a new one it can happen twice. After that look at the list first.'
+		: '';
+
 const DAYS = [
 	'body.transfer.scheduled_date',
 	'body.recurring_transfer.first_execution_date',
@@ -29,7 +35,7 @@ const DAYS = [
 /** Why a request must not go out at all. */
 export function reasonToStop(args: Fields): string | undefined {
 	if (isExampleKey(args.idempotency_key))
-		return 'the idempotency_key is the one of an example. Make a new one for each request, such as a UUID';
+		return 'the idempotency_key is the one of an example. Make one for each new request, such as a UUID, and keep it to repeat that request';
 	// Yesterday in UTC can still be today where the company is.
 	const oldest = new Date(Date.now() - 86_400_000).toISOString().slice(0, 10);
 	const past = DAYS.find((path) => {
@@ -450,11 +456,11 @@ export function newPayee(id: Id, args: Fields, reply: Unchecked) {
 }
 export const sameIban = (one: Unchecked, other: Unchecked) =>
 	solid(one) === solid(other);
-/** The names of files that Qonto shows, all of them ones that were sent. */
-export const onlyThese = (sent: string[], got: Unchecked[]) => {
+/** The names of files in a reply that nobody sent. One without a name says nothing. */
+export const unsentNames = (sent: string[], got: Unchecked[]) => {
 	const names = new Set(sent.map(fold));
-	return got.every(
-		(name) => name === undefined || name === null || names.has(fold(name)),
+	return got.filter(
+		(name) => name !== undefined && name !== null && !names.has(fold(name)),
 	);
 };
 export const usedKey = (differs: string, look: string) =>

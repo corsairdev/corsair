@@ -1874,6 +1874,19 @@ describe('setting itself up', () => {
 			'connection failed',
 		);
 		expect(hooks).toEqual([old]);
+		// Another setup at the same moment keeps what it made for another kind.
+		const theirs = { id: 'theirs', callback_url: target, types: [kinds[9]!] };
+		const spy = jest.mocked(globalThis.fetch);
+		const usual = spy.getMockImplementation()!;
+		spy.mockImplementation(async (input, init) => {
+			if (init?.method === 'POST' && !hooks.includes(theirs))
+				hooks.push(theirs);
+			return usual(input, init);
+		});
+		await expect(webhookContract.subscribe(ctx, ask)).rejects.toThrow(
+			'connection failed',
+		);
+		expect(hooks).toEqual([old, theirs]);
 	});
 	it('says what stays when it can not take back everything', async () => {
 		const hooks: Hook[] = [];
