@@ -248,8 +248,7 @@ class Tools {
 		const found = record(await this.read(from, { [key]: id }));
 		if (found[key] !== id) this.stop('the current values could not be read');
 		if (from === 'notes.get') await this.visible(found);
-		else if (from !== 'notifications.get')
-			await this.owner(found.noteId ?? found.ownerId);
+		else await this.owner(found.noteId ?? found.ownerId);
 		return found;
 	}
 
@@ -335,6 +334,14 @@ class Tools {
 		for (const root of await this.channels())
 			if (await this.within(note.noteId, root)) this.missing();
 		this.seen.add(note.noteId);
+	}
+
+	/** Reads a notification, unless it is about a note that its user keeps from AI. It has the title of that note. */
+	async bell(from: Id, id: Raw) {
+		const found = record(await this.read(from, { id }));
+		if (found.id !== id) this.stop('the notification could not be read');
+		if (found.noteId && (await this.hidden()).has(found.noteId)) this.missing();
+		return found;
 	}
 
 	missing(): never {
@@ -684,6 +691,7 @@ async function perform(id: Id, args: Loose, tools: Tools): Promise<Raw> {
 			return null;
 		}
 		case 'notes.appendContent': {
+			// No version is saved here: nothing of the old text goes, and a log would get a version for each line.
 			const note = await writable(noteId, tools);
 			if (JSON_TYPES.has(String(note.type)))
 				tools.stop(
@@ -928,12 +936,11 @@ async function perform(id: Id, args: Loose, tools: Tools): Promise<Raw> {
 			};
 		}
 		case 'notifications.get':
-		case 'notifications.getReminder': {
-			const found = await call(args);
-			const { noteId: about } = record(found);
-			if (about && (await tools.hidden()).has(about)) tools.missing();
-			return found;
-		}
+		case 'notifications.getReminder':
+			return tools.bell(id, args.id);
+		case 'notifications.update':
+			await tools.bell('notifications.get', args.id);
+			return call(args);
 		case 'notifications.markMany': {
 			const { markAs, ...filter } = args;
 			// The name of the mark is also the name of a filter, so the body goes by itself.
@@ -946,7 +953,7 @@ async function perform(id: Id, args: Loose, tools: Tools): Promise<Raw> {
 				raisedAt: String(args.raisedAt).replace('T', ' '),
 			});
 		case 'notifications.delete':
-			await tools.record('notifications.get', 'id', args.id);
+			await tools.bell('notifications.get', args.id);
 			return tools.gone('notifications.get', args);
 	}
 	return call(args);

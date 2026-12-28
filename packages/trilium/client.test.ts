@@ -336,6 +336,15 @@ describe('the text of a note', () => {
 		});
 		expect(calls.at(-1)!.body).toBe(now);
 	});
+	test('adding saves no version, since the old text stays', async () => {
+		answers = {
+			'GET /notes/a': [note('a')],
+			'GET /notes/a/content': [text('<p>old</p>')],
+			'PUT /notes/a/content': [none()],
+		};
+		await run('notes.appendContent', { noteId: 'a', content: '<p>new</p>' });
+		expect(changes()).toEqual(['PUT /notes/a/content']);
+	});
 	test('two additions at once are both kept', async () => {
 		let kept = 'a';
 		answers = { 'GET /notes/a': [note('a')] };
@@ -1932,6 +1941,53 @@ describe('notifications', () => {
 			'no notification with this id',
 		);
 	});
+	test('one is read before it changes, so that a hidden note stays hidden', async () => {
+		const tag = {
+			attributeId: 't',
+			noteId: 'a',
+			type: 'label',
+			name: 'excludeFromLlm',
+			value: '',
+			position: 10,
+			isInheritable: false,
+		};
+		answers = {
+			'#excludeFromLlm': [{ results: [note('a', { attributes: [tag] })] }],
+			'GET /notifications/job': [{ ...one, noteId: 'a' }],
+			'PATCH /notifications/job': [{ ...one, noteId: 'a', state: 'read' }],
+		};
+		await refused(
+			'notifications.update',
+			{ id: 'job', state: 'read' },
+			'hidden from AI',
+		);
+		await refused('notifications.delete', { id: 'job' }, 'hidden from AI');
+		answers['GET /notifications/job'] = [{ ...one, noteId: 'b' }];
+		answers['PATCH /notifications/job'] = [
+			{ ...one, noteId: 'b', state: 'read' },
+		];
+		expect(
+			await run('notifications.update', { id: 'job', state: 'read' }),
+		).toMatchObject({ state: 'read' });
+		expect(calls.at(-1)).toMatchObject({
+			at: 'PATCH /notifications/job',
+			body: { state: 'read' },
+		});
+	});
+	test('one that is not there is not changed', async () => {
+		answers['GET /notifications/job'] = [error(404, 'NOTIFICATION_NOT_FOUND')];
+		await refused(
+			'notifications.update',
+			{ id: 'job', state: 'read' },
+			'no notification with this id',
+		);
+		answers['GET /notifications/job'] = [{ ...one, id: 'other' }];
+		await refused(
+			'notifications.update',
+			{ id: 'job', state: 'read' },
+			'the notification could not be read',
+		);
+	});
 	test('gives as many as were asked for', async () => {
 		answers['GET /notifications'] = [
 			{ version: 'v', notifications: [one, { ...one, id: 'two' }] },
@@ -2037,3 +2093,31 @@ test.each(['a/b', '..', 'a%2Fb', 'a?b', 'a#b', 'a b', ''])(
 			expect(inputs[id].safeParse({ noteId }).success).toBe(false);
 	},
 );
+
+test('declares what the text of an older version comes with', async () => {
+	answers = {
+		'GET /revisions/r': [
+			{
+				revisionId: 'r',
+				noteId: 'a',
+				type: 'text',
+				mime: 'text/html',
+				title: 'Plan',
+			},
+		],
+		'GET /revisions/r/content': [text('<p>old</p>')],
+	};
+	const { content, length, from, more } = outputs['revisions.getContent'].parse(
+		await run('revisions.getContent', { revisionId: 'r', maxLength: 6 }),
+	);
+	const shown: (string | number | boolean | null | undefined)[] = [
+		content,
+		length,
+		from,
+		more,
+	];
+	expect(shown).toEqual(['<p>old', 10, 0, true]);
+	expect(
+		outputs['revisions.getContent'].safeParse({ content: ['x'] }).success,
+	).toBe(false);
+});

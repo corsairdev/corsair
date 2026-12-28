@@ -1,5 +1,5 @@
 /** The end of the last change that had a record to itself, and the end of everything that was begun. */
-type Turn = { alone: Promise<unknown>; all: Promise<unknown> };
+type Turn = { alone: Promise<void>; all: Promise<void> };
 const turns = new Map<string, Turn>();
 
 /**
@@ -20,8 +20,8 @@ export async function inTurn<T>(
 	]).then(work);
 	// The next one waits for the end, good or bad.
 	const over = mine.then(
-		() => undefined,
-		() => undefined,
+		() => {},
+		() => {},
 	);
 	const take = (name: string, turn: Turn) => {
 		turns.set(name, turn);
@@ -34,7 +34,7 @@ export async function inTurn<T>(
 		const before = turns.get(name);
 		take(name, {
 			alone: before?.alone ?? Promise.resolve(),
-			all: Promise.all([before?.all, over]),
+			all: Promise.all([before?.all, over]).then(() => {}),
 		});
 	}
 	return mine;

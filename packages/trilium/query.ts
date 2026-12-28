@@ -1,6 +1,13 @@
 import { bare, CREDENTIALS } from './shapes';
 
-type Token = { text: string; quoted: boolean; written: string };
+/** `from` and `to` are the places of the first and the last letter in the search. */
+type Token = {
+	text: string;
+	quoted: boolean;
+	written: string;
+	from: number;
+	to: number;
+};
 type Tree = (Token | Tree)[];
 
 const OPERATORS = new Set([
@@ -17,7 +24,12 @@ const OPERATORS = new Set([
 	'~=',
 	'~*',
 ]);
-const FUNCTIONS = new Set(['iseditedon', 'hasreminderfor', 'isdueon']);
+const FUNCTIONS = new Map(
+	['isEditedOn', 'hasReminderFor', 'isDueOn'].map((name) => [
+		name.toLowerCase(),
+		name,
+	]),
+);
 const TREE = new Set([
 	'parents',
 	'children',
@@ -54,12 +66,14 @@ function split(query: string) {
 	let quote = '';
 	let started = false;
 	let word = '';
-	const end = (always = false) => {
+	const end = (to: number, always = false) => {
 		if (word || always)
 			(started ? conditions : words).push({
 				text: word.toLowerCase(),
 				quoted: Boolean(quote),
 				written: word,
+				from: to - word.length + 1,
+				to,
 			});
 		word = '';
 	};
@@ -73,10 +87,10 @@ function split(query: string) {
 		const signBefore = word !== '' && SIGNS.includes(word.at(-1)!);
 		if ('"\'`'.includes(sign)) {
 			if (!quote && (!word || signBefore)) {
-				end();
+				end(i - 1);
 				quote = sign;
 			} else if (quote === sign) {
-				end(true);
+				end(i - 1, true);
 				quote = '';
 			} else word += sign;
 			continue;
@@ -90,7 +104,7 @@ function split(query: string) {
 					word += sign;
 					continue;
 				}
-				if (started) end();
+				if (started) end(i - 1);
 				started = true;
 				word = sign;
 				continue;
@@ -103,13 +117,13 @@ function split(query: string) {
 				continue;
 			}
 			if (/\s/.test(sign)) {
-				end();
+				end(i - 1);
 				continue;
 			}
 			if (started && '().,'.includes(sign)) {
-				end();
+				end(i - 1);
 				word = sign;
-				end();
+				end(i);
 				continue;
 			}
 			if (
@@ -118,7 +132,7 @@ function split(query: string) {
 				word !== '~!' &&
 				signBefore !== SIGNS.includes(sign)
 			) {
-				end();
+				end(i - 1);
 				word = sign;
 				continue;
 			}
@@ -130,7 +144,7 @@ function split(query: string) {
 		no(
 			'a quote is opened and not closed. Put \\ before a quote that is part of the text',
 		);
-	end();
+	end(text.length - 1);
 	return { words, conditions };
 }
 
@@ -175,6 +189,69 @@ function check(words: Token[], more: boolean) {
 		no(
 			'AND and OR stand between conditions only. All words are needed anyway, and so are the conditions after them',
 		);
+}
+
+/** Whether there is such a day, and such a time on it. */
+function exists(day: string, time = '00:00') {
+	const found = new Date(`${day}T${time.padStart(5, '0')}Z`);
+	return !Number.isNaN(found.getTime()) && found.toISOString().startsWith(day);
+}
+
+/** One end of a range. Two of the same kind can be compared, and other ones only by the clock of the server. */
+function moment(
+	text: string,
+): { kind: string; from: string | number; to: string | number } | undefined {
+	const [, word, sign, amount = '0'] =
+		/^(NOW|TODAY|MONTH|YEAR)(?:\s*([+-])\s*(\d{1,9}))?$/.exec(text) ?? [];
+	if (word) {
+		const away = Number(amount) * (sign === '-' ? -1 : 1);
+		return { kind: word, from: away, to: away };
+	}
+	if (/^\d{1,2}:\d{2}$/.test(text))
+		return exists('2027-01-01', text)
+			? { kind: 'time', from: '', to: '' }
+			: undefined;
+	const [, year, month = '-01', day = '-01', time = '0:00'] =
+		/^(\d{4})(?:(-\d{2})(?:(-\d{2})(?:[ T](\d{1,2}:\d{2}))?)?)?$/.exec(text) ??
+		[];
+	if (!year || !exists(year + month + day, time)) return;
+	const from = text.replace(/[ T](\d:)/, ' 0$1').replace('T', ' ');
+	// A day, a month and a year go on to their end, which comes after everything that starts with them.
+	return { kind: 'date', from, to: `${from}~` };
+}
+
+/** Checks what is between the brackets of isDueOn and the like: one day, or a range of two. */
+function days(name: string, inside: Tree) {
+	const such = `such as note.${name}(TODAY -> TODAY+7)`;
+	let text = '';
+	let before: Token | undefined;
+	for (const token of inside) {
+		if (Array.isArray(token))
+			return no(`${name} takes no brackets inside its own, ${such}`);
+		if (token.text === ',' && !token.quoted)
+			return no(
+				`${name} takes one day or one range, with an arrow in it and no comma, ${such}`,
+			);
+		const touches =
+			before && !before.quoted && !token.quoted && token.from === before.to + 1;
+		text += `${!before || touches ? '' : ' '}${token.text}`;
+		before = token;
+	}
+	if (!text.trim()) no(`${name} needs a day or a range, ${such}`);
+	const [start, end, more] = text
+		.replace(/\s+/g, ' ')
+		.toUpperCase()
+		.split(/->|→/)
+		.map(
+			(one) =>
+				moment(one.trim()) ??
+				no(
+					`${name} needs a day or a range that exists, ${such}, 2027-03-16 or 2027-03`,
+				),
+		);
+	if (more) no(`${name} takes a range of two days, ${such}`);
+	if (start && end && start.kind === end.kind && start.from > end.to)
+		no(`the range of ${name} ends before it starts`);
 }
 
 /** Checks one group of conditions. `at` is where it is reading. */
@@ -226,10 +303,15 @@ function group(tokens: Tree) {
 		at++;
 		const name = next();
 		at++;
-		if (FUNCTIONS.has(name)) {
-			if (!Array.isArray(tokens[at]))
-				no(`${name} needs brackets with a day or a range in it`);
+		const call = FUNCTIONS.get(name);
+		if (call) {
+			const inside = tokens[at];
+			if (!Array.isArray(inside))
+				return no(`${call} needs brackets with a day or a range in them`);
+			days(call, inside);
 			at++;
+			if (operator())
+				no(`${call} is true or false by itself and is compared with nothing`);
 			return;
 		}
 		if (TREE.has(name)) return property();

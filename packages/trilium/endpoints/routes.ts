@@ -90,7 +90,7 @@ export const routes = {
 		empty: true,
 		riskLevel: 'write',
 		description:
-			'Replace the whole text of a note. The old text is saved as a revision first, so revisions.restore brings it back; when Trilium is set to keep none, this is refused. On a shared note the new text is public at once.',
+			'Replace the whole text of a note. The old text is saved as a revision first, so revisions.restore brings it back, up to 25 MB; when Trilium is set to keep none, this is refused. On a shared note the new text is public at once.',
 	},
 	'notes.appendContent': {
 		method: 'PUT',
@@ -99,7 +99,7 @@ export const routes = {
 		empty: true,
 		riskLevel: 'write',
 		description:
-			'Add text at the end or the start of a text, code or Mermaid note and leave the rest as it is. On a shared note it is public at once.',
+			'Add text at the end or the start of a text, code or Mermaid note. The text that is there stays as it is, so no revision is saved. On a shared note it is public at once.',
 	},
 	'notes.replaceFile': {
 		method: 'PUT',
