@@ -714,6 +714,8 @@ test('an empty text never goes out', () => {
 		'<p>&nbsp;</p><br/>',
 		'<!-- draft -->',
 		'<p><!-- a\nb --></p>',
+		'<!-- <img src="https://acme.test/a.png"> -->',
+		'<!--'.repeat(20_000),
 	]) {
 		for (const id of [
 			'messages.reply',
@@ -737,6 +739,12 @@ test('an empty text never goes out', () => {
 		takes('messages.reply', {
 			ticketId: 7,
 			message: '<img src="https://acme.test/a.png">',
+		}),
+	).toBe(true);
+	expect(
+		takes('messages.reply', {
+			ticketId: 7,
+			message: '<!-- a --><p>Hi</p><!-- b -->',
 		}),
 	).toBe(true);
 	for (const link of [

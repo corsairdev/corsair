@@ -38,19 +38,30 @@ const order = z
 		(value) => !/password|token|s3link|smtp/i.test(value),
 		'This plugin does not sort by passwords or keys',
 	);
-// An empty message would go out as an empty email. Tags and comments do not count: <https://acme.test> is a link in Markdown.
-const body = z
-	.string()
-	.refine(
-		(value) =>
-			/<img\b/i.test(value) ||
-			value
-				.split(
-					/<!--[\s\S]*?--!?>|<\/?[a-z][a-z0-9]*(?:\s[^<>]*)?\/?>|&nbsp;|&#160;/i,
-				)
-				.some((part) => /[^\s\u200b]/.test(part)),
-		'Write something in the message',
+/** Whether a message shows anything: a picture, or text outside of tags and comments. <https://acme.test> is a link in Markdown, so it is text. */
+function shows(value: string) {
+	const parts: string[] = [];
+	let rest = value;
+	// Cut out one by one, because a pattern for comments gets slow on many that never end.
+	for (
+		let open = rest.indexOf('<!--');
+		open >= 0;
+		open = rest.indexOf('<!--')
+	) {
+		parts.push(rest.slice(0, open));
+		const close = rest.indexOf('-->', open + 4);
+		rest = close < 0 ? '' : rest.slice(close + 3);
+	}
+	const text = [...parts, rest].join(' ');
+	return (
+		/<img\b/i.test(text) ||
+		text
+			.split(/<\/?[a-z][a-z0-9]*(?:\s[^<>]*)?\/?>|&nbsp;|&#160;/i)
+			.some((part) => /[^\s\u200b]/.test(part))
 	);
+}
+// An empty message would go out as an empty email.
+const body = z.string().refine(shows, 'Write something in the message');
 // Desk takes * for everyone.
 const sender = z
 	.string()
