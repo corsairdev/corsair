@@ -76,6 +76,16 @@ const REFUSAL = ['success', 'status', 'error', 'errors', 'code', 'message'];
 // error in it. An error beside a record belongs to that record.
 function saysNo(value: Unchecked, empty = false) {
 	if (!value || typeof value !== 'object' || Array.isArray(value)) return false;
+	const names = Object.keys(value);
+	const bare = names.every((k) => REFUSAL.includes(k));
+	// {"status":"error","message":"..."} refuses, also beside success: true. A record can
+	// have a status of its own.
+	if (
+		bare &&
+		'status' in value &&
+		/^(error|fail\w*|denied|refused)$/i.test(String(value.status))
+	)
+		return true;
 	if (
 		'Status' in value &&
 		typeof value.Status === 'string' &&
@@ -91,14 +101,6 @@ function saysNo(value: Unchecked, empty = false) {
 		return true;
 	if ('success' in value && typeof value.success === 'boolean')
 		return !value.success;
-	const bare = Object.keys(value).every((k) => REFUSAL.includes(k));
-	// {"status":"error","message":"..."} refuses. A record can have a status of its own.
-	if (
-		bare &&
-		'status' in value &&
-		/^(error|fail\w*|denied|refused)$/i.test(String(value.status))
-	)
-		return true;
 	const errors = 'errors' in value ? value.errors : undefined;
 	const failed =
 		('error' in value && Boolean(value.error)) ||
@@ -127,6 +129,15 @@ function proves(value: Unchecked, path: string) {
 	);
 }
 function saysDone(value: Unchecked, route: Route): boolean {
+	if (route.rows) {
+		// Some rows can fail. All of them go back once one shows an outcome, or the caller
+		// would lose the IDs of those that worked and create them again.
+		const rows = Array.isArray(value) ? value : at(value, 'Response');
+		return (
+			Array.isArray(rows) &&
+			rows.some((row) => route.tells?.some((path) => proves(row, path)))
+		);
+	}
 	if (Array.isArray(value) && route.tells)
 		return value.length > 0 && value.every((item) => saysDone(item, route));
 	if (value === null || typeof value !== 'object' || Array.isArray(value))
@@ -148,8 +159,6 @@ function plain(value: Unchecked) {
 		.toLowerCase();
 	return /^-?\d{1,15}(\.\d+)?$/.test(text) ? Number(text) : text;
 }
-// Numbers and short codes only. An address or a name stays out of the error.
-const short = (value: Unchecked) => /^[\w.:+-]{1,40}$/.test(String(value));
 /** What was saved, when it isn't what the request asked for. */
 function saved(asked: Unchecked, value: Unchecked, route: Route) {
 	const wanted = Object.entries(route.repeats ?? {}).map(
@@ -168,7 +177,8 @@ function saved(asked: Unchecked, value: Unchecked, route: Route) {
 		)
 			continue;
 		if (!right.some((item) => plain(item) === plain(found)))
-			return short(found) && short(right[0])
+			// Text can be a name that a customer chose. Only numbers and switches are shown.
+			return typeof right[0] !== 'string' && typeof plain(found) === 'number'
 				? path + ' is ' + found + ' and not ' + right[0]
 				: path + ' is not what was asked for';
 	}

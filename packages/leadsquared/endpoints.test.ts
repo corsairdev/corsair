@@ -291,6 +291,48 @@ it('leaves the choice of an address out when every address is meant', async () =
 		).toBe(sent);
 	}
 });
+it('returns every row of a bulk change, also those that failed', async () => {
+	const some: [string, (rows: Json[]) => Value, Json, Json][] = [
+		[
+			'leads.createMany',
+			(rows) => rows,
+			{ LeadId: 'l1', LeadCreated: true },
+			{ LeadId: null, LeadCreated: false },
+		],
+		[
+			'activities.createMany',
+			(Response) => ({ Response }),
+			{ ProspectActivityId: 'a1', ActivityCreated: true },
+			{ ActivityCreated: false },
+		],
+		[
+			'opportunities.updateMany',
+			(Response) => ({ Response }),
+			{ OpportunityUpdated: true },
+			{ OpportunityUpdated: false },
+		],
+	];
+	for (const [id, framed, good, bad] of some) {
+		const c = cases.find((x) => x.id === id)!;
+		for (const rows of [
+			[good, bad],
+			[bad, good],
+			[bad, bad],
+			[good, { Error: 'No email' }],
+		]) {
+			const body = framed(rows.map((row, i) => ({ RowNumber: i + 1, ...row })));
+			mock().mockResolvedValueOnce(Response.json(body));
+			expect(await call(id, c.args)).toEqual(body);
+		}
+		// No row, or one that says nothing, is no answer.
+		for (const rows of [[], [{ RowNumber: 1 }]]) {
+			mock().mockResolvedValueOnce(Response.json(framed(rows)));
+			expect((await refusal(c)).message).toContain(
+				'Check the outcome before retrying',
+			);
+		}
+	}
+});
 it('says so when an opportunity was not saved', async () => {
 	const c = cases.find((x) => x.id === 'opportunities.capture')!;
 	const row = c.response as Json;
@@ -378,6 +420,7 @@ it('does not return a refusal inside a 200 as a record', async () => {
 			[{ error: { code: 'no_stock', message: 'private' } }, 400],
 			[{ status: 'error', message: 'private' }, 400],
 			[{ status: 'failed' }, 400],
+			[{ success: true, status: 'failed' }, 400],
 		] as const) {
 			mock().mockResolvedValueOnce(Response.json(body));
 			const error = await refusal(c);

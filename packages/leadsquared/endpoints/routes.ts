@@ -42,6 +42,8 @@ export type Route = {
 	anyAnswer?: true;
 	/** An empty object is a real answer here, such as nothing found. */
 	mayBeEmpty?: true;
+	/** The reply has a row for each record that was sent, and tells names fields of a row. */
+	rows?: true;
 	/** A finished change answers with at least one of these fields, such as data.id. */
 	tells?: readonly string[];
 	/** A finished change answers with all of these fields. */
@@ -199,8 +201,9 @@ export const routes = {
 		query: [],
 		riskLevel: 'write',
 		description:
-			'Create up to 50 leads. The reply says for each row whether it worked. The automations and webhooks of the account can start on it and message people.',
-		tells: ['LeadId'],
+			'Create up to 50 leads. Read every row of the reply: LeadCreated false means that this lead was not created. RowNumber is its place in your list, from 1. Do not send the whole list again: the other leads exist by then. The automations and webhooks of the account can start on it and message people.',
+		rows: true,
+		tells: ['LeadId', 'LeadCreated'],
 	},
 	'leads.updateMany': {
 		method: 'POST',
@@ -208,7 +211,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description:
-			'Set the same field to the same value on up to 50 leads. Automations start on it only when LeadSquared support has switched that on for the account.',
+			'Set the same field to the same value on up to 50 leads. It can also be the stage or whether they get messages: allow those only when they agreed. Automations start on it only when LeadSquared support has switched that on for the account.',
 		tells: ['Status'],
 	},
 	'leads.merge': {
@@ -471,8 +474,9 @@ export const routes = {
 		query: [],
 		riskLevel: 'write',
 		description:
-			'Record up to 25 activities on one or more leads. The reply says for each row whether it worked. The automations and webhooks of the account can start on it and message people.',
-		tells: ['Response'],
+			'Record up to 25 activities on one or more leads. Read every row of the reply: ActivityCreated false means that this one was not recorded. RowNumber is its place in your list, from 1. Do not send the whole list again: the others are recorded by then. The automations and webhooks of the account can start on it and message people.',
+		rows: true,
+		tells: ['ProspectActivityId', 'ActivityCreated'],
 	},
 	'activities.update': {
 		method: 'POST',
@@ -627,8 +631,9 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description:
-			'Change fields of several opportunities, 25 at most. The reply says for each row whether it worked. The automations and webhooks of the account can start on it and message people.',
-		tells: ['Response'],
+			'Change fields of several opportunities, 25 at most. Read every row of the reply: OpportunityUpdated false means that this one was not changed. RowNumber is its place in your list, from 1. The automations and webhooks of the account can start on it and message people.',
+		rows: true,
+		tells: ['OpportunityUpdated'],
 	},
 	'opportunities.delete': {
 		method: 'GET',
