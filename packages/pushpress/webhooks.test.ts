@@ -331,8 +331,11 @@ describe('setting up a webhook', () => {
 			const sent = init?.body && JSON.parse(String(init.body));
 			if (init?.method === 'POST') {
 				expect(sent).toEqual({ url: target, eventTypes: names });
-				there = [...there, ...late, hook('new')];
-				return Response.json(hook('new'), { status: 201 });
+				const made = hook(
+					there.some((one) => one.id === 'new') ? 'new 2' : 'new',
+				);
+				there = [...there, ...late, made];
+				return Response.json(made, { status: 201 });
 			}
 			if (init?.method === 'DELETE') {
 				const found = there.some((one) => one.id === id);
@@ -411,6 +414,16 @@ describe('setting up a webhook', () => {
 			saved('new'),
 		);
 		expect(ids()).toEqual(['new']);
+	});
+
+	it('gives two setups that overlap a webhook that stays', async () => {
+		there = [];
+		const both = await Promise.all([subscribe(), subscribe()]);
+		// Both looked before either made one.
+		expect(calls).toEqual(['POST ', 'POST ']);
+		expect(both).toEqual([saved('new'), saved('new 2')]);
+		// Either of them can be the one that gets saved.
+		expect(ids()).toEqual(['new', 'new 2']);
 	});
 
 	it('removes every one at its own address, and no other', async () => {
