@@ -125,41 +125,79 @@ function withCells(
 const LOOKUP_BATCH = 500;
 const SAVES_AT_ONCE = 5;
 
+type Saved = Awaited<ReturnType<Rows['findManyByEntityIds']>>[number]['data'];
+
+/**
+ * The saved rows among these ids. One that cannot be read fails the whole
+ * lookup, so the ids are halved until it is alone, and it comes back as
+ * undefined. When nothing can be read at all, the last lookup throws.
+ */
+async function readRows(
+	rows: Rows,
+	ids: string[],
+): Promise<[string, Saved | undefined][]> {
+	try {
+		const found = await rows.findManyByEntityIds(ids);
+		return found.map((r) => [r.entity_id, r.data]);
+	} catch {
+		const [only] = ids;
+		if (only && ids.length === 1)
+			return (await rows.existsByEntityId(only)) ? [[only, undefined]] : [];
+		const half = Math.ceil(ids.length / 2);
+		return [
+			...(await readRows(rows, ids.slice(0, half))),
+			...(await readRows(rows, ids.slice(half))),
+		];
+	}
+}
+
 /**
  * What is saved for an area: its rows by number, and the ids of other records
  * that hold nothing but its cells. An added row used to be saved as `Tab!A4:C4`,
  * beside the `Tab!4:4` that a read saves.
  */
-async function savedIn(rows: Rows, spreadsheetId: string, area: Area) {
+async function savedIn(
+	rows: Rows,
+	spreadsheetId: string,
+	area: Area,
+	returned: number,
+) {
 	const { sheetName, firstRow, lastRow } = area;
-	const size = lastRow - firstRow + 1;
-	const found =
-		size <= LOOKUP_BATCH
-			? await rows.findManyByEntityIds(
-					Array.from(
-						{ length: size },
-						(_, i) => rowRecord(spreadsheetId, sheetName, firstRow + i).rowId,
-					),
-				)
-			: // A tab can have gaps in its saved rows, so ask for the ones there are.
-				await rows.search({
-					entity_id: { startsWith: `${spreadsheetId}_${sheetName}_` },
-				});
-	const byRow = new Map<number, (typeof found)[number]['data']>();
+	const idOf = (row: number) => rowRecord(spreadsheetId, sheetName, row).rowId;
+	const byRow = new Map<number, Saved | undefined>();
 	const doubles: string[] = [];
-	for (const { entity_id, data } of found) {
+
+	// A tab can have gaps in its saved rows, so for a big area ask for the ones there are.
+	const found =
+		lastRow - firstRow < LOOKUP_BATCH
+			? undefined
+			: await rows
+					.search({
+						entity_id: { startsWith: `${spreadsheetId}_${sheetName}_` },
+					})
+					.catch(() => undefined);
+	for (const { entity_id, data } of found ?? []) {
 		// The search also finds a tab whose name starts with this one's.
 		if (data.spreadsheetId !== spreadsheetId || data.sheetName !== sheetName)
 			continue;
 		const held = areaOf(data.range ?? '', sheetName);
 		if (!held || held.firstRow < firstRow || held.lastRow > lastRow) continue;
-		if (
-			entity_id === rowRecord(spreadsheetId, sheetName, held.firstRow).rowId
-		) {
-			byRow.set(held.firstRow, data);
-		} else if (held.firstCol >= area.firstCol && held.lastCol <= area.lastCol) {
+		if (entity_id === idOf(held.firstRow)) byRow.set(held.firstRow, data);
+		else if (held.firstCol >= area.firstCol && held.lastCol <= area.lastCol)
 			doubles.push(entity_id);
-		}
+	}
+	if (found) return { byRow, doubles };
+
+	// A small area, or a tab with a row that cannot be read.
+	for (let from = firstRow; from <= lastRow; from += LOOKUP_BATCH) {
+		const size = Math.min(LOOKUP_BATCH, lastRow - from + 1);
+		const numbers = Array.from({ length: size }, (_, i) => from + i);
+		const saved = new Map(await readRows(rows, numbers.map(idOf)));
+		for (const row of numbers)
+			if (saved.has(idOf(row))) byRow.set(row, saved.get(idOf(row)));
+		// An area with an open end is walked until nothing is saved.
+		const past = from - firstRow >= returned;
+		if (lastRow === Infinity && past && saved.size === 0) break;
 	}
 	return { byRow, doubles };
 }
@@ -182,17 +220,16 @@ export async function saveArea(
 ): Promise<void> {
 	const { sheetName, firstRow } = area;
 	const lastRow = Math.max(area.lastRow, firstRow + values.length - 1);
-	// One row that cannot be read fails the whole lookup. Each row is then looked
-	// up on its own, so the cells beside the area are kept for all the others.
-	const saved = await savedIn(rows, spreadsheetId, { ...area, lastRow }).catch(
-		() => undefined,
+	const { byRow, doubles } = await savedIn(
+		rows,
+		spreadsheetId,
+		{ ...area, lastRow },
+		values.length,
 	);
 
 	const saveRow = async (row: number) => {
 		const record = rowRecord(spreadsheetId, sheetName, row);
-		const old = saved
-			? saved.byRow.get(row)
-			: (await rows.findByEntityId(record.rowId).catch(() => null))?.data;
+		const old = byRow.get(row);
 		const at = row - firstRow;
 		const cells = withCells(old?.values ?? [], area, values[at] ?? []);
 		if (at >= values.length && cells.length === 0)
@@ -208,11 +245,11 @@ export async function saveArea(
 
 	const numbers = new Set([
 		...values.flatMap((cells, i) => (cells ? [firstRow + i] : [])),
-		...(saved?.byRow.keys() ?? []),
+		...byRow.keys(),
 	]);
 	const saves = [
 		...[...numbers].map((row) => () => saveRow(row)),
-		...(saved?.doubles ?? []).map((id) => () => rows.deleteByEntityId(id)),
+		...doubles.map((id) => () => rows.deleteByEntityId(id)),
 	];
 	for (let i = 0; i < saves.length; i += SAVES_AT_ONCE) {
 		const done = await Promise.allSettled(

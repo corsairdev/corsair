@@ -478,6 +478,32 @@ describe('googlesheets sheets.getRows saving', () => {
 		cleanup();
 	});
 
+	it('saves nothing over rows it could not look up, and still returns the new ones', async () => {
+		const warn = jest
+			.spyOn(console, 'warn')
+			.mockImplementation(() => undefined);
+		const down = jest.fn(async () => {
+			throw new Error('db down');
+		});
+		const rows = {
+			...makeStore(),
+			search: down,
+			findManyByEntityIds: down,
+			existsByEntityId: down,
+		};
+		mockRequest.mockResolvedValueOnce({ values: tab(12) });
+
+		await expect(getRows(makeCtx({ rows }), input)).resolves.toEqual({
+			values: tab(12),
+		});
+
+		expect(rows.upsertByEntityId).not.toHaveBeenCalled();
+		// The search, then halves of 500 down to one row.
+		expect(down.mock.calls.length).toBeLessThan(15);
+		expect(warn).toHaveBeenCalled();
+		warn.mockRestore();
+	});
+
 	it('waits for the saves it started when one fails, and still returns the rows', async () => {
 		const warn = jest
 			.spyOn(console, 'warn')
@@ -631,6 +657,31 @@ describe('googlesheets saved rows follow the sheet', () => {
 		});
 		cleanup();
 	});
+
+	it.each([
+		['past the cleared rows', 601, 'A1:Z501', 100],
+		['among the cleared rows', 300, 'A1:Z501', 100],
+		['at the end of a tab that is cleared', 601, 'A1:Z1000', 0],
+	])(
+		'clears the others when a saved row %s cannot be read',
+		async (_, bad, cleared, left) => {
+			const { db, sheets, google, read, rows, cleanup } = await setup();
+			await read(
+				'A1:ZZ1000',
+				Array.from({ length: 601 }, (_, i) => [`row ${i + 1}`]),
+			);
+			await db
+				.updateTable('corsair_entities')
+				.set({ data: { _corsair_enc: 'broken' } })
+				.where('entity_id', '=', `s1_Tab_Tab!${bad}:${bad}`)
+				.execute();
+			google({ clearedRange: `Tab!${cleared}` });
+			await sheets.clearSheet({ ...tab, range: `Tab!${cleared}` });
+
+			expect(await rows.count()).toBe(left);
+			cleanup();
+		},
+	);
 
 	it('drops every row of a tab that is empty now', async () => {
 		const { sheets, google, read, saved, cleanup } = await setup();
