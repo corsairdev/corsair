@@ -146,6 +146,28 @@ const NAMED_SECRET = new RegExp(
 	String.raw`(?<![A-Za-z])(token|key|secret|password|passwd|authorization)(?:\\*["'])?\s*[=:]\s*(?:${QUOTED}\S*|(?:(?:bearer|basic)\s+)?\S+)|(?<![A-Za-z])(bearer|basic)\s+\S+`,
 	'gi',
 );
+/** Each name the patterns look for, by itself. */
+const NAMES = [
+	'token',
+	'key',
+	'secret',
+	'password',
+	'passwd',
+	'authorization',
+	'bearer',
+	'basic',
+];
+/** Replaced first, such a secret would break a name, and the patterns would miss the value behind it. */
+const inName = (secret: string) =>
+	NAMES.some((name) => name.includes(secret.toLowerCase()));
+/** A secret as it stands in a text, also in JSON inside JSON: the most escaped first, or its backslashes would stay. */
+const forms = (secret: string) => {
+	const all = [secret];
+	while (all.length < 4) {
+		all.unshift(JSON.stringify(all[0]).slice(1, -1));
+	}
+	return new Set(all);
+};
 const MP_KEY = /(?<![A-Za-z0-9])mp_[A-Za-z0-9_-]{6,}/g;
 // A run of 32+ key characters with a letter and a digit in it; a long
 // snake_case word such as an error code has no digit and is kept.
@@ -179,16 +201,17 @@ export function redactProviderText(
 	// `unknown` is necessary because tool arguments are any JSON value.
 	args?: Record<string, unknown>,
 ): string {
-	let redacted = text;
-	if (args) {
-		const values = [...stringValues(args, new Set())].sort(
-			(a, b) => b.length - a.length,
-		);
-		for (const value of values) {
-			redacted = redacted.split(value).join('[redacted]');
-		}
-	}
-	return redacted
+	const values = [...stringValues(args, new Set())].sort(
+		(a, b) => b.length - a.length,
+	);
+	const without = (from: string, list: string[]) =>
+		list
+			.flatMap((value) => [...forms(value)])
+			.reduce((rest, form) => rest.split(form).join('[redacted]'), from);
+	const redacted = without(
+		text,
+		values.filter((value) => !inName(value)),
+	)
 		.replace(CHUNK, (chunk) => {
 			const linkless = redactUrlQuery(chunk);
 			// Only a chunk with an `@` can hold an address.
@@ -205,6 +228,7 @@ export function redactProviderText(
 		.replace(LONG_RUN, (run) =>
 			/\d/.test(run) && /[A-Za-z]/.test(run) ? '[redacted]' : run,
 		);
+	return without(redacted, values.filter(inName));
 }
 
 /** Provider error text, redacted, on one line and capped in length. */

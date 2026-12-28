@@ -337,24 +337,61 @@ const inside = (text: string, times: number): string =>
 	times ? inside(JSON.stringify(text).slice(1, -1), times - 1) : text;
 const outside = (text: string, times: number): string =>
 	times ? outside(JSON.parse(`"${text}"`), times - 1) : text;
-const hide = (text: string) => String(redactCredentials(text));
+const hide = (text: string, known: string[] = []) =>
+	String(redactCredentials(text, known));
+const PASSWORDS = [
+	'open sesame',
+	'prefix,SecretTail9',
+	'a"SECRETTAIL',
+	"a'SECRETTAIL",
+	'ends\\',
+	'',
+	'[redacted]',
+];
 
 describe.each([0, 1, 2])('JSON escaped %i times', (times) => {
-	it.each([
-		'open sesame',
-		'prefix,SecretTail9',
-		'a"SECRETTAIL',
-		"a'SECRETTAIL",
-		'ends\\',
-		'',
-		'[redacted]',
-	])('hides all of the password %j and nothing else', (password) => {
-		const record = { user: 'bob', password, id: 1 };
-		const shown = hide(inside(JSON.stringify(record), times));
-		expect(JSON.parse(outside(shown, times))).toEqual({
-			...record,
-			password: '[redacted]',
-		});
-		expect(hide(shown)).toBe(shown);
-	});
+	it.each(PASSWORDS)(
+		'hides all of the password %j and nothing else',
+		(password) => {
+			const record = { user: 'bob', password, id: 1 };
+			const shown = hide(inside(JSON.stringify(record), times));
+			expect(JSON.parse(outside(shown, times))).toEqual({
+				...record,
+				password: '[redacted]',
+			});
+			expect(hide(shown)).toBe(shown);
+		},
+	);
+
+	it.each(PASSWORDS)(
+		'hides the known password %j beside a known part of its name',
+		(password) => {
+			const text = inside(
+				JSON.stringify({ user: 'bob', password, id: 1 }),
+				times,
+			);
+			const shown = hide(text, ['word', password]);
+			expect(JSON.parse(outside(shown, times))).toEqual({
+				user: 'bob',
+				'pass[redacted]': '[redacted]',
+				id: 1,
+			});
+			expect(hide(shown, ['word', password])).toBe(shown);
+		},
+	);
 });
+
+describe.each([0, 1])(
+	'a known part of a name in JSON escaped %i times',
+	(times) => {
+		it.each(['word', 'password', 'Bear'])(
+			'leaves no other secret: %s',
+			(known) => {
+				const text = `{"log":"password=hunter2 authorization: Bearer hunter3", "token":"hunter4"}`;
+				const shown = hide(inside(text, times), [known]);
+				expect(shown).not.toContain('hunter');
+				expect(hide(shown, [known])).toBe(shown);
+			},
+		);
+	},
+);

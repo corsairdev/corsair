@@ -67,17 +67,52 @@ const NAMED = new RegExp(
 	'gi',
 );
 
-function redactSecretsInString(text: string, secrets: string[]): string {
-	let result = text;
-	// The longest first, so that one that begins another does not leave its end.
-	for (const secret of [...secrets].sort((a, b) => b.length - a.length)) {
-		if (secret.length > 0) {
-			result = result.split(secret).join('[redacted]');
-		}
+/** Each name the patterns look for, by itself. */
+const NAMES = [
+	'authorization',
+	'password',
+	'proxyserverpassword',
+	'proxypassword',
+	'secret',
+	'token',
+	'apikey',
+	'api_key',
+	'bearer',
+	'basic',
+];
+/** Replaced first, such a secret would break a name, and the patterns would miss the value behind it. */
+const inName = (secret: string) =>
+	NAMES.some((name) => name.includes(secret.toLowerCase()));
+/** A secret as it stands in a text, also in JSON inside JSON: the most escaped first, or its backslashes would stay. */
+const forms = (secret: string) => {
+	const all = [secret];
+	while (all.length < 4) {
+		all.unshift(JSON.stringify(all[0]).slice(1, -1));
 	}
-	return result
-		.replace(AUTHORIZATION, '$1$<b>$<q>$<scheme>$<bare>[redacted]$<b>$<q>')
-		.replace(NAMED, '$1$<b>$<q>[redacted]$<b>$<q>');
+	return new Set(all);
+};
+
+function redactSecretsInString(text: string, secrets: string[]): string {
+	// The longest first, so that one that begins another does not leave its end.
+	const known = secrets
+		.filter((secret) => secret.length > 0)
+		.sort((a, b) => b.length - a.length);
+	const without = (from: string, list: string[]) =>
+		list
+			.flatMap((secret) => [...forms(secret)])
+			.reduce((rest, form) => rest.split(form).join('[redacted]'), from);
+	const patterns = (from: string) =>
+		from
+			.replace(AUTHORIZATION, '$1$<b>$<q>$<scheme>$<bare>[redacted]$<b>$<q>')
+			.replace(NAMED, '$1$<b>$<q>[redacted]$<b>$<q>');
+	const result = patterns(
+		without(
+			text,
+			known.filter((secret) => !inName(secret)),
+		),
+	);
+	// Once more, because a scheme that lost a part of its name counts as a value.
+	return patterns(without(result, known.filter(inName)));
 }
 
 // `unknown` because payload data can be any arbitrary JSON structure before schema validation.

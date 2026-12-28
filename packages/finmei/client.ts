@@ -98,7 +98,9 @@ function redactKnownCredentialValues(
 		(a, b) => b.length - a.length,
 	)) {
 		if (credential.length > 0) {
-			sanitized = sanitized.split(credential).join('[REDACTED]');
+			for (const form of forms(credential)) {
+				sanitized = sanitized.split(form).join('[REDACTED]');
+			}
 		}
 	}
 	return sanitized;
@@ -180,6 +182,31 @@ const NAMED = new RegExp(
 	String.raw`((?:api[_-]?key|token|secret|password|authorization|access_token|client_secret)(?:\\*["'])?\s*[:=]\s*)(?:${QUOTED}|(?:[^"',\s}\\]|\\+(?!["'\\]))+)`,
 	'gi',
 );
+/** Each name the patterns look for, by itself. */
+const NAMES = [
+	'api_key',
+	'api-key',
+	'apikey',
+	'token',
+	'secret',
+	'password',
+	'authorization',
+	'access_token',
+	'client_secret',
+	'bearer',
+	'basic',
+];
+/** Replaced first, such a secret would break a name, and the patterns would miss the value behind it. */
+const inName = (secret: string) =>
+	NAMES.some((name) => name.includes(secret.toLowerCase()));
+/** A secret as it stands in a text, also in JSON inside JSON: the most escaped first, or its backslashes would stay. */
+const forms = (secret: string) => {
+	const all = [secret];
+	while (all.length < 4) {
+		all.unshift(JSON.stringify(all[0]).slice(1, -1));
+	}
+	return new Set(all);
+};
 
 /**
  * Redacts tokens, passwords, and sensitive strings from error messages.
@@ -192,13 +219,17 @@ export function sanitizeErrorMessage(
 	const credentials = [...knownCredentials, ...(apiKey ? [apiKey] : [])];
 
 	// Before the patterns: these end at a space, and would leave the rest of a password.
-	return redactKnownCredentialValues(message, credentials)
+	const sanitized = redactKnownCredentialValues(
+		message,
+		credentials.filter((credential) => !inName(credential)),
+	)
 		.replace(BEARER, 'Bearer [REDACTED]')
 		.replace(
 			/eyJ[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+/g,
 			'[REDACTED_JWT]',
 		)
 		.replace(NAMED, '$1$<b>$<q>[REDACTED]$<b>$<q>');
+	return redactKnownCredentialValues(sanitized, credentials.filter(inName));
 }
 
 // `unknown` because caught exceptions in JavaScript have no static type.
