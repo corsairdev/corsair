@@ -1,0 +1,103 @@
+---
+title: "Leap CRM API: Measurements"
+sidebarTitle: "Measurements"
+description: "Leap CRM API reference for Measurements: 1 `leapcrm.api.*` operation with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Leap CRM API reference](/plugins/leapcrm/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`measurements.create`
+
+Add a measurement to a job. Leap makes a PDF of it.
+
+**Risk:** `write`
+
+```ts
+await corsair.leapcrm.api.measurements.create({
+	body: {
+		job_id: 5293333,
+		title: 'Measurement',
+		values: [{
+			trade_id: 200,
+			attributes: [{ attribute_id: 300561, value: 10 }, {
+				attribute_id: 303702,
+				sub_attributes: [{ attribute_id: 303703, value: 20 }],
+			}],
+		}],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  job_id: number | string,
+  title: string,
+  values: {
+    trade_id: number | string,
+    attributes: {
+      attribute_id: number | string,
+      value?: number,
+      sub_attributes?: {
+        attribute_id: number | string,
+        value?: number
+      }[]
+    }[]
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | — |
+| `data` | `object` | Yes | — |
+| `status` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | string | null,
+  title?: string | null,
+  job_id?: number | string | null,
+  file_name?: string | null,
+  url?: string | null,
+  file_mime_type?: string | null,
+  file_size?: number | string | null,
+  thumb?: string | null,
+  created_at?: string | {
+    date: string
+  } | null,
+  updated_at?: string | {
+    date: string
+  } | null,
+  note?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

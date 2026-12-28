@@ -1,0 +1,101 @@
+---
+title: "Leap CRM API: Invoices"
+sidebarTitle: "Invoices"
+description: "Leap CRM API reference for Invoices: 1 `leapcrm.api.*` operation with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Leap CRM API reference](/plugins/leapcrm/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## list
+
+`invoices.list`
+
+List the invoices of a job. Without status these are the open ones. Leap refuses it when the person behind the token may not see financials.
+
+**Risk:** `read`
+
+```ts
+await corsair.leapcrm.api.invoices.list({ job_id: 5451833, limit: 20, page: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `job_id` | `number \| string` | Yes | — |
+| `status` | `open \| closed \| all` | No | Filter invoices by status (open, closed, or all). The default is open. |
+| `includes` | `string[]` | No | Related data to add: lines, custom_tax. |
+| `limit` | `number` | No | How many on a page, up to 100. Leap takes 10 when you leave it out. |
+| `page` | `number` | No | Which page, from 1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `meta` | `object \| null` | No | — |
+| `status` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | string | null,
+  customer_id?: number | string | null,
+  job_id?: number | string | null,
+  invoice_number?: number | string | null,
+  title?: string | null,
+  description?: JsonValue | null,
+  file_path?: string | null,
+  file_size?: number | string | null,
+  created_at?: string | {
+    date: string
+  } | null,
+  updated_at?: string | {
+    date: string
+  } | null,
+  open_balance?: number | string | null,
+  status?: string | null,
+  amount?: number | string | null,
+  tax_rate?: number | string | null,
+  total_amount?: number | string | null,
+  due_date?: string | null,
+  date?: string | null,
+  type?: string | null,
+  note?: string | null,
+  name?: string | null,
+  unit_number?: JsonValue | null,
+  origin?: string | null,
+  last_updated_origin?: string | null,
+  taxable_amount?: number | string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  pagination?: {
+    total?: number | string | null,
+    count?: number | string | null,
+    per_page?: number | string | null,
+    current_page?: number | string | null,
+    total_pages?: number | string | null,
+    links?: JsonValue | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

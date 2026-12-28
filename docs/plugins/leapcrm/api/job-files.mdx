@@ -1,0 +1,678 @@
+---
+title: "Leap CRM API: Job Files"
+sidebarTitle: "Job Files"
+description: "Leap CRM API reference for Job Files: 10 `leapcrm.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Leap CRM API reference](/plugins/leapcrm/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## createFolder
+
+`jobFiles.createFolder`
+
+Find a folder of a job by its name or path, and create it when there is none.
+
+**Risk:** `write`
+
+```ts
+await corsair.leapcrm.api.jobFiles.createFolder({
+	job_id: 5451833,
+	body: { directory: 'Inspection/Before' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `job_id` | `number \| string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  directory: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | — |
+| `folder` | `object` | Yes | — |
+| `status` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="folder full type">
+
+```text
+{
+  id?: number | string | null,
+  name?: string | null,
+  url?: string | null,
+  size?: number | string | null,
+  mime_type?: JsonValue | null,
+  thumb_exists?: string | number | boolean | null,
+  thumb_url?: string | null,
+  is_expired?: string | number | boolean | null,
+  folder_id?: number | string | null,
+  file_note?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`jobFiles.list`
+
+List the folders and files of a job. Without parent_id these are the top folders. With one it is what is inside. A folder has no mime_type.
+
+**Risk:** `read`
+
+```ts
+await corsair.leapcrm.api.jobFiles.list({ job_id: 5451833, limit: 20, page: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `job_id` | `number \| string` | Yes | — |
+| `parent_id` | `number \| string` | No | Folder ID to list. Omit to list the job's top-level folders |
+| `type` | `dir \| file` | No | dir = folders only, file = files only |
+| `keyword` | `string` | No | Return items whose name contains this text |
+| `mime_type` | `images \| files` | No | images = image files only, files = document files only |
+| `limit` | `number` | No | How many on a page, up to 100. Leap takes 10 when you leave it out. |
+| `page` | `number` | No | Which page, from 1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `meta` | `object \| null` | No | — |
+| `status` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | string | null,
+  name?: string | null,
+  url?: string | null,
+  size?: number | string | null,
+  mime_type?: string | null,
+  thumb_exists?: string | number | boolean | null,
+  thumb_url?: string | null,
+  is_expired?: string | number | boolean | null,
+  folder_id?: number | string | null,
+  file_note?: string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  pagination?: {
+    total?: number | string | null,
+    count?: number | string | null,
+    per_page?: number | string | null,
+    current_page?: number | string | null,
+    total_pages?: number | string | null,
+    links?: JsonValue | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## upload
+
+`jobFiles.upload`
+
+Add a file to a job, in the folder of your choice. It can have up to 25 MB.
+
+**Risk:** `write`
+
+```ts
+await corsair.leapcrm.api.jobFiles.upload({
+	job_id: 5451833,
+	file_name: 'Roof',
+	folder_id: 1500,
+	file: 'https://example.org/photo.jpg',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `file` | `string \| object` | Yes | A file: a public URL to it, or &#123;url, filename?, contentType?&#125;, or &#123;base64, filename?, contentType?&#125; for a small one. |
+| `job_id` | `number \| string` | Yes | — |
+| `file_name` | `string` | No | Name in Leap. Without it the file keeps its own. |
+| `folder_id` | `number \| string` | No | Folder of this job, from jobFiles.list. Without it the file goes to the photos. |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | — |
+| `file` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+{
+  id: number | string,
+  url?: string | null,
+  name?: string | null,
+  file_name?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## uploadContract
+
+`jobFiles.uploadContract`
+
+Add a file to the contracts of a job. Accounts can be set to move the job to a later stage when this happens. It can have up to 25 MB.
+
+**Risk:** `write`
+
+```ts
+await corsair.leapcrm.api.jobFiles.uploadContract({ job_id: 5451833, file_name: 'Roof', file: 'https://example.org/photo.jpg' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `file` | `string \| object` | Yes | A file: a public URL to it, or &#123;url, filename?, contentType?&#125;, or &#123;base64, filename?, contentType?&#125; for a small one. |
+| `job_id` | `number \| string` | Yes | — |
+| `file_name` | `string` | No | Name in Leap. Without it the file keeps its own. |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: number | string,
+  url?: string | null,
+  name?: string | null,
+  file_name?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## uploadEstimate
+
+`jobFiles.uploadEstimate`
+
+Add a file to the estimates of a job. Accounts can be set to move the job to a later stage when this happens. It can have up to 25 MB.
+
+**Risk:** `write`
+
+```ts
+await corsair.leapcrm.api.jobFiles.uploadEstimate({ job_id: 5451833, file_name: 'Roof', file: 'https://example.org/photo.jpg' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `file` | `string \| object` | Yes | A file: a public URL to it, or &#123;url, filename?, contentType?&#125;, or &#123;base64, filename?, contentType?&#125; for a small one. |
+| `job_id` | `number \| string` | Yes | — |
+| `file_name` | `string` | No | Name in Leap. Without it the file keeps its own. |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: number | string,
+  url?: string | null,
+  name?: string | null,
+  file_name?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## uploadMaterialList
+
+`jobFiles.uploadMaterialList`
+
+Add a file to the material lists of a job. It can have up to 25 MB.
+
+**Risk:** `write`
+
+```ts
+await corsair.leapcrm.api.jobFiles.uploadMaterialList({ job_id: 5451833, file_name: 'Roof', file: 'https://example.org/photo.jpg' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `file` | `string \| object` | Yes | A file: a public URL to it, or &#123;url, filename?, contentType?&#125;, or &#123;base64, filename?, contentType?&#125; for a small one. |
+| `job_id` | `number \| string` | Yes | — |
+| `file_name` | `string` | No | Name in Leap. Without it the file keeps its own. |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: number | string,
+  url?: string | null,
+  name?: string | null,
+  file_name?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## uploadMeasurement
+
+`jobFiles.uploadMeasurement`
+
+Add a file to the measurements of a job. It can have up to 25 MB.
+
+**Risk:** `write`
+
+```ts
+await corsair.leapcrm.api.jobFiles.uploadMeasurement({ job_id: 5451833, file_name: 'Roof', file: 'https://example.org/photo.jpg' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `file` | `string \| object` | Yes | A file: a public URL to it, or &#123;url, filename?, contentType?&#125;, or &#123;base64, filename?, contentType?&#125; for a small one. |
+| `job_id` | `number \| string` | Yes | — |
+| `file_name` | `string` | No | Name in Leap. Without it the file keeps its own. |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: number | string,
+  url?: string | null,
+  name?: string | null,
+  file_name?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## uploadPhoto
+
+`jobFiles.uploadPhoto`
+
+Add a photo to a job, in a folder given by its name. It can have up to 25 MB.
+
+**Risk:** `write`
+
+```ts
+await corsair.leapcrm.api.jobFiles.uploadPhoto({
+	job_id: 5451833,
+	file_name: 'Roof',
+	file_note: 'North side',
+	directory: 'Job_costs',
+	file: 'https://example.org/photo.jpg',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `file` | `string \| object` | Yes | A file: a public URL to it, or &#123;url, filename?, contentType?&#125;, or &#123;base64, filename?, contentType?&#125; for a small one. |
+| `job_id` | `number \| string` | Yes | — |
+| `file_name` | `string` | No | Name in Leap. Without it the file keeps its own. |
+| `file_note` | `string` | No | — |
+| `directory` | `string` | No | Folder name or path, such as Job_costs/Invoices. Leap creates what is missing. |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | — |
+| `file` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+{
+  id: number | string,
+  url?: string | null,
+  name?: string | null,
+  file_name?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## uploadProposal
+
+`jobFiles.uploadProposal`
+
+Add a file to the proposals of a job. Accounts can be set to move the job to a later stage when this happens. It can have up to 25 MB.
+
+**Risk:** `write`
+
+```ts
+await corsair.leapcrm.api.jobFiles.uploadProposal({ job_id: 5451833, file_name: 'Roof', file: 'https://example.org/photo.jpg' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `file` | `string \| object` | Yes | A file: a public URL to it, or &#123;url, filename?, contentType?&#125;, or &#123;base64, filename?, contentType?&#125; for a small one. |
+| `job_id` | `number \| string` | Yes | — |
+| `file_name` | `string` | No | Name in Leap. Without it the file keeps its own. |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: number | string,
+  url?: string | null,
+  name?: string | null,
+  file_name?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## uploadWorkOrder
+
+`jobFiles.uploadWorkOrder`
+
+Add a file to the work orders of a job. It can have up to 25 MB.
+
+**Risk:** `write`
+
+```ts
+await corsair.leapcrm.api.jobFiles.uploadWorkOrder({ job_id: 5451833, file_name: 'Roof', file: 'https://example.org/photo.jpg' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `file` | `string \| object` | Yes | A file: a public URL to it, or &#123;url, filename?, contentType?&#125;, or &#123;base64, filename?, contentType?&#125; for a small one. |
+| `job_id` | `number \| string` | Yes | — |
+| `file_name` | `string` | No | Name in Leap. Without it the file keeps its own. |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: number | string,
+  url?: string | null,
+  name?: string | null,
+  file_name?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

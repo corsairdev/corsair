@@ -1,0 +1,408 @@
+---
+title: "Aryeo API: Products"
+sidebarTitle: "Products"
+description: "Aryeo API reference for Products: 5 `aryeo.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Aryeo API reference](/plugins/aryeo/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## addTag
+
+`products.addTag`
+
+Put a tag on a product. Take one from Aryeo by tag_id, or make a new one with tag.
+
+**Risk:** `write`
+
+```ts
+await corsair.aryeo.api.products.addTag({
+	product_id: '00000000-0000-4000-8000-000000000000',
+	body: { tag_id: '00000000-0000-4000-8000-000000000000' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `product_id` | `number \| string` | Yes | The ID of a product. UUID Version 4. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  tag_id?: number | string | null,
+  tag?: {
+    name: string,
+    color: string,
+    type?: order | customer_team | product | order_form | virtual_staging_ai
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string \| null` | No | — |
+| `data` | `object \| null` | No | — |
+| `timestamp` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  object?: string | null,
+  id?: number | string | null,
+  title?: string | null,
+  description?: string | null,
+  active?: boolean | null,
+  type?: string | null,
+  is_twilight?: boolean | null,
+  image_url?: string | null,
+  is_serviceable?: boolean | null,
+  requires_separate_booking?: boolean | null,
+  always_display_addons?: boolean | null,
+  variant_filter_type?: string | null,
+  avalara_tax_code?: string | null,
+  limit_quantity_amount?: number | string | null,
+  limit_quantity?: boolean | null,
+  is_filterable?: boolean | null,
+  is_esoft_adjustment?: boolean | null,
+  variants?: {
+    id?: number | string | null
+  }[] | null,
+  categories?: {
+    id?: number | string | null
+  }[] | null,
+  tags?: {
+    id?: number | string | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`products.list`
+
+List the products and packages with their variants and prices. A variant ID is what an order takes.
+
+**Risk:** `read`
+
+```ts
+await corsair.aryeo.api.products.list({ per_page: 25, page: 1, search: 'Photography' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sort` | `string` | No | Comma separated list of fields used for sorting. Placing a minus symbol in front of a field name sorts in descending order. Defaults to `title`. |
+| `per_page` | `number` | No | How many on a page. Aryeo takes 25 when you leave it out. |
+| `page` | `number` | No | Which page, from 1. |
+| `search` | `string` | No | Return products that have fields matching this term. |
+| `include_inactive` | `boolean` | No | Include inactive products (in addition to active products) when returning products. |
+| `category_ids` | `(number \| string)[]` | No | Return products in the given categories. |
+| `type` | `string` | No | Return products matching the given type. Allowed values are: MAIN, ADDON. |
+| `always_display_addons` | `boolean` | No | Return products that always display addons. |
+| `main_product_ids` | `(number \| string)[]` | No | Return products that are associated with the given main products. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string \| null` | No | — |
+| `data` | `object[] \| null` | No | — |
+| `meta` | `object \| null` | No | — |
+| `links` | `object \| null` | No | — |
+| `timestamp` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  object?: string | null,
+  id?: number | string | null,
+  title?: string | null,
+  description?: string | null,
+  active?: boolean | null,
+  type?: string | null,
+  is_twilight?: boolean | null,
+  image_url?: string | null,
+  is_serviceable?: boolean | null,
+  requires_separate_booking?: boolean | null,
+  always_display_addons?: boolean | null,
+  variant_filter_type?: string | null,
+  avalara_tax_code?: string | null,
+  limit_quantity_amount?: number | string | null,
+  limit_quantity?: boolean | null,
+  is_filterable?: boolean | null,
+  is_esoft_adjustment?: boolean | null,
+  variants?: {
+    id?: number | string | null
+  }[] | null,
+  categories?: {
+    id?: number | string | null
+  }[] | null,
+  tags?: {
+    id?: number | string | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  total?: number | string | null,
+  per_page?: number | string | null,
+  current_page?: number | string | null,
+  last_page?: number | string | null,
+  from?: number | string | null,
+  to?: number | string | null,
+  path?: string | null,
+  links?: {
+    url?: string | null,
+    label?: string | null,
+    active?: boolean | null,
+    page?: number | string | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  first?: string | null,
+  last?: string | null,
+  prev?: string | null,
+  next?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listCategories
+
+`products.listCategories`
+
+List the product categories.
+
+**Risk:** `read`
+
+```ts
+await corsair.aryeo.api.products.listCategories({ per_page: 25, page: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sort` | `string` | No | Comma separated list of fields used for sorting. Placing a minus symbol in front of a field name sorts in descending order. Defaults to `title`. |
+| `per_page` | `number` | No | How many on a page. Aryeo takes 25 when you leave it out. |
+| `page` | `number` | No | Which page, from 1. |
+| `search` | `string` | No | Return product categories that have fields matching this term. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string \| null` | No | — |
+| `data` | `object[] \| null` | No | — |
+| `meta` | `object \| null` | No | — |
+| `links` | `object \| null` | No | — |
+| `timestamp` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  object?: string | null,
+  id?: number | string | null,
+  title?: string | null,
+  name?: string | null,
+  slug?: string | null,
+  color?: string | null,
+  type?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  total?: number | string | null,
+  per_page?: number | string | null,
+  current_page?: number | string | null,
+  last_page?: number | string | null,
+  from?: number | string | null,
+  to?: number | string | null,
+  path?: string | null,
+  links?: {
+    url?: string | null,
+    label?: string | null,
+    active?: boolean | null,
+    page?: number | string | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  first?: string | null,
+  last?: string | null,
+  prev?: string | null,
+  next?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## removeTag
+
+`products.removeTag`
+
+Take a tag off a product. The tag itself stays in Aryeo.
+
+**Risk:** `write`
+
+```ts
+await corsair.aryeo.api.products.removeTag({ product_id: '00000000-0000-4000-8000-000000000000', tag_id: '00000000-0000-4000-8000-000000000000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `product_id` | `number \| string` | Yes | The ID of a product. UUID Version 4. |
+| `tag_id` | `number \| string` | Yes | The ID of a tag. |
+
+
+
+**Output:** `null`
+
+
+---
+
+## setTags
+
+`products.setTags`
+
+Replace all tags of a product. Tags that are not in the list come off, and an empty list takes all of them off.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.aryeo.api.products.setTags({
+	product_id: '00000000-0000-4000-8000-000000000000',
+	body: {
+		tag_ids: ['00000000-0000-4000-8000-000000000000'],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `product_id` | `number \| string` | Yes | The ID of a product. UUID Version 4. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  tag_ids: (number | string)[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string \| null` | No | — |
+| `data` | `object \| null` | No | — |
+| `timestamp` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  object?: string | null,
+  id?: number | string | null,
+  title?: string | null,
+  description?: string | null,
+  active?: boolean | null,
+  type?: string | null,
+  is_twilight?: boolean | null,
+  image_url?: string | null,
+  is_serviceable?: boolean | null,
+  requires_separate_booking?: boolean | null,
+  always_display_addons?: boolean | null,
+  variant_filter_type?: string | null,
+  avalara_tax_code?: string | null,
+  limit_quantity_amount?: number | string | null,
+  limit_quantity?: boolean | null,
+  is_filterable?: boolean | null,
+  is_esoft_adjustment?: boolean | null,
+  variants?: {
+    id?: number | string | null
+  }[] | null,
+  categories?: {
+    id?: number | string | null
+  }[] | null,
+  tags?: {
+    id?: number | string | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

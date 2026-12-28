@@ -1,0 +1,196 @@
+---
+title: "Clientify API: Channels"
+sidebarTitle: "Channels"
+description: "Clientify API reference for Channels: 4 `clientify.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Clientify API reference](/plugins/clientify/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## getForwarding
+
+`channels.getForwarding`
+
+Read whether a channel forwards its messages to an address. Of the address only the host shows. Clientify stops forwarding after 5 failed deliveries in an hour. It needs the Advanced API add-on, and 60 of these calls are allowed per minute.
+
+**Risk:** `read`
+
+```ts
+await corsair.clientify.api.channels.getForwarding({ channel_id: 101 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `channel_id` | `number \| string` | Yes | — |
+| `fields` | `string[]` | No | Only these fields, such as id and name. |
+| `time_zone` | `string` | No | Zone of the times in the request and the reply, such as Europe/Madrid. Without it Clientify uses the zone of the user. It ignores a name it does not know. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `external_webhook` | `string \| null` | No | — |
+| `is_active` | `boolean \| null` | No | — |
+| `external_webhook_filter` | `JsonValue \| null` | No | — |
+
+
+
+---
+
+## list
+
+`channels.list`
+
+List the inbox channels: WhatsApp, Instagram, Messenger, email and more. It needs the Advanced API add-on, and 60 of these calls are allowed per minute.
+
+**Risk:** `read`
+
+```ts
+await corsair.clientify.api.channels.list({ page: 1, page_size: 25 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `owner_id` | `number \| string` | No | — |
+| `page` | `number` | No | A page number within the paginated result set. |
+| `page_size` | `number` | No | Number of results to return per page. |
+| `search` | `string` | No | A search term. |
+| `type` | `string` | No | — |
+| `fields` | `string[]` | No | Only these fields, such as id and name. |
+| `time_zone` | `string` | No | Zone of the times in the request and the reply, such as Europe/Madrid. Without it Clientify uses the zone of the user. It ignores a name it does not know. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `count` | `number \| string \| null` | No | — |
+| `next` | `string \| null` | No | — |
+| `previous` | `string \| null` | No | — |
+| `results` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  pk?: number | string | null,
+  name?: string | null,
+  type?: string | null,
+  source_id?: number | string | null,
+  created?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listTemplates
+
+`channels.listTemplates`
+
+List the approved message templates of a channel. It needs the Advanced API add-on, and 60 of these calls are allowed per minute.
+
+**Risk:** `read`
+
+```ts
+await corsair.clientify.api.channels.listTemplates({ channel_id: 101 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `channel_id` | `number \| string` | Yes | — |
+| `type` | `string` | No | — |
+| `fields` | `string[]` | No | Only these fields, such as id and name. |
+| `time_zone` | `string` | No | Zone of the times in the request and the reply, such as Europe/Madrid. Without it Clientify uses the zone of the user. It ignores a name it does not know. |
+
+
+
+**Output:** `object[] \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | string | null,
+  name?: string | null,
+  type?: string | null,
+  source_id?: string | null
+}[] | {
+  results?: {
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## setForwarding
+
+`channels.setForwarding`
+
+Forward every message of a channel to an address from now on, or stop it with null. The deliveries carry no signature. It needs the Advanced API add-on, and 60 of these calls are allowed per minute.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.clientify.api.channels.setForwarding({
+	channel_id: 101,
+	body: { external_webhook: 'https://hooks.example.org/clientify' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `channel_id` | `number \| string` | Yes | — |
+| `body` | `object` | Yes | — |
+| `time_zone` | `string` | No | Zone of the times in the request and the reply, such as Europe/Madrid. Without it Clientify uses the zone of the user. It ignores a name it does not know. |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  external_webhook: string | null,
+  external_webhook_filter?: {
+    directions?: (incoming | outgoing)[],
+    authorships?: (human | bot | ai_agent | campaign | automation | external)[]
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `external_webhook` | `string \| null` | No | — |
+| `is_active` | `boolean \| null` | No | — |
+| `external_webhook_filter` | `JsonValue \| null` | No | — |
+
+
+
+---
+

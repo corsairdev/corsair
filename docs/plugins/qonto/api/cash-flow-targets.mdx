@@ -1,0 +1,186 @@
+---
+title: "Qonto API: Cash Flow Targets"
+sidebarTitle: "Cash Flow Targets"
+description: "Qonto API reference for Cash Flow Targets: 3 `qonto.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Qonto API reference](/plugins/qonto/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## delete
+
+`cashFlowTargets.delete`
+
+Delete the planned amount of one category in one month. Without scenario_id it is the one of the main scenario.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.qonto.api.cashFlowTargets.delete({ category_id: '3786f44c-a2e1-472e-870d-4cdb152b33fa', year: 2025, month: 6 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `scenario_id` | `number \| string` | No | Scenario ID. Defaults to the organization's main scenario when omitted. |
+| `category_id` | `number \| string` | Yes | ID of the cash flow category. |
+| `year` | `number` | Yes | Year of the target period. |
+| `month` | `number` | Yes | Month of the target period (`1`-`12`). |
+
+
+
+**Output:** `null`
+
+
+---
+
+## list
+
+`cashFlowTargets.list`
+
+List the amounts planned for each category and month.
+
+**Risk:** `read`
+
+```ts
+await corsair.qonto.api.cashFlowTargets.list({ page: 1, per_page: 20 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `scenario_id` | `number \| string` | No | Scenario ID filter. Defaults to the organization's main scenario when omitted. |
+| `category_id` | `number \| string` | No | Category ID filter. When omitted, targets for all categories are returned. |
+| `from_year` | `number` | No | Start year of the period range (inclusive). When omitted along with `from_month`, `to_year`, and `to_month`, defaults to the current year. |
+| `from_month` | `number` | No | Start month of the period range (inclusive, `1`-`12`). When omitted along with `from_year`, `to_year`, and `to_month`, defaults to the current month. |
+| `to_year` | `number` | No | End year of the period range (inclusive). When omitted along with `to_month`, `from_year`, and `from_month`, defaults to the same month next year. |
+| `to_month` | `number` | No | End month of the period range (inclusive, `1`-`12`). When omitted along with `to_year`, `from_year`, and `from_month`, defaults to the same month next year. |
+| `page` | `number` | No | Returned page (cf. Pagination). The default is 1. |
+| `per_page` | `number` | No | Number of targets per page. Default `25`, max `1000` (cf. Pagination). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cash_flow_targets` | `object[]` | Yes | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="cash_flow_targets full type">
+
+```text
+{
+  scenario_id?: number | string | null,
+  category_id?: number | string | null,
+  year?: number | string | null,
+  month?: number | string | null,
+  amount?: {
+    value?: string | null,
+    currency?: string | null
+  } | null
+}[]
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  current_page?: number | string | null,
+  next_page?: number | string | null,
+  prev_page?: number | string | null,
+  total_pages?: number | string | null,
+  total_count?: number | string | null,
+  per_page?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## set
+
+`cashFlowTargets.set`
+
+Save planned amounts by category and month. An amount that is there already for that month is replaced. If one entry is wrong, none is saved.
+
+**Risk:** `write`
+
+```ts
+await corsair.qonto.api.cashFlowTargets.set({
+	body: {
+		targets: [{
+			category_id: '3786f44c-a2e1-472e-870d-4cdb152b33fa',
+			year: 2025,
+			month: 6,
+			amount: { value: '5000.00', currency: 'EUR' },
+		}],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  targets: {
+    scenario_id?: number | string,
+    category_id: number | string,
+    year: number,
+    month: number,
+    amount: {
+      value: string,
+      currency: string
+    }
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cash_flow_targets` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="cash_flow_targets full type">
+
+```text
+{
+  scenario_id?: number | string | null,
+  category_id?: number | string | null,
+  year?: number | string | null,
+  month?: number | string | null,
+  amount?: {
+    value?: string | null,
+    currency?: string | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -1,0 +1,491 @@
+displayName: EngageBay
+domain: engagebay.com
+description: 'CRM, marketing and helpdesk of EngageBay: contacts, companies, deals, tasks, tickets, products, lists, sequences and broadcasts.'
+category: crm
+docsUrl: https://github.com/engagebay/restapi
+recommendedAuth: api_key
+connect:
+  fields:
+    api_key:
+      required: true
+      label: REST API key
+  check:
+    op: users.getProfile
+overviewNote: 'To get the key, sign in to EngageBay as an admin and open Account Settings, then API & Tracking Code. Copy the **REST API Key**, not the JavaScript one.
+
+
+  EngageBay counts the calls of a month: 500 on the free plan, then 25,000, 50,000 and 75,000. `deals.update`, `tasks.update`, `tracks.update` and `customFields.update` take
+  two each, and after `contacts.createBatch` every look-up is one more.
+
+
+  **Automations.** Many changes can start an automation of the account, such as a new contact, a tag, a score, a deal in another milestone or a new task. An automation can
+  email or text the contact. Look at the automations in EngageBay before you change many records.
+
+
+  **Emails that go out by themselves.** `sequences.addContact` starts a series of emails, `forms.addContact` can send a confirmation and an automatic answer, and `broadcasts.send`
+  emails up to 100 people at once. EngageBay bans unsolicited bulk email, so write only to people who agreed. The API has no call to take someone out of a sequence, form or
+  list.
+
+
+  **Consent.** The API can''t unsubscribe a contact or subscribe one again. `contacts.get` shows a `status` and an `unsubscribeList`, which the reference does not explain.
+
+
+  **Times** are in seconds, except in the calendar: `events.list` takes and shows `start_time` and `end_time` in milliseconds, while `events.create` and `events.update` want
+  them in seconds. A number of the wrong size is refused. Dates in custom fields go in the date format of the user the key belongs to.
+
+
+  **Updates that read first.** `deals.update`, `tasks.update`, `tracks.update` and `customFields.update` send the whole record back. EngageBay has no way to refuse an older
+  copy, so a change that someone else makes in that moment can be lost.
+
+
+  **Paging.** Lists return at most 100 records. The last record of a page holds the `cursor` for the next one, and searches have no second page.
+
+
+  **Deals.** `deals.list` shows one track. Without `track_id` that is the default track only.
+
+
+  Webhooks of EngageBay are not signed, so this plugin has no events. Deal tracks and custom fields can''t be deleted here: EngageBay does not say what happens to the deals
+  and values in them.'
+examples:
+  read:
+    path: users.getProfile
+    title: Read whose key this connection uses
+    args: {}
+  write:
+    path: contacts.create
+    title: Create a contact
+    args:
+      body:
+        properties:
+        - name: name
+          value: Jane
+          type: SYSTEM
+          field_type: TEXT
+        - name: last_name
+          value: Doe
+          type: SYSTEM
+          field_type: TEXT
+        - name: email
+          value: jane.doe@example.org
+          type: SYSTEM
+          field_type: TEXT
+          subtype: primary
+        - name: phone
+          value: +1 555 010 0100
+          type: SYSTEM
+          field_type: TEXT
+          subtype: work
+        tags:
+        - tag: Webinar
+apiExamples:
+  contacts.list:
+    args:
+      page_size: 10
+      sort_key: -created_time
+  contacts.get:
+    args:
+      id: 4997280348241920
+  contacts.getByEmail:
+    args:
+      email: testcontact@example.org
+  contacts.search:
+    args:
+      q: test
+  contacts.create:
+    args:
+      body:
+        properties:
+        - name: name
+          value: Jane
+          type: SYSTEM
+          field_type: TEXT
+        - name: last_name
+          value: Doe
+          type: SYSTEM
+          field_type: TEXT
+        - name: email
+          value: jane.doe@example.org
+          type: SYSTEM
+          field_type: TEXT
+          subtype: primary
+        - name: phone
+          value: +1 555 010 0100
+          type: SYSTEM
+          field_type: TEXT
+          subtype: work
+        tags:
+        - tag: Webinar
+  contacts.createBatch:
+    args:
+      body:
+        contacts:
+        - properties:
+          - name: name
+            value: Jane
+            type: SYSTEM
+            field_type: TEXT
+          - name: email
+            value: jane.doe@example.org
+            type: SYSTEM
+            field_type: TEXT
+          tags:
+          - Webinar
+        - properties:
+          - name: name
+            value: Sam
+            type: SYSTEM
+            field_type: TEXT
+          - name: email
+            value: sam@example.org
+            type: SYSTEM
+            field_type: TEXT
+  contacts.update:
+    args:
+      body:
+        id: 5134228568145920
+        properties:
+        - name: role
+          value: Head of Sales
+          type: SYSTEM
+          field_type: TEXT
+        - name: Shirt size
+          value: M
+          type: CUSTOM
+          field_type: LIST
+  contacts.delete:
+    args:
+      id: 4997280348241920
+  contacts.setOwner:
+    args:
+      subscriberId: 5015780936646656
+      ownerEmail: test@example.org
+  contacts.addScore:
+    args:
+      email: jane.doe@example.org
+      score: 5
+  contacts.listTags:
+    args:
+      contactId: 5134228568145920
+  contacts.listTagsByEmail:
+    args:
+      email: samson@example.org
+  contacts.addTags:
+    args:
+      contactId: 5134228568145920
+      body:
+      - tag: Webinar
+  contacts.addTagsByEmail:
+    args:
+      email: jane.doe@example.org
+      tags:
+      - Webinar
+  contacts.removeTags:
+    args:
+      contactId: 5134228568145920
+      body:
+      - tag: Webinar
+  contacts.removeTagsByEmail:
+    args:
+      email: jane.doe@example.org
+      tags:
+      - Webinar
+  contacts.listNotes:
+    args:
+      contactId: 5106855652098048
+      page_size: 10
+  contacts.listCalls:
+    args:
+      contact_id: 5106855652098048
+      page_size: 10
+  companies.list:
+    args:
+      page_size: 10
+      sort_key: -created_time
+  companies.get:
+    args:
+      id: 5141586283331584
+  companies.search:
+    args:
+      q: samplecompany
+  companies.create:
+    args:
+      body:
+        name: Example Ltd
+        url: www.example.org
+        properties:
+        - name: name
+          value: Example Ltd
+          type: SYSTEM
+          field_type: TEXT
+        - name: url
+          value: www.example.org
+          type: SYSTEM
+          field_type: TEXT
+        contactIds:
+        - 5134228568145920
+  companies.update:
+    args:
+      body:
+        id: 5141586283331584
+        properties:
+        - name: phone
+          value: +1 555 010 0100
+          type: SYSTEM
+          field_type: TEXT
+          subtype: work
+  companies.delete:
+    args:
+      id: 5141586283331584
+  companies.addContact:
+    args:
+      companyId: 567436789433
+      contactId: 65654657678
+  companies.addContactByEmail:
+    args:
+      companyId: 567436789433
+      contactEmail: samson@example.org
+  deals.list:
+    args:
+      page_size: 10
+      track_id: 5151135505580032
+  deals.get:
+    args:
+      id: 1234
+  deals.search:
+    args:
+      q: sampledeal
+  deals.create:
+    args:
+      body:
+        name: Yearly plan
+        amount: 1200
+        track_name: Default
+        milestoneLabelName: New
+        currency_type: USD-$
+  deals.createForContact:
+    args:
+      email: jane.doe@example.org
+      body:
+        name: Yearly plan
+        amount: 1200
+        track_name: Default
+        milestoneLabelName: New
+  deals.updateFields:
+    args:
+      body:
+        id: 6218728647688192
+        properties:
+        - name: Contract number
+          value: C-1042
+          type: CUSTOM
+          field_type: TEXT
+  deals.update:
+    args:
+      body:
+        id: 5883207295696896
+        amount: 60000
+  deals.moveToMilestone:
+    args:
+      body:
+        id: 5141586283331584
+        milestoneLabelName: New
+        track_id: '234412341234'
+  deals.delete:
+    args:
+      id: 1234
+  tracks.get:
+    args:
+      id: 5676424065187840
+  tracks.create:
+    args:
+      body:
+        name: Renewals
+        milestones:
+        - labelName: Upcoming
+          labelActualName: Upcoming_Actual
+          probability: 0.2
+          color: '#e2e0e0'
+        - labelName: Renewed
+          labelActualName: Renewed_Actual
+          probability: 1
+          color: '#a6dca2'
+          isWon: true
+  tracks.update:
+    args:
+      body:
+        id: 5729175541383168
+        name: Renewals
+  events.list:
+    args:
+      start_time: 1542220200000
+      end_time: 1542824999999
+  events.listForContact:
+    args:
+      contactId: 5134228568145920
+  events.create:
+    args:
+      body:
+        name: Kick-off with Jane
+        start_time: 1800453600
+        end_time: 1800457200
+        owner_id: 5676618345349120
+  events.update:
+    args:
+      body:
+        id: 5270109991993344
+        name: Kick-off with Jane
+        start_time: 1800457200
+        end_time: 1800460800
+        owner_id: 5676618345349120
+        source_type: API
+        created_time: 1798761600
+        contact_ids:
+        - 5134228568145920
+        company_ids: []
+        deal_ids: []
+        subscriber_id: null
+  tasks.list:
+    args:
+      taskStatus: not_started
+      taskType: ALL
+      page_size: 10
+      sort_key: created_time
+  tasks.get:
+    args:
+      id: 1234
+  tasks.create:
+    args:
+      body:
+        name: Send the offer to Jane
+        type: TODO
+        task_milestone: not_started
+        closed_date: 1800453600
+        is_due: true
+        contact_ids:
+        - 5134228568145920
+  tasks.update:
+    args:
+      body:
+        id: 5740495045132288
+        task_milestone: completed
+  tasks.delete:
+    args:
+      id: 5147920286351360
+  notes.create:
+    args:
+      body:
+        parentId: 5134228568145920
+        subject: Call with Jane
+        content: Wants the offer by Friday.
+  forms.addContact:
+    args:
+      email: jane.doe@example.org
+      formId: 5178895036841984
+  sequences.addContact:
+    args:
+      email: jane.doe@example.org
+      sequenceId: 5734792670740480
+  lists.addContact:
+    args:
+      email: jane.doe@example.org
+      listId: 5668574207148032
+  customFields.list:
+    args:
+      type: CONTACT
+  customFields.create:
+    args:
+      body:
+        scope: CONTACT
+        field_label: Shirt size
+        field_description: For the conference bag
+        field_type: TEXT
+        is_required: false
+        is_searchable: true
+  customFields.update:
+    args:
+      body:
+        id: 5718248825815040
+        scope: CONTACT
+        field_label: Shirt colour
+  tickets.list:
+    args:
+      page_size: 10
+      sort_key: -created_time
+  tickets.get:
+    args:
+      id: 987654321
+  tickets.create:
+    args:
+      body:
+        requester_name: Jane Doe
+        requester_email: jane.doe@example.org
+        subject: Invoice is missing
+        html_body: <p>I can not find the invoice for May.</p>
+        group_id: 6467327394578432
+  tickets.delete:
+    args:
+      id: 987654321
+  tags.create:
+    args:
+      body:
+        tag: Webinar
+  products.list:
+    args:
+      page_size: 10
+      sort_key: -created_time
+  products.get:
+    args:
+      id: 6372906833543168
+  products.getByName:
+    args:
+      productName: Product Name
+  products.create:
+    args:
+      body:
+        name: Yearly plan
+        description: Twelve months
+        price: 1200
+        currency: USD-$
+  products.update:
+    args:
+      body:
+        id: 6218728647688192
+        price: 1100
+        quantity: 10
+  products.replace:
+    args:
+      id: 6372906833543168
+      body:
+        name: Yearly plan
+        description: Twelve months
+        image_url: ''
+        price: 1200
+        discount_type: PERCENTAGE
+        discount: 10
+        currency: USD-$
+        owner_id: 6192449487634432
+        properties: []
+        quantity: null
+  products.delete:
+    args:
+      id: 6372906833543168
+  products.addToContact:
+    args:
+      contactId: 5134228568145920
+      body:
+        productId: 6372906833543168
+        isSubscribed: true
+        interval: Monthly
+  products.removeFromContact:
+    args:
+      contactId: 5134228568145920
+      productId: 6372906833543168
+  broadcasts.send:
+    args:
+      recipients: 2
+      body:
+        emailIds:
+        - peter@example.org
+        - john@example.org
+        template_id: 12345678
+        from_email: from@example.org

@@ -1,0 +1,1221 @@
+---
+title: "LeadSquared API: Activities"
+sidebarTitle: "Activities"
+description: "LeadSquared API reference for Activities: 17 `leadsquared.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [LeadSquared API reference](/plugins/leadsquared/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`activities.create`
+
+Record an activity on a lead or one of its opportunities, such as a visit or a demo. The score of its type is added to the lead. The automations and webhooks of the account can start on it and message people.
+
+**Risk:** `write`
+
+```ts
+await corsair.leadsquared.api.activities.create({
+	body: {
+		RelatedProspectId: '00727844-51aa-11e2-9e64-12314004ac6b',
+		ActivityEvent: 201,
+		ActivityNote: 'Your Activity Note',
+		ProcessFilesAsync: true,
+		ActivityDateTime: '2015-10-11 12:13:44',
+		Fields: [{ SchemaName: 'mx_Custom_1', Value: '123123123' }, { SchemaName: 'mx_Custom_2', Value: '123' }, { SchemaName: 'mx_Custom_3', Value: '3' }, { SchemaName: 'mx_Custom_4', Value: '4' }, { SchemaName: 'mx_Custom_5', Value: '2016-07-07 10:55:00' }, { SchemaName: 'mx_Custom_6', Value: 'Value for Custom field' }, { SchemaName: 'mx_Custom_7', Value: 'Value for Custom field' }, { SchemaName: 'mx_Custom_8', Value: '1' }, { SchemaName: 'mx_Custom_9', Value: 'Value for Custom field' }, { SchemaName: 'mx_Custom_10', Value: '' }, { SchemaName: 'mx_Custom_11', Value: '' }, { SchemaName: 'mx_Custom_12', Value: '' }, { SchemaName: 'mx_Custom_13', Value: 'Value for Custom field' }, { SchemaName: 'mx_Custom_14', Value: 'Value for Custom field' }, { SchemaName: 'mx_Custom_15', Value: 'asd' }],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  RelatedProspectId: string,
+  ActivityEvent: number | string,
+  ActivityNote?: string,
+  RelatedOpportunityId?: string,
+  ActivityDateTime?: string,
+  ProcessFilesAsync?: boolean,
+  Fields?: {
+    SchemaName: string,
+    Value: string | number | boolean | null,
+    Fields?: {
+      SchemaName: string,
+      Value: string | number | boolean | null
+    }[]
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Status` | `Success` | Yes | — |
+| `Message` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="Message full type">
+
+```text
+{
+  Id?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createMany
+
+`activities.createMany`
+
+Record up to 25 activities on one or more leads. Read every row of the reply: ActivityCreated false means that this one was not recorded. RowNumber is its place in your list, from 1. Do not send the whole list again: the others are recorded by then. The automations and webhooks of the account can start on it and message people.
+
+**Risk:** `write`
+
+```ts
+await corsair.leadsquared.api.activities.createMany({
+	body: [{
+		RelatedProspectId: '2bf6a491-c144-4ac9-90f9-f52b6fc44413',
+		ActivityEvent: 320,
+		ActivityNote: 'Add/ByLeadId',
+		ActivityOwnerEmail: 'example@example.com',
+		Fields: [{ SchemaName: 'mx_Custom_1', Value: 'First' }, { SchemaName: 'mx_Custom_2', Value: '0419' }, { SchemaName: 'mx_Custom_3', Value: 'Activity Test' }, { SchemaName: 'mx_Custom_4', Value: '2016-09-18 12:12:12' }],
+	}, {
+		RelatedProspectId: 'c988e982-d01d-11e7-b4ec-069729b2474c',
+		ActivityEvent: 320,
+		ActivityNote: 'Add/ByLeadId',
+		ActivityOwnerEmail: 'example2@example.com',
+		Fields: [{ SchemaName: 'mx_Custom_1', Value: 'First' }, { SchemaName: 'mx_Custom_2', Value: '0419' }, { SchemaName: 'mx_Custom_3', Value: 'Activity Test' }, { SchemaName: 'mx_Custom_4', Value: '2016-09-18 12:12:12' }],
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  RelatedProspectId: string,
+  ActivityEvent: number | string,
+  ActivityNote?: string,
+  ActivityOwnerEmail?: string,
+  ActivityDateTime?: string,
+  Fields?: {
+    SchemaName: string,
+    Value: string | number | boolean | null,
+    Fields?: {
+      SchemaName: string,
+      Value: string | number | boolean | null
+    }[]
+  }[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Response` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="Response full type">
+
+```text
+{
+  ProspectActivityId?: number | string | null,
+  RowNumber?: number | string | null,
+  ActivityCreated?: boolean | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createType
+
+`activities.createType`
+
+Create an activity type with up to 50 custom fields. Each activity of it adds Score to the lead.
+
+**Risk:** `write`
+
+```ts
+await corsair.leadsquared.api.activities.createType({
+	body: {
+		ActivityEventName: 'New Custom Activity Type',
+		Score: 5,
+		Description: 'Activity type description',
+		Direction: 0,
+		TrackLocation: 1,
+		AllowAttachments: 1,
+		ShowInActivityGrid: 1,
+		CanDeleteActivity: false,
+		Fields: [{
+			SchemaName: 'mx_Custom_1',
+			DisplayName: 'Custom 1',
+			Value: null,
+			DataType: 'String',
+			IsMandatory: false,
+			ShowInForm: false,
+			Sequence: 1,
+			OptionSet: null,
+		}, {
+			SchemaName: 'mx_Custom_2',
+			DisplayName: 'Custom 2',
+			Value: null,
+			DataType: 'String',
+			IsMandatory: false,
+			ShowInForm: false,
+			Sequence: 2,
+			OptionSet: null,
+		}, {
+			SchemaName: 'mx_Custom_3',
+			DisplayName: 'Custom 3',
+			Value: null,
+			DataType: 'String',
+			IsMandatory: false,
+			ShowInForm: false,
+			Sequence: 3,
+			OptionSet: null,
+		}],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  ActivityEventName: string,
+  Score?: number,
+  Description?: string,
+  Direction?: 0 | 1,
+  TrackLocation?: 0 | 1,
+  AllowAttachments?: 0 | 1,
+  ShowInActivityGrid?: 0 | 1,
+  CanDeleteActivity?: boolean,
+  Fields?: {
+    SchemaName: string,
+    DisplayName: string,
+    Value?: string | null,
+    DataType: string,
+    IsMandatory?: boolean,
+    ShowInForm?: boolean,
+    Sequence?: number,
+    OptionSet?: string | null
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Status` | `Success` | Yes | — |
+| `Message` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="Message full type">
+
+```text
+{
+  Id?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`activities.delete`
+
+Delete one custom activity of a lead.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.leadsquared.api.activities.delete({ activity_id: '5492ac10-3fc9-4114-8d07-04a5e8917b3e' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `activity_id` | `string` | Yes | ID in LeadSquared, such as 5492ac10-3fc9-4114-8d07-04a5e8917b3e. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Status` | `Success` | Yes | — |
+| `Message` | `JsonValue \| null` | No | — |
+
+
+
+---
+
+## deleteMany
+
+`activities.deleteMany`
+
+Delete the activities of some types from a lead, between two moments. LeadSquared does it later, so the reply says only that it is queued.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.leadsquared.api.activities.deleteMany({
+	body: {
+		ProspectId: '3aee22bd-8419-422a-8242-c510df9af021',
+		ActivityEventList: ['163', '166'],
+		FromDate: '2018-04-30 18:30:00',
+		ToDate: '2018-06-20 18:29:59',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  ProspectId: string,
+  ActivityEventList: (number | string)[],
+  FromDate: string,
+  ToDate: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Status` | `Success` | Yes | — |
+| `Message` | `JsonValue \| null` | No | — |
+
+
+
+---
+
+## get
+
+`activities.get`
+
+Read one activity with its custom fields.
+
+**Risk:** `read`
+
+```ts
+await corsair.leadsquared.api.activities.get({ activity_id: 'e85e72ee-a9a9-498c-9b26-ffd9db2df311' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `activity_id` | `string` | Yes | ID in LeadSquared, such as 5492ac10-3fc9-4114-8d07-04a5e8917b3e. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ID` | `string \| null` | No | — |
+| `Name` | `string \| null` | No | — |
+| `DisplayName` | `string \| null` | No | — |
+| `Fields` | `object[]` | Yes | — |
+| `CreatedByName` | `string \| null` | No | — |
+| `CreatedOn` | `string \| null` | No | — |
+| `RelatedProspectId` | `number \| string \| null` | No | — |
+| `IsEditable` | `number \| string \| null` | No | — |
+| `ActivityEvent` | `number \| string \| null` | No | — |
+| `CreatedOnString` | `string \| null` | No | — |
+| `ActivityEventType` | `number \| string \| null` | No | — |
+| `FormLayout` | `object \| null` | No | — |
+| `AllowPreDatedActivity` | `boolean \| null` | No | — |
+| `VCardFormLayout` | `object \| null` | No | — |
+| `ModifiedOn` | `string \| null` | No | — |
+| `ModifiedBy` | `string \| null` | No | — |
+| `ModifiedByName` | `string \| null` | No | — |
+| `IsActive` | `boolean \| null` | No | — |
+| `LockActivity` | `object \| null` | No | — |
+| `EntityType` | `number \| string \| null` | No | — |
+| `ActivityEventPluralName` | `string \| null` | No | — |
+| `RelatedEntityType` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="Fields full type">
+
+```text
+{
+  SchemaName?: string | null,
+  InternalName?: string | null,
+  DisplayName?: string | null,
+  Value?: string | null,
+  DataType?: string | null,
+  IsMandatory?: boolean | null,
+  ShowInForm?: boolean | null,
+  Sequence?: number | string | null,
+  ParentField?: string | null,
+  OptionSet?: string | null,
+  DependentOptionSet?: string | null,
+  IsDefault?: boolean | null,
+  IsReadOnly?: boolean | null,
+  RenderType?: string | null,
+  ExportAsPlainText?: boolean | null,
+  IsMultiSelectDropdown?: boolean | null,
+  IncludeOthersOption?: boolean | null,
+  BehaviorOnMissingDropdownOption?: number | string | null,
+  IsOthersValue?: boolean | null,
+  InternalSchemaName?: string | null,
+  CustomObjectType?: number | string | null,
+  MaxFieldLength?: number | string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="FormLayout full type">
+
+```text
+{
+  AvailableFields?: {
+    Colspan?: number | string | null,
+    SchemaName?: string | null
+  }[] | null,
+  Sections?: {
+    DisplayName?: string | null,
+    Fields?: {
+      Colspan?: number | string | null,
+      SchemaName?: string | null
+    }[] | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="VCardFormLayout full type">
+
+```text
+{
+  AvailableFields?: JsonValue[] | null,
+  Sections?: JsonValue[] | null,
+  VCardColor?: JsonValue | null
+} | null
+```
+</Accordion>
+
+<Accordion title="LockActivity full type">
+
+```text
+{
+  CanLock?: boolean | null,
+  Roles?: JsonValue | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getType
+
+`activities.getType`
+
+Read one activity type with its custom fields.
+
+**Risk:** `read`
+
+```ts
+await corsair.leadsquared.api.activities.getType({ code: 201 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| string` | Yes | Code of the activity type, from activities.listTypes. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ID` | `string \| null` | No | — |
+| `Name` | `string \| null` | No | — |
+| `DisplayName` | `string \| null` | No | — |
+| `Fields` | `object[]` | Yes | — |
+| `Score` | `number \| string \| null` | No | — |
+| `IsEditable` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="Fields full type">
+
+```text
+{
+  SchemaName?: string | null,
+  DisplayName?: string | null,
+  Value?: JsonValue | null,
+  DataType?: string | null,
+  IsMandatory?: boolean | null,
+  ShowInForm?: boolean | null,
+  Sequence?: number | string | null,
+  OptionSet?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listAttachments
+
+`activities.listAttachments`
+
+List the files of an activity.
+
+**Risk:** `read`
+
+```ts
+await corsair.leadsquared.api.activities.listAttachments({ activity_id: '5492ac10-3fc9-4114-8d07-04a5e8917b3e' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `activity_id` | `string` | Yes | ID in LeadSquared, such as 5492ac10-3fc9-4114-8d07-04a5e8917b3e. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  AttachmentId?: number | string | null,
+  AttachmentAutoId?: number | string | null,
+  RelatedObjectType?: number | string | null,
+  RelatedObjectId?: number | string | null,
+  Name?: string | null,
+  Description?: string | null,
+  AttachmentFile?: string | null,
+  AttachmentLabel?: string | null,
+  CreatedBy?: string | null,
+  CreatedOn?: string | null,
+  ModifiedBy?: string | null,
+  ModifiedOn?: string | null,
+  CreatedByName?: string | null,
+  ModifiedByName?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listByDate
+
+`activities.listByDate`
+
+List all activities on leads and opportunities between two moments.
+
+**Risk:** `read`
+
+```ts
+await corsair.leadsquared.api.activities.listByDate({
+	body: {
+		Parameter: { FromDate: '2022-10-21 00:00:00', ToDate: '2022-10-21 23:59:59', IncludeCustomFields: 1 },
+		Paging: { PageIndex: 1, PageSize: 20 },
+		Sorting: { ColumnName: 'CreatedOn', Direction: 1 },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  Parameter: {
+    FromDate: string,
+    ToDate: string,
+    IncludeCustomFields?: 0 | 1
+  },
+  Paging?: {
+    PageIndex: number | string,
+    PageSize: number | string
+  },
+  Sorting?: {
+    ColumnName: string,
+    Direction?: 0 | 1 | 0 | 1
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `RecordCount` | `number \| string \| null` | No | — |
+| `ProspectActivities` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="ProspectActivities full type">
+
+```text
+{
+  Id?: number | string | null,
+  EventCode?: number | string | null,
+  EventName?: string | null,
+  ActivityScore?: number | string | null,
+  CreatedOn?: string | null,
+  ActivityType?: number | string | null,
+  IsEmailType?: boolean | null,
+  Type?: string | null,
+  SessionId?: number | string | null,
+  TrackLocation?: number | string | null,
+  Latitude?: number | string | null,
+  Longitude?: number | string | null,
+  RelatedProspectId?: number | string | null,
+  Data?: {
+    Key?: string | null,
+    Value?: string | null
+  }[] | null,
+  Fields?: {
+    Key?: string | null,
+    Value?: string | null
+  }[] | null,
+  ModifiedOn?: string | null,
+  RelatedOpportunityId?: number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listByType
+
+`activities.listByType`
+
+List the activities of one type, for all leads, between two moments.
+
+**Risk:** `read`
+
+```ts
+await corsair.leadsquared.api.activities.listByType({
+	body: {
+		Parameter: {
+			FromDate: '2017-11-02 18:30:00',
+			ToDate: '2017-11-06 18:29:59',
+			ActivityEvent: 154,
+			RemoveEmptyValue: true,
+		},
+		Paging: { PageIndex: 1, PageSize: 100 },
+		Sorting: { ColumnName: 'ModifiedOn', Direction: 1 },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  Parameter: {
+    FromDate: string,
+    ToDate: string,
+    ActivityEvent: number | string,
+    RemoveEmptyValue?: boolean
+  },
+  Paging?: {
+    PageIndex: number | string,
+    PageSize: number | string
+  },
+  Sorting?: {
+    ColumnName: string,
+    Direction?: 0 | 1 | 0 | 1
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `RecordCount` | `number \| string \| null` | No | — |
+| `List` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="List full type">
+
+```text
+{
+  ProspectActivityId?: number | string | null,
+  RelatedProspectId?: number | string | null,
+  ActivityType?: number | string | null,
+  ActivityEvent?: number | string | null,
+  Status?: string | null,
+  mx_Custom_3?: string | null,
+  CreatedOn?: string | null,
+  CreatedBy?: string | null,
+  CreatedByEmailAddress?: string | null,
+  CreatedByName?: string | null,
+  ModifiedOn?: string | null,
+  ModifiedBy?: string | null,
+  ModifiedByEmailAddress?: string | null,
+  ModifiedByName?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listChanges
+
+`activities.listChanges`
+
+List how activities changed between two moments, with the old and new values.
+
+**Risk:** `read`
+
+```ts
+await corsair.leadsquared.api.activities.listChanges({
+	body: {
+		Parameter: { FromDate: '2021-09-13 18:29:59', ToDate: '2022-03-14 10:45:59', ActivityID: '62e0feb3-9ee2-11e8-9f20-020714094d7e' },
+		Paging: { PageIndex: 1, PageSize: 100 },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  Parameter: {
+    FromDate: string,
+    ToDate: string,
+    ActivityID?: string,
+    ActivityEvents?: (number | string)[]
+  },
+  Paging?: {
+    PageIndex: number | string,
+    PageSize: number | string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `RecordCount` | `number \| string \| null` | No | — |
+| `Activities` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="Activities full type">
+
+```text
+{
+  Activity?: {
+    ProspectActivityId?: number | string | null,
+    RelatedProspectId?: number | string | null,
+    ActivityType?: number | string | null,
+    ActivityEvent?: number | string | null,
+    Score?: number | string | null,
+    CreatedOn?: string | null,
+    CreatedBy?: string | null,
+    ModifiedOn?: string | null,
+    ModifiedBy?: string | null,
+    ActivityDate?: string | null,
+    mx_Custom_5?: string | null,
+    Status?: string | null,
+    CreatedWithInTimeRange?: string | null
+  } | null,
+  Audit?: {
+    ModifiedBy?: string | null,
+    ModifiedOn?: string | null,
+    New?: {
+      mx_Custom_5?: string | null,
+      Status?: string | null
+    } | null,
+    Old?: {
+      mx_Custom_5?: string | null,
+      Status?: string | null
+    } | null
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listForLead
+
+`activities.listForLead`
+
+List the activities of a lead, or only those of one type. Offset is how many to skip and RowCount how many to return.
+
+**Risk:** `read`
+
+```ts
+await corsair.leadsquared.api.activities.listForLead({
+	lead_id: '5492ac10-3fc9-4114-8d07-04a5e8917b3e',
+	body: {
+		Parameter: { ActivityEvent: 201 },
+		Paging: { Offset: '0', RowCount: '10' },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `lead_id` | `string` | Yes | ID in LeadSquared, such as 5492ac10-3fc9-4114-8d07-04a5e8917b3e. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  Parameter?: {
+    ActivityEvent?: number | string
+  },
+  Paging?: {
+    Offset: number | string,
+    RowCount: number | string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `RecordCount` | `number \| string \| null` | No | — |
+| `ProspectActivities` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="ProspectActivities full type">
+
+```text
+{
+  Id?: number | string | null,
+  EventCode?: number | string | null,
+  EventName?: string | null,
+  ActivityScore?: number | string | null,
+  CreatedOn?: string | null,
+  ActivityType?: number | string | null,
+  IsEmailType?: boolean | null,
+  Type?: string | null,
+  SessionId?: number | string | null,
+  TrackLocation?: number | string | null,
+  Latitude?: number | string | null,
+  Longitude?: number | string | null,
+  RelatedProspectId?: number | string | null,
+  Data?: {
+    Key?: string | null,
+    Value?: string | null
+  }[] | null,
+  ActivityFields?: {
+    mx_Custom_1?: string | null,
+    Status?: string | null,
+    Owner?: string | null
+  } | null,
+  ModifiedOn?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listTypes
+
+`activities.listTypes`
+
+List the activity types of the account with their codes. The other activity operations take these codes.
+
+**Risk:** `read`
+
+```ts
+await corsair.leadsquared.api.activities.listTypes({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ID?: string | null,
+  ActivityEventName?: string | null,
+  DisplayName?: string | null,
+  ActivityEvent?: number | string | null,
+  Score?: number | string | null,
+  EventType?: number | string | null,
+  Description?: string | null,
+  EventDirection?: number | string | null,
+  Order?: number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## lock
+
+`activities.lock`
+
+Lock an activity, so that nobody can change or delete it until activities.unlock.
+
+**Risk:** `write`
+
+```ts
+await corsair.leadsquared.api.activities.lock({ activity_id: 'e85e72ee-a9a9-498c-9b26-ffd9db2df311' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `activity_id` | `string` | Yes | ID in LeadSquared, such as 5492ac10-3fc9-4114-8d07-04a5e8917b3e. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Status` | `Success` | Yes | — |
+| `Message` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="Message full type">
+
+```text
+{
+  Id?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## search
+
+`activities.search`
+
+Search activities of one type with several conditions. AdvancedSearch is JSON text in the form that the activity page of LeadSquared sends.
+
+**Risk:** `read`
+
+```ts
+await corsair.leadsquared.api.activities.search({
+	body: {
+		ActivityEvent: 30,
+		AdvancedSearch: '{"GrpConOp":"And","Conditions":[{"Type":"Activity","ConOp":"and","RowCondition":[{"SubConOp":"And","LSO":"ActivityEvent","LSO_Type":"PAEvent","Operator":"eq","RSO":"30"}]}],"QueryTimeZone":"India Standard Time"}',
+		Paging: { PageIndex: 1, PageSize: 10 },
+		Sorting: { ColumnName: 'CreatedOn', Direction: 1 },
+		Columns: { Include_CSV: 'ProspectActivityId' },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  ActivityEvent: number | string,
+  AdvancedSearch: string,
+  Paging?: {
+    PageIndex: number | string,
+    PageSize: number | string
+  },
+  Sorting?: {
+    ColumnName: string,
+    Direction?: 0 | 1 | 0 | 1
+  },
+  Columns?: {
+    Include_CSV: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `RecordCount` | `number \| string \| null` | No | — |
+| `List` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="List full type">
+
+```text
+{
+  ProspectActivityId?: number | string | null,
+  RelatedProspectId?: number | string | null,
+  ActivityEvent?: number | string | null,
+  ActivityType?: number | string | null,
+  CreatedOn?: string | null,
+  ModifiedOn?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## unlock
+
+`activities.unlock`
+
+Unlock an activity, so that people can change it again.
+
+**Risk:** `write`
+
+```ts
+await corsair.leadsquared.api.activities.unlock({ activity_id: 'e85e72ee-a9a9-498c-9b26-ffd9db2df311' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `activity_id` | `string` | Yes | ID in LeadSquared, such as 5492ac10-3fc9-4114-8d07-04a5e8917b3e. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Status` | `Success` | Yes | — |
+| `Message` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="Message full type">
+
+```text
+{
+  Id?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`activities.update`
+
+Change the note or custom fields of an activity. An empty text empties a field. The automations and webhooks of the account can start on it and message people.
+
+**Risk:** `write`
+
+```ts
+await corsair.leadsquared.api.activities.update({
+	body: {
+		ProspectActivityId: '093d5c54-6009-48d4-840e-84fd12e8d63a',
+		ActivityEvent: 313,
+		ActivityNote: 'Sample Note',
+		ProcessFilesAsync: true,
+		Fields: [{ SchemaName: 'mx_Custom_1', Value: 'abcd' }, { SchemaName: 'mx_Custom_2', Value: '' }, { SchemaName: 'mx_Custom_3', Value: '' }, { SchemaName: 'mx_Custom_4', Value: '1' }, { SchemaName: 'mx_Custom_5', Value: '' }, { SchemaName: 'mx_Custom_6', Value: '' }, { SchemaName: 'mx_Custom_7', Value: '' }, { SchemaName: 'mx_Custom_8', Value: '' }, { SchemaName: 'mx_Custom_9', Value: '1' }, { SchemaName: 'mx_Custom_10', Value: '' }, { SchemaName: 'mx_Custom_11', Value: '' }, { SchemaName: 'mx_Custom_12', Value: '' }, { SchemaName: 'mx_Custom_13', Value: '' }, { SchemaName: 'mx_Custom_14', Value: '' }, { SchemaName: 'mx_Custom_15', Value: '' }, { SchemaName: 'Status', Value: '' }, { SchemaName: 'Owner', Value: 'c7b539c1-3f7f-11e6-bec9-22000aa5088d' }],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  ProspectActivityId: string,
+  ActivityEvent: number | string,
+  ActivityNote?: string,
+  ProcessFilesAsync?: boolean,
+  ValidateDropDownOptions?: boolean,
+  Fields?: {
+    SchemaName: string,
+    Value: string | number | boolean | null,
+    Fields?: {
+      SchemaName: string,
+      Value: string | number | boolean | null
+    }[]
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Status` | `Success` | Yes | — |
+| `Message` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="Message full type">
+
+```text
+{
+  Id?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -1,0 +1,319 @@
+---
+title: "Bandwidth API: Coverage"
+sidebarTitle: "Coverage"
+description: "Bandwidth API reference for Coverage: 5 `bandwidth.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Bandwidth API reference](/plugins/bandwidth/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## getRateCenter
+
+`coverage.getRateCenter`
+
+Read one rate center with its ZIP codes, cities and free numbers.
+
+**Risk:** `read`
+
+```ts
+await corsair.bandwidth.api.coverage.getRateCenter({ rateCenterId: '1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `rateCenterId` | `number \| string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `abbreviation` | `string \| null` | No | — |
+| `state` | `string \| null` | No | — |
+| `lata` | `number \| string \| null` | No | — |
+| `availableNumberCount` | `number \| string \| null` | No | — |
+| `limitedAvailableNumberCount` | `number \| string \| null` | No | — |
+| `zipCodes` | `string[] \| null` | No | — |
+| `cities` | `string[] \| null` | No | — |
+| `tiers` | `string[] \| null` | No | — |
+| `npaNxxXs` | `string[] \| null` | No | — |
+| `npas` | `string[] \| null` | No | — |
+| `localRateCenterIds` | `(number \| string)[] \| null` | No | — |
+
+
+
+---
+
+## listCities
+
+`coverage.listCities`
+
+List the cities of a US state or Canadian province that have numbers.
+
+**Risk:** `read`
+
+```ts
+await corsair.bandwidth.api.coverage.listCities({ state: 'NC' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `state` | `string` | Yes | A 2 character state code. |
+| `available` | `boolean` | No | If set to true, the payload includes the quantity of the available phone numbers in that city. |
+| `supported` | `boolean` | No | If set to true, the payload will show rate centers that Bandwidth serves directly. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `resultCount` | `number \| string \| null` | No | — |
+| `cities` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="cities full type">
+
+```text
+{
+  name?: string | null,
+  rcAbbreviation?: string | null,
+  availablePhoneNumberCount?: number | string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listCountries
+
+`coverage.listCountries`
+
+List the countries and cities where Bandwidth has numbers.
+
+**Risk:** `read`
+
+```ts
+await corsair.bandwidth.api.coverage.listCountries({ countryCodeA3: 'USA' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `countryCodeA3` | `string` | No | Country code in ISO 3166-1 alpha-3 format (e.g. 'GBR' for United Kingdom, 'USA' for United States of America, 'BEL' for Belgium, etc.). |
+| `phoneNumberType` | `GEOGRAPHIC \| NATIONAL \| MOBILE \| TOLL_FREE \| SHARED_COST` | No | The type of phone number. The system defaults to return phone numbers of all types when the query parameter is not passed. The countryCodeA3 is a required parameter with phone number type. |
+| `city` | `string` | No | The name of the city. The system defaults to return all cities when the query parameter is not passed. The countryCodeA3 is a required parameter with city. Some phone number types like TOLL_FREE may not have any associated cities. |
+| `areaCode` | `string` | No | The 1 to 6 digit area code associated with the phone number. The system defaults to return all area codes when the query parameter is not passed. The countryCodeA3 is a required parameter with areaCode. |
+| `includeAvailableQuantity` | `boolean` | No | A flag to enable the quantity of available phone numbers to be listed in the response. |
+| `includeExchanges` | `boolean` | No | A flag to enable exchange information to be listed in the response for NANP countries (USA, CAN, and PRI). The default is false. |
+| `regionName` | `string` | No | The state or province name |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `errors` | `object[] \| null` | Yes | — |
+| `links` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  countryCoverages?: {
+    countryCodeA3?: string | null,
+    phoneNumberType?: string | null,
+    regions?: {
+      areaCode?: string | null,
+      availablePhoneNumberQuantity?: number | string | null,
+      city?: string | null,
+      regionName?: string | null,
+      exchange?: string | null
+    }[] | null
+  }[] | null,
+  countryCodeA3?: string | null,
+  phoneNumberType?: string | null,
+  regions?: {
+    areaCode?: string | null,
+    availablePhoneNumberQuantity?: number | string | null,
+    city?: string | null,
+    exchange?: string | null,
+    regionName?: string | null
+  }[] | null
+}[]
+```
+</Accordion>
+
+<Accordion title="errors full type">
+
+```text
+{
+  code?: number | string | null,
+  description?: string | null,
+  id?: number | string | null,
+  meta?: Record<string, JsonValue> | null,
+  source?: {
+    field?: string | null,
+    header?: string | null,
+    parameter?: string | null,
+    reference?: string | null
+  } | null,
+  type?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  href?: string | null,
+  method?: string | null,
+  rel?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listCoveredRateCenters
+
+`coverage.listCoveredRateCenters`
+
+List the rate centers Bandwidth covers, by state, city, ZIP or area code.
+
+**Risk:** `read`
+
+```ts
+await corsair.bandwidth.api.coverage.listCoveredRateCenters({ page: 1, size: 50, state: 'NC' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | Yes | The starting value for a paginated response. The default is '1', indicating the first page of results. |
+| `size` | `number` | Yes | The number of rate centers to include in a paginated result payload. |
+| `state` | `string` | No | A 2 character state code |
+| `abbreviation` | `string` | No | A rate center's abbreviation. |
+| `name` | `string` | No | The name of a rate center. |
+| `zip` | `string` | No | A 5 digit ZIP code of the area covered by the rate center. |
+| `city` | `string` | No | The name of a city covered by the rate center. |
+| `lata` | `number` | No | A 3 or 5 digit rate center's LATA. |
+| `tier` | `number` | No | The tier associated with covered rate center; a value from 0 to 5. |
+| `npa` | `number` | No | The 3 digit NPA or area code covered by the rate center. |
+| `npaNxx` | `number` | No | The 6 digits NPA and NXX values covered by the rate center. |
+| `npaNxxX` | `number` | No | The 7 digits of the NPA, NXX, and thousands-block values covered by the rate center. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `totalCount` | `number \| string \| null` | No | — |
+| `coveredRateCenters` | `object[] \| null` | No | — |
+| `links` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="coveredRateCenters full type">
+
+```text
+{
+  id?: number | string | null,
+  name?: string | null,
+  abbreviation?: string | null,
+  state?: string | null,
+  lata?: number | string | null,
+  availableNumberCount?: number | string | null,
+  limitedAvailableNumberCount?: number | string | null,
+  zipCodes?: string[] | null,
+  cities?: string[] | null,
+  tiers?: string[] | null,
+  npaNxxXs?: string[] | null,
+  npas?: string[] | null,
+  localRateCenterIds?: (number | string)[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  first?: string | null,
+  next?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listRateCenters
+
+`coverage.listRateCenters`
+
+List the rate centers of a US state or Canadian province.
+
+**Risk:** `read`
+
+```ts
+await corsair.bandwidth.api.coverage.listRateCenters({ state: 'NC' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `state` | `string` | Yes | A 2 character state code. |
+| `available` | `boolean` | No | If set to true, the payload includes the quantity of the available phone numbers in that rate center. |
+| `supported` | `boolean` | No | If set to true, the payload will show rate centers that Bandwidth serves directly. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `resultCount` | `number \| string \| null` | No | — |
+| `rateCenters` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="rateCenters full type">
+
+```text
+{
+  name?: string | null,
+  abbreviation?: string | null,
+  availablePhoneNumberCount?: number | string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
