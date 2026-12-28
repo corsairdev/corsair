@@ -326,7 +326,7 @@ it('says what went wrong without repeating the reply', async () => {
 			(e: Error) => e,
 		);
 		expect(error).toBeInstanceOf(ApiError);
-		expect(error).toMatchObject({ status, body: undefined });
+		expect(error).toMatchObject({ status, body: { message: error!.message } });
 		expect(error!.message).toContain(words);
 		expect(error!.message).not.toContain('private');
 	}
@@ -361,6 +361,48 @@ it('warns about an unclear write and hides the cause', async () => {
 		expect(error.message).toContain('Check the outcome before retrying.');
 		expect(error.message).not.toContain('private');
 	}
+});
+
+/** Answers the looks before the change of an operation, so that the next answer is for the change itself. */
+function upTo(c: Case) {
+	const at = c.steps!.findLastIndex(
+		(step) =>
+			step.method === c.method &&
+			step.url === c.url &&
+			JSON.stringify(step.body) === JSON.stringify(c.body),
+	);
+	mock.mockReset().mockRejectedValue(new Error('private address'));
+	for (const step of c.steps!.slice(0, at))
+		mock.mockResolvedValueOnce(answer(step));
+	return at;
+}
+
+it('warns about an unclear change after the looks before it', async () => {
+	const several = every.filter(
+		(c) => c.steps && c.risk !== 'read' && c.method !== 'GET',
+	);
+	expect(
+		several.length + wire.filter((c) => c.risk !== 'read').length,
+	).toBeGreaterThan(0);
+	for (const c of several)
+		for (const reply of [undefined, '<html>private</html>', '"Failed"']) {
+			// Some answers may be any text.
+			if (reply && (routes[c.id] as Route).reply === 'text') continue;
+			const at = upTo(c);
+			if (reply) mock.mockResolvedValueOnce(new Response(reply));
+			const error = await call(c.id, c.args).then(
+				() => new Error('no failure'),
+				(e: Error) => e,
+			);
+			expect([c.id, error.message]).toEqual([
+				c.id,
+				expect.stringContaining('Check the outcome before retrying.'),
+			]);
+			// With a status such as 400 or 404 it would say that nothing has happened.
+			expect((error as { status?: number }).status ?? 500).toBeGreaterThan(499);
+			expect(error.message).not.toContain('private');
+			expect(mock.mock.calls.length).toBeGreaterThan(at);
+		}
 });
 
 const build = (ctx: object) =>

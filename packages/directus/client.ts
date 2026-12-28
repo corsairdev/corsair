@@ -1,7 +1,8 @@
 import { ApiError } from 'corsair/http';
 import { routes } from './endpoints/routes';
+import { hides } from './filter';
 import type { Problem, Raw, Route, Target } from './transport';
-import { run } from './transport';
+import { partly, refusal, run } from './transport';
 
 /** Accepts the address as people copy it, and returns it without a trailing slash or the page they were on. */
 export function server(raw: string) {
@@ -9,7 +10,7 @@ export function server(raw: string) {
 	try {
 		url = new URL(raw.includes('://') ? raw : `https://${raw}`);
 	} catch {
-		throw new Error('Invalid server URL');
+		throw refusal('connection', 400, 'Invalid server URL');
 	}
 	const local =
 		url.protocol === 'http:' &&
@@ -20,7 +21,7 @@ export function server(raw: string) {
 		raw.includes('\\') ||
 		(url.protocol !== 'https:' && !local)
 	)
-		throw new Error('Invalid server URL');
+		throw refusal('connection', 400, 'Invalid server URL');
 	return (
 		url.origin + url.pathname.replace(/\/admin(\/.*)?$/, '').replace(/\/+$/, '')
 	);
@@ -138,6 +139,12 @@ type Setup = {
 
 class Call {
 	private readonly target: Target;
+	/** A request that changes something was accepted. */
+	changed = false;
+	/** Set where hidden values would be kept as plain text. */
+	open = false;
+	private links?: Promise<Relation[] | undefined>;
+	private readonly built = new Map<string, Promise<Field[] | undefined>>();
 
 	constructor(
 		resolved: string,
@@ -148,22 +155,15 @@ class Call {
 			base: server(baseUrl),
 			headers: { Authorization: `Bearer ${key}` },
 			secrets: [key],
+			changed: () => {
+				this.changed = true;
+			},
 		};
 	}
 
 	/** Stops before anything has changed. */
 	refuse(why: string, status = 400): never {
-		throw new ApiError(
-			{ method: 'GET', url: this.id },
-			{
-				url: this.id,
-				ok: false,
-				status,
-				statusText: 'Request failed',
-				body: undefined,
-			},
-			`Directus ${this.id}: ${why}.`,
-		);
+		throw refusal(this.id, status, `Directus ${this.id}: ${why}.`);
 	}
 
 	/** The request that does what the operation is for. A finished change can have an empty answer. */
@@ -221,6 +221,13 @@ class Call {
 		}
 	}
 
+	/** Stops where the token may not see enough to tell. */
+	blind(what: string): never {
+		return this.refuse(
+			`the token may not see how this collection is built, so ${what}. Give its policy app access`,
+		);
+	}
+
 	/** Whether somebody who is not signed in may read the collection. */
 	async public(collection: Raw) {
 		const seen = await this.glance(
@@ -232,21 +239,151 @@ class Call {
 		return seen !== undefined;
 	}
 
-	async fields(collection: Raw): Promise<Field[] | undefined> {
-		const list = await this.glance('/fields/{collection}', { collection });
-		return Array.isArray(list) ? list.map(described) : undefined;
+	/**
+	 * Whether visitors are kept away from drafts. The word for a draft in the status field says
+	 * what is meant; only the rules for visitors do it, or drafts that visitors do not get.
+	 */
+	async kept(collection: Raw, status: string, draft: Raw, key?: string) {
+		const rules = await this.glance(
+			'/access',
+			{},
+			plain({
+				filter: { role: { _null: true }, user: { _null: true } },
+				fields:
+					'policy.admin_access,policy.permissions.collection,policy.permissions.action,policy.permissions.permissions',
+				limit: -1,
+			}),
+		);
+		const policies = list(rules).map((one) => Object(Object(one).policy));
+		if (policies.some((one) => one.admin_access === true)) return false;
+		const all = policies
+			.flatMap((one) => list(one.permissions))
+			.map(Object)
+			.filter((one) => one.collection === collection && one.action === 'read');
+		if (all.length)
+			return all.every((one) => hides(one.permissions, status, draft));
+		if (!key) return undefined;
+		const some = list(
+			await this.glance(
+				'/items/{collection}',
+				{ collection },
+				plain({
+					filter: { [status]: { _eq: draft } },
+					fields: key,
+					sort: `-${key}`,
+					limit: 50,
+				}),
+			),
+		);
+		if (!some.length) return undefined;
+		const filter = { [key]: { _in: some.map((one) => Object(one)[key]) } };
+		const seen = await this.glance(
+			'/items/{collection}',
+			{ collection },
+			plain({ filter, fields: key, limit: 1 }),
+			true,
+		);
+		return Array.isArray(seen) ? !seen.length : undefined;
+	}
+
+	fields(collection: Raw): Promise<Field[] | undefined> {
+		const known = this.built.get(String(collection));
+		if (known) return known;
+		const asked = this.glance('/fields/{collection}', { collection }).then(
+			(found) => (Array.isArray(found) ? found.map(described) : undefined),
+		);
+		this.built.set(String(collection), asked);
+		return asked;
+	}
+
+	relations(): Promise<Relation[] | undefined> {
+		this.links ??= this.glance('/relations', {}).then((found) =>
+			Array.isArray(found) ? found.map(related) : undefined,
+		);
+		return this.links;
+	}
+
+	/**
+	 * Stars in place of every hidden value, also in linked records. Directus hides them in an item,
+	 * but a version and a saved state keep them, on some servers as they were typed.
+	 */
+	// Records have passed no schema yet.
+	async veil(
+		from: readonly string[],
+		record: Raw,
+		model: Raw = {},
+	): Promise<Raw> {
+		if (!record || typeof record !== 'object') return record;
+		if (Array.isArray(record))
+			return Promise.all(record.map((one) => this.veil(from, one)));
+		const each = await Promise.all(
+			from.map((collection) => this.fields(collection)),
+		);
+		if (!each.length || each.includes(undefined)) return STARS;
+		const known = each.flatMap((fields) => fields ?? []);
+		const cover = async (name: string, value: Raw): Promise<Raw> => {
+			if (value === null) return value;
+			const fields = known.filter((one) => one.name === name);
+			// A field that is gone, or that the token may not see, could be a hidden one.
+			if (
+				!fields.length ||
+				fields.some(hidden) ||
+				Object(model)[name] === STARS
+			)
+				return STARS;
+			if (typeof value !== 'object') return value;
+			const links = (await this.relations()) ?? [];
+			const one = links.find(
+				(link) => from.includes(link.from) && link.field === name,
+			);
+			if (one) return this.veil(one.to ? [one.to] : (one.any ?? []), value);
+			const many = links.find(
+				(link) => from.includes(String(link.to)) && link.list === name,
+			);
+			if (!many) return fields.some((field) => field.alias) ? STARS : value;
+			if (Array.isArray(value)) return this.veil([many.from], value);
+			// A change to a list has its records in create, update and delete.
+			return Object.fromEntries(
+				await Promise.all(
+					Object.entries(value).map(async ([part, records]) => [
+						part,
+						await this.veil([many.from], records),
+					]),
+				),
+			);
+		};
+		return Object.fromEntries(
+			await Promise.all(
+				Object.entries(record).map(async ([name, value]) => [
+					name,
+					await cover(name, value),
+				]),
+			),
+		);
+	}
+
+	/** The same for a whole version or saved state. */
+	async covered(
+		collection: string,
+		...records: readonly [record: Raw, model?: Raw][]
+	) {
+		if (!(await this.fields(collection)))
+			this.blind('hidden values cannot be told from the others');
+		return Promise.all(
+			records.map(([record, model]) => this.veil([collection], record, model)),
+		);
 	}
 
 	async setup(collection: Raw): Promise<Setup> {
 		const [about, fields, relations] = await Promise.all([
 			this.glance('/collections/{collection}', { collection }),
 			this.fields(collection),
-			this.glance('/relations', {}),
+			this.relations(),
 		]);
 		return {
 			meta: about === undefined ? undefined : Object(Object(about).meta),
 			fields,
-			relations: Array.isArray(relations) ? relations.map(related) : undefined,
+			relations,
 		};
 	}
 
@@ -324,10 +461,8 @@ class Call {
 		live?: string,
 	): Promise<void> {
 		const { fields, relations } = setup;
-		const blind = () =>
-			this.refuse(
-				'the token may not see how this collection is built, so lists and objects are refused. Give its policy app access',
-			);
+		const blind = () => this.blind('lists and objects are refused');
+		if (this.open && !fields) this.blind('a hidden value cannot be told');
 		for (const [name, value] of Object.entries(Object(data))) {
 			const field = fields?.find((one) => one.name === name);
 			if (fields && !field)
@@ -337,6 +472,11 @@ class Call {
 			if (value === STARS && (!field || hidden(field)))
 				this.refuse(
 					`${name} holds the stars Directus shows for a hidden value. Leave it out to keep the value`,
+				);
+			// Everyone who sees the version could read it.
+			if (this.open && field && hidden(field))
+				this.refuse(
+					`${name} is a hidden value, and a version would show it. Change it with items.updateLive`,
 				);
 			const complex = value !== null && typeof value === 'object';
 			const one = relations?.find(
@@ -426,6 +566,18 @@ class Call {
 				this.refuse(
 					`visitors may read ${collection}, so only items with ${name} ${draft} are saved here. Use ${live} for the others`,
 				);
+		const kept = await this.kept(
+			collection,
+			name,
+			draft,
+			setup.fields?.find((field) => field.primary)?.name,
+		);
+		if (!kept)
+			this.refuse(
+				kept === false
+					? `visitors may read ${collection} with its drafts, so this would show at once. Use ${live}`
+					: `the token may not see the rules for visitors, and there is no draft in ${collection} to try them with, so it cannot be told whether visitors would see this. Use ${live}`,
+			);
 	}
 }
 
@@ -486,23 +638,6 @@ function dropped(setup: Setup, sent: readonly Raw[], saved: Raw) {
 	return names.length ? { notInReply: names } : {};
 }
 
-/** Puts the stars back where an old server or a version shows a hidden value. */
-// The record has passed no schema yet.
-export function veil(
-	record: Raw,
-	fields?: readonly Field[],
-	model: Raw = {},
-): Raw {
-	if (!record || typeof record !== 'object') return record;
-	return Object.fromEntries(
-		Object.entries(record).map(([name, value]) => {
-			const field = fields?.find((one) => one.name === name);
-			const secret = (field && hidden(field)) || Object(model)[name] === STARS;
-			return [name, secret && value !== null ? STARS : value];
-		}),
-	);
-}
-
 /** The keys a user signs in with at another service. Directus shows them to administrators in linked users. */
 // Records can hold linked records at any depth.
 function guarded(record: Raw, nested = false): Raw {
@@ -528,13 +663,24 @@ const plain = (query: Record<string, Raw>): Query =>
 			]),
 	);
 const list = (value: Raw) => (Array.isArray(value) ? value : []);
-/** A number comes back as text from some databases, with zeros behind it. */
-const same = (a: Raw, b: Raw, type?: string) =>
-	/^(decimal|float|integer|bigInteger)$/.test(String(type)) &&
-	a !== null &&
-	b !== null
-		? Number(a) === Number(b)
-		: JSON.stringify(a ?? null) === JSON.stringify(b ?? null);
+/** Whether nothing changed. A number comes back as text from some databases, with zeros behind it, and can be longer than a number here. */
+export function same(a: Raw, b: Raw, type?: string) {
+	if (
+		!/^(decimal|float|integer|bigInteger)$/.test(String(type)) ||
+		a === null ||
+		b === null
+	)
+		return JSON.stringify(a ?? null) === JSON.stringify(b ?? null);
+	const texts = [String(a), String(b)];
+	if (!texts.every((text) => /^-?\d+(\.\d+)?$/.test(text)))
+		return Number(a) === Number(b);
+	const parts = texts.map((text) => text.split('.'));
+	const places = Math.max(...parts.map(([, behind = '']) => behind.length));
+	const [one, other] = parts.map(([whole, behind = '']) =>
+		BigInt(whole + behind.padEnd(places, '0')),
+	);
+	return one === other;
+}
 
 const PERSON = ['id', 'first_name', 'last_name', 'email'];
 const USER = [
@@ -616,7 +762,11 @@ export async function send(
 		fields: model,
 		users: people,
 	};
-	return (handlers[group] ?? others)(call, id, args);
+	try {
+		return await (handlers[group] ?? others)(call, id, args);
+	} catch (error) {
+		throw call.changed ? partly(error) : error;
+	}
 }
 
 /** What a list is asked for. */
@@ -683,11 +833,13 @@ async function items(call: Call, id: Id, args: Loose): Promise<Raw> {
 					'the item has no version with this key, or the token may not see it. See versions.list',
 					404,
 				);
-			const [known, { data: read }] = await Promise.all([
-				call.fields(collection),
-				call.main(own, { fields, version: String(version) }),
-			]);
-			return { item: guarded(veil(read, known)) };
+			const { data: read } = await call.main(own, {
+				fields,
+				version: String(version),
+			});
+			return {
+				item: guarded((await call.covered(String(collection), [read]))[0]),
+			};
 		}
 		case 'items.aggregate': {
 			const { aggregate, groupBy, search, limit = 100 } = args;
@@ -835,27 +987,12 @@ async function versions(call: Call, id: Id, args: Loose): Promise<Raw> {
 				[known?.find((field) => field.primary)?.name ?? 'id']: _,
 				...changes
 			} = Object(current);
-			return {
-				outdated,
-				mainHash: hash,
-				changes: veil(changes, known, main),
-				main: veil(main, known),
-			};
+			const [changed, item] = await call.covered(from, [changes, main], [main]);
+			return { outdated, mainHash: hash, changes: changed, main: item };
 		}
 		case 'versions.save': {
 			const setup = await call.setup(from);
-			if (!setup.fields)
-				call.refuse(
-					'the token may not see how this collection is built, so a hidden value cannot be told. Give its policy app access',
-				);
-			const secret = Object.keys(Object(data)).find((field) =>
-				setup.fields?.some((one) => one.name === field && hidden(one)),
-			);
-			// A version keeps it as plain text that everyone who sees the version can read.
-			if (secret)
-				call.refuse(
-					`${secret} is a hidden value, and a version would show it. Change it with items.updateLive`,
-				);
+			call.open = true;
 			await call.values(from, setup, data, true);
 			await call.main({ id: given, body: whole(from, setup, data) });
 			return { version: about };
@@ -900,25 +1037,19 @@ async function revisions(call: Call, id: Id, args: Loose): Promise<Raw> {
 	// The history of Directus itself holds settings and keys of other services.
 	if (typeof from !== 'string' || /^directus_/i.test(from))
 		call.refuse('this is no saved state of an item', 404);
-	const known = await call.fields(from);
-	if (id === 'revisions.get')
-		return {
-			...saved,
-			activity: deed(activity),
-			data: veil(data, known),
-			delta: veil(delta, known),
-		};
+	if (id === 'revisions.get') {
+		const [state, change] = await call.covered(from, [data], [delta]);
+		return { ...saved, activity: deed(activity), data: state, delta: change };
+	}
 	if (saved.version)
 		call.refuse(
 			'this is a saved state of a version. Change the version with versions.save',
 		);
-	if (!known)
-		call.refuse(
-			'the token may not see how this collection is built. Give its policy app access',
-		);
+	const known =
+		(await call.fields(from)) ?? call.blind('nothing can be put back');
 	const now = await call.item(from, item);
 	const restored = Object.entries(Object(data)).filter(([name, value]) => {
-		const field = known!.find((one) => one.name === name);
+		const field = known.find((one) => one.name === name);
 		return (
 			field &&
 			!field.primary &&
@@ -1290,31 +1421,46 @@ async function model(call: Call, id: Id, args: Loose): Promise<Raw> {
 		}
 		case 'fields.createLink': {
 			const to = args.to;
-			const known = list(
-				await call.look('/fields/{collection}', { collection: to }),
+			const known =
+				list(await call.look('/fields/{collection}', { collection: to }))
+					.map(described)
+					.find((one) => one.primary) ??
+				call.refuse(`${to} has no id to point to`);
+			const special = to === 'directus_files' ? 'file' : 'm2o';
+			// A field of an earlier call that did not get as far as the link is finished.
+			const [there, link] = await Promise.all([
+				call.glance('/fields/{collection}/{field}', { collection, field }),
+				call.glance('/relations/{collection}/{field}', { collection, field }),
+			]);
+			const half = there && !link ? described(there) : undefined;
+			if (
+				there &&
+				!(half?.type === known.type && half?.special.includes(special))
 			)
-				.map(described)
-				.find((one) => one.primary);
-			if (!known) call.refuse(`${to} has no id to point to`);
-			const file = to === 'directus_files';
-			const { data } = await call.main(
-				{
-					collection,
-					body: {
-						field,
-						type: known!.type,
-						schema: {},
-						meta: {
-							interface: file ? 'file' : 'select-dropdown-m2o',
-							special: [file ? 'file' : 'm2o'],
-							note,
-							required,
+				call.refuse(`${collection} has a field ${field} already`);
+			const data =
+				there ??
+				(
+					await call.main(
+						{
+							collection,
+							body: {
+								field,
+								type: known.type,
+								schema: {},
+								meta: {
+									interface:
+										special === 'file' ? 'file' : 'select-dropdown-m2o',
+									special: [special],
+									note,
+									required,
+								},
+							},
 						},
-					},
-				},
-				{},
-				{ path: '/fields/{collection}' },
-			);
+						{},
+						{ path: '/fields/{collection}' },
+					)
+				).data;
 			try {
 				await call.main({
 					body: {
@@ -1326,24 +1472,10 @@ async function model(call: Call, id: Id, args: Loose): Promise<Raw> {
 					},
 				});
 			} catch (error) {
-				// Without the link the field is only a number, so it goes again.
-				if (error instanceof ApiError)
-					await call
-						.main(
-							{ collection, field },
-							{},
-							{
-								method: 'DELETE',
-								path: '/fields/{collection}/{field}',
-								body: undefined,
-							},
-						)
-						.catch(() => {
-							throw new Error(
-								`Directus ${id}: the field ${field} was made, but it does not point to ${to}. Delete it with fields.delete.`,
-							);
-						});
-				throw error;
+				if (there) throw error;
+				throw new Error(
+					`Directus ${id}: the field ${field} is there, but it may not point to ${to} yet. See collections.get. The same call again finishes it, and fields.delete takes the field away. ${error instanceof Error ? error.message : ''}`,
+				);
 			}
 			return { field: part(data, ['collection', 'field', 'type']) };
 		}
@@ -1422,7 +1554,7 @@ async function people(call: Call, id: Id, args: Loose): Promise<Raw> {
 						{},
 						plain({
 							filter: { email: { _icontains: email } },
-							fields: 'id,email,status',
+							fields: 'id,email,status,role',
 							limit: -1,
 						}),
 					),
@@ -1436,9 +1568,14 @@ async function people(call: Call, id: Id, args: Loose): Promise<Raw> {
 					`this person has an account already, with status ${has.status}. See users.update`,
 				);
 			await call.main({ body: { email: args.email, role: args.role } });
-			if (!(await known()))
+			const now = await known();
+			if (!now)
 				throw new Error(
 					`Directus ${id}: Directus took the invitation, but no user with this email can be seen. The token may not add or see users. Check the outcome before retrying.`,
+				);
+			if (now.role !== args.role)
+				throw new Error(
+					`Directus ${id}: Directus took the invitation, but the person does not have this role. Check the outcome before retrying.`,
 				);
 			return { invited: true };
 		}
@@ -1645,10 +1782,7 @@ async function start(call: Call, args: Loose): Promise<Raw> {
 	}
 	const [body, query, route] = sent;
 	// The automation decides what it answers, so it can be any text.
-	const { reply } = await call.main({ id, ...body }, query, {
-		...route,
-		reply: 'text',
-	});
+	const { reply } = await call.main({ id, ...body }, query, route);
 	return { started: true, result: said(String(reply)) };
 }
 

@@ -365,7 +365,7 @@ export const routes = {
 		empty: true,
 		riskLevel: 'write',
 		description:
-			'Adds a field that points to one record of another collection, such as the author of an article. When that record is deleted, the field becomes empty. Needs an administrator.',
+			'Adds a field that points to one record of another collection, such as the author of an article. When that record is deleted, the field becomes empty. This takes two steps, and the same call again finishes one that stopped in between. Needs an administrator.',
 	},
 	'fields.update': {
 		method: 'PATCH',
@@ -436,7 +436,7 @@ export const routes = {
 		empty: true,
 		riskLevel: 'destructive',
 		description:
-			'Emails someone an invitation to Directus with a role. Inviting again sends the email again, with the new role. Somebody who has an account is refused.',
+			'Emails someone an invitation to Directus with a role. Somebody who was invited before gets the new role, and Directus sends the email again. The role is looked up afterwards; that the email went out is not confirmed. Somebody who has an account is refused.',
 	},
 	'roles.list': {
 		method: 'GET',
@@ -493,6 +493,7 @@ export const routes = {
 		body: 'json',
 		whole: true,
 		empty: true,
+		reply: 'text',
 		riskLevel: 'destructive',
 		description:
 			'Starts an automation, which can send emails, call other services or change data. Look it up with flows.list first.',

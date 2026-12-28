@@ -1,6 +1,6 @@
 import { FileInputSchema, FileOutputSchema } from 'corsair/http';
 import { z } from 'zod';
-import { narrow } from '../filter';
+import { asks, narrow } from '../filter';
 
 /** One part of a path: refuses what would leave the part, such as a slash or "..". */
 const segment = z
@@ -76,7 +76,7 @@ const filter = z
 		'Every condition needs a test and a value, such as {"title":{"_contains":"summer"}}. Directus reads an empty one, and % alone, as everything',
 	)
 	.refine(
-		(where) => !JSON.stringify(where).includes('"auth_data"'),
+		(where) => !asks(where, 'auth_data'),
 		'auth_data holds keys people sign in with',
 	);
 /** Fields of an item, by the names they have in Directus. */

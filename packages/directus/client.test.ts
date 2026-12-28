@@ -58,6 +58,20 @@ const link = (
 	meta: { junction_field: null, one_field: null, ...meta },
 });
 
+/** The rules for visitors, as an administrator reads them. */
+const rules = (...permissions: object[]) => [
+	{
+		policy: {
+			admin_access: false,
+			permissions: permissions.map((one) => ({
+				collection: 'articles',
+				action: 'read',
+				permissions: one,
+			})),
+		},
+	},
+];
+
 /** A small Directus with articles visitors may read, their notes and tags, and a single item. Null is an empty answer. */
 const cms = (): Record<string, unknown> => ({
 	'GET /collections/articles': {
@@ -115,6 +129,7 @@ const cms = (): Record<string, unknown> => ({
 		link('articles_tags', 'tags_id', 'tags', { junction_field: 'articles_id' }),
 	],
 	'VISITOR GET /items/articles': [],
+	'GET /access': rules({ status: { _eq: 'published' } }),
 	'GET /items/articles/5': {
 		id: 5,
 		status: 'draft',
@@ -198,6 +213,12 @@ it.each([
 	{ title: { _icontains: '' } },
 	{ title: { _nstarts_with: '_' } },
 	{ author: { auth_data: { _contains: 'a' } } },
+	{
+		_or: [
+			{ title: { _eq: 'x' } },
+			{ author: { 'json(auth_data)': { _eq: 'a' } } },
+		],
+	},
 ])('refuses the filter %j', (where) => {
 	expect(inputs['items.list'].safeParse({ ...A, where }).success).toBe(false);
 });
@@ -213,7 +234,7 @@ it('sends a filter as it is and asks how many match', async () => {
 	});
 	const where = {
 		_or: [{ price: { _between: [0, 5] } }, { 'year(updated)': { _eq: 2026 } }],
-		title: { _null: false },
+		title: { _neq: 'auth_data' },
 	};
 	expect(inputs['items.list'].safeParse({ ...A, where }).success).toBe(true);
 	expect(
@@ -281,6 +302,106 @@ it('takes any item where visitors may not look, and nothing where a draft cannot
 	).toContain('items.updateLive');
 	expect(changes()).toHaveLength(1);
 });
+
+it.each([
+	[rules({ status: { _eq: 'published' } }), true],
+	[
+		rules({
+			_and: [
+				{ price: { _gt: 0 } },
+				{ status: { _in: ['published', 'archived'] } },
+			],
+		}),
+		true,
+	],
+	[
+		rules({
+			_or: [{ status: { _neq: 'draft' } }, { status: { _nin: 'draft,old' } }],
+		}),
+		true,
+	],
+	[
+		rules(
+			{ status: { _eq: 'published' } },
+			{ price: { _gt: 0 }, status: { _eq: 'archived' } },
+		),
+		true,
+	],
+	[rules({}), false],
+	[rules(null as never), false],
+	[rules({ status: { _eq: 'published' } }, {}), false],
+	[
+		rules({ _or: [{ status: { _eq: 'published' } }, { price: { _gt: 0 } }] }),
+		false,
+	],
+	[rules({ _or: [] }), false],
+	[rules({ status: { _in: 'Draft,published' } }), false],
+	[rules({ status: { _neq: 'Draft' } }), false],
+	[rules({ status: { _nnull: true } }), false],
+	[rules({ author: { status: { _eq: 'active' } } }), false],
+	[
+		[
+			{ policy: { admin_access: true, permissions: [] } },
+			...rules({ status: { _eq: 'published' } }),
+		],
+		false,
+	],
+])('reads the rule for visitors %j', async (access, kept) => {
+	serve({ 'GET /access': access });
+	const save = run('items.create', {
+		...A,
+		data: { title: 'x', status: 'draft' },
+	});
+	if (kept) await save;
+	else
+		expect((await failure(save)).message).toContain(
+			'visitors may read articles with its drafts, so this would show at once. Use items.createLive',
+		);
+	expect(changes()).toHaveLength(kept ? 1 : 0);
+});
+
+it.each([
+	['drafts visitors do not get', [{ id: 5 }, { id: 8 }], [], undefined],
+	[
+		'a draft visitors get',
+		[{ id: 5 }, { id: 8 }],
+		[{ id: 8 }],
+		'with its drafts',
+	],
+	['no draft to try', [], [], 'cannot be told whether visitors would see this'],
+	[
+		'a refused look',
+		[{ id: 5 }],
+		undefined,
+		'cannot be told whether visitors would see this',
+	],
+])(
+	'tries the drafts there are where the rules cannot be read: %s',
+	async (_, drafts, seen, words) => {
+		serve({
+			'GET /access': undefined,
+			'GET /items/articles': drafts,
+			'VISITOR GET /items/articles': [
+				json({ data: [] }),
+				seen ? json({ data: seen }) : refused('FORBIDDEN'),
+			],
+		});
+		const save = run('items.update', { ...A, id: 5, data: { title: 'x' } });
+		if (words)
+			expect(await failure(save)).toMatchObject({
+				status: 400,
+				message: expect.stringContaining(words),
+			});
+		else await save;
+		expect(changes()).toHaveLength(words ? 0 : 1);
+		if (drafts.length)
+			expect(
+				calls.filter(({ url }) => url.startsWith('VISITOR')).at(-1)!.url,
+			).toBe(
+				`VISITOR /items/articles?filter={"id":{"_in":[${drafts.map(({ id }) => id)}]}}&fields=id&limit=1`,
+			);
+	},
+);
 
 it.each([
 	[{ nope: 1 }, 'has no field nope'],
@@ -432,11 +553,79 @@ describe('versions', () => {
 			changes: { title: 'New' },
 		});
 	});
+	it('hides it in linked records too, and what it cannot place', async () => {
+		const pin = {
+			'GET /fields/notes': [
+				field('id', 'integer'),
+				field('text'),
+				field('pin', 'string', ['conceal']),
+			],
+		};
+		const current = {
+			notes: {
+				create: [{ text: 'a', pin: 'sesame' }],
+				update: [],
+				delete: [3],
+			},
+			tags: [1, { id: 2, note: 'sesame' }],
+			extra: { pin: 'mine' },
+			line: { a: 'sesame' },
+			gone: 'sesame',
+			author: { email: 'sesame' },
+		};
+		serve({
+			...pin,
+			[`GET /versions/${NO}`]: version,
+			[`GET /versions/${NO}/compare`]: {
+				outdated: false,
+				mainHash: 'abc',
+				current,
+				main: null,
+			},
+		});
+		const stars = '**********';
+		expect(await run('versions.compare', { id: NO })).toMatchObject({
+			changes: {
+				notes: { create: [{ text: 'a', pin: stars }], update: [], delete: [3] },
+				tags: [1, { id: 2, note: stars }],
+				extra: { pin: 'mine' },
+				line: stars,
+				gone: stars,
+				author: stars,
+			},
+			main: null,
+		});
+	});
+	it('shows nothing where hidden values cannot be told', async () => {
+		serve({
+			'GET /versions': [version],
+			'GET /fields/articles': undefined,
+			'GET /revisions/3': {
+				id: 3,
+				collection: 'articles',
+				item: '5',
+				data: { door_code: 'sesame' },
+			},
+		});
+		expect(
+			await says('items.get', { ...A, id: 5, version: 'draft' }),
+		).toContain('app access');
+		expect(await says('revisions.get', { id: 3 })).toContain('app access');
+	});
 	it('does not put a hidden value into a version', async () => {
-		serve({ [`GET /versions/${NO}`]: version });
+		serve({
+			[`GET /versions/${NO}`]: version,
+			'GET /fields/notes': [field('id', 'integer'), field('pin', 'hash')],
+		});
 		expect(
 			await says('versions.save', { id: NO, data: { door_code: 'x' } }),
 		).toContain('a version would show it');
+		expect(
+			await says('versions.save', {
+				id: NO,
+				data: { notes: { create: [{ pin: 'x' }] } },
+			}),
+		).toContain('pin is a hidden value');
 		serve({
 			[`GET /versions/${NO}`]: version,
 			'GET /fields/articles': undefined,
@@ -490,6 +679,29 @@ describe('revisions', () => {
 		]);
 	});
 	it.each([
+		['bigInteger', '9007199254740993', '9007199254740992', true],
+		['bigInteger', '9007199254740993', '9007199254740993', false],
+		['decimal', '0.10', 0.1, false],
+		['decimal', '-12345678901234567890.10', '-12345678901234567890.1', false],
+		['decimal', '12345678901234567890.11', '12345678901234567890.1', true],
+		['float', '1e-7', 1e-7, false],
+		['decimal', null, '0', true],
+	])('compares the %s %s with %s', async (type, was, is, changed) => {
+		serve({
+			'GET /fields/articles': [field('id', 'integer'), field('price', type)],
+			'GET /items/articles/5': { id: 5, price: is },
+			'GET /revisions/3': {
+				id: 3,
+				collection: 'articles',
+				item: '5',
+				data: { price: was },
+			},
+		});
+		expect(await run('revisions.restore', { id: 3 })).toMatchObject({
+			restored: changed ? ['price'] : [],
+		});
+	});
+	it.each([
 		[
 			{ collection: 'directus_settings', item: '1', data: { key: 'secret' } },
 			'no saved state of an item',
@@ -512,18 +724,50 @@ describe('fields', () => {
 			type: 'integer',
 		},
 	};
-	it('takes the field away again when it cannot be linked', async () => {
-		serve({ ...made, 'DELETE /fields/articles/category': null });
-		expect(await says('fields.createLink', args)).toContain('failed (403');
+	it('says what is there when the link fails, and deletes nothing', async () => {
+		serve(made);
+		const error = await failure(run('fields.createLink', args));
+		expect(error.message).toContain(
+			'the field category is there, but it may not point to categories yet',
+		);
+		expect(error).not.toHaveProperty('status');
 		expect(changes().map(({ method, url }) => `${method} ${url}`)).toEqual([
 			'POST /fields/articles',
 			'POST /relations',
-			'DELETE /fields/articles/category',
 		]);
-		serve(made);
-		expect(await says('fields.createLink', args)).toContain(
-			'Delete it with fields.delete',
-		);
+	});
+	it('finishes a field that was left without its link', async () => {
+		const there = {
+			'GET /fields/articles/category': {
+				...field('category', 'integer', ['m2o']),
+				collection: 'articles',
+			},
+		};
+		serve({ ...made, ...there, 'POST /relations': { collection: 'articles' } });
+		expect(await run('fields.createLink', args)).toEqual({
+			field: { collection: 'articles', field: 'category', type: 'integer' },
+		});
+		expect(changes().map(({ url }) => url)).toEqual(['/relations']);
+		serve({ ...made, ...there });
+		expect(await failure(run('fields.createLink', args))).toMatchObject({
+			status: 403,
+		});
+		for (const more of [
+			{
+				'GET /relations/articles/category': link(
+					'articles',
+					'category',
+					'categories',
+				),
+			},
+			{ 'GET /fields/articles/category': field('category', 'string') },
+		]) {
+			serve({ ...made, ...there, ...more });
+			expect(await says('fields.createLink', args)).toContain(
+				'has a field category already',
+			);
+			expect(changes()).toHaveLength(2);
+		}
 	});
 	it('keeps the words of the values that stay', async () => {
 		const blue = { text: 'Deep blue', value: 'blue', color: '#00f' };
@@ -655,13 +899,18 @@ describe('users', () => {
 		expect(await says('users.invite', invite)).toContain(
 			'no user with this email can be seen',
 		);
-		serve({
+		const after = (role: string) => ({
 			'GET /users': [
 				json({ data: [] }),
-				json({ data: [{ email: 'sam@example.org', status: 'invited' }] }),
+				json({ data: [{ email: 'sam@example.org', status: 'invited', role }] }),
 			],
 			'POST /users/invite': null,
 		});
+		serve(after('other'));
+		expect(await says('users.invite', invite)).toContain(
+			'does not have this role. Check the outcome',
+		);
+		serve(after(NO));
 		expect(await run('users.invite', invite)).toEqual({ invited: true });
 	});
 });
