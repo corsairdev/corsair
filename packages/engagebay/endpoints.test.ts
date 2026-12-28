@@ -399,6 +399,103 @@ it('does not take a reply for done that contradicts the change', async () => {
 			change({ price: '100', name: 'New' }, reply),
 		).resolves.toBeTruthy();
 });
+it('compares the milestones and properties that were asked for', async () => {
+	const track = cases.find((c) => c.id === 'tracks.update')!;
+	const stage = (name: string, more: Json = {}): Json => ({
+		labelName: name,
+		labelActualName: name + '_Actual',
+		probability: 0.1,
+		...more,
+	});
+	const milestones = [
+		stage('New', { probability: 0.5, isWon: false }),
+		stage('Won'),
+	];
+	const body: Json = { ...(track.args.body as Json), milestones };
+	const tracks = (reply: Json[]) => {
+		answer(
+			track,
+			Response.json({
+				...(track.response as Json),
+				name: body.name!,
+				milestones: reply,
+			}),
+		);
+		return call(track.id, { body }).catch((e) => e);
+	};
+	for (const [reply, other] of [
+		[[stage('New'), stage('Won')], 'value for New_Actual in milestones'],
+		[
+			[stage('New', { probability: 0.5, isWon: true }), stage('Won')],
+			'value for New_Actual in milestones',
+		],
+		[[stage('Won'), stage('New', { probability: 0.5 })], 'order of milestones'],
+	] as [Json[], string][])
+		expect((await tracks(reply)).message).toContain(
+			'now shows another ' + other + '. Look',
+		);
+	expect(
+		await tracks([
+			stage('New', { probability: '0.50', color: '#e2e0e0' }),
+			stage('Won'),
+		]),
+	).toMatchObject({ name: body.name });
+
+	const contact = (asked: Json[], shown: Json[]) => {
+		mock().mockResolvedValueOnce(Response.json({ id: 5, properties: shown }));
+		return call('contacts.update', {
+			body: { id: 5, properties: asked },
+		}).catch((e) => e);
+	};
+	const role = { name: 'role', value: 'Buyer' };
+	const second = {
+		name: 'email',
+		value: 'sam@acme.test',
+		subtype: 'secondary',
+	};
+	for (const [asked, row] of [
+		[role, { ...role, value: 'Seller' }],
+		[second, { ...second, value: 'jo@acme.test' }],
+		[
+			{ name: 'email', value: 'sam@acme.test' },
+			{ ...second, subtype: 'primary', value: 'jo@acme.test' },
+		],
+	] as [Json, Json][]) {
+		const error = await contact([asked], [row]);
+		expect(error).not.toHaveProperty('status');
+		expect(error.message).toContain(
+			'another value for ' + asked.name + ' in properties',
+		);
+	}
+	// The same value in another form, a second row of that name, or no row at all.
+	for (const [asked, shown] of [
+		[[role], [{ ...role, value: 'buyer ', field_type: 'TEXT' }]],
+		[
+			[{ name: 'phone', value: '+1 555 010 9999' }],
+			[{ name: 'phone', value: '+15550109999' }],
+		],
+		[
+			[{ name: 'start', value: '31.07.2027', field_type: 'DATE' }],
+			[{ name: 'start', value: '1816992000' }],
+		],
+		[
+			[second],
+			[{ ...second, subtype: 'primary', value: 'jo@acme.test' }, second],
+		],
+		[[role], []],
+	] as [Json[], Json[]][])
+		expect(await contact(asked, shown)).toMatchObject({ id: 5 });
+});
+it('takes an email address in a note, but nobody after a bare @', async () => {
+	mock().mockResolvedValueOnce(Response.json({ id: 5, parentId: 1 }));
+	const body = {
+		parentId: 1,
+		subject: 'Hi',
+		content:
+			'jo@acme.test, zoé@acme.test, 5 pieces @ 3 &euro; &#8226; &#99999999;',
+	};
+	await expect(call('notes.create', { body })).resolves.toBeTruthy();
+});
 it('does not take another record for the one it changed', async () => {
 	const change = cases.find((c) => c.id === 'contacts.update')!;
 	mock().mockResolvedValueOnce(Response.json({ id: 1 }));
@@ -760,6 +857,18 @@ it('takes only the documented answer to a change for done', async () => {
 			'{"id":1,"message":"Not saved"}',
 			...['false', '0', '"Failed"', '["x"]'],
 		];
+		// Beside the record that the reference shows, a refusal counts as well.
+		if (
+			c.response &&
+			typeof c.response === 'object' &&
+			!Array.isArray(c.response)
+		)
+			for (const no of [
+				{ errors: ['private'] },
+				{ success: 'false' },
+				{ success: true, errors: { name: 'private' } },
+			])
+				words.push(JSON.stringify({ ...c.response, ...no }));
 		if (empty) words.push('{"id":0}');
 		else if (!mayBeEmpty) words.push('{}');
 		for (const body of words) {
@@ -1067,6 +1176,41 @@ it.each<[string, Json, string]>([
 	[
 		'notes.create',
 		{ body: { parentId: 1, subject: 'Hi', content: '&commat;sam' } },
+		'body.content',
+	],
+	[
+		'notes.create',
+		{ body: { parentId: 1, subject: 'Hi', content: 'hi @Élodie' } },
+		'body.content',
+	],
+	[
+		'notes.create',
+		{ body: { parentId: 1, subject: 'Hi', content: 'hi @Иван' } },
+		'body.content',
+	],
+	[
+		'notes.create',
+		{ body: { parentId: 1, subject: 'Hi', content: 'hi @&#115;am' } },
+		'body.content',
+	],
+	[
+		'notes.create',
+		{ body: { parentId: 1, subject: 'Hi', content: 'hi &#64;&#x73;am' } },
+		'body.content',
+	],
+	[
+		'notes.create',
+		{ body: { parentId: 1, subject: 'Hi', content: 'cc-@sam' } },
+		'body.content',
+	],
+	[
+		'notes.create',
+		{ body: { parentId: 1, subject: 'Hi', content: 'Sent.@sam' } },
+		'body.content',
+	],
+	[
+		'notes.create',
+		{ body: { parentId: 1, subject: 'Hi', content: 'hi @&eacute;lodie' } },
 		'body.content',
 	],
 	[

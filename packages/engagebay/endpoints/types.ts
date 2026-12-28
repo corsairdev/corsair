@@ -278,10 +278,22 @@ const ORDER = {
 	message: 'The end can not be before the start',
 };
 // "@username" in a note sends that user an email with the note.
-const named = (text: string) => /(^|[^\w.%+-])@\w/.test(text);
+const named = (text: string) => /(^|[^\p{L}\p{N}_])@[\p{L}\p{N}_]/u.test(text);
+const letter = (code: string) => {
+	const n = Number(code.replace(/^x/i, '0x'));
+	return n <= 0x10ffff ? String.fromCodePoint(n) : ' ';
+};
 const quiet = z.string().refine((v) => {
-	// The text is HTML, so the @ can be written as a code or have a tag inside.
-	const text = v.replace(/&(amp;)?(#0*64|#x0*40|commat);?/gi, '@');
+	// The text is HTML, so every sign can be written as a code, and a tag can come between.
+	const text = v
+		.replace(/&(?:amp;)*commat;?/gi, '@')
+		.replace(/&(?:amp;)*#(x[\da-f]+|\d+);?/gi, (_, code: string) =>
+			letter(code),
+		)
+		.replace(
+			/&(?:amp;)*([a-z]{1,2})(?:acute|grave|circ|uml|tilde|cedil|ring|slash|lig);/gi,
+			'$1',
+		);
 	return !['', ' '].some((gap) => named(text.replace(/<[^>]*>/g, gap)));
 }, 'A name after @ emails the note to that user, so leave the @ out');
 const productFields = {

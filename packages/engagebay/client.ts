@@ -131,11 +131,16 @@ const saysSuccess = (value: Unchecked) =>
 const REFUSED = /^(error|fail\w*|denied|rejected|refused|invalid)$/i;
 const DENIES =
 	/\b(not|nothing|never|cannot|unable|unsuccess\w*|fail\w*|errors?|denied|rejected|refused|invalid)\b|n['\u2019]t\b/i;
-// A refusal can stand beside the record: {"id":1,"status":"FAILED"} or {"id":1,"message":"Not
-// saved"}.
+const filled = (value: Unchecked) =>
+	value && typeof value === 'object'
+		? Object.keys(value).length > 0
+		: Boolean(value);
+// A refusal can stand beside the record: {"id":1,"status":"FAILED"}, {"id":1,"message":"Not
+// saved"}, {"id":1,"errors":["..."]} or {"id":1,"success":"false"}.
 const denies = (value: Unchecked) =>
 	REFUSED.test(String(fieldOf(value, 'status'))) ||
-	Boolean(fieldOf(value, 'error')) ||
+	['error', 'errors'].some((name) => filled(fieldOf(value, name))) ||
+	/^(false|0|no)$/i.test(String(fieldOf(value, 'success')).trim()) ||
 	['message', 'success'].some((name) => {
 		const text = fieldOf(value, name);
 		return typeof text === 'string' && DENIES.test(text);
@@ -163,16 +168,15 @@ function saysDone(value: Unchecked, route: Route) {
 		!route.tells || route.tells.some((name) => Boolean(fieldOf(value, name)))
 	);
 }
-// Numbers, switches and short words come back as they went out. Times, addresses and HTML
-// can change their form on the way, so they prove nothing.
+// Numbers, switches and short words come back as they went out. Times, addresses, phone
+// numbers, JSON and HTML can change their form on the way, so they prove nothing.
+const LOOSE = /[<>&]|:\/\/|\d[-/]\d|^\s*[{[]|^(?=.*[\s()+-])[\d\s()+.-]{7,}$/;
 const comparable = (name: string, value: Unchecked) =>
 	// EngageBay sets the last three by rules of its own.
 	!/(^|_)(time|date)s?$|^(score|is_due|requester_name)$/.test(name) &&
 	(typeof value === 'number' ||
 		typeof value === 'boolean' ||
-		(typeof value === 'string' &&
-			/\S/.test(value) &&
-			!/[<>&]|:\/\/|\d[-/]\d/.test(value)));
+		(typeof value === 'string' && /\S/.test(value) && !LOOSE.test(value)));
 const plain = (value: Unchecked) => {
 	const text = String(typeof value === 'boolean' ? Number(value) : value)
 		.trim()
@@ -551,10 +555,51 @@ function text(value: Unchecked) {
 	);
 	return list.sort().join(' ');
 }
+// Milestones go by the key that deals keep, custom and other properties by their name. One
+// name can be there twice, such as a second email.
+const keyOf = (row: Unchecked) =>
+	fieldOf(row, 'labelActualName') ?? fieldOf(row, 'name');
+const sameRow = (asked: Unchecked, row: Unchecked) =>
+	keyOf(row) === keyOf(asked) &&
+	[undefined, fieldOf(row, 'subtype')].includes(fieldOf(asked, 'subtype'));
+function otherRow(asked: Unchecked, row: Unchecked) {
+	// The type of a property is up to EngageBay, and a date can come back in seconds.
+	const value = fieldOf(asked, 'value');
+	const isDate = [asked, row].some(
+		(one) => fieldOf(one, 'field_type') === 'DATE',
+	);
+	return (
+		!isDate &&
+		contradicted(value === undefined ? asked : { value }, row).length > 0
+	);
+}
+/** What a list of milestones or properties shows other than it was asked for. */
+function otherRows(asked: Unchecked, result: Unchecked) {
+	return ['milestones', 'properties'].flatMap((name) => {
+		const [wanted, got] = [fieldOf(asked, name), fieldOf(result, name)];
+		if (!Array.isArray(wanted) || !Array.isArray(got)) return [];
+		const other = wanted.find((row) => {
+			const twins = got.filter((one) => sameRow(row, one));
+			return twins.length > 0 && twins.every((one) => otherRow(row, one));
+		});
+		if (other !== undefined)
+			return ['value for ' + keyOf(other) + ' in ' + name];
+		// Milestones have no position of their own: the list is their order.
+		const [before, after] = [wanted, got].map((rows, i) =>
+			rows
+				.map(keyOf)
+				.filter((key) => (i ? wanted : got).some((row) => keyOf(row) === key)),
+		);
+		return name === 'milestones' && String(before) !== String(after)
+			? ['order of milestones']
+			: [];
+	});
+}
 // What the read showed has to come back, and counts as lost when it is missing. What the
 // caller gave can be a field that EngageBay never shows, so it only counts when it does.
 function checkKept(
 	id: Id,
+	args: Fields,
 	body: Unchecked,
 	result: Unchecked,
 	route: Route,
@@ -568,6 +613,7 @@ function checkKept(
 			(got !== undefined || wasShown) && text(got) !== text(shown(body, name))
 		);
 	});
+	lost.push(...otherRows(args.body, result));
 	if (lost.length) throw changedOther(id, route, lost);
 }
 // EngageBay does not say what an update does to the fields it leaves out. So the saved
@@ -655,6 +701,6 @@ export async function sendAuthorized(
 		{ ...args, body, asked: args.body },
 		route,
 	);
-	checkKept(id, body, result, route, saved);
+	checkKept(id, args, body, result, route, saved);
 	return result;
 }
