@@ -1,0 +1,432 @@
+---
+title: "impact.com API: Brand Partners"
+sidebarTitle: "Brand Partners"
+description: "impact.com API reference for Brand Partners: 4 `impact.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [impact.com API reference](/plugins/impact/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`brandPartners.create`
+
+Create an account for a new partner. It joins the program at once under the contract template you name, and impact.com emails the partner. Take TemplateTermsId from impact.com or from a contract of that kind.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.impact.api.brandPartners.create({
+	body: {
+		AccountName: 'Cup Review',
+		Website: 'https://example.org',
+		AddressLine1: '1 Main Street',
+		City: 'Austin',
+		PostalCode: '78701',
+		Country: 'US',
+		PhoneCountry: 'US',
+		PhoneNumber: '5125550100',
+		PrimaryPromotionalMethod: 'CONTENT',
+		Username: 'cupreview',
+		FirstName: 'Sam',
+		LastName: 'Rivera',
+		Password: 'First-password-1',
+		EmailAddress: 'sam@example.org',
+		TemplateTermsId: 999999999,
+		Currency: 'USD',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+| `BrandId` | `number \| string` | No | Only for an agency: the ID of the brand to work for, from agencyBrands.list. |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  AccountName: string,
+  Website: string,
+  AddressLine1: string,
+  City: string,
+  PostalCode: string,
+  Country: string,
+  PhoneCountry: string,
+  PhoneNumber: string,
+  PrimaryPromotionalMethod: EMAIL | SEARCH | LOYALTY | COUPON | SYNDICATION_BLOG_NETWORKS | CPA_NETWORK | MOBILE | CONTENT | SHOPPING | SOCIAL_MEDIA_INFLUENCER | SERVICE_PROVIDER | CONSUMER_SOFTWARE | INCENTIVIZED | OFFLINE | OTHER | CASHBACK,
+  Username: string,
+  FirstName: string,
+  LastName: string,
+  Password: string,
+  EmailAddress: string,
+  TemplateTermsId: number | string,
+  Currency: string,
+  TaxId?: number | string,
+  OrganizationType?: NONP_GOV | CORP | SOLE_IND | LLC_LLP_LLS | TRUST | SOLE_TRD | PARTNERS | LLC | LLP | COMPANY | GOVERNMENT | OTHER,
+  AddressLine2?: string,
+  CountryState?: string,
+  Timezone?: string,
+  PromotingCountries?: string,
+  Description?: string,
+  MPGroupIDs?: string,
+  MPValue1?: string,
+  MPValue2?: string,
+  MPValue3?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Status` | `string \| null` | No | — |
+| `Uri` | `string \| null` | No | — |
+
+
+
+---
+
+## get
+
+`brandPartners.get`
+
+Read one partner with contacts, properties and contract.
+
+**Risk:** `read`
+
+```ts
+await corsair.impact.api.brandPartners.get({ PartnerId: '12345' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `PartnerId` | `number \| string` | Yes | The unique identifier for the partner. |
+| `BrandId` | `number \| string` | No | Only for an agency: the ID of the brand to work for, from agencyBrands.list. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Id` | `number \| string \| null` | No | — |
+| `Name` | `string \| null` | No | — |
+| `Description` | `string \| null` | No | — |
+| `Website` | `string \| null` | No | — |
+| `State` | `string \| null` | No | — |
+| `Address` | `object \| null` | No | — |
+| `Phone` | `object \| null` | No | — |
+| `Currency` | `string \| null` | No | — |
+| `Timezone` | `string \| null` | No | — |
+| `IndirectTax` | `object \| null` | No | — |
+| `PartnerType` | `string \| null` | No | — |
+| `PromotionalMethods` | `object[] \| null` | No | — |
+| `PromotionalCountries` | `string[] \| null` | No | — |
+| `Properties` | `object[] \| null` | No | — |
+| `PromotionalCategories` | `string[] \| null` | No | — |
+| `Programs` | `object[] \| null` | No | — |
+| `Contacts` | `object[] \| null` | No | — |
+| `LinkedAccounts` | `object[] \| null` | No | — |
+| `PartnerValues` | `object \| null` | No | — |
+| `AccountManager` | `string \| null` | No | — |
+| `DateCreated` | `string \| null` | No | — |
+| `DateLastUpdated` | `string \| null` | No | — |
+| `CreatedBy` | `string \| null` | No | — |
+| `LastUpdatedBy` | `string \| null` | No | — |
+| `Uri` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="Address full type">
+
+```text
+{
+  Country?: string | null,
+  Address1?: string | null,
+  Address2?: string | null,
+  City?: string | null,
+  State?: string | null,
+  PostalCode?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="Phone full type">
+
+```text
+{
+  Country?: string | null,
+  Number?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="IndirectTax full type">
+
+```text
+{
+  Country?: string | null,
+  Number?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="PromotionalMethods full type">
+
+```text
+{
+  Type?: string | null,
+  IsPrimary?: boolean | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="Properties full type">
+
+```text
+{
+  Id?: number | string | null,
+  Name?: string | null,
+  Type?: string | null,
+  Platform?: string | null,
+  Url?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="Programs full type">
+
+```text
+{
+  Id?: number | string | null,
+  Name?: string | null,
+  ContractId?: number | string | null,
+  ContractName?: string | null,
+  JoinDate?: string | null,
+  ExpirationDate?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="Contacts full type">
+
+```text
+{
+  FirstName?: string | null,
+  LastName?: string | null,
+  Email?: string | null,
+  IsPrimary?: boolean | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="LinkedAccounts full type">
+
+```text
+{
+  Id?: number | string | null,
+  Reason?: string | null,
+  Date?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="PartnerValues full type">
+
+```text
+{
+  Value1?: string | null,
+  Value2?: string | null,
+  Value3?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`brandPartners.list`
+
+List the partners of the brand, newest first. Filter by program, group, country or state.
+
+**Risk:** `read`
+
+```ts
+await corsair.impact.api.brandPartners.list({ Page: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Id` | `number \| string` | No | Filter by one or more specific partner IDs, provided as a comma-separated list. |
+| `CampaignId` | `number \| string` | No | Filter to list only partners joined to the specified campaign (program). |
+| `GroupId` | `number \| string` | No | Filter to list only partners that are part of a specific partner group. |
+| `Country` | `string` | No | Filter to list only partners from a specific country. Possible values: `US`, `UK`, `CANADA`, `AUSTRALIA`, `GERMANY`, `FRANCE`, `AFGHANISTAN`, `ALAND ISLANDS`, `ALBANIA`, `ALGERIA`, `AMERICANSAMOA`, `ANDORRA`, `ANGOLA`, `ANGUILLA`, `ANTARCTICA`, `ANTIGUABARBUDA`, `ARGENTINA`, `ARMENIA`, `ARUBA`, `AUSTRIA`, `AZERBAIJAN`, `BAHAMAS`, `BAHRAIN`, `BANGLADESH`, `BARBADOS`, `BELARUS`, `BELGIUM`, `BELIZE`, `BENIN`, `BERMUDA`, `BHUTAN`, `BOLIVIA`, `BOSNIAHERZEGOVINA`, `BOTSWANA`, `BRAZIL`, `BRITISHINDIANOCEANTERRITORY`, `BRUNEIDARUSSALAM`, `BULGARIA`, `BURKINAFASO`, `BURUNDI`, `CAMBODIA`, `CAMEROON`, `CAPVERDE`, `CAYMANISLANDS`, `CENTRALAFRICANREPUBLIC`, `CHAD`, `CHILE`, `CHINA`, `CHRISTMASISLAND`, `COCOSISLANDS`, `COLOMBIA`, `COMOROS`, `CONGO`, `DEMOCRATICREPUBLICCONGO`, `COOKISLANDS`, `COSTARICA`, `IVORYCOAST`, `CROATIA`, `CUBA`, `CYPRUS`, `CZECHREPUBLIC`, `DENMARK`, `DIJIBOUTI`, `DOMINICA`, `DOMINICANREPUBLIC`, `ECUADOR`, `EGYPT`, `ELSALVADOR`, `EQUATORIALGUINEA`, `ERITREA`, `ESTONIA`, `ETHIOPIA`, `FALKLANDISLANDS`, `FAROEISLANDS`, `FIJI`, `FINLAND`, `FRENCHGUIANA`, `FRENCHPOLYNESIA`, `FRENCHSOUTHERNTERRITORIES`, `GABON`, `GAMBIA`, `GEORGIA`, `GHANA`, `GIBRALTAR`, `GREECE`, `GREENLAND`, `GRENADA`, `GUADELOUPE`, `GUAM`, `GUATEMALA`, `GUERNSEY`, `GUINEA`, `GUINEABISSAU`, `GUYANA`, `HAITI`, `VATICAN`, `HONDURAS`, `HONGKONG`, `HUNGARY`, `ICELAND`, `INDIA`, `INDONESIA`, `IRAN`, `IRAQ`, `IRELAND`, `ISLE OF MAN`, `ISRAEL`, `ITALY`, `JAMAICA`, `JAPAN`, `JERSEY`, `JORDAN`, `KAZAKHSTAN`, `KENYA`, `KIRIBATI`, `SOUTHKOREA`, `KUWAIT`, `KYRGYZSTAN`, `LAOS`, `LATVIA`, `LEBANON`, `LESOTHO`, `LIBERIA`, `LIBYA`, `LICHTENSTEIN`, `LITHUANIA`, `LUXEMBOURG`, `MACAO`, `MACEDONIA`, `MADAGASCAR`, `MALAWI`, `MALAYSIA`, `MALDIVES`, `MALI`, `MALTA`, `MARSHALLISLANDS`, `MARTINIQUE`, `MAURITANIA`, `MAURITIUS`, `MAYOTTE`, `MEXICO`, `MICRONESIA`, `MOLDOVA`, `MONACO`, `MONGOLIA`, `MONTENEGRO`, `MONTSERRAT`, `MOROCCO`, `MOZAMBIQUE`, `MYANMAR`, `NAMIBIA`, `NAURU`, `NEPAL`, `NETHERLANDS`, `NETHERLANDSANTILLES`, `NEWCALEDONIA`, `NEWZEALAND`, `NICARAGUA`, `NIGER`, `NIGERIA`, `NIUE`, `NORFOLKISLAND`, `NORTHKOREA`, `NORTHERNMARIANAISLANDS`, `NORWAY`, `OMAN`, `PAKISTAN`, `PALAU`, `PALESTINIANTERRITORY`, `PANAMA`, `PAPUANEWGUINEA`, `PARAGUAY`, `PERU`, `PHILIPPINES`, `PITCAIRN`, `POLAND`, `PORTUGAL`, `PUERTORICO`, `QATAR`, `REUNION`, `ROMANIA`, `RUSSIA`, `RWANDA`, `SAINTHELENA`, `SAINTKITTSNEVIS`, `SAINTLUCIA`, `SAINTPIERREMIQUELON`, `SAINTVINCENTGRENADINES`, `SAMOA`, `SANMARINO`, `SAOTOME`, `SAUDIARABIA`, `SENEGAL`, `SERBIA`, `YUGOSLAVIA`, `SEYCHELLES`, `SIERRALEONE`, `SINGAPORE`, `SLOVAKIA`, `SLOVENIA`, `SOLOMONISLANDS`, `SOMALIA`, `SOUTHAFRICA`, `SPAIN`, `SRILANKA`, `SUDAN`, `SURINAME`, `SVALBARDJANMAYEN`, `SWAZILAND`, `SWEDEN`, `SWITZERLAND`, `SYRIA`, `TAIWAN`, `TAJIKISTAN`, `TANZANIA`, `THAILAND`, `TIMOR`, `TOGO`, `TOKELAU`, `TONGA`, `TRINIDADTOBAGO`, `TUNISIA`, `TURKEY`, `TURKMENISTAN`, `TURKSCAICOSISLANDS`, `TUVALU`, `UGANDA`, `UKRAINE`, `UAE`, `UNITED STATES MINOR OUTLYING ISLANDS`, `URUGUAY`, `UZBEKISTAN`, `VANUATU`, `VENEZUELA`, `VIETNAM`, `BRITISHVIRGINISLANDS`, `USVIRGINISLANDS`, `WALLISFUTUNA`, `WESTERNSAHARA`, `YEMEN`, `ZAMBIA`, `ZIMBABWE`. |
+| `startDate` | `string` | No | Filter by partners whose DateLastUpdated occurs after this date (ISO 8601). |
+| `endDate` | `string` | No | Filter by partners whose DateLastUpdated occurs before this date (ISO 8601). |
+| `State` | `ACTIVE \| EXPIRED \| PENDING \| DECLINED \| SUSPENDED \| DEACTIVATED \| CLOSING \| CLOSED \| NOT_APPLICABLE` | No | Filter by the state of the partner account. |
+| `RelationshipState` | `string` | No | Filter by the partner's current relationship with your program. Possible values: - `ACTIVE` — The partner has an active relationship with you. - `INACTIVE` — The partner doesn't have a contractual relationship with you. |
+| `Page` | `number` | No | The first page is 1. |
+| `PageSize` | `number` | No | Records on a page. The usual size is 1000. |
+| `BrandId` | `number \| string` | No | Only for an agency: the ID of the brand to work for, from agencyBrands.list. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Partners` | `object[]` | Yes | — |
+| `@page` | `string \| null` | No | — |
+| `@numpages` | `string \| null` | No | — |
+| `@pagesize` | `string \| null` | No | — |
+| `@total` | `string \| null` | No | — |
+| `@nextpageuri` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="Partners full type">
+
+```text
+{
+  Id?: number | string | null,
+  Name?: string | null,
+  Description?: string | null,
+  Website?: string | null,
+  State?: string | null,
+  Address?: {
+    Country?: string | null,
+    Address1?: string | null,
+    Address2?: string | null,
+    City?: string | null,
+    State?: string | null,
+    PostalCode?: string | null
+  } | null,
+  Phone?: {
+    Country?: string | null,
+    Number?: string | null
+  } | null,
+  Currency?: string | null,
+  Timezone?: string | null,
+  IndirectTax?: {
+    Country?: string | null,
+    Number?: string | null
+  } | null,
+  PartnerType?: string | null,
+  PromotionalMethods?: {
+    Type?: string | null,
+    IsPrimary?: boolean | null
+  }[] | null,
+  PromotionalCountries?: string[] | null,
+  Properties?: {
+    Id?: number | string | null,
+    Name?: string | null,
+    Type?: string | null,
+    Platform?: string | null,
+    Url?: string | null
+  }[] | null,
+  PromotionalCategories?: string[] | null,
+  Programs?: {
+    Id?: number | string | null,
+    Name?: string | null,
+    ContractId?: number | string | null,
+    ContractName?: string | null,
+    JoinDate?: string | null,
+    ExpirationDate?: string | null
+  }[] | null,
+  Contacts?: {
+    FirstName?: string | null,
+    LastName?: string | null,
+    Email?: string | null,
+    IsPrimary?: boolean | null
+  }[] | null,
+  LinkedAccounts?: {
+    Id?: number | string | null,
+    Reason?: string | null,
+    Date?: string | null
+  }[] | null,
+  PartnerValues?: {
+    Value1?: string | null,
+    Value2?: string | null,
+    Value3?: string | null
+  } | null,
+  AccountManager?: string | null,
+  DateCreated?: string | null,
+  DateLastUpdated?: string | null,
+  CreatedBy?: string | null,
+  LastUpdatedBy?: string | null,
+  Uri?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateValues
+
+`brandPartners.updateValues`
+
+Change the three custom values of a partner. Tracking links can use them. Values you leave out stay.
+
+**Risk:** `write`
+
+```ts
+await corsair.impact.api.brandPartners.updateValues({
+	PartnerId: 'example-partner-id',
+	body: { MPValue1: 'gold' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `PartnerId` | `number \| string` | Yes | The unique identifier for the partner to update. |
+| `body` | `object` | Yes | — |
+| `BrandId` | `number \| string` | No | Only for an agency: the ID of the brand to work for, from agencyBrands.list. |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  MPValue1?: string,
+  MPValue2?: string,
+  MPValue3?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Status` | `string \| null` | No | — |
+| `Uri` | `string \| null` | No | — |
+
+
+
+---
+
