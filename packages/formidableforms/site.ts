@@ -1,6 +1,8 @@
+import { notSent } from './transport';
+
 /** The root of the site, from its address or from any page of its admin area. */
 export function siteRoot(raw: string) {
-	const invalid = new Error(
+	const invalid = notSent(
 		'Use the address of your WordPress site, starting with https.',
 	);
 	let url: URL;

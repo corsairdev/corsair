@@ -2,7 +2,7 @@ import { ApiError } from 'corsair/http';
 import { routes } from './endpoints/routes';
 import { inTurn, siteTarget } from './site';
 import type { Problem, Raw, Route, Target } from './transport';
-import { run } from './transport';
+import { before, notSent, run } from './transport';
 
 type Id = keyof typeof routes;
 // Arguments are typed per operation; here they are looked up by name.
@@ -35,11 +35,14 @@ const SAYS: Record<string, string> = {
 const SWITCH =
 	'"Enable AI access" in WordPress under Formidable > Global Settings > MCP';
 
+/** Formidable makes a form first and then its fields, one by one. */
+const halfMade = (id: string, code: Raw) =>
+	id === 'forms.create' && /^frm_.*field/.test(String(code));
+
 // The body of a failed reply can be anything.
 function problem(status: number, body: Raw, id: string): Problem {
 	const { code } = Object(body);
-	// Formidable makes the form first and then its fields, one by one.
-	if (id === 'forms.create' && /^frm_.*field/.test(String(code)))
+	if (halfMade(id, code))
 		return {
 			code,
 			text: 'a field was refused. The form is there already, with the fields before it. Find it with forms.list, then add the others or delete it',
@@ -299,17 +302,26 @@ function tidy(id: Id, reply: Raw, args: Args): Raw {
 export async function send(resolved: string, id: Id, args: Args): Promise<Raw> {
 	const { siteUrl, username, key } = JSON.parse(resolved);
 	const target = siteTarget(siteUrl, username, key);
-	const fail = (text: string) => new Error(`Formidable Forms ${id}: ${text}.`);
+	const fail = (text: string) => notSent(`Formidable Forms ${id}: ${text}.`);
 	const ask = async (ability: Id, input: Args) => {
 		const call = wrapped(routes[ability], input);
-		let missing = false;
+		let code: Raw;
 		try {
 			return await run(id, call.route, target, call.args, (status, body) => {
-				missing = Object(body).code === 'rest_ability_not_found';
+				code = Object(body).code;
 				return problem(status, body, id);
 			});
 		} catch (error) {
-			throw missing ? fail(await whyMissing(id, target)) : error;
+			// The form is there already. A status would say that nothing ran.
+			if (halfMade(id, code)) throw new Error(Object(error).message);
+			if (code !== 'rest_ability_not_found') throw error;
+			const why = await whyMissing(id, target).catch((reason) => {
+				// A wrong password shows only here. When it stays unknown, the first refusal has to do.
+				throw reason instanceof ApiError && reason.status < 500
+					? reason
+					: error;
+			});
+			throw fail(why);
 		}
 	};
 	const offers = async (ability: string, input: string) => {
@@ -325,11 +337,14 @@ export async function send(resolved: string, id: Id, args: Args): Promise<Raw> {
 			Object.hasOwn(Object(Object(found.input_schema).properties), input)
 		);
 	};
+	const ready = async () =>
+		(await PREPARE[id]?.(args, { ask, offers, fail })) ?? args;
+	const reads = routes[id].riskLevel === 'read';
 	const work = async () => {
-		const input = (await PREPARE[id]?.(args, { ask, offers, fail })) ?? args;
+		const input = await (reads ? ready() : before(ready));
 		return tidy(id, await ask(id, input), args);
 	};
-	if (routes[id].riskLevel === 'read') return work();
+	if (reads) return work();
 	// Formidable reads a form, a field, an action or a style, changes it and saves it whole. Two at once undo each other.
 	return inTurn(JSON.stringify([target.base, id.split('.')[0]]), work);
 }

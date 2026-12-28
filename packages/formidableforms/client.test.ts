@@ -42,6 +42,12 @@ const fails = (id: Id, args: object) =>
 		() => 'no failure',
 		(error: Error) => error.message,
 	);
+/** What kind of error it is: a status says that nothing ran, so an approval is given back. */
+const status = (id: Id, args: object) =>
+	call(id, args).then(
+		() => 'no failure',
+		(error: object) => ('status' in error ? error.status : 'none'),
+	);
 const refusal = (status: number, code?: string, message = 'private words') =>
 	Response.json({ code, message, data: { status } }, { status });
 const last = () => ran.at(-1)!;
@@ -514,6 +520,35 @@ it('changes a style only by settings it has', async () => {
 		'no style with this id',
 	);
 	expect(names()).toEqual(['get-style']);
+});
+
+it('gives an error a status only when nothing ran', async () => {
+	const style = [
+		'styles.update',
+		{ id: 48, post_content: { button: '1' } },
+	] as const;
+	for (const [reply, code, words] of [
+		[{ id: 48, post_content: {} }, 400, 'does not have one of these settings'],
+		[() => new Response('busy', { status: 503 }), 400, 'Nothing was changed.'],
+		[
+			() => refusal(401, 'rest_forbidden'),
+			401,
+			'did not accept the credentials',
+		],
+	] as const) {
+		site({ 'get-style': reply, 'update-style': { id: 48 } });
+		expect(await status(...style)).toBe(code);
+		expect(await fails(...style)).toContain(words);
+		expect(names()).not.toContain('update-style');
+	}
+	// This form is there, without the field that was refused.
+	site({ 'create-form': () => refusal(400, 'frm_field_missing_form_select') });
+	expect(await status('forms.create', { name: 'x' })).toBe('none');
+	site({ 'create-form': () => refusal(400, 'ability_invalid_input') });
+	expect(await status('forms.create', { name: 'x' })).toBe(400);
+	// Formidable or what it needs is missing, and nobody can say what.
+	site({ 'get-ai-status': () => new Response('busy', { status: 503 }) });
+	expect(await status('forms.trash', { id: 7 })).toBe(404);
 });
 
 it('gives the preview address of a form as one that opens', async () => {
