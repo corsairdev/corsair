@@ -577,7 +577,7 @@ export const routes = {
 		empty: true,
 		riskLevel: 'destructive',
 		description:
-			'Replace a medication or supplement on the record of a client. Everything you leave out is cleared. The reference has no fields for dosage, form and route here, so they can be cleared too. Look at healthProducts.list first.',
+			'Replace a medication or supplement on the record of a client. Everything you leave out is cleared, so look at healthProducts.list first. A save has no fields for dosage, form, route, dose, time of day and treated conditions and would clear them. So an entry that has one of them is refused: change that one in Practice Better.',
 	},
 	'healthProducts.delete': {
 		method: 'DELETE',
@@ -586,7 +586,7 @@ export const routes = {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
-			'Delete a medication or supplement from the record of a client. To say that they stopped taking it, set endDate with healthProducts.update. Your regulator may require you to keep this record.',
+			'Delete a medication or supplement from the record of a client. To say that they stopped taking it, set endDate with healthProducts.update, or in Practice Better when the entry has a dosage. Your regulator may require you to keep this record.',
 	},
 	'programs.list': {
 		method: 'GET',

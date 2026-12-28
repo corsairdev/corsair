@@ -62,6 +62,8 @@ function doubt(route: Route, raw: unknown) {
 	if (route.riskLevel === 'read') return undefined;
 	if (onlyWords(raw))
 		return 'its reply is only a message, which does not say that it worked';
+	const { id } = Object(raw);
+	if (typeof id === 'string' && !id.trim()) return 'its reply has a blank id';
 	return undefined;
 }
 

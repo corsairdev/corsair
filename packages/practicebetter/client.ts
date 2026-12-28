@@ -74,6 +74,21 @@ const SETTINGS: Partial<Record<Id, string>> = {
 	'consultants.updateProtocolSettings': 'protocolSettings',
 	'consultants.updateWebAnalytics': 'webAnalyticsSettings',
 };
+/** Whether a value says anything. One that was never filled in can come as 0, "unknown" or an empty record. */
+// Replies hold any shape here.
+const says = (value: unknown): boolean =>
+	typeof value === 'object'
+		? Object.values(value ?? {}).some(says)
+		: Boolean(value) && value !== 'unknown';
+/** What a medication or supplement can hold and a save has no field for. */
+const CLINICAL = [
+	'dosage',
+	'form',
+	'route',
+	'dose',
+	'timeOfDay',
+	'conditionsTreated',
+];
 /** Every consultant has these, so without them the profile was not read whole. */
 const ALWAYS_THERE = ['availabilitySettings', 'bookingSettings'];
 
@@ -153,6 +168,24 @@ async function whole(resolved: string, id: Id, args: Loose): Promise<Loose> {
 				]),
 				...given(args),
 			};
+		}
+		case 'healthProducts.update': {
+			const { medicationProducts, supplementProducts } = await read(
+				'healthProducts.list',
+				{ recordId },
+				z.looseObject({}),
+			);
+			const entry = [medicationProducts, supplementProducts]
+				.flat()
+				.find((product) => String(Object(product).id) === String(args.id));
+			if (!entry) throw unread();
+			const lost = CLINICAL.filter((name) => says(Object(entry)[name]));
+			if (lost.length)
+				throw notSent(
+					id,
+					`This entry has values that a save would clear: ${lost.join(', ')}. Nothing was changed. Change it in Practice Better.`,
+				);
+			return args;
 		}
 		case 'bodyMeasurements.update':
 		case 'bloodMeasurements.update': {

@@ -592,3 +592,60 @@ test('an update reads what is there like any other reply, and takes ids as numbe
 	).rejects.toThrow('Nothing was changed.');
 	expect(changes()).toHaveLength(0);
 });
+
+test('a medication never loses a value that a save cannot carry', async () => {
+	const change = {
+		recordId,
+		object: 'clientmedication' as const,
+		id: 'm1',
+		productName: 'Metformin',
+		frequency: 'daily',
+		startDate: '2026-01-01T00:00:00Z',
+		endDate: '2026-12-01T00:00:00Z',
+	};
+	const has = (list: object) =>
+		serve(
+			{ medicationProducts: [], supplementProducts: [], ...list },
+			() => new Response(null),
+		);
+	for (const [list, words] of [
+		[
+			{
+				medicationProducts: [
+					{ id: 'm1', dosage: '500 mg', route: 'oral', form: null },
+				],
+			},
+			'dosage, route',
+		],
+		[
+			{
+				supplementProducts: [
+					{ id: 'm1', dose: 2, timeOfDay: {}, conditionsTreated: [] },
+				],
+			},
+			'dose',
+		],
+		[{ medicationProducts: [{ id: 'm2' }] }, 'could not be read whole'],
+	] as const) {
+		mock.mockClear();
+		has(list);
+		const failed = connect().healthProducts.update(change);
+		await expect(failed).rejects.toThrow(words);
+		await expect(failed).rejects.toThrow('Nothing was changed.');
+		expect(changes()).toEqual([]);
+	}
+	// Only the lists come back, without the id of a medical history.
+	has({ supplementProducts: [{ id: 'm3', productName: 'Zinc' }] });
+	await expect(
+		connect().healthProducts.list({ recordId }),
+	).resolves.toMatchObject({ supplementProducts: [{ id: 'm3' }] });
+	serve({});
+	await expect(connect().healthProducts.list({ recordId })).rejects.toThrow(
+		'shape',
+	);
+	has({
+		medicationProducts: [{ id: 'm1', dosage: 0, form: 'unknown', route: null }],
+	});
+	await connect().healthProducts.update(change);
+	expect(changes()).toHaveLength(1);
+});

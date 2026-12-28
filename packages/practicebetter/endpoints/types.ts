@@ -4332,6 +4332,31 @@ export interface ClientSupplementReply
 	extends z.infer<typeof clientSupplementReplySchema> {}
 const clientSupplementReply: z.ZodType<ClientSupplementReply> =
 	clientSupplementReplySchema;
+const clientMedicalHistoryReplySchema = z.looseObject({
+	currentHealthConditions: text.nullish(),
+	dateCreated: text.nullish(),
+	dateModified: text.nullish(),
+	diagnosisCodes: z.array(healthInsuranceCodeReply).nullish(),
+	drFirstMedicationProducts: z.array(drFirstMedicationReply).nullish(),
+	drugAllergiesFromExternal: z.array(clientDrugAllergyReply).nullish(),
+	foodEnvironmentalAllergies: text.nullish(),
+	hospitilizations: text.nullish(),
+	id: text.nullish(),
+	maternalIllnesses: text.nullish(),
+	medicationProducts: z.array(clientMedicationReply).nullish(),
+	notes: text.nullish(),
+	paternalIllnesses: text.nullish(),
+	personalIllnesses: text.nullish(),
+	prescriptionMedications: text.nullish(),
+	prescriptionsFromExternal: z.array(clientDrugPrescriptionReply).nullish(),
+	supplementProducts: z.array(clientSupplementReply).nullish(),
+	supplements: text.nullish(),
+	vaccinations: text.nullish(),
+});
+export interface ClientMedicalHistoryReply
+	extends z.infer<typeof clientMedicalHistoryReplySchema> {}
+const clientMedicalHistoryReply: z.ZodType<ClientMedicalHistoryReply> =
+	clientMedicalHistoryReplySchema;
 const courseReplySchema = z.looseObject({
 	clientEnrollmentEnabled: flag.nullish(),
 	consultant: z
@@ -9644,27 +9669,10 @@ export const practicebetterEndpointOutputSchemas = {
 		supplements: text.nullish(),
 		vaccinations: text.nullish(),
 	}),
-	'healthProducts.list': z.looseObject({
-		currentHealthConditions: text.nullish(),
-		dateCreated: text.nullish(),
-		dateModified: text.nullish(),
-		diagnosisCodes: z.array(healthInsuranceCodeReply).nullish(),
-		drFirstMedicationProducts: z.array(drFirstMedicationReply).nullish(),
-		drugAllergiesFromExternal: z.array(clientDrugAllergyReply).nullish(),
-		foodEnvironmentalAllergies: text.nullish(),
-		hospitilizations: text.nullish(),
-		id: text,
-		maternalIllnesses: text.nullish(),
-		medicationProducts: z.array(clientMedicationReply).nullish(),
-		notes: text.nullish(),
-		paternalIllnesses: text.nullish(),
-		personalIllnesses: text.nullish(),
-		prescriptionMedications: text.nullish(),
-		prescriptionsFromExternal: z.array(clientDrugPrescriptionReply).nullish(),
-		supplementProducts: z.array(clientSupplementReply).nullish(),
-		supplements: text.nullish(),
-		vaccinations: text.nullish(),
-	}),
+	'healthProducts.list': clientMedicalHistoryReply.refine(
+		(reply) => 'medicationProducts' in reply || 'supplementProducts' in reply,
+		'The answer holds no list',
+	),
 	'healthProducts.create': newId,
 	'healthProducts.update': z.null(),
 	'healthProducts.delete': z.null(),
