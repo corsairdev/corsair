@@ -104,7 +104,7 @@ describe('lines of a log', () => {
 	});
 	it('cuts a long one, and is quick with an odd one', () => {
 		expect(logLine('x'.repeat(5000))).toHaveLength(2003);
-		const start = performance.now();
+		const before = process.cpuUsage();
 		for (const odd of [
 			'password'.repeat(20_000),
 			'\u001b['.repeat(50_000),
@@ -119,7 +119,7 @@ describe('lines of a log', () => {
 			`a:@${'/'.repeat(200_000)}`,
 		])
 			logLine(odd);
-		expect(performance.now() - start).toBeLessThan(1500);
+		expect(process.cpuUsage(before).user).toBeLessThan(1_500_000);
 	});
 });
 

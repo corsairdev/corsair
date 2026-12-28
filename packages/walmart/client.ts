@@ -105,6 +105,12 @@ export const MAX_RATE_LIMIT_WAIT_MS = 60_000;
 const secretOutputField =
 	/^(?:authDetails|headers|authorization|password|accessToken|access_token|refreshToken|refresh_token|clientSecret|client_secret|downloadUrl|sellerEmail|customerEmailId|phone|trackingURL)$/i;
 
+// Also in JSON inside a text, where backslashes stand before the quotes. The value ends at a
+// quote with as many of them as its first one, not at a quote inside it, or where the text is
+// cut off. A backslash at its end is there more than once.
+const NAMED =
+	/("(?:access_token|clientSecret|client_secret|password|downloadUrl)\\*"\s*:\s*(\\*)")[^]*?(?:(?<!\\)(?:\2\2\\\\)*\2"|(?<!\\)(?!\2)(?=\\*")|$)/gi;
+
 export function protectWalmartOutput(
 	body: unknown,
 	key: string,
@@ -115,10 +121,7 @@ export function protectWalmartOutput(
 	if (typeof body === 'string') {
 		const text =
 			key && /[\p{L}\p{N}]/u.test(key) ? body.split(key).join(REDACTED) : body;
-		return text.replace(
-			/("(?:access_token|clientSecret|client_secret|password|downloadUrl)\\*"\s*:\s*(\\*)")[^"]*"/gi,
-			'$1[REDACTED]$2"',
-		);
+		return text.replace(NAMED, '$1[REDACTED]$2"');
 	}
 	if (Array.isArray(body))
 		return body.map((value) =>

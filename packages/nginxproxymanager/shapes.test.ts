@@ -267,7 +267,7 @@ describe('lines of a log', () => {
 	});
 
 	it('stays fast on long lines', () => {
-		const start = Date.now();
+		const before = process.cpuUsage();
 		for (const text of [
 			'a'.repeat(200_000),
 			'key'.repeat(60_000),
@@ -287,7 +287,7 @@ describe('lines of a log', () => {
 			ownPaths(text);
 			log([text]);
 		}
-		expect(Date.now() - start).toBeLessThan(2000);
+		expect(process.cpuUsage(before).user).toBeLessThan(2_000_000);
 	});
 });
 

@@ -120,23 +120,6 @@ describe('makeFeltRequest client', () => {
 		expect(arrayData[1]?.label).toBe('normal');
 	});
 
-	it.each([
-		[
-			String.raw`{\"user\":\"bob\",\"password\":\"hunter2\"}`,
-			String.raw`{\"user\":\"bob\",\"password\":\"[REDACTED]\"}`,
-		],
-		[
-			String.raw`\"api_key\":\"hunter2\"`,
-			String.raw`\"api_key\":\"[REDACTED]\"`,
-		],
-		[
-			String.raw`{\\\"user\\\":\\\"bob\\\",\\\"password\\\":\\\"hunter2\\\"}`,
-			String.raw`{\\\"user\\\":\\\"bob\\\",\\\"password\\\":\\\"[REDACTED]\\\"}`,
-		],
-	])('sanitizeErrorMessage redacts JSON inside a text: %s', (raw, shown) => {
-		expect(sanitizeErrorMessage(raw)).toBe(shown);
-	});
-
 	it('passes core ApiError through with credential fields redacted and the sent body dropped', async () => {
 		const rawError = new ApiError(
 			{
@@ -419,4 +402,52 @@ describe('makeFeltRequest paths and timeouts', () => {
 		expect(mockRequest.mock.calls[0]?.[0].TIMEOUT).toBe(70_000);
 		expect(mockRequest.mock.calls[1]?.[0].TIMEOUT).toBeUndefined();
 	});
+});
+
+/** JSON as it stands inside a text, and inside a text in that one. */
+const inside = (text: string, times: number): string =>
+	times ? inside(JSON.stringify(text).slice(1, -1), times - 1) : text;
+const outside = (text: string, times: number): string =>
+	times ? outside(JSON.parse(`"${text}"`), times - 1) : text;
+const hide = (text: string) => sanitizeErrorMessage(text);
+
+describe.each([0, 1, 2])('JSON escaped %i times', (times) => {
+	it.each([
+		'open sesame',
+		'prefix,SecretTail9',
+		'a"SECRETTAIL',
+		"a'SECRETTAIL",
+		'ends\\',
+		'',
+		'[REDACTED]',
+	])('hides all of the password %j and nothing else', (password) => {
+		const record = { user: 'bob', password, id: 1 };
+		const shown = hide(inside(JSON.stringify(record), times));
+		expect(JSON.parse(outside(shown, times))).toEqual({
+			...record,
+			password: '[REDACTED]',
+		});
+		expect(hide(shown)).toBe(shown);
+	});
+});
+
+describe.each([0, 1, 2])(
+	'a known password in JSON escaped %i times',
+	(times) => {
+		it.each(['open sesame', 'prefix,SecretTail9'])(
+			'goes whole: %s',
+			(secret) => {
+				const text = inside(`{"log":"no password=${secret}"}`, times);
+				expect(sanitizeErrorMessage(text, ['open', secret])).toBe(
+					inside('{"log":"no password=[REDACTED]"}', times),
+				);
+			},
+		);
+	},
+);
+
+it('hides a known password with a space in an address', () => {
+	expect(sanitizeErrorMessage('no /open%20sesame/1', 'open sesame')).toBe(
+		'no /[REDACTED]/1',
+	);
 });

@@ -214,18 +214,6 @@ describe('redaction helpers', () => {
 
 	it.each([
 		[
-			String.raw`{\"user\":\"bob\",\"password\":\"hunter2\"}`,
-			String.raw`{\"user\":\"bob\",\"password\":\"[redacted]\"}`,
-		],
-		[
-			String.raw`\"api_key\":\"hunter2\"`,
-			String.raw`\"api_key\":\"[redacted]\"`,
-		],
-		[
-			String.raw`{\\\"user\\\":\\\"bob\\\",\\\"password\\\":\\\"hunter2\\\"}`,
-			String.raw`{\\\"user\\\":\\\"bob\\\",\\\"password\\\":\\\"[redacted]\\\"}`,
-		],
-		[
 			String.raw`{\"authorization\":\"Bearer hunter2\"}`,
 			String.raw`{\"authorization\":\"Bearer [redacted]\"}`,
 		],
@@ -233,8 +221,24 @@ describe('redaction helpers', () => {
 			String.raw`{\"authorization\":\"hunter2\"}`,
 			String.raw`{\"authorization\":\"[redacted]\"}`,
 		],
-	])('redacts a value in JSON inside a text: %s', (message, shown) => {
+		[
+			String.raw`{\"authorization\":\"Bearer [redacted]\"}`,
+			String.raw`{\"authorization\":\"Bearer [redacted]\"}`,
+		],
+		['authorization: Bearer [redacted]', 'authorization: Bearer [redacted]'],
+		['authorization: [redacted]', 'authorization: [redacted]'],
+		['token=[redacted]', 'token=[redacted]'],
+	])('shows %s as %s', (message, shown) => {
 		expect(redactCredentials({ message })).toEqual({ message: shown });
+	});
+
+	it('redacts a known value whole, also when another one begins it', () => {
+		expect(
+			redactCredentials(String.raw`{\"password\":\"hunter2\"}`, 'hunter2'),
+		).toBe(String.raw`{\"password\":\"[redacted]\"}`);
+		expect(redactCredentials('not open sesame', ['open', 'open sesame'])).toBe(
+			'not [redacted]',
+		);
 	});
 
 	it('redacts in-place on ApiError without replacing the instance', () => {
@@ -325,5 +329,32 @@ describe('real-transport rate-limiting with Retry-After', () => {
 			headersRetryAfterMs: 4000,
 			retryStrategy: 'exponential_backoff',
 		});
+	});
+});
+
+/** JSON as it stands inside a text, and inside a text in that one. */
+const inside = (text: string, times: number): string =>
+	times ? inside(JSON.stringify(text).slice(1, -1), times - 1) : text;
+const outside = (text: string, times: number): string =>
+	times ? outside(JSON.parse(`"${text}"`), times - 1) : text;
+const hide = (text: string) => String(redactCredentials(text));
+
+describe.each([0, 1, 2])('JSON escaped %i times', (times) => {
+	it.each([
+		'open sesame',
+		'prefix,SecretTail9',
+		'a"SECRETTAIL',
+		"a'SECRETTAIL",
+		'ends\\',
+		'',
+		'[redacted]',
+	])('hides all of the password %j and nothing else', (password) => {
+		const record = { user: 'bob', password, id: 1 };
+		const shown = hide(inside(JSON.stringify(record), times));
+		expect(JSON.parse(outside(shown, times))).toEqual({
+			...record,
+			password: '[redacted]',
+		});
+		expect(hide(shown)).toBe(shown);
 	});
 });

@@ -433,13 +433,10 @@ describe('provider error text', () => {
 		);
 	});
 
-	it.each([
-		String.raw`{\"user\":\"bob\",\"password\":\"hunter2\"}`,
-		String.raw`\"api_key\":\"hunter2\"`,
-		String.raw`{\\\"user\\\":\\\"bob\\\",\\\"password\\\":\\\"hunter2\\\"}`,
-	])('redacts a value in JSON inside a text: %s', (text) => {
-		expect(redactProviderText(text)).not.toContain('hunter2');
-		expect(redactProviderText(text)).toContain('[redacted]');
+	it('redacts what stands behind the scheme of an authorization', () => {
+		expect(redactProviderText('Authorization: Bearer abc.def failed')).toBe(
+			'Authorization [redacted] failed',
+		);
 	});
 
 	it('redacts many URL starts without a query in linear time', () => {
@@ -547,5 +544,30 @@ describe('tryGetStoredKey', () => {
 				throw new Error('decryption failed');
 			}),
 		).rejects.toThrow('decryption failed');
+	});
+});
+
+/** JSON as it stands inside a text, and inside a text in that one. */
+const inside = (text: string, times: number): string =>
+	times ? inside(JSON.stringify(text).slice(1, -1), times - 1) : text;
+
+describe.each([0, 1, 2])('JSON escaped %i times', (times) => {
+	it.each([
+		'open sesame',
+		'prefix,SecretTail9',
+		'a"SECRETTAIL',
+		"a'SECRETTAIL",
+		'ends\\',
+		'',
+		'[redacted]',
+	])('hides all of the password %j up to the next space', (password) => {
+		const [start, end] = ['{"user":"bob","password', ', "id":1}'];
+		const shown = redactProviderText(
+			inside(`${start}":${JSON.stringify(password)}${end}`, times),
+		);
+		expect(shown).toBe(
+			`${inside(start, times)} [redacted]${inside(' "id":1}', times)}`,
+		);
+		expect(redactProviderText(shown)).toBe(shown);
 	});
 });

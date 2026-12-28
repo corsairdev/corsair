@@ -412,9 +412,9 @@ describe('tasks, numbers and logs', () => {
 			'[hidden]',
 			'after',
 		]);
-		const start = performance.now();
+		const before = process.cpuUsage();
 		expect(line('key'.repeat(200_000)).length).toBeLessThan(2100);
-		expect(performance.now() - start).toBeLessThan(500);
+		expect(process.cpuUsage(before).user).toBeLessThan(500_000);
 	});
 	it('hides a key also when the lines begin or end in the middle of it', () => {
 		const part =

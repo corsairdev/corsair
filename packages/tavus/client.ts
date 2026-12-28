@@ -104,9 +104,16 @@ function refuseHidden(value: unknown, name = ''): void {
 			'A value holds [hidden] or ***, which stands for something the reply left out. Nothing was sent. Give the real value or leave the field out.',
 		);
 }
-// A value behind the name of a secret, in quotes or without.
-const NAMED =
-	/((?:key|secret|token|password|passwd|credentials?|authorization|signature|sig|session[-_ ]?id)[\\"']*(?: (?:provided|given|value|is))?\s*[=:]\s*)(\\*"[^"]*"?|\\*'[^']*'?|(?:(?:Basic|Bearer|Digest|Token)\s+)?[^\s"']*[^\s"',;])/gi;
+// A value in quotes, also in JSON inside a text, where backslashes stand before its quotes.
+// It ends at a quote with as many of them as the first one, not at a quote inside it,
+// or where the text is cut off. A backslash at its end is there more than once.
+const QUOTED = String.raw`(?<b>\\*)(?<q>["'])[^]*?(?:(?<!\\)(?:(?:\k<b>){2}\\\\)*\k<b>\k<q>|(?<!\\)(?!\k<b>)(?=\\*\k<q>)|$)`;
+// A value behind the name of a secret, in quotes or without. Letters right behind the last
+// quote belong to it too, as in 'pa'ss'.
+const NAMED = new RegExp(
+	String.raw`((?:key|secret|token|password|passwd|credentials?|authorization|signature|sig|session[-_ ]?id)[\\"']*(?: (?:provided|given|value|is))?\s*[=:]\s*)(${QUOTED}(?:\\*[^\s,;:)}\]"'\\][^\s"',;]*)?|\[hidden\](?=[\s"',;)}\]\\]|$)|(?:(?:Basic|Bearer|Digest|Token)\s+)?(?:[^\s"',;\\]|[,;]+(?=\\*[^\s"',;\\])|\\+(?!["'\\]))+)`,
+	'gi',
+);
 /** Words that say what is wrong with a key and are none themselves. */
 const STATE =
 	/^[\\"']*(expired|invalid|missing|required|revoked|rejected|denied|unknown|not|no|none|null)[\\"'.,;)}\]]*$/i;
@@ -116,7 +123,7 @@ const told = (text: string) =>
 		.slice(0, 500)
 		.replace(/\b[a-z][a-z0-9+.-]*:\/\/[^\s"'<>]+/gi, address)
 		.replace(/(cookie[\\"']*\s*[=:]\s*).+/gi, `$1${HIDDEN}`)
-		.replace(/\b(Bearer )[^\s"']+/gi, `$1${HIDDEN}`)
+		.replace(/\b(Bearer )(?:[^\s"'\\]|\\+(?!["'\\]))+/gi, `$1${HIDDEN}`)
 		.replace(NAMED, (part, name, value) =>
 			STATE.test(value) ? part : name + HIDDEN,
 		)

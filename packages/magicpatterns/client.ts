@@ -138,8 +138,14 @@ function redactUrlQuery(chunk: string): string {
 // labels), so a long chunk with an `@` costs at most 64 steps per position.
 const EMAIL =
 	/[A-Za-z0-9._%+-]{1,64}@[A-Za-z0-9-]{1,63}(?:\.[A-Za-z0-9-]{1,63}){0,8}\.[A-Za-z]{2,63}/g;
-const NAMED_SECRET =
-	/(?<![A-Za-z])(token|key|secret|password|passwd|authorization)(?:\\*["'])?\s*[=:]\s*\S+|(?<![A-Za-z])(bearer|basic)\s+\S+/gi;
+// A value in quotes, also in JSON inside a text, where backslashes stand before its quotes.
+// It ends at a quote with as many of them as the first one, not at a quote inside it,
+// or where the text is cut off. A backslash at its end is there more than once.
+const QUOTED = String.raw`(?<b>\\*)(?<q>["'])[^]*?(?:(?<!\\)(?:(?:\k<b>){2}\\\\)*\k<b>\k<q>|(?<!\\)(?!\k<b>)(?=\\*\k<q>)|$)`;
+const NAMED_SECRET = new RegExp(
+	String.raw`(?<![A-Za-z])(token|key|secret|password|passwd|authorization)(?:\\*["'])?\s*[=:]\s*(?:${QUOTED}\S*|(?:(?:bearer|basic)\s+)?\S+)|(?<![A-Za-z])(bearer|basic)\s+\S+`,
+	'gi',
+);
 const MP_KEY = /(?<![A-Za-z0-9])mp_[A-Za-z0-9_-]{6,}/g;
 // A run of 32+ key characters with a letter and a digit in it; a long
 // snake_case word such as an error code has no digit and is kept.
@@ -192,7 +198,7 @@ export function redactProviderText(
 		})
 		.replace(
 			NAMED_SECRET,
-			(_match, name?: string, scheme?: string) =>
+			(_match, name?: string, _b?: string, _q?: string, scheme?: string) =>
 				`${name ?? scheme} [redacted]`,
 		)
 		.replace(MP_KEY, '[redacted]')

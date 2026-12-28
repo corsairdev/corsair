@@ -385,19 +385,26 @@ async function onList(
 }
 
 const HIDDEN = '<hidden>';
+// A value in quotes, also in JSON inside a text, where backslashes stand before its quotes.
+// It ends at a quote with as many of them as the first one, not at a quote inside it,
+// or where the text is cut off. A backslash at its end is there more than once.
+const QUOTED = String.raw`(?<b>\\*)(?<q>["'])[^]*?(?:(?<!\\)(?:(?:\k<b>){2}\\\\)*\k<b>\k<q>|(?<!\\)(?!\k<b>)(?=\\*\k<q>)|$)`;
+const WORD = String.raw`(?:[^\s&"',;)}\]\\]|\\+(?!["'\\]))+`;
+const NAMED = new RegExp(
+	String.raw`((?:api[-_]?key|token|password|passwd|username|secret)(?:\\*["'])?\s*[=:]\s*)(?:${QUOTED}|${WORD})`,
+	'gi',
+);
+const SHORT = new RegExp(String.raw`(\b(?:pw|user|pass)=)${WORD}`, 'gi');
 /** Logs hold addresses with keys in them, and those of TV providers with logins. */
 const masked = (text: string) =>
 	text
-		.replace(/([a-z][a-z\d+.-]*:\/\/)[^\s/@"']+@/gi, `$1${HIDDEN}@`)
+		.replace(/([a-z][a-z\d+.-]{0,30}:\/\/)[^\s/@"']+@/gi, `$1${HIDDEN}@`)
 		.replace(
 			/\/(live|movie|series|timeshift)\/[^/\s"']+\/[^/\s"']+\//gi,
 			`/$1/${HIDDEN}/${HIDDEN}/`,
 		)
-		.replace(
-			/((?:api[-_]?key|token|password|passwd|username|secret)(?:\\*["'])?\s*[=:]\s*(?:(\\*)["'])?)(?!<hidden>)[^\s&"',;)}\]]+/gi,
-			`$1${HIDDEN}$2`,
-		)
-		.replace(/(\b(?:pw|user|pass)=)[^\s&"',;)}\]]+/gi, `$1${HIDDEN}`);
+		.replace(NAMED, `$1$<b>$<q>${HIDDEN}$<b>$<q>`)
+		.replace(SHORT, `$1${HIDDEN}`);
 
 /** The server says done even when nobody listens, so the player is looked up first. */
 async function listening(

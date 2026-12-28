@@ -183,23 +183,42 @@ describe('PayPal Point of Sale contract', () => {
 	});
 });
 
-it.each([
-	[
-		String.raw`{\"user\":\"bob\",\"password\":\"hunter2\"}`,
-		String.raw`{\"user\":\"bob\",\"password\":\"[REDACTED]\"}`,
-	],
-	[
-		String.raw`{\\\"user\\\":\\\"bob\\\",\\\"password\\\":\\\"hunter2\\\"}`,
-		String.raw`{\\\"user\\\":\\\"bob\\\",\\\"password\\\":\\\"[REDACTED]\\\"}`,
-	],
-])('keeps a password out of JSON inside a text: %s', async (body, shown) => {
+/** JSON as it stands inside a text, and inside a text in that one. */
+const inside = (text: string, times: number): string =>
+	times ? inside(JSON.stringify(text).slice(1, -1), times - 1) : text;
+const outside = (text: string, times: number): string =>
+	times ? outside(JSON.parse(`"${text}"`), times - 1) : text;
+/** With a word in front, because JSON alone comes back as a record. */
+async function hide(body: string) {
 	jest
 		.spyOn(globalThis, 'fetch')
-		.mockResolvedValueOnce(new Response(body, { status: 202 }));
+		.mockResolvedValueOnce(new Response(`said ${body}`, { status: 202 }));
 	const c = createCorsair({ plugins: [zettle({ accessToken: mockKey })] });
-	await expect(
-		c.zettle.api.products.update({ productUuid: product, description: null }),
-	).resolves.toMatchObject({ body: shown });
+	const reply = await c.zettle.api.products.update({
+		productUuid: product,
+		description: null,
+	});
+	return String(Object(reply).body).slice(5);
+}
+
+describe.each([0, 1, 2])('JSON escaped %i times', (times) => {
+	it.each([
+		'open sesame',
+		'prefix,SecretTail9',
+		'a"SECRETTAIL',
+		"a'SECRETTAIL",
+		'ends\\',
+		'',
+		'[REDACTED]',
+	])('hides all of the password %j and nothing else', async (password) => {
+		const record = { user: 'bob', password, id: 1 };
+		const shown = await hide(inside(JSON.stringify(record), times));
+		expect(JSON.parse(outside(shown, times))).toEqual({
+			...record,
+			password: '[REDACTED]',
+		});
+		expect(await hide(shown)).toBe(shown);
+	});
 });
 
 it('preserves next-page cursors for product stock and tracking pages', async () => {

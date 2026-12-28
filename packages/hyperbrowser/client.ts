@@ -48,30 +48,36 @@ function extractSensitiveValues(value: unknown): string[] {
 	return secrets;
 }
 
+// A value in quotes, also in JSON inside a text, where backslashes stand before its quotes.
+// It ends at a quote with as many of them as the first one, not at a quote inside it,
+// or where the text is cut off. A backslash at its end is there more than once.
+const OPEN = String.raw`(?<b>\\*)(?<q>["'])`;
+const REST = String.raw`[^]*?(?:(?<!\\)(?:(?:\k<b>){2}\\\\)*\k<b>\k<q>|(?<!\\)(?!\k<b>)(?=\\*\k<q>)|$)`;
+const WORD = String.raw`(?:\[redacted\]|[^"',\s}{\]\\]|\\+(?!["'\\]))+`;
+const SCHEME = String.raw`(?:bearer|basic)\s+`;
+// "Authorization: Bearer <value>": the scheme stays.
+const AUTHORIZATION = new RegExp(
+	String.raw`(authorization(?:\\*["'])?\s*[:=]\s*)(?:${OPEN}(?<scheme>${SCHEME})?${REST}|(?<bare>${SCHEME})?${WORD})`,
+	'gi',
+);
+// Other labels: a leading "Bearer "/"Basic " may be the secret itself or a
+// scheme before it, so both words go.
+const NAMED = new RegExp(
+	String.raw`((?:password|proxyserverpassword|proxypassword|secret|token|apikey|api_key)(?:\\*["'])?\s*[:=]\s*)(?:${OPEN}${REST}|(?:${SCHEME})?${WORD})`,
+	'gi',
+);
+
 function redactSecretsInString(text: string, secrets: string[]): string {
 	let result = text;
-	for (const secret of secrets) {
+	// The longest first, so that one that begins another does not leave its end.
+	for (const secret of [...secrets].sort((a, b) => b.length - a.length)) {
 		if (secret.length > 0) {
 			result = result.split(secret).join('[redacted]');
 		}
 	}
-	// "Authorization: Bearer <value>": redact the value after the scheme, not the scheme.
-	result = result.replace(
-		/(authorization(?:\\*["'])?\s*[:=]\s*(?:(\\*)["'])?(?:bearer|basic)\s+)[^"',\s}{\]]+/gi,
-		'$1[redacted]$2',
-	);
-	// "Authorization: <value>" with no scheme.
-	result = result.replace(
-		/(authorization(?:\\*["'])?\s*[:=]\s*(?!(?:\\*["'])?(?:bearer|basic)\s)(?:(\\*)["'])?)[^"',\s}{\]]+/gi,
-		'$1[redacted]$2',
-	);
-	// Other labels: a leading "Bearer "/"Basic " may be the secret itself or a
-	// scheme before it, so redact both words.
-	result = result.replace(
-		/((?:password|proxyserverpassword|proxypassword|secret|token|apikey|api_key)(?:\\*["'])?\s*[:=]\s*(?:(\\*)["'])?)(?:(?:bearer|basic)\s+)?[^"',\s}{\]]+/gi,
-		'$1[redacted]$2',
-	);
-	return result;
+	return result
+		.replace(AUTHORIZATION, '$1$<b>$<q>$<scheme>$<bare>[redacted]$<b>$<q>')
+		.replace(NAMED, '$1$<b>$<q>[redacted]$<b>$<q>');
 }
 
 // `unknown` because payload data can be any arbitrary JSON structure before schema validation.

@@ -171,6 +171,16 @@ export function parseRetryAfterMs(
 	return seconds * 1000;
 }
 
+// A value in quotes, also in JSON inside a text, where backslashes stand before its quotes.
+// It ends at a quote with as many of them as the first one, not at a quote inside it,
+// or where the text is cut off. A backslash at its end is there more than once.
+const QUOTED = String.raw`(?<b>\\*)(?<q>["'])[^]*?(?:(?<!\\)(?:(?:\k<b>){2}\\\\)*\k<b>\k<q>|(?<!\\)(?!\k<b>)(?=\\*\k<q>)|$)`;
+const BEARER = /Bearer\s+(?:[^\s"',\\]|\\+(?!["'\\]))+/gi;
+const NAMED = new RegExp(
+	String.raw`((?:api[_-]?key|token|secret|password|authorization|access_token|client_secret)(?:\\*["'])?\s*[:=]\s*)(?:${QUOTED}|(?:[^"',\s}\\]|\\+(?!["'\\]))+)`,
+	'gi',
+);
+
 /**
  * Redacts tokens, passwords, and sensitive strings from error messages.
  */
@@ -179,21 +189,16 @@ export function sanitizeErrorMessage(
 	apiKey?: string,
 	knownCredentials: readonly string[] = [],
 ): string {
-	let sanitized = message
-		.replace(/Bearer\s+[^\s"',]+/gi, 'Bearer [REDACTED]')
+	const credentials = [...knownCredentials, ...(apiKey ? [apiKey] : [])];
+
+	// Before the patterns: these end at a space, and would leave the rest of a password.
+	return redactKnownCredentialValues(message, credentials)
+		.replace(BEARER, 'Bearer [REDACTED]')
 		.replace(
 			/eyJ[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+/g,
 			'[REDACTED_JWT]',
 		)
-		.replace(
-			/(["']?(?:api[_-]?key|token|secret|password|authorization|access_token|client_secret)(?:\\*["'])?\s*[:=]\s*(?:(\\*)["'])?)[^"',\s}]+/gi,
-			'$1[REDACTED]$2',
-		);
-
-	const credentials = [...knownCredentials, ...(apiKey ? [apiKey] : [])];
-	sanitized = redactKnownCredentialValues(sanitized, credentials);
-
-	return sanitized;
+		.replace(NAMED, '$1$<b>$<q>[REDACTED]$<b>$<q>');
 }
 
 // `unknown` because caught exceptions in JavaScript have no static type.

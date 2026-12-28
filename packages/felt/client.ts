@@ -86,6 +86,16 @@ export function extractSecretStrings(value: unknown): string[] {
 	return secrets;
 }
 
+// A value in quotes, also in JSON inside a text, where backslashes stand before its quotes.
+// It ends at a quote with as many of them as the first one, not at a quote inside it,
+// or where the text is cut off. A backslash at its end is there more than once.
+const QUOTED = String.raw`(?<b>\\*)(?<q>["'])[^]*?(?:(?<!\\)(?:(?:\k<b>){2}\\\\)*\k<b>\k<q>|(?<!\\)(?!\k<b>)(?=\\*\k<q>)|$)`;
+const BEARER = /Bearer\s+(?:[^\s"',\\]|\\+(?!["'\\]))+/gi;
+const NAMED = new RegExp(
+	String.raw`((?:api[_-]?key|token|secret|password|authorization|access_token|client_secret)(?:\\*["'])?\s*[:=]\s*)(?:${QUOTED}|(?:[^"',\s}\\]|\\+(?!["'\\]))+)`,
+	'gi',
+);
+
 /**
  * Redacts tokens, passwords, and sensitive strings from error messages.
  */
@@ -93,17 +103,6 @@ export function sanitizeErrorMessage(
 	message: string,
 	secrets?: string | (string | undefined)[],
 ): string {
-	let sanitized = message
-		.replace(/Bearer\s+[^\s"',]+/gi, 'Bearer [REDACTED]')
-		.replace(
-			/eyJ[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+/g,
-			'[REDACTED_JWT]',
-		)
-		.replace(
-			/(["']?(?:api[_-]?key|token|secret|password|authorization|access_token|client_secret)(?:\\*["'])?\s*[:=]\s*(?:(\\*)["'])?)[^"',\s}]+/gi,
-			'$1[REDACTED]$2',
-		);
-
 	const secretList: string[] = [];
 	if (typeof secrets === 'string') {
 		if (secrets.length > 0) {
@@ -120,6 +119,8 @@ export function sanitizeErrorMessage(
 	// Longest secrets first so longer passwords/tokens are redacted before substrings
 	secretList.sort((a, b) => b.length - a.length);
 
+	// Before the patterns: these end at a space, and would leave the rest of a password.
+	let sanitized = message;
 	for (const secret of secretList) {
 		sanitized = sanitized.split(secret).join('[REDACTED]');
 		const encoded = encodeURIComponent(secret);
@@ -128,7 +129,13 @@ export function sanitizeErrorMessage(
 		}
 	}
 
-	return sanitized;
+	return sanitized
+		.replace(BEARER, 'Bearer [REDACTED]')
+		.replace(
+			/eyJ[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+/g,
+			'[REDACTED_JWT]',
+		)
+		.replace(NAMED, '$1$<b>$<q>[REDACTED]$<b>$<q>');
 }
 
 /**

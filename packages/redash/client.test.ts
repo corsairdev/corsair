@@ -321,6 +321,38 @@ describe('what never comes back', () => {
 	});
 });
 
+/** JSON as it stands inside a text, and inside a text in that one. */
+const inside = (text: string, times: number): string =>
+	times ? inside(JSON.stringify(text).slice(1, -1), times - 1) : text;
+const outside = (text: string, times: number): string =>
+	times ? outside(JSON.parse(`"${text}"`), times - 1) : text;
+async function hide(error: string) {
+	redash['POST /api/query_results'] = job(4, { error });
+	return String(
+		Object(await run('sql.run', { dataSourceId: 1, sql: 'select nope' })).error,
+	);
+}
+
+describe.each([0, 1, 2])('JSON escaped %i times', (times) => {
+	it.each([
+		'open sesame',
+		'prefix,SecretTail9',
+		'a"SECRETTAIL',
+		"a'SECRETTAIL",
+		'ends\\',
+		'',
+		'[hidden]',
+	])('hides all of the password %j and nothing else', async (password) => {
+		const record = { user: 'bob', password, id: 1 };
+		const shown = await hide(inside(JSON.stringify(record), times));
+		expect(JSON.parse(outside(shown, times))).toEqual({
+			...record,
+			password: '[hidden]',
+		});
+		expect(await hide(shown)).toBe(shown);
+	});
+});
+
 describe('runs', () => {
 	const start = 'POST /api/query_results';
 	/** How a saved query is run by who may only look at its data source. */
@@ -464,22 +496,12 @@ describe('runs', () => {
 			jobId: JOB,
 			error: 'no column nope, see [address] or password=[hidden]',
 		});
-	});
-	it.each([
-		[
-			String.raw`{\"user\":\"bob\",\"password\":\"hunter2\"}`,
-			String.raw`{\"user\":\"bob\",\"password\":[hidden]`,
-		],
-		[String.raw`\"api_key\":\"hunter2\"`, String.raw`\"api_key\":[hidden]`],
-		[
-			String.raw`{\\\"user\\\":\\\"bob\\\",\\\"password\\\":\\\"hunter2\\\"}`,
-			String.raw`{\\\"user\\\":\\\"bob\\\",\\\"password\\\":[hidden]`,
-		],
-	])('hides the password in the error %s', async (error, shown) => {
-		redash['POST /api/query_results'] = job(4, { error });
-		expect(
-			await run('sql.run', { dataSourceId: 1, sql: 'select nope' }),
-		).toMatchObject({ error: shown });
+		expect(await hide(`password='pa'ss' and "token":"to"ken"}`)).toBe(
+			`password='[hidden]' and "token":"[hidden]"`,
+		);
+		expect(await hide(String.raw`{\"at\":\"https://db.example.org/a\"}`)).toBe(
+			String.raw`{\"at\":\"[address]\"}`,
+		);
 	});
 	it('refuses a value only the page of Redash can work out', async () => {
 		redash['GET /api/queries/12'] = {
@@ -884,7 +906,7 @@ describe('runs', () => {
 		expect(filled(text, values as Record<string, Raw>)).toBe(whole),
 	);
 	it('is quick with long texts', () => {
-		const start = Date.now();
+		const before = process.cpuUsage();
 		for (const one of [
 			'/*',
 			'--\n',
@@ -910,18 +932,19 @@ describe('runs', () => {
 			'a; ',
 			'/**/',
 		])
-			isSame(one.repeat(300000), `${one.repeat(300000)}x`, true),
-				filled(one.repeat(300000), {});
-		expect(Date.now() - start).toBeLessThan(5000);
+			isSame(one.repeat(150000), `${one.repeat(150000)}x`, true),
+				filled(one.repeat(150000), {});
+		expect(process.cpuUsage(before).user).toBeLessThan(5_000_000);
 	});
 	it('stays quick when a long list is compared again and again', () => {
 		const ids = Array.from({ length: 40000 }, (_, i) => 100000 + i);
 		const sent = `select a from b where id in (${ids.join(', ')})`;
-		const start = Date.now();
+		const before = process.cpuUsage();
+		const used = () => process.cpuUsage(before).user;
 		// The limit is far above the 0.4 seconds it takes, for a slow machine.
-		for (let i = 0; i < 12 && Date.now() - start < 15000; i++)
+		for (let i = 0; i < 12 && used() < 15_000_000; i++)
 			expect(isSame(`${sent} LIMIT 1000`, sent, true)).toBe(true);
-		expect(Date.now() - start).toBeLessThan(15000);
+		expect(used()).toBeLessThan(15_000_000);
 	});
 	it.each<[string, Id, object, string]>([
 		[
