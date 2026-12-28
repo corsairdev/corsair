@@ -90,7 +90,7 @@ export const routes = {
 		empty: true,
 		riskLevel: 'write',
 		description:
-			'Replace the whole text of a note. The old text is saved as a revision first, so revisions.restore brings it back, up to 25 MB; when Trilium is set to keep none, this is refused. On a shared note the new text is public at once.',
+			'Replace the whole text of a note. The old text is saved as a revision first; when Trilium is set to keep none, this is refused. revisions.restore brings back one of up to 25 MB, but no drawing, and no text that links to a file the note no longer has. On a shared note the new text is public at once.',
 	},
 	'notes.appendContent': {
 		method: 'PUT',
