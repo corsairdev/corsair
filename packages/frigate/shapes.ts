@@ -38,6 +38,7 @@ const HIDDEN = '[hidden]';
 const NAMED =
 	/(?:pass(?:word|wd|phrase|code)?|pwd|secret|token|api[_-]?key|access[_-]?key|private[_-]?key|credentials?|authorization|cookie)[\w-]{0,40}["']?\s{0,3}[:=]/i;
 const BEARER = /\b(?:bearer|basic|digest)\s/i;
+const EMAIL = /[\w.+-]{1,64}@(?:[a-z\d-]{1,63}\.){1,8}[a-z]{2,24}\b/gi;
 const MOST = 2000;
 
 /** Hides the login and the values after a ? in an address, also in one that is not written well. */
@@ -48,9 +49,9 @@ function bare(word: string) {
 	if (at > 0 && text.slice(0, at).includes(':'))
 		text = `${start >= 0 && start < at ? text.slice(0, start + 3) : ''}${HIDDEN}${text.slice(at)}`;
 	const values = text.indexOf('?');
-	return values >= 0 && values < text.length - 1
-		? `${text.slice(0, values + 1)}${HIDDEN}`
-		: text;
+	if (values >= 0 && values < text.length - 1)
+		text = `${text.slice(0, values + 1)}${HIDDEN}`;
+	return text.replace(EMAIL, HIDDEN);
 }
 
 /**

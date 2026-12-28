@@ -1283,7 +1283,7 @@ export const frigateEndpointOutputSchemas = {
 				in_progress: flag.nullish(),
 				reviewed: flag.nullish(),
 				labels: z.array(text).nullish(),
-				sub_labels: z.array(text).nullish(),
+				sub_labels: z.array(open).nullish(),
 				zones: z.array(text).nullish(),
 				sounds: z.array(open).nullish(),
 				event_ids: z.array(text).nullish(),
@@ -1325,7 +1325,7 @@ export const frigateEndpointOutputSchemas = {
 					in_progress: flag.nullish(),
 					reviewed: flag.nullish(),
 					labels: z.array(text).nullish(),
-					sub_labels: z.array(text).nullish(),
+					sub_labels: z.array(open).nullish(),
 					zones: z.array(text).nullish(),
 					sounds: z.array(open).nullish(),
 					event_ids: z.array(text).nullish(),
@@ -1647,7 +1647,6 @@ export const frigateEndpointOutputSchemas = {
 							kept: flag.nullish(),
 							end_time: text.nullish(),
 							description: text.nullish(),
-							sub_label: text.nullish(),
 						}),
 					)
 					.nullish(),
@@ -1706,7 +1705,6 @@ export const frigateEndpointOutputSchemas = {
 		has_clip: flag.nullish(),
 		has_snapshot: flag.nullish(),
 		kept: flag.nullish(),
-		description: text.nullish(),
 	}),
 	'events.keep': z.looseObject({
 		event_id: text.nullish(),
@@ -1726,7 +1724,6 @@ export const frigateEndpointOutputSchemas = {
 		has_snapshot: flag.nullish(),
 		kept: flag.nullish(),
 		changed: flag,
-		description: text.nullish(),
 	}),
 	'events.unkeep': z.looseObject({
 		event_id: text.nullish(),
@@ -1746,7 +1743,6 @@ export const frigateEndpointOutputSchemas = {
 		has_snapshot: flag.nullish(),
 		kept: flag.nullish(),
 		changed: flag,
-		description: text.nullish(),
 	}),
 	'events.setSubLabel': z.looseObject({
 		event_id: text.nullish(),
@@ -1768,7 +1764,6 @@ export const frigateEndpointOutputSchemas = {
 		has_snapshot: flag.nullish(),
 		kept: flag.nullish(),
 		changed: flag,
-		description: text.nullish(),
 	}),
 	'events.setPlate': z.looseObject({
 		event_id: text.nullish(),
@@ -1790,7 +1785,6 @@ export const frigateEndpointOutputSchemas = {
 		has_snapshot: flag.nullish(),
 		kept: flag.nullish(),
 		changed: flag,
-		description: text.nullish(),
 	}),
 	'events.setAttributes': z.looseObject({
 		event_id: text.nullish(),
@@ -1810,7 +1804,6 @@ export const frigateEndpointOutputSchemas = {
 		has_snapshot: flag.nullish(),
 		kept: flag.nullish(),
 		changed: flag,
-		description: text.nullish(),
 	}),
 	'events.setDescription': z.looseObject({
 		event_id: text.nullish(),

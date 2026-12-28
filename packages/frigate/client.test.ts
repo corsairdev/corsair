@@ -46,11 +46,11 @@ const run = async (id: Id, args: object = {}) => {
 	expect(outputs[id].safeParse(result).error).toBeUndefined();
 	return result;
 };
-const failure = async (
+const thrown = async (
 	id: Id,
 	args: object = {},
 	as = options,
-): Promise<string> =>
+): Promise<Error & { status?: number; body?: Loose }> =>
 	send(as, id, inputs[id].parse(args)).then(
 		() => {
 			throw new Error('The call was expected to fail');
@@ -58,15 +58,26 @@ const failure = async (
 		(reason) => {
 			// Whoever shows only the body of an error shows our words too.
 			expect(reason.message).toContain(reason.body.message);
-			return reason.message;
+			return reason;
 		},
 	);
-/** Refused before anything was changed. */
+const failure = async (id: Id, args: object = {}, as = options) =>
+	(await thrown(id, args, as)).message;
+/** Refused before anything was changed, and the error says so. */
 const refused = async (id: Id, args: object, why: string) => {
-	const message = await failure(id, args);
-	expect(message).toContain(why);
-	expect(message).toContain('Nothing was changed');
+	const reason = await thrown(id, args);
+	expect(reason.message).toContain(why);
+	expect(reason.message).toContain('Nothing was changed');
+	expect(reason.status).toBe(400);
 	expect(wrote()).toEqual([]);
+};
+/** Something was changed, so the error has no status that says otherwise. */
+const unclear = async (id: Id, args: object, why: string) => {
+	const reason = await thrown(id, args);
+	expect(reason.message).toContain(why);
+	expect(reason.message).toContain('Check the outcome before retrying');
+	expect(reason.status).toBeUndefined();
+	expect(wrote()).not.toEqual([]);
 };
 const taken = (id: Id, args: object) => inputs[id].safeParse(args).success;
 const sign = (exp: number) =>
@@ -637,22 +648,31 @@ describe('cameras', () => {
 	});
 	it('says what went through before a failure', async () => {
 		changes['PUT /camera/front_door/set/recordings'] = () => no(500, 'x');
-		const message = await failure('cameras.updateSettings', {
+		await unclear(
+			'cameras.updateSettings',
+			{ camera: 'front_door', detect: false, recordings: false },
+			'this was accepted, but only for detect. Then recordings failed: the server had a fault. Check the outcome before retrying.',
+		);
+		state['/config'].cameras.front_door.detect.enabled = true;
+		changes['PUT /camera/front_door/set/recordings'] = () => no(403, 'x');
+		await unclear(
+			'cameras.updateSettings',
+			{ camera: 'front_door', detect: false, recordings: false },
+			'only for detect. Then recordings failed: the role of this user does not allow it',
+		);
+		calls = [];
+		const refusal = await thrown('cameras.updateSettings', {
 			camera: 'front_door',
-			detect: false,
 			recordings: false,
 		});
-		expect(message).toContain('Before that, detect went through');
+		expect(refusal.status).toBe(403);
 	});
 	it('does not take a change for done that does not show', async () => {
 		changes['PUT /camera/front_door/set/detect'] = () => YES;
-		expect(
-			await failure('cameras.updateSettings', {
-				camera: 'front_door',
-				detect: false,
-			}),
-		).toContain(
-			'it shows other values than those sent. Check the outcome before retrying',
+		await unclear(
+			'cameras.updateSettings',
+			{ camera: 'front_door', detect: false },
+			'it shows other values than those sent',
 		);
 		changes['PUT /camera/front_door/set/detect'] = () => ({
 			success: false,
@@ -751,28 +771,19 @@ describe('cameras', () => {
 });
 
 describe('detections', () => {
-	it('says so when the new values cannot be read, and keeps the kind of the error', async () => {
-		for (const [answer, status] of [
-			[401, 401],
-			[404, 404],
-			[503, 409],
-		] as const) {
+	it('says so when the new values cannot be read', async () => {
+		for (const answer of [401, 403, 404, 429, 503]) {
 			state[`/events/${E1}`] = event(E1);
 			changes[`GET /events/${E1}`] = () => undefined;
 			changes[`POST /events/${E1}/retain`] = () => {
 				changes[`GET /events/${E1}`] = () => no(answer, 'x');
 				return YES;
 			};
-			const error: Loose = await send(options, 'events.keep', {
-				event_id: E1,
-			}).catch((reason: Loose) => reason);
-			expect(error).toMatchObject({
-				status,
-				body: {
-					message:
-						'this was accepted, but the new values could not be read. Check the outcome before retrying.',
-				},
-			});
+			await unclear(
+				'events.keep',
+				{ event_id: E1 },
+				'this was accepted, but the new values could not be read: ',
+			);
 		}
 	});
 	it('sends the filters as Frigate names them', async () => {
@@ -989,13 +1000,11 @@ describe('detections', () => {
 			include_recording: true,
 		});
 		changes['POST /events/front_door/doorbell/create'] = () => YES;
-		expect(
-			await failure('events.create', {
-				camera: 'front_door',
-				label: 'doorbell',
-				duration_seconds: 5,
-			}),
-		).toContain('it gave no id. Check the outcome');
+		await unclear(
+			'events.create',
+			{ camera: 'front_door', label: 'doorbell', duration_seconds: 5 },
+			'it gave no id',
+		);
 	});
 	it('tells whether the AI model has written', async () => {
 		expect(
@@ -1033,15 +1042,19 @@ describe('detections', () => {
 			deleted_events: [E1],
 			not_found_events: [E2],
 		});
-		expect(await failure('events.delete', { event_ids: [E1, E2] })).toContain(
-			'not all of them were deleted. Check the outcome',
+		await unclear(
+			'events.delete',
+			{ event_ids: [E1, E2] },
+			'not all of them were deleted',
 		);
 		changes['DELETE /events/'] = () => ({
 			...YES,
 			deleted_events: [E1, E2],
 			not_found_events: [],
 		});
-		expect(await failure('events.delete', { event_ids: [E1, E2] })).toContain(
+		await unclear(
+			'events.delete',
+			{ event_ids: [E1, E2] },
 			'some are still there',
 		);
 	});
@@ -1431,6 +1444,10 @@ describe('users', () => {
 });
 
 describe('the rest', () => {
+	it('gives no list that has holes', async () => {
+		state['/users'].push(null);
+		expect(await failure('users.list')).toContain('the list could not be read');
+	});
 	it('goes back to the settings without a profile with null', async () => {
 		expect(await run('profiles.activate', { profile: 'away' })).toEqual({
 			active: 'away',
@@ -1450,6 +1467,20 @@ describe('the rest', () => {
 			'there is no such profile',
 		);
 		expect(taken('profiles.activate', {})).toBe(false);
+	});
+	it('takes back single changes of a camera also when the profile stays the same', async () => {
+		changes['PUT /camera/*/set/profile'] = () => {
+			state['/config'].cameras.front_door.record.enabled = true;
+			return YES;
+		};
+		state['/config'].cameras.front_door.record.enabled = false;
+		expect(await run('profiles.activate', { profile: null })).toEqual({
+			changed: true,
+		});
+		expect(await run('profiles.activate', { profile: null })).toEqual({
+			changed: false,
+		});
+		expect(wrote()).toHaveLength(2);
 	});
 	it('keeps secrets out of logs', async () => {
 		state['/logs/frigate'] = {

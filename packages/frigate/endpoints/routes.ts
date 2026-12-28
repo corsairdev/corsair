@@ -145,7 +145,7 @@ export const routes = {
 	'reviews.summarize': {
 		method: 'POST',
 		path: '/api/review/summarize/start/{start_time}/end/{end_time}',
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
 			'Has the AI model of the server sum up what happened in a time. What was noted goes to the AI provider that is set up in Frigate, which can cost money.',
 	},
@@ -579,7 +579,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'destructive',
 		description:
-			'Switches all cameras to a profile, or to none. That can switch cameras, recording or alerts off, and it undoes what cameras.updateSettings changed.',
+			'Switches all cameras to a profile, or to none. That can switch cameras, recording or alerts off, and it undoes what cameras.updateSettings changed, also when the profile is the active one already.',
 	},
 	'cameras.getLatestImage': {
 		method: 'GET',

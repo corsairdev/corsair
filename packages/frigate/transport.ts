@@ -72,8 +72,8 @@ export function retryAfter(response: Response) {
 }
 
 /**
- * An error in our own words. The body has them too, because an API error is often shown by its body alone.
- * The status says what to do: 400 nothing was done, 408 and 409 look first, 502 and 504 try again.
+ * A refusal in our own words. The body has them too, because an API error is often shown by its body alone.
+ * A status from 400 to 499 says that nothing was done, so an approval for it can be used again.
  */
 export function fault(
 	id: string,
@@ -97,6 +97,18 @@ export function fault(
 		message,
 		{ retryAfter: wait },
 	);
+}
+
+/**
+ * The request went out, and it is not clear how it ended. There is no status, since one could say that nothing was done.
+ */
+export class FrigateAPIError extends Error {
+	readonly body: { message: string };
+	constructor(id: string, words: string) {
+		super(`Frigate ${id}: ${words}`);
+		this.name = 'FrigateAPIError';
+		this.body = { message: words };
+	}
 }
 
 class TooLarge extends Error {}
@@ -273,12 +285,10 @@ export async function run(
 		});
 	} catch {
 		// The cause can hold the address and headers, so it is not passed on.
-		throw fault(
-			id,
-			route.method,
-			reads ? 504 : 408,
-			`no answer from the server.${warning}`,
-		);
+		const words = `no answer from the server.${warning}`;
+		throw reads
+			? fault(id, route.method, 504, words)
+			: new FrigateAPIError(id, words);
 	}
 	const { status } = response;
 	// The body has passed no schema; only its code and field names are repeated.
@@ -322,26 +332,23 @@ export async function run(
 		bytes = await read(response, (file ? 25 : 25) * MB);
 	} catch (error) {
 		const large = error instanceof TooLarge;
-		throw fault(
-			id,
-			route.method,
-			!reads ? 409 : large ? 413 : 502,
-			`${large ? 'the answer is too large to read' : 'the answer broke off'}.${warning}`,
-		);
+		const words = `${large ? 'the answer is too large to read' : 'the answer broke off'}.${warning}`;
+		throw reads
+			? fault(id, route.method, large ? 413 : 502, words)
+			: new FrigateAPIError(id, words);
 	}
 	const type = response.headers.get('Content-Type')?.split(';')[0]?.trim();
 	// Any reply: a refusal can come with a good status.
 	const checked = (data: Raw) => {
 		if (!refused(route, data)) return data;
 		const { code, fields, text } = explain(data);
-		throw fault(
-			id,
-			route.method,
-			reads ? 400 : 409,
+		const words =
 			`the answer reports an error${code}${text ? `, ${text}` : ''}.` +
-				(fields.length ? ` Check ${fields.join(', ')}.` : '') +
-				warning,
-		);
+			(fields.length ? ` Check ${fields.join(', ')}.` : '') +
+			warning;
+		throw reads
+			? fault(id, route.method, 400, words)
+			: new FrigateAPIError(id, words);
 	};
 	if (file) {
 		// A file has a name; JSON without one can be a refusal.
@@ -363,10 +370,8 @@ export async function run(
 	if (data === undefined)
 		throw reads
 			? fault(id, route.method, 502, 'the answer was not JSON.')
-			: fault(
+			: new FrigateAPIError(
 					id,
-					route.method,
-					409,
 					`this was accepted, but its reply could not be read.${warning}`,
 				);
 	return checked(data);

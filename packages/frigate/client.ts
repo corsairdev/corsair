@@ -27,7 +27,7 @@ import {
 	tidy,
 } from './shapes';
 import type { Problem, Raw, Route, Target } from './transport';
-import { fault, retryAfter, run } from './transport';
+import { FrigateAPIError, fault, retryAfter, run } from './transport';
 import { inTurn } from './turns';
 
 /** Accepts the address as people copy it, and returns it without a trailing slash or the page they were on. */
@@ -288,7 +288,13 @@ export async function send(resolved: string, id: Id, args: Loose) {
 			return once(await tokenFor(id, account));
 		}
 	});
-	const work = async () => tidy(await perform(id, args, tools));
+	const work = async () => {
+		try {
+			return tidy(await perform(id, args, tools));
+		} catch (error) {
+			throw tools.told(error);
+		}
+	};
 	if (routes[id].riskLevel === 'read') return work();
 	return inTurn(
 		about(id, args).map((name) => JSON.stringify([account.base, name])),
@@ -303,7 +309,9 @@ function about(id: Id, args: Loose) {
 	);
 	if (ids.length) return ids.map((one) => `event ${one}`);
 	const group = id.split('.')[0]!;
-	if (group === 'profiles' || group === 'server') return ['cameras'];
+	// An export that begins now would be lost with a restart.
+	if (group === 'server') return ['cameras', 'exports'];
+	if (group === 'profiles') return ['cameras'];
 	return [group === 'cases' ? 'exports' : group];
 }
 
@@ -311,13 +319,41 @@ const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
 /** Calls of one operation, and the checks that several of them need. */
 class Tools {
+	/** Whether something was changed already. From then on, no error may look as if nothing was. */
+	private changed = false;
 	constructor(
 		readonly id: Id,
-		/** Sends the operation itself, or another request for it. The reply is checked by the output schema after `send`. */
-		readonly call: (sent: Loose, route?: Partial<Route>) => Promise<Raw>,
+		private readonly send: (sent: Loose, route: Partial<Route>) => Promise<Raw>,
 	) {}
 
+	/** Sends the operation itself, or another request for it. The reply is checked by the output schema after `send`. */
+	call = async (sent: Loose, route: Partial<Route> = {}) => {
+		const reply = await this.send(sent, route);
+		if ((route.riskLevel ?? routes[this.id].riskLevel) !== 'read')
+			this.changed = true;
+		return reply;
+	};
+
+	/** What comes out of the operation when it fails: a status only while nothing was changed. */
+	told(error: unknown) {
+		if (!this.changed || !(error instanceof ApiError)) return error;
+		return new FrigateAPIError(
+			this.id,
+			`this was accepted, but the new values could not be read: ${this.why(error)}. Check the outcome before retrying.`,
+		);
+	}
+
+	/** The words of an error, to go on with. */
+	why(error: unknown) {
+		return String(record(record(error).body).message).replace(
+			/\.( (Nothing was changed|Check the outcome before retrying)\.)*$/,
+			'',
+		);
+	}
+
+	/** Refuses, or says what is wrong when the change went out already. */
 	stop(why: string): never {
+		if (this.changed) this.unsure(why);
 		const { method, riskLevel } = routes[this.id];
 		throw fault(
 			this.id,
@@ -327,12 +363,10 @@ class Tools {
 		);
 	}
 
-	/** The kind of an error that came after the change can stay, but nobody may send the change again because of it. */
-	unsure(why: string, status = 409): never {
-		throw fault(
+	/** The change went out, and nobody knows how it ended. */
+	unsure(why: string): never {
+		throw new FrigateAPIError(
 			this.id,
-			routes[this.id].method,
-			status,
 			`this was accepted, but ${why}. Check the outcome before retrying.`,
 		);
 	}
@@ -354,7 +388,11 @@ class Tools {
 	/** Reads a list. */
 	async rows(path: string, query: Loose = {}) {
 		const found = await this.read(path, query);
-		if (!Array.isArray(found)) this.stop('the list could not be read');
+		if (
+			!Array.isArray(found) ||
+			found.some((one) => !one || typeof one !== 'object')
+		)
+			this.stop('the list could not be read');
 		return list(found);
 	}
 
@@ -418,23 +456,11 @@ class Tools {
 		times = 12,
 	) {
 		for (let left = times; left; left--) {
-			const now = await this.again(look);
+			const now = await look();
 			if (isSo(now)) return now;
 			if (left > 1) await wait(250);
 		}
 		return undefined;
-	}
-
-	async again<T>(look: () => Promise<T>) {
-		try {
-			return await look();
-		} catch (error) {
-			const { status } = error instanceof ApiError ? error : {};
-			return this.unsure(
-				'the new values could not be read',
-				[401, 403, 404, 429].includes(Number(status)) ? status : 409,
-			);
-		}
 	}
 
 	/** Makes sure that the cameras are there. For one that is not, Frigate gives nothing, or does nothing. */
@@ -772,10 +798,7 @@ async function changeEvent(id: Id, args: Loose, tools: Tools) {
 		(now) => data(now).description !== before,
 		60,
 	);
-	return {
-		...event(after ?? (await tools.again(look))),
-		written: after !== undefined,
-	};
+	return { ...event(after ?? (await look())), written: after !== undefined };
 }
 
 const chunks = (ids: string[], size: number) =>
@@ -1422,13 +1445,9 @@ async function changeCamera(args: Loose, tools: Tools) {
 						: String(value).toUpperCase(),
 			});
 		} catch (error) {
-			if (!sent.length || !(error instanceof ApiError)) throw error;
-			const { message } = record(error.body);
-			throw fault(
-				'cameras.updateSettings',
-				'PUT',
-				error.status,
-				`${message} Before that, ${sent.join(', ')} went through.`,
+			if (!sent.length) throw error;
+			tools.unsure(
+				`only for ${sent.join(', ')}. Then ${name} failed: ${tools.why(error)}`,
 			);
 		}
 		sent.push(name);
@@ -1491,12 +1510,22 @@ async function useProfiles(id: Id, args: Loose, tools: Tools) {
 	const now = await look();
 	if (profile !== null && !now.profiles.some(({ name }) => name === profile))
 		tools.stop('there is no such profile. profiles.list shows them');
-	const { active, changed } = await tools.settle(
-		look,
-		(one) => one.active === profile,
-		() => tools.change('/camera/*/set/profile', { value: profile ?? 'none' }),
-	);
-	return { active, changed };
+	// It goes out for the same profile too, because that takes back what cameras.updateSettings changed.
+	const cameras = async () =>
+		JSON.stringify(
+			(await tools.configuration()).cameras.map(([name, config]) => [
+				name,
+				switches(config),
+			]),
+		);
+	const before = await cameras();
+	await tools.change('/camera/*/set/profile', { value: profile ?? 'none' });
+	const after = await tools.shows(look, (one) => one.active === profile);
+	if (!after) return tools.unsure('another profile is active');
+	return {
+		active: after.active,
+		changed: now.active !== profile || before !== (await cameras()),
+	};
 }
 
 async function perform(id: Id, args: Loose, tools: Tools): Promise<Raw> {

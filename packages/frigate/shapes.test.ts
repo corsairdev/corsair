@@ -38,7 +38,12 @@ describe('lines of a log', () => {
 		['token eyJhbGci.eyJz.abc x', 'token [hidden] x'],
 		[
 			'mail kim@example.org about front_door?',
-			'mail kim@example.org about front_door?',
+			'mail [hidden] about front_door?',
+		],
+		['kim.b+x@mail.example.org,sam@example.org', '[hidden],[hidden]'],
+		[
+			'image frigate@sha256:0a1b and numpy@2.1.0',
+			'image frigate@sha256:0a1b and numpy@2.1.0',
 		],
 		[
 			'frigate.app INFO : Capture process started for front_door: 412',
