@@ -117,7 +117,7 @@ export async function BlogArticle({ post }: { post: BlogPost }) {
 								<ArrowRight size={16} weight="bold" aria-hidden />
 							</TrackedLink>
 							<p className="reading-actions-note">
-								1,000+ apps in Claude, ChatGPT and Cursor. No server to run.
+								2,000+ apps in Claude, ChatGPT and Cursor. No server to run.
 							</p>
 						</div>
 					</>
