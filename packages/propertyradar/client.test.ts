@@ -150,12 +150,15 @@ test('an automation can be read and sent back', async () => {
 		},
 	};
 	mock.mockResolvedValueOnce(
-		Response.json({ results: [{ Name: 'Homes', ...automation }] }),
+		Response.json({
+			results: [{ Name: 'Homes', ...automation, AddToLists: null }],
+		}),
 	);
 	const { results } = await api.automations.get({ ListID: 1 });
 	expect(results[0]).toMatchObject(automation);
 	mock.mockResolvedValueOnce(Response.json({ updateCount: 1 }));
-	await api.automations.replace({ ListID: 1, ...automation });
+	// The reply is typed for reading, so its words and flags are wider than what goes in.
+	await api.automations.replace({ ListID: 1, ...results[0] } as never);
 	expect(sent()).toEqual(automation);
 });
 

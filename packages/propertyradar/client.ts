@@ -51,6 +51,13 @@ export async function send(resolved: string, id: Id, args: Loose) {
 	// The free answer of properties.get has fixed fields, whatever is asked for.
 	const free = id === 'properties.previewSearch' || args.Purchase === 0;
 	const property = id === 'properties.get' || id === 'properties.search';
+	// What automations.get gives goes back as it is: the name can't be set, and null stands for nothing set.
+	if (id === 'automations.replace')
+		args = Object.fromEntries(
+			Object.entries(args).filter(
+				([name, value]) => name !== 'Name' && value !== null,
+			),
+		);
 	const reply = await request(resolved, id, {
 		...args,
 		...(property &&

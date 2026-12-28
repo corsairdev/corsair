@@ -98,64 +98,70 @@ export const propertyradarEndpointInputSchemas = {
 		isEnabled: z
 			.literal([0, 1])
 			.describe('Indicates if the automation is enabled or not.'),
+		Name: z
+			.string()
+			.nullish()
+			.describe(
+				'The name of the list, as automations.get gives it. It is not sent.',
+			),
 		Triggers: z
 			.enum(['New Matches', 'Status Changes', 'New Matches,Status Changes'])
-			.optional()
+			.nullish()
 			.describe(
 				'The event(s) that trigger this automation. New Matches Occurs when a property is added to your list. Either because it was added manually by you, or because of a change to the property that resulted in it now matching your criteria and being added automatically. Status Changes Occurs when a property that is already in your list has a change in status.',
 			),
 		DailyEmailMemberIDs: z
 			.string()
-			.optional()
+			.nullish()
 			.describe(
 				'These are the MemberIDs (separate with comma) to receive a daily email.',
 			),
 		ImmediateEmailMemberIDs: z
 			.string()
-			.optional()
+			.nullish()
 			.describe(
 				'These are the MemberIDs (separate with comma) to receive an immediate email.',
 			),
 		ExportToWebhookIDs: z
 			.string()
-			.optional()
+			.nullish()
 			.describe(
 				'These are the WebhookIDs (separate with comma) to receive an webhook call. See GET /integrations/webhooks (View all webhooks) to obtain WebhookIDs.',
 			),
 		DirectMailOrderID: id
-			.optional()
+			.nullish()
 			.describe('Id of the direct mail order the properties go to.'),
 		EmailMarketingOrderID: id
-			.optional()
+			.nullish()
 			.describe('Id of the email campaign the properties go to.'),
 		MobileNotificationMemberIDs: z
 			.string()
-			.optional()
+			.nullish()
 			.describe(
 				'These are the MemberIDs (separate with comma) to receive push notifications on the PropertyRadar mobile app.',
 			),
 		SetInterestLevel: z
 			.literal([0, 1, 2, 3, 4, 5])
-			.optional()
+			.nullish()
 			.describe(
 				'Set the InterestLevel to which properties will be set when they trigger this automation. Use a number between 1-5 or specify 0 to unset interest.',
 			),
 		SetStatusLevel: z
 			.number()
 			.int()
-			.optional()
+			.nullish()
 			.describe(
 				'Set the StatusLevel to which properties will be set when they trigger this automation. Use a number between 1-9 or specify 0 to set status to None.',
 			),
 		AddToLists: z
 			.string()
-			.optional()
+			.nullish()
 			.describe(
 				'ListIDs to which properties will be added when they trigger this automation. Must not be the same list as triggers the automation. Use GET /lists to see your ListIDs.',
 			),
 		RemoveFromLists: z
 			.string()
-			.optional()
+			.nullish()
 			.describe(
 				'ListIDs from which properties will be removed when they trigger this alert. Must not be the same list as triggers the alert',
 			),
@@ -164,7 +170,7 @@ export const propertyradarEndpointInputSchemas = {
 				contacts_to_include: z.enum(['all', 'primary']).optional(),
 				has_mobile: z.boolean().optional(),
 			})
-			.optional()
+			.nullish()
 			.describe(
 				'Buy these for every property that sets off the automation. Charged each time, without refund.',
 			),
@@ -172,7 +178,7 @@ export const propertyradarEndpointInputSchemas = {
 			.strictObject({
 				contacts_to_include: z.enum(['all', 'primary']).optional(),
 			})
-			.optional()
+			.nullish()
 			.describe(
 				'Buy these for every property that sets off the automation. Charged each time, without refund.',
 			),
