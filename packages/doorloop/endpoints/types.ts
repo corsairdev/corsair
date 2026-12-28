@@ -120,9 +120,6 @@ const wholeAddress = z
 		lat: z.number().optional(),
 		lng: z.number().optional(),
 	})
-	.transform((v) =>
-		Object.fromEntries(Object.entries(v).filter(([, x]) => x !== null)),
-	)
 	.describe('The whole address. null stands for a part that it does not have.');
 const linkedTask = z
 	.strictObject({

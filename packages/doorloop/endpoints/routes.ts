@@ -37,6 +37,9 @@ export type Route = {
 	 * blank body or a sentence that says it worked is a finished change. With tells, the
 	 * sentence has to be there. */
 	open?: true;
+	/** Only the status of the answer is documented. Any answer is a finished change, unless
+	 * it names an error. */
+	anyAnswer?: true;
 	/** An empty object is a real answer here, such as nothing found. */
 	mayBeEmpty?: true;
 	/** A finished change answers with at least one of these fields, such as data.id. */
@@ -134,7 +137,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description:
-			'Change an account of the books. A new type moves what is booked on it to another part of the reports. The plugin reads the record first and sends it back with your changes, so fields that you leave out stay. A list is replaced as a whole.',
+			'Change an account of the books. A new type moves what is booked on it to another part of the reports. The plugin reads the record right before the change and sends it back with your changes, so fields that you leave out stay. A list is replaced as a whole. DoorLoop cannot refuse a change when somebody else saved in between, so do not change one record in two calls at the same moment.',
 		merge: { from: 'accounts.get', needs: ['id', 'name', 'type'] },
 		tells: ['id'],
 	},
@@ -232,7 +235,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'write',
 		description:
-			'Change the name, size, market rent, description, amenities or address of a unit. The market rent is for reports. The advertised rent is changed with units.setListing. An address is replaced as a whole. The plugin reads the record first and sends it back with your changes, so fields that you leave out stay. A list is replaced as a whole.',
+			'Change the name, size, market rent, description, amenities or address of a unit. The market rent is for reports. The advertised rent is changed with units.setListing. An address is replaced as a whole. The plugin reads the record right before the change and sends it back with your changes, so fields that you leave out stay. A list is replaced as a whole. DoorLoop cannot refuse a change when somebody else saved in between, so do not change one record in two calls at the same moment.',
 		repeats: { marketRent: 'marketRent' },
 		merge: {
 			from: 'units.get',
@@ -248,7 +251,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description:
-			'Publish the listing of a unit, change it, or take it off the market. listing.activeListing publishes on partner sites, listing.companySiteListingOnly only on the site of the company, both with the contact details of the user in listing.contact. A published unit always takes applications. To take it off, send all three switches as false. The plugin reads the record first and sends it back with your changes, so fields that you leave out stay. A list is replaced as a whole.',
+			'Publish the listing of a unit, change it, or take it off the market. listing.activeListing publishes on partner sites, listing.companySiteListingOnly only on the site of the company, both with the contact details of the user in listing.contact. A published unit always takes applications. To take it off, send all three switches as false. The plugin reads the record right before the change and sends it back with your changes, so fields that you leave out stay. A list is replaced as a whole. DoorLoop cannot refuse a change when somebody else saved in between, so do not change one record in two calls at the same moment.',
 		repeats: {
 			'listing.activeListing': 'listing.activeListing',
 			'listing.companySiteListingOnly': 'listing.companySiteListingOnly',
@@ -262,7 +265,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description:
-			'Make a unit active or inactive. Inactive also ends its listing, and DoorLoop forgets the listing. It refuses this for a unit with an active lease. The plugin reads the record first and sends it back with your changes, so fields that you leave out stay. A list is replaced as a whole.',
+			'Make a unit active or inactive. Inactive also ends its listing, and DoorLoop forgets the listing. It refuses this for a unit with an active lease. The plugin reads the record right before the change and sends it back with your changes, so fields that you leave out stay. A list is replaced as a whole. DoorLoop cannot refuse a change when somebody else saved in between, so do not change one record in two calls at the same moment.',
 		repeats: { active: 'active' },
 		merge: { from: 'units.get', needs: ['id', 'name', 'property', 'active'] },
 		tells: ['id'],
@@ -413,7 +416,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description:
-			'Change a charge on a lease. This changes what the tenants owe. The plugin reads the record first and sends it back with your changes, so fields that you leave out stay. A list is replaced as a whole.',
+			'Change a charge on a lease. This changes what the tenants owe. The plugin reads the record right before the change and sends it back with your changes, so fields that you leave out stay. A list is replaced as a whole. DoorLoop cannot refuse a change when somebody else saved in between, so do not change one record in two calls at the same moment.',
 		merge: { from: 'leaseCharges.get', needs: ['lines'] },
 		tells: ['lease'],
 	},
@@ -466,7 +469,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description:
-			'Change a credit on a lease. This changes what the tenants owe. The plugin reads the record first and sends it back with your changes, so fields that you leave out stay. A list is replaced as a whole.',
+			'Change a credit on a lease. This changes what the tenants owe. The plugin reads the record right before the change and sends it back with your changes, so fields that you leave out stay. A list is replaced as a whole. DoorLoop cannot refuse a change when somebody else saved in between, so do not change one record in two calls at the same moment.',
 		merge: { from: 'leaseCredits.get', needs: ['lines'] },
 		tells: ['lease'],
 	},
@@ -526,7 +529,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description:
-			'Change a recorded payment. This changes what the tenants owe. A payment that is in a deposit has to be taken out of that deposit in DoorLoop first. The plugin reads the record first and sends it back with your changes, so fields that you leave out stay. A list is replaced as a whole.',
+			'Change a recorded payment. This changes what the tenants owe. A payment that is in a deposit has to be taken out of that deposit in DoorLoop first. The plugin reads the record right before the change and sends it back with your changes, so fields that you leave out stay. A list is replaced as a whole. DoorLoop cannot refuse a change when somebody else saved in between, so do not change one record in two calls at the same moment.',
 		repeats: {
 			amountReceived: 'amountReceived',
 			paymentMethod: 'paymentMethod',
@@ -632,7 +635,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description:
-			'Change a recorded expense. The plugin reads the record first and sends it back with your changes, so fields that you leave out stay. A list is replaced as a whole.',
+			'Change a recorded expense. The plugin reads the record right before the change and sends it back with your changes, so fields that you leave out stay. A list is replaced as a whole. DoorLoop cannot refuse a change when somebody else saved in between, so do not change one record in two calls at the same moment.',
 		merge: { from: 'expenses.get', needs: ['lines', 'paymentMethod'] },
 		tells: ['id'],
 	},
@@ -687,7 +690,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description:
-			'Change a bill of a vendor. The plugin reads the record first and sends it back with your changes, so fields that you leave out stay. A list is replaced as a whole.',
+			'Change a bill of a vendor. The plugin reads the record right before the change and sends it back with your changes, so fields that you leave out stay. A list is replaced as a whole. DoorLoop cannot refuse a change when somebody else saved in between, so do not change one record in two calls at the same moment.',
 		merge: { from: 'vendorBills.get', needs: ['lines'] },
 		tells: ['id'],
 	},
@@ -742,7 +745,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description:
-			'Change a credit of a vendor. The plugin reads the record first and sends it back with your changes, so fields that you leave out stay. A list is replaced as a whole.',
+			'Change a credit of a vendor. The plugin reads the record right before the change and sends it back with your changes, so fields that you leave out stay. A list is replaced as a whole. DoorLoop cannot refuse a change when somebody else saved in between, so do not change one record in two calls at the same moment.',
 		merge: { from: 'vendorCredits.get', needs: ['lines'] },
 		tells: ['id'],
 	},
@@ -796,7 +799,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'write',
 		description:
-			'Change the details of a tenant or prospect. tenants.setPortalAccess changes the access to the tenant portal. An address is replaced as a whole. The plugin reads the record first and sends it back with your changes, so fields that you leave out stay. A list is replaced as a whole.',
+			'Change the details of a tenant or prospect. tenants.setPortalAccess changes the access to the tenant portal. An address is replaced as a whole. The plugin reads the record right before the change and sends it back with your changes, so fields that you leave out stay. A list is replaced as a whole. DoorLoop cannot refuse a change when somebody else saved in between, so do not change one record in two calls at the same moment.',
 		merge: {
 			from: 'tenants.get',
 			needs: ['id', 'name', 'type'],
@@ -810,7 +813,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description:
-			'Let a tenant into the tenant portal, or shut them out. DoorLoop can write to the tenant about it. The plugin reads the record first and sends it back with your changes, so fields that you leave out stay. A list is replaced as a whole.',
+			'Let a tenant into the tenant portal, or shut them out. DoorLoop can write to the tenant about it. The plugin reads the record right before the change and sends it back with your changes, so fields that you leave out stay. A list is replaced as a whole. DoorLoop cannot refuse a change when somebody else saved in between, so do not change one record in two calls at the same moment.',
 		repeats: { 'portalInfo.allowAccess': 'portalInfo.allowAccess' },
 		merge: { from: 'tenants.get', needs: ['id', 'name', 'type'] },
 		tells: ['id'],
@@ -1104,7 +1107,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'write',
 		description:
-			'Change a note. The plugin reads the record first and sends it back with your changes, so fields that you leave out stay. A list is replaced as a whole.',
+			'Change a note. The plugin reads the record right before the change and sends it back with your changes, so fields that you leave out stay. A list is replaced as a whole. DoorLoop cannot refuse a change when somebody else saved in between, so do not change one record in two calls at the same moment.',
 		merge: { from: 'notes.get', needs: ['id', 'title', 'linkedResource'] },
 		tells: ['id'],
 	},
@@ -1201,7 +1204,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'write',
 		description:
-			'Change an entry of the communication log. The plugin reads the record first and sends it back with your changes, so fields that you leave out stay. A list is replaced as a whole.',
+			'Change an entry of the communication log. The plugin reads the record right before the change and sends it back with your changes, so fields that you leave out stay. A list is replaced as a whole. DoorLoop cannot refuse a change when somebody else saved in between, so do not change one record in two calls at the same moment.',
 		merge: {
 			from: 'communications.get',
 			needs: ['id', 'subject', 'from', 'type', 'status'],

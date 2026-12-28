@@ -217,16 +217,19 @@ it('says so when another amount was saved', async () => {
 			],
 		},
 	};
-	const lines = [{ amount: 5 }, { amount: 70.1 }];
-	mock()
-		.mockResolvedValueOnce(Response.json({ lease: 'l1', lines }))
-		.mockResolvedValueOnce(
-			Response.json({ lease: 'l1', lines: lines.slice(1) }),
+	const create = (lines: object[]) => {
+		mock().mockResolvedValueOnce(Response.json({ lease: 'l1', lines }));
+		return endpoints.leaseCharges.create(ctx, args);
+	};
+	for (const lines of [
+		[{ amount: 5 }, { amount: 70.1 }],
+		[{ amount: '5.00' }, { amount: '70.10' }],
+	]) {
+		await expect(create(lines)).resolves.toBeTruthy();
+		await expect(create(lines.slice(1))).rejects.toThrow(
+			'add up to 70.1 and not to 75.1',
 		);
-	await expect(endpoints.leaseCharges.create(ctx, args)).resolves.toBeTruthy();
-	await expect(endpoints.leaseCharges.create(ctx, args)).rejects.toThrow(
-		'add up to 70.1 and not to 75.1',
-	);
+	}
 });
 it('explains a key that stopped working', async () => {
 	mock().mockResolvedValueOnce(

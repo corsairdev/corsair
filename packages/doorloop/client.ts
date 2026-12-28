@@ -1,5 +1,6 @@
 import { AuthMissingError } from 'corsair/core';
 import { ApiError } from 'corsair/http';
+import { z } from 'zod';
 import type { Route } from './endpoints/routes';
 import { routes } from './endpoints/routes';
 
@@ -47,6 +48,7 @@ function errorCode(value: Unchecked): Unchecked {
 			return 'code' in value.error ? value.error.code : undefined;
 		return value.error;
 	}
+	if ('error_code' in value) return value.error_code;
 	return 'errorCode' in value
 		? value.errorCode
 		: 'code' in value
@@ -117,8 +119,17 @@ function saysItWorked(value: Unchecked): boolean {
 	if (Array.isArray(value))
 		return value.every((item) => !blank(item) && saysItWorked(item));
 	// Untrusted JSON: any of these can be missing or of any type.
-	const { status, code, success, message, error, errors, data, ...record } =
-		value as Partial<Record<string, Unchecked>>;
+	const {
+		status,
+		code,
+		success,
+		message,
+		detail,
+		error,
+		errors,
+		data,
+		...record
+	} = value as Partial<Record<string, Unchecked>>;
 	if (
 		!blank(error) ||
 		!blank(errors) ||
@@ -126,7 +137,14 @@ function saysItWorked(value: Unchecked): boolean {
 		[status, code].some((n) => Number(n) >= 400)
 	)
 		return false;
-	if (typeof message === 'string' && FAILED.test(message)) return false;
+	if (
+		[status, message].some(
+			(item) => typeof item === 'string' && FAILED.test(item),
+		)
+	)
+		return false;
+	// Django puts its errors there.
+	if (typeof detail === 'string' && !saysItWorked(detail)) return false;
 	// A frame promises a record. An empty one is only fine beside a clear yes.
 	if (!blank(data)) return saysItWorked(data);
 	if (
@@ -140,13 +158,11 @@ function saysItWorked(value: Unchecked): boolean {
 	if (Object.keys(record).length)
 		return (
 			!blank(record) &&
-			!Object.values(record).some(
-				(item) =>
-					typeof item === 'string' &&
-					/^(error|fail\w*|denied|rejected|refused)$/i.test(item),
+			!['result', 'state', 'outcome'].some((name) =>
+				/^(error|fail\w*|denied|rejected|refused)$/i.test(String(record[name])),
 			)
 		);
-	const words = [status, message]
+	const words = [status, message, detail]
 		.filter((item) => typeof item === 'string' && item)
 		.join(' ');
 	return (
@@ -474,6 +490,18 @@ function savedRecord(reply: Unchecked) {
 	const only: Unchecked = reply.data.length === 1 ? reply.data[0] : undefined;
 	return isRecord(only) ? only : undefined;
 }
+// null stands for a part that an address doesn't have. DoorLoop wants it left out.
+function withAddress(body: Fields): Fields {
+	const all = { ...body };
+	for (const name of ['primaryAddress', 'address']) {
+		const parts = all[name];
+		if (isRecord(parts))
+			all[name] = Object.fromEntries(
+				Object.entries(parts).filter(([, part]) => part !== null),
+			);
+	}
+	return all;
+}
 const processed = (id: Id) =>
 	new Error(
 		'DoorLoop ' +
@@ -505,12 +533,20 @@ async function paidWith(ctx: Caller, id: Id, args: Fields): Promise<Unchecked> {
 	return (await read('leasePayments.get', 'lease_payment_id', payment))
 		?.paymentMethod;
 }
+const amounts = z
+	.array(
+		z.object({
+			amount: z.union([z.number(), z.string().regex(/^-?\d+(\.\d+)?$/)]),
+		}),
+	)
+	.min(1);
 const sum = (lines: Unchecked) =>
-	Array.isArray(lines) &&
-	lines.length &&
-	lines.every((line) => typeof line?.amount === 'number')
-		? lines.reduce((all, line) => all + Math.round(line.amount * 100), 0) / 100
-		: undefined;
+	amounts
+		.safeParse(lines)
+		.data?.reduce(
+			(all, { amount }) => all + Math.round(Number(amount) * 100),
+			0,
+		);
 // The lines can come back in another order, so their sum is compared.
 function checkSum(id: Id, asked: Unchecked, reply: Unchecked) {
 	const [wanted, saved] = [sum(at(asked, 'lines')), sum(at(reply, 'lines'))];
@@ -520,19 +556,22 @@ function checkSum(id: Id, asked: Unchecked, reply: Unchecked) {
 		'DoorLoop answered ' +
 			id +
 			', but its lines add up to ' +
-			saved +
+			saved / 100 +
 			' and not to ' +
-			wanted +
+			wanted / 100 +
 			'. Read the record first, and do not send this again.',
 	);
 }
 export async function sendAuthorized(
 	ctx: Caller,
 	id: Id,
-	args: Fields,
+	given: Fields,
 	// The reply depends on the operation, which checks it.
 ): Promise<Unchecked> {
 	const route: Route = routes[id];
+	const args = isRecord(given.body)
+		? { ...given, body: withAddress(given.body) }
+		: given;
 	if (GUARDED.includes(id)) {
 		const method = await paidWith(ctx, id, args);
 		if (method === 'EPAY') throw processed(id);
