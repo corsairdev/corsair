@@ -57,7 +57,9 @@ const ON = /\b(enabled|activated|active|(turned|switched|is|now) on)\b/i;
 const OFF =
 	/\b(disabled|deactivated|inactive|removed|(turned|switched|is|now) off)\b/i;
 const NO =
-	/\b(not|no|never|nothing|cannot|unable|fail\w*|error\w*|invalid|denied|refus\w*|can be|only|must|need\w*|requir\w*|upgrade|plan|pro)\b|n['’]t\b/i;
+	/\b(not|no|never|nothing|cannot|unable|fail\w*|error\w*|invalid|denied|refus\w*)\b|n['’]t\b/i;
+/** What it would take, and not what happened. */
+const IF = /\b(can be|only|must|need\w*|requir\w*|upgrade|plan|pro)\b/i;
 /**
  * Whether a reply fits a switch that was asked to be on or off. Youform documents a message
  * without its words, so one that names neither side has to say that something was changed.
@@ -71,14 +73,15 @@ function fits(raw: unknown, on: boolean) {
 	const words = String(message ?? '');
 	const [yes, no] = [ON.test(words), OFF.test(words)];
 	if (yes !== no && yes !== on) return false;
-	// The state itself, a plain yes or the saved record proves it. Anything else rests on the words.
+	if (shown !== undefined) return true;
+	if (NO.test(words)) return false;
+	// A plain yes or the saved record proves it. Anything else rests on the words.
 	return (
 		!words ||
-		shown !== undefined ||
 		success === true ||
 		/^(ok|success)$/i.test(String(status)) ||
 		Boolean(Object(data).id) ||
-		(!NO.test(words) &&
+		(!IF.test(words) &&
 			(yes !== no || /\b(success\w*|updated|saved|changed)\b/i.test(words)))
 	);
 }

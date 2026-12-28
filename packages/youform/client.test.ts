@@ -177,6 +177,9 @@ test('the refill link is done only when the reply fits what was asked', async ()
 		{ message: 'Upgrade to Pro to have it disabled.' },
 		{ message: 'Submission found.' },
 		{ id: 761506, message: 'Nothing was changed' },
+		{ success: true, message: 'Refill link could not be enabled.' },
+		{ status: 'success', message: 'Refill link wasn’t disabled.' },
+		{ data: { id: 761506 }, message: 'Nothing was changed' },
 	];
 	const on = [
 		{ message: 'Refill link enabled.' },
