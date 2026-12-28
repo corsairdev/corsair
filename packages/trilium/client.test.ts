@@ -107,8 +107,31 @@ beforeEach(() => {
 		let read: Raw =
 			body instanceof Uint8Array ? Buffer.from(body).toString() : body;
 		if (typeof body === 'string') read = JSON.parse(body);
-		calls.push({ at, query: Object.fromEntries(url.searchParams), body: read });
+		const query = Object.fromEntries(url.searchParams);
+		// Every operation asks which notes are hidden from AI. Without a word about it in a test, none are.
+		const asks =
+			at === 'GET /notes' &&
+			/^#(notificationChannel|excludeFromLlm)$/.exec(query.search ?? '');
+		if (asks)
+			return new Response(
+				JSON.stringify(answers[query.search!]?.[0] ?? { results: [] }),
+			);
+		calls.push({ at, query, body: read });
 		const list = answers[at];
+		// The note a label, a place or a file belongs to, and the version that was saved just now.
+		if (!list && at === 'GET /notes/a') return Response.json(note('a'));
+		if (!list && at === 'GET /notes/a/revisions')
+			return Response.json([
+				{
+					revisionId: 'new',
+					noteId: 'a',
+					type: 'text',
+					mime: 'text/html',
+					title: 'x',
+					...(calls.findLast((one) => one.at === 'POST /notes/a/revision')
+						?.body as object),
+				},
+			]);
 		if (!list) return error(404, 'NOTE_NOT_FOUND');
 		const answer = list.length > 1 ? list.shift() : list[0];
 		if (answer instanceof Response) return answer.clone();
@@ -189,7 +212,7 @@ describe('searching', () => {
 		answers['GET /notes'] = [{ results: [] }];
 		expect(
 			await failure('notes.search', { search: 'plan', ancestorNoteId: 'gone' }),
-		).toContain('no note with this id');
+		).toContain('no such note');
 		answers['GET /notes/there'] = [note('there')];
 		expect(
 			await run('notes.search', { search: 'plan', ancestorNoteId: 'there' }),
@@ -618,7 +641,7 @@ describe('labels and relations', () => {
 		await refused(
 			'attributes.create',
 			{ noteId: 'a', type: 'relation', name: 'author', value: 'gone' },
-			'no note with this id',
+			'no such note',
 		);
 		expect(
 			inputs['attributes.create'].safeParse({
@@ -722,7 +745,7 @@ describe('the tree', () => {
 		await refused(
 			'notes.create',
 			{ parentNoteId: 'p', title: 'x', type: 'text' },
-			'could not be read whether',
+			'could not be read where',
 		);
 	});
 	test('a second place is not written over the first', async () => {
@@ -857,7 +880,7 @@ describe('the tree', () => {
 	test('the top and the parts of Trilium are not deleted, and neither is a note that is gone', async () => {
 		await refused('notes.delete', { noteId: 'root' }, 'top of the whole tree');
 		await refused('notes.delete', { noteId: '_hidden' }, 'part of Trilium');
-		await refused('notes.delete', { noteId: 'a' }, 'no note with this id');
+		await refused('notes.delete', { noteId: 'gone' }, 'no such note');
 	});
 });
 
@@ -1196,6 +1219,640 @@ describe('files', () => {
 			{ revisionId: 'r' },
 			'run this kind of note',
 		);
+	});
+});
+
+describe('an older version of a note', () => {
+	const old = {
+		revisionId: 'r',
+		noteId: 'a',
+		type: 'text',
+		mime: 'text/html',
+		title: 'x',
+	};
+	const saves = {
+		'POST /notes/a/revision': [none()],
+		'PUT /notes/a/content': [none()],
+	};
+	const file = (
+		attachmentId: string,
+		ownerId: string,
+		blobId: string,
+		title = 'soil.txt',
+	) => ({
+		attachmentId,
+		ownerId,
+		blobId,
+		title,
+		role: 'file',
+		mime: 'text/plain',
+	});
+	const link = (id: string) =>
+		`<p>Plan</p><a class="reference-link" href="api/attachments/${id}/download">soil.txt</a>`;
+	test('one that holds only some blocks does not take the place of the note', async () => {
+		answers = {
+			...saves,
+			'GET /revisions/r': [{ ...old, source: 'fragment' }],
+			'GET /revisions/r/content': [text('<p>only this block</p>')],
+		};
+		await refused('revisions.restore', { revisionId: 'r' }, 'only some blocks');
+	});
+	test('a drawing is left to Trilium, which has its pictures', async () => {
+		answers = {
+			...saves,
+			'GET /notes/a': [note('a', { type: 'canvas', mime: 'application/json' })],
+			'GET /revisions/r': [
+				{ ...old, type: 'canvas', mime: 'application/json' },
+			],
+			'GET /revisions/r/content': [text('{}')],
+		};
+		await refused(
+			'revisions.restore',
+			{ revisionId: 'r' },
+			'keeps its pictures apart',
+		);
+	});
+	test('its links lead to the files of the note again', async () => {
+		answers = {
+			...saves,
+			'GET /revisions/r': [old],
+			'GET /revisions/r/content': [
+				text(
+					`${link('copy')}${link('other')}<img src="api/attachments/pic/image/bed.png">`,
+				),
+			],
+			'GET /attachments/copy': [file('copy', 'r', 'B1')],
+			'GET /attachments/other': [file('other', 'z', 'B9')],
+			'GET /notes/a/attachments': [
+				[
+					file('f0', 'a', 'B1', 'twin.txt'),
+					file('f1', 'a', 'B1'),
+					file('f2', 'a', 'B2'),
+				],
+			],
+		};
+		expect(await run('revisions.restore', { revisionId: 'r' })).toBeNull();
+		expect(calls.at(-1)!.body).toBe(
+			`<p>Plan</p><a class="reference-link" href="#root/a?viewMode=attachments&amp;attachmentId=f1">soil.txt</a>${link('other')}<img src="api/attachments/pic/image/bed.png">`,
+		);
+	});
+	test.each([
+		[
+			'the file changed since',
+			[file('f1', 'a', 'B2')],
+			file('copy', 'r', 'B1'),
+		],
+		['the file is gone', [], file('copy', 'r', 'B1')],
+		[
+			'the copy is gone',
+			[file('f1', 'a', 'B1')],
+			error(404, 'ATTACHMENT_NOT_FOUND'),
+		],
+	])(
+		'a version with a link is left to Trilium when %s',
+		async (_, files, copy) => {
+			answers = {
+				...saves,
+				'GET /revisions/r': [old],
+				'GET /revisions/r/content': [text(link('copy'))],
+				'GET /attachments/copy': [copy],
+				'GET /notes/a/attachments': [files],
+			};
+			await refused(
+				'revisions.restore',
+				{ revisionId: 'r' },
+				'a file that the note no longer has',
+			);
+		},
+	);
+	test.each([[[]], [[{ ...old, description: 'Before the big change' }]]])(
+		'no new text on a server that keeps no older versions (%j)',
+		async (versions) => {
+			answers = { ...saves, 'GET /notes/a/revisions': [versions] };
+			const reason = await thrown('notes.setContent', {
+				noteId: 'a',
+				content: 'x',
+			});
+			expect(reason).toMatchObject({
+				status: 400,
+				message: expect.stringContaining('Nothing was changed'),
+			});
+			expect(changes()).toEqual(['POST /notes/a/revision']);
+		},
+	);
+});
+
+describe('notes hidden from AI', () => {
+	const tag = (
+		noteId: string,
+		name: string,
+		value = '',
+		more: object = {},
+	) => ({
+		attributeId: `${noteId}-${name}`,
+		noteId,
+		type: 'label',
+		name,
+		value,
+		position: 10,
+		isInheritable: true,
+		...more,
+	});
+	const hidden = note('a', { attributes: [tag('p', 'excludeFromLlm')] });
+	const all: [Id, object][] = [
+		['notes.get', { noteId: 'a' }],
+		['notes.getContent', { noteId: 'a' }],
+		['notes.download', { noteId: 'a' }],
+		['notes.export', { noteId: 'a' }],
+		['notes.update', { noteId: 'a', title: 'x' }],
+		['notes.setContent', { noteId: 'a', content: 'x' }],
+		['notes.appendContent', { noteId: 'a', content: 'x' }],
+		['notes.move', { noteId: 'a', parentNoteId: 'root' }],
+		['notes.delete', { noteId: 'a' }],
+		['notes.create', { parentNoteId: 'a', title: 'x', type: 'text' }],
+		['revisions.list', { noteId: 'a' }],
+		['revisions.get', { revisionId: 'r' }],
+		['revisions.getContent', { revisionId: 'r' }],
+		['revisions.restore', { revisionId: 'r' }],
+		['branches.get', { branchId: 'p_a' }],
+		['branches.delete', { branchId: 'p_a' }],
+		['attributes.get', { attributeId: 't' }],
+		['attributes.delete', { attributeId: 't' }],
+		[
+			'attributes.create',
+			{ noteId: 'q', type: 'relation', name: 'author', value: 'a' },
+		],
+		['attachments.list', { noteId: 'a' }],
+		['attachments.get', { attachmentId: 'f' }],
+		['attachments.download', { attachmentId: 'f' }],
+		['attachments.delete', { attachmentId: 'f' }],
+		// The copy that belongs to an older version.
+		['attachments.get', { attachmentId: 'g' }],
+		['sharing.publish', { noteId: 'a' }],
+	];
+	const parts = {
+		'GET /notes/q': [note('q')],
+		'GET /revisions/r': [
+			{
+				revisionId: 'r',
+				noteId: 'a',
+				type: 'text',
+				mime: 'text/html',
+				title: 'x',
+			},
+		],
+		'GET /branches/p_a': [branch('p', 'a')],
+		'GET /attributes/t': [tag('a', 'project', 'x', { attributeId: 't' })],
+		'GET /attachments/f': [
+			{
+				attachmentId: 'f',
+				ownerId: 'a',
+				role: 'file',
+				mime: 'text/plain',
+				title: 'x',
+			},
+		],
+		'GET /attachments/g': [
+			{
+				attachmentId: 'g',
+				ownerId: 'r',
+				role: 'file',
+				mime: 'text/plain',
+				title: 'x',
+			},
+		],
+	};
+	test.each(all)(
+		'%s %j answers as if there was no such note',
+		async (id, args) => {
+			answers = { ...parts, 'GET /notes/a': [hidden] };
+			await refused(id, args, 'there is no such note, or it is hidden from AI');
+			const { status, message } = await thrown(id, args);
+			answers = { ...parts, 'GET /notes/a': [error(404, 'NOTE_NOT_FOUND')] };
+			if (JSON.stringify(args).includes('"a"'))
+				expect(await thrown(id, args)).toMatchObject({ status, message });
+		},
+	);
+	test('a note can be taken out of a hidden part again', async () => {
+		answers = {
+			'GET /notes/a': [
+				note('a', {
+					attributes: [
+						tag('a', 'excludeFromLlm', 'false'),
+						tag('p', 'excludeFromLlm'),
+					],
+				}),
+			],
+		};
+		expect(await run('notes.get', { noteId: 'a' })).toMatchObject({
+			noteId: 'a',
+		});
+	});
+	const channel = note('s', {
+		attributes: [
+			tag('s', 'notificationChannel'),
+			{ ...tag('s', 'configWidget', 'w'), type: 'relation' },
+		],
+	});
+	test('so are the notes of a notification channel', async () => {
+		answers = {
+			'#notificationChannel': [{ results: [channel] }],
+			'GET /notes': [{ results: [] }, { results: [note('a')] }],
+		};
+		await refused('notes.getContent', { noteId: 'a' }, 'hidden from AI');
+		expect(
+			calls
+				.filter(({ at }) => at === 'GET /notes')
+				.map(({ query }) => query.ancestorNoteId),
+		).toEqual(['s', 'w']);
+	});
+	test('lists leave them out, and still give as many as were asked for', async () => {
+		const found = [
+			note('a', { attributes: [tag('p', 'excludeFromLlm')] }),
+			note('b'),
+			note('c'),
+			note('d'),
+		];
+		answers = {
+			'#excludeFromLlm': [
+				{
+					results: [
+						found[0]!,
+						note('b', { attributes: [tag('b', 'excludeFromLlm', 'false')] }),
+					],
+				},
+			],
+			'GET /notes': [{ results: found }],
+		};
+		expect(await run('notes.search', { search: 'x', limit: 2 })).toMatchObject({
+			more: true,
+			results: [{ noteId: 'b' }, { noteId: 'c' }],
+		});
+		expect(calls[0]!.query.limit).toBe('4');
+		expect(await run('sharing.list', {})).toMatchObject({
+			total: 3,
+			results: [{ noteId: 'b' }, { noteId: 'c' }, { noteId: 'd' }],
+		});
+		answers['GET /notes/history'] = [
+			found.map(({ noteId }) => ({
+				noteId,
+				current_title: noteId,
+				title: noteId,
+				date: '2027-01-01 10:00:00.000+0100',
+				current_isDeleted: 0,
+			})),
+		];
+		expect(await run('notes.listChanges', { limit: 1 })).toMatchObject([
+			{ noteId: 'b' },
+		]);
+		answers['GET /reminders'] = [
+			{
+				results: found.map(({ noteId }) => ({
+					noteId,
+					definition: 'x',
+					description: noteId,
+					startDate: '2027-01-01',
+					occurrence: { date: '2027-01-01' },
+				})),
+			},
+		];
+		expect(
+			await run('reminders.list', { range: 'TODAY', limit: 2 }),
+		).toMatchObject({ results: [{ noteId: 'b' }, { noteId: 'c' }] });
+		expect(calls.at(-1)!.query.limit).toBe('3');
+		const bell = ({ noteId }: { noteId: string }) => ({
+			id: noteId,
+			noteId,
+			state: 'pending',
+			title: noteId,
+			category: 'general',
+			type: 'standard',
+		});
+		answers['GET /notifications'] = [{ notifications: found.map(bell) }];
+		expect(
+			((await run('notifications.list', {})) as { notifications: object[] })
+				.notifications,
+		).toHaveLength(3);
+		answers['GET /notifications/a'] = [bell({ noteId: 'a' })];
+		await refused('notifications.get', { id: 'a' }, 'hidden from AI');
+	});
+	test.each(['notes.export', 'notes.delete', 'sharing.publish'] as const)(
+		'%s leaves a note alone that has a hidden one below it',
+		async (id) => {
+			answers = {
+				'#excludeFromLlm': [
+					{
+						results: [note('b', { attributes: [tag('b', 'excludeFromLlm')] })],
+					},
+				],
+			};
+			await refused(
+				id,
+				{ noteId: 'a' },
+				'a note below this one is hidden from AI',
+			);
+		},
+	);
+});
+
+describe('the password of a shared note', () => {
+	const lock = (noteId: string, more: object = {}) => ({
+		attributeId: `lock-${noteId}`,
+		noteId,
+		type: 'label',
+		name: 'shareCredentials',
+		value: 'bob:hush',
+		position: 10,
+		isInheritable: true,
+		...more,
+	});
+	const under = (parents: string[], attributes: object[] = []) =>
+		note('a', {
+			attributes,
+			parentNoteIds: parents,
+			parentBranchIds: parents.map((one) => `${one}_a`),
+		});
+	const safe = note('p', { attributes: [lock('p')] });
+	/** `open` is what is public at or below the note, `ways` whether the place it goes to is public. */
+	const tree = (a: object, open: object[]) => ({
+		'GET /notes/a': [a],
+		'GET /notes/p': [safe],
+		'GET /notes/q': [note('q')],
+		'GET /notes/_share': [note('_share')],
+		'GET /branches/p_a': [branch('p', 'a')],
+		'GET /notes': [{ results: [] }, { results: open }, { results: [] }],
+	});
+	test('a public note does not lose the one of a note above it', async () => {
+		const a = under(['p', '_share'], [lock('p')]);
+		answers = tree(a, [a]);
+		await refused(
+			'notes.move',
+			{ noteId: 'a', parentNoteId: 'q' },
+			'Everyone could read it without one',
+		);
+		const b = under(['p', 'q', '_share'], [lock('p')]);
+		answers = { ...tree(b, [b]), 'GET /notes': [{ results: [b] }] };
+		await refused(
+			'branches.delete',
+			{ branchId: 'p_a' },
+			'Everyone could read it without one',
+		);
+		await refused(
+			'notes.delete',
+			{ noteId: 'p' },
+			'Everyone could read it without one',
+		);
+	});
+	test('neither does a public note below the one that moves', async () => {
+		answers = tree(under(['p'], [lock('p')]), [
+			note('b', { attributes: [lock('p')], parentNoteIds: ['a', '_share'] }),
+		]);
+		await refused(
+			'notes.move',
+			{ noteId: 'a', parentNoteId: 'q' },
+			'Everyone could read it without one',
+		);
+	});
+	test.each([
+		[
+			'it is private afterwards',
+			under(['p'], [lock('p')]),
+			[under(['p'], [lock('p')])],
+			note('q'),
+		],
+		[
+			'it has its own',
+			under(['p', '_share'], [lock('a'), lock('p')]),
+			[under(['p', '_share'], [lock('a'), lock('p')])],
+			note('q'),
+		],
+		[
+			'the new place has the same',
+			under(['p', '_share'], [lock('p')]),
+			[under(['p', '_share'], [lock('p')])],
+			note('q', { attributes: [lock('p')] }),
+		],
+		['nothing is public', under(['p'], [lock('p')]), [], note('q')],
+	])('a note moves when %s', async (_, a, open, q) => {
+		const moved = under([
+			'q',
+			...(a as { parentNoteIds: string[] }).parentNoteIds.slice(1),
+		]);
+		answers = {
+			...tree(a, open),
+			'GET /notes/a': [a, moved],
+			'GET /notes/q': [q],
+			'POST /branches': [branch('q', 'a')],
+			'DELETE /branches/p_a': [none()],
+		};
+		await run('notes.move', { noteId: 'a', parentNoteId: 'q' });
+		expect(changes()).toEqual(['POST /branches', 'DELETE /branches/p_a']);
+	});
+	test('a shared note goes with its last other place', async () => {
+		answers = {
+			'GET /notes/p': [safe, error(404, 'NOTE_NOT_FOUND')],
+			'GET /notes': [{ results: [under(['p', '_share'], [lock('p')])] }],
+			'DELETE /notes/p': [none()],
+		};
+		expect(await run('notes.delete', { noteId: 'p' })).toBeNull();
+	});
+	test.each([
+		'#shareCredentials =* "bob:h"',
+		'#sharecredentials',
+		'#!shareCredentials',
+		'plan #child:shareCredentials',
+		'# not(#shareCredentials)',
+		'#a OR (#b AND note.labels.shareCredentials *=* h)',
+		'note.parents.labels."shareCredentials" = x',
+		'~author.labels.shareCredentials = x',
+	])('is not found out by %s', async (search) => {
+		await refused('notes.search', { search }, 'cannot ask for the password');
+		expect(calls).toEqual([]);
+	});
+	test('nor by the order of the notes', async () => {
+		await refused(
+			'notes.search',
+			{ search: 'x', orderBy: '#ShareCredentials' },
+			'cannot ask for the password',
+		);
+		expect(calls).toEqual([]);
+	});
+	test('is not in an export', async () => {
+		answers = {
+			'GET /notes': [{ results: [note('b', { attributes: [lock('b')] })] }],
+		};
+		await refused('notes.export', { noteId: 'a' }, 'would show the password');
+		// One from above is not in the file.
+		answers = {
+			'GET /notes': [{ results: [note('b', { attributes: [lock('p')] })] }],
+			'GET /notes/a/export': [
+				new Response('PK', {
+					headers: {
+						'Content-Type': 'application/zip',
+						'Content-Disposition': 'attachment; filename="a.zip"',
+					},
+				}),
+			],
+		};
+		expect(await run('notes.export', { noteId: 'a' })).toMatchObject({
+			filename: 'a.zip',
+		});
+	});
+});
+
+describe('what has an effect elsewhere', () => {
+	test.each([
+		'single,inverse=runOnNoteChange',
+		'promoted, inverse = render-Note ',
+		'inverse=child:shareJs',
+		'inverse=template',
+		'inverse=INHERIT',
+	])('no second relation by %s', async (value) => {
+		for (const name of ['relation:watches', 'child:relation:watches'])
+			await refused(
+				'attributes.create',
+				{ noteId: 'a', type: 'label', name, value },
+				'on the other note',
+			);
+		answers['GET /attributes/t'] = [
+			{
+				attributeId: 't',
+				noteId: 'a',
+				type: 'label',
+				name: 'Relation:watches',
+				value: 'single',
+			},
+		];
+		await refused(
+			'attributes.update',
+			{ attributeId: 't', value },
+			'on the other note',
+		);
+	});
+	test('other definitions are fine', async () => {
+		for (const [name, value] of [
+			['relation:friend', 'multi,inverse=friendOf'],
+			['label:run', 'single,text'],
+			['project', 'inverse=run'],
+		]) {
+			answers['POST /attributes'] = [
+				{
+					attributeId: 't',
+					noteId: 'a',
+					type: 'label',
+					name: name!,
+					value: value!,
+					position: 10,
+					isInheritable: false,
+				},
+			];
+			await run('attributes.create', {
+				noteId: 'a',
+				type: 'label',
+				name,
+				value,
+			});
+		}
+	});
+	test.each(['shareIndex', 'child:shareindex'])(
+		'%s does not show all shared notes to visitors',
+		async (name) => {
+			await refused(
+				'attributes.create',
+				{ noteId: 'a', type: 'label', name },
+				'shows all shared notes',
+			);
+		},
+	);
+	test('a restored note says whether it is public', async () => {
+		answers = {
+			'POST /notes/a/undelete': [{ success: true }],
+			'GET /notes': [{ results: [note('a')] }, { results: [] }],
+		};
+		expect(await run('notes.restore', { noteId: 'a' })).toMatchObject({
+			noteId: 'a',
+			isPublic: true,
+		});
+		expect(await run('notes.restore', { noteId: 'a' })).toMatchObject({
+			noteId: 'a',
+			isPublic: false,
+		});
+	});
+	const made = {
+		attributeId: 't',
+		noteId: 'a',
+		type: 'label',
+		name: 'project',
+		value: 'garden',
+		position: 10,
+		isInheritable: false,
+	};
+	test('a label for one note is not given back as one for all below it', async () => {
+		answers['GET /notes/a'] = [note('a', { attributes: [made] })];
+		await refused(
+			'attributes.create',
+			{
+				noteId: 'a',
+				type: 'label',
+				name: 'project',
+				value: 'garden',
+				isInheritable: true,
+			},
+			'does not count for the notes below',
+		);
+		expect(
+			await run('attributes.create', {
+				noteId: 'a',
+				type: 'label',
+				name: 'project',
+				value: 'garden',
+				isInheritable: false,
+			}),
+		).toMatchObject({ attributeId: 't' });
+	});
+	test('a value that was changed can be added again', async () => {
+		answers['POST /attributes'] = [made];
+		await run('attributes.create', {
+			noteId: 'a',
+			type: 'label',
+			name: 'project',
+			value: 'garden',
+		});
+		const { attributeId } = calls.at(-1)!.body as { attributeId: string };
+		answers['GET /notes/a'] = [
+			note('a', { attributes: [{ ...made, attributeId, value: 'orchard' }] }),
+		];
+		await run('attributes.create', {
+			noteId: 'a',
+			type: 'label',
+			name: 'project',
+			value: 'garden',
+		});
+		const again = (calls.at(-1)!.body as { attributeId: string }).attributeId;
+		expect(again).toMatch(/^[0-9a-f]{16}$/);
+		expect(again).not.toBe(attributeId);
+	});
+	test('says why the position of a relation stays right after a start', async () => {
+		answers = {
+			'GET /attributes/t': [
+				{ ...made, type: 'relation', name: 'author', value: 'b' },
+			],
+			'PATCH /attributes/t': [error(404, 'NOTE_NOT_FOUND')],
+		};
+		const reason = await thrown('attributes.update', {
+			attributeId: 't',
+			position: 5,
+		});
+		expect(reason).toMatchObject({
+			status: 400,
+			message: expect.stringContaining('since the server started'),
+		});
+	});
+	test('an inbox without a journal is the top of the tree', async () => {
+		answers['GET /inbox/2027-01-08'] = [note('root')];
+		expect(
+			await run('calendar.openInbox', { date: '2027-01-08' }),
+		).toMatchObject({ noteId: 'root' });
 	});
 });
 

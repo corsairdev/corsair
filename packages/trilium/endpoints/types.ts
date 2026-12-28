@@ -774,7 +774,19 @@ export const triliumEndpointOutputSchemas = {
 			childNoteIds: z.array(open).nullish(),
 			parentBranchIds: z.array(text).nullish(),
 			childBranchIds: z.array(open).nullish(),
-			attributes: z.array(open).nullish(),
+			attributes: z
+				.array(
+					z.looseObject({
+						attributeId: text.nullish(),
+						noteId: text.nullish(),
+						type: text.nullish(),
+						name: text.nullish(),
+						position: count.nullish(),
+						isInheritable: flag.nullish(),
+						hidden: flag.nullish(),
+					}),
+				)
+				.nullish(),
 		}),
 		branch: z.looseObject({
 			branchId: text.nullish(),
@@ -958,6 +970,7 @@ export const triliumEndpointOutputSchemas = {
 		parentBranchIds: z.array(text).nullish(),
 		childBranchIds: z.array(open).nullish(),
 		attributes: z.array(open).nullish(),
+		isPublic: flag,
 	}),
 	'notes.listChanges': z.array(
 		z.looseObject({
@@ -1000,9 +1013,9 @@ export const triliumEndpointOutputSchemas = {
 		branchId: text,
 		noteId: text.nullish(),
 		parentNoteId: text.nullish(),
-		prefix: text.nullish(),
 		notePosition: count.nullish(),
 		isExpanded: flag.nullish(),
+		prefix: text.nullish(),
 	}),
 	'sharing.publish': z.looseObject({
 		branchId: text,
@@ -1079,8 +1092,8 @@ export const triliumEndpointOutputSchemas = {
 		name: text.nullish(),
 		position: count.nullish(),
 		isInheritable: flag.nullish(),
-		hidden: flag.nullish(),
 		value: text.nullish(),
+		hidden: flag.nullish(),
 	}),
 	'attributes.update': z.looseObject({
 		attributeId: text,
@@ -1101,9 +1114,9 @@ export const triliumEndpointOutputSchemas = {
 		dateCreated: text.nullish(),
 		dateModified: text.nullish(),
 		parentNoteIds: z.array(text).nullish(),
-		childNoteIds: z.array(open).nullish(),
+		childNoteIds: z.array(text).nullish(),
 		parentBranchIds: z.array(text).nullish(),
-		childBranchIds: z.array(open).nullish(),
+		childBranchIds: z.array(text).nullish(),
 		attributes: z
 			.array(
 				z.looseObject({
@@ -1338,9 +1351,10 @@ export const triliumEndpointOutputSchemas = {
 						time: text.nullish(),
 					})
 					.nullish(),
-				class: text.nullish(),
 				startTime: text.nullish(),
 				description: text.nullish(),
+				askForReschedule: flag.nullish(),
+				class: text.nullish(),
 				notifyBeforeStartMinutes: open.nullish(),
 			}),
 		),

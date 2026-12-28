@@ -2,7 +2,7 @@ import { createHash } from 'node:crypto';
 import type { FileInput } from 'corsair/http';
 import { ApiError, resolveFileInput } from 'corsair/http';
 import { routes } from './endpoints/routes';
-import { unreadable } from './query';
+import { GUESS, unreadable } from './query';
 import type { Loose } from './shapes';
 import { bare, CREDENTIALS, change, list, part, record, tidy } from './shapes';
 import type { Problem, Raw, Route, Target } from './transport';
@@ -39,7 +39,8 @@ type Id = keyof typeof routes;
 
 // What the code of a refusal means here. The sentence of the server can repeat a text of the note, so it stays out.
 const SAYS: Record<string, string> = {
-	NOTE_NOT_FOUND: 'there is no note with this id',
+	// Said for a hidden note too, so that nobody can tell the two apart.
+	NOTE_NOT_FOUND: 'there is no such note, or it is hidden from AI',
 	NOTE_IS_PROTECTED:
 		'the note is protected, and only Trilium itself opens or changes a protected note',
 	ATTACHMENT_IS_PROTECTED:
@@ -137,15 +138,27 @@ const runs = (type: Raw, mime: Raw) => {
 	);
 };
 
-/** Labels and relations that make Trilium run a script, load a page or fill in a program text. */
+/** This label shows the list of all shared notes to the visitors of one of them. */
+const INDEX = 'shareindex';
+/** Labels and relations that make Trilium run a script, load a page or fill in a program text, or that list what is shared. */
 const RUNS = new Set(
-	`run customRequestHandler customResourceProvider notificationChannel widget shareRaw titleTemplate template:titleTemplate webViewSrc iconPack docName docUrl scriptInLauncherContent
+	`${INDEX} run customRequestHandler customResourceProvider notificationChannel widget shareRaw titleTemplate template:titleTemplate webViewSrc iconPack docName docUrl scriptInLauncherContent
 	runOnNoteCreation runOnNoteTitleChange runOnNoteChange runOnNoteContentChange runOnNoteDeletion runOnBranchCreation runOnBranchChange runOnBranchDeletion runOnChildNoteCreation runOnAttributeCreation runOnAttributeChange renderNote searchScript script configWidget shareJs shareHtml shareTemplate`
 		.toLowerCase()
 		.split(/\s+/),
 );
 /** Through these a note takes over the labels and the content of another one. */
 const LENDS = new Set(['template', 'inherit']);
+
+const labels = (note: Loose, name: string) =>
+	list(note.attributes).filter(
+		(one) => one.type === 'label' && String(one.name).toLowerCase() === name,
+	);
+/** Whether the user keeps a note from AI. The label that is nearest to the note comes first and counts. */
+const keptBack = (note: Loose) => {
+	const [first] = labels(note, 'excludefromllm');
+	return first !== undefined && first.value !== 'false';
+};
 
 export async function send(resolved: string, id: Id, args: Loose) {
 	const { baseUrl, key } = JSON.parse(resolved);
@@ -181,6 +194,7 @@ const PLACING = new Set<Id>([
 class Tools {
 	/** Whether something was changed already. From then on, a refusal must not look as if nothing was. */
 	private changed = false;
+	private readonly seen = new Set<Raw>();
 	constructor(
 		readonly id: Id,
 		readonly base: string,
@@ -229,11 +243,131 @@ class Tools {
 	read = (from: Id, sent: Loose, route: Partial<Route> = {}) =>
 		this.guarded({ ...routes[from], riskLevel: 'read', ...route }, sent);
 
-	/** Reads a record that a change depends on, and makes sure that it is the right one. */
-	async record(from: Id, key: string, id: Raw) {
+	/** Reads a record that is asked for or that a change depends on, and makes sure that it is the right one and not hidden. */
+	async record(from: Id, key: string, id: Raw): Promise<Loose> {
 		const found = record(await this.read(from, { [key]: id }));
 		if (found[key] !== id) this.stop('the current values could not be read');
+		if (from === 'notes.get') await this.visible(found);
+		else if (from !== 'notifications.get')
+			await this.owner(found.noteId ?? found.ownerId);
 		return found;
+	}
+
+	/** Makes sure that the note a revision, a label, a place or a file belongs to is not hidden. */
+	private async owner(id: Raw) {
+		if (this.seen.has(id)) return;
+		let note: Loose;
+		try {
+			note = record(await this.read('notes.get', { noteId: id }));
+		} catch (error) {
+			// The files of an older version belong to that version.
+			if (
+				!(error instanceof ApiError && error.status === 404) ||
+				!this.id.startsWith('attachments.')
+			)
+				throw error;
+			await this.record('revisions.get', 'revisionId', id);
+			return;
+		}
+		if (note.noteId !== id)
+			this.stop('the note this belongs to could not be read');
+		await this.visible(note);
+	}
+
+	/** Finds notes, archived ones too. */
+	async find(search: string, ancestorNoteId?: Raw) {
+		const { results } = record(
+			await this.read(
+				'notes.search',
+				given({
+					search,
+					ancestorNoteId,
+					includeArchivedNotes: true,
+					fastSearch: true,
+				}),
+			),
+		);
+		return Array.isArray(results)
+			? results.map(record)
+			: this.stop('it could not be read where the note belongs');
+	}
+
+	/**
+	 * The notes that send notifications, and the pages of their settings. Their scripts can hold keys, so Trilium keeps
+	 * them and everything below them from AI.
+	 */
+	private async channels() {
+		const all = (await this.find('#notificationChannel'))
+			.flatMap((one) => list(one.attributes))
+			.map(
+				(one) => ({ ...one, name: String(one.name).toLowerCase() }) as Loose,
+			);
+		const roots = new Set(
+			all
+				.filter(
+					({ type, name }) =>
+						type === 'label' && name === 'notificationchannel',
+				)
+				.map(({ noteId }) => noteId),
+		);
+		return new Set([
+			...roots,
+			...all
+				.filter(
+					({ type, name, noteId }) =>
+						type === 'relation' && name === 'configwidget' && roots.has(noteId),
+				)
+				.map(({ value }) => value),
+		]);
+	}
+
+	/** Whether a note is this one or below it. */
+	private async within(noteId: Raw, root: Raw) {
+		return (await this.find(`note.noteId = "${noteId}"`, root)).some(
+			(one) => one.noteId === noteId,
+		);
+	}
+
+	/** Refuses a note that its user keeps from AI, in the words for one that does not exist. */
+	async visible(note: Loose) {
+		if (this.seen.has(note.noteId)) return;
+		if (keptBack(note)) this.missing();
+		for (const root of await this.channels())
+			if (await this.within(note.noteId, root)) this.missing();
+		this.seen.add(note.noteId);
+	}
+
+	missing(): never {
+		const why = SAYS.NOTE_NOT_FOUND!;
+		if (this.changed)
+			this.unsure(`this was done, but it can't be shown: ${why}`);
+		throw fault(this.id, routes[this.id].method, 404, `${why}.`, {
+			message: `Trilium Notes ${this.id} failed (404 NOTE_NOT_FOUND): ${why}.`,
+		});
+	}
+
+	/** The ids of all notes that their user keeps from AI. */
+	async hidden() {
+		const ids = new Set(
+			(await this.find('#excludeFromLlm'))
+				.filter(keptBack)
+				.map(({ noteId }) => noteId),
+		);
+		for (const root of await this.channels())
+			for (const { noteId } of await this.find('note.noteId != "root"', root))
+				ids.add(noteId);
+		return ids;
+	}
+
+	/** Refuses to give out, publish or delete a note with hidden ones below it. */
+	async whole(noteId: Raw) {
+		let found = (await this.find('#excludeFromLlm', noteId)).some(keptBack);
+		for (const root of await this.channels())
+			found ||= await this.within(root, noteId);
+		if (found)
+			this.stop(
+				'a note below this one is hidden from AI. Do this in Trilium itself',
+			);
 	}
 
 	/** Reads a note that is about to be changed. The ids of what belongs to Trilium itself start with a line. */
@@ -281,18 +415,7 @@ class Tools {
 
 	/** Whether everyone with the address can read the note, because it or a note above it is shared. */
 	async isPublic(noteId: Raw) {
-		if (noteId === SHARED) return true;
-		const { results } = record(
-			await this.read('notes.search', {
-				search: `note.noteId = "${noteId}"`,
-				ancestorNoteId: SHARED,
-				includeArchivedNotes: true,
-				fastSearch: true,
-			}),
-		);
-		if (!Array.isArray(results))
-			return this.stop('it could not be read whether the note is shared');
-		return results.some((one) => record(one).noteId === noteId);
+		return noteId === SHARED || this.within(noteId, SHARED);
 	}
 
 	/** A place where a note can go without becoming public or losing its protection. */
@@ -311,11 +434,18 @@ class Tools {
 			);
 	}
 
-	/** Keeps the present content, so that it can be brought back. */
-	revision(noteId: Raw, description: string) {
-		return this.done(
+	/** Keeps the present content, so that it can be brought back. A server can be set to keep no older versions at all. */
+	async revision(noteId: Raw, description: string) {
+		await this.done(
 			{ noteId, description },
 			{ method: 'POST', path: routes['revisions.create'].path, body: 'json' },
+		);
+		const [newest] = list(await this.read('revisions.list', { noteId }));
+		if (newest?.description === description) return;
+		// Nothing of the note is different yet.
+		this.changed = false;
+		this.stop(
+			'Trilium is set to keep no older versions of this note, so its present content would be lost. Raise its Note Revision Snapshot Limit, or change the note in Trilium itself',
 		);
 	}
 
@@ -439,6 +569,62 @@ async function perform(id: Id, args: Loose, tools: Tools): Promise<Raw> {
 			await tools.done({ backupName });
 			return { name: `backup-${backupName}` };
 		}
+		case 'notes.get':
+			return tools.record(id, 'noteId', noteId);
+		case 'revisions.get':
+			return tools.record(id, 'revisionId', args.revisionId);
+		case 'branches.get':
+			return tools.record(id, 'branchId', args.branchId);
+		case 'attributes.get':
+			return tools.record(id, 'attributeId', args.attributeId);
+		case 'attachments.get':
+			return tools.record(id, 'attachmentId', args.attachmentId);
+		case 'attachments.download':
+			await tools.record('attachments.get', 'attachmentId', args.attachmentId);
+			return call(args);
+		case 'notes.download':
+		case 'revisions.list':
+		case 'attachments.list':
+			await tools.record('notes.get', 'noteId', noteId);
+			return call(args);
+		case 'notes.export': {
+			await tools.record('notes.get', 'noteId', noteId);
+			await tools.whole(noteId);
+			// The list of the notes in the file has all their labels in it.
+			if (
+				(await tools.find('#shareCredentials', noteId)).some((one) =>
+					labels(one, CREDENTIALS).some((label) => label.noteId === one.noteId),
+				)
+			)
+				tools.stop(
+					'the file would show the password of a shared note in it. Export this in Trilium itself',
+				);
+			return call(args);
+		}
+		case 'calendar.openDay':
+		case 'calendar.openWeek':
+		case 'calendar.openMonth':
+		case 'calendar.openYear':
+		case 'calendar.openInbox': {
+			const found = await call(args);
+			await tools.visible(record(found));
+			return found;
+		}
+		case 'reminders.list': {
+			const { limit = LIMIT, ...rest } = args;
+			const hidden = await tools.hidden();
+			const reply = record(
+				await call({ ...rest, limit: Number(limit) + hidden.size }),
+			);
+			return {
+				...reply,
+				...(Array.isArray(reply.results) && {
+					results: reply.results
+						.filter((one) => !hidden.has(record(one).noteId))
+						.slice(0, Number(limit)),
+				}),
+			};
+		}
 		case 'notes.search':
 			return search(args, tools);
 		case 'notes.getContent':
@@ -459,11 +645,14 @@ async function perform(id: Id, args: Loose, tools: Tools): Promise<Raw> {
 		}
 		case 'notes.listChanges': {
 			const { limit, ...rest } = args;
+			const hidden = await tools.hidden();
 			const found = await call(rest);
 			return Array.isArray(found)
 				? found
+						.map(record)
+						.filter((row) => !hidden.has(row.noteId))
 						.slice(0, Number(limit ?? LIMIT))
-						.map((row) => change(record(row)))
+						.map(change)
 				: found;
 		}
 		case 'notes.create': {
@@ -519,7 +708,12 @@ async function perform(id: Id, args: Loose, tools: Tools): Promise<Raw> {
 		case 'notes.delete':
 			if (noteId === 'root') tools.stop('this is the top of the whole tree');
 			tools.own(noteId);
-			await tools.record('notes.get', 'noteId', noteId);
+			await unlocked(
+				await tools.record('notes.get', 'noteId', noteId),
+				undefined,
+				tools,
+			);
+			await tools.whole(noteId);
 			return tools.gone('notes.get', { noteId });
 		case 'notes.restore': {
 			const { success } = record(await call({ noteId }));
@@ -527,7 +721,10 @@ async function perform(id: Id, args: Loose, tools: Tools): Promise<Raw> {
 				tools.unsure(
 					'the answer does not say that the note is back. Check the outcome before retrying',
 				);
-			return read('notes.get', { noteId });
+			return {
+				...(await tools.record('notes.get', 'noteId', noteId)),
+				isPublic: await tools.isPublic(noteId),
+			};
 		}
 		case 'revisions.create':
 			await tools.note(noteId);
@@ -574,11 +771,22 @@ async function perform(id: Id, args: Loose, tools: Tools): Promise<Raw> {
 				tools.stop(
 					'this is the last place of the note, and Trilium would delete it. Use notes.delete to do that, or notes.move to put it elsewhere',
 				);
+			await unlocked(
+				note,
+				{
+					from: branch.parentNoteId,
+					to: strings(note.parentNoteIds).filter(
+						(one) => one !== branch.parentNoteId,
+					),
+				},
+				tools,
+			);
 			return tools.gone('branches.get', { branchId });
 		}
 		case 'sharing.list': {
 			const { limit = LIMIT } = args;
-			const { results } = record(
+			const hidden = await tools.hidden();
+			const reply = record(
 				await call(
 					{
 						search: `note.parents.noteId = "${SHARED}"`,
@@ -587,13 +795,15 @@ async function perform(id: Id, args: Loose, tools: Tools): Promise<Raw> {
 					{ query: ['search', 'includeArchivedNotes'] },
 				),
 			);
-			if (!Array.isArray(results)) return { results };
+			if (!Array.isArray(reply.results)) return { results: reply.results };
+			const results = reply.results
+				.map(record)
+				.filter((one) => !hidden.has(one.noteId));
 			return {
 				total: results.length,
-				results: results.slice(0, Number(limit)).map((one) => ({
-					...record(one),
-					url: address(record(one).noteId, tools),
-				})),
+				results: results
+					.slice(0, Number(limit))
+					.map((one) => ({ ...one, url: address(one.noteId, tools) })),
 			};
 		}
 		case 'sharing.publish': {
@@ -612,6 +822,7 @@ async function perform(id: Id, args: Loose, tools: Tools): Promise<Raw> {
 			}
 			if (strings(note.parentNoteIds).includes(String(under)))
 				tools.stop('the note is in this public place already');
+			await tools.whole(noteId);
 			const sent = { noteId, parentNoteId: under };
 			const reply = record(placed(await call(sent), sent, tools));
 			return { ...reply, url: address(noteId, tools) };
@@ -649,9 +860,23 @@ async function perform(id: Id, args: Loose, tools: Tools): Promise<Raw> {
 					tools.stop(
 						'a relation cannot be pointed to another note. Delete it and add a new one',
 					);
+				defined(old.name, args.value, tools);
 				dated(old.name, args.value, tools);
 			}
-			return call(args);
+			try {
+				return await call(args);
+			} catch (error) {
+				// Trilium looks for a note without an id here, and has one only after a note was made.
+				if (
+					old.type === 'relation' &&
+					error instanceof ApiError &&
+					error.status === 404
+				)
+					tools.stop(
+						'Trilium changes the position of a relation only when a note was made since the server started. Make a note first, or delete the relation and add it again at its new position',
+					);
+				throw error;
+			}
 		}
 		case 'attributes.delete': {
 			const old = await tools.record(
@@ -691,13 +916,23 @@ async function perform(id: Id, args: Loose, tools: Tools): Promise<Raw> {
 		}
 		case 'notifications.list': {
 			const { limit, ...filter } = args;
+			const hidden = await tools.hidden();
 			const reply = record(await call(filter));
 			return {
 				...reply,
 				...(Array.isArray(reply.notifications) && {
-					notifications: reply.notifications.slice(0, Number(limit ?? LIMIT)),
+					notifications: reply.notifications
+						.filter((one) => !hidden.has(record(one).noteId))
+						.slice(0, Number(limit ?? LIMIT)),
 				}),
 			};
+		}
+		case 'notifications.get':
+		case 'notifications.getReminder': {
+			const found = await call(args);
+			const { noteId: about } = record(found);
+			if (about && (await tools.hidden()).has(about)) tools.missing();
+			return found;
 		}
 		case 'notifications.markMany': {
 			const { markAs, ...filter } = args;
@@ -725,14 +960,21 @@ async function search(args: Loose, tools: Tools) {
 	const { search, ancestorNoteId } = args;
 	const limit = Number(args.limit ?? LIMIT);
 	const why = unreadable(String(search));
-	if (why)
-		tools.stop(`${why}. Trilium would not say so and find the wrong notes`);
+	if (why) tools.stop(why);
+	if (bare(String(args.orderBy).replace('#', '')) === CREDENTIALS)
+		tools.stop(GUESS);
+	const hidden = await tools.hidden();
 	// One more than asked for shows whether there are more.
-	const { results } = record(await tools.call({ ...args, limit: limit + 1 }));
-	if (!Array.isArray(results)) return { results };
+	const reply = record(
+		await tools.call({ ...args, limit: limit + 1 + hidden.size }),
+	);
+	if (!Array.isArray(reply.results)) return { results: reply.results };
+	const results = reply.results.filter(
+		(one) => !hidden.has(record(one).noteId),
+	);
 	// The server finds nothing below a note that does not exist, and does not say why.
 	if (!results.length && ancestorNoteId !== undefined)
-		await tools.read('notes.get', { noteId: ancestorNoteId });
+		await tools.record('notes.get', 'noteId', ancestorNoteId);
 	return { more: results.length > limit, results: results.slice(0, limit) };
 }
 
@@ -752,6 +994,55 @@ function branchOf(note: Loose, parentNoteId: string, tools: Tools) {
 		strings(note.parentBranchIds)[at] ??
 		tools.stop('the place of the note could not be read')
 	);
+}
+
+/**
+ * Visitors of a shared note need the password of the notes above it too, also of one that is not shared itself. Refuses
+ * to take a note out of such a place, or to delete the place, when something public would then ask for no password.
+ */
+async function unlocked(
+	note: Loose,
+	places: { from: Raw; to: Raw[] } | undefined,
+	tools: Tools,
+) {
+	const ids = (one: Loose) =>
+		labels(one, CREDENTIALS).map(({ attributeId }) => attributeId);
+	const above = async (noteId: Raw) =>
+		ids(record(await tools.read('notes.get', { noteId })));
+	const lost = new Set(ids(note));
+	if (lost.size && places) {
+		const given = await above(places.from);
+		for (const one of lost) if (!given.includes(one)) lost.delete(one);
+		for (const to of lost.size ? places.to : [])
+			for (const one of await above(to)) lost.delete(one);
+	}
+	if (!lost.size) return;
+	const open = await tools.find(
+		`note.ancestors.noteId = "${SHARED}"`,
+		note.noteId,
+	);
+	const inside = new Set(open.map((one) => one.noteId));
+	for (const one of open) {
+		const has = ids(one);
+		if (!has.length || !has.every((id) => lost.has(id))) continue;
+		// A shared note goes with its last other place, so only one with two of them can stay after a deletion.
+		if (
+			!places &&
+			strings(one.parentNoteIds).filter((id) => !WEAK.has(id)).length < 2
+		)
+			continue;
+		// The ways by which it stays public.
+		const ways = !inside.has(note.noteId)
+			? [SHARED]
+			: one.noteId === note.noteId
+				? (places?.to ?? [])
+				: strings(one.parentNoteIds).filter((id) => !inside.has(id));
+		for (const way of ways)
+			if (await tools.isPublic(way))
+				tools.stop(
+					'a note here is public, and its password is that of a note above it. Everyone could read it without one after this. Stop sharing it first, or do this in Trilium itself',
+				);
+	}
 }
 
 async function move(args: Loose, tools: Tools) {
@@ -777,6 +1068,11 @@ async function move(args: Loose, tools: Tools) {
 			'the note is in this place already. Use branches.update to change its position',
 		);
 	await tools.place(parentNoteId);
+	await unlocked(
+		note,
+		{ from, to: [...places.filter((one) => one !== from), parentNoteId] },
+		tools,
+	);
 	const branchId = branchOf(note, String(from), tools);
 	if (!places.includes(String(parentNoteId))) {
 		const { prefix } = await tools.record('branches.get', 'branchId', branchId);
@@ -888,11 +1184,65 @@ async function kind({ noteId, mime: old }: Loose, mime: Raw, tools: Tools) {
 			);
 }
 
+/**
+ * An older version has its own copies of the files, and its links lead to those. Points them to the files of the note
+ * again, as Trilium does. Otherwise the clean-up of Trilium would find no link to them and delete them.
+ */
+async function linked(
+	bytes: Uint8Array,
+	{ noteId, revisionId }: Loose,
+	tools: Tools,
+) {
+	const text = Buffer.from(bytes).toString('utf8');
+	const LINK = /href="api\/attachments\/(\w+)\/download"/g;
+	const copies = [...new Set([...text.matchAll(LINK)].map(([, id]) => id!))];
+	if (!copies.length) return bytes;
+	const files = list(await tools.read('attachments.list', { noteId }));
+	const now = new Map<string, Raw>();
+	for (const id of copies) {
+		const copy = record(
+			await tools
+				.read('attachments.get', { attachmentId: id })
+				.catch((error) => {
+					if (error instanceof ApiError && error.status === 404)
+						return undefined;
+					throw error;
+				}),
+		);
+		// A link to a file of another note stays.
+		if (copy.ownerId && copy.ownerId !== revisionId) continue;
+		const same = files.filter(
+			(one) => copy.blobId && one.blobId === copy.blobId,
+		);
+		const file = same.find((one) => one.title === copy.title) ?? same[0];
+		if (!file)
+			return tools.stop(
+				'this version links to a file that the note no longer has. Bring it back in Trilium itself',
+			);
+		now.set(id, file.attachmentId);
+	}
+	return Buffer.from(
+		text.replace(LINK, (link, id: string) =>
+			now.has(id) ? `href="${fileLink(noteId, now.get(id))}"` : link,
+		),
+	);
+}
+const fileLink = (noteId: Raw, attachmentId: Raw) =>
+	`#root/${noteId}?viewMode=attachments&amp;attachmentId=${attachmentId}`;
+
 async function restore(args: Loose, tools: Tools) {
 	const { revisionId } = args;
 	const old = await tools.record('revisions.get', 'revisionId', revisionId);
 	const { noteId } = old;
 	const note = await tools.note(noteId);
+	if (old.source === 'fragment')
+		tools.stop(
+			'this version holds only some blocks of the note, which Trilium could not save. Read it with revisions.getContent and add what is missing with notes.appendContent',
+		);
+	if (old.type === 'canvas')
+		tools.stop(
+			'a drawing keeps its pictures apart from this, and only Trilium itself brings those back. Restore it there',
+		);
 	// A file can have been replaced by one of another kind, such as a PDF by a text.
 	if (
 		old.type !== note.type ||
@@ -908,11 +1258,12 @@ async function restore(args: Loose, tools: Tools) {
 	);
 	if (!(bytes instanceof Uint8Array))
 		return tools.stop('the old version could not be read');
+	const whole = old.type === 'text' ? await linked(bytes, old, tools) : bytes;
 	await tools.revision(
 		noteId,
 		'Before an older version was put back through Corsair',
 	);
-	await tools.put({ noteId }, bytes);
+	await tools.put({ noteId }, whole);
 	return kind(note, old.mime, tools);
 }
 
@@ -920,10 +1271,30 @@ async function restore(args: Loose, tools: Tools) {
 function allowed(attribute: Loose, tools: Tools) {
 	const name = bare(attribute.name);
 	if (name === CREDENTIALS) tools.stop(PASSWORD);
+	if (name === INDEX)
+		tools.stop(
+			'this label shows all shared notes to everyone who opens this one. Set it in Trilium itself',
+		);
 	if (RUNS.has(name))
 		tools.stop(
 			`${attribute.name} makes Trilium run a script or load a page. Set it in Trilium itself`,
 		);
+}
+
+/** A label such as relation:watches can name a second relation, which Trilium then sets on the other note by itself. */
+function defined(name: Raw, value: Raw, tools: Tools) {
+	if (!bare(name).startsWith('relation:')) return;
+	for (const word of String(value).split(',')) {
+		if (!/^\s*inverse/i.test(word)) continue;
+		// Trilium drops the signs that a name cannot have.
+		const other = bare(
+			word.slice(word.indexOf('=') + 1).replace(/[^\p{L}\p{N}_:]/gu, ''),
+		);
+		if (RUNS.has(other) || LENDS.has(other))
+			tools.stop(
+				`with ${word.trim()}, Trilium would set that relation on the other note, and it can run a script or load a page. Set this in Trilium itself`,
+			);
+	}
 }
 
 /** The server takes any text for a date, and then never reminds anyone. */
@@ -940,8 +1311,10 @@ function dated(name: Raw, value: Raw, tools: Tools) {
 async function label(args: Loose, tools: Tools) {
 	const { noteId, type, name, value = '' } = args;
 	allowed(args, tools);
-	if (type === 'label') dated(name, value, tools);
-	else if (!value) tools.stop('a relation needs the id of a note in value');
+	if (type === 'label') {
+		defined(name, value, tools);
+		dated(name, value, tools);
+	} else if (!value) tools.stop('a relation needs the id of a note in value');
 	const note = await tools.note(noteId);
 	const same = list(note.attributes).find(
 		(one) =>
@@ -950,6 +1323,14 @@ async function label(args: Loose, tools: Tools) {
 			one.name === name &&
 			one.value === value,
 	);
+	if (
+		same &&
+		args.isInheritable !== undefined &&
+		args.isInheritable !== same.isInheritable
+	)
+		tools.stop(
+			`the note has this already, and there it ${same.isInheritable ? 'also counts' : 'does not count'} for the notes below. Delete it with attributes.delete and add it again`,
+		);
 	if (same) return same;
 	if (type === 'relation') {
 		const other = await tools.record('notes.get', 'noteId', value);
@@ -962,12 +1343,18 @@ async function label(args: Loose, tools: Tools) {
 				`the note would take over a script from ${value}. Set this relation in Trilium itself`,
 			);
 	}
-	// The same label gets the same id, so a repeated request does not add it twice.
-	const attributeId = createHash('sha256')
-		.update(JSON.stringify([noteId, type, name, value]))
-		.digest('hex')
-		.slice(0, 16);
-	return tools.call({ ...given(args), value, attributeId });
+	// The same label gets the same id, so a repeated request does not add it twice. One that got another value keeps its id.
+	const taken = list(note.attributes).map((one) => one.attributeId);
+	const id = (again: number) =>
+		createHash('sha256')
+			.update(
+				JSON.stringify([noteId, type, name, value, ...(again ? [again] : [])]),
+			)
+			.digest('hex')
+			.slice(0, 16);
+	let again = 0;
+	while (taken.includes(id(again))) again++;
+	return tools.call({ ...given(args), value, attributeId: id(again) });
 }
 
 async function attach(args: Loose, tools: Tools) {
@@ -1010,6 +1397,6 @@ async function attach(args: Loose, tools: Tools) {
 		html:
 			role === 'image'
 				? `<img src="api/attachments/${attachmentId}/image/${encodeURIComponent(String(made.title))}">`
-				: `<a class="reference-link" href="#root/${noteId}?viewMode=attachments&amp;attachmentId=${attachmentId}">${plain}</a>`,
+				: `<a class="reference-link" href="${fileLink(noteId, attachmentId)}">${plain}</a>`,
 	};
 }

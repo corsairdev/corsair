@@ -34,7 +34,7 @@ export const routes = {
 		],
 		riskLevel: 'read',
 		description:
-			'Find notes by words or by Trilium\'s search language, such as note.title *=* "budget", #project=garden or ~author.title="Tolkien". Give words first and conditions after them. A search Trilium could not fully read is refused here, because Trilium would leave that part out and find too much. Protected notes are never found.',
+			'Find notes by words or by Trilium\'s search language, such as note.title *=* "budget", #project=garden or ~author.title="Tolkien". Give words first and conditions after them. A search Trilium could not fully read is refused here, because Trilium would leave that part out and find too much. Protected notes and notes hidden from AI are not found. Plain words also match the values of labels.',
 	},
 	'sharing.list': {
 		method: 'GET',
@@ -57,7 +57,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'write',
 		description:
-			'Change the title of a note, the language of a code note, or the day it counts as made.',
+			'Change the title of a note, the language of a code note, or the day it counts as made. On a shared note the new title is public at once.',
 	},
 	'notes.delete': {
 		method: 'DELETE',
@@ -65,7 +65,7 @@ export const routes = {
 		empty: true,
 		riskLevel: 'destructive',
 		description:
-			'Delete a note everywhere it appears, with everything below it that is nowhere else. notes.restore brings it back until Trilium erases it, after seven days unless that was changed.',
+			'Delete a note everywhere it appears, with everything below it that is nowhere else. notes.restore brings it back until Trilium erases it, after seven days unless that was changed. It is refused when a note below it is hidden from AI.',
 	},
 	'notes.getContent': {
 		method: 'GET',
@@ -90,7 +90,7 @@ export const routes = {
 		empty: true,
 		riskLevel: 'write',
 		description:
-			'Replace the whole text of a note. The old text is saved as a revision first, so revisions.restore brings it back. On a shared note the new text is public at once.',
+			'Replace the whole text of a note. The old text is saved as a revision first, so revisions.restore brings it back; when Trilium is set to keep none, this is refused. On a shared note the new text is public at once.',
 	},
 	'notes.appendContent': {
 		method: 'PUT',
@@ -117,7 +117,7 @@ export const routes = {
 		empty: true,
 		riskLevel: 'write',
 		description:
-			'Put the content of an older version back into its note. The present content is saved as a revision first. The title stays as it is now.',
+			'Put the content of an older version back into its note. The present content is saved as a revision first. The title stays as it is now. A drawing, and a version that links to a file the note no longer has, can only be brought back in Trilium itself.',
 	},
 	'notes.export': {
 		method: 'GET',
@@ -127,7 +127,7 @@ export const routes = {
 		accept: 'application/zip',
 		riskLevel: 'read',
 		description:
-			'Download a note and everything below it as a ZIP file. Protected notes are left out. At most 25 MB.',
+			'Download a note and everything below it as a ZIP file. Protected notes are left out. It is refused when a note in it is hidden from AI or holds the password of a shared note. At most 25 MB.',
 	},
 	'revisions.create': {
 		method: 'POST',
@@ -153,9 +153,9 @@ export const routes = {
 	'notes.restore': {
 		method: 'POST',
 		path: '/notes/{noteId}/undelete',
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
-			'Bring back a deleted note with everything that was deleted with it, to where it was. A note that was shared is public again.',
+			'Bring back a deleted note with everything that was deleted with it, to where it was. A note that was shared is PUBLIC AGAIN, and the answer says so.',
 	},
 	'notes.listChanges': {
 		method: 'GET',
@@ -163,7 +163,7 @@ export const routes = {
 		query: ['ancestorNoteId', 'limit'],
 		riskLevel: 'read',
 		description:
-			'List the newest changes: notes that were made, edited or deleted, with the ones notes.restore can bring back. The server keeps to the last 500.',
+			'List the newest changes: notes that were made, edited or deleted, with the ones notes.restore can bring back. The server keeps to the last 500. A note that was hidden from AI shows here once it is deleted.',
 	},
 	'revisions.get': {
 		method: 'GET',
@@ -185,7 +185,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'write',
 		description:
-			'Move a note, with everything below it, under another note. A note that is in several places moves out of one of them only.',
+			'Move a note, with everything below it, under another note. A note that is in several places moves out of one of them only. It is refused when a public note would lose the password it has from a note above.',
 	},
 	'branches.create': {
 		method: 'POST',
@@ -224,7 +224,7 @@ export const routes = {
 		empty: true,
 		riskLevel: 'destructive',
 		description:
-			'Take a note out of one of its places. The last place is refused, because Trilium would delete the note: use notes.delete for that.',
+			'Take a note out of one of its places. The last place is refused, because Trilium would delete the note: use notes.delete for that. It is also refused when a public note would lose the password it has from a note above.',
 	},
 	'sharing.unpublish': {
 		method: 'DELETE',
@@ -240,7 +240,7 @@ export const routes = {
 		files: ['file'],
 		riskLevel: 'write',
 		description:
-			'Attach a file or picture to a note. The answer has the HTML that shows it in the text of the note. Trilium removes a picture some time after no text uses it.',
+			'Attach a file or picture to a note. On a shared note it is public at once. The answer has the HTML that shows it in the text of the note. Trilium removes a picture some time after no text uses it.',
 	},
 	'attachments.get': {
 		method: 'GET',
@@ -287,7 +287,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'write',
 		description:
-			'Add a label such as #project=garden to a note, or a relation such as ~author to another note. A label named reminder or due makes Trilium remind its user. Names that make Trilium run a script are refused, and so is the password of a shared note.',
+			'Add a label such as #project=garden to a note, or a relation such as ~author to another note. A label named reminder or due makes Trilium remind its user. Names that make Trilium run a script are refused, and so are shareIndex, which lists all shared notes to visitors, and the password of a shared note.',
 	},
 	'attributes.get': {
 		method: 'GET',
@@ -315,7 +315,7 @@ export const routes = {
 		path: '/inbox/{date}',
 		riskLevel: 'write',
 		description:
-			'Give the note under which new notes belong: the one labelled inbox, or else the note of this day, which is made if there is none yet.',
+			'Give the note under which new notes belong: the one labelled inbox, or else the note of this day in the journal, which is made if there is none yet. Without a journal it is root, the top of the tree.',
 	},
 	'calendar.openDay': {
 		method: 'GET',
@@ -449,7 +449,7 @@ export const routes = {
 		path: '/backup/{backupName}',
 		riskLevel: 'write',
 		description:
-			'Save a copy of the whole database on the server, next to the automatic ones. The time is added to the name, so an older backup is never replaced. Only the server itself can restore it.',
+			'Save a copy of the whole database on the server, next to the automatic ones. The time is added to the name, so an older backup is never replaced. Trilium never removes these by itself. Only the server itself can restore it.',
 	},
 	'server.getMetrics': {
 		method: 'GET',

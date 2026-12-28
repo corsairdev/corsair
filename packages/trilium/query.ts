@@ -1,3 +1,5 @@
+import { bare, CREDENTIALS } from './shapes';
+
 type Token = { text: string; quoted: boolean; written: string };
 type Tree = (Token | Tree)[];
 
@@ -32,7 +34,16 @@ const SIGNS = '=*><!-+%,';
 
 class Unreadable extends Error {}
 const no = (why: string): never => {
-	throw new Unreadable(why);
+	throw new Unreadable(
+		`${why}. Trilium would not say so and find the wrong notes`,
+	);
+};
+
+export const GUESS = 'a search cannot ask for the password of a shared note';
+/** A condition on the password would find it out letter by letter. */
+const named = (name: string) => {
+	if (bare(name.replace(/^[#~]!?/, '')) === CREDENTIALS)
+		throw new Unreadable(GUESS);
 };
 
 /** Splits a search into words and conditions, at the same places as Trilium. */
@@ -227,6 +238,7 @@ function group(tokens: Tree) {
 			at++;
 			if (!/^[\p{L}\p{N}_:]+$/u.test(next()))
 				no(`a name is missing after ${name}`);
+			named(next());
 			at++;
 			return name === 'labels' ? label() : relation();
 		}
@@ -281,9 +293,10 @@ function group(tokens: Tree) {
 			group(tokens[at] as Tree);
 			at++;
 		} else if (!quoted && text === 'note') property();
-		else if (!quoted && /^[#~]!?[\p{L}\p{N}_:]+$/u.test(text))
+		else if (!quoted && /^[#~]!?[\p{L}\p{N}_:]+$/u.test(text)) {
+			named(text);
 			(text[0] === '#' ? label : relation)();
-		else if (!quoted && (text === 'orderby' || text === 'limit'))
+		} else if (!quoted && (text === 'orderby' || text === 'limit'))
 			no(
 				'the order and the number of notes are given in orderBy, orderDirection and limit',
 			);
