@@ -19,11 +19,45 @@ type Fields = Record<string, Unchecked>;
 export const isExampleKey = (key: Unchecked) =>
 	/^example-/i.test(String(key ?? ''));
 
-/** The advice after an answer that was lost or can't be read. */
-export const keepKey = (headers: object = {}) =>
-	'X-Qonto-Idempotency-Key' in headers
-		? ' To repeat it within 30 minutes keep the same idempotency_key: with a new one it can happen twice. After that look at the list first.'
+// Where to look when there is no list. A lost upload has no ID, so there is nothing to read.
+const PLACES: Partial<Record<string, string>> = {
+	'terminals.createPayment': 'the terminal',
+	'transactions.uploadAttachment': 'its attachments',
+	'attachments.upload': '',
+};
+const placeOf = (id: string) => PLACES[id] ?? 'the list';
+/**
+ * The advice after an answer that was lost or can't be read. What shows an error can cut
+ * it after 200 characters, and can take the word behind "key:" for a secret.
+ */
+export const unsure = (id: string, headers: object = {}) => {
+	if (!('X-Qonto-Idempotency-Key' in headers))
+		return ' Check the outcome before retrying.';
+	const place = placeOf(id);
+	return (
+		' It may be done' +
+		(place && ', so look at ' + place + ' first') +
+		'. Repeat it only with the same idempotency_key, within 30 minutes.'
+	);
+};
+/** What to do next, where that matters more than the reason of the failure. */
+export const nextStep = (
+	status: number,
+	id: string,
+	headers: object = {},
+	args: Fields,
+) => {
+	if (status >= 500 || status === 408)
+		return 'X-Qonto-Idempotency-Key' in headers ? unsure(id, headers) : '';
+	// Qonto does not say if it looks at the token or at the key first. So this can also be
+	// the repeat of a payment that went through.
+	return status === 412 && args.sca_session_token !== undefined
+		? ' This call did nothing, but an earlier one with this token may have. Look at ' +
+				placeOf(id) +
+				' first, then start again without the token' +
+				(args.idempotency_key === undefined ? '.' : ', with the same key.')
 		: '';
+};
 
 const DAYS = [
 	'body.transfer.scheduled_date',
@@ -332,7 +366,7 @@ const PAIRS: Partial<Record<Id, readonly Pair[]>> = {
 		['body.metadata', 'terminal_payment.metadata', 'fields'],
 	],
 };
-const LOOK: Partial<Record<Id, string>> = {
+export const LOOK: Partial<Record<Id, string>> = {
 	'sepaTransfers.create': 'sepaTransfers.list',
 	'recurringTransfers.create': 'recurringTransfers.list',
 	'bulkTransfers.create': 'bulkTransfers.list',
@@ -465,12 +499,13 @@ export const unsentNames = (sent: string[], got: Unchecked[]) => {
 		(name) => name !== undefined && name !== null && !names.has(fold(name)),
 	);
 };
+/** Where to look comes first and the rest is short, for the same reason as above. */
 export const usedKey = (differs: string, look: string) =>
-	'the reply does not belong to this request: ' +
-	differs +
-	' differs. It looks like the answer to an earlier one with the same idempotency_key, which Qonto keeps for 30 minutes. Look at ' +
+	'look at ' +
 	look +
-	' to see what was really made, and do not send this again before that';
+	' before you repeat this. The reply fits an earlier request with this idempotency_key, ' +
+	differs +
+	' differs';
 const PAYMENTS: Partial<Record<Id, string>> = {
 	'sepaTransfers.create': 'transfer',
 	'recurringTransfers.create': 'recurring_transfer',
