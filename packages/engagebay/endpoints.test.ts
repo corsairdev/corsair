@@ -757,6 +757,14 @@ describe('a record that goes back whole', () => {
 				});
 		}
 	});
+	it('asks for the key when the saved one can not be used', async () => {
+		const spy = mock();
+		spy.mockClear();
+		await expect(call(change.id, change.args, { key: 'a b' })).rejects.toThrow(
+			'auth-missing:engagebay',
+		);
+		expect(spy).not.toHaveBeenCalled();
+	});
 	// 3.2 and 6.2 of the reference show no links at all.
 	it.each<[string, Json]>([
 		['deals.update', { amount: 5 }],
