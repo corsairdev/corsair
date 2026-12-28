@@ -294,7 +294,7 @@ export default function McpGatewayPage() {
 											<span className="sr-only">{a.name}</span>
 										</li>
 									))}
-									<li className="mg-more-apps">+ 1,000 more</li>
+									<li className="mg-more-apps">+ 2,000 more</li>
 								</ul>
 								<p className="mg-works">
 									Works in Claude · ChatGPT · Cursor / Grok Build · Codex
