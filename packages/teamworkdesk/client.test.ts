@@ -618,6 +618,15 @@ test('a note that Desk did not save as a note is never reported as done', async 
 			{ id: 5, htmlBody: 'Ask billing', threadType: 'message' },
 		]),
 	).rejects.toThrow('it can have gone to the customer');
+	// An older note with the same text says nothing about the new one, in whatever order they come.
+	const twins = [
+		{ id: 3, htmlBody: 'Ask billing', threadType: 'note' },
+		{ id: 9, htmlBody: 'Ask billing', threadType: 'message' },
+	];
+	for (const listed of [twins, [...twins].reverse()])
+		await expect(note({ ticket: { id: 7 } }, listed)).rejects.toThrow(
+			'it can have gone to the customer',
+		);
 	answers({ message: { id: 5, isDraft: false } }, 201);
 	await expect(
 		api.messages.saveDraft({ ticketId: 7, message: 'Hi' }),

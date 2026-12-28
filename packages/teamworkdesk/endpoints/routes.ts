@@ -989,7 +989,7 @@ export const routes = {
 		fixed: { threadType: 'message', isDraft: true },
 		riskLevel: 'write',
 		description:
-			'Save a reply as a draft in the ticket, without sending it. It can take the place of your draft that is there. If Desk answers that it is no draft, the error says that it can have been sent.',
+			'Save a reply as a draft in the ticket, without sending it. It can take the place of your draft that is there. If Desk answers that it is no draft, the error says that it can have been sent. Desk may also answer without saying what it is, so look at the ticket when it matters.',
 	},
 	'messages.update': {
 		method: 'PATCH',

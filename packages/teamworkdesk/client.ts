@@ -62,15 +62,17 @@ type Ask = (id: Id, args: Loose, route?: Route) => Promise<unknown>;
 
 const TOO_LONG = 'too long';
 
-/** What a message of a ticket is by the conversation in it, or nothing when it is not there. */
+/** What a message of a ticket is by the conversation in it, or nothing when it is not there. More than one can have the same text: `newest` reads on and takes the last one that was made. */
 async function kindInTicket(
 	ask: Ask,
 	ticketId: unknown,
 	isIt: (message: Loose) => boolean,
+	newest = false,
 ) {
 	const route: Route = { ...routes['messages.list'], query: ['page'] };
 	// Time is the limit, so a long conversation is read to its end and a list that never ends is not.
 	const until = Date.now() + 20_000;
+	let last: Loose | undefined;
 	for (let page = 1; Date.now() < until; page++) {
 		const { messages, pagination } = Object(
 			await ask(
@@ -79,9 +81,15 @@ async function kindInTicket(
 				route,
 			),
 		);
-		const found = [messages].flat().find((message) => isIt(Object(message)));
-		if (found) return kindOf(found);
-		if (Object(pagination).hasMorePages !== true) return '';
+		for (const message of [messages].flat())
+			if (
+				isIt(Object(message)) &&
+				(!last || Number(message.id) > Number(last.id))
+			)
+				last = message;
+		if (last && !newest) return kindOf(last);
+		if (Object(pagination).hasMorePages !== true)
+			return last ? kindOf(last) : '';
 	}
 	return TOO_LONG;
 }
@@ -118,7 +126,7 @@ async function checkSaved(ask: Ask, id: Id, args: Loose, answer: unknown) {
 				letters(htmlBody ?? textBody) === letters(args.message);
 	const kind =
 		kindOf(saved) ||
-		(await kindInTicket(ask, args.ticketId, isIt).catch(() => ''));
+		(await kindInTicket(ask, args.ticketId, isIt, !savedId).catch(() => ''));
 	if (kind === 'note') return;
 	const known = kind && kind !== TOO_LONG;
 	throw new TeamworkDeskAPIError(
