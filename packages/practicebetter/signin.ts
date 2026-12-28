@@ -3,6 +3,7 @@ import { ApiError } from 'corsair/http';
 import { z } from 'zod';
 import type { Token } from './tokens';
 import { tokenStore } from './tokens';
+import { PracticebetterAPIError, told } from './transport';
 
 /** One token for each pair of credentials. */
 const tokens = tokenStore(500);
@@ -37,7 +38,7 @@ function failure(
 			ok: false,
 			status,
 			statusText: 'Request failed',
-			body: undefined,
+			body: told(`${words}.`),
 		},
 		`Practice Better ${id} failed (${status}): ${words}.`,
 		{
@@ -68,7 +69,7 @@ async function signIn(
 		signal: AbortSignal.timeout(30_000),
 	}).catch(() => {
 		// The cause can hold the request.
-		throw new Error(
+		throw new PracticebetterAPIError(
 			`Practice Better ${id}: the sign-in did not answer. Nothing was changed.`,
 		);
 	});
@@ -88,7 +89,7 @@ async function signIn(
 		);
 	const token = granted.safeParse(await response.json().catch(() => undefined));
 	if (!token.success)
-		throw new Error(
+		throw new PracticebetterAPIError(
 			`Practice Better ${id}: the sign-in gave no token. Nothing was changed.`,
 		);
 	return {

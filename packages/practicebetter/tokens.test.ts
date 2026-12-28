@@ -76,3 +76,14 @@ test('keeps no failed sign-in', async () => {
 	await expect(store.get('a', fails)).rejects.toThrow('refused');
 	expect(store.keys()).toEqual([]);
 });
+
+test('many at once leave no more behind than the limit', async () => {
+	const store = tokenStore(2);
+	const until = Date.now() + 60_000;
+	await Promise.all(
+		['a', 'b', 'c', 'd'].map((key) =>
+			store.get(key, async () => ({ value: key, until })),
+		),
+	);
+	expect(store.keys()).toHaveLength(2);
+});

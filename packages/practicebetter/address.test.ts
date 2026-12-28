@@ -24,8 +24,10 @@ test('refuses to save the mark, also encoded', () => {
 		'https://a.example/%5Bset%5D',
 		'https://a.example/%255Bset%255D',
 	])
-		expect(() => refuseHidden(value)).toThrow('Give the whole value');
+		expect(() => refuseHidden('webhooks.create', value)).toThrow(
+			'Give the whole value',
+		);
 	expect(() =>
-		refuseHidden(undefined, 'https://host.example/hook'),
+		refuseHidden('webhooks.create', undefined, 'https://host.example/hook'),
 	).not.toThrow();
 });

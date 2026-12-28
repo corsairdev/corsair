@@ -1472,7 +1472,7 @@ await corsair.practicebetter.api.clients.createAndInvite({
 
 `clients.delete`
 
-Delete a client with everything that belongs to them: sessions, invoices, packages, forms, files, notes and chats. Upcoming sessions are cancelled. It runs in the background. The account owner can bring it back in Practice Better for 60 days. Your regulator may require you to keep this record. To keep the data and only close the access, use clients.setPortalAccess.
+Delete a client with everything that belongs to them: sessions, invoices, packages, forms, files, notes and chats. Upcoming sessions are cancelled. Settle open invoices and packages before. It runs in the background. The account owner can bring it back in Practice Better for 60 days. Your regulator may require you to keep this record. To keep the data and only close the access, use clients.setPortalAccess.
 
 **Risk:** `destructive`
 
@@ -2256,7 +2256,7 @@ await corsair.practicebetter.api.clients.list({});
 
 `clients.setPortalAccess`
 
-Let a client into the client portal, or shut them out. Shut out, they lose access at once, cannot join telehealth sessions there and get most messages no more. Their data stays, and Practice Better does not tell them.
+Let a client into the client portal, or shut them out. Shut out, they lose access at once and cannot join telehealth sessions there, and most messages may stop. A payment plan goes on charging them, they still get forms, and they can still book on a public booking page. Their data stays, and Practice Better does not tell them.
 
 **Risk:** `destructive`
 
@@ -2749,14 +2749,14 @@ await corsair.practicebetter.api.clients.setPortalAccess({ recordId: '64f0c2a1e4
 
 `clients.update`
 
-Change the name, address, phone numbers, notes and other personal details of a client. What you leave out stays. For the email address, contacts, healthcare providers and insurance use clients.updateContacts.
+Change the name, address, notes and other personal details of a client. What you leave out stays. A text you give, such as notes, replaces the whole text there: read clients.get first to add to it. For the email address, mobile phone, contacts, healthcare providers and insurance use clients.updateContacts.
 
 **Risk:** `write`
 
 ```ts
 await corsair.practicebetter.api.clients.update({
 	recordId: '64f0c2a1e4b0a1b2c3d4e5f6',
-	profile: { mobilePhone: '+14155550100', notes: null },
+	profile: { lastName: 'Lopez-Marin' },
 });
 ```
 
@@ -2788,7 +2788,6 @@ await corsair.practicebetter.api.clients.update({
   lastName?: string,
   maritalStatus?: single | commonlaw | married | partnered | separated | divorced | widowed | null,
   middleName?: string | null,
-  mobilePhone?: string | null,
   notes?: string | null,
   occupation?: string | null,
   patientAccountNumber?: string | null,
@@ -3282,7 +3281,7 @@ await corsair.practicebetter.api.clients.update({
 
 `clients.updateContacts`
 
-Change where a client is emailed, or the lists of contacts, healthcare providers and insurance. Invoices, forms and reminders go to the new email address. A list you give replaces the whole list there, so read clients.get first and send every entry you want to keep.
+Change the email address or mobile phone of a client, or the lists of contacts, healthcare providers and insurance. Invoices, forms and reminders go to the new email address, and session reminders by text to the new mobile phone. A list you give replaces the whole list there, so read clients.get first and send every entry you want to keep.
 
 **Risk:** `destructive`
 
@@ -3306,6 +3305,7 @@ await corsair.practicebetter.api.clients.updateContacts({
 ```text
 {
   emailAddress?: string,
+  mobilePhone?: string,
   emergencyContacts?: {
     address?: {
       country?: string | null,

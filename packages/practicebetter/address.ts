@@ -1,3 +1,5 @@
+import { notSent } from './transport';
+
 const MARK = '[set]';
 
 /** Undoes the encoding of an address, also when it was encoded more than once. */
@@ -27,9 +29,10 @@ export function hidden(raw: unknown) {
 
 /** Refuses a change that would save the mark in place of the real value. */
 // The fields that are shown with the mark; they can be left out, or hold a list.
-export function refuseHidden(...values: unknown[]) {
+export function refuseHidden(id: string, ...values: unknown[]) {
 	if (/\[set\]/i.test(decoded(JSON.stringify(values))))
-		throw new Error(
+		throw notSent(
+			id,
 			`${MARK} stands for a value this plugin does not show. Give the whole value, or leave it out.`,
 		);
 }

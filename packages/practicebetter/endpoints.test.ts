@@ -27,6 +27,8 @@ type Case = {
 	response: unknown;
 	// Set when the plugin leaves something out of the reply on purpose.
 	expected?: unknown;
+	/** The least the API says it answers to this request: what is always there, and what was sent. */
+	plain?: unknown;
 	risk: string;
 	/** What the operation reads before it changes something: path and query, and the answer, which differs per operation. */
 	before?: { url: string; reply: unknown }[];
@@ -262,15 +264,7 @@ it('takes a change without an answer as done, and says when it cannot read one',
 			['{"id":', 'its reply could not be read'],
 			['{"error":"private"}', 'the answer reports an error'],
 			['{"status":"error"}', 'the answer reports an error'],
-			['{"message":"private"}', 'a shape this operation does not know'],
 		] as const) {
-			// Where a reply is documented as an open object, a message is one.
-			const schema: z.ZodType = practicebetterEndpointSchemas[c.id].output;
-			if (
-				body.includes('message') &&
-				schema.safeParse(JSON.parse(body)).success
-			)
-				continue;
 			prepare(c);
 			mock.mockResolvedValueOnce(new Response(body));
 			const error: Error = await call(c.id, c.args).then(
@@ -294,6 +288,57 @@ it('takes a change without an answer as done, and says when it cannot read one',
 				'Check the outcome before retrying.',
 			);
 		}
+	}
+});
+
+it('takes no message, refusal in words or error code for a finished change', async () => {
+	const changes = wire.filter(
+		(c) => c.risk !== 'read' && c.accept === 'application/json',
+	);
+	expect(changes.length).toBeGreaterThan(0);
+	for (const c of changes)
+		for (const body of [
+			{ message: 'Not saved' },
+			{ message: 'Not saved', request_id: 'r1' },
+			// Only a change that needs no answer at all is done with an empty record.
+			...((routes[c.id] as Route).empty ? [] : [{}]),
+			{ status: 'rejected' },
+			{ status: 'declined', message: 'Not saved' },
+			{ code: 400, message: 'Not saved' },
+			{ status: 422 },
+		]) {
+			prepare(c);
+			mock.mockResolvedValueOnce(Response.json(body));
+			const error: Error & { body?: { message: string } } = await call(
+				c.id,
+				c.args,
+			).then(
+				() => new Error('no failure'),
+				(e) => e,
+			);
+			// The body carries the same words, because a caller may read nothing else.
+			for (const words of [error.message, error.body?.message]) {
+				expect([c.id, body, words]).toEqual([
+					c.id,
+					body,
+					expect.stringContaining('Check the outcome before retrying.'),
+				]);
+				expect(words).not.toContain('Not saved');
+			}
+		}
+});
+
+it('takes the plain reply to exactly what was sent', async () => {
+	const changes = wire.filter((c) => c.plain);
+	expect(changes.length).toBeGreaterThan(0);
+	for (const c of changes) {
+		prepare(c);
+		mock.mockResolvedValueOnce(Response.json(c.plain));
+		const words = await call(c.id, c.args).then(
+			() => 'done',
+			(e: Error) => e.message,
+		);
+		expect([c.id, words]).toEqual([c.id, 'done']);
 	}
 });
 
@@ -330,9 +375,12 @@ it('says what went wrong without repeating the reply', async () => {
 			(e: Error) => e,
 		);
 		expect(error).toBeInstanceOf(ApiError);
-		expect(error).toMatchObject({ status, body: undefined });
+		expect(error).toMatchObject({
+			status,
+			body: { message: expect.stringContaining(words) },
+		});
 		expect(error!.message).toContain(words);
-		expect(error!.message).not.toContain('private');
+		expect(JSON.stringify(error) + error!.message).not.toContain('private');
 	}
 });
 

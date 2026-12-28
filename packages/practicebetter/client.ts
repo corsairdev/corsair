@@ -9,19 +9,22 @@ import {
 import type { Credentials } from './signin';
 import { forget, tokenFor } from './signin';
 import type { Problem } from './transport';
-import { run } from './transport';
+import { notSent, PracticebetterAPIError, run } from './transport';
 
 // Arguments and replies differ per operation; both are checked by its schemas.
 type Loose = Record<string, unknown>;
 type Id = keyof typeof routes;
 
-const problem = (status: number): Problem => ({
+const WORDS: Partial<Record<number, string>> = {
+	421: 'this client is deactivated. clients.setPortalAccess lets them in again',
+	423: 'the subscription of the account does not include this',
+	461: 'the API key has no access to this part of the account',
+};
+const problem = (status: number, _body: unknown, id: string): Problem => ({
 	text:
-		status === 461
-			? 'the API key has no access to this part of the account'
-			: status === 423
-				? 'the subscription of the account does not include this'
-				: undefined,
+		status === 409 && id === 'sessions.book'
+			? 'the time is probably taken in the calendar. sessions.listSlots shows free ones, and ignoreConflict books it all the same'
+			: WORDS[status],
 });
 
 /** Sends one operation, and once more with a new token when the token was refused. */
@@ -93,7 +96,7 @@ const saved = z.looseObject({ id: z.union([z.string().min(1), z.number()]) });
 async function whole(resolved: string, id: Id, args: Loose): Promise<Loose> {
 	const { recordId } = args;
 	const unread = () =>
-		new Error(
+		new PracticebetterAPIError(
 			`Practice Better ${id}: what is saved now could not be read whole. Nothing was changed.`,
 		);
 	const read = async <T extends z.ZodType>(
@@ -138,8 +141,9 @@ async function whole(resolved: string, id: Id, args: Loose): Promise<Loose> {
 			const found = await request(resolved, `${group}.get`, { recordId });
 			// Without one the answer is empty, or holds only medications and no id.
 			if (isEmpty(found) || isEmpty(Object(found).id))
-				throw new Error(
-					`Practice Better ${id}: this client has none yet. Nothing was changed. Use ${group}.create.`,
+				throw notSent(
+					id,
+					`This client has none yet. Nothing was changed. Use ${group}.create.`,
 				);
 			if (!outputs[`${group}.get`].safeParse(found).success) throw unread();
 			return {
@@ -161,7 +165,7 @@ async function whole(resolved: string, id: Id, args: Loose): Promise<Loose> {
 				saved.extend({ entryDate: z.string().min(1) }),
 			);
 			if (String(found.id) !== String(args.id))
-				throw new Error(
+				throw new PracticebetterAPIError(
 					`Practice Better ${id}: another entry came back. Nothing was changed.`,
 				);
 			const {
@@ -174,8 +178,9 @@ async function whole(resolved: string, id: Id, args: Loose): Promise<Loose> {
 				...given(args),
 			};
 			if (Object.keys(names).every((name) => isEmpty(next[name])))
-				throw new Error(
-					`Practice Better ${id}: no value would be left, and an entry without values is deleted. Nothing was changed. Use ${group}.delete for that.`,
+				throw notSent(
+					id,
+					`No value would be left, and an entry without values is deleted. Nothing was changed. Use ${group}.delete for that.`,
 				);
 			return next;
 		}
@@ -196,12 +201,13 @@ async function whole(resolved: string, id: Id, args: Loose): Promise<Loose> {
 					({ entryDate }) => !entryDate.startsWith(String(args.entryDate)),
 				)
 			)
-				throw new Error(
+				throw new PracticebetterAPIError(
 					`Practice Better ${id}: entries of other days came back, so it is not clear if this day has one. Nothing was changed.`,
 				);
 			if (items.length)
-				throw new Error(
-					`Practice Better ${id}: there is an entry for ${args.entryDate} already, and it would be overwritten. Nothing was changed. Use ${group}.update.`,
+				throw notSent(
+					id,
+					`There is an entry for ${args.entryDate} already, and it would be overwritten. Nothing was changed. Use ${group}.update.`,
 				);
 			return args;
 		}
@@ -224,7 +230,7 @@ async function whole(resolved: string, id: Id, args: Loose): Promise<Loose> {
 		};
 	}
 	if (isEmpty(profile[group]) && ALWAYS_THERE.includes(group))
-		throw new Error(
+		throw new PracticebetterAPIError(
 			`Practice Better ${id}: the settings there are now did not come back. Nothing was changed.`,
 		);
 	return {
@@ -248,7 +254,7 @@ function shown(row: unknown, created = false) {
 /** Sends one operation with an API key. */
 export async function send(resolved: string, id: Id, args: Loose) {
 	if (id === 'webhooks.create')
-		refuseHidden(args.endpointUrl, args.verificationToken);
+		refuseHidden(id, args.endpointUrl, args.verificationToken);
 	const reply = await request(resolved, id, await whole(resolved, id, args));
 	switch (id) {
 		case 'webhooks.create':

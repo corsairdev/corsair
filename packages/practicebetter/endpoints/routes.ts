@@ -113,7 +113,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'write',
 		description:
-			'Change the name, address, phone numbers, notes and other personal details of a client. What you leave out stays. For the email address, contacts, healthcare providers and insurance use clients.updateContacts.',
+			'Change the name, address, notes and other personal details of a client. What you leave out stays. A text you give, such as notes, replaces the whole text there: read clients.get first to add to it. For the email address, mobile phone, contacts, healthcare providers and insurance use clients.updateContacts.',
 	},
 	'clients.updateContacts': {
 		method: 'PUT',
@@ -121,7 +121,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'destructive',
 		description:
-			'Change where a client is emailed, or the lists of contacts, healthcare providers and insurance. Invoices, forms and reminders go to the new email address. A list you give replaces the whole list there, so read clients.get first and send every entry you want to keep.',
+			'Change the email address or mobile phone of a client, or the lists of contacts, healthcare providers and insurance. Invoices, forms and reminders go to the new email address, and session reminders by text to the new mobile phone. A list you give replaces the whole list there, so read clients.get first and send every entry you want to keep.',
 	},
 	'clients.setPortalAccess': {
 		method: 'PUT',
@@ -129,7 +129,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'destructive',
 		description:
-			'Let a client into the client portal, or shut them out. Shut out, they lose access at once, cannot join telehealth sessions there and get most messages no more. Their data stays, and Practice Better does not tell them.',
+			'Let a client into the client portal, or shut them out. Shut out, they lose access at once and cannot join telehealth sessions there, and most messages may stop. A payment plan goes on charging them, they still get forms, and they can still book on a public booking page. Their data stays, and Practice Better does not tell them.',
 	},
 	'clients.delete': {
 		method: 'DELETE',
@@ -137,7 +137,7 @@ export const routes = {
 		empty: true,
 		riskLevel: 'destructive',
 		description:
-			'Delete a client with everything that belongs to them: sessions, invoices, packages, forms, files, notes and chats. Upcoming sessions are cancelled. It runs in the background. The account owner can bring it back in Practice Better for 60 days. Your regulator may require you to keep this record. To keep the data and only close the access, use clients.setPortalAccess.',
+			'Delete a client with everything that belongs to them: sessions, invoices, packages, forms, files, notes and chats. Upcoming sessions are cancelled. Settle open invoices and packages before. It runs in the background. The account owner can bring it back in Practice Better for 60 days. Your regulator may require you to keep this record. To keep the data and only close the access, use clients.setPortalAccess.',
 	},
 	'sessions.listSlots': {
 		method: 'GET',
@@ -232,9 +232,9 @@ export const routes = {
 		method: 'PUT',
 		path: '/consultant/dietlifestyle/{recordId}',
 		body: 'json',
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
-			'Change answers in the diet and lifestyle profile of a client. What you leave out stays, and null clears an answer.',
+			'Change answers in the diet and lifestyle profile of a client. What you leave out stays, and null clears an answer. A text you give replaces the whole text there, such as all dietary restrictions. Read dietLifestyle.get first and send all of it.',
 	},
 	'formRequests.list': {
 		method: 'GET',
@@ -551,9 +551,9 @@ export const routes = {
 		method: 'PUT',
 		path: '/consultant/medicalhistory/{recordId}',
 		body: 'json',
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
-			'Change parts of the medical history of a client. What you leave out stays, and null clears a part. diagnosisCodes replaces the whole list. Prescriptions and allergies that came from another system stay as they are.',
+			'Change parts of the medical history of a client. What you leave out stays, and null clears a part. A text you give replaces the whole text there, such as all allergies, conditions or medications. Read medicalHistory.get first and send all of it. diagnosisCodes replaces the whole list. Prescriptions and allergies that came from another system stay as they are.',
 	},
 	'healthProducts.list': {
 		method: 'GET',
@@ -817,7 +817,7 @@ export const routes = {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
-			'Delete a session from the record, with its video meeting. The client is not told. Of a series only this session goes. Your regulator may require you to keep this record. To keep a trace of it, use sessions.cancel.',
+			'Delete a session from the record, with its video meeting. A group session goes for everybody in it. Nobody is told. Of a series only this session goes. Your regulator may require you to keep this record. To keep a trace of it, use sessions.cancel.',
 	},
 	'sessions.cancel': {
 		method: 'POST',

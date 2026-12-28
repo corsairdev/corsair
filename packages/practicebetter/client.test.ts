@@ -106,27 +106,44 @@ test('wrong credentials are a failed sign-in, whatever status says so', async ()
 	);
 });
 
-test('says what the two statuses of Practice Better mean', async () => {
+test('says what the statuses of Practice Better mean', async () => {
 	for (const [status, words] of [
 		[461, 'has no access to this part'],
 		[423, 'does not include this'],
+		[421, 'this client is deactivated. clients.setPortalAccess'],
 	] as const) {
 		serve({}, () => Response.json({ errorMessage: 'private' }, { status }));
-		await expect(connect().tags.create({ name: 'Spring' })).rejects.toThrow(
-			words,
-		);
+		await expect(
+			connect().tags.create({ name: 'Spring' }),
+		).rejects.toMatchObject({
+			status,
+			body: { message: expect.stringContaining(words) },
+		});
 	}
+	serve({}, () => new Response(null, { status: 409 }));
+	await expect(
+		connect().sessions.book({
+			clientRecordId: recordId,
+			serviceId: 's1',
+			serviceType: 'phone',
+			sessionDate: '2026-12-01T15:00:00Z',
+			notify: false,
+		}),
+	).rejects.toThrow('the time is probably taken in the calendar');
+	await expect(connect().tags.create({ name: 'Spring' })).rejects.toThrow(
+		'it conflicts with the current state',
+	);
 });
 
 test('a change of a client keeps the rest of the record', async () => {
 	serve(client);
 	await connect().clients.update({
 		recordId,
-		profile: { mobilePhone: '+14155550100', notes: null },
+		profile: { lastName: 'Lopez-Marin', notes: null },
 	});
 	expect(body()).toEqual({
 		isActive: false,
-		profile: { ...client.profile, mobilePhone: '+14155550100', notes: null },
+		profile: { ...client.profile, lastName: 'Lopez-Marin', notes: null },
 	});
 	// The older fields say the same thing in another way, so they go when the new ones change.
 	await connect().clients.update({
@@ -171,6 +188,19 @@ test('a plain change of a client reaches neither email, access nor lists', () =>
 	const update = (profile: object) =>
 		inputs['clients.update'].safeParse({ recordId, profile }).success;
 	expect(update({ notes: 'x' })).toBe(true);
+	expect(update({ mobilePhone: '+14155550100' })).toBe(false);
+	expect(
+		inputs['clients.updateContacts'].safeParse({
+			recordId,
+			profile: { mobilePhone: '+14155550100' },
+		}).success,
+	).toBe(true);
+	for (const id of [
+		'medicalHistory.update',
+		'dietLifestyle.update',
+		'clients.updateContacts',
+	] as const)
+		expect(endpointMeta[id].riskLevel).toBe('destructive');
 	for (const name of [
 		'emailAddress',
 		'emergencyContacts',

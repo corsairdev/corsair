@@ -3,9 +3,10 @@ domain: practicebetter.io
 description: 'Run a health and wellness practice in Practice Better: clients, sessions, session notes, measurements,
   medical history, forms, programs, protocols, packages, invoices, superbills and insurance claims.'
 category: health
-readmeAuthLine: In Practice Better, add API Access (Beta) under My Subscription, View add-ons. Their team approves
-  the request by email. Then open Settings, API Access, choose Create key, and copy the client ID and the secret,
-  which is shown once. Leave the IP whitelist empty, or calls from other servers are refused.
+readmeAuthLine: 'The API needs a paid plan of Practice Better and their approval. Add API Access (Beta) under My
+  Subscription, View add-ons: their team answers by email. It costs nothing during the beta and is meant to have
+  a price afterwards. Then open Settings, API Access, choose Create key, and copy the client ID and the secret,
+  which is shown once. Leave the IP whitelist empty, or calls from other servers are refused.'
 recommendedAuth: api_key
 connect:
   fields:
@@ -20,20 +21,25 @@ connect:
   - client_secret
   check:
     op: reference.listTimeZones
-overviewNote: 'In Practice Better, add API Access (Beta) under My Subscription, View add-ons. Their team approves
-  the request by email. Then open Settings, API Access, choose Create key, and copy the client ID and the secret,
-  which is shown once. Leave the IP whitelist empty, or calls from other servers are refused.
+overviewNote: 'The API needs a paid plan of Practice Better and their approval. Add API Access (Beta) under My Subscription,
+  View add-ons: their team answers by email. It costs nothing during the beta and is meant to have a price afterwards.
+  Then open Settings, API Access, choose Create key, and copy the client ID and the secret, which is shown once.
+  Leave the IP whitelist empty, or calls from other servers are refused.
 
 
-  These are health records. Connect the account only where your privacy rules allow it, and give the key no more
-  access than you need.
+  These are health records. Once connected, client data goes to Corsair and to the AI assistant you use with it.
+  The API terms of Practice Better ask for the explicit consent of a client before their data goes to others. Your
+  practice also needs its own agreement with every tool that touches health data, such as a business associate agreement
+  under HIPAA: the one with Practice Better does not cover other tools. Connect the account only when you have both,
+  and give the key no more access than you need.
 
 
   An update keeps what you leave out. Practice Better itself clears every field that is missing from a save, so
   the plugin reads the record first and sends it back whole. Those are two steps: a change that somebody else makes
   in between is undone, also of a contact address or the portal access. healthProducts.update is the exception:
-  it reads nothing, and what you leave out is cleared. A list or a group of values you give takes the place of the
-  one there. null clears a value.
+  it reads nothing, and what you leave out is cleared. A text you give replaces the whole text there, so to add
+  an allergy send the old ones with it. A list or a group of values you give takes the place of the one there. null
+  clears a value.
 
 
   Money is in cents, and session lengths are in seconds. A time needs its zone, such as 2026-12-01T15:00:00Z. Body
@@ -62,11 +68,11 @@ examples:
       date_lte: '2026-12-01T23:59:59Z'
   write:
     path: clients.update
-    title: Correct a phone number
+    title: Correct the name of a client
     args:
       recordId: 64f0c2a1e4b0a1b2c3d4e5f6
       profile:
-        mobilePhone: '+14155550100'
+        lastName: Lopez-Marin
 apiExamples:
   clientPackages.list:
     args: {}
@@ -123,8 +129,7 @@ apiExamples:
     args:
       recordId: 64f0c2a1e4b0a1b2c3d4e5f6
       profile:
-        mobilePhone: '+14155550100'
-        notes: null
+        lastName: Lopez-Marin
   clients.updateContacts:
     args:
       recordId: 64f0c2a1e4b0a1b2c3d4e5f6
@@ -183,7 +188,6 @@ apiExamples:
     args:
       recordId: 64f0c2a1e4b0a1b2c3d4e5f6
       dietaryRestrictions: No dairy, no nuts
-      smoker: null
   formRequests.list:
     args: {}
   formRequests.send:
@@ -272,7 +276,6 @@ apiExamples:
       recordId: 64f0c2a1e4b0a1b2c3d4e5f6
       id: 64f0c2a1e4b0a1b2c3d40003
       weightInPounds: 151.8
-      heartRate: null
   bodyMeasurements.delete:
     args:
       recordId: 64f0c2a1e4b0a1b2c3d4e5f6
@@ -298,7 +301,6 @@ apiExamples:
     args:
       recordId: 64f0c2a1e4b0a1b2c3d4e5f6
       foodEnvironmentalAllergies: Peanuts, birch pollen
-      notes: null
   healthProducts.list:
     args:
       recordId: 64f0c2a1e4b0a1b2c3d4e5f6
