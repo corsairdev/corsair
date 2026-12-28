@@ -22,13 +22,22 @@ function check<S extends z.ZodType>(
 	);
 }
 
+/** Core adds this to the context of a call whose sign-in it can renew, once per call. */
+function renewal(ctx: CopernicusContext) {
+	const renew = (ctx as { _refreshAuth?: () => Promise<string> })._refreshAuth;
+	return typeof renew === 'function' ? renew : undefined;
+}
+
 // `run` returns `unknown` because the output schema, not the request, decides the result's type.
 function define<I extends z.ZodType, O extends z.ZodType>(
 	riskLevel: Risk,
 	description: string,
 	input: I,
 	output: O,
-	run: (key: string, args: z.output<I>) => Promise<unknown>,
+	run: (
+		call: (request: Request) => Promise<unknown>,
+		args: z.output<I>,
+	) => Promise<unknown>,
 ) {
 	const endpoint: CorsairEndpoint<
 		CopernicusContext,
@@ -36,7 +45,10 @@ function define<I extends z.ZodType, O extends z.ZodType>(
 		z.output<O>
 	> = async (ctx, args) => {
 		const parsed = check(input, args ?? {}, 'Invalid Copernicus input.');
-		const result = await run(ctx.key, parsed);
+		const result = await run(
+			(request) => send(ctx.key, request, renewal(ctx)),
+			parsed,
+		);
 		return check(
 			output,
 			result,
@@ -57,8 +69,8 @@ export function operation<I extends z.ZodType, O extends z.ZodType>(
 	request: (args: z.output<I>) => Request,
 	unwrap: (result: unknown, args: z.output<I>) => unknown = (result) => result,
 ) {
-	return define(riskLevel, description, input, output, async (key, args) =>
-		unwrap(withoutSecrets(await send(key, request(args))), args),
+	return define(riskLevel, description, input, output, async (call, args) =>
+		unwrap(withoutSecrets(await call(request(args))), args),
 	);
 }
 
@@ -71,8 +83,8 @@ export function action<I extends z.ZodType>(
 	input: I,
 	request: (args: z.output<I>) => Request,
 ) {
-	return define(riskLevel, description, input, done, async (key, args) => {
-		await send(key, request(args));
+	return define(riskLevel, description, input, done, async (call, args) => {
+		await call(request(args));
 		return { success: true };
 	});
 }
@@ -90,9 +102,9 @@ export function file<I extends z.ZodType>(
 		description,
 		input,
 		FileOutputSchema,
-		async (key, args): Promise<FileOutput> => {
+		async (call, args): Promise<FileOutput> => {
 			// `binary` makes core return this shape for every successful reply.
-			const answer = (await send(key, {
+			const answer = (await call({
 				...request(args),
 				binary: request(args).binary ?? {},
 			})) as BinaryResponse;

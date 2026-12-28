@@ -107,7 +107,7 @@ pnpm add @corsair-dev/copernicus
 
 ## Auth
 
-Auth: API key. Corsair prompts your tenant for credentials on first use.
+Auth: API key, Managed (default API key). Set `authType` on the plugin factory to pick one.
 
 ## Webhooks
 
