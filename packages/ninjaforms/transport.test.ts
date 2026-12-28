@@ -31,6 +31,56 @@ test('never repeats the key or a name the plugin does not know in an error', asy
 	mock.mockRestore();
 });
 
+test('gives the code of the API in the error and in its body', async () => {
+	const mock = jest
+		.spyOn(globalThis, 'fetch')
+		.mockImplementation(async () => new Response('{}', { status: 422 }));
+	const failure = (code: string | number) =>
+		run(
+			id,
+			{ method: 'GET', path: '/', riskLevel: 'read', description: '' },
+			{ base: 'https://example.org', headers: {}, secrets: [] },
+			{},
+			() => ({ code }),
+		).then(
+			() => ({ message: '', body: { message: '' } }),
+			(error: Error & { body: { message: string } }) => error,
+		);
+	const named = await failure('example_code');
+	expect(named.message).toContain('(422 example_code)');
+	expect(named.body.message).toContain(' (example_code).');
+	// A code that is the status again says nothing new.
+	expect((await failure(422)).body.message).not.toContain('422');
+	mock.mockRestore();
+});
+
+test.each([
+	[408, 'write', true],
+	[503, 'write', true],
+	[408, 'read', false],
+	[422, 'write', false],
+] as const)(
+	'after a %i on a %s, says to check the outcome: %s',
+	async (status, riskLevel, said) => {
+		const mock = jest
+			.spyOn(globalThis, 'fetch')
+			.mockImplementation(async () => new Response('{}', { status }));
+		const error: Error & { body?: { message: string } } = await run(
+			id,
+			{ method: 'POST', path: '/', riskLevel, description: '' },
+			{ base: 'https://example.org', headers: {}, secrets: [] },
+			{},
+			() => ({}),
+		).then(
+			() => new Error('no failure'),
+			(error) => error,
+		);
+		for (const text of [error.message, error.body?.message])
+			expect(text?.includes('Check the outcome before retrying.')).toBe(said);
+		mock.mockRestore();
+	},
+);
+
 test('gives the content of a large file', async () => {
 	const mock = jest
 		.spyOn(globalThis, 'fetch')

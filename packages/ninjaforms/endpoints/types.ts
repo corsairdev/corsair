@@ -30,20 +30,42 @@ const recipients = z
 		'Give addresses separated by commas, or a placeholder such as {wp:admin_email}',
 	);
 
-const FORMULA = /^(?:\{(?:field|calc|form):[A-Za-z0-9_]+\}|[\d\s+\-*/().])+$/;
-/** A sign with nothing to work on, or empty brackets. Without spaces. */
-const BROKEN = /^$|^[*/]|[-+*/]$|\(\)|\([*/]|[-+*/]\)|[-+*/][*/]/;
-/** Ninja Forms checks the signs of a new formula, but not of one that is changed, and never whether it can be worked out. */
-const formula = z.string().refine((text) => {
+/** A number, an answer or a calculation, or one sign, with the spaces around it. */
+const PART =
+	/\s*(?:\{(?:field|calc|form):[A-Za-z0-9_]+\}|\d+(?:\.\d+)?|\.\d+|([-+*/()]))\s*/y;
+/**
+ * Whether Ninja Forms can work this out. It checks only the signs of a new formula. Later it runs two numbers
+ * together when no sign is between them, and takes a minus before a bracket for the one number after it.
+ */
+function solvable(text: string) {
+	let at = 0;
 	let open = 0;
-	for (const sign of text) {
+	let last = '(';
+	let negative = false;
+	while (at < text.length) {
+		PART.lastIndex = at;
+		const part = PART.exec(text);
+		if (!part) return false;
+		at = PART.lastIndex;
+		const sign = part[1] ?? 'value';
+		const ended = last === 'value' || last === ')';
+		if (sign === 'value' && last === 'value') return false;
+		if (/[*/)]/.test(sign) && !ended) return false;
+		if (/[-(]/.test(sign) && !ended && negative) return false;
 		if (sign === '(') open++;
 		if (sign === ')' && --open < 0) return false;
+		// A plus in front of a number changes nothing.
+		if (sign !== '+' || ended) negative = sign === '-' && !ended;
+		last = sign;
 	}
-	return (
-		open === 0 && FORMULA.test(text) && !BROKEN.test(text.replace(/\s/g, ''))
+	return open === 0 && (last === 'value' || last === ')');
+}
+const formula = z
+	.string()
+	.refine(
+		solvable,
+		'Use numbers, {field:KEY} and {calc:NAME} with + - * / between them, and brackets. For a minus before a bracket write 0 - (...)',
 	);
-}, 'Use numbers, + - * / and brackets, with {field:KEY} and {calc:NAME}');
 
 const CHOICES = ['listselect', 'listradio', 'listcheckbox', 'listmultiselect'];
 /** Refuses what would give a field nobody can use. */

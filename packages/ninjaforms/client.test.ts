@@ -20,7 +20,10 @@ afterAll(() => mock.mockRestore());
 /** Every ability the site was asked to run, in order. */
 let ran: [string, Input][] = [];
 /** A site that answers per ability; one without an answer is offline. */
-function site(answers: Record<string, Answer>, open: unknown = true) {
+function site(
+	answers: Record<string, Answer>,
+	open: boolean | string | null = true,
+) {
 	ran = [];
 	mock.mockReset().mockImplementation(async (url, init) => {
 		const { pathname } = new URL(String(url));
@@ -740,9 +743,33 @@ it('refuses what Ninja Forms would take and get wrong', () => {
 		['fields.add', { form_id: 7, type: 'starrating', label: 'Rate us' }],
 		['actions.add', { form_id: 7, type: 'email', to: 'baker@example.org' }],
 		['actions.add', { form_id: 7, type: 'redirect' }],
-		...['(((', '1 +', '()', '* 2'].map((formula): [Id, object] => [
-			'calculations.add',
-			{ form_id: 7, name: 'a', formula },
+		...[
+			'',
+			' ',
+			'(((',
+			')(',
+			'(1))',
+			'1 +',
+			'()',
+			'* 2',
+			'(* 2)',
+			'2 * / 3',
+			'1 --- 2',
+			'.',
+			'1.',
+			'1.2.3',
+			'1 2',
+			'1,5',
+			'2 ^ 3',
+			'{field:a} {field:b}',
+			'2{calc:a}',
+			'{field:a b}',
+			'-(1 + 2)',
+			'3 * -(2)',
+			'-+(2)',
+		].flatMap((formula): [Id, object][] => [
+			['calculations.add', { form_id: 7, name: 'a', formula }],
+			['calculations.update', { form_id: 7, name: 'a', formula }],
 		]),
 		['submissions.update', { submission_id: 5, field_values: {} }],
 		[
@@ -784,6 +811,28 @@ it('refuses what Ninja Forms would take and get wrong', () => {
 	expect(
 		refused.filter(([id, args]) => inputs[id].safeParse(args).success),
 	).toEqual([]);
+	for (const formula of [
+		'1',
+		'-1',
+		'.5 * 2',
+		'1.25',
+		'2 - -3',
+		'2 + +3',
+		'-+3',
+		'0 - (1 + 2)',
+		'2(3)',
+		'(2)(3)',
+		'((1 + 2) * {field:how_many_1798408569193}) / {calc:Total_2}',
+		' {form:id} * 3 ',
+	])
+		expect([
+			formula,
+			inputs['calculations.update'].safeParse({
+				form_id: 7,
+				name: 'a',
+				formula,
+			}).success,
+		]).toEqual([formula, true]);
 });
 
 it('sends the changes of one form one after another, and those of two forms at once', async () => {

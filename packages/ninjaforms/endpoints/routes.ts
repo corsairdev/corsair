@@ -49,7 +49,7 @@ export const routes = {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
-			'Deletes a form with everything in it, also all its submissions. This cannot be undone. Ninja Forms keeps this off until an administrator allows it.',
+			'Deletes a form with everything in it, also all its submissions. This cannot be undone. Ninja Forms keeps this off until an administrator allows it, and advises against that on a live site.',
 	},
 	'forms.setPublicLink': {
 		method: 'POST',
@@ -219,7 +219,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'destructive',
 		description:
-			'Changes answers in a submission. The old ones are gone. Ninja Forms keeps this off until an administrator allows it.',
+			'Changes answers in a submission. The old ones are gone. Ninja Forms keeps this off until an administrator allows it, and advises against that on a live site.',
 	},
 	'submissions.trash': {
 		method: 'POST',
@@ -227,7 +227,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'destructive',
 		description:
-			'Puts a submission in the trash. It can be put back in WordPress, which empties its trash after 30 days. Ninja Forms keeps this off until an administrator allows it.',
+			'Puts a submission in the trash. It can be put back in WordPress, which deletes it for good after 30 days, or as many as the site has set. Ninja Forms keeps this off until an administrator allows it, and advises against that on a live site.',
 	},
 	'submissions.delete': {
 		method: 'POST',
@@ -236,7 +236,7 @@ export const routes = {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
-			'Deletes a submission for good. Ninja Forms keeps this off until an administrator allows it.',
+			'Deletes a submission for good. Ninja Forms keeps this off until an administrator allows it, and advises against that on a live site.',
 	},
 	'pages.find': {
 		method: 'POST',
