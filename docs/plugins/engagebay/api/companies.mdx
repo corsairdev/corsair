@@ -1,0 +1,502 @@
+---
+title: "EngageBay API: Companies"
+sidebarTitle: "Companies"
+description: "EngageBay API reference for Companies: 8 `engagebay.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [EngageBay API reference](/plugins/engagebay/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## addContact
+
+`companies.addContact`
+
+Link a contact to a company. The API can not take the link away again.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.engagebay.api.companies.addContact({ companyId: 567436789433, contactId: 65654657678 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `companyId` | `number \| string` | Yes | — |
+| `contactId` | `number \| string` | Yes | — |
+
+
+
+**Output:** `null`
+
+
+---
+
+## addContactByEmail
+
+`companies.addContactByEmail`
+
+Link the contact with an email address to a company. The API can not take the link away again.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.engagebay.api.companies.addContactByEmail({ companyId: 567436789433, contactEmail: 'samson@example.org' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `companyId` | `number \| string` | Yes | — |
+| `contactEmail` | `string` | Yes | — |
+
+
+
+**Output:** `null`
+
+
+---
+
+## create
+
+`companies.create`
+
+Create a company. EngageBay does not say what happens when there is one with the same name or website, so search first. Automations of the account can start on this. EngageBay can raise the fee of the plan when the account holds more data.
+
+**Risk:** `write`
+
+```ts
+await corsair.engagebay.api.companies.create({
+	body: {
+		name: 'Example Ltd',
+		url: 'www.example.org',
+		properties: [{
+			name: 'name',
+			value: 'Example Ltd',
+			type: 'SYSTEM',
+			field_type: 'TEXT',
+		}, {
+			name: 'url',
+			value: 'www.example.org',
+			type: 'SYSTEM',
+			field_type: 'TEXT',
+		}],
+		contactIds: [5134228568145920],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name: string,
+  url?: string,
+  properties: {
+    name: string,
+    value: string,
+    type?: SYSTEM | CUSTOM,
+    field_type?: TEXT | DATE | LIST | CHECKBOX | TEXTAREA | NUMBER | FORMULA | MULTICHECKBOX | URL | CURRENCY | PHONE | FILE | TAX,
+    subtype?: string,
+    is_searchable?: boolean
+  }[],
+  score?: number,
+  tags?: (
+    {
+      tag: string
+    } | string
+  )[],
+  contactIds?: (number | string)[],
+  companyIds?: (number | string)[],
+  owner_id?: number | string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | — |
+| `name` | `string \| null` | No | — |
+| `name_sort` | `string \| null` | No | — |
+| `url` | `string \| null` | No | — |
+| `created_time` | `number \| string \| null` | No | — |
+| `updated_time` | `number \| string \| null` | No | — |
+| `properties` | `object[] \| null` | No | — |
+| `tags` | `JsonValue[] \| null` | No | — |
+| `contactIds` | `JsonValue[] \| null` | No | — |
+| `entiy_group_name` | `string \| null` | No | — |
+| `owner_id` | `number \| string \| null` | No | — |
+| `owner` | `object \| null` | No | — |
+| `importedEntity` | `boolean \| null` | No | — |
+| `forceCreate` | `boolean \| null` | No | — |
+| `companyIds` | `JsonValue[] \| null` | No | — |
+| `count` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="properties full type">
+
+```text
+{
+  name?: string | null,
+  value?: string | null,
+  field_type?: string | null,
+  is_searchable?: boolean | null,
+  type?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="owner full type">
+
+```text
+{
+  id?: number | string | null,
+  email?: string | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`companies.delete`
+
+Delete a company. It stays in the Trash of EngageBay for 30 days, where people can bring it back. Then it is gone for good.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.engagebay.api.companies.delete({ id: 5141586283331584 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | — |
+
+
+
+**Output:** `null`
+
+
+---
+
+## get
+
+`companies.get`
+
+Read one company.
+
+**Risk:** `read`
+
+```ts
+await corsair.engagebay.api.companies.get({ id: 5141586283331584 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | — |
+| `name` | `string \| null` | No | — |
+| `name_sort` | `string \| null` | No | — |
+| `url` | `string \| null` | No | — |
+| `created_time` | `number \| string \| null` | No | — |
+| `updated_time` | `number \| string \| null` | No | — |
+| `properties` | `object[] \| null` | No | — |
+| `tags` | `JsonValue[] \| null` | No | — |
+| `contactIds` | `JsonValue[] \| null` | No | — |
+| `entiy_group_name` | `string \| null` | No | — |
+| `owner_id` | `number \| string \| null` | No | — |
+| `owner` | `object \| null` | No | — |
+| `importedEntity` | `boolean \| null` | No | — |
+| `forceCreate` | `boolean \| null` | No | — |
+| `companyIds` | `JsonValue[] \| null` | No | — |
+| `count` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="properties full type">
+
+```text
+{
+  name?: string | null,
+  value?: string | null,
+  field_type?: string | null,
+  is_searchable?: boolean | null,
+  type?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="owner full type">
+
+```text
+{
+  id?: number | string | null,
+  email?: string | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`companies.list`
+
+List companies. The last record of a page has the cursor of the next one.
+
+**Risk:** `read`
+
+```ts
+await corsair.engagebay.api.companies.list({ page_size: 10, sort_key: '-created_time' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page_size` | `number` | No | How many to return, 100 at most. |
+| `sort_key` | `created_time \| -created_time \| updated_time \| -updated_time` | No | A minus in front puts the newest first. |
+| `cursor` | `string` | No | From the last record of the page before. A last record without one means there are no more. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id: number | string,
+  name?: string | null,
+  name_sort?: string | null,
+  url?: string | null,
+  created_time?: number | string | null,
+  updated_time?: number | string | null,
+  properties?: {
+    name?: string | null,
+    value?: string | null,
+    field_type?: string | null,
+    is_searchable?: boolean | null,
+    type?: string | null
+  }[] | null,
+  tags?: JsonValue[] | null,
+  contactIds?: JsonValue[] | null,
+  entiy_group_name?: string | null,
+  owner_id?: number | string | null,
+  owner?: {
+    id?: number | string | null,
+    email?: string | null,
+    name?: string | null
+  } | null,
+  importedEntity?: boolean | null,
+  forceCreate?: boolean | null,
+  companyIds?: JsonValue[] | null,
+  count?: number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## search
+
+`companies.search`
+
+Search companies for a word in the fields EngageBay itself has, not in custom fields. At most 100 come back. There is no second page.
+
+**Risk:** `read`
+
+```ts
+await corsair.engagebay.api.companies.search({ q: 'samplecompany' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `q` | `string` | Yes | — |
+| `page_size` | `number` | No | How many to return, 100 at most. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id: number | string,
+  name?: string | null,
+  name_sort?: string | null,
+  url?: string | null,
+  created_time?: number | string | null,
+  updated_time?: number | string | null,
+  properties?: {
+    name?: string | null,
+    value?: string | null,
+    field_type?: string | null,
+    is_searchable?: boolean | null,
+    type?: string | null
+  }[] | null,
+  tags?: JsonValue[] | null,
+  contactIds?: JsonValue[] | null,
+  entiy_group_name?: string | null,
+  owner_id?: number | string | null,
+  owner?: {
+    id?: number | string | null,
+    email?: string | null,
+    name?: string | null
+  } | null,
+  importedEntity?: boolean | null,
+  forceCreate?: boolean | null,
+  companyIds?: JsonValue[] | null,
+  count?: number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`companies.update`
+
+Change or add fields of a company. Fields you leave out stay. A phone or email of the same subtype is replaced. A field cannot be removed, but an empty text may empty it. Automations of the account can start on this.
+
+**Risk:** `write`
+
+```ts
+await corsair.engagebay.api.companies.update({
+	body: {
+		id: 5141586283331584,
+		properties: [{
+			name: 'phone',
+			value: '+1 555 010 0100',
+			type: 'SYSTEM',
+			field_type: 'TEXT',
+			subtype: 'work',
+		}],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  id: number | string,
+  properties: {
+    name: string,
+    value: string,
+    type?: SYSTEM | CUSTOM,
+    field_type?: TEXT | DATE | LIST | CHECKBOX | TEXTAREA | NUMBER | FORMULA | MULTICHECKBOX | URL | CURRENCY | PHONE | FILE | TAX,
+    subtype?: string,
+    is_searchable?: boolean
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | — |
+| `name` | `string \| null` | No | — |
+| `name_sort` | `string \| null` | No | — |
+| `url` | `string \| null` | No | — |
+| `created_time` | `number \| string \| null` | No | — |
+| `updated_time` | `number \| string \| null` | No | — |
+| `properties` | `object[] \| null` | No | — |
+| `tags` | `JsonValue[] \| null` | No | — |
+| `contactIds` | `JsonValue[] \| null` | No | — |
+| `entiy_group_name` | `string \| null` | No | — |
+| `owner_id` | `number \| string \| null` | No | — |
+| `owner` | `object \| null` | No | — |
+| `importedEntity` | `boolean \| null` | No | — |
+| `forceCreate` | `boolean \| null` | No | — |
+| `companyIds` | `JsonValue[] \| null` | No | — |
+| `count` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="properties full type">
+
+```text
+{
+  name?: string | null,
+  value?: string | null,
+  field_type?: string | null,
+  is_searchable?: boolean | null,
+  type?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="owner full type">
+
+```text
+{
+  id?: number | string | null,
+  email?: string | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -544,6 +544,7 @@ export const BaseProviders = [
 	'employmenthero',
 	'encodian',
 	'endorsal',
+	'engagebay',
 	'enginemailer',
 	'enigma',
 	'enrichlayer',
@@ -2522,6 +2523,7 @@ export const ProviderDisplayNames = {
 	employmenthero: 'Employment Hero',
 	encodian: 'Encodian',
 	endorsal: 'Endorsal',
+	engagebay: 'EngageBay',
 	enginemailer: 'Enginemailer',
 	enigma: 'Enigma',
 	enrichlayer: 'Enrich Layer',
@@ -4507,6 +4509,7 @@ export type AllProviders =
 	| 'employmenthero'
 	| 'encodian'
 	| 'endorsal'
+	| 'engagebay'
 	| 'enginemailer'
 	| 'enigma'
 	| 'enrichlayer'
