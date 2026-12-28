@@ -1,0 +1,85 @@
+---
+title: "BigMarker API: Files"
+sidebarTitle: "Files"
+description: "BigMarker API reference for Files: 2 `bigmarker.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [BigMarker API reference](/plugins/bigmarker/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## add
+
+`files.add`
+
+Load a file into a webinar before it starts, such as slides or a video. BigMarker fetches it from a public address. Attendees see it when a presenter shows it, or by itself with autoplay.
+
+**Risk:** `write`
+
+```ts
+await corsair.bigmarker.api.files.add({
+	conference_id: 'a1b2c3d4e5f6',
+	body: { file_url: 'https://files.acme.test/slides.pdf', autoplay: false },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `conference_id` | `number \| string` | Yes | The ID of the webinar, from conferences.list. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  file_url: string,
+  autoplay?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `string \| null` | No | — |
+| `id` | `number \| string` | Yes | — |
+| `file_type` | `string \| null` | No | — |
+
+
+
+---
+
+## delete
+
+`files.delete`
+
+Delete a file that was loaded into a webinar.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.bigmarker.api.files.delete({ conference_id: 'a1b2c3d4e5f6', file_id: 'f1a2b3c4' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `conference_id` | `number \| string` | Yes | The ID of the webinar, from conferences.list. |
+| `file_id` | `number \| string` | Yes | The id that files.add returned. |
+
+
+
+**Output:** `null`
+
+
+---
+

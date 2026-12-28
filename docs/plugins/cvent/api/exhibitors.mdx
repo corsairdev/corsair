@@ -1,0 +1,1411 @@
+---
+title: "Cvent API: Exhibitors"
+sidebarTitle: "Exhibitors"
+description: "Cvent API reference for Exhibitors: 17 `cvent.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Cvent API reference](/plugins/cvent/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## addAdmin
+
+`exhibitors.addAdmin`
+
+Let a person manage an exhibitor of an event. It gives them access to the exhibitor portal.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.cvent.api.exhibitors.addAdmin({
+	eventId: '3fa85f64-5717-4562-b3fc-2c963f66afa6',
+	exhibitorId: 'a0614fb5-8f53-4fac-92cf-6e51734ac266',
+	firstName: 'John',
+	lastName: 'Eddy',
+	email: 'john.eddy@example.com',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `eventId` | `string \| number` | Yes | ID of an event. |
+| `exhibitorId` | `string \| number` | Yes | ID of an exhibitor. |
+| `firstName` | `string` | Yes | First name of the exhibitor admin. |
+| `lastName` | `string` | Yes | Last name of the exhibitor admin. |
+| `email` | `string` | Yes | Email address of the exhibitor admin. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `created` | `string \| number \| null` | No | — |
+| `createdBy` | `string \| number \| null` | No | — |
+| `lastModified` | `string \| number \| null` | No | — |
+| `lastModifiedBy` | `string \| number \| null` | No | — |
+| `exhibitor` | `object \| null` | No | — |
+| `firstName` | `string \| number \| null` | No | — |
+| `lastName` | `string \| number \| null` | No | — |
+| `email` | `string \| number \| null` | No | — |
+| `id` | `string \| number` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="exhibitor full type">
+
+```text
+{
+  id?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## addBoothStaff
+
+`exhibitors.addBoothStaff`
+
+Make a registered attendee booth staff of an exhibitor.
+
+**Risk:** `write`
+
+```ts
+await corsair.cvent.api.exhibitors.addBoothStaff({
+	eventId: '3fa85f64-5717-4562-b3fc-2c963f66afa6',
+	exhibitorId: 'a0614fb5-8f53-4fac-92cf-6e51734ac266',
+	attendee: { id: '04ca6ae2-0dc3-487b-953e-86d6abbdf7d3' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `eventId` | `string \| number` | Yes | ID of an event. |
+| `exhibitorId` | `string \| number` | Yes | ID of an exhibitor. |
+| `attendee` | `object` | Yes | Associated attendee. |
+
+<AccordionGroup>
+<Accordion title="attendee full type">
+
+```text
+{
+  id: string | number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `created` | `string \| number \| null` | No | — |
+| `createdBy` | `string \| number \| null` | No | — |
+| `lastModified` | `string \| number \| null` | No | — |
+| `lastModifiedBy` | `string \| number \| null` | No | — |
+| `attendee` | `object \| null` | No | — |
+| `event` | `object \| null` | No | — |
+| `exhibitor` | `object \| null` | No | — |
+| `id` | `string \| number` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="attendee full type">
+
+```text
+{
+  id?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="event full type">
+
+```text
+{
+  id?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="exhibitor full type">
+
+```text
+{
+  id?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## assignCategory
+
+`exhibitors.assignCategory`
+
+Put an exhibitor into a category.
+
+**Risk:** `write`
+
+```ts
+await corsair.cvent.api.exhibitors.assignCategory({ eventId: '3fa85f64-5717-4562-b3fc-2c963f66afa6', exhibitorCategoryId: 'abc123', exhibitorId: 'a0614fb5-8f53-4fac-92cf-6e51734ac266' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `eventId` | `string \| number` | Yes | — |
+| `exhibitorCategoryId` | `string \| number` | Yes | — |
+| `exhibitorId` | `string \| number` | Yes | — |
+
+
+
+**Output:** `null`
+
+
+---
+
+## create
+
+`exhibitors.create`
+
+Add an exhibitor to an event, hidden from visitors. exhibitors.update shows them with hidden false.
+
+**Risk:** `write`
+
+```ts
+await corsair.cvent.api.exhibitors.create({ eventId: '3fa85f64-5717-4562-b3fc-2c963f66afa6', name: 'Potterfield Harry' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `eventId` | `string \| number` | Yes | ID of an event. |
+| `name` | `string` | Yes | Name of the exhibitor. The recommended maximum length is 200 characters. |
+| `description` | `string` | No | Description of the exhibitor. |
+| `code` | `string` | No | Code that identifies the exhibitor. |
+| `sourceId` | `string \| number` | No | Code of the marketing group of the exhibitor. |
+| `location` | `string` | No | Location of the exhibitor. |
+| `address` | `object` | No | Address of the exhibitor. |
+| `email` | `string` | No | Email address of the exhibitor. |
+| `mobilePhone` | `string` | No | Mobile phone number of the exhibitor. |
+| `workPhone` | `string` | No | Work phone number of the exhibitor. |
+| `otherPhone` | `string` | No | Other phone number of the exhibitor. |
+| `website` | `string` | No | URL of the exhibitor website. |
+| `contactLinks` | `object` | No | A JSON schema representing contact links, including Twitter, Facebook, and LinkedIn URLs. |
+| `eventSponsor` | `boolean` | No | True indicates that the exhibitor is an event sponsor. Left out, Cvent uses false. |
+| `featured` | `boolean` | No | True indicates that the exhibitor is featured. Left out, Cvent uses false. |
+| `sponsorOnlyExhibitor` | `boolean` | No | True indicates that the exhibitor is hidden from the exhibitor list in Attendee Hub. The exhibitor still appears in the sponsor list. The value applies only to an event sponsor. The value is saved as false when eventSponsor is false. Left out, Cvent uses false. |
+| `hiddenFromRegistration` | `boolean` | No | True indicates that the exhibitor is hidden from the exhibitor widget on the event website. Left out, Cvent uses false. |
+| `sponsorshipLevel` | `object` | No | Associated sponsorship level of an exhibitor. |
+
+<AccordionGroup>
+<Accordion title="address full type">
+
+```text
+{
+  address1?: string,
+  address2?: string,
+  city?: string,
+  region?: string,
+  postalCode?: string,
+  country?: string
+}
+```
+</Accordion>
+
+<Accordion title="contactLinks full type">
+
+```text
+{
+  twitterUrl?: {
+    href: string
+  },
+  facebookUrl?: {
+    href: string
+  },
+  linkedInUrl?: {
+    href: string
+  },
+  instagramUrl?: {
+    href: string
+  }
+}
+```
+</Accordion>
+
+<Accordion title="sponsorshipLevel full type">
+
+```text
+{
+  id: string | number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `created` | `string \| number \| null` | No | — |
+| `createdBy` | `string \| number \| null` | No | — |
+| `lastModified` | `string \| number \| null` | No | — |
+| `lastModifiedBy` | `string \| number \| null` | No | — |
+| `event` | `object \| null` | No | — |
+| `name` | `string \| number \| null` | No | — |
+| `description` | `string \| number \| null` | No | — |
+| `code` | `string \| number \| null` | No | — |
+| `sourceId` | `string \| number \| null` | No | — |
+| `location` | `string \| number \| null` | No | — |
+| `address` | `object \| null` | No | — |
+| `email` | `string \| number \| null` | No | — |
+| `mobilePhone` | `string \| number \| null` | No | — |
+| `workPhone` | `string \| number \| null` | No | — |
+| `otherPhone` | `string \| number \| null` | No | — |
+| `website` | `string \| number \| null` | No | — |
+| `contactLinks` | `object \| null` | No | — |
+| `deleted` | `boolean \| number \| string \| null` | No | — |
+| `hidden` | `boolean \| number \| string \| null` | No | — |
+| `eventSponsor` | `boolean \| number \| string \| null` | No | — |
+| `featured` | `boolean \| number \| string \| null` | No | — |
+| `sponsorOnlyExhibitor` | `boolean \| number \| string \| null` | No | — |
+| `hiddenFromRegistration` | `boolean \| number \| string \| null` | No | — |
+| `sponsorshipLevel` | `object \| null` | No | — |
+| `id` | `string \| number` | Yes | — |
+| `profileLogoId` | `string \| number \| null` | No | — |
+| `profileLogoUrl` | `string \| number \| null` | No | — |
+| `bannerId` | `string \| number \| null` | No | — |
+| `bannerUrl` | `string \| number \| null` | No | — |
+| `approvalStatus` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="event full type">
+
+```text
+{
+  id?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="address full type">
+
+```text
+{
+  address1?: string | number | null,
+  address2?: string | number | null,
+  city?: string | number | null,
+  region?: string | number | null,
+  postalCode?: string | number | null,
+  country?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="contactLinks full type">
+
+```text
+{
+  twitterUrl?: {
+    href?: string | number | null
+  } | null,
+  facebookUrl?: {
+    href?: string | number | null
+  } | null,
+  linkedInUrl?: {
+    href?: string | number | null
+  } | null,
+  instagramUrl?: {
+    href?: string | number | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="sponsorshipLevel full type">
+
+```text
+{
+  id?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`exhibitors.delete`
+
+Delete an exhibitor. Cvent refuses it for sponsors, featured ones, and those with a task, registration or LeadCapture license.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.cvent.api.exhibitors.delete({ eventId: '3fa85f64-5717-4562-b3fc-2c963f66afa6', exhibitorId: 'a0614fb5-8f53-4fac-92cf-6e51734ac266' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `eventId` | `string \| number` | Yes | ID of an event. |
+| `exhibitorId` | `string \| number` | Yes | ID of an exhibitor. |
+
+
+
+**Output:** `null`
+
+
+---
+
+## get
+
+`exhibitors.get`
+
+Get one exhibitor.
+
+**Risk:** `read`
+
+```ts
+await corsair.cvent.api.exhibitors.get({ eventId: '3fa85f64-5717-4562-b3fc-2c963f66afa6', exhibitorId: 'a0614fb5-8f53-4fac-92cf-6e51734ac266' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `eventId` | `string \| number` | Yes | ID of an event. |
+| `exhibitorId` | `string \| number` | Yes | ID of an exhibitor. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `created` | `string \| number \| null` | No | — |
+| `createdBy` | `string \| number \| null` | No | — |
+| `lastModified` | `string \| number \| null` | No | — |
+| `lastModifiedBy` | `string \| number \| null` | No | — |
+| `event` | `object \| null` | No | — |
+| `name` | `string \| number \| null` | No | — |
+| `description` | `string \| number \| null` | No | — |
+| `code` | `string \| number \| null` | No | — |
+| `sourceId` | `string \| number \| null` | No | — |
+| `location` | `string \| number \| null` | No | — |
+| `address` | `object \| null` | No | — |
+| `email` | `string \| number \| null` | No | — |
+| `mobilePhone` | `string \| number \| null` | No | — |
+| `workPhone` | `string \| number \| null` | No | — |
+| `otherPhone` | `string \| number \| null` | No | — |
+| `website` | `string \| number \| null` | No | — |
+| `contactLinks` | `object \| null` | No | — |
+| `deleted` | `boolean \| number \| string \| null` | No | — |
+| `hidden` | `boolean \| number \| string \| null` | No | — |
+| `eventSponsor` | `boolean \| number \| string \| null` | No | — |
+| `featured` | `boolean \| number \| string \| null` | No | — |
+| `sponsorOnlyExhibitor` | `boolean \| number \| string \| null` | No | — |
+| `hiddenFromRegistration` | `boolean \| number \| string \| null` | No | — |
+| `sponsorshipLevel` | `object \| null` | No | — |
+| `id` | `string \| number` | Yes | — |
+| `profileLogoId` | `string \| number \| null` | No | — |
+| `profileLogoUrl` | `string \| number \| null` | No | — |
+| `bannerId` | `string \| number \| null` | No | — |
+| `bannerUrl` | `string \| number \| null` | No | — |
+| `approvalStatus` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="event full type">
+
+```text
+{
+  id?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="address full type">
+
+```text
+{
+  address1?: string | number | null,
+  address2?: string | number | null,
+  city?: string | number | null,
+  region?: string | number | null,
+  postalCode?: string | number | null,
+  country?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="contactLinks full type">
+
+```text
+{
+  twitterUrl?: {
+    href?: string | number | null
+  } | null,
+  facebookUrl?: {
+    href?: string | number | null
+  } | null,
+  linkedInUrl?: {
+    href?: string | number | null
+  } | null,
+  instagramUrl?: {
+    href?: string | number | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="sponsorshipLevel full type">
+
+```text
+{
+  id?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`exhibitors.list`
+
+List the exhibitors and sponsors of an event.
+
+**Risk:** `read`
+
+```ts
+await corsair.cvent.api.exhibitors.list({ eventId: '3fa85f64-5717-4562-b3fc-2c963f66afa6' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `eventId` | `string \| number` | Yes | ID of an event. |
+| `limit` | `number` | No | How many to give on a page. Left out, Cvent uses 100. |
+| `token` | `string` | No | Next page: paging.nextToken of the page before. Leave the filter as it was. |
+| `before` | `string` | No | Only what was made or changed up to this time. |
+| `after` | `string` | No | Only what was made or changed from this time on. |
+| `filter` | `string` | No | Filter, such as id in ('&#123;UUID&#125;', '&#123;UUID&#125;') AND deleted eq 'true' AND hidden eq 'true'. Fields: hidden, deleted. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `paging` | `object \| null` | No | — |
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="paging full type">
+
+```text
+{
+  previousToken?: string | number | null,
+  nextToken?: string | number | null,
+  currentToken?: string | number | null,
+  limit?: number | string | null,
+  totalCount?: number | string | null,
+  _links?: {
+    next?: {
+      href?: string | number | null
+    } | null,
+    self?: {
+      href?: string | number | null
+    } | null,
+    prev?: {
+      href?: string | number | null
+    } | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  created?: string | number | null,
+  createdBy?: string | number | null,
+  lastModified?: string | number | null,
+  lastModifiedBy?: string | number | null,
+  event?: {
+    id?: string | number | null
+  } | null,
+  name?: string | number | null,
+  description?: string | number | null,
+  code?: string | number | null,
+  sourceId?: string | number | null,
+  location?: string | number | null,
+  address?: {
+    address1?: string | number | null,
+    address2?: string | number | null,
+    city?: string | number | null,
+    region?: string | number | null,
+    postalCode?: string | number | null,
+    country?: string | number | null
+  } | null,
+  email?: string | number | null,
+  mobilePhone?: string | number | null,
+  workPhone?: string | number | null,
+  otherPhone?: string | number | null,
+  website?: string | number | null,
+  contactLinks?: {
+    twitterUrl?: {
+      href?: string | number | null
+    } | null,
+    facebookUrl?: {
+      href?: string | number | null
+    } | null,
+    linkedInUrl?: {
+      href?: string | number | null
+    } | null,
+    instagramUrl?: {
+      href?: string | number | null
+    } | null
+  } | null,
+  deleted?: boolean | number | string | null,
+  hidden?: boolean | number | string | null,
+  eventSponsor?: boolean | number | string | null,
+  featured?: boolean | number | string | null,
+  sponsorOnlyExhibitor?: boolean | number | string | null,
+  hiddenFromRegistration?: boolean | number | string | null,
+  sponsorshipLevel?: {
+    id?: string | number | null
+  } | null,
+  id?: string | number | null,
+  profileLogoId?: string | number | null,
+  profileLogoUrl?: string | number | null,
+  bannerId?: string | number | null,
+  bannerUrl?: string | number | null,
+  approvalStatus?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listAdmins
+
+`exhibitors.listAdmins`
+
+List the people who manage an exhibitor.
+
+**Risk:** `read`
+
+```ts
+await corsair.cvent.api.exhibitors.listAdmins({ eventId: '3fa85f64-5717-4562-b3fc-2c963f66afa6', exhibitorId: 'a0614fb5-8f53-4fac-92cf-6e51734ac266' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `eventId` | `string \| number` | Yes | ID of an event. |
+| `exhibitorId` | `string \| number` | Yes | ID of an exhibitor. |
+| `limit` | `number` | No | How many to give on a page. Left out, Cvent uses 100. |
+| `token` | `string` | No | Next page: paging.nextToken of the page before. Leave the filter as it was. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `paging` | `object \| null` | No | — |
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="paging full type">
+
+```text
+{
+  previousToken?: string | number | null,
+  nextToken?: string | number | null,
+  currentToken?: string | number | null,
+  limit?: number | string | null,
+  totalCount?: number | string | null,
+  _links?: {
+    next?: {
+      href?: string | number | null
+    } | null,
+    self?: {
+      href?: string | number | null
+    } | null,
+    prev?: {
+      href?: string | number | null
+    } | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  created?: string | number | null,
+  createdBy?: string | number | null,
+  lastModified?: string | number | null,
+  lastModifiedBy?: string | number | null,
+  exhibitor?: {
+    id?: string | number | null
+  } | null,
+  firstName?: string | number | null,
+  lastName?: string | number | null,
+  email?: string | number | null,
+  id?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listAnswers
+
+`exhibitors.listAnswers`
+
+List the answers of an exhibitor.
+
+**Risk:** `read`
+
+```ts
+await corsair.cvent.api.exhibitors.listAnswers({ eventId: '3fa85f64-5717-4562-b3fc-2c963f66afa6', exhibitorId: 'a0614fb5-8f53-4fac-92cf-6e51734ac266' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `eventId` | `string \| number` | Yes | ID of an event. |
+| `exhibitorId` | `string \| number` | Yes | ID of an exhibitor. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  created?: string | number | null,
+  createdBy?: string | number | null,
+  lastModified?: string | number | null,
+  lastModifiedBy?: string | number | null,
+  question?: {
+    id?: string | number | null
+  } | null,
+  event?: {
+    id?: string | number | null
+  } | null,
+  exhibitor?: {
+    id?: string | number | null
+  } | null,
+  answers?: {
+    type?: string | number | null,
+    value?: string | number | null,
+    choice?: {
+      id?: string | number | null
+    } | null
+  }[] | null,
+  id?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listBoothStaff
+
+`exhibitors.listBoothStaff`
+
+List the booth staff of an exhibitor.
+
+**Risk:** `read`
+
+```ts
+await corsair.cvent.api.exhibitors.listBoothStaff({ eventId: '3fa85f64-5717-4562-b3fc-2c963f66afa6', exhibitorId: 'a0614fb5-8f53-4fac-92cf-6e51734ac266' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `eventId` | `string \| number` | Yes | ID of an event. |
+| `exhibitorId` | `string \| number` | Yes | ID of an exhibitor. |
+| `limit` | `number` | No | How many to give on a page. Left out, Cvent uses 100. |
+| `token` | `string` | No | Next page: paging.nextToken of the page before. Leave the filter as it was. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `paging` | `object \| null` | No | — |
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="paging full type">
+
+```text
+{
+  previousToken?: string | number | null,
+  nextToken?: string | number | null,
+  currentToken?: string | number | null,
+  limit?: number | string | null,
+  totalCount?: number | string | null,
+  _links?: {
+    next?: {
+      href?: string | number | null
+    } | null,
+    self?: {
+      href?: string | number | null
+    } | null,
+    prev?: {
+      href?: string | number | null
+    } | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  created?: string | number | null,
+  createdBy?: string | number | null,
+  lastModified?: string | number | null,
+  lastModifiedBy?: string | number | null,
+  attendee?: {
+    id?: string | number | null
+  } | null,
+  event?: {
+    id?: string | number | null
+  } | null,
+  exhibitor?: {
+    id?: string | number | null
+  } | null,
+  id?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listCategories
+
+`exhibitors.listCategories`
+
+List the exhibitor categories of an event.
+
+**Risk:** `read`
+
+```ts
+await corsair.cvent.api.exhibitors.listCategories({ eventId: '3fa85f64-5717-4562-b3fc-2c963f66afa6' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `eventId` | `string \| number` | Yes | ID of an event. |
+| `limit` | `number` | No | How many to give on a page. Left out, Cvent uses 100. |
+| `token` | `string` | No | Next page: paging.nextToken of the page before. Leave the filter as it was. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `paging` | `object \| null` | No | — |
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="paging full type">
+
+```text
+{
+  previousToken?: string | number | null,
+  nextToken?: string | number | null,
+  currentToken?: string | number | null,
+  limit?: number | string | null,
+  totalCount?: number | string | null,
+  _links?: {
+    next?: {
+      href?: string | number | null
+    } | null,
+    self?: {
+      href?: string | number | null
+    } | null,
+    prev?: {
+      href?: string | number | null
+    } | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  created?: string | number | null,
+  createdBy?: string | number | null,
+  lastModified?: string | number | null,
+  lastModifiedBy?: string | number | null,
+  event?: {
+    id?: string | number | null
+  } | null,
+  name?: string | number | null,
+  description?: string | number | null,
+  order?: number | string | null,
+  type?: string | number | null,
+  id?: string | number | null,
+  bannerId?: string | number | null,
+  bannerUrl?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listLeads
+
+`exhibitors.listLeads`
+
+List the leads exhibitors collected.
+
+**Risk:** `read`
+
+```ts
+await corsair.cvent.api.exhibitors.listLeads({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | How many to give on a page. Left out, Cvent uses 100. |
+| `token` | `string` | No | Next page: paging.nextToken of the page before. Leave the filter as it was. |
+| `before` | `string` | No | Only what was made or changed up to this time. |
+| `after` | `string` | No | Only what was made or changed from this time on. |
+| `filter` | `string` | No | Filter, such as deleted eq 'true' and event.id eq '&#123;UUID&#125;' and exhibitor.id eq '&#123;UUID&#125;'. Fields: event.id, exhibitor.id, deleted. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `paging` | `object \| null` | No | — |
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="paging full type">
+
+```text
+{
+  previousToken?: string | number | null,
+  nextToken?: string | number | null,
+  currentToken?: string | number | null,
+  limit?: number | string | null,
+  totalCount?: number | string | null,
+  _links?: {
+    next?: {
+      href?: string | number | null
+    } | null,
+    self?: {
+      href?: string | number | null
+    } | null,
+    prev?: {
+      href?: string | number | null
+    } | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  created?: string | number | null,
+  createdBy?: string | number | null,
+  lastModified?: string | number | null,
+  lastModifiedBy?: string | number | null,
+  event?: {
+    id?: string | number | null
+  } | null,
+  exhibitor?: {
+    id?: string | number | null
+  } | null,
+  attendee?: {
+    id?: string | number | null
+  } | null,
+  boothStaff?: {
+    id?: string | number | null
+  } | null,
+  device?: {
+    id?: string | number | null,
+    name?: string | number | null
+  } | null,
+  appointment?: {
+    id?: string | number | null
+  } | null,
+  title?: string | number | null,
+  firstName?: string | number | null,
+  lastName?: string | number | null,
+  email?: string | number | null,
+  company?: string | number | null,
+  mobilePhone?: string | number | null,
+  homeAddress?: {
+    address1?: string | number | null,
+    address2?: string | number | null,
+    city?: string | number | null,
+    region?: string | number | null,
+    regionCode?: string | number | null,
+    postalCode?: string | number | null,
+    country?: string | number | null,
+    countryCode?: string | number | null
+  } | null,
+  homePhone?: string | number | null,
+  workAddress?: {
+    address1?: string | number | null,
+    address2?: string | number | null,
+    city?: string | number | null,
+    region?: string | number | null,
+    regionCode?: string | number | null,
+    postalCode?: string | number | null,
+    country?: string | number | null,
+    countryCode?: string | number | null
+  } | null,
+  workPhone?: string | number | null,
+  type?: string | number | null,
+  application?: string | number | null,
+  source?: string | number | null,
+  deleted?: boolean | number | string | null,
+  comments?: string | number | null,
+  licenseCode?: string | number | null,
+  matched?: boolean | number | string | null,
+  transcriptionStatus?: string | number | null,
+  qualified?: boolean | number | string | null,
+  additionalBadgekitFields?: JsonValue | null,
+  id?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listQuestions
+
+`exhibitors.listQuestions`
+
+List what an event asks its exhibitors.
+
+**Risk:** `read`
+
+```ts
+await corsair.cvent.api.exhibitors.listQuestions({ eventId: '3fa85f64-5717-4562-b3fc-2c963f66afa6' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `eventId` | `string \| number` | Yes | ID of an event. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  created?: string | number | null,
+  createdBy?: string | number | null,
+  lastModified?: string | number | null,
+  lastModifiedBy?: string | number | null,
+  event?: {
+    id?: string | number | null
+  } | null,
+  text?: string | number | null,
+  code?: string | number | null,
+  type?: string | number | null,
+  required?: boolean | number | string | null,
+  choices?: {
+    id?: string | number | null,
+    text?: string | number | null
+  }[] | null,
+  notApplicableAnswer?: {
+    text?: string | number | null
+  } | null,
+  otherAnswer?: {
+    text?: string | number | null
+  } | null,
+  answerFormat?: string | number | null,
+  answerLimits?: {
+    minLength?: number | string | null,
+    maxLength?: number | string | null,
+    minSelections?: number | string | null,
+    maxSelections?: number | string | null
+  } | null,
+  defaultToCurrentDate?: boolean | number | string | null,
+  id?: string | number | null,
+  displayOrder?: number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listSponsorshipLevels
+
+`exhibitors.listSponsorshipLevels`
+
+List the sponsorship levels of an event.
+
+**Risk:** `read`
+
+```ts
+await corsair.cvent.api.exhibitors.listSponsorshipLevels({ eventId: '3fa85f64-5717-4562-b3fc-2c963f66afa6' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `eventId` | `string \| number` | Yes | ID of an event. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  created?: string | number | null,
+  createdBy?: string | number | null,
+  lastModified?: string | number | null,
+  lastModifiedBy?: string | number | null,
+  event?: {
+    id?: string | number | null
+  } | null,
+  name?: string | number | null,
+  id?: string | number | null,
+  rank?: number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## removeBoothStaff
+
+`exhibitors.removeBoothStaff`
+
+Take a person off the booth staff of an exhibitor. Their registration stays.
+
+**Risk:** `write`
+
+```ts
+await corsair.cvent.api.exhibitors.removeBoothStaff({ eventId: '3fa85f64-5717-4562-b3fc-2c963f66afa6', exhibitorId: 'a0614fb5-8f53-4fac-92cf-6e51734ac266', boothstaffId: '4e0f5152-515e-11ee-be56-0242ac120002' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `eventId` | `string \| number` | Yes | ID of an event. |
+| `exhibitorId` | `string \| number` | Yes | ID of an exhibitor. |
+| `boothstaffId` | `string \| number` | Yes | ID of a booth staff member. |
+
+
+
+**Output:** `null`
+
+
+---
+
+## removeCategory
+
+`exhibitors.removeCategory`
+
+Take an exhibitor out of a category.
+
+**Risk:** `write`
+
+```ts
+await corsair.cvent.api.exhibitors.removeCategory({ eventId: '3fa85f64-5717-4562-b3fc-2c963f66afa6', exhibitorCategoryId: 'abc123', exhibitorId: 'a0614fb5-8f53-4fac-92cf-6e51734ac266' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `eventId` | `string \| number` | Yes | — |
+| `exhibitorCategoryId` | `string \| number` | Yes | — |
+| `exhibitorId` | `string \| number` | Yes | — |
+
+
+
+**Output:** `null`
+
+
+---
+
+## update
+
+`exhibitors.update`
+
+Replace the details of an exhibitor. hidden, featured and eventSponsor decide what visitors see. Send every value you want to keep, because the reference does not say what happens to the others. exhibitors.get shows them.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.cvent.api.exhibitors.update({
+	eventId: '3fa85f64-5717-4562-b3fc-2c963f66afa6',
+	exhibitorId: 'a0614fb5-8f53-4fac-92cf-6e51734ac266',
+	name: 'Potterfield Harry',
+	hidden: true,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `eventId` | `string \| number` | Yes | ID of an event. |
+| `exhibitorId` | `string \| number` | Yes | ID of an exhibitor. |
+| `name` | `string` | Yes | Name of the exhibitor. The recommended maximum length is 200 characters. |
+| `description` | `string` | No | Description of the exhibitor. |
+| `code` | `string` | No | Code that identifies the exhibitor. |
+| `sourceId` | `string \| number` | No | Code of the marketing group of the exhibitor. |
+| `location` | `string` | No | Location of the exhibitor. |
+| `address` | `object` | No | Address of the exhibitor. |
+| `email` | `string` | No | Email address of the exhibitor. |
+| `mobilePhone` | `string` | No | Mobile phone number of the exhibitor. |
+| `workPhone` | `string` | No | Work phone number of the exhibitor. |
+| `otherPhone` | `string` | No | Other phone number of the exhibitor. |
+| `website` | `string` | No | URL of the exhibitor website. |
+| `contactLinks` | `object` | No | A JSON schema representing contact links, including Twitter, Facebook, and LinkedIn URLs. |
+| `hidden` | `boolean` | Yes | true to hide the exhibitor from visitors, false to show them. |
+| `eventSponsor` | `boolean` | No | True indicates that the exhibitor is an event sponsor. Left out, Cvent uses false. |
+| `featured` | `boolean` | No | True indicates that the exhibitor is featured. Left out, Cvent uses false. |
+| `sponsorOnlyExhibitor` | `boolean` | No | True indicates that the exhibitor is hidden from the exhibitor list in Attendee Hub. The exhibitor still appears in the sponsor list. The value applies only to an event sponsor. The value is saved as false when eventSponsor is false. Left out, Cvent uses false. |
+| `hiddenFromRegistration` | `boolean` | No | True indicates that the exhibitor is hidden from the exhibitor widget on the event website. Left out, Cvent uses false. |
+| `sponsorshipLevel` | `object` | No | Associated sponsorship level of an exhibitor. |
+
+<AccordionGroup>
+<Accordion title="address full type">
+
+```text
+{
+  address1?: string,
+  address2?: string,
+  city?: string,
+  region?: string,
+  postalCode?: string,
+  country?: string
+}
+```
+</Accordion>
+
+<Accordion title="contactLinks full type">
+
+```text
+{
+  twitterUrl?: {
+    href: string
+  },
+  facebookUrl?: {
+    href: string
+  },
+  linkedInUrl?: {
+    href: string
+  },
+  instagramUrl?: {
+    href: string
+  }
+}
+```
+</Accordion>
+
+<Accordion title="sponsorshipLevel full type">
+
+```text
+{
+  id: string | number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `created` | `string \| number \| null` | No | — |
+| `createdBy` | `string \| number \| null` | No | — |
+| `lastModified` | `string \| number \| null` | No | — |
+| `lastModifiedBy` | `string \| number \| null` | No | — |
+| `event` | `object \| null` | No | — |
+| `name` | `string \| number \| null` | No | — |
+| `description` | `string \| number \| null` | No | — |
+| `code` | `string \| number \| null` | No | — |
+| `sourceId` | `string \| number \| null` | No | — |
+| `location` | `string \| number \| null` | No | — |
+| `address` | `object \| null` | No | — |
+| `email` | `string \| number \| null` | No | — |
+| `mobilePhone` | `string \| number \| null` | No | — |
+| `workPhone` | `string \| number \| null` | No | — |
+| `otherPhone` | `string \| number \| null` | No | — |
+| `website` | `string \| number \| null` | No | — |
+| `contactLinks` | `object \| null` | No | — |
+| `deleted` | `boolean \| number \| string \| null` | No | — |
+| `hidden` | `boolean \| number \| string \| null` | No | — |
+| `eventSponsor` | `boolean \| number \| string \| null` | No | — |
+| `featured` | `boolean \| number \| string \| null` | No | — |
+| `sponsorOnlyExhibitor` | `boolean \| number \| string \| null` | No | — |
+| `hiddenFromRegistration` | `boolean \| number \| string \| null` | No | — |
+| `sponsorshipLevel` | `object \| null` | No | — |
+| `id` | `string \| number` | Yes | — |
+| `profileLogoId` | `string \| number \| null` | No | — |
+| `profileLogoUrl` | `string \| number \| null` | No | — |
+| `bannerId` | `string \| number \| null` | No | — |
+| `bannerUrl` | `string \| number \| null` | No | — |
+| `approvalStatus` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="event full type">
+
+```text
+{
+  id?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="address full type">
+
+```text
+{
+  address1?: string | number | null,
+  address2?: string | number | null,
+  city?: string | number | null,
+  region?: string | number | null,
+  postalCode?: string | number | null,
+  country?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="contactLinks full type">
+
+```text
+{
+  twitterUrl?: {
+    href?: string | number | null
+  } | null,
+  facebookUrl?: {
+    href?: string | number | null
+  } | null,
+  linkedInUrl?: {
+    href?: string | number | null
+  } | null,
+  instagramUrl?: {
+    href?: string | number | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="sponsorshipLevel full type">
+
+```text
+{
+  id?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

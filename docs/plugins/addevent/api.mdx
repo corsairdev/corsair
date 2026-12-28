@@ -1,0 +1,1504 @@
+---
+title: "AddEvent API reference"
+sidebarTitle: "API"
+description: "API reference for the AddEvent plugin in Corsair: every `addevent.api.*` operation with its input and output types, taken from the plugin's Zod schemas."
+---
+
+<Info>
+**New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## Calendars
+
+### create
+
+`calendars.create`
+
+Create a calendar that people can follow.
+
+**Risk:** `write`
+
+```ts
+await corsair.addevent.api.calendars.create({ title: 'Product webinar' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `title` | `string` | Yes | One line of text. |
+| `timezone` | `string` | No | A name from timezones.list, such as Europe/Amsterdam. Left out, AddEvent uses America/Los_Angeles. |
+| `weekday_begin` | `sunday \| monday` | No | First day of the week. Left out, AddEvent uses sunday. |
+| `description` | `string` | No | Text for the page, plain or with simple HTML. |
+| `internal_name` | `string` | No | A name or an id of your own that is not shown in public. |
+| `calendar_color` | `number` | No | A color of the palette, 1 to 20. Left out, AddEvent uses 1. |
+| `landing_page_template_id` | `string \| number` | No | Page design: default, or an id from templates.listForCalendars. |
+| `embeddable_calendar_template_id` | `string \| number` | No | Design for embedding: default, or an id from templates.listForCalendars with the type calendar-embed. |
+| `custom_data` | `Record<string, JsonValue>` | No | Values of your own, with names_like_this. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `unique_key` | `string \| number \| null` | No | — |
+| `title` | `string \| number \| null` | No | — |
+| `timezone` | `string \| number \| null` | No | — |
+| `weekday_begin` | `string \| number \| null` | No | — |
+| `is_default_calendar` | `boolean \| number \| string \| null` | No | — |
+| `description` | `string \| number \| null` | No | — |
+| `internal_name` | `string \| number \| null` | No | — |
+| `calendar_color` | `number \| string \| null` | No | — |
+| `palette_id` | `string \| number \| null` | No | — |
+| `landing_page_template_id` | `string \| number \| null` | No | — |
+| `embeddable_calendar_template_id` | `string \| number \| null` | No | — |
+| `stats` | `object \| null` | No | — |
+| `custom_data` | `Record<string, JsonValue> \| null` | No | — |
+| `link_long` | `string \| number \| null` | No | — |
+| `link_short` | `string \| number \| null` | No | — |
+| `created` | `string \| number \| null` | No | — |
+| `modified` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="stats full type">
+
+```text
+{
+  subscribers_all_count?: number | string | null,
+  events_count?: number | string | null,
+  subscribers_active_count?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### delete
+
+`calendars.delete`
+
+Delete a calendar for good, with all its events, all RSVP answers to them and all its subscribers. The last calendar of an account cannot be deleted.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.addevent.api.calendars.delete({ calendar_id: '1701121309493871' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `calendar_id` | `string \| number` | Yes | Unique identifier for the calendar. |
+
+
+
+**Output:** `null`
+
+
+---
+
+### get
+
+`calendars.get`
+
+Get one calendar with its links and counts.
+
+**Risk:** `read`
+
+```ts
+await corsair.addevent.api.calendars.get({ calendar_id: '1701121309493871' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `calendar_id` | `string \| number` | Yes | Unique identifier for the calendar. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `unique_key` | `string \| number \| null` | No | — |
+| `title` | `string \| number \| null` | No | — |
+| `timezone` | `string \| number \| null` | No | — |
+| `weekday_begin` | `string \| number \| null` | No | — |
+| `is_default_calendar` | `boolean \| number \| string \| null` | No | — |
+| `description` | `string \| number \| null` | No | — |
+| `internal_name` | `string \| number \| null` | No | — |
+| `calendar_color` | `number \| string \| null` | No | — |
+| `palette_id` | `string \| number \| null` | No | — |
+| `landing_page_template_id` | `string \| number \| null` | No | — |
+| `embeddable_calendar_template_id` | `string \| number \| null` | No | — |
+| `stats` | `object \| null` | No | — |
+| `custom_data` | `Record<string, JsonValue> \| null` | No | — |
+| `link_long` | `string \| number \| null` | No | — |
+| `link_short` | `string \| number \| null` | No | — |
+| `created` | `string \| number \| null` | No | — |
+| `modified` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="stats full type">
+
+```text
+{
+  subscribers_all_count?: number | string | null,
+  events_count?: number | string | null,
+  subscribers_active_count?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### list
+
+`calendars.list`
+
+List calendars with their links and how many people follow each.
+
+**Risk:** `read`
+
+```ts
+await corsair.addevent.api.calendars.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `calendar_ids` | `(string \| number)[]` | No | Only these calendars. |
+| `page` | `number` | No | Page number, from 1. Left out, AddEvent uses 1. |
+| `page_size` | `number` | No | Results per page, up to 20. Left out, AddEvent uses 10. |
+| `sort_by` | `created \| title` | No | What to sort by. Left out, the newest come first. |
+| `sort_order` | `asc \| desc` | No | asc or desc. Needs sort_by. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pagination` | `object \| null` | No | — |
+| `links` | `object \| null` | No | — |
+| `calendars` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="pagination full type">
+
+```text
+{
+  current_page?: number | string | null,
+  next_page?: number | string | null,
+  previous_page?: number | string | null,
+  total_items?: number | string | null,
+  total_pages?: number | string | null,
+  page_size?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  next_page_url?: string | number | null,
+  previous_page_url?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="calendars full type">
+
+```text
+{
+  id?: string | number | null,
+  unique_key?: string | number | null,
+  title?: string | number | null,
+  timezone?: string | number | null,
+  weekday_begin?: string | number | null,
+  is_default_calendar?: boolean | number | string | null,
+  description?: string | number | null,
+  internal_name?: string | number | null,
+  calendar_color?: number | string | null,
+  palette_id?: string | number | null,
+  landing_page_template_id?: string | number | null,
+  embeddable_calendar_template_id?: string | number | null,
+  stats?: {
+    subscribers_all_count?: number | string | null,
+    events_count?: number | string | null,
+    subscribers_active_count?: number | string | null
+  } | null,
+  custom_data?: Record<string, JsonValue> | null,
+  link_long?: string | number | null,
+  link_short?: string | number | null,
+  created?: string | number | null,
+  modified?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### update
+
+`calendars.update`
+
+Change the title, texts, time zone or look of a calendar. Title and description stand on its public page, so everyone sees the change at once. What you leave out stays.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.addevent.api.calendars.update({ calendar_id: '1701121309493871', description: 'Every Tuesday at noon' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `calendar_id` | `string \| number` | Yes | Unique identifier for the calendar. |
+| `title` | `string` | No | One line of text. |
+| `timezone` | `string` | No | A name from timezones.list, such as Europe/Amsterdam. |
+| `weekday_begin` | `sunday \| monday` | No | First day of the week. |
+| `description` | `string` | No | Text for the page, plain or with simple HTML. |
+| `internal_name` | `string` | No | A name or an id of your own that is not shown in public. |
+| `calendar_color` | `number` | No | A color of the palette, 1 to 20. |
+| `landing_page_template_id` | `string \| number` | No | Page design: default, or an id from templates.listForCalendars. |
+| `embeddable_calendar_template_id` | `string \| number` | No | Design for embedding: default, or an id from templates.listForCalendars with the type calendar-embed. |
+| `custom_data` | `Record<string, JsonValue>` | No | Values of your own, with names_like_this. AddEvent does not say whether a change keeps the names you leave out, so send all of them. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `unique_key` | `string \| number \| null` | No | — |
+| `title` | `string \| number \| null` | No | — |
+| `timezone` | `string \| number \| null` | No | — |
+| `weekday_begin` | `string \| number \| null` | No | — |
+| `is_default_calendar` | `boolean \| number \| string \| null` | No | — |
+| `description` | `string \| number \| null` | No | — |
+| `internal_name` | `string \| number \| null` | No | — |
+| `calendar_color` | `number \| string \| null` | No | — |
+| `palette_id` | `string \| number \| null` | No | — |
+| `landing_page_template_id` | `string \| number \| null` | No | — |
+| `embeddable_calendar_template_id` | `string \| number \| null` | No | — |
+| `stats` | `object \| null` | No | — |
+| `custom_data` | `Record<string, JsonValue> \| null` | No | — |
+| `link_long` | `string \| number \| null` | No | — |
+| `link_short` | `string \| number \| null` | No | — |
+| `created` | `string \| number \| null` | No | — |
+| `modified` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="stats full type">
+
+```text
+{
+  subscribers_all_count?: number | string | null,
+  events_count?: number | string | null,
+  subscribers_active_count?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Events
+
+### create
+
+`events.create`
+
+Create an event with a page to share. Everyone who follows the calendar gets it in their own calendar, and it shows up on the pages the calendar is embedded in.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.addevent.api.events.create({ title: 'Event name', datetime_start: '2024-06-01 10:00' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `title` | `string` | Yes | One line of text. |
+| `calendar_id` | `string \| number` | No | The calendar the event is on. Left out, it is the default calendar of the account. |
+| `datetime_start` | `string` | Yes | Start, such as 2026-11-28 10:00, in the time zone of the event. |
+| `datetime_end` | `string` | No | End, such as 2026-11-28 11:00. Left out, it is one hour after the start. |
+| `all_day_event` | `boolean` | No | Only the days count, not the times. Left out, AddEvent uses false. |
+| `timezone` | `string` | No | A name from timezones.list, such as Europe/Amsterdam. floating keeps the same time of the clock for everyone, wherever they are. |
+| `recurring_rule` | `string` | No | How the event repeats, as an iCalendar rule such as FREQ=WEEKLY;COUNT=4. datetime_start has to fit the rule. Yahoo Calendar does not show repeats. |
+| `description` | `string` | No | Text for the page, plain or with simple HTML. AddEvent advises at most 500 characters. |
+| `internal_name` | `string` | No | A name or an id of your own that is not shown in public. |
+| `location` | `string` | No | An address or a link, such as that of an online meeting. Not together with location_id. |
+| `location_id` | `number` | No | Id of a saved location. 0 is none. Not together with location. |
+| `organizer_name` | `string` | No | Name shown on the page. Give organizer_email too. |
+| `organizer_email` | `string` | No | Address shown on the page. Give organizer_name too. |
+| `reminder` | `number` | No | Minutes before the start at which the calendar app of a person reminds them. Not every app does. Left out, AddEvent uses 30. |
+| `color` | `number` | No | A color of the palette, 1 to 20. Left out, AddEvent uses 1. |
+| `free_busy` | `free \| busy \| default` | No | Whether the event blocks the calendar of a person. default leaves it to their app. |
+| `landing_page_template_id` | `string \| number` | No | Page design: default, or an id from templates.listForEvents. |
+| `rsvp_enabled` | `boolean` | No | People have to answer before they can add the event to their calendar. Left out, AddEvent uses false. |
+| `rsvp_form_id` | `string \| number` | No | RSVP form: default, or an id from rsvpForms.list. |
+| `custom_data` | `Record<string, JsonValue>` | No | Values of your own, with names_like_this. events.list can search them. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `unique_key` | `string \| number \| null` | No | — |
+| `title` | `string \| number \| null` | No | — |
+| `calendar_id` | `string \| number \| null` | No | — |
+| `datetime_start` | `string \| number \| null` | No | — |
+| `datetime_end` | `string \| number \| null` | No | — |
+| `all_day_event` | `boolean \| number \| string \| null` | No | — |
+| `timezone` | `string \| number \| null` | No | — |
+| `recurring_rule` | `string \| number \| null` | No | — |
+| `description` | `string \| number \| null` | No | — |
+| `internal_name` | `string \| number \| null` | No | — |
+| `location` | `string \| number \| null` | No | — |
+| `location_id` | `string \| number \| null` | No | — |
+| `organizer_name` | `string \| number \| null` | No | — |
+| `organizer_email` | `string \| number \| null` | No | — |
+| `reminder` | `number \| string \| null` | No | — |
+| `color` | `number \| string \| null` | No | — |
+| `free_busy` | `string \| number \| null` | No | — |
+| `landing_page_template_id` | `string \| number \| null` | No | — |
+| `rsvp_enabled` | `boolean \| number \| string \| null` | No | — |
+| `rsvp` | `object \| null` | No | — |
+| `custom_data` | `Record<string, JsonValue> \| null` | No | — |
+| `link_long` | `string \| number \| null` | No | — |
+| `link_short` | `string \| number \| null` | No | — |
+| `created` | `string \| number \| null` | No | — |
+| `modified` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="rsvp full type">
+
+```text
+{
+  settings?: {
+    rsvp_form_id?: string | number | null,
+    seats_limited?: boolean | number | string | null,
+    seats_limit?: number | string | null,
+    inactive?: boolean | number | string | null,
+    notify_emails?: string | number | null,
+    notify_frequency?: string | number | null
+  } | null,
+  stats?: {
+    seats_left?: number | string | null,
+    count_total?: number | string | null,
+    count_going?: number | string | null,
+    count_maybe?: number | string | null,
+    count_cantgo?: number | string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### delete
+
+`events.delete`
+
+Delete an event for good, with the answers of its RSVP attendees. It disappears from the calendars of everyone who follows this calendar, and stays with people who added it by itself.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.addevent.api.events.delete({ event_id: 'evt-0f571af553d8437eb6a9ce22384fdcba' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event_id` | `string \| number` | Yes | Unique identifier for the event. |
+
+
+
+**Output:** `null`
+
+
+---
+
+### disableRsvp
+
+`events.disableRsvp`
+
+Turn RSVP off for an event. AddEvent: "you will lose all attendee information collected", and it "is not recoverable". Attendees also get no more emails about the event. Read rsvps.list first if the answers are still needed. To only stop new answers and keep the attendees, use Pause RSVPs now in the RSVP settings in AddEvent.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.addevent.api.events.disableRsvp({ event_id: 'evt-0f571af553d8437eb6a9ce22384fdcba' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event_id` | `string \| number` | Yes | Unique identifier for the event. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `unique_key` | `string \| number \| null` | No | — |
+| `title` | `string \| number \| null` | No | — |
+| `calendar_id` | `string \| number \| null` | No | — |
+| `datetime_start` | `string \| number \| null` | No | — |
+| `datetime_end` | `string \| number \| null` | No | — |
+| `all_day_event` | `boolean \| number \| string \| null` | No | — |
+| `timezone` | `string \| number \| null` | No | — |
+| `recurring_rule` | `string \| number \| null` | No | — |
+| `description` | `string \| number \| null` | No | — |
+| `internal_name` | `string \| number \| null` | No | — |
+| `location` | `string \| number \| null` | No | — |
+| `location_id` | `string \| number \| null` | No | — |
+| `organizer_name` | `string \| number \| null` | No | — |
+| `organizer_email` | `string \| number \| null` | No | — |
+| `reminder` | `number \| string \| null` | No | — |
+| `color` | `number \| string \| null` | No | — |
+| `free_busy` | `string \| number \| null` | No | — |
+| `landing_page_template_id` | `string \| number \| null` | No | — |
+| `rsvp_enabled` | `boolean \| number \| string \| null` | No | — |
+| `rsvp` | `object \| null` | No | — |
+| `custom_data` | `Record<string, JsonValue> \| null` | No | — |
+| `link_long` | `string \| number \| null` | No | — |
+| `link_short` | `string \| number \| null` | No | — |
+| `created` | `string \| number \| null` | No | — |
+| `modified` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="rsvp full type">
+
+```text
+{
+  settings?: {
+    rsvp_form_id?: string | number | null,
+    seats_limited?: boolean | number | string | null,
+    seats_limit?: number | string | null,
+    inactive?: boolean | number | string | null,
+    notify_emails?: string | number | null,
+    notify_frequency?: string | number | null
+  } | null,
+  stats?: {
+    seats_left?: number | string | null,
+    count_total?: number | string | null,
+    count_going?: number | string | null,
+    count_maybe?: number | string | null,
+    count_cantgo?: number | string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### get
+
+`events.get`
+
+Get one event with its links, RSVP settings and counts.
+
+**Risk:** `read`
+
+```ts
+await corsair.addevent.api.events.get({ event_id: 'evt-0f571af553d8437eb6a9ce22384fdcba' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event_id` | `string \| number` | Yes | Unique identifier for the event. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `unique_key` | `string \| number \| null` | No | — |
+| `title` | `string \| number \| null` | No | — |
+| `calendar_id` | `string \| number \| null` | No | — |
+| `datetime_start` | `string \| number \| null` | No | — |
+| `datetime_end` | `string \| number \| null` | No | — |
+| `all_day_event` | `boolean \| number \| string \| null` | No | — |
+| `timezone` | `string \| number \| null` | No | — |
+| `recurring_rule` | `string \| number \| null` | No | — |
+| `description` | `string \| number \| null` | No | — |
+| `internal_name` | `string \| number \| null` | No | — |
+| `location` | `string \| number \| null` | No | — |
+| `location_id` | `string \| number \| null` | No | — |
+| `organizer_name` | `string \| number \| null` | No | — |
+| `organizer_email` | `string \| number \| null` | No | — |
+| `reminder` | `number \| string \| null` | No | — |
+| `color` | `number \| string \| null` | No | — |
+| `free_busy` | `string \| number \| null` | No | — |
+| `landing_page_template_id` | `string \| number \| null` | No | — |
+| `rsvp_enabled` | `boolean \| number \| string \| null` | No | — |
+| `rsvp` | `object \| null` | No | — |
+| `custom_data` | `Record<string, JsonValue> \| null` | No | — |
+| `link_long` | `string \| number \| null` | No | — |
+| `link_short` | `string \| number \| null` | No | — |
+| `created` | `string \| number \| null` | No | — |
+| `modified` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="rsvp full type">
+
+```text
+{
+  settings?: {
+    rsvp_form_id?: string | number | null,
+    seats_limited?: boolean | number | string | null,
+    seats_limit?: number | string | null,
+    inactive?: boolean | number | string | null,
+    notify_emails?: string | number | null,
+    notify_frequency?: string | number | null
+  } | null,
+  stats?: {
+    seats_left?: number | string | null,
+    count_total?: number | string | null,
+    count_going?: number | string | null,
+    count_maybe?: number | string | null,
+    count_cantgo?: number | string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### list
+
+`events.list`
+
+List events, or find them by words, calendar, time or a value in custom_data.
+
+**Risk:** `read`
+
+```ts
+await corsair.addevent.api.events.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `calendar_ids` | `(string \| number)[]` | No | Only these calendars. |
+| `event_ids` | `(string \| number)[]` | No | Only these events. |
+| `datetime_min` | `string` | No | Only events that end at or after this time. Zones are not looked at: the times are compared as they are written. |
+| `datetime_max` | `string` | No | Only events that start at or before this time. Zones are not looked at: the times are compared as they are written. A day on its own probably leaves out what starts later that day, so give its last minute: 2026-11-28 23:59. |
+| `search` | `string` | No | Search term that searches across an event's title, internal_name, description, and location. Searches are case-insensitive. |
+| `custom_data_key` | `string` | No | Limits search results to objects with a given key-value pair in the custom_data field. If custom_data_key is provided, then custom_data_value must also be provided. |
+| `custom_data_value` | `string` | No | Limits search results to objects with a given key-value pair in the custom_data field. If custom_data_value is provided, then custom_data_key must also be provided. |
+| `page` | `number` | No | Page number, from 1. Left out, AddEvent uses 1. |
+| `page_size` | `number` | No | Results per page, up to 20. Left out, AddEvent uses 10. |
+| `sort_by` | `created \| title \| calendar_id \| datetime_start` | No | What to sort by. Left out, the newest come first, or the earliest when you search by time. |
+| `sort_order` | `asc \| desc` | No | asc or desc. Needs sort_by. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pagination` | `object \| null` | No | — |
+| `links` | `object \| null` | No | — |
+| `events` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="pagination full type">
+
+```text
+{
+  current_page?: number | string | null,
+  next_page?: number | string | null,
+  previous_page?: number | string | null,
+  total_items?: number | string | null,
+  total_pages?: number | string | null,
+  page_size?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  next_page_url?: string | number | null,
+  previous_page_url?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="events full type">
+
+```text
+{
+  id?: string | number | null,
+  unique_key?: string | number | null,
+  title?: string | number | null,
+  calendar_id?: string | number | null,
+  datetime_start?: string | number | null,
+  datetime_end?: string | number | null,
+  all_day_event?: boolean | number | string | null,
+  timezone?: string | number | null,
+  recurring_rule?: string | number | null,
+  description?: string | number | null,
+  internal_name?: string | number | null,
+  location?: string | number | null,
+  location_id?: string | number | null,
+  organizer_name?: string | number | null,
+  organizer_email?: string | number | null,
+  reminder?: number | string | null,
+  color?: number | string | null,
+  free_busy?: string | number | null,
+  landing_page_template_id?: string | number | null,
+  rsvp_enabled?: boolean | number | string | null,
+  rsvp?: {
+    settings?: {
+      rsvp_form_id?: string | number | null,
+      seats_limited?: boolean | number | string | null,
+      seats_limit?: number | string | null,
+      inactive?: boolean | number | string | null,
+      notify_emails?: string | number | null,
+      notify_frequency?: string | number | null
+    } | null,
+    stats?: {
+      seats_left?: number | string | null,
+      count_total?: number | string | null,
+      count_going?: number | string | null,
+      count_maybe?: number | string | null,
+      count_cantgo?: number | string | null
+    } | null
+  } | null,
+  custom_data?: Record<string, JsonValue> | null,
+  link_long?: string | number | null,
+  link_short?: string | number | null,
+  created?: string | number | null,
+  modified?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### update
+
+`events.update`
+
+Change an event. What you leave out stays. The change also reaches the calendars of everyone who follows this calendar, and not those of people who added the event by itself. AddEvent emails nobody about the change itself, but the reminders to attendees follow the new time. RSVP can be turned on here and not off: see events.disableRsvp.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.addevent.api.events.update({ event_id: 'evt-0f571af553d8437eb6a9ce22384fdcba', datetime_start: '2026-06-01 10:00', datetime_end: '2026-06-01 11:00' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event_id` | `string \| number` | Yes | Unique identifier for the event. |
+| `title` | `string` | No | One line of text. |
+| `calendar_id` | `string \| number` | No | Moves the event to this calendar. An event is on one calendar at a time, so it should go away for everyone who follows the present one and appear for those who follow the new one. |
+| `datetime_start` | `string` | No | Start, such as 2026-11-28 10:00, in the time zone of the event. |
+| `datetime_end` | `string` | No | End, such as 2026-11-28 11:00. |
+| `all_day_event` | `boolean` | No | Only the days count, not the times. |
+| `timezone` | `string` | No | A name from timezones.list, such as Europe/Amsterdam. floating keeps the same time of the clock for everyone, wherever they are. |
+| `recurring_rule` | `string` | No | How the event repeats, as an iCalendar rule such as FREQ=WEEKLY;COUNT=4. datetime_start has to fit the rule. Yahoo Calendar does not show repeats. |
+| `description` | `string` | No | Text for the page, plain or with simple HTML. AddEvent advises at most 500 characters. |
+| `internal_name` | `string` | No | A name or an id of your own that is not shown in public. |
+| `location` | `string` | No | An address or a link, such as that of an online meeting. Not together with location_id. |
+| `location_id` | `number` | No | Id of a saved location. 0 is none. Not together with location. |
+| `organizer_name` | `string` | No | Name shown on the page. Give organizer_email too. |
+| `organizer_email` | `"" \| string` | No | Address shown on the page. Give organizer_name too. The reference allows an empty text, which clears it. Then empty organizer_name too. |
+| `reminder` | `number` | No | Minutes before the start at which the calendar app of a person reminds them. Not every app does. |
+| `color` | `number` | No | A color of the palette, 1 to 20. |
+| `free_busy` | `free \| busy \| default` | No | Whether the event blocks the calendar of a person. default leaves it to their app. |
+| `landing_page_template_id` | `string \| number` | No | Page design: default, or an id from templates.listForEvents. |
+| `rsvp_enabled` | `true` | No | People have to answer before they can add the event to their calendar. Only true: turning it off deletes all attendees and is events.disableRsvp. |
+| `rsvp_form_id` | `string \| number` | No | RSVP form: default, or an id from rsvpForms.list. |
+| `custom_data` | `Record<string, JsonValue>` | No | Values of your own, with names_like_this. AddEvent does not say whether a change keeps the names you leave out, so send all of them. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `unique_key` | `string \| number \| null` | No | — |
+| `title` | `string \| number \| null` | No | — |
+| `calendar_id` | `string \| number \| null` | No | — |
+| `datetime_start` | `string \| number \| null` | No | — |
+| `datetime_end` | `string \| number \| null` | No | — |
+| `all_day_event` | `boolean \| number \| string \| null` | No | — |
+| `timezone` | `string \| number \| null` | No | — |
+| `recurring_rule` | `string \| number \| null` | No | — |
+| `description` | `string \| number \| null` | No | — |
+| `internal_name` | `string \| number \| null` | No | — |
+| `location` | `string \| number \| null` | No | — |
+| `location_id` | `string \| number \| null` | No | — |
+| `organizer_name` | `string \| number \| null` | No | — |
+| `organizer_email` | `string \| number \| null` | No | — |
+| `reminder` | `number \| string \| null` | No | — |
+| `color` | `number \| string \| null` | No | — |
+| `free_busy` | `string \| number \| null` | No | — |
+| `landing_page_template_id` | `string \| number \| null` | No | — |
+| `rsvp_enabled` | `boolean \| number \| string \| null` | No | — |
+| `rsvp` | `object \| null` | No | — |
+| `custom_data` | `Record<string, JsonValue> \| null` | No | — |
+| `link_long` | `string \| number \| null` | No | — |
+| `link_short` | `string \| number \| null` | No | — |
+| `created` | `string \| number \| null` | No | — |
+| `modified` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="rsvp full type">
+
+```text
+{
+  settings?: {
+    rsvp_form_id?: string | number | null,
+    seats_limited?: boolean | number | string | null,
+    seats_limit?: number | string | null,
+    inactive?: boolean | number | string | null,
+    notify_emails?: string | number | null,
+    notify_frequency?: string | number | null
+  } | null,
+  stats?: {
+    seats_left?: number | string | null,
+    count_total?: number | string | null,
+    count_going?: number | string | null,
+    count_maybe?: number | string | null,
+    count_cantgo?: number | string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Rsvp Forms
+
+### list
+
+`rsvpForms.list`
+
+List the RSVP forms you made.
+
+**Risk:** `read`
+
+```ts
+await corsair.addevent.api.rsvpForms.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null,
+  created?: string | number | null,
+  modified?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## Rsvps
+
+### create
+
+`rsvps.create`
+
+Add an attendee to an event without a confirmation email. Reminders and follow-ups the event is set up to send still go to this address. A new notification flow has two of them, 1 day and 1 hour before the start.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.addevent.api.rsvps.create({
+	event_id: 'evt-0f571af553d8437eb6a9ce22384fdcba',
+	email: 'ana@example.com',
+	rsvp_form_data: { name: 'Ana Lopez' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event_id` | `string \| number` | Yes | Unique identifier for the event. |
+| `email` | `string` | Yes | Address of the attendee. Emails about the event go there. Each address can be on an event once. |
+| `attending` | `going \| maybe \| not-going` | No | Their answer. Left out, AddEvent uses going. |
+| `rsvp_form_data` | `Record<string, JsonValue>` | Yes | Answers to the RSVP form. The default form has one field, name, and it is needed. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `event_id` | `string \| number \| null` | No | — |
+| `email` | `string \| number \| null` | No | — |
+| `attending` | `string \| number \| null` | No | — |
+| `rsvp_form_data` | `Record<string, JsonValue> \| null` | No | — |
+| `rsvp_form_labels` | `Record<string, JsonValue> \| null` | No | — |
+| `geo_location` | `object \| null` | No | — |
+| `created` | `string \| number \| null` | No | — |
+| `modified` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="geo_location full type">
+
+```text
+{
+  ip?: string | number | null,
+  city?: string | number | null,
+  region?: string | number | null,
+  country?: string | number | null,
+  location?: string | number | null,
+  postal?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### createAndNotify
+
+`rsvps.createAndNotify`
+
+Add an attendee to an event and email them the confirmation, if the event has one. The organizers can get an email too.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.addevent.api.rsvps.createAndNotify({
+	event_id: 'evt-0f571af553d8437eb6a9ce22384fdcba',
+	email: 'ana@example.com',
+	rsvp_form_data: { name: 'Ana Lopez' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event_id` | `string \| number` | Yes | Unique identifier for the event. |
+| `email` | `string` | Yes | Address of the attendee. Emails about the event go there. Each address can be on an event once. |
+| `attending` | `going \| maybe \| not-going` | No | Their answer. Left out, AddEvent uses going. |
+| `rsvp_form_data` | `Record<string, JsonValue>` | Yes | Answers to the RSVP form. The default form has one field, name, and it is needed. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `event_id` | `string \| number \| null` | No | — |
+| `email` | `string \| number \| null` | No | — |
+| `attending` | `string \| number \| null` | No | — |
+| `rsvp_form_data` | `Record<string, JsonValue> \| null` | No | — |
+| `rsvp_form_labels` | `Record<string, JsonValue> \| null` | No | — |
+| `geo_location` | `object \| null` | No | — |
+| `created` | `string \| number \| null` | No | — |
+| `modified` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="geo_location full type">
+
+```text
+{
+  ip?: string | number | null,
+  city?: string | number | null,
+  region?: string | number | null,
+  country?: string | number | null,
+  location?: string | number | null,
+  postal?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### delete
+
+`rsvps.delete`
+
+Delete an attendee for good. They get no more emails about the event.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.addevent.api.rsvps.delete({ attendee_id: 'MNerUCWg1191' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `attendee_id` | `string \| number` | Yes | Unique identifier for the RSVP attendee. |
+
+
+
+**Output:** `null`
+
+
+---
+
+### get
+
+`rsvps.get`
+
+Get one attendee with their answers.
+
+**Risk:** `read`
+
+```ts
+await corsair.addevent.api.rsvps.get({ attendee_id: 'MNerUCWg1191' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `attendee_id` | `string \| number` | Yes | Unique identifier for the RSVP attendee. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `event_id` | `string \| number \| null` | No | — |
+| `email` | `string \| number \| null` | No | — |
+| `attending` | `string \| number \| null` | No | — |
+| `rsvp_form_data` | `Record<string, JsonValue> \| null` | No | — |
+| `rsvp_form_labels` | `Record<string, JsonValue> \| null` | No | — |
+| `geo_location` | `object \| null` | No | — |
+| `created` | `string \| number \| null` | No | — |
+| `modified` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="geo_location full type">
+
+```text
+{
+  ip?: string | number | null,
+  city?: string | number | null,
+  region?: string | number | null,
+  country?: string | number | null,
+  location?: string | number | null,
+  postal?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### list
+
+`rsvps.list`
+
+List attendees, or find them by event, calendar or answer.
+
+**Risk:** `read`
+
+```ts
+await corsair.addevent.api.rsvps.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `calendar_ids` | `(string \| number)[]` | No | Only these calendars. |
+| `event_ids` | `(string \| number)[]` | No | Only these events. |
+| `attending` | `going \| maybe \| not-going` | No | Only people who gave this answer. |
+| `page` | `number` | No | Page number, from 1. Left out, AddEvent uses 1. |
+| `page_size` | `number` | No | Results per page, up to 20. Left out, AddEvent uses 10. |
+| `sort_by` | `created \| event_id \| attending \| email` | No | What to sort by. Left out, the newest come first. |
+| `sort_order` | `asc \| desc` | No | asc or desc. Needs sort_by. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pagination` | `object \| null` | No | — |
+| `links` | `object \| null` | No | — |
+| `rsvps` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="pagination full type">
+
+```text
+{
+  current_page?: number | string | null,
+  next_page?: number | string | null,
+  previous_page?: number | string | null,
+  total_items?: number | string | null,
+  total_pages?: number | string | null,
+  page_size?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  next_page_url?: string | number | null,
+  previous_page_url?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="rsvps full type">
+
+```text
+{
+  id?: string | number | null,
+  event_id?: string | number | null,
+  email?: string | number | null,
+  attending?: string | number | null,
+  rsvp_form_data?: Record<string, JsonValue> | null,
+  rsvp_form_labels?: Record<string, JsonValue> | null,
+  geo_location?: {
+    ip?: string | number | null,
+    city?: string | number | null,
+    region?: string | number | null,
+    country?: string | number | null,
+    location?: string | number | null,
+    postal?: string | number | null
+  } | null,
+  created?: string | number | null,
+  modified?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### update
+
+`rsvps.update`
+
+Change the email, the answer or the form values of an attendee. What you leave out stays. If the event has a notification flow for changed answers, AddEvent emails the attendee at once. A new email address gets the reminders from then on.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.addevent.api.rsvps.update({ attendee_id: 'MNerUCWg1191', attending: 'maybe' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `attendee_id` | `string \| number` | Yes | Unique identifier for the RSVP attendee. |
+| `email` | `string` | No | Address of the attendee. Emails about the event go there. Each address can be on an event once. |
+| `attending` | `going \| maybe \| not-going` | No | Their answer. |
+| `rsvp_form_data` | `Record<string, JsonValue>` | No | AddEvent does not say whether a change keeps the fields you leave out, so send all of them. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `event_id` | `string \| number \| null` | No | — |
+| `email` | `string \| number \| null` | No | — |
+| `attending` | `string \| number \| null` | No | — |
+| `rsvp_form_data` | `Record<string, JsonValue> \| null` | No | — |
+| `rsvp_form_labels` | `Record<string, JsonValue> \| null` | No | — |
+| `geo_location` | `object \| null` | No | — |
+| `created` | `string \| number \| null` | No | — |
+| `modified` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="geo_location full type">
+
+```text
+{
+  ip?: string | number | null,
+  city?: string | number | null,
+  region?: string | number | null,
+  country?: string | number | null,
+  location?: string | number | null,
+  postal?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Subscribers
+
+### delete
+
+`subscribers.delete`
+
+Cut off someone who follows a calendar, for good. At the next sync all its events disappear from their calendar.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.addevent.api.subscribers.delete({ subscriber_id: 'uf1699543535yj' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `subscriber_id` | `string \| number` | Yes | Unique identifier for the calendar subscriber. |
+
+
+
+**Output:** `null`
+
+
+---
+
+### get
+
+`subscribers.get`
+
+Get one person who follows a calendar.
+
+**Risk:** `read`
+
+```ts
+await corsair.addevent.api.subscribers.get({ subscriber_id: 'uf1699543535yj' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `subscriber_id` | `string \| number` | Yes | Unique identifier for the calendar subscriber. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `calendar_id` | `string \| number \| null` | No | — |
+| `subscriber_status` | `string \| number \| null` | No | — |
+| `calendar_type` | `string \| number \| null` | No | — |
+| `sync_count` | `number \| string \| null` | No | — |
+| `synced` | `string \| number \| null` | No | — |
+| `subscriber_form_data` | `Record<string, JsonValue> \| null` | No | — |
+| `subscriber_form_labels` | `Record<string, JsonValue> \| null` | No | — |
+| `geo_location` | `object \| null` | No | — |
+| `created` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="geo_location full type">
+
+```text
+{
+  ip?: string | number | null,
+  city?: string | number | null,
+  region?: string | number | null,
+  country?: string | number | null,
+  location?: string | number | null,
+  postal?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### list
+
+`subscribers.list`
+
+List the people who follow your calendars, by calendar or status.
+
+**Risk:** `read`
+
+```ts
+await corsair.addevent.api.subscribers.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `calendar_ids` | `(string \| number)[]` | No | Only these calendars. |
+| `status` | `active \| inactive \| blocked` | No | active synced in the last 30 days, inactive did not, and blocked sees no events. Left out, AddEvent uses active. |
+| `page` | `number` | No | Page number, from 1. Left out, AddEvent uses 1. |
+| `page_size` | `number` | No | Results per page, up to 20. Left out, AddEvent uses 10. |
+| `sort_by` | `created \| synced \| calendar_id` | No | What to sort by. Left out, the newest come first. |
+| `sort_order` | `asc \| desc` | No | asc or desc. Needs sort_by. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pagination` | `object \| null` | No | — |
+| `links` | `object \| null` | No | — |
+| `subscribers` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="pagination full type">
+
+```text
+{
+  current_page?: number | string | null,
+  next_page?: number | string | null,
+  previous_page?: number | string | null,
+  total_items?: number | string | null,
+  total_pages?: number | string | null,
+  page_size?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  next_page_url?: string | number | null,
+  previous_page_url?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="subscribers full type">
+
+```text
+{
+  id?: string | number | null,
+  calendar_id?: string | number | null,
+  subscriber_status?: string | number | null,
+  calendar_type?: string | number | null,
+  sync_count?: number | string | null,
+  synced?: string | number | null,
+  subscriber_form_data?: Record<string, JsonValue> | null,
+  subscriber_form_labels?: Record<string, JsonValue> | null,
+  geo_location?: {
+    ip?: string | number | null,
+    city?: string | number | null,
+    region?: string | number | null,
+    country?: string | number | null,
+    location?: string | number | null,
+    postal?: string | number | null
+  } | null,
+  created?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Templates
+
+### listForCalendars
+
+`templates.listForCalendars`
+
+List the page designs for calendars: their own page, or the one for embedding.
+
+**Risk:** `read`
+
+```ts
+await corsair.addevent.api.templates.listForCalendars({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `calendar-landing \| calendar-embed` | No | The type of calendar template to return. Allowed values are calendar-landing or calendar-embed. Left out, AddEvent uses calendar-landing. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null,
+  template_type?: string | number | null,
+  created?: string | number | null,
+  modified?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### listForEvents
+
+`templates.listForEvents`
+
+List the page designs for events.
+
+**Risk:** `read`
+
+```ts
+await corsair.addevent.api.templates.listForEvents({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `event-landing` | No | The type of event template to return. The only allowed value is event-landing. Left out, AddEvent uses event-landing. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null,
+  template_type?: string | number | null,
+  created?: string | number | null,
+  modified?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## Timezones
+
+### list
+
+`timezones.list`
+
+List the time zones AddEvent knows, with the time there now.
+
+**Risk:** `read`
+
+```ts
+await corsair.addevent.api.timezones.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  name?: string | number | null,
+  local_time?: string | number | null,
+  is_dst?: boolean | number | string | null,
+  utc_offset?: number | string | null,
+  utc_offset_hours?: string | number | null,
+  tzid_abbr?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

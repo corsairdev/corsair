@@ -1,0 +1,179 @@
+---
+title: "BigMarker API: Handouts"
+sidebarTitle: "Handouts"
+description: "BigMarker API reference for Handouts: 4 `bigmarker.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [BigMarker API reference](/plugins/bigmarker/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`handouts.create`
+
+Give the attendees of a webinar a file or a link. They can open it at once in the room, and on the page of the webinar where handouts are shown.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.bigmarker.api.handouts.create({
+	conference_id: 'a1b2c3d4e5f6',
+	body: { title: 'Slides', handout_url: 'https://files.acme.test/slides.pdf' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `conference_id` | `number \| string` | Yes | The ID of the webinar, from conferences.list. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  title: string,
+  handout_url?: string,
+  handout_link?: string,
+  icon?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | — |
+| `handout_name` | `string \| null` | No | — |
+| `icon_url` | `string \| null` | No | — |
+| `handout_link` | `string \| null` | No | — |
+| `handout_url` | `string \| null` | No | — |
+
+
+
+---
+
+## delete
+
+`handouts.delete`
+
+Delete a handout.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.bigmarker.api.handouts.delete({ handout_id: 'h1a2b3c4' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `handout_id` | `number \| string` | Yes | From handouts.list. |
+
+
+
+**Output:** `null`
+
+
+---
+
+## list
+
+`handouts.list`
+
+List the handouts of a webinar.
+
+**Risk:** `read`
+
+```ts
+await corsair.bigmarker.api.handouts.list({ conference_id: 'a1b2c3d4e5f6' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `conference_id` | `number \| string` | Yes | The ID of the webinar, from conferences.list. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id: number | string,
+  handout_name?: string | null,
+  icon_url?: string | null,
+  handout_link?: string | null,
+  handout_url?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`handouts.update`
+
+Change the title, file or link of a handout. Attendees get the new one at once.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.bigmarker.api.handouts.update({
+	handout_id: 'h1a2b3c4',
+	body: { title: 'New title' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `handout_id` | `number \| string` | Yes | From handouts.list. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  title?: string,
+  handout_url?: string,
+  handout_link?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | — |
+| `handout_name` | `string \| null` | No | — |
+| `icon_url` | `string \| null` | No | — |
+| `handout_link` | `string \| null` | No | — |
+| `handout_url` | `string \| null` | No | — |
+
+
+
+---
+

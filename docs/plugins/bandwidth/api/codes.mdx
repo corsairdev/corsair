@@ -1,0 +1,172 @@
+---
+title: "Bandwidth API: Codes"
+sidebarTitle: "Codes"
+description: "Bandwidth API reference for Codes: 3 `bandwidth.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Bandwidth API reference](/plugins/bandwidth/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## sendByCall
+
+`codes.sendByCall`
+
+Call a person and read out a code, to check that the phone is theirs. codes.verify checks what they give back. Bandwidth charges for it.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.bandwidth.api.codes.sendByCall({
+	body: {
+		to: '+19195551234',
+		from: '+19195554321',
+		applicationId: 'example-application-id',
+		scope: 'sign-in',
+		message: 'Your code is {CODE}',
+		digits: 6,
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  to: string,
+  from: string,
+  applicationId: number | string,
+  scope?: string,
+  message: string,
+  digits: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `callId` | `number \| string \| null` | No | — |
+
+
+
+---
+
+## sendByText
+
+`codes.sendByText`
+
+Text a person a code, to check that the phone is theirs. codes.verify checks what they give back. Bandwidth charges for it.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.bandwidth.api.codes.sendByText({
+	body: {
+		to: '+19195551234',
+		from: '+19195554321',
+		applicationId: 'example-application-id',
+		scope: 'sign-in',
+		message: 'Your code is {CODE}',
+		digits: 6,
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  to: string,
+  from: string,
+  applicationId: number | string,
+  scope?: string,
+  message: string,
+  digits: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `messageId` | `number \| string \| null` | No | — |
+
+
+
+---
+
+## verify
+
+`codes.verify`
+
+Check a code a person gave back. valid false means that it is wrong or too old. Use the same scope as before.
+
+**Risk:** `write`
+
+```ts
+await corsair.bandwidth.api.codes.verify({
+	body: {
+		to: '+19195551234',
+		scope: 'sign-in',
+		code: '123456',
+		expirationTimeInMinutes: 3,
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  to: string,
+  scope?: string,
+  expirationTimeInMinutes: number,
+  code: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `valid` | `boolean \| null` | No | — |
+
+
+
+---
+
