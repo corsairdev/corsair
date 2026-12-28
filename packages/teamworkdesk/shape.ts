@@ -10,6 +10,7 @@ export type Link = {
 	number?: boolean;
 };
 
+// The values come from many operations, each checked by its own schema. The link alone says how one is written.
 const point = (value: unknown, { type, key, remove, number }: Link) =>
 	number
 		? Number(value)

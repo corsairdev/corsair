@@ -115,6 +115,7 @@ test.each(Object.entries(examples))(
 		const written = JSON.stringify(answer);
 		for (const text of ['firstName', '@', 'subject', 'body', 'comment'])
 			expect(written).not.toContain(text);
+		// Which event it is comes from the case, so the schema is read by name.
 		const schema = webhookSchemas[path] as {
 			payload: { parse(value: unknown): unknown };
 		};

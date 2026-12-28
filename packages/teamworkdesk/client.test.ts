@@ -496,6 +496,7 @@ test('an id is a number, so no word reaches the calls for many records', async (
 	let checked = 0;
 	for (const [id, { path }] of Object.entries(routes))
 		for (const [, name] of path.matchAll(/\{(\w+)\}/g)) {
+			// The union of all inputs is too large to infer, so the fields are read by name and take any value.
 			const shape = inputs[id as keyof typeof inputs] as unknown as {
 				shape: Record<
 					string,
@@ -623,10 +624,21 @@ test('a note that Desk did not save as a note is never reported as done', async 
 		{ id: 3, htmlBody: 'Ask billing', threadType: 'note' },
 		{ id: 9, htmlBody: 'Ask billing', threadType: 'message' },
 	];
-	for (const listed of [twins, [...twins].reverse()])
+	const older = [
+		{ ...twins[0]!, threadType: 'message' },
+		{ ...twins[1]!, threadType: 'note' },
+	];
+	for (const listed of [twins, [...twins].reverse(), older])
 		await expect(note({ ticket: { id: 7 } }, listed)).rejects.toThrow(
 			'it can have gone to the customer',
 		);
+	// When each of them is a note, ours is one too.
+	await expect(
+		note(
+			{ ticket: { id: 7 } },
+			twins.map((twin) => ({ ...twin, threadType: 'note' })),
+		),
+	).resolves.toMatchObject({ ticket: { id: 7 } });
 	answers({ message: { id: 5, isDraft: false } }, 201);
 	await expect(
 		api.messages.saveDraft({ ticketId: 7, message: 'Hi' }),
@@ -675,8 +687,34 @@ test('looks for a message on the later pages of a long ticket too', async () => 
 	}
 });
 
+test('a page that never comes ends the search, and nothing is sent', async () => {
+	jest.useFakeTimers();
+	try {
+		mock.mockImplementation(() => new Promise(() => {}));
+		const failed = expect(
+			api.messages.updateAndResend({
+				ticketId: 7,
+				messageId: 5,
+				message: 'Better',
+			}),
+		).rejects.toThrow('Nothing was changed or sent.');
+		await jest.advanceTimersByTimeAsync(20_000);
+		await failed;
+		expect(mock.mock.calls.map(([, init]) => init?.method)).toEqual(['GET']);
+	} finally {
+		jest.useRealTimers();
+	}
+});
+
 test('an empty text never goes out', () => {
-	for (const message of ['', '   ', '<p></p>', '<p>&nbsp;</p><br/>']) {
+	for (const message of [
+		'',
+		'   ',
+		'<p></p>',
+		'<p>&nbsp;</p><br/>',
+		'<!-- draft -->',
+		'<p><!-- a\nb --></p>',
+	]) {
 		for (const id of [
 			'messages.reply',
 			'messages.addNote',

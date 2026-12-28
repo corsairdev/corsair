@@ -442,7 +442,11 @@ export async function run(
 			warning,
 		);
 	}
-	const type = response.headers.get('Content-Type')?.split(';')[0]?.trim();
+	const type = response.headers
+		.get('Content-Type')
+		?.split(';')[0]
+		?.trim()
+		.toLowerCase();
 	// Any reply: a refusal can come with a good status.
 	const checked = (data: unknown) => {
 		if (!refused(route, data)) return data;

@@ -58,40 +58,50 @@ function kindOf(message: unknown) {
 	return kind === '1' ? 'message' : kind === '3' ? 'note' : kind;
 }
 
+// A reply passes the schema of its operation only after this.
 type Ask = (id: Id, args: Loose, route?: Route) => Promise<unknown>;
 
 const TOO_LONG = 'too long';
+/** How long a message is looked for in its ticket, in milliseconds. */
+const LOOKUP = 20_000;
 
-/** What a message of a ticket is by the conversation in it, or nothing when it is not there. More than one can have the same text: `newest` reads on and takes the last one that was made. */
+/**
+ * What a message of a ticket is by the conversation in it, or nothing when it is not there. Several can fit when only
+ * the text is known. Then it is a note only when each of them is one, because nobody knows which of them is meant.
+ */
 async function kindInTicket(
 	ask: Ask,
 	ticketId: unknown,
 	isIt: (message: Loose) => boolean,
-	newest = false,
+	several = false,
 ) {
 	const route: Route = { ...routes['messages.list'], query: ['page'] };
 	// Time is the limit, so a long conversation is read to its end and a list that never ends is not.
-	const until = Date.now() + 20_000;
-	let last: Loose | undefined;
-	for (let page = 1; Date.now() < until; page++) {
-		const { messages, pagination } = Object(
-			await ask(
-				'messages.list',
-				{ ticketId, ...(page > 1 && { page }) },
-				route,
-			),
-		);
-		for (const message of [messages].flat())
-			if (
-				isIt(Object(message)) &&
-				(!last || Number(message.id) > Number(last.id))
-			)
-				last = message;
-		if (last && !newest) return kindOf(last);
-		if (Object(pagination).hasMorePages !== true)
-			return last ? kindOf(last) : '';
+	const until = Date.now() + LOOKUP;
+	const kinds: string[] = [];
+	const known = () => kinds.find((kind) => kind !== 'note') ?? kinds[0] ?? '';
+	let timer: ReturnType<typeof setTimeout> | undefined;
+	const late = new Promise<typeof TOO_LONG>((stop) => {
+		timer = setTimeout(() => stop(TOO_LONG), LOOKUP);
+	});
+	try {
+		for (let page = 1; Date.now() < until; page++) {
+			// A page that does not come counts as well, not only the time before it.
+			const answer = await Promise.race([
+				ask('messages.list', { ticketId, ...(page > 1 && { page }) }, route),
+				late,
+			]);
+			if (answer === TOO_LONG) break;
+			const { messages, pagination } = Object(answer);
+			for (const message of [messages].flat())
+				if (isIt(Object(message))) kinds.push(kindOf(message));
+			if (kinds.length && !several) return known();
+			if (Object(pagination).hasMorePages !== true) return known();
+		}
+		return TOO_LONG;
+	} finally {
+		clearTimeout(timer);
 	}
-	return TOO_LONG;
 }
 
 /** The letters and digits of a text, because Desk may write its HTML in another way. */
@@ -140,6 +150,7 @@ const SPELLED: Partial<Record<string, string>> = {
 	timeLog: 'timelog',
 	timeLogs: 'timelogs',
 };
+// The reply has passed no schema yet.
 const respelled = (answer: unknown) =>
 	Object.fromEntries(
 		Object.entries(Object(answer)).map(([name, value]) => [
