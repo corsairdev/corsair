@@ -30,6 +30,10 @@ export type ApiRequest = {
 	query?: Record<string, QueryValue>;
 	// JSON request body; built from input the endpoint's schema has already checked.
 	body?: Record<string, unknown>;
+	/** Resolves with the file's bytes instead of parsed JSON. */
+	binary?: boolean;
+	/** Fails at once when PostHog's limit is reached, instead of waiting. */
+	noWait?: boolean;
 	/** Small payload for the event log: ids and filters, never results. */
 	log?: Record<string, unknown>;
 	/**
@@ -69,6 +73,26 @@ export function defineApiEndpoint<K extends ApiEndpointKey>(
 	eventType: string,
 	build: (input: ScopedInput<K>) => ApiRequest,
 ): PostHogEndpoints[K] {
+	return defineApiEndpointWith(key, eventType, async (input, send) => {
+		const request = build(input);
+		const response = await send(request);
+		return {
+			result: request.transform ? request.transform(response) : response,
+			log: request.log,
+		};
+	});
+}
+
+/** Like defineApiEndpoint, for an endpoint that makes several requests. */
+export function defineApiEndpointWith<K extends ApiEndpointKey>(
+	key: K,
+	eventType: string,
+	run: (
+		input: ScopedInput<K>,
+		// Unknown until the output schema checks the result.
+		send: (request: ApiRequest) => Promise<unknown>,
+	) => Promise<{ result: unknown; log?: Record<string, unknown> }>,
+): PostHogEndpoints[K] {
 	const inputSchema = PostHogEndpointInputSchemas[key];
 	const outputSchema = PostHogEndpointOutputSchemas[key];
 
@@ -82,19 +106,20 @@ export function defineApiEndpoint<K extends ApiEndpointKey>(
 			project_id?: string | number;
 		};
 		const { project_id, ...rest } = input;
-		const request = build(rest as ScopedInput<K>);
-		// Unknown until the output schema checks it below.
-		const response = await makePostHogApiRequest<unknown>(
-			unpackPostHogCredentials(ctx.key),
-			request.path,
-			{
-				method: request.method,
-				query: request.query ? compact(request.query) : undefined,
-				body: request.body ? compact(request.body) : undefined,
-				projectId: project_id,
-			},
-		);
-		const result = request.transform ? request.transform(response) : response;
+		const send = (request: ApiRequest) =>
+			makePostHogApiRequest<unknown>(
+				unpackPostHogCredentials(ctx.key),
+				request.path,
+				{
+					method: request.method,
+					query: request.query ? compact(request.query) : undefined,
+					body: request.body ? compact(request.body) : undefined,
+					projectId: project_id,
+					binary: request.binary,
+					noWait: request.noWait,
+				},
+			);
+		const { result, log } = await run(rest as ScopedInput<K>, send);
 		const parsed = outputSchema.safeParse(result);
 		if (!parsed.success) {
 			const issue = parsed.error.issues[0];
@@ -105,7 +130,7 @@ export function defineApiEndpoint<K extends ApiEndpointKey>(
 		await logEventFromContext(
 			ctx,
 			eventType,
-			{ ...(request.log ?? {}), ...(project_id ? { project_id } : {}) },
+			{ ...(log ?? {}), ...(project_id ? { project_id } : {}) },
 			'completed',
 		);
 		return parsed.data;

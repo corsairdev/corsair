@@ -1,0 +1,231 @@
+---
+title: "Teamwork Desk API: Notifications"
+sidebarTitle: "Notifications"
+description: "Teamwork Desk API reference for Notifications: 3 `teamworkdesk.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Teamwork Desk API reference](/plugins/teamworkdesk/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## countUnread
+
+`notifications.countUnread`
+
+Count your unread notifications.
+
+**Risk:** `read`
+
+```ts
+await corsair.teamworkdesk.api.notifications.countUnread({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `unreadCount` | `number \| string` | Yes | — |
+
+
+
+---
+
+## list
+
+`notifications.list`
+
+List your notifications.
+
+**Risk:** `read`
+
+```ts
+await corsair.teamworkdesk.api.notifications.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `filter` | `Record<string, JsonValue>` | No | Filter by any of: conversation, conversationCustomerContact, createdAt, createdBy, deletedAt, deletedBy, deliveryFailureReason, deliveryStatus, event, eventState, failures, id, kind, kinds, notificationsla, openFailureReason, openStatus, pinned, read, state, thread, threadCustomerCreator, threadUserCreator, ticket, updatedAt, updatedBy, user. |
+| `orderBy` | `string` | No | Field to sort by, such as updatedAt, createdAt, state, id. |
+| `orderMode` | `asc \| desc` | No | asc or desc. |
+| `includes` | `(contacts \| customers \| notificationsslas \| ticketreviews \| tickets \| users \| all)[]` | No | Records to add under included. |
+| `page` | `number` | No | Page to give, from 1. |
+| `pageSize` | `number` | No | How many to give on a page. pagination.pageSize shows what Desk used. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groups` | `object \| null` | No | — |
+| `included` | `Record<string, JsonValue[]> \| null` | No | — |
+| `meta` | `object \| null` | No | — |
+| `notifications` | `object[]` | Yes | — |
+| `pagination` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="groups full type">
+
+```text
+{
+  groups?: {
+    keys?: Record<string, JsonValue> | null,
+    values?: Record<string, JsonValue> | null
+  }[] | null,
+  truncated?: boolean | number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  page?: {
+    count?: number | string | null,
+    hasMore?: boolean | number | string | null,
+    hasMorePages?: boolean | number | string | null,
+    page?: number | string | null,
+    pageOffset?: number | string | null,
+    pageSize?: number | string | null,
+    pages?: number | string | null,
+    records?: number | string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="notifications full type">
+
+```text
+{
+  conversation?: {
+    id?: string | number | null,
+    type?: string | number | null,
+    meta?: JsonValue | null
+  } | null,
+  conversationCustomerContact?: {
+    id?: string | number | null,
+    type?: string | number | null,
+    meta?: JsonValue | null
+  } | null,
+  createdAt?: string | number | null,
+  createdBy?: {
+    id?: string | number | null,
+    type?: string | number | null,
+    meta?: JsonValue | null
+  } | null,
+  deletedAt?: string | number | null,
+  deletedBy?: {
+    id?: string | number | null,
+    type?: string | number | null,
+    meta?: JsonValue | null
+  } | null,
+  deliveryFailureReason?: string | number | null,
+  deliveryStatus?: string | number | null,
+  event?: string | number | null,
+  eventState?: string | number | null,
+  failures?: number | string | null,
+  id?: string | number | null,
+  kind?: {
+    icon?: string | number | null,
+    id?: string | number | null,
+    meta?: Record<string, JsonValue> | null,
+    name?: string | number | null,
+    value?: string | number | null
+  } | null,
+  kinds?: {
+    Values?: JsonValue | null
+  } | null,
+  notificationsla?: {
+    id?: string | number | null,
+    type?: string | number | null,
+    meta?: JsonValue | null
+  } | null,
+  openFailureReason?: string | number | null,
+  openStatus?: string | number | null,
+  pinned?: boolean | number | string | null,
+  read?: boolean | number | string | null,
+  state?: string | number | null,
+  thread?: {
+    id?: string | number | null,
+    type?: string | number | null,
+    meta?: JsonValue | null
+  } | null,
+  threadCustomerCreator?: {
+    id?: string | number | null,
+    type?: string | number | null,
+    meta?: JsonValue | null
+  } | null,
+  threadUserCreator?: {
+    id?: string | number | null,
+    type?: string | number | null,
+    meta?: JsonValue | null
+  } | null,
+  ticket?: {
+    id?: string | number | null,
+    type?: string | number | null,
+    meta?: JsonValue | null
+  } | null,
+  updatedAt?: string | number | null,
+  updatedBy?: {
+    id?: string | number | null,
+    type?: string | number | null,
+    meta?: JsonValue | null
+  } | null,
+  user?: {
+    id?: string | number | null,
+    type?: string | number | null,
+    meta?: JsonValue | null
+  } | null
+}[]
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  count?: number | string | null,
+  hasMore?: boolean | number | string | null,
+  hasMorePages?: boolean | number | string | null,
+  page?: number | string | null,
+  pageOffset?: number | string | null,
+  pageSize?: number | string | null,
+  pages?: number | string | null,
+  records?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## markAllRead
+
+`notifications.markAllRead`
+
+Mark all your notifications as read.
+
+**Risk:** `write`
+
+```ts
+await corsair.teamworkdesk.api.notifications.markAllRead({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `null`
+
+
+---
+

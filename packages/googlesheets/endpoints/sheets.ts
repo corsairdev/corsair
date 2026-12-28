@@ -1,6 +1,6 @@
 import { logEventFromContext } from 'corsair/core';
 import { makeAuthenticatedSheetsRequest } from '../client';
-import type { GoogleSheetsEndpoints } from '../index';
+import type { GoogleSheetsContext, GoogleSheetsEndpoints } from '../index';
 import type {
 	AppendValuesResponse,
 	SheetProperties,
@@ -43,6 +43,13 @@ function sheetNameFromRange(
 	}
 	return fallback;
 }
+
+// Google makes a sheetId unique within its spreadsheet only (every first tab is 0), so a
+// sheet record is keyed by both.
+export const sheetRecordId = (
+	spreadsheetId: string,
+	sheetId: number | string,
+) => `${spreadsheetId}:${sheetId}`;
 
 export const appendRow: GoogleSheetsEndpoints['sheetsAppendRow'] = async (
 	ctx,
@@ -243,6 +250,57 @@ async function tabNames(
 	}
 }
 
+const LOOKUP_BATCH = 500;
+const SAVES_AT_ONCE = 5;
+
+// Saving one row takes a few database round trips, so a 1,000-row tab saved one
+// row after another took up to 24 seconds. Every row still goes through the
+// store, which leaves an unchanged one alone, seals it when encryption was
+// turned on later, and replaces one it cannot read.
+async function saveRows(
+	rows: GoogleSheetsContext['db']['rows'],
+	spreadsheetId: string,
+	sheetName: string,
+	firstRow: number,
+	values: NonNullable<ValueRange['values']>,
+): Promise<void> {
+	const records = values.flatMap((rowValues, i) => {
+		if (!rowValues) return [];
+		const range = `${sheetName}!${firstRow + i}:${firstRow + i}`;
+		return {
+			rowId: `${spreadsheetId}_${sheetName}_${range}`,
+			spreadsheetId,
+			sheetName,
+			range,
+			values: rowValues,
+		};
+	});
+
+	for (let i = 0; i < records.length; i += LOOKUP_BATCH) {
+		const batch = records.slice(i, i + LOOKUP_BATCH);
+		// Only a hint, so one unreadable row must not stop the batch.
+		const found = await rows
+			.findManyByEntityIds(batch.map((r) => r.rowId))
+			.catch(() => []);
+		const saved = new Map(found.map((r) => [r.entity_id, r.data]));
+		for (let j = 0; j < batch.length; j += SAVES_AT_ONCE) {
+			const saves = await Promise.allSettled(
+				batch.slice(j, j + SAVES_AT_ONCE).map((r) => {
+					const old = saved.get(r.rowId);
+					// A new time would make the same cells look changed.
+					const same = JSON.stringify(old?.values) === JSON.stringify(r.values);
+					return rows.upsertByEntityId(r.rowId, {
+						...r,
+						createdAt: (same && old?.createdAt) || new Date(),
+					});
+				}),
+			);
+			const failed = saves.find((save) => save.status === 'rejected');
+			if (failed) throw failed.reason;
+		}
+	}
+}
+
 export const getRows: GoogleSheetsEndpoints['sheetsGetRows'] = async (
 	ctx,
 	input,
@@ -261,23 +319,15 @@ export const getRows: GoogleSheetsEndpoints['sheetsGetRows'] = async (
 
 	if (result.values && ctx.db.rows) {
 		try {
-			const sheetName = input.sheetName || 'Sheet1';
-			for (let i = 0; i < result.values.length; i++) {
-				const rowValues = result.values[i];
-				if (rowValues) {
-					const rowIndex = i + 1;
-					const rowRange = `${sheetName}!${rowIndex}:${rowIndex}`;
-					const rowId = `${input.spreadsheetId}_${sheetName}_${rowRange}`;
-					await ctx.db.rows.upsertByEntityId(rowId, {
-						rowId,
-						spreadsheetId: input.spreadsheetId,
-						sheetName,
-						range: rowRange,
-						values: rowValues,
-						createdAt: new Date(),
-					});
-				}
-			}
+			// Google answers with the tab and the cells it read, such as 'My Tab'!A5:Z9.
+			const read = result.range ?? range;
+			await saveRows(
+				ctx.db.rows,
+				input.spreadsheetId,
+				sheetNameFromRange(read, input.sheetName || 'Sheet1'),
+				Number(/!\$?[A-Z]+\$?(\d+)[^!]*$/.exec(read)?.[1] ?? 1),
+				result.values,
+			);
 		} catch (error) {
 			console.warn('Failed to save rows to database:', error);
 		}
@@ -405,13 +455,16 @@ export const createSheet: GoogleSheetsEndpoints['sheetsCreateSheet'] = async (
 			const reply = result.replies[0];
 			const sheetProperties = reply.addSheet?.properties;
 			if (sheetProperties?.sheetId !== undefined) {
-				await ctx.db.sheets.upsertByEntityId(String(sheetProperties.sheetId), {
-					sheetId: String(sheetProperties.sheetId),
-					spreadsheetId: input.spreadsheetId,
-					title: sheetProperties.title || input.title || 'Sheet1',
-					index: sheetProperties.index,
-					createdAt: new Date(),
-				});
+				await ctx.db.sheets.upsertByEntityId(
+					sheetRecordId(input.spreadsheetId, sheetProperties.sheetId),
+					{
+						sheetId: String(sheetProperties.sheetId),
+						spreadsheetId: input.spreadsheetId,
+						title: sheetProperties.title || input.title || 'Sheet1',
+						index: sheetProperties.index,
+						createdAt: new Date(),
+					},
+				);
 			}
 		} catch (error) {
 			console.warn('Failed to save sheet to database:', error);
@@ -448,6 +501,10 @@ export const deleteSheet: GoogleSheetsEndpoints['sheetsDeleteSheet'] = async (
 
 	if (ctx.db.sheets) {
 		try {
+			await ctx.db.sheets.deleteByEntityId(
+				sheetRecordId(input.spreadsheetId, input.sheetId),
+			);
+			// Records saved before the key named the spreadsheet.
 			await ctx.db.sheets.deleteByEntityId(String(input.sheetId));
 		} catch (error) {
 			console.warn('Failed to delete sheet from database:', error);

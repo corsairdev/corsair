@@ -865,20 +865,20 @@ describe('what a review found', () => {
 					'RRULE:FREQ=DAILY',
 				),
 			);
-		const begin = Date.now();
+		// Compared with one year in the same run, since a busy machine is slow at
+		// both. Ten years take about 7 times as long.
+		const begin = performance.now();
+		const year = await api.events.list({
+			from: '2026-01-01',
+			to: '2027-01-01',
+			limit: 1,
+		});
+		const oneYear = performance.now() - begin;
+		expect(year.truncated).toBe(true);
 		await expect(
 			api.events.list({ from: '2026-01-01', to: '2035-12-01' }),
 		).rejects.toThrow(/more than 20,000 events/);
-		expect(
-			(
-				await api.events.list({
-					from: '2026-01-01',
-					to: '2027-01-01',
-					limit: 1,
-				})
-			).truncated,
-		).toBe(true);
-		expect(Date.now() - begin).toBeLessThan(5000);
+		expect(performance.now() - begin - oneYear).toBeLessThan(50 * oneYear);
 	});
 
 	it('lets others work while it reads a calendar full of hard rules', async () => {

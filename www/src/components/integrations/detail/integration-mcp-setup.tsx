@@ -1,4 +1,3 @@
-import { ArrowRight } from '@phosphor-icons/react/dist/ssr';
 import Link from 'next/link';
 import type { ReactNode } from 'react';
 
@@ -161,7 +160,6 @@ export function IntegrationMcpSetup({
 							<span>
 								<span>Connect</span> <span translate="no">{displayName}</span>
 							</span>
-							<ArrowRight size={16} weight="bold" aria-hidden />
 						</TrackedLink>
 					</div>
 					<p className="reading-note mt-2">
@@ -208,7 +206,7 @@ export function IntegrationMcpSetup({
 					<p>
 						Your client opens Corsair to sign in. Pick a link: the apps your
 						agent can use and a mode that decides what it may do without asking.{' '}
-						{integrationApprovalSummary(displayName, risk)}
+						{integrationApprovalSummary(id, displayName, risk)}
 					</p>
 				</Step>
 			</ol>

@@ -56,6 +56,44 @@ test('overview and reference use configured arguments for inferred calls, prefer
 	}
 });
 
+test('a plugin that runs without a key says which operations need one', () => {
+	const connect = {
+		fields: { api_key: { needed_for: 'changes' } },
+		without_key: 'choice',
+		needs_key: ['contacts.update'],
+	} as const;
+	const docsConfig = {
+		connect: { ...connect, needs_key: [...connect.needs_key] },
+	};
+	const overview = buildMainMdx({ ...options, docsConfig });
+	assert.ok(
+		overview.includes('- 2 typed API operations, 1 of them without a key'),
+	);
+	assert.ok(overview.includes('For changes, store `api_key`'));
+	const reference = (connect?: typeof docsConfig.connect) =>
+		buildApiMdx(
+			'demo',
+			'Demo',
+			data,
+			{},
+			undefined,
+			undefined,
+			undefined,
+			connect,
+		).index;
+	assert.ok(
+		reference(docsConfig.connect).includes(
+			'**Risk:** `read` · **Key:** not needed',
+		),
+	);
+	assert.ok(
+		reference(docsConfig.connect).includes(
+			'**Risk:** `write` · **Key:** needed',
+		),
+	);
+	assert.ok(!reference().includes('**Key:**'));
+});
+
 test('an explicit empty overview example wins over configured API arguments', () => {
 	const overview = buildMainMdx({
 		...options,

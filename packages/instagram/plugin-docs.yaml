@@ -1,2 +1,28 @@
 displayName: Instagram
 description: Social media platform for photos, reels, stories, and business content publishing via Meta APIs.
+overviewNote: |
+  Works with Instagram professional accounts (Business or Creator).
+
+  **Sign in with Instagram, no Facebook Page needed.** Meta calls this Unified Login: people choose Instagram or Facebook, then the business portfolio and the account to share. Meta apps created since late October 2026 sign in to Instagram accounts without a Page only this way.
+
+  1. In [Meta for Developers](https://developers.facebook.com/apps/), create an app with the use case **Manage messaging & content on Instagram** and connect it to your business portfolio.
+  2. Open **Use cases**, then **Customize**, then **API setup with Unified login**. Create a configuration and save your redirect URL there.
+  3. Give Corsair the app ID (client ID), the app secret (client secret) and the **Configuration ID**: in Hub's form for your own app, or as `instagram({ configurationId: '...' })` when you run the sign-in yourself.
+
+  While the app is unpublished, only accounts with a role on it can connect. Add the account as an **Instagram Tester** under **App roles**, then accept it on Instagram's website under **Settings**, then **Website permissions**, then **Apps and websites**, then **Tester Invites**. Without the role, Meta answers "Feature unavailable". To connect anyone else, Meta must approve the app in App Review and you must publish it.
+
+  Without a Configuration ID the plugin uses Facebook Login, which needs a Facebook Page linked to the Instagram account.
+
+  **Start with `profile.listAccounts`.** It returns the `ig_id` the other operations take, and a `page_id` for an account linked to a Facebook Page.
+
+  - With a `page_id`: pass it to every operation for messages, conversations and the messenger profile.
+  - With no `page_id`: pass the `ig_id` instead. `conversations.get`, `conversations.getConversation` and `messages.get` need neither: they read one conversation or message by its own ID.
+examples:
+  read:
+    path: profile.listAccounts
+    title: List the connected accounts
+    args: {}
+  write:
+    path: messages.send
+    title: Reply to a message
+    args: {"ig_id": "17841400000000001", "recipient": "1234567890123456", "message": {"text": "Thanks for writing to us!"}}

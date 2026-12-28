@@ -1,0 +1,170 @@
+---
+title: "Onshape plugin"
+sidebarTitle: "Overview"
+description: "CAD of Onshape: documents, versions, parts, assemblies, drawings, bills of materials, metadata, exports, comments and releases."
+---
+
+Use **Onshape** through Corsair: one client, typed API calls, and incoming webhooks.
+
+An Onshape document holds tabs, which the API calls elements: Part Studios, assemblies, drawings and files. Most operations take the document (`did`), a workspace, version or microversion, and the tab (`eid`). All of them are in the address of a tab in Onshape: `/documents/{did}/w/{wid}/e/{eid}`. `elements.list` lists the tabs of a document.
+
+`wvm` says what the next ID is: `w` for a workspace, which can be edited, `v` for a version or `m` for a microversion, which never change. Changes always go to a workspace. Every change is in `workspaces.getHistory`, and `workspaces.restore` goes back to an earlier one.
+
+Lengths are in meters and angles in radians, unless a value names its unit, such as `2 in`.
+
+To export to STEP, PDF or another format, start the export, wait until `translations.get` says DONE and get the file with `translations.download`. STL, glTF and Parasolid also come at once with `parts.downloadStl` and the operations like it. Files can be up to 100 MB, both ways.
+
+To change a feature, read it with `partStudios.listFeatures`, change it and send all of it.
+
+Onshape limits the calls of a year, by the plan of whoever owns the OAuth app: 2,500 for one user on Free and Standard, 5,000 on Professional and 10,000 on Enterprise. An app made in the company settings uses the calls of the company, together with its other integrations. An agent can use up 2,500 in a day of work, so wait some seconds between two looks at `translations.get`. When they are used up, every call is refused with 402. Shared documents and releases need the rights of the signed-in user. Someone in an Enterprise picks the Enterprise on the sign-in page to reach its documents.
+
+Free accounts have only public documents. Creating or copying one there takes `documents.createPublic` or `documents.copyPublic`. The operations for private documents check the result and say so when it is public.
+
+Webhook events are signed only when an admin of the company makes a signature key in Company settings, Webhooks. Save that key as the webhook secret first: Onshape calls a new webhook at once and drops it when the answer is not 200. Then create the webhook with `isTransient` false, or Onshape removes it after a while without use.
+
+Scopes for an OAuth application: `OAuth2ReadPII`, `OAuth2Read`, `OAuth2Write`, `OAuth2Delete`, `OAuth2Share`.
+
+**What you get:**
+
+- 249 typed API operations
+- 48 incoming webhook event types
+
+## Setup
+
+<Steps>
+
+<Step title="Install">
+<CodeGroup>
+```bash npm
+npm install corsair @corsair-dev/onshape better-sqlite3
+npm install --save-dev @types/better-sqlite3
+```
+```bash yarn
+yarn add corsair @corsair-dev/onshape better-sqlite3
+yarn add --dev @types/better-sqlite3
+```
+```bash pnpm
+pnpm install corsair @corsair-dev/onshape better-sqlite3
+pnpm install --save-dev @types/better-sqlite3
+```
+```bash bun
+bun add corsair @corsair-dev/onshape better-sqlite3
+bun add --dev @types/better-sqlite3
+```
+</CodeGroup>
+
+</Step>
+
+<Step title="Add the plugin">
+```ts corsair.ts
+import Database from 'better-sqlite3';
+import { createCorsair } from 'corsair';
+import { onshape } from '@corsair-dev/onshape';
+
+export const corsair = createCorsair({
+	plugins: [
+		onshape(),
+	],
+	database: new Database('corsair.db'),
+	kek: process.env.CORSAIR_KEK!,
+	multiTenancy: true,
+	hub: {
+		projectApiKey: process.env.CORSAIR_API_KEY!,
+		signingSecret: process.env.CORSAIR_SIGNING_SECRET!,
+	},
+});
+```
+
+With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick start](/quick-start) for KEK + Hub keys, and [Multi-tenancy](/concepts/multi-tenancy) for account isolation.
+
+</Step>
+
+<Step title="Choose authentication">
+<Tabs>
+<Tab title="OAuth 2.0 (Recommended)">
+
+In Onshape, open My account or the company settings, then Developer, and create a new OAuth application. Enter your Corsair redirect URL and turn on the permissions for profile, read, write, delete and share. Copy the client identifier and the secret, which shows only once.
+
+```ts
+onshape()
+```
+
+More: [OAuth 2.0](/concepts/oauth)
+
+</Tab>
+<Tab title="Managed OAuth">
+
+Managed sign-in requires a Corsair app registration and a Hub provider for onshape. Until both are enabled, use your own OAuth app.
+
+```ts
+onshape({
+	authType: 'managed',
+})
+```
+
+More: [Managed OAuth](/concepts/auth#managed)
+
+</Tab>
+</Tabs>
+
+</Step>
+
+<Step title="Connect a tenant">
+Mint a connect link and send the tenant to it. Hub hosts the page and delivers the result to your app — see [Connect / OAuth](/management/connect).
+
+```ts
+const { connectUrl } = await corsair.manage.connect.createLink({
+	plugin: 'onshape',
+	tenantId: 'acme',
+});
+// redirect the user's browser to connectUrl
+```
+
+</Step>
+
+</Steps>
+
+## Example API calls
+
+**Read who this connection acts for**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.onshape.api.account.get({});
+```
+
+
+**Create a private document**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.onshape.api.documents.create({
+	body: { name: 'Gearbox', description: 'Housing and gears' },
+});
+```
+
+
+See the full list on the [API](/plugins/onshape/api) page.
+
+## Webhooks
+
+This plugin registers **48** webhook event types. Configure the provider to POST to your Corsair HTTP handler, then use `webhookHooks` on the plugin factory.
+
+See [Webhooks](/plugins/onshape/webhooks) for every event path and payload shape, and [Webhooks concept](/concepts/webhooks) for routing.
+
+## What's next
+
+<CardGroup cols={2}>
+  <Card title="API reference" href="/plugins/onshape/api">
+    Every `onshape.api.*` operation with input and output types.
+  </Card>
+  <Card title="Webhooks" href="/plugins/onshape/webhooks">
+    Event paths, payloads, and `webhookHooks` examples.
+  </Card>
+  <Card title="Connect / OAuth" href="/management/connect">
+    createLink, Hub delivery, and tenant connect flows.
+  </Card>
+  <Card title="Use with agents" href="/mcp-adapters/mcp-adapters">
+    Expose this plugin's operations as MCP tools.
+  </Card>
+</CardGroup>

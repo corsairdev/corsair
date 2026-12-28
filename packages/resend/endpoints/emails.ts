@@ -37,7 +37,7 @@ export const send: ResendEndpoints['emailsSend'] = async (ctx, input) => {
 
 	const response = await makeResendRequest<ResendEndpointOutputs['emailsSend']>(
 		'emails',
-		ctx.key,
+		ctx,
 		{
 			method: 'POST',
 			body,
@@ -61,7 +61,7 @@ export const send: ResendEndpoints['emailsSend'] = async (ctx, input) => {
 export const batch: ResendEndpoints['emailsBatch'] = async (ctx, input) => {
 	const response = await makeResendRequest<
 		ResendEndpointOutputs['emailsBatch']
-	>('emails/batch', ctx.key, {
+	>('emails/batch', ctx, {
 		method: 'POST',
 		body: input.emails as unknown as Record<string, unknown>,
 	});
@@ -81,7 +81,7 @@ export const batch: ResendEndpoints['emailsBatch'] = async (ctx, input) => {
 export const cancel: ResendEndpoints['emailsCancel'] = async (ctx, input) => {
 	const response = await makeResendRequest<
 		ResendEndpointOutputs['emailsCancel']
-	>(`emails/${input.id}/cancel`, ctx.key, {
+	>(`emails/${input.id}/cancel`, ctx, {
 		method: 'POST',
 	});
 

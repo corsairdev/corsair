@@ -1,0 +1,284 @@
+---
+title: "AppsFlyer API: Click Signing"
+sidebarTitle: "Click Signing"
+description: "AppsFlyer API reference for Click Signing: 8 `appsflyer.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [AppsFlyer API reference](/plugins/appsflyer/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## excludeApp
+
+`clickSigning.excludeApp`
+
+For ad networks: stop checking the click signatures of an app.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.appsflyer.api.clickSigning.excludeApp({ app_id: 'com.example.app' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `app_id` | `string \| number` | Yes | App ID as AppsFlyer shows it, such as com.example.app, or id123456789 for iOS |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| number` | Yes | — |
+
+
+
+---
+
+## getReport
+
+`clickSigning.getReport`
+
+For ad networks: counts of valid and refused click signatures, as a CSV file.
+
+**Risk:** `read`
+
+```ts
+await corsair.appsflyer.api.clickSigning.getReport({ 'signature-version': 'v2', 'start-date': '2026-12-01T10', 'end-date': '2026-12-02T10' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `signature-version` | `v2 \| v1` | Yes | — |
+| `start-date` | `string` | Yes | First hour, as 2026-12-01T10 |
+| `end-date` | `string` | Yes | Last hour, as 2026-12-02T10 |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a file id (fil_…): pass it to another app wherever that app takes a file URL, or read its text a page at a time with corsair.files.api files.text. |
+| `sourceUrl` | `string` | No | The app's own short-lived link to this file, when it gives one. Anyone holding it can download the file until sourceUrlExpiresAt. |
+| `sourceUrlExpiresAt` | `string` | No | When sourceUrl stops working (ISO 8601), when the app says. Missing when the app gives no time. |
+
+
+
+---
+
+## getSettings
+
+`clickSigning.getSettings`
+
+For ad networks: see whether signed clicks are required, which keys are active and which apps are left out. Keys show by ID only.
+
+**Risk:** `read`
+
+```ts
+await corsair.appsflyer.api.clickSigning.getSettings({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `modes` | `object[]` | Yes | — |
+| `active-key-ids` | `object[] \| null` | No | — |
+| `excluded-apps` | `(string \| number)[] \| null` | No | — |
+| `circuit-breaker-config` | `Record<string, JsonValue> \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="modes full type">
+
+```text
+{
+  signature_version?: string | number | null,
+  mode?: string | number | null
+}[]
+```
+</Accordion>
+
+<Accordion title="active-key-ids full type">
+
+```text
+{
+  secret-key-id?: string | number | null,
+  expiration?: JsonValue | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## includeApp
+
+`clickSigning.includeApp`
+
+For ad networks: check the click signatures of an app again. Clicks without a valid one can then be refused.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.appsflyer.api.clickSigning.includeApp({ app_id: 'com.example.app' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `app_id` | `string \| number` | Yes | App ID as AppsFlyer shows it, such as com.example.app, or id123456789 for iOS |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| number` | Yes | — |
+
+
+
+---
+
+## revokeKey
+
+`clickSigning.revokeKey`
+
+For ad networks: revoke a signing key. Clicks signed with it are no longer valid.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.appsflyer.api.clickSigning.revokeKey({ secret_key_id: 'k42' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `secret_key_id` | `string \| number` | Yes | Key ID, from clickSigning.getSettings |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| number` | Yes | — |
+
+
+
+---
+
+## setCircuitBreaker
+
+`clickSigning.setCircuitBreaker`
+
+For ad networks: turn the circuit breaker of click signing on or off.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.appsflyer.api.clickSigning.setCircuitBreaker({ status: 'enabled' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `enabled \| disabled` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| number` | Yes | — |
+
+
+
+---
+
+## setMode
+
+`clickSigning.setMode`
+
+For ad networks: choose whether clicks need a signature. With enabled, clicks without a valid one are refused and not attributed.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.appsflyer.api.clickSigning.setMode({ signature_version: 'v2', mode: 'report-only' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `signature_version` | `v1 \| v2` | Yes | Version of the signature |
+| `mode` | `enabled \| disabled \| report-only` | Yes | report-only counts bad signatures and lets the clicks through |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| number` | Yes | — |
+
+
+
+---
+
+## testUrl
+
+`clickSigning.testUrl`
+
+For ad networks: check whether the signature in a click address is valid. This changes nothing.
+
+**Risk:** `read`
+
+```ts
+await corsair.appsflyer.api.clickSigning.testUrl({ url: 'https://app.appsflyer.com/com.example.app?pid=network_int&signature=abc', signature_version: 'v2' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `url` | `string` | Yes | Signed click address |
+| `signature_version` | `v2 \| v1` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `test-status` | `string \| number` | Yes | — |
+| `message` | `string \| number \| null` | No | — |
+
+
+
+---
+

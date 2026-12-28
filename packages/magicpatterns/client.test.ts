@@ -433,6 +433,12 @@ describe('provider error text', () => {
 		);
 	});
 
+	it('redacts what stands behind the scheme of an authorization', () => {
+		expect(redactProviderText('Authorization: Bearer abc.def failed')).toBe(
+			'Authorization [redacted] failed',
+		);
+	});
+
 	it('redacts many URL starts without a query in linear time', () => {
 		const urls = 'https://a/'.repeat(50_000);
 		const started = Date.now();
@@ -539,4 +545,94 @@ describe('tryGetStoredKey', () => {
 			}),
 		).rejects.toThrow('decryption failed');
 	});
+});
+
+/** JSON as it stands inside a text, and inside a text in that one. */
+const inside = (text: string, times: number): string =>
+	times ? inside(JSON.stringify(text).slice(1, -1), times - 1) : text;
+const hide = (text: string, known: string[] = []) =>
+	redactProviderText(text, { known });
+const PASSWORDS = [
+	'open sesame',
+	'prefix,SecretTail9',
+	'a"SECRETTAIL',
+	"a'SECRETTAIL",
+	'ends\\',
+	'',
+	'[redacted]',
+];
+
+describe.each([0, 1, 2])('JSON escaped %i times', (times) => {
+	it.each(PASSWORDS)(
+		'hides all of the password %j up to the next space',
+		(password) => {
+			const [start, end] = ['{"user":"bob","password', ', "id":1}'];
+			const shown = hide(
+				inside(`${start}":${JSON.stringify(password)}${end}`, times),
+			);
+			expect(shown).toBe(
+				`${inside(start, times)} [redacted]${inside(' "id":1}', times)}`,
+			);
+			expect(hide(shown)).toBe(shown);
+		},
+	);
+
+	it.each(PASSWORDS)(
+		'hides the known password %j beside a known part of its name',
+		(password) => {
+			const text = `{"user":"bob","password":${JSON.stringify(password)}, "id":1}`;
+			const shown = hide(inside(text, times), ['word', password]);
+			expect(shown).toBe(
+				inside('{"user":"bob","pass[redacted] [redacted] "id":1}', times),
+			);
+			expect(hide(shown, ['word', password])).toBe(shown);
+		},
+	);
+});
+
+describe.each([0, 1])(
+	'a known part of a name in JSON escaped %i times',
+	(times) => {
+		it.each(['word', 'password', 'Bear'])(
+			'leaves no other secret: %s',
+			(known) => {
+				const text = `{"log":"password=hunter2 authorization: Bearer hunter3", "token":"hunter4"}`;
+				const shown = hide(inside(text, times), [known]);
+				expect(shown).not.toContain('hunter');
+				expect(hide(shown, [known])).toBe(shown);
+			},
+		);
+	},
+);
+
+it.each([
+	['one, 12 times', Array<string>(12).fill('acte')],
+	['one, 200 times', Array<string>(200).fill('acte')],
+	['all its parts', ['[red', 'reda', 'edac', 'dact', 'acte', 'cted', 'ted]']],
+])(
+	'keeps the marker whole when known secrets are in it: %s',
+	(_name, known) => {
+		const line = 'password=foo acted token: foo ';
+		for (const text of ['password=foo', line, line.repeat(5000)]) {
+			const before = process.cpuUsage();
+			const shown = hide(text, known);
+			expect(process.cpuUsage(before).user).toBeLessThan(2_000_000);
+			expect(shown.length).toBeLessThanOrEqual(
+				text.length * '[redacted]'.length,
+			);
+			expect(shown.replaceAll('[redacted]', '')).not.toMatch(/foo|[[\]]/);
+			expect(hide(shown, known)).toBe(shown);
+		}
+	},
+);
+
+it('hides known secrets that overlap, and very long ones', () => {
+	expect(hide('no 12345678 here', ['123456', '345678'])).toBe(
+		'no [redacted] here',
+	);
+	const long = 'a "long" one\n'.repeat(5000);
+	expect(hide(`no ${long} here`, [long])).toBe('no [redacted] here');
+	expect(hide(JSON.stringify({ note: long }), [long])).toBe(
+		'{"note":"[redacted]"}',
+	);
 });

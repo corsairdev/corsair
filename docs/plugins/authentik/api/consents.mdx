@@ -1,0 +1,100 @@
+---
+title: "authentik API: Consents"
+sidebarTitle: "Consents"
+description: "authentik API reference for Consents: 2 `authentik.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [authentik API reference](/plugins/authentik/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## list
+
+`consents.list`
+
+Lists which users agreed to share their data with which applications.
+
+**Risk:** `read`
+
+```ts
+await corsair.authentik.api.consents.list({ userId: 12 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userId` | `number` | No | Only of this user |
+| `application` | `string` | No | Only for this application, by its slug |
+| `page` | `number` | No | Page number, from 1 |
+| `limit` | `number` | No | Records on one page. Left out, 25. The server may allow fewer |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `consents` | `object[]` | Yes | — |
+| `total` | `number \| string \| null` | No | — |
+| `page` | `number \| string \| null` | No | — |
+| `pages` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="consents full type">
+
+```text
+{
+  id: number,
+  user?: {
+    id: number,
+    username?: string | number | null,
+    name?: string | number | null,
+    email?: string | number | null
+  } | null,
+  application?: {
+    slug?: string | number | null,
+    name?: string | number | null
+  } | null,
+  permissions?: string | number | null,
+  expires?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## revoke
+
+`consents.revoke`
+
+Takes back a consent, so the user is asked again next time. Grants the application already has stay: see grants.revoke.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.authentik.api.consents.revoke({ consentId: 900005 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `consentId` | `number` | Yes | Id of the consent, from consents.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `done` | `true` | Yes | — |
+
+
+
+---
+

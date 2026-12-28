@@ -1,0 +1,167 @@
+---
+title: "Qonto API: Organization"
+sidebarTitle: "Organization"
+description: "Qonto API reference for Organization: 3 `qonto.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Qonto API reference](/plugins/qonto/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`organization.get`
+
+Read the company with its bank accounts and their balances. An IBAN with X in place of its digits is hidden until Qonto has verified the company.
+
+**Risk:** `read`
+
+```ts
+await corsair.qonto.api.organization.get({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `include_external_accounts` | `boolean` | No | By default includes only Qonto accounts. Set to 'true' if you also want to include your connected externals account(s). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="organization full type">
+
+```text
+{
+  id?: number | string | null,
+  name?: string | null,
+  slug?: string | null,
+  legal_name?: string | null,
+  locale?: string | null,
+  legal_share_capital?: number | string | null,
+  legal_country?: string | null,
+  legal_registration_date?: string | null,
+  legal_form?: string | null,
+  legal_address?: string | null,
+  legal_sector?: string | null,
+  contract_signed_at?: string | null,
+  legal_number?: string | null,
+  bank_accounts?: {
+    id?: number | string | null,
+    slug?: string | null,
+    iban?: string | null,
+    bic?: string | null,
+    currency?: string | null,
+    balance?: number | string | null,
+    balance_cents?: number | string | null,
+    authorized_balance?: number | string | null,
+    authorized_balance_cents?: number | string | null,
+    name?: string | null,
+    updated_at?: string | null,
+    status?: string | null,
+    main?: boolean | null,
+    is_external_account?: boolean | null,
+    account_number?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getSubscription
+
+`organization.getSubscription`
+
+Read the Qonto price plan of the company.
+
+**Risk:** `read`
+
+```ts
+await corsair.qonto.api.organization.getSubscription({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `plan` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="plan full type">
+
+```text
+{
+  code?: string | null,
+  name?: string | null,
+  lineup?: string | null,
+  status?: string | null,
+  recurrence?: string | null,
+  monthly_price?: {
+    amount?: string | null,
+    currency?: string | null
+  } | null,
+  trial_ends_at?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listMine
+
+`organization.listMine`
+
+List the companies the signed-in person belongs to.
+
+**Risk:** `read`
+
+```ts
+await corsair.qonto.api.organization.listMine({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organizations` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="organizations full type">
+
+```text
+{
+  id?: number | string | null,
+  name?: string | null,
+  legal_name?: string | null,
+  legal_number?: string | null,
+  legal_country?: string | null,
+  membership_role?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

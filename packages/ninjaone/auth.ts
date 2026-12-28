@@ -1,4 +1,5 @@
 import { AuthMissingError } from 'corsair/core';
+import { ApiError } from 'corsair/http';
 import { z } from 'zod';
 import { ninjaoneApiError, readNinjaOneBody } from './client';
 
@@ -9,7 +10,11 @@ const origins = {
 	eu: 'https://eu.ninjarmm.com',
 	oc: 'https://oc.ninjarmm.com',
 } as const;
-const regionSchema = z.enum(['us', 'us2', 'ca', 'eu', 'oc']);
+const regionSchema = z
+	.string()
+	.trim()
+	.toLowerCase()
+	.pipe(z.enum(['us', 'us2', 'ca', 'eu', 'oc']));
 export const ninjaoneAccountFields = [
 	'client_id',
 	'client_secret',
@@ -72,14 +77,19 @@ async function fetchAuth(
 		throw new Error('Could not reach NinjaOne authentication');
 	});
 	const body = await readNinjaOneBody(response).catch(() => undefined);
-	if (!response.ok)
-		throw ninjaoneApiError(
-			{ url, method: init.method ?? 'GET' },
-			response,
-			body,
-			sensitive,
-		);
-	return body;
+	if (response.ok) return body;
+	const request = { url, method: init.method };
+	const error = ninjaoneApiError(request, response, body, sensitive);
+	// NinjaOne answers 404 for a client ID the region doesn't hold and 400 for
+	// a pair it can't read. Callers tell refused credentials by a 401 and quote
+	// its `reason`.
+	if (![400, 401, 404].includes(response.status)) throw error;
+	const reason = `${error.body.reason}: check the client ID, the client secret and the region`;
+	throw new ApiError(
+		request,
+		{ url, status: 401, statusText: '', ok: false, body: { reason } },
+		`NinjaOne refused the credentials. ${reason}`,
+	);
 }
 
 async function connect(

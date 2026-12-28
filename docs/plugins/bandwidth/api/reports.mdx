@@ -1,0 +1,1060 @@
+---
+title: "Bandwidth API: Reports"
+sidebarTitle: "Reports"
+description: "Bandwidth API reference for Reports: 12 `bandwidth.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Bandwidth API reference](/plugins/bandwidth/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`reports.create`
+
+Make a report as a file. reports.get says when it is ready. Names and filters are in reports.listDefinitions.
+
+**Risk:** `write`
+
+```ts
+await corsair.bandwidth.api.reports.create({
+	body: {
+		category: 'USAGE',
+		domain: 'MESSAGING',
+		reportName: 'Usage',
+		region: 'US',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  category: CHARGES | NUMBER_DETAILS | USAGE,
+  domain: EMERGENCY | MESSAGING | VOICE,
+  reportName: string,
+  accountIds?: string[],
+  filters?: Record<string, string[]>,
+  region?: US | EU,
+  breakdown?: string,
+  useNotifications?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `links` | `object[] \| null` | Yes | — |
+| `data` | `object \| null` | No | — |
+| `errors` | `object[] \| null` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="links full type">
+
+```text
+{
+  href?: string | null,
+  rel?: string | null,
+  method?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  reportId?: number | string | null,
+  requestedAt?: string | null,
+  completedAt?: string | null,
+  user?: string | null,
+  report?: {
+    category?: string | null,
+    domain?: string | null,
+    reportName?: string | null,
+    accountIds?: string[] | null,
+    filters?: Record<string, string[]> | null,
+    region?: string | null,
+    breakdown?: string | null,
+    useNotifications?: boolean | null
+  } | null,
+  status?: string | null,
+  fileName?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="errors full type">
+
+```text
+{
+  type?: string | null,
+  description?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createSchedule
+
+`reports.createSchedule`
+
+Let a report run by itself again and again. It goes on until you turn it off. ownerAccountId is the ID in account.get.
+
+**Risk:** `write`
+
+```ts
+await corsair.bandwidth.api.reports.createSchedule({
+	body: {
+		category: 'USAGE',
+		domain: 'MESSAGING',
+		reportName: 'Messaging Detail Records (MDRs)',
+		ownerAccountId: 'example-owner-account-id',
+		scheduleName: 'Texts of last month',
+		region: 'US',
+		filters: {
+			receivedTime: ['${}-${-1}-01T00:00:00.000Z', '${}-${-1}-${END}T23:59:59.999Z'],
+		},
+		cronExpression: '0 9 1 * ? *',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  category: CHARGES | NUMBER_DETAILS | USAGE,
+  domain: EMERGENCY | MESSAGING | VOICE,
+  reportName: string,
+  ownerAccountId: number | string,
+  scheduleName?: string | null,
+  accountIds?: string[] | null,
+  filters?: Record<string, string[]> | null,
+  region?: US | EU | null,
+  cronExpression: string,
+  startsAt?: string | null,
+  endsAt?: string | null,
+  breakdown?: string | null,
+  enabled?: boolean | null,
+  useNotifications?: boolean | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `links` | `object[]` | Yes | — |
+| `data` | `object \| null` | No | — |
+| `errors` | `object[] \| null` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="links full type">
+
+```text
+{
+  href?: string | null,
+  rel?: string | null,
+  method?: string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | string | null,
+  ownerAccountId?: number | string | null,
+  scheduleName?: string | null,
+  category?: string | null,
+  domain?: string | null,
+  reportName?: string | null,
+  accountIds?: string[] | null,
+  filters?: Record<string, string[]> | null,
+  region?: string | null,
+  cronExpression?: string | null,
+  startsAt?: string | null,
+  endsAt?: string | null,
+  enabled?: boolean | null,
+  useNotifications?: boolean | null,
+  breakdown?: string | null,
+  status?: string | null,
+  nextRunAt?: string | null,
+  latestRunAt?: string | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  user?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="errors full type">
+
+```text
+{
+  type?: string | null,
+  description?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## deleteSchedule
+
+`reports.deleteSchedule`
+
+Delete a schedule. Reports it made stay. It cannot be undone.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.bandwidth.api.reports.deleteSchedule({ scheduleId: 'example-schedule-id' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `scheduleId` | `number \| string` | Yes | The ID of the report schedule, as returned when the schedule was created. |
+
+
+
+**Output:** `null`
+
+
+---
+
+## download
+
+`reports.download`
+
+Download a report as a ZIP file.
+
+**Risk:** `read`
+
+```ts
+await corsair.bandwidth.api.reports.download({ reportId: '29bfd9c1-6c6a-4a4e-8d2a-0a4a5f8a1b11' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `reportId` | `number \| string` | Yes | The ID of the report. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a file id (fil_…): pass it to another app wherever that app takes a file URL, or read its text a page at a time with corsair.files.api files.text. |
+| `sourceUrl` | `string` | No | The app's own short-lived link to this file, when it gives one. Anyone holding it can download the file until sourceUrlExpiresAt. |
+| `sourceUrlExpiresAt` | `string` | No | When sourceUrl stops working (ISO 8601), when the app says. Missing when the app gives no time. |
+
+
+
+---
+
+## get
+
+`reports.get`
+
+Read whether a report is ready.
+
+**Risk:** `read`
+
+```ts
+await corsair.bandwidth.api.reports.get({ reportId: '29bfd9c1-6c6a-4a4e-8d2a-0a4a5f8a1b11' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `reportId` | `number \| string` | Yes | The ID of the report. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `links` | `object[]` | Yes | — |
+| `data` | `object \| null` | No | — |
+| `errors` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="links full type">
+
+```text
+{
+  href?: string | null,
+  rel?: string | null,
+  method?: string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  reportId?: number | string | null,
+  requestedAt?: string | null,
+  completedAt?: string | null,
+  user?: string | null,
+  report?: {
+    category?: string | null,
+    domain?: string | null,
+    reportName?: string | null,
+    accountIds?: string[] | null,
+    filters?: Record<string, string[]> | null,
+    region?: string | null,
+    breakdown?: string | null,
+    useNotifications?: boolean | null
+  } | null,
+  status?: string | null,
+  fileName?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="errors full type">
+
+```text
+{
+  type?: string | null,
+  description?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getDefinition
+
+`reports.getDefinition`
+
+Read what one kind of report needs.
+
+**Risk:** `read`
+
+```ts
+await corsair.bandwidth.api.reports.getDefinition({ reportDefinitionId: '29bfd9c1-6c6a-4a4e-8d2a-0a4a5f8a1b11' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `reportDefinitionId` | `number \| string` | Yes | The UUID of the report definition. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `links` | `object[] \| null` | Yes | — |
+| `data` | `object \| null` | No | — |
+| `errors` | `object[] \| null` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="links full type">
+
+```text
+{
+  href?: string | null,
+  rel?: string | null,
+  method?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | string | null,
+  category?: string | null,
+  domain?: string | null,
+  reportName?: string | null,
+  description?: string | null,
+  regions?: string[] | null,
+  maxMonthsBack?: number | string | null,
+  filters?: (
+    {
+      filterName?: string | null,
+      allowedValues?: string[] | null,
+      operator?: string | null,
+      required?: boolean | null
+    } | {
+      filterName?: string | null,
+      validationType?: string | null,
+      validationRegex?: string | null,
+      operator?: string | null,
+      required?: boolean | null
+    }
+  )[] | null,
+  outputFields?: {
+    fieldName?: string | null,
+    fieldType?: string | null
+  }[] | null,
+  supportedModes?: string[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="errors full type">
+
+```text
+{
+  type?: string | null,
+  description?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getSchedule
+
+`reports.getSchedule`
+
+Read one schedule.
+
+**Risk:** `read`
+
+```ts
+await corsair.bandwidth.api.reports.getSchedule({ scheduleId: '29bfd9c1-6c6a-4a4e-8d2a-0a4a5f8a1b11' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `scheduleId` | `number \| string` | Yes | The ID of the report schedule, as returned when the schedule was created. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `links` | `object[]` | Yes | — |
+| `data` | `object \| null` | No | — |
+| `errors` | `object[] \| null` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="links full type">
+
+```text
+{
+  href?: string | null,
+  rel?: string | null,
+  method?: string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | string | null,
+  ownerAccountId?: number | string | null,
+  scheduleName?: string | null,
+  category?: string | null,
+  domain?: string | null,
+  reportName?: string | null,
+  accountIds?: string[] | null,
+  filters?: Record<string, string[]> | null,
+  region?: string | null,
+  cronExpression?: string | null,
+  startsAt?: string | null,
+  endsAt?: string | null,
+  enabled?: boolean | null,
+  useNotifications?: boolean | null,
+  breakdown?: string | null,
+  status?: string | null,
+  nextRunAt?: string | null,
+  latestRunAt?: string | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  user?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="errors full type">
+
+```text
+{
+  type?: string | null,
+  description?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`reports.list`
+
+List the reports that were made.
+
+**Risk:** `read`
+
+```ts
+await corsair.bandwidth.api.reports.list({ category: 'USAGE' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `category` | `CHARGES \| NUMBER_DETAILS \| USAGE` | Yes | The report category to filter by. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `links` | `object[]` | Yes | — |
+| `data` | `object \| null` | No | — |
+| `errors` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="links full type">
+
+```text
+{
+  href?: string | null,
+  rel?: string | null,
+  method?: string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  totalCount?: number | string | null,
+  reports?: {
+    reportId?: number | string | null,
+    requestedAt?: string | null,
+    completedAt?: string | null,
+    user?: string | null,
+    report?: {
+      category?: string | null,
+      domain?: string | null,
+      reportName?: string | null,
+      accountIds?: string[] | null,
+      filters?: Record<string, string[]> | null,
+      region?: string | null,
+      breakdown?: string | null,
+      useNotifications?: boolean | null
+    } | null,
+    status?: string | null,
+    fileName?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="errors full type">
+
+```text
+{
+  type?: string | null,
+  description?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listDefinitions
+
+`reports.listDefinitions`
+
+List the kinds of report with their filters.
+
+**Risk:** `read`
+
+```ts
+await corsair.bandwidth.api.reports.listDefinitions({ limit: 50 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `category` | `CHARGES \| NUMBER_DETAILS \| USAGE` | No | Filter report definitions by category classification. |
+| `domain` | `EMERGENCY \| MESSAGING \| VOICE` | No | Filter report definitions by product domain. |
+| `reportName` | `string` | No | Filter report definitions by exact report name. |
+| `offset` | `number` | No | Return records starting at the nth record. |
+| `limit` | `number` | No | The maximum records to return per page. The default is 100. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `links` | `object[] \| null` | Yes | — |
+| `data` | `object \| null` | No | — |
+| `page` | `object \| null` | No | — |
+| `errors` | `object[] \| null` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="links full type">
+
+```text
+{
+  href?: string | null,
+  rel?: string | null,
+  method?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  reportDefinitions?: {
+    id?: number | string | null,
+    category?: string | null,
+    domain?: string | null,
+    reportName?: string | null,
+    description?: string | null,
+    regions?: string[] | null,
+    maxMonthsBack?: number | string | null,
+    filters?: (
+      {
+        filterName?: string | null,
+        allowedValues?: JsonValue[] | null,
+        operator?: string | null,
+        required?: boolean | null
+      } | {
+        filterName?: string | null,
+        validationType?: string | null,
+        validationRegex?: string | null,
+        operator?: string | null,
+        required?: boolean | null
+      }
+    )[] | null,
+    outputFields?: {
+      fieldName?: string | null,
+      fieldType?: string | null
+    }[] | null,
+    supportedModes?: string[] | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="page full type">
+
+```text
+{
+  pageSize?: number | string | null,
+  totalElements?: number | string | null,
+  totalPages?: number | string | null,
+  pageNumber?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="errors full type">
+
+```text
+{
+  type?: string | null,
+  description?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listSchedules
+
+`reports.listSchedules`
+
+List the reports that run by themselves.
+
+**Risk:** `read`
+
+```ts
+await corsair.bandwidth.api.reports.listSchedules({ limit: 50 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `categoryFilter` | `(CHARGES \| NUMBER_DETAILS \| USAGE)[]` | No | Show only schedules for reports in this category (for example, USAGE or CHARGES). To include more than one category, separate them with commas (for example, `USAGE,CHARGES`); a schedule is included if it matches any of them. Leave out to see all categories. |
+| `domainFilter` | `(EMERGENCY \| MESSAGING \| VOICE)[]` | No | Show only schedules for reports in this product area (for example, MESSAGING or VOICE). To include more than one area, separate them with commas (for example, `MESSAGING,VOICE`); a schedule is included if it matches any of them. Leave out to see all areas. |
+| `reportNameFilter` | `string[]` | No | Show only schedules for the report with this name (for example, MDRs or CDRs). To include more than one report, separate the names with commas (for example, `MDRs,CDRs`); a schedule is included if it matches any of them. Each whole name must match, but capital letters do not matter. |
+| `accountIdsFilter` | `string[]` | No | Show only schedules for specific accounts. To include more than one account, separate the account IDs with commas (for example, `123456,654321`); a schedule is included if it matches any of them. |
+| `enabledFilter` | `boolean` | No | Show only schedules that are turned on (`true`) or only schedules that are turned off (`false`). Leave out to see both. |
+| `limit` | `number` | No | The maximum records to return per page. The default is 100. |
+| `offset` | `number` | No | Return records starting at the nth record. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `object \| null` | No | — |
+| `links` | `object[]` | Yes | — |
+| `data` | `object[] \| null` | Yes | — |
+| `errors` | `object[] \| null` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="page full type">
+
+```text
+{
+  pageSize?: number | string | null,
+  totalElements?: number | string | null,
+  totalPages?: number | string | null,
+  pageNumber?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  href?: string | null,
+  rel?: string | null,
+  method?: string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+(
+  {
+    id?: number | string | null,
+    ownerAccountId?: number | string | null,
+    scheduleName?: string | null,
+    category?: string | null,
+    domain?: string | null,
+    reportName?: string | null,
+    accountIds?: string[] | null,
+    filters?: Record<string, string[]> | null,
+    region?: string | null,
+    cronExpression?: string | null,
+    startsAt?: string | null,
+    endsAt?: string | null,
+    enabled?: boolean | null,
+    useNotifications?: boolean | null,
+    breakdown?: string | null,
+    status?: string | null,
+    nextRunAt?: string | null,
+    latestRunAt?: string | null,
+    createdAt?: string | null,
+    updatedAt?: string | null,
+    user?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+
+<Accordion title="errors full type">
+
+```text
+{
+  type?: string | null,
+  description?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## run
+
+`reports.run`
+
+Run a report and read its rows at once. reports.getDefinition says which criteria it needs.
+
+**Risk:** `read`
+
+```ts
+await corsair.bandwidth.api.reports.run({
+	reportDefinitionId: '29bfd9c1-6c6a-4a4e-8d2a-0a4a5f8a1b11',
+	body: {
+		queryCriteria: [{
+			parameter: 'startDate',
+			operator: 'BETWEEN',
+			values: ['2027-01-01', '2027-01-31'],
+		}],
+		pageSize: 50,
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `reportDefinitionId` | `number \| string` | Yes | The UUID of the report definition. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  queryCriteria: {
+    parameter: string,
+    operator: EQUAL | GREATER | LESSER | LESSER_OR_EQUAL | GREATER_OR_EQUAL | LIKE | IN | CONTAINS | STARTS_WITH | BETWEEN,
+    values: string[]
+  }[],
+  pageSize?: number | null,
+  pageNumber?: number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `links` | `object[] \| null` | Yes | — |
+| `data` | `object \| null` | No | — |
+| `page` | `object \| null` | No | — |
+| `errors` | `object[] \| null` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="links full type">
+
+```text
+{
+  href?: string | null,
+  rel?: string | null,
+  method?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  results?: Record<string, JsonValue>[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="page full type">
+
+```text
+{
+  pageSize?: number | string | null,
+  totalElements?: number | string | null,
+  totalPages?: number | string | null,
+  pageNumber?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="errors full type">
+
+```text
+{
+  type?: string | null,
+  description?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateSchedule
+
+`reports.updateSchedule`
+
+Change a schedule. Fields you leave out stay, but filters replaces all saved filters.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.bandwidth.api.reports.updateSchedule({
+	scheduleId: 'example-schedule-id',
+	body: { breakdown: 'SUBACCOUNT_NAME' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `scheduleId` | `number \| string` | Yes | The ID of the report schedule, as returned when the schedule was created. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  scheduleName?: string | null,
+  accountIds?: string[] | null,
+  filters?: Record<string, string[]> | null,
+  region?: US | EU | null,
+  cronExpression?: string,
+  startsAt?: string | null,
+  endsAt?: string | null,
+  neverEnds?: boolean | null,
+  enabled?: boolean | null,
+  useNotifications?: boolean | null,
+  breakdown?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `links` | `object[]` | Yes | — |
+| `data` | `object \| null` | No | — |
+| `errors` | `object[] \| null` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="links full type">
+
+```text
+{
+  href?: string | null,
+  rel?: string | null,
+  method?: string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | string | null,
+  ownerAccountId?: number | string | null,
+  scheduleName?: string | null,
+  category?: string | null,
+  domain?: string | null,
+  reportName?: string | null,
+  accountIds?: string[] | null,
+  filters?: Record<string, string[]> | null,
+  region?: string | null,
+  cronExpression?: string | null,
+  startsAt?: string | null,
+  endsAt?: string | null,
+  enabled?: boolean | null,
+  useNotifications?: boolean | null,
+  breakdown?: string | null,
+  status?: string | null,
+  nextRunAt?: string | null,
+  latestRunAt?: string | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  user?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="errors full type">
+
+```text
+{
+  type?: string | null,
+  description?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

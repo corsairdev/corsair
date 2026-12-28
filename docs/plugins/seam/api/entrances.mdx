@@ -1,0 +1,346 @@
+---
+title: "Seam API: Entrances"
+sidebarTitle: "Entrances"
+description: "Seam API reference for Entrances: 5 `seam.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Seam API reference](/plugins/seam/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`entrances.get`
+
+Get one entrance.
+
+**Risk:** `read`
+
+```ts
+await corsair.seam.api.entrances.get({ acs_entrance_id: '3f1b6c0e-7a52-4c8d-9b1e-2d4f6a8c0e12' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `acs_entrance_id` | `string \| number` | Yes | ID of the entrance that you want to get. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `acs_entrance` | `object \| null` | No | — |
+| `ok` | `boolean \| number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="acs_entrance full type">
+
+```text
+{
+  acs_entrance_id?: string | number | null,
+  acs_system_id?: string | number | null,
+  akiles_metadata?: Record<string, JsonValue> | null,
+  assa_abloy_vostio_metadata?: Record<string, JsonValue> | null,
+  avigilon_alta_metadata?: Record<string, JsonValue> | null,
+  brivo_metadata?: Record<string, JsonValue> | null,
+  can_belong_to_reservation?: boolean | number | string | null,
+  can_unlock_with_card?: boolean | number | string | null,
+  can_unlock_with_cloud_key?: boolean | number | string | null,
+  can_unlock_with_code?: boolean | number | string | null,
+  can_unlock_with_mobile_key?: boolean | number | string | null,
+  can_unlock_with_qr_code?: boolean | number | string | null,
+  connected_account_id?: string | number | null,
+  created_at?: string | number | null,
+  display_name?: string | number | null,
+  dormakaba_ambiance_metadata?: Record<string, JsonValue> | null,
+  dormakaba_community_metadata?: Record<string, JsonValue> | null,
+  errors?: {
+    created_at?: string | number | null,
+    error_code?: string | number | null,
+    message?: string | number | null
+  }[] | null,
+  hotek_metadata?: Record<string, JsonValue> | null,
+  is_locked?: boolean | number | string | null,
+  latch_metadata?: Record<string, JsonValue> | null,
+  salto_ks_metadata?: Record<string, JsonValue> | null,
+  salto_space_metadata?: Record<string, JsonValue> | null,
+  space_ids?: (string | number)[] | null,
+  visionline_metadata?: Record<string, JsonValue> | null,
+  warnings?: {
+    created_at?: string | number | null,
+    message?: string | number | null,
+    warning_code?: string | number | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## grantAccess
+
+`entrances.grantAccess`
+
+Give an access system user access to an entrance. This decides who can get in.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.seam.api.entrances.grantAccess({ acs_entrance_id: '3f1b6c0e-7a52-4c8d-9b1e-2d4f6a8c0e12', acs_user_id: '0f3c6f1e-6d1b-4e57-9d0b-2b1f0c9d7a11' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `acs_entrance_id` | `string \| number` | Yes | ID of the entrance to which you want to grant an access system user access. |
+| `acs_user_id` | `string \| number` | No | ID of the access system user to whom you want to grant access to an entrance. You can only provide one of acs_user_id or user_identity_id. |
+| `user_identity_id` | `string \| number` | No | ID of the user identity to whom you want to grant access to an entrance. You can only provide one of acs_user_id or user_identity_id. If the ACS system contains an ACS user with the same email_address or phone_number as the user identity that you specify, they are linked, and the access group membership belongs to the ACS user. If the ACS system does not have a corresponding ACS user, one is created. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `boolean \| number \| string` | Yes | — |
+
+
+
+---
+
+## list
+
+`entrances.list`
+
+List the entrances of access systems.
+
+**Risk:** `read`
+
+```ts
+await corsair.seam.api.entrances.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `customer_key` | `string` | No | Customer key for which you want to list entrances. |
+| `acs_system_id` | `string \| number` | No | ID of the access system for which you want to retrieve all entrances. |
+| `acs_credential_id` | `string \| number` | No | ID of the credential for which you want to retrieve all entrances. |
+| `access_method_id` | `string \| number` | No | ID of the access method for which you want to retrieve all entrances to which it grants access. |
+| `space_id` | `string \| number` | No | ID of the space for which you want to list entrances. |
+| `connected_account_id` | `string \| number` | No | ID of the connected account for which you want to retrieve all entrances. |
+| `acs_entrance_ids` | `(string \| number)[]` | No | IDs of the entrances for which you want to retrieve all entrances. |
+| `search` | `string` | No | String for which to search. Filters returned entrances to include all records that satisfy a partial match using display_name. |
+| `limit` | `number` | No | Records per page. Default: 900. |
+| `page_cursor` | `string` | No | pagination.next_page_cursor of the page before. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `acs_entrances` | `object[]` | Yes | — |
+| `ok` | `boolean \| number \| string \| null` | No | — |
+| `pagination` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="acs_entrances full type">
+
+```text
+{
+  acs_entrance_id?: string | number | null,
+  acs_system_id?: string | number | null,
+  akiles_metadata?: Record<string, JsonValue> | null,
+  assa_abloy_vostio_metadata?: Record<string, JsonValue> | null,
+  avigilon_alta_metadata?: Record<string, JsonValue> | null,
+  brivo_metadata?: Record<string, JsonValue> | null,
+  can_belong_to_reservation?: boolean | number | string | null,
+  can_unlock_with_card?: boolean | number | string | null,
+  can_unlock_with_cloud_key?: boolean | number | string | null,
+  can_unlock_with_code?: boolean | number | string | null,
+  can_unlock_with_mobile_key?: boolean | number | string | null,
+  can_unlock_with_qr_code?: boolean | number | string | null,
+  connected_account_id?: string | number | null,
+  created_at?: string | number | null,
+  display_name?: string | number | null,
+  dormakaba_ambiance_metadata?: Record<string, JsonValue> | null,
+  dormakaba_community_metadata?: Record<string, JsonValue> | null,
+  errors?: {
+    created_at?: string | number | null,
+    error_code?: string | number | null,
+    message?: string | number | null
+  }[] | null,
+  hotek_metadata?: Record<string, JsonValue> | null,
+  is_locked?: boolean | number | string | null,
+  latch_metadata?: Record<string, JsonValue> | null,
+  salto_ks_metadata?: Record<string, JsonValue> | null,
+  salto_space_metadata?: Record<string, JsonValue> | null,
+  space_ids?: (string | number)[] | null,
+  visionline_metadata?: Record<string, JsonValue> | null,
+  warnings?: {
+    created_at?: string | number | null,
+    message?: string | number | null,
+    warning_code?: string | number | null
+  }[] | null
+}[]
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  has_next_page?: boolean | number | string | null,
+  next_page_cursor?: string | number | null,
+  next_page_url?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listCredentials
+
+`entrances.listCredentials`
+
+List the credentials that open an entrance.
+
+**Risk:** `read`
+
+```ts
+await corsair.seam.api.entrances.listCredentials({ acs_entrance_id: '3f1b6c0e-7a52-4c8d-9b1e-2d4f6a8c0e12' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `acs_entrance_id` | `string \| number` | Yes | ID of the entrance for which you want to list all credentials that grant access. |
+| `include_if` | `visionline_metadata.is_valid[]` | No | Conditions that credentials must meet to be included in the returned list. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `acs_credentials` | `object[]` | Yes | — |
+| `ok` | `boolean \| number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="acs_credentials full type">
+
+```text
+{
+  access_method?: string | number | null,
+  acs_credential_id?: string | number | null,
+  acs_credential_pool_id?: string | number | null,
+  acs_system_id?: string | number | null,
+  acs_user_id?: string | number | null,
+  akiles_metadata?: Record<string, JsonValue> | null,
+  assa_abloy_vostio_metadata?: Record<string, JsonValue> | null,
+  card_number?: string | number | null,
+  code?: string | number | null,
+  connected_account_id?: string | number | null,
+  created_at?: string | number | null,
+  display_name?: string | number | null,
+  ends_at?: string | number | null,
+  errors?: {
+    created_at?: string | number | null,
+    error_code?: string | number | null,
+    message?: string | number | null
+  }[] | null,
+  external_type?: string | number | null,
+  external_type_display_name?: string | number | null,
+  is_issued?: boolean | number | string | null,
+  is_latest_desired_state_synced_with_provider?: boolean | number | string | null,
+  is_managed?: boolean | number | string | null,
+  is_multi_phone_sync_credential?: boolean | number | string | null,
+  is_one_time_use?: boolean | number | string | null,
+  issued_at?: string | number | null,
+  latest_desired_state_synced_with_provider_at?: string | number | null,
+  parent_acs_credential_id?: string | number | null,
+  starts_at?: string | number | null,
+  user_identity_id?: string | number | null,
+  visionline_metadata?: Record<string, JsonValue> | null,
+  warnings?: {
+    created_at?: string | number | null,
+    message?: string | number | null,
+    warning_code?: string | number | null,
+    new_code?: string | number | null,
+    original_code?: string | number | null
+  }[] | null,
+  workspace_id?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## unlock
+
+`entrances.unlock`
+
+Unlock an entrance now with a cloud key credential. This opens a real door. The reply is an action attempt: call actionAttempts.get until its status is success or error.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.seam.api.entrances.unlock({ acs_credential_id: '3f1b6c0e-7a52-4c8d-9b1e-2d4f6a8c0e12', acs_entrance_id: '3f1b6c0e-7a52-4c8d-9b1e-2d4f6a8c0e12' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `acs_credential_id` | `string \| number` | Yes | ID of the cloud_key credential to use for the unlock operation. |
+| `acs_entrance_id` | `string \| number` | Yes | ID of the entrance to unlock. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `action_attempt` | `object \| null` | No | — |
+| `ok` | `boolean \| number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="action_attempt full type">
+
+```text
+{
+  action_attempt_id?: string | number | null,
+  action_type?: string | number | null,
+  created_at?: string | number | null,
+  error?: {
+    type?: string | number | null,
+    message?: string | number | null
+  } | null,
+  result?: Record<string, JsonValue> | null,
+  status?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

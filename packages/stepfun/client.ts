@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto';
 import { setTimeout as wait } from 'node:timers/promises';
 import type { ApiRequestOptions } from 'corsair/http';
 import { ApiError } from 'corsair/http';
@@ -5,6 +6,64 @@ import type { Echo } from './privacy';
 import { asRecord, scrubText } from './privacy';
 
 export const API_ORIGIN = 'https://api.stepfun.ai';
+/** The mainland China platform. It has its own accounts and keys. */
+export const CHINA_API_ORIGIN = 'https://api.stepfun.com';
+
+// By a hash of the key, so no key stays in memory here. A promise, so calls made
+// together share one lookup.
+const origins = new Map<string, Promise<string>>();
+const MAX_ORIGINS = 1000;
+const LOOKUP_TIMEOUT_MS = 5_000;
+
+/** Asks a platform about a key with a free read. Only a model list is a yes; an outage or a limit says nothing. */
+async function askPlatform(origin: string, headers: Headers) {
+	try {
+		const response = await fetch(`${origin}/v1/models`, {
+			method: 'GET',
+			headers,
+			redirect: 'error',
+			signal: AbortSignal.timeout(LOOKUP_TIMEOUT_MS),
+		});
+		if (response.status === 401) return 'refused';
+		if (!response.ok) return 'unclear';
+		const list = asRecord(await response.json());
+		return Array.isArray(list.data) ? 'accepted' : 'unclear';
+	} catch {
+		return 'unclear';
+	}
+}
+
+/**
+ * The platform a key is from. Nothing in the key says it, so this asks. China is
+ * asked only about a key that the international platform refuses: no key or
+ * prompt goes there on a guess.
+ */
+export async function originFor(key: string): Promise<string> {
+	const id = createHash('sha256').update(key).digest('hex');
+	const known = origins.get(id);
+	if (known) return known;
+	const headers = new Headers({ Authorization: `Bearer ${key}` });
+	const lookup = (async () => {
+		const international = await askPlatform(API_ORIGIN, headers);
+		if (international === 'accepted') return API_ORIGIN;
+		const china =
+			international === 'refused' &&
+			(await askPlatform(CHINA_API_ORIGIN, headers));
+		if (china === 'accepted') return CHINA_API_ORIGIN;
+		// Not known yet, so ask again next time.
+		origins.delete(id);
+		if (china === 'unclear') throw new Error('Could not reach StepFun');
+		return API_ORIGIN;
+	})();
+	if (origins.size >= MAX_ORIGINS) origins.clear();
+	origins.set(id, lookup);
+	return lookup;
+}
+
+/** Looks again next time, once a key is replaced or revoked. */
+export function forgetOrigin(key: string) {
+	origins.delete(createHash('sha256').update(key).digest('hex'));
+}
 
 function retryAfter(response: Response) {
 	const header = response.headers.get('Retry-After');

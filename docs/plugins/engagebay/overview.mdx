@@ -1,0 +1,174 @@
+---
+title: "EngageBay plugin"
+sidebarTitle: "Overview"
+description: "CRM, marketing and helpdesk of EngageBay: contacts, companies, deals, tasks, tickets, products, lists, sequences and broadcasts."
+---
+
+Use **EngageBay** through Corsair: one client, typed API calls.
+
+To get the key, sign in to EngageBay as an admin and open Account Settings, then API & Tracking Code. Copy the **REST API Key**, not the JavaScript one.
+
+EngageBay counts the calls of a month: 500 on the free plan, then 25,000, 50,000 and 75,000. `deals.update`, `tasks.update`, `tracks.update` and `customFields.update` take two each, and after `contacts.createBatch` every look-up is one more.
+
+**Automations.** Many changes can start an automation of the account, such as a new contact, a tag, a score, a deal in another milestone or a new task. An automation can email or text the contact. Look at the automations in EngageBay before you change many records.
+
+**Emails that go out by themselves.** `sequences.addContact` starts a series of emails, `forms.addContact` can send a confirmation and an automatic answer, and `broadcasts.send` emails up to 100 people at once. EngageBay bans unsolicited bulk email, so write only to people who agreed. The API has no call to take someone out of a sequence, form or list.
+
+**Consent.** The API can't unsubscribe a contact or subscribe one again. `contacts.get` shows a `status` and an `unsubscribeList`, which the reference does not explain.
+
+**Times** are in seconds, except in the calendar: `events.list` takes and shows `start_time` and `end_time` in milliseconds, while `events.create` and `events.update` want them in seconds. A number of the wrong size is refused. Dates in custom fields go in the date format of the user the key belongs to.
+
+**Updates that read first.** `deals.update`, `tasks.update`, `tracks.update` and `customFields.update` send the whole record back. EngageBay has no way to refuse an older copy, so a change that someone else makes in that moment can be lost.
+
+**Paging.** Lists return at most 100 records. The last record of a page holds the `cursor` for the next one, and searches have no second page.
+
+**Deals.** `deals.list` shows one track. Without `track_id` that is the default track only.
+
+Webhooks of EngageBay are not signed, so this plugin has no events. Deal tracks and custom fields can't be deleted here: EngageBay does not say what happens to the deals and values in them.
+
+**What you get:**
+
+- 75 typed API operations
+
+## Setup
+
+<Steps>
+
+<Step title="Install">
+<CodeGroup>
+```bash npm
+npm install corsair @corsair-dev/engagebay better-sqlite3
+npm install --save-dev @types/better-sqlite3
+```
+```bash yarn
+yarn add corsair @corsair-dev/engagebay better-sqlite3
+yarn add --dev @types/better-sqlite3
+```
+```bash pnpm
+pnpm install corsair @corsair-dev/engagebay better-sqlite3
+pnpm install --save-dev @types/better-sqlite3
+```
+```bash bun
+bun add corsair @corsair-dev/engagebay better-sqlite3
+bun add --dev @types/better-sqlite3
+```
+</CodeGroup>
+
+</Step>
+
+<Step title="Add the plugin">
+```ts corsair.ts
+import Database from 'better-sqlite3';
+import { createCorsair } from 'corsair';
+import { engagebay } from '@corsair-dev/engagebay';
+
+export const corsair = createCorsair({
+	plugins: [
+		engagebay(),
+	],
+	database: new Database('corsair.db'),
+	kek: process.env.CORSAIR_KEK!,
+	multiTenancy: true,
+	hub: {
+		projectApiKey: process.env.CORSAIR_API_KEY!,
+		signingSecret: process.env.CORSAIR_SIGNING_SECRET!,
+	},
+});
+```
+
+With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick start](/quick-start) for KEK + Hub keys, and [Multi-tenancy](/concepts/multi-tenancy) for account isolation.
+
+</Step>
+
+<Step title="Choose authentication">
+<Tabs>
+<Tab title="API Key (Recommended)">
+
+Before the first authenticated call, store the EngageBay credentials for the selected tenant and account. Supply `api_key`. With Hub, enter the values together on the connect page. Keep secrets out of shell arguments. See [API key auth](/concepts/api-key).
+
+```ts
+engagebay()
+```
+
+More: [API Key](/concepts/api-key)
+
+</Tab>
+</Tabs>
+
+</Step>
+
+<Step title="Connect a tenant">
+Mint a connect link and send the tenant to it. Hub hosts the page and delivers the result to your app — see [Connect / OAuth](/management/connect).
+
+```ts
+const { connectUrl } = await corsair.manage.connect.createLink({
+	plugin: 'engagebay',
+	tenantId: 'acme',
+});
+// redirect the user's browser to connectUrl
+```
+
+</Step>
+
+</Steps>
+
+## Example API calls
+
+**Read whose key this connection uses**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.engagebay.api.users.getProfile({});
+```
+
+
+**Create a contact**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.engagebay.api.contacts.create({
+	body: {
+		properties: [{
+			name: 'name',
+			value: 'Jane',
+			type: 'SYSTEM',
+			field_type: 'TEXT',
+		}, {
+			name: 'last_name',
+			value: 'Doe',
+			type: 'SYSTEM',
+			field_type: 'TEXT',
+		}, {
+			name: 'email',
+			value: 'jane.doe@example.org',
+			type: 'SYSTEM',
+			field_type: 'TEXT',
+			subtype: 'primary',
+		}, {
+			name: 'phone',
+			value: '+1 555 010 0100',
+			type: 'SYSTEM',
+			field_type: 'TEXT',
+			subtype: 'work',
+		}],
+		tags: [{ tag: 'Webinar' }],
+	},
+});
+```
+
+
+See the full list on the [API](/plugins/engagebay/api) page.
+
+## What's next
+
+<CardGroup cols={2}>
+  <Card title="API reference" href="/plugins/engagebay/api">
+    Every `engagebay.api.*` operation with input and output types.
+  </Card>
+  <Card title="Connect / OAuth" href="/management/connect">
+    createLink, Hub delivery, and tenant connect flows.
+  </Card>
+  <Card title="Use with agents" href="/mcp-adapters/mcp-adapters">
+    Expose this plugin's operations as MCP tools.
+  </Card>
+</CardGroup>

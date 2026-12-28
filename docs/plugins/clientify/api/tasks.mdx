@@ -1,0 +1,824 @@
+---
+title: "Clientify API: Tasks"
+sidebarTitle: "Tasks"
+description: "Clientify API reference for Tasks: 8 `clientify.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Clientify API reference](/plugins/clientify/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## complete
+
+`tasks.complete`
+
+Mark a task as done. Clientify wants its name with it, from tasks.get. The account's own automations may then message the customer.
+
+**Risk:** `write`
+
+```ts
+await corsair.clientify.api.tasks.complete({
+	task_id: 101,
+	body: { name: 'Call Marta' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `task_id` | `number \| string` | Yes | A unique integer value identifying this task. |
+| `body` | `object` | Yes | — |
+| `time_zone` | `string` | No | Zone of the times in the request and the reply, such as Europe/Madrid. Without it Clientify uses the zone of the user. It ignores a name it does not know. |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name: string,
+  remarks?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `url` | `string \| null` | No | — |
+| `id` | `number \| string \| null` | No | — |
+| `owner` | `string \| null` | No | — |
+| `owner_name` | `string \| null` | No | — |
+| `owner_id` | `number \| string \| null` | No | — |
+| `assigned_to` | `string \| null` | No | — |
+| `assigned_to_name` | `string \| null` | No | — |
+| `assigned_to_id` | `number \| string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `remarks` | `string \| null` | No | — |
+| `due_date` | `string \| null` | No | — |
+| `start_datetime` | `string \| null` | No | — |
+| `end_datetime` | `string \| null` | No | — |
+| `duration` | `number \| string \| null` | No | — |
+| `type` | `number \| string \| null` | No | — |
+| `status` | `number \| string \| null` | No | — |
+| `status_desc` | `string \| null` | No | — |
+| `deals` | `string[] \| null` | No | — |
+| `task_type` | `string \| null` | No | — |
+| `type_desc` | `string \| null` | No | — |
+| `task_stage` | `string \| null` | No | — |
+| `related_companies` | `string[] \| null` | No | — |
+| `related_companies_names` | `JsonValue \| null` | No | — |
+| `additional_option` | `string \| null` | No | — |
+| `location` | `string \| null` | No | — |
+| `guest_users` | `string[] \| null` | No | — |
+| `guest_users_ids` | `JsonValue \| null` | No | — |
+| `created` | `string \| null` | No | — |
+| `modified` | `string \| null` | No | — |
+| `related_contacts` | `string[] \| null` | No | — |
+| `related_contacts_names` | `JsonValue \| null` | No | — |
+| `priority` | `number \| string \| null` | No | — |
+| `recurring_type` | `number \| string \| null` | No | — |
+| `recurring_end_date` | `string \| null` | No | — |
+| `recurring_interval` | `number \| string \| null` | No | — |
+| `tags` | `string[] \| null` | No | — |
+| `activity_type` | `number \| string \| null` | No | — |
+| `url_meeting` | `string \| null` | No | — |
+| `related_contacts_data` | `JsonValue \| null` | No | — |
+| `assigned_to_picture` | `JsonValue \| null` | No | — |
+| `related_companies_data` | `JsonValue \| null` | No | — |
+| `related_deals_data` | `JsonValue \| null` | No | — |
+| `parent_task_id` | `number \| string \| null` | No | — |
+| `colors` | `string \| null` | No | — |
+| `recurring_days_of_week` | `JsonValue \| null` | No | — |
+| `recurring_days_of_month` | `JsonValue \| null` | No | — |
+| `recurring_days_of_year` | `JsonValue \| null` | No | — |
+| `number_of_repetitions` | `number \| string \| null` | No | — |
+| `outcome` | `string \| null` | No | — |
+| `meeting_goal` | `number \| string \| null` | No | — |
+| `is_holiday` | `boolean \| null` | No | — |
+| `owner_picture` | `JsonValue \| null` | No | — |
+| `not_busy` | `boolean \| null` | No | — |
+| `all_day` | `boolean \| null` | No | — |
+| `microsoft_ical_uid` | `JsonValue \| null` | No | — |
+
+
+
+---
+
+## create
+
+`tasks.create`
+
+Create a task for a user. No email goes out: tasks.createWithGuests invites people.
+
+**Risk:** `write`
+
+```ts
+await corsair.clientify.api.tasks.create({
+	body: {
+		name: 'Call Marta',
+		due_date: '2027-01-05T10:00:00Z',
+		type: 1,
+		assigned_to_id: 101,
+		related_contacts: ['88123456'],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+| `time_zone` | `string` | No | Zone of the times in the request and the reply, such as Europe/Madrid. Without it Clientify uses the zone of the user. It ignores a name it does not know. |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  assigned_to_id?: number,
+  name: string,
+  description?: string,
+  remarks?: string,
+  due_date?: string,
+  start_datetime?: string,
+  end_datetime?: string,
+  duration?: number,
+  type?: 1 | 2 | 3 | 5 | 6 | 7 | 4 | 8,
+  status?: 1 | 2 | 3 | 4 | 5 | 6,
+  deals?: (number | string)[],
+  task_type_id?: number,
+  related_companies?: (number | string)[],
+  location?: string,
+  related_contacts?: (number | string)[],
+  tags?: string[],
+  priority?: 1 | 2 | 3 | null,
+  phone_number?: string | null,
+  outcome?: none | scheduled | completed | rescheduled | did_not_assist | cancelled | null,
+  url_meeting?: string | null,
+  all_day?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `url` | `string \| null` | No | — |
+| `id` | `number \| string \| null` | No | — |
+| `owner` | `string \| null` | No | — |
+| `owner_name` | `string \| null` | No | — |
+| `owner_id` | `number \| string \| null` | No | — |
+| `assigned_to` | `string \| null` | No | — |
+| `assigned_to_name` | `string \| null` | No | — |
+| `assigned_to_id` | `number \| string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `remarks` | `string \| null` | No | — |
+| `due_date` | `string \| null` | No | — |
+| `start_datetime` | `string \| null` | No | — |
+| `end_datetime` | `string \| null` | No | — |
+| `duration` | `number \| string \| null` | No | — |
+| `type` | `number \| string \| null` | No | — |
+| `status` | `number \| string \| null` | No | — |
+| `status_desc` | `string \| null` | No | — |
+| `task_type` | `string \| null` | No | — |
+| `type_desc` | `string \| null` | No | — |
+| `task_stage` | `string \| null` | No | — |
+| `related_companies_names` | `JsonValue \| null` | No | — |
+| `additional_option` | `string \| null` | No | — |
+| `location` | `string \| null` | No | — |
+| `guest_users` | `string[] \| null` | No | — |
+| `guest_users_ids` | `JsonValue \| null` | No | — |
+| `created` | `string \| null` | No | — |
+| `modified` | `string \| null` | No | — |
+| `related_contacts_names` | `JsonValue \| null` | No | — |
+| `completed_date` | `string \| null` | No | — |
+| `tags` | `string[] \| null` | No | — |
+| `related_companies_data` | `JsonValue \| null` | No | — |
+| `related_deals_data` | `JsonValue \| null` | No | — |
+| `priority` | `number \| string \| null` | No | — |
+| `related_contacts_data` | `JsonValue \| null` | No | — |
+| `phone_number` | `string \| null` | No | — |
+| `activity_type` | `number \| string \| null` | No | — |
+| `parent_task_id` | `number \| string \| null` | No | — |
+| `recurring_days_of_week` | `JsonValue \| null` | No | — |
+| `recurring_days_of_month` | `JsonValue \| null` | No | — |
+| `recurring_days_of_year` | `JsonValue \| null` | No | — |
+| `meeting_goal` | `number \| string \| null` | No | — |
+| `number_of_repetitions` | `number \| string \| null` | No | — |
+| `outcome` | `string \| null` | No | — |
+| `is_holiday` | `boolean \| null` | No | — |
+| `not_busy` | `boolean \| null` | No | — |
+| `not_send_mail` | `boolean \| null` | No | — |
+| `url_meeting` | `string \| null` | No | — |
+| `all_day` | `boolean \| null` | No | — |
+
+
+
+---
+
+## createWithGuests
+
+`tasks.createWithGuests`
+
+Create a meeting or task with guests. With not_send_mail false Clientify can email them an invitation.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.clientify.api.tasks.createWithGuests({
+	body: {
+		name: 'Demo',
+		start_datetime: '2027-01-05T10:00:00Z',
+		end_datetime: '2027-01-05T10:30:00Z',
+		guest_users: ['marta.ruiz@example.org'],
+		not_send_mail: false,
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+| `time_zone` | `string` | No | Zone of the times in the request and the reply, such as Europe/Madrid. Without it Clientify uses the zone of the user. It ignores a name it does not know. |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  assigned_to_id?: number,
+  name: string,
+  description?: string,
+  remarks?: string,
+  due_date?: string,
+  start_datetime?: string,
+  end_datetime?: string,
+  duration?: number,
+  type?: 1 | 2 | 3 | 5 | 6 | 7 | 4 | 8,
+  status?: 1 | 2 | 3 | 4 | 5 | 6,
+  deals?: (number | string)[],
+  task_type_id?: number,
+  related_companies?: (number | string)[],
+  location?: string,
+  guest_users: (string | string)[],
+  related_contacts?: (number | string)[],
+  tags?: string[],
+  priority?: 1 | 2 | 3 | null,
+  phone_number?: string | null,
+  outcome?: none | scheduled | completed | rescheduled | did_not_assist | cancelled | null,
+  not_send_mail: boolean,
+  url_meeting?: string | null,
+  all_day?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `url` | `string \| null` | No | — |
+| `id` | `number \| string \| null` | No | — |
+| `owner` | `string \| null` | No | — |
+| `owner_name` | `string \| null` | No | — |
+| `owner_id` | `number \| string \| null` | No | — |
+| `assigned_to` | `string \| null` | No | — |
+| `assigned_to_name` | `string \| null` | No | — |
+| `assigned_to_id` | `number \| string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `remarks` | `string \| null` | No | — |
+| `due_date` | `string \| null` | No | — |
+| `start_datetime` | `string \| null` | No | — |
+| `end_datetime` | `string \| null` | No | — |
+| `duration` | `number \| string \| null` | No | — |
+| `type` | `number \| string \| null` | No | — |
+| `status` | `number \| string \| null` | No | — |
+| `status_desc` | `string \| null` | No | — |
+| `task_type` | `string \| null` | No | — |
+| `type_desc` | `string \| null` | No | — |
+| `task_stage` | `string \| null` | No | — |
+| `related_companies_names` | `JsonValue \| null` | No | — |
+| `additional_option` | `string \| null` | No | — |
+| `location` | `string \| null` | No | — |
+| `guest_users` | `string[] \| null` | No | — |
+| `guest_users_ids` | `JsonValue \| null` | No | — |
+| `created` | `string \| null` | No | — |
+| `modified` | `string \| null` | No | — |
+| `related_contacts_names` | `JsonValue \| null` | No | — |
+| `completed_date` | `string \| null` | No | — |
+| `tags` | `string[] \| null` | No | — |
+| `related_companies_data` | `JsonValue \| null` | No | — |
+| `related_deals_data` | `JsonValue \| null` | No | — |
+| `priority` | `number \| string \| null` | No | — |
+| `related_contacts_data` | `JsonValue \| null` | No | — |
+| `phone_number` | `string \| null` | No | — |
+| `activity_type` | `number \| string \| null` | No | — |
+| `parent_task_id` | `number \| string \| null` | No | — |
+| `recurring_days_of_week` | `JsonValue \| null` | No | — |
+| `recurring_days_of_month` | `JsonValue \| null` | No | — |
+| `recurring_days_of_year` | `JsonValue \| null` | No | — |
+| `meeting_goal` | `number \| string \| null` | No | — |
+| `number_of_repetitions` | `number \| string \| null` | No | — |
+| `outcome` | `string \| null` | No | — |
+| `is_holiday` | `boolean \| null` | No | — |
+| `not_busy` | `boolean \| null` | No | — |
+| `not_send_mail` | `boolean \| null` | No | — |
+| `url_meeting` | `string \| null` | No | — |
+| `all_day` | `boolean \| null` | No | — |
+
+
+
+---
+
+## delete
+
+`tasks.delete`
+
+Delete a task. It cannot be undone.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.clientify.api.tasks.delete({ task_id: 101 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `task_id` | `number \| string` | Yes | A unique integer value identifying this task. |
+| `time_zone` | `string` | No | Zone of the times in the request and the reply, such as Europe/Madrid. Without it Clientify uses the zone of the user. It ignores a name it does not know. |
+
+
+
+**Output:** `null`
+
+
+---
+
+## get
+
+`tasks.get`
+
+Read one task.
+
+**Risk:** `read`
+
+```ts
+await corsair.clientify.api.tasks.get({ task_id: 101 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `task_id` | `number \| string` | Yes | A unique integer value identifying this task. |
+| `fields` | `string[]` | No | Only these fields, such as id and name. |
+| `time_zone` | `string` | No | Zone of the times in the request and the reply, such as Europe/Madrid. Without it Clientify uses the zone of the user. It ignores a name it does not know. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `url` | `string \| null` | No | — |
+| `id` | `number \| string \| null` | No | — |
+| `owner` | `string \| null` | No | — |
+| `owner_name` | `string \| null` | No | — |
+| `owner_id` | `number \| string \| null` | No | — |
+| `assigned_to` | `string \| null` | No | — |
+| `assigned_to_name` | `string \| null` | No | — |
+| `assigned_to_id` | `number \| string \| null` | No | — |
+| `assigned_to_picture` | `JsonValue \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `remarks` | `string \| null` | No | — |
+| `due_date` | `string \| null` | No | — |
+| `start_datetime` | `string \| null` | No | — |
+| `end_datetime` | `string \| null` | No | — |
+| `duration` | `number \| string \| null` | No | — |
+| `type` | `number \| string \| null` | No | — |
+| `status` | `number \| string \| null` | No | — |
+| `status_desc` | `string \| null` | No | — |
+| `deals` | `JsonValue \| null` | No | — |
+| `task_type` | `string \| null` | No | — |
+| `type_desc` | `string \| null` | No | — |
+| `task_stage` | `string \| null` | No | — |
+| `priority` | `number \| string \| null` | No | — |
+| `related_companies` | `JsonValue \| null` | No | — |
+| `related_companies_names` | `JsonValue \| null` | No | — |
+| `related_companies_data` | `JsonValue \| null` | No | — |
+| `related_contacts` | `JsonValue \| null` | No | — |
+| `related_contacts_names` | `JsonValue \| null` | No | — |
+| `related_contacts_data` | `JsonValue \| null` | No | — |
+| `related_deals_data` | `JsonValue \| null` | No | — |
+| `tags` | `string[] \| null` | No | — |
+| `notes` | `JsonValue \| null` | No | — |
+| `phone_number` | `string \| null` | No | — |
+| `colors` | `string \| null` | No | — |
+| `additional_option` | `string \| null` | No | — |
+| `location` | `string \| null` | No | — |
+| `guest_users` | `string[] \| null` | No | — |
+| `guest_users_ids` | `JsonValue \| null` | No | — |
+| `created` | `string \| null` | No | — |
+| `modified` | `string \| null` | No | — |
+| `completed_date` | `string \| null` | No | — |
+| `activity_type` | `number \| string \| null` | No | — |
+| `parent_task` | `string \| null` | No | — |
+| `parent_task_id` | `number \| string \| null` | No | — |
+| `recurring_days_of_week` | `JsonValue \| null` | No | — |
+| `recurring_days_of_month` | `JsonValue \| null` | No | — |
+| `recurring_days_of_year` | `JsonValue \| null` | No | — |
+| `recurring_type` | `number \| string \| null` | No | — |
+| `recurring_end_date` | `string \| null` | No | — |
+| `recurring_interval` | `number \| string \| null` | No | — |
+| `meeting_goal` | `number \| string \| null` | No | — |
+| `url_meeting` | `string \| null` | No | — |
+| `number_of_repetitions` | `number \| string \| null` | No | — |
+| `outcome` | `string \| null` | No | — |
+| `is_holiday` | `boolean \| null` | No | — |
+| `owner_picture` | `JsonValue \| null` | No | — |
+| `not_busy` | `boolean \| null` | No | — |
+| `not_send_mail` | `boolean \| null` | No | — |
+| `all_day` | `boolean \| null` | No | — |
+
+
+
+---
+
+## list
+
+`tasks.list`
+
+List the tasks and meetings of the account, the oldest start first. Without status_id all come back, also the completed ones.
+
+**Risk:** `read`
+
+```ts
+await corsair.clientify.api.tasks.list({ page: 1, page_size: 25, status_id: '1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `activity_type` | `number` | No | — |
+| `assigned_to` | `number` | No | — |
+| `assigned_to_id` | `number \| string` | No | — |
+| `company_id` | `number \| string` | No | — |
+| `completed_date_gte` | `string \| string` | No | At or after this day or time. A day alone means the whole day. |
+| `completed_date_lte` | `string \| string` | No | Completadas hasta esta fecha (inclusive). Mismo formato. |
+| `contact_id` | `number \| string` | No | — |
+| `contacts_related` | `string` | No | — |
+| `created_gte` | `string \| string` | No | At or after this day or time. A day alone means the whole day. |
+| `created_lte` | `string \| string` | No | At or before this day or time. A day alone means the whole day. |
+| `date_range` | `string` | No | — |
+| `deal_id` | `number \| string` | No | — |
+| `deals` | `string` | No | — |
+| `due_date` | `string` | No | — |
+| `due_date_gt` | `string \| string` | No | Vencimiento posterior a esta fecha (estricto). |
+| `due_date_lt` | `string \| string` | No | Vencimiento anterior a esta fecha (estricto). |
+| `end_date` | `string` | No | — |
+| `end_datetime_gt` | `string \| string` | No | At or after this day or time. A day alone means the whole day. |
+| `end_datetime_lt` | `string \| string` | No | At or before this day or time. A day alone means the whole day. |
+| `id` | `number \| string` | No | — |
+| `meeting_goals` | `string` | No | — |
+| `meeting_schedules` | `string` | No | — |
+| `microsoft_ical_uid` | `string` | No | — |
+| `modified_gte` | `string \| string` | No | At or after this day or time. A day alone means the whole day. |
+| `modified_lte` | `string \| string` | No | At or before this day or time. A day alone means the whole day. |
+| `order_by` | `string` | No | — |
+| `outcome` | `string` | No | — |
+| `owner_id` | `number \| string` | No | — |
+| `page` | `number` | No | A page number within the paginated result set. |
+| `page_size` | `number` | No | Number of results to return per page. |
+| `priority` | `string` | No | — |
+| `related_companies` | `string` | No | — |
+| `search` | `string` | No | — |
+| `start_date` | `string` | No | — |
+| `start_datetime_gt` | `string \| string` | No | At or after this day or time. A day alone means the whole day. |
+| `start_datetime_lt` | `string \| string` | No | At or before this day or time. A day alone means the whole day. |
+| `status_filter` | `string` | No | — |
+| `status_id` | `number \| string` | No | — |
+| `status_id_in` | `string` | No | — |
+| `task_type` | `string` | No | — |
+| `task_type_id` | `number \| string` | No | — |
+| `type` | `string` | No | — |
+| `url_meeting_icontains` | `string` | No | — |
+| `user` | `number[]` | No | — |
+| `fields` | `string[]` | No | Only these fields, such as id and name. |
+| `time_zone` | `string` | No | Zone of the times in the request and the reply, such as Europe/Madrid. Without it Clientify uses the zone of the user. It ignores a name it does not know. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `count` | `number \| string \| null` | No | — |
+| `next` | `string \| null` | No | — |
+| `previous` | `string \| null` | No | — |
+| `results` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  url?: string | null,
+  id?: number | string | null,
+  owner?: string | null,
+  owner_name?: string | null,
+  owner_id?: number | string | null,
+  assigned_to?: string | null,
+  assigned_to_name?: string | null,
+  assigned_to_id?: number | string | null,
+  name?: string | null,
+  description?: string | null,
+  remarks?: string | null,
+  due_date?: string | null,
+  start_datetime?: string | null,
+  end_datetime?: string | null,
+  duration?: number | string | null,
+  type?: number | string | null,
+  status?: number | string | null,
+  status_desc?: string | null,
+  deals?: string[] | null,
+  task_type?: string | null,
+  type_desc?: string | null,
+  task_stage?: string | null,
+  related_companies?: string[] | null,
+  related_companies_names?: JsonValue | null,
+  additional_option?: string | null,
+  location?: string | null,
+  guest_users?: string[] | null,
+  guest_users_ids?: JsonValue | null,
+  created?: string | null,
+  modified?: string | null,
+  related_contacts?: string[] | null,
+  related_contacts_names?: JsonValue | null,
+  priority?: number | string | null,
+  recurring_type?: number | string | null,
+  recurring_end_date?: string | null,
+  recurring_interval?: number | string | null,
+  tags?: string[] | null,
+  activity_type?: number | string | null,
+  url_meeting?: string | null,
+  related_contacts_data?: JsonValue | null,
+  assigned_to_picture?: JsonValue | null,
+  related_companies_data?: JsonValue | null,
+  related_deals_data?: JsonValue | null,
+  parent_task_id?: number | string | null,
+  colors?: string | null,
+  recurring_days_of_week?: JsonValue | null,
+  recurring_days_of_month?: JsonValue | null,
+  recurring_days_of_year?: JsonValue | null,
+  number_of_repetitions?: number | string | null,
+  outcome?: string | null,
+  meeting_goal?: number | string | null,
+  is_holiday?: boolean | null,
+  owner_picture?: JsonValue | null,
+  not_busy?: boolean | null,
+  all_day?: boolean | null,
+  microsoft_ical_uid?: JsonValue | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## setGuests
+
+`tasks.setGuests`
+
+Change the guests of a task. With not_send_mail false Clientify can email them.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.clientify.api.tasks.setGuests({
+	task_id: 101,
+	body: {
+		guest_users: ['marta.ruiz@example.org'],
+		not_send_mail: true,
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `task_id` | `number \| string` | Yes | A unique integer value identifying this task. |
+| `body` | `object` | Yes | — |
+| `time_zone` | `string` | No | Zone of the times in the request and the reply, such as Europe/Madrid. Without it Clientify uses the zone of the user. It ignores a name it does not know. |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  guest_users: (string | string)[],
+  not_send_mail: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `url` | `string \| null` | No | — |
+| `id` | `number \| string \| null` | No | — |
+| `owner` | `string \| null` | No | — |
+| `owner_name` | `string \| null` | No | — |
+| `owner_id` | `number \| string \| null` | No | — |
+| `assigned_to` | `string \| null` | No | — |
+| `assigned_to_name` | `string \| null` | No | — |
+| `assigned_to_id` | `number \| string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `remarks` | `string \| null` | No | — |
+| `due_date` | `string \| null` | No | — |
+| `start_datetime` | `string \| null` | No | — |
+| `end_datetime` | `string \| null` | No | — |
+| `duration` | `number \| string \| null` | No | — |
+| `type` | `number \| string \| null` | No | — |
+| `status` | `number \| string \| null` | No | — |
+| `status_desc` | `string \| null` | No | — |
+| `task_type` | `string \| null` | No | — |
+| `type_desc` | `string \| null` | No | — |
+| `task_stage` | `string \| null` | No | — |
+| `related_companies_names` | `JsonValue \| null` | No | — |
+| `additional_option` | `string \| null` | No | — |
+| `location` | `string \| null` | No | — |
+| `guest_users` | `string[] \| null` | No | — |
+| `guest_users_ids` | `JsonValue \| null` | No | — |
+| `created` | `string \| null` | No | — |
+| `modified` | `string \| null` | No | — |
+| `related_contacts_names` | `JsonValue \| null` | No | — |
+| `completed_date` | `string \| null` | No | — |
+| `tags` | `string[] \| null` | No | — |
+| `related_companies_data` | `JsonValue \| null` | No | — |
+| `related_deals_data` | `JsonValue \| null` | No | — |
+| `priority` | `number \| string \| null` | No | — |
+| `related_contacts_data` | `JsonValue \| null` | No | — |
+| `phone_number` | `string \| null` | No | — |
+| `activity_type` | `number \| string \| null` | No | — |
+| `parent_task_id` | `number \| string \| null` | No | — |
+| `recurring_days_of_week` | `JsonValue \| null` | No | — |
+| `recurring_days_of_month` | `JsonValue \| null` | No | — |
+| `recurring_days_of_year` | `JsonValue \| null` | No | — |
+| `meeting_goal` | `number \| string \| null` | No | — |
+| `number_of_repetitions` | `number \| string \| null` | No | — |
+| `outcome` | `string \| null` | No | — |
+| `is_holiday` | `boolean \| null` | No | — |
+| `not_busy` | `boolean \| null` | No | — |
+| `not_send_mail` | `boolean \| null` | No | — |
+| `url_meeting` | `string \| null` | No | — |
+| `all_day` | `boolean \| null` | No | — |
+
+
+
+---
+
+## update
+
+`tasks.update`
+
+Change a task. What you leave out stays, and no email goes out.
+
+**Risk:** `write`
+
+```ts
+await corsair.clientify.api.tasks.update({
+	task_id: 101,
+	body: { due_date: '2027-01-06T10:00:00Z' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `task_id` | `number \| string` | Yes | A unique integer value identifying this task. |
+| `body` | `object` | Yes | — |
+| `time_zone` | `string` | No | Zone of the times in the request and the reply, such as Europe/Madrid. Without it Clientify uses the zone of the user. It ignores a name it does not know. |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  assigned_to_id?: number,
+  name?: string,
+  description?: string,
+  remarks?: string,
+  due_date?: string,
+  start_datetime?: string,
+  end_datetime?: string,
+  duration?: number,
+  type?: 1 | 2 | 3 | 5 | 6 | 7 | 4 | 8,
+  status?: 1 | 2 | 3 | 4 | 5 | 6,
+  deals?: (number | string)[],
+  task_type_id?: number,
+  related_companies?: (number | string)[],
+  location?: string,
+  related_contacts?: (number | string)[],
+  tags?: string[],
+  priority?: 1 | 2 | 3 | null,
+  phone_number?: string | null,
+  outcome?: none | scheduled | completed | rescheduled | did_not_assist | cancelled | null,
+  url_meeting?: string | null,
+  all_day?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `url` | `string \| null` | No | — |
+| `id` | `number \| string \| null` | No | — |
+| `owner` | `string \| null` | No | — |
+| `owner_name` | `string \| null` | No | — |
+| `owner_id` | `number \| string \| null` | No | — |
+| `assigned_to` | `string \| null` | No | — |
+| `assigned_to_name` | `string \| null` | No | — |
+| `assigned_to_id` | `number \| string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `remarks` | `string \| null` | No | — |
+| `due_date` | `string \| null` | No | — |
+| `start_datetime` | `string \| null` | No | — |
+| `end_datetime` | `string \| null` | No | — |
+| `duration` | `number \| string \| null` | No | — |
+| `type` | `number \| string \| null` | No | — |
+| `status` | `number \| string \| null` | No | — |
+| `status_desc` | `string \| null` | No | — |
+| `task_type` | `string \| null` | No | — |
+| `type_desc` | `string \| null` | No | — |
+| `task_stage` | `string \| null` | No | — |
+| `related_companies_names` | `JsonValue \| null` | No | — |
+| `additional_option` | `string \| null` | No | — |
+| `location` | `string \| null` | No | — |
+| `guest_users` | `string[] \| null` | No | — |
+| `guest_users_ids` | `JsonValue \| null` | No | — |
+| `created` | `string \| null` | No | — |
+| `modified` | `string \| null` | No | — |
+| `related_contacts_names` | `JsonValue \| null` | No | — |
+| `completed_date` | `string \| null` | No | — |
+| `tags` | `string[] \| null` | No | — |
+| `related_companies_data` | `JsonValue \| null` | No | — |
+| `related_deals_data` | `JsonValue \| null` | No | — |
+| `priority` | `number \| string \| null` | No | — |
+| `related_contacts_data` | `JsonValue \| null` | No | — |
+| `phone_number` | `string \| null` | No | — |
+| `activity_type` | `number \| string \| null` | No | — |
+| `parent_task_id` | `number \| string \| null` | No | — |
+| `recurring_days_of_week` | `JsonValue \| null` | No | — |
+| `recurring_days_of_month` | `JsonValue \| null` | No | — |
+| `recurring_days_of_year` | `JsonValue \| null` | No | — |
+| `meeting_goal` | `number \| string \| null` | No | — |
+| `number_of_repetitions` | `number \| string \| null` | No | — |
+| `outcome` | `string \| null` | No | — |
+| `is_holiday` | `boolean \| null` | No | — |
+| `not_busy` | `boolean \| null` | No | — |
+| `not_send_mail` | `boolean \| null` | No | — |
+| `url_meeting` | `string \| null` | No | — |
+| `all_day` | `boolean \| null` | No | — |
+
+
+
+---
+

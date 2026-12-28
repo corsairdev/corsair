@@ -1,0 +1,66 @@
+---
+title: "Pi-hole API: Settings"
+sidebarTitle: "Settings"
+description: "Pi-hole API reference for Settings: 2 `pihole.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Pi-hole API reference](/plugins/pihole/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`settings.get`
+
+Reads the settings of one section, such as dns with the upstreams and local records, or dhcp with the fixed addresses.
+
+**Risk:** `read`
+
+```ts
+await corsair.pihole.api.settings.get({ section: 'dns' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `section` | `dns \| dhcp \| database \| resolver \| ntp \| webserver \| files \| misc` | Yes | Which settings. dns also holds the upstreams, local records and CNAME records, dhcp the fixed addresses |
+
+
+
+**Output:** `Record<string, JsonValue>`
+
+
+---
+
+## setPrivacyLevel
+
+`settings.setPrivacyLevel`
+
+Sets how much the query log and the statistics keep: everything, no domains, no clients either, or nothing. A lower level than now starts recording what people visit.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.pihole.api.settings.setPrivacyLevel({ level: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `level` | `number` | Yes | 0 keeps everything, 1 hides domains, 2 hides domains and clients, 3 keeps nothing but totals. A lower level than now starts recording more of what people visit. What was recorded before stays |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `privacylevel` | `number \| string` | Yes | — |
+
+
+
+---
+

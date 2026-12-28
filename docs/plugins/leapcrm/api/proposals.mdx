@@ -1,0 +1,239 @@
+---
+title: "Leap CRM API: Proposals"
+sidebarTitle: "Proposals"
+description: "Leap CRM API reference for Proposals: 2 `leapcrm.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Leap CRM API reference](/plugins/leapcrm/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## list
+
+`proposals.list`
+
+List the proposals with their files. Links to Google Sheets are left out, because they can open without a sign-in: proposals.revealSheetLinks shows them.
+
+**Risk:** `read`
+
+```ts
+await corsair.leapcrm.api.proposals.list({ limit: 20, page: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `job_id` | `number \| string` | No | — |
+| `includes` | `string[]` | No | Related data to add. The reference does not list the names. |
+| `status` | `draft \| sent \| accepted \| rejected \| expired \| all` | No | Filter proposals by status |
+| `customer_id` | `number \| string` | No | Filter proposals by customer ID |
+| `created_by` | `number` | No | Filter proposals by user who created them |
+| `date_from` | `string` | No | Filter proposals from this date (Y-M-D format) |
+| `date_to` | `string` | No | Filter proposals to this date (Y-M-D format) |
+| `amount_min` | `number` | No | Filter proposals with minimum amount |
+| `amount_max` | `number` | No | Filter proposals with maximum amount |
+| `keyword` | `string` | No | Search proposals by title or description |
+| `limit` | `number` | No | How many on a page, up to 100. Leap takes 10 when you leave it out. |
+| `page` | `number` | No | Which page, from 1. |
+| `sort_by` | `id \| created_at \| updated_at \| amount \| status` | No | Field to sort by |
+| `sort_order` | `asc \| desc` | No | Sort order (ascending or descending) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `meta` | `object \| null` | No | — |
+| `status` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | string | null,
+  title?: string | null,
+  job_id?: number | string | null,
+  customer_id?: number | string | null,
+  thumb?: string | null,
+  file_name?: string | null,
+  url?: string | null,
+  file_mime_type?: string | null,
+  file_size?: number | string | null,
+  created_at?: string | {
+    date: string
+  } | null,
+  updated_at?: string | {
+    date: string
+  } | null,
+  note?: string | null,
+  status?: string | null,
+  serial_number?: number | string | null,
+  type?: string | null,
+  worksheet_id?: number | string | null,
+  customer_comment?: JsonValue | null,
+  created_by?: {
+    id?: number | string | null,
+    first_name?: string | null,
+    last_name?: string | null,
+    email?: string | null,
+    company_id?: number | string | null,
+    company?: string | null,
+    admin_privilege?: string | number | boolean | null,
+    group?: {
+      id?: number | string | null,
+      name?: string | null
+    } | null,
+    added_date?: string | null,
+    profile_pic?: string | null,
+    active?: string | number | boolean | null,
+    company_name?: JsonValue | null,
+    color?: string | null,
+    role?: {
+      name?: string | null
+    }[] | null
+  } | null,
+  google_sheet_url?: string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  pagination?: {
+    total?: number | string | null,
+    count?: number | string | null,
+    per_page?: number | string | null,
+    current_page?: number | string | null,
+    total_pages?: number | string | null,
+    links?: JsonValue | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## revealSheetLinks
+
+`proposals.revealSheetLinks`
+
+List the proposals like proposals.list, with the links to their Google Sheets. Whoever has such a link may be able to change the sheet.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.leapcrm.api.proposals.revealSheetLinks({ limit: 20, page: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `job_id` | `number \| string` | No | — |
+| `includes` | `string[]` | No | Related data to add. The reference does not list the names. |
+| `status` | `draft \| sent \| accepted \| rejected \| expired \| all` | No | Filter proposals by status |
+| `customer_id` | `number \| string` | No | Filter proposals by customer ID |
+| `created_by` | `number` | No | Filter proposals by user who created them |
+| `date_from` | `string` | No | Filter proposals from this date (Y-M-D format) |
+| `date_to` | `string` | No | Filter proposals to this date (Y-M-D format) |
+| `amount_min` | `number` | No | Filter proposals with minimum amount |
+| `amount_max` | `number` | No | Filter proposals with maximum amount |
+| `keyword` | `string` | No | Search proposals by title or description |
+| `limit` | `number` | No | How many on a page, up to 100. Leap takes 10 when you leave it out. |
+| `page` | `number` | No | Which page, from 1. |
+| `sort_by` | `id \| created_at \| updated_at \| amount \| status` | No | Field to sort by |
+| `sort_order` | `asc \| desc` | No | Sort order (ascending or descending) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `meta` | `object \| null` | No | — |
+| `status` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | string | null,
+  title?: string | null,
+  job_id?: number | string | null,
+  customer_id?: number | string | null,
+  thumb?: string | null,
+  file_name?: string | null,
+  url?: string | null,
+  file_mime_type?: string | null,
+  file_size?: number | string | null,
+  created_at?: string | {
+    date: string
+  } | null,
+  updated_at?: string | {
+    date: string
+  } | null,
+  note?: string | null,
+  status?: string | null,
+  serial_number?: number | string | null,
+  type?: string | null,
+  worksheet_id?: number | string | null,
+  customer_comment?: JsonValue | null,
+  created_by?: {
+    id?: number | string | null,
+    first_name?: string | null,
+    last_name?: string | null,
+    email?: string | null,
+    company_id?: number | string | null,
+    company?: string | null,
+    admin_privilege?: string | number | boolean | null,
+    group?: {
+      id?: number | string | null,
+      name?: string | null
+    } | null,
+    added_date?: string | null,
+    profile_pic?: string | null,
+    active?: string | number | boolean | null,
+    company_name?: JsonValue | null,
+    color?: string | null,
+    role?: {
+      name?: string | null
+    }[] | null
+  } | null,
+  google_sheet_url?: string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  pagination?: {
+    total?: number | string | null,
+    count?: number | string | null,
+    per_page?: number | string | null,
+    current_page?: number | string | null,
+    total_pages?: number | string | null,
+    links?: JsonValue | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

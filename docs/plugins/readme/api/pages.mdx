@@ -1,0 +1,1050 @@
+---
+title: "ReadMe API: Pages"
+sidebarTitle: "Pages"
+description: "ReadMe API reference for Pages: 5 `readme.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [ReadMe API reference](/plugins/readme/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`pages.create`
+
+Create a page. It is public unless privacy.view is anyone_with_link. On stable or another public version, readers see it at once. On another branch it waits for a merge in ReadMe.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.readme.api.pages.create({
+	branch: '2.0_new-guide',
+	section: 'guides',
+	body: {
+		title: 'Getting started',
+		category: { uri: '/branches/2.0_new-guide/categories/guides/Setup' },
+		content: { body: '# Hello' },
+		privacy: { view: 'anyone_with_link' },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `branch` | `string` | Yes | The branch or version. stable is what readers see by default. |
+| `section` | `string` | Yes | guides, reference, or a section of your own from search.listSections. |
+| `body` | `object` | Yes | — |
+| `prefer` | `handling=strict` | No | Refuse a slug that is taken. Without it ReadMe adds a number to the slug. |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  title: string,
+  category: {
+    uri: string
+  },
+  slug?: string,
+  type?: basic | link | endpoint | webhook | api_config,
+  content?: {
+    body?: string | null,
+    excerpt?: string | null,
+    link?: {
+      url?: string | null,
+      new_tab?: boolean | null
+    },
+    next?: {
+      description?: string | null,
+      pages?: (
+        {
+          type: page,
+          uri: string,
+          title?: string | null
+        } | {
+          type: link,
+          url: string,
+          title: string | null
+        }
+      )[]
+    }
+  },
+  metadata?: {
+    title?: string | null,
+    description?: string | null,
+    keywords?: string | null,
+    image?: {
+      uri: string | null
+    }
+  },
+  parent?: {
+    uri: string | null
+  },
+  privacy?: {
+    view: public | anyone_with_link
+  },
+  state?: current | deprecated,
+  allow_crawlers?: enabled | disabled,
+  appearance?: {
+    icon?: {
+      name: string | null,
+      type: icon | emoji | null
+    },
+    table_of_contents?: default | enabled | disabled
+  },
+  position?: number,
+  api?: {
+    method?: get | put | post | delete | options | head | patch | trace,
+    path?: string,
+    uri?: string | null
+  },
+  connections?: {
+    recipes: {
+      uri: string
+    }[] | null
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data?: {
+    allow_crawlers?: string | null,
+    appearance?: {
+      icon?: {
+        name?: string | null,
+        type?: string | null
+      } | null,
+      table_of_contents?: string | null
+    } | null,
+    category?: {
+      uri?: string | null
+    } | null,
+    content?: {
+      body?: string | null,
+      excerpt?: string | null,
+      link?: {
+        url?: string | null,
+        new_tab?: boolean | null
+      } | null,
+      next?: {
+        description?: string | null,
+        pages?: (
+          {
+            slug?: string | null,
+            title?: string | null,
+            type?: string | null
+          } | {
+            uri?: JsonValue | null,
+            title?: string | null,
+            type?: string | null
+          } | {
+            title?: string | null,
+            type?: string | null,
+            url?: string | null
+          }
+        )[] | null
+      } | null
+    } | null,
+    metadata?: {
+      description?: string | null,
+      image?: {
+        uri?: string | null,
+        url?: string | null
+      } | null,
+      keywords?: string | null,
+      title?: string | null,
+      x_import?: string | null
+    } | null,
+    parent?: {
+      uri?: string | null
+    } | null,
+    privacy?: {
+      view?: string | null
+    } | null,
+    slug?: string | null,
+    state?: string | null,
+    title?: string | null,
+    type?: string | null,
+    api_config?: string | null,
+    api?: {
+      method?: string | null,
+      path?: string | null,
+      schema?: JsonValue | null,
+      stats?: {
+        additional_properties?: boolean | null,
+        callbacks?: boolean | null,
+        common_parameters?: boolean | null,
+        discriminators?: boolean | null,
+        links?: boolean | null,
+        polymorphism?: boolean | null,
+        references?: boolean | null,
+        server_variables?: boolean | null,
+        style?: boolean | null,
+        webhooks?: boolean | null,
+        xml_requests?: boolean | null,
+        xml_responses?: boolean | null,
+        xml_schemas?: boolean | null
+      } | null,
+      source?: string | null,
+      uri?: string | null,
+      validation?: {
+        status?: string | null,
+        reason?: string | null
+      } | null,
+      asyncapi?: JsonValue | null
+    } | null,
+    connections?: {
+      recipes?: {
+        uri?: string | null,
+        title?: string | null,
+        slug?: string | null,
+        appearance?: {
+          background_color?: string | null,
+          emoji?: string | null
+        } | null
+      }[] | null
+    } | null,
+    href?: {
+      dash?: string | null,
+      hub?: string | null,
+      github_url?: string | null
+    } | null,
+    links?: {
+      project?: string | null
+    } | null,
+    processing_status?: {
+      operation?: string | null,
+      source?: string | null,
+      status?: string | null,
+      has_older_translation?: boolean | null
+    } | null,
+    project?: {
+      name?: string | null,
+      subdomain?: string | null,
+      uri?: string | null
+    } | null,
+    renderable?: {
+      status?: boolean | null,
+      error?: string | null,
+      message?: string | null
+    } | null,
+    updated_at?: string | null,
+    uri?: string | null
+  } | null,
+  kind?: string | null
+} | {
+  data?: {
+    allow_crawlers?: string | null,
+    appearance?: {
+      icon?: {
+        name?: string | null,
+        type?: string | null
+      } | null,
+      table_of_contents?: string | null
+    } | null,
+    category?: {
+      uri?: string | null
+    } | null,
+    content?: {
+      body?: string | null,
+      excerpt?: string | null,
+      link?: {
+        url?: string | null,
+        new_tab?: boolean | null
+      } | null,
+      next?: {
+        description?: string | null,
+        pages?: (
+          {
+            slug?: string | null,
+            title?: string | null,
+            type?: string | null
+          } | {
+            uri?: JsonValue | null,
+            title?: string | null,
+            type?: string | null
+          } | {
+            title?: string | null,
+            type?: string | null,
+            url?: string | null
+          }
+        )[] | null
+      } | null
+    } | null,
+    metadata?: {
+      description?: string | null,
+      image?: {
+        uri?: string | null,
+        url?: string | null
+      } | null,
+      keywords?: string | null,
+      title?: string | null,
+      x_import?: string | null
+    } | null,
+    parent?: {
+      uri?: string | null
+    } | null,
+    privacy?: {
+      view?: string | null
+    } | null,
+    slug?: string | null,
+    state?: string | null,
+    title?: string | null,
+    type?: string | null,
+    href?: {
+      dash?: string | null,
+      hub?: string | null,
+      github_url?: string | null
+    } | null,
+    links?: {
+      project?: string | null
+    } | null,
+    processing_status?: {
+      operation?: string | null,
+      source?: string | null,
+      status?: string | null,
+      has_older_translation?: boolean | null
+    } | null,
+    project?: {
+      name?: string | null,
+      subdomain?: string | null,
+      uri?: string | null
+    } | null,
+    renderable?: {
+      status?: boolean | null,
+      error?: string | null,
+      message?: string | null
+    } | null,
+    updated_at?: string | null,
+    uri?: string | null
+  } | null,
+  kind?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## delete
+
+`pages.delete`
+
+Delete a page from a branch. On stable or another public version, readers see it at once. It cannot be undone.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.readme.api.pages.delete({ branch: '2.0_new-guide', section: 'guides', slug: 'getting-started' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `branch` | `string` | Yes | The branch or version. stable is what readers see by default. |
+| `section` | `string` | Yes | guides, reference, or a section of your own from search.listSections. |
+| `slug` | `number \| string` | Yes | A URL-safe representation of the resource. |
+| `cleanup_definition` | `boolean` | No | On a reference page: also take its endpoint out of the API definition when no other page shows it. |
+
+
+
+**Output:** `null`
+
+
+---
+
+## get
+
+`pages.get`
+
+Read a page with its Markdown text and settings. On a reference page the part of the API definition for its endpoint is in api.schema.
+
+**Risk:** `read`
+
+```ts
+await corsair.readme.api.pages.get({ branch: '2.0_new-guide', section: 'guides', slug: 'getting-started' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `branch` | `string` | Yes | The branch or version. stable is what readers see by default. |
+| `section` | `string` | Yes | guides, reference, or a section of your own from search.listSections. |
+| `slug` | `number \| string` | Yes | A URL-safe representation of the resource. |
+| `expand_reusable_content` | `boolean` | No | Replace reusable content tags in the page body with the content they point to. Defaults to `false`, which returns the tags as written. On a reference page, `true` always returns a reduced API definition and ignores `reduce`. |
+| `reduce` | `boolean` | No | Reduce the attached API definition to the current operation and its dependencies on reference pages. Defaults to `true`. Editors and above can set this to `false` to request the full definition. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data?: {
+    allow_crawlers?: string | null,
+    appearance?: {
+      icon?: {
+        name?: string | null,
+        type?: string | null
+      } | null,
+      table_of_contents?: string | null
+    } | null,
+    category?: {
+      uri?: string | null
+    } | null,
+    content?: {
+      body?: string | null,
+      excerpt?: string | null,
+      link?: {
+        url?: string | null,
+        new_tab?: boolean | null
+      } | null,
+      next?: {
+        description?: string | null,
+        pages?: (
+          {
+            slug?: string | null,
+            title?: string | null,
+            type?: string | null
+          } | {
+            uri?: JsonValue | null,
+            title?: string | null,
+            type?: string | null
+          } | {
+            title?: string | null,
+            type?: string | null,
+            url?: string | null
+          }
+        )[] | null
+      } | null
+    } | null,
+    metadata?: {
+      description?: string | null,
+      image?: {
+        uri?: string | null,
+        url?: string | null
+      } | null,
+      keywords?: string | null,
+      title?: string | null,
+      x_import?: string | null
+    } | null,
+    parent?: {
+      uri?: string | null
+    } | null,
+    privacy?: {
+      view?: string | null
+    } | null,
+    slug?: string | null,
+    state?: string | null,
+    title?: string | null,
+    type?: string | null,
+    api_config?: string | null,
+    api?: {
+      method?: string | null,
+      path?: string | null,
+      schema?: JsonValue | null,
+      stats?: {
+        additional_properties?: boolean | null,
+        callbacks?: boolean | null,
+        common_parameters?: boolean | null,
+        discriminators?: boolean | null,
+        links?: boolean | null,
+        polymorphism?: boolean | null,
+        references?: boolean | null,
+        server_variables?: boolean | null,
+        style?: boolean | null,
+        webhooks?: boolean | null,
+        xml_requests?: boolean | null,
+        xml_responses?: boolean | null,
+        xml_schemas?: boolean | null
+      } | null,
+      source?: string | null,
+      uri?: string | null,
+      validation?: {
+        status?: string | null,
+        reason?: string | null
+      } | null,
+      asyncapi?: JsonValue | null
+    } | null,
+    connections?: {
+      recipes?: {
+        uri?: string | null,
+        title?: string | null,
+        slug?: string | null,
+        appearance?: {
+          background_color?: string | null,
+          emoji?: string | null
+        } | null
+      }[] | null
+    } | null,
+    href?: {
+      dash?: string | null,
+      hub?: string | null,
+      github_url?: string | null
+    } | null,
+    links?: {
+      project?: string | null
+    } | null,
+    processing_status?: {
+      operation?: string | null,
+      source?: string | null,
+      status?: string | null,
+      has_older_translation?: boolean | null
+    } | null,
+    project?: {
+      name?: string | null,
+      subdomain?: string | null,
+      uri?: string | null
+    } | null,
+    renderable?: {
+      status?: boolean | null,
+      error?: string | null,
+      message?: string | null
+    } | null,
+    updated_at?: string | null,
+    uri?: string | null
+  } | null,
+  kind?: string | null
+} | {
+  data?: {
+    allow_crawlers?: string | null,
+    appearance?: {
+      icon?: {
+        name?: string | null,
+        type?: string | null
+      } | null,
+      table_of_contents?: string | null
+    } | null,
+    category?: {
+      uri?: string | null
+    } | null,
+    content?: {
+      body?: string | null,
+      excerpt?: string | null,
+      link?: {
+        url?: string | null,
+        new_tab?: boolean | null
+      } | null,
+      next?: {
+        description?: string | null,
+        pages?: (
+          {
+            slug?: string | null,
+            title?: string | null,
+            type?: string | null
+          } | {
+            uri?: JsonValue | null,
+            title?: string | null,
+            type?: string | null
+          } | {
+            title?: string | null,
+            type?: string | null,
+            url?: string | null
+          }
+        )[] | null
+      } | null
+    } | null,
+    metadata?: {
+      description?: string | null,
+      image?: {
+        uri?: string | null,
+        url?: string | null
+      } | null,
+      keywords?: string | null,
+      title?: string | null,
+      x_import?: string | null
+    } | null,
+    parent?: {
+      uri?: string | null
+    } | null,
+    privacy?: {
+      view?: string | null
+    } | null,
+    slug?: string | null,
+    state?: string | null,
+    title?: string | null,
+    type?: string | null,
+    href?: {
+      dash?: string | null,
+      hub?: string | null,
+      github_url?: string | null
+    } | null,
+    links?: {
+      project?: string | null
+    } | null,
+    processing_status?: {
+      operation?: string | null,
+      source?: string | null,
+      status?: string | null,
+      has_older_translation?: boolean | null
+    } | null,
+    project?: {
+      name?: string | null,
+      subdomain?: string | null,
+      uri?: string | null
+    } | null,
+    renderable?: {
+      status?: boolean | null,
+      error?: string | null,
+      message?: string | null
+    } | null,
+    updated_at?: string | null,
+    uri?: string | null
+  } | null,
+  kind?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listCustomBlocks
+
+`pages.listCustomBlocks`
+
+List the custom blocks a page uses. Go on with page while paging.next is set.
+
+**Risk:** `read`
+
+```ts
+await corsair.readme.api.pages.listCustomBlocks({
+	branch: '2.0_new-guide',
+	section: 'guides',
+	slug: 'getting-started',
+	page: 1,
+	per_page: 20,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `branch` | `string` | Yes | The branch or version. stable is what readers see by default. |
+| `section` | `string` | Yes | guides, reference, or a section of your own from search.listSections. |
+| `slug` | `number \| string` | Yes | A URL-safe representation of the resource. |
+| `page` | `number` | No | From 1. |
+| `per_page` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `total` | `number \| string \| null` | No | — |
+| `page` | `number \| string \| null` | No | — |
+| `per_page` | `number \| string \| null` | No | — |
+| `paging` | `object \| null` | No | — |
+| `data` | `object[]` | Yes | — |
+| `storage` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="paging full type">
+
+```text
+{
+  next?: string | null,
+  previous?: string | null,
+  first?: string | null,
+  last?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  name?: string | null,
+  source?: string | null,
+  type?: string | null,
+  project?: string | null,
+  links?: {
+    project?: string | null
+  } | null,
+  tag?: string | null,
+  updated_at?: string | null,
+  usage?: {
+    page_count?: number | string | null,
+    project_count?: number | string | null
+  } | null,
+  processing_status?: {
+    operation?: string | null,
+    source?: string | null,
+    status?: string | null,
+    has_older_translation?: boolean | null
+  } | null,
+  renderable?: {
+    status?: boolean | null,
+    error?: string | null,
+    message?: string | null
+  } | null,
+  uri?: string | null,
+  branch?: {
+    uri?: string | null,
+    name?: string | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`pages.update`
+
+Change a page. Fields you leave out stay. A new slug changes its address. A new privacy.view can publish or hide all pages below it as well: should_cascade_visibility decides, and with true pages_below has to be their number. A wrong number changes nothing and tells you the right one. On stable or another public version, readers see it at once.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.readme.api.pages.update({
+	branch: '2.0_new-guide',
+	section: 'guides',
+	slug: 'getting-started',
+	body: {
+		content: { body: '# Hello again' },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `branch` | `string` | Yes | The branch or version. stable is what readers see by default. |
+| `section` | `string` | Yes | guides, reference, or a section of your own from search.listSections. |
+| `slug` | `number \| string` | Yes | A URL-safe representation of the resource. |
+| `body` | `object` | Yes | — |
+| `prefer` | `handling=strict` | No | Refuse a slug that is taken. Without it ReadMe adds a number to the slug. |
+| `pages_below` | `number` | No | How many pages below this one change with it. Needed when should_cascade_visibility is true. |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  title?: string,
+  category?: {
+    uri: string
+  },
+  slug?: string,
+  type?: basic | link | endpoint | webhook | api_config,
+  content?: {
+    body?: string | null,
+    excerpt?: string | null,
+    link?: {
+      url?: string | null,
+      new_tab?: boolean | null
+    },
+    next?: {
+      description?: string | null,
+      pages?: (
+        {
+          type: page,
+          uri: string,
+          title?: string | null
+        } | {
+          type: link,
+          url: string,
+          title: string | null
+        }
+      )[]
+    }
+  },
+  metadata?: {
+    title?: string | null,
+    description?: string | null,
+    keywords?: string | null,
+    image?: {
+      uri: string | null
+    }
+  },
+  parent?: {
+    uri: string | null
+  },
+  privacy?: {
+    view: public | anyone_with_link
+  },
+  state?: current | deprecated,
+  allow_crawlers?: enabled | disabled,
+  appearance?: {
+    icon?: {
+      name: string | null,
+      type: icon | emoji | null
+    },
+    table_of_contents?: default | enabled | disabled
+  },
+  position?: number,
+  api?: {
+    method?: get | put | post | delete | options | head | patch | trace,
+    path?: string,
+    uri?: string | null
+  },
+  connections?: {
+    recipes: {
+      uri: string
+    }[] | null
+  },
+  should_redirect?: boolean,
+  should_cascade_visibility?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object \| null`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data?: {
+    allow_crawlers?: string | null,
+    appearance?: {
+      icon?: {
+        name?: string | null,
+        type?: string | null
+      } | null,
+      table_of_contents?: string | null
+    } | null,
+    category?: {
+      uri?: string | null
+    } | null,
+    content?: {
+      body?: string | null,
+      excerpt?: string | null,
+      link?: {
+        url?: string | null,
+        new_tab?: boolean | null
+      } | null,
+      next?: {
+        description?: string | null,
+        pages?: (
+          {
+            slug?: string | null,
+            title?: string | null,
+            type?: string | null
+          } | {
+            uri?: JsonValue | null,
+            title?: string | null,
+            type?: string | null
+          } | {
+            title?: string | null,
+            type?: string | null,
+            url?: string | null
+          }
+        )[] | null
+      } | null
+    } | null,
+    metadata?: {
+      description?: string | null,
+      image?: {
+        uri?: string | null,
+        url?: string | null
+      } | null,
+      keywords?: string | null,
+      title?: string | null,
+      x_import?: string | null
+    } | null,
+    parent?: {
+      uri?: string | null
+    } | null,
+    privacy?: {
+      view?: string | null
+    } | null,
+    slug?: string | null,
+    state?: string | null,
+    title?: string | null,
+    type?: string | null,
+    api_config?: string | null,
+    api?: {
+      method?: string | null,
+      path?: string | null,
+      schema?: JsonValue | null,
+      stats?: {
+        additional_properties?: boolean | null,
+        callbacks?: boolean | null,
+        common_parameters?: boolean | null,
+        discriminators?: boolean | null,
+        links?: boolean | null,
+        polymorphism?: boolean | null,
+        references?: boolean | null,
+        server_variables?: boolean | null,
+        style?: boolean | null,
+        webhooks?: boolean | null,
+        xml_requests?: boolean | null,
+        xml_responses?: boolean | null,
+        xml_schemas?: boolean | null
+      } | null,
+      source?: string | null,
+      uri?: string | null,
+      validation?: {
+        status?: string | null,
+        reason?: string | null
+      } | null,
+      asyncapi?: JsonValue | null
+    } | null,
+    connections?: {
+      recipes?: {
+        uri?: string | null,
+        title?: string | null,
+        slug?: string | null,
+        appearance?: {
+          background_color?: string | null,
+          emoji?: string | null
+        } | null
+      }[] | null
+    } | null,
+    href?: {
+      dash?: string | null,
+      hub?: string | null,
+      github_url?: string | null
+    } | null,
+    links?: {
+      project?: string | null
+    } | null,
+    processing_status?: {
+      operation?: string | null,
+      source?: string | null,
+      status?: string | null,
+      has_older_translation?: boolean | null
+    } | null,
+    project?: {
+      name?: string | null,
+      subdomain?: string | null,
+      uri?: string | null
+    } | null,
+    renderable?: {
+      status?: boolean | null,
+      error?: string | null,
+      message?: string | null
+    } | null,
+    updated_at?: string | null,
+    uri?: string | null
+  } | null,
+  kind?: string | null
+} | {
+  data?: {
+    allow_crawlers?: string | null,
+    appearance?: {
+      icon?: {
+        name?: string | null,
+        type?: string | null
+      } | null,
+      table_of_contents?: string | null
+    } | null,
+    category?: {
+      uri?: string | null
+    } | null,
+    content?: {
+      body?: string | null,
+      excerpt?: string | null,
+      link?: {
+        url?: string | null,
+        new_tab?: boolean | null
+      } | null,
+      next?: {
+        description?: string | null,
+        pages?: (
+          {
+            slug?: string | null,
+            title?: string | null,
+            type?: string | null
+          } | {
+            uri?: JsonValue | null,
+            title?: string | null,
+            type?: string | null
+          } | {
+            title?: string | null,
+            type?: string | null,
+            url?: string | null
+          }
+        )[] | null
+      } | null
+    } | null,
+    metadata?: {
+      description?: string | null,
+      image?: {
+        uri?: string | null,
+        url?: string | null
+      } | null,
+      keywords?: string | null,
+      title?: string | null,
+      x_import?: string | null
+    } | null,
+    parent?: {
+      uri?: string | null
+    } | null,
+    privacy?: {
+      view?: string | null
+    } | null,
+    slug?: string | null,
+    state?: string | null,
+    title?: string | null,
+    type?: string | null,
+    href?: {
+      dash?: string | null,
+      hub?: string | null,
+      github_url?: string | null
+    } | null,
+    links?: {
+      project?: string | null
+    } | null,
+    processing_status?: {
+      operation?: string | null,
+      source?: string | null,
+      status?: string | null,
+      has_older_translation?: boolean | null
+    } | null,
+    project?: {
+      name?: string | null,
+      subdomain?: string | null,
+      uri?: string | null
+    } | null,
+    renderable?: {
+      status?: boolean | null,
+      error?: string | null,
+      message?: string | null
+    } | null,
+    updated_at?: string | null,
+    uri?: string | null
+  } | null,
+  kind?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

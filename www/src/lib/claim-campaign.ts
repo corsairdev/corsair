@@ -1,8 +1,7 @@
 // The campaign tags a visitor arrived with (?utm_source=... on a video's or a
 // post's link), ported from lug.dev (hub apps/lug/src/lib/campaign.ts). Hub
 // records them at sign-up from its login URL, so the hand-off link carries
-// them, like ph_did. The /start flow rewrites its own query as it moves between
-// steps, so the tags are saved before any script can touch the URL
+// them, like ph_did. The tags are saved before any script can touch the URL
 // (CAMPAIGN_INIT runs inline, before hydration) and read back at the click.
 
 export const CAMPAIGN_KEYS = [
@@ -102,13 +101,15 @@ export function campaignParams(campaign: Campaign | undefined): string {
 
 /**
  * A hub sign-in link with the visit's tags added, so the sign-up credits the
- * campaign. A link that already carries tags keeps its own; every other link,
+ * campaign. So is a link to our own /start, which redirects to that sign-in and
+ * sees only the link's query. A link that already carries tags keeps its own; every other link,
  * and the link's own query, is left as it is.
  */
 export function withCampaign(
 	href: string,
 	hubs: readonly string[],
 	campaign: Campaign,
+	sites: readonly string[] = [],
 ): string {
 	let url: URL;
 	try {
@@ -116,11 +117,12 @@ export function withCampaign(
 	} catch {
 		return href;
 	}
-	if (
-		url.pathname !== '/login' ||
-		!hubs.some((hub) => new URL(hub).origin === url.origin) ||
-		CAMPAIGN_KEYS.some((key) => url.searchParams.has(key))
-	) {
+	const on = (origins: readonly string[]) =>
+		origins.some((origin) => new URL(origin).origin === url.origin);
+	const signsUp =
+		(url.pathname === '/login' && on(hubs)) ||
+		(url.pathname === '/start' && on(sites));
+	if (!signsUp || CAMPAIGN_KEYS.some((key) => url.searchParams.has(key))) {
 		return href;
 	}
 	const tags = campaignParams(campaign);
@@ -131,8 +133,7 @@ export function withCampaign(
 	return `${path}${url.search ? '&' : '?'}${tags.slice(1)}${rest}`;
 }
 
-// The tags this page opened with, read when the module loads: before the
-// /start steps rewrite the URL.
+// The tags this page opened with, read when the module loads.
 const LANDING: Campaign =
 	typeof window === 'undefined' ? {} : campaignFrom(window.location.search);
 
@@ -156,15 +157,18 @@ export const CAMPAIGN_INIT =
 
 /**
  * Adds the visit's tags to hub sign-in links as they are followed, opened in a
- * new tab or copied, so every Sign in and Connect button credits the campaign
- * the way /start's hand-off does.
+ * new tab or copied, so every Sign in and Connect button credits the campaign.
  */
 export function installCampaignLinks(hubs: readonly string[]): void {
 	const tag = (event: Event) => {
 		const link =
 			event.target instanceof Element ? event.target.closest('a[href]') : null;
 		if (!(link instanceof HTMLAnchorElement)) return;
-		const next = withCampaign(link.href, hubs, currentCampaign());
+		// Posts link to corsair.dev/start in full; a preview has its own origin.
+		const next = withCampaign(link.href, hubs, currentCampaign(), [
+			'https://corsair.dev',
+			window.location.origin,
+		]);
 		if (next !== link.href) link.href = next;
 	};
 	for (const type of ['click', 'auxclick', 'contextmenu']) {

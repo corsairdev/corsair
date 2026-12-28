@@ -1,0 +1,647 @@
+---
+title: "Youform API reference"
+sidebarTitle: "API"
+description: "API reference for the Youform plugin in Corsair: every `youform.api.*` operation with its input and output types, taken from the plugin's Zod schemas."
+---
+
+<Info>
+**New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## Account
+
+### get
+
+`account.get`
+
+Get the name and email of the account this token belongs to.
+
+**Risk:** `read`
+
+```ts
+await corsair.youform.api.account.get({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string | number,
+  first_name?: string | number | null,
+  last_name?: string | number | null,
+  email?: string | number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Blocks
+
+### delete
+
+`blocks.delete`
+
+Delete a question or other block from the draft of a form. Look first whether submissions hold answers to it: Youform does not say what happens to those.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.youform.api.blocks.delete({ form_slug: 'kyir3qrg', block_id: 'f4bafced-1dea-43d2-a653-20b472f34300' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `form_slug` | `string \| number` | Yes | The code in the link of the form, such as kyir3qrg: slug in forms.list. The number in id does not work. |
+| `block_id` | `string \| number` | Yes | The id of a block in draft_fields, from forms.get. |
+
+
+
+**Output:** `object \| null`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  success: true
+} | {
+  data: {
+    id: string | number
+  }
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### duplicate
+
+`blocks.duplicate`
+
+Copy a question or other block in the draft of a form. People see it after forms.publish.
+
+**Risk:** `write`
+
+```ts
+await corsair.youform.api.blocks.duplicate({ form_slug: 'kyir3qrg', block_id: 'f4bafced-1dea-43d2-a653-20b472f34300' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `form_slug` | `string \| number` | Yes | The code in the link of the form, such as kyir3qrg: slug in forms.list. The number in id does not work. |
+| `block_id` | `string \| number` | Yes | The id of a block in draft_fields, from forms.get. |
+
+
+
+**Output:** `object \| null`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  success: true
+} | {
+  data: {
+    id: string | number
+  }
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## Forms
+
+### get
+
+`forms.get`
+
+Get one form with its questions. draft_fields is what you are editing, and fields is what people see, or null for a form that was never published.
+
+**Risk:** `read`
+
+```ts
+await corsair.youform.api.forms.get({ form_slug: 'kyir3qrg' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `form_slug` | `string \| number` | Yes | The code in the link of the form, such as kyir3qrg: slug in forms.list. The number in id does not work. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string | number,
+  slug: string,
+  name?: string | number | null,
+  description?: string | number | null,
+  custom_url?: string | number | null,
+  closed?: JsonValue | null,
+  default_language?: string | number | null,
+  submissions_count?: number | string | null,
+  hidden_fields?: JsonValue | null,
+  settings?: JsonValue | null,
+  created_at?: string | number | null,
+  updated_at?: string | number | null,
+  fields?: {
+    blocks?: {
+      id: string | number,
+      type: string | number,
+      title?: string | number | null,
+      question?: string | number | null,
+      description?: string | number | null,
+      position?: number | string | null,
+      required?: boolean | number | string | null,
+      options?: JsonValue | null
+    }[] | Record<string, {
+      id: string | number,
+      type: string | number,
+      title?: string | number | null,
+      question?: string | number | null,
+      description?: string | number | null,
+      position?: number | string | null,
+      required?: boolean | number | string | null,
+      options?: JsonValue | null
+    }> | null
+  } | null,
+  draft_fields?: {
+    blocks?: {
+      id: string | number,
+      type: string | number,
+      title?: string | number | null,
+      question?: string | number | null,
+      description?: string | number | null,
+      position?: number | string | null,
+      required?: boolean | number | string | null,
+      options?: JsonValue | null
+    }[] | Record<string, {
+      id: string | number,
+      type: string | number,
+      title?: string | number | null,
+      question?: string | number | null,
+      description?: string | number | null,
+      position?: number | string | null,
+      required?: boolean | number | string | null,
+      options?: JsonValue | null
+    }> | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### list
+
+`forms.list`
+
+List the forms in your workspaces, newest first, 100 on a page. Questions are left out here: forms.get shows them.
+
+**Risk:** `read`
+
+```ts
+await corsair.youform.api.forms.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | Page number, from 1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  current_page: number | string,
+  data: {
+    id: string | number,
+    slug: string,
+    name?: string | number | null,
+    description?: string | number | null,
+    custom_url?: string | number | null,
+    closed?: JsonValue | null,
+    default_language?: string | number | null,
+    submissions_count?: number | string | null,
+    hidden_fields?: JsonValue | null,
+    settings?: JsonValue | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null
+  }[],
+  per_page?: number | string | null,
+  last_page?: number | string | null,
+  total?: number | string | null,
+  next_page_url?: string | number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### publish
+
+`forms.publish`
+
+Publish the draft of a form. From then on everyone with the link sees and fills in this version.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.youform.api.forms.publish({ form_slug: 'kyir3qrg' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `form_slug` | `string \| number` | Yes | The code in the link of the form, such as kyir3qrg: slug in forms.list. The number in id does not work. |
+
+
+
+**Output:** `object \| null`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  success: true
+} | {
+  data: {
+    id: string | number
+  }
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### rename
+
+`forms.rename`
+
+Give a form another name.
+
+**Risk:** `write`
+
+```ts
+await corsair.youform.api.forms.rename({ form_slug: 'kyir3qrg', name: 'Customer feedback' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `form_slug` | `string \| number` | Yes | The code in the link of the form, such as kyir3qrg: slug in forms.list. The number in id does not work. |
+| `name` | `string` | Yes | New name of the form. |
+
+
+
+**Output:** `object \| null`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  success: true
+} | {
+  data: {
+    id: string | number
+  }
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### revertDraft
+
+`forms.revertDraft`
+
+Throw away the changes in the draft of a form and go back to the last published version.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.youform.api.forms.revertDraft({ form_slug: 'kyir3qrg' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `form_slug` | `string \| number` | Yes | The code in the link of the form, such as kyir3qrg: slug in forms.list. The number in id does not work. |
+
+
+
+**Output:** `object \| null`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  success: true
+} | {
+  data: {
+    id: string | number
+  }
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## Submissions
+
+### getLatest
+
+`submissions.getLatest`
+
+Get the most recent submission with its questions, in the shape webhooks use. It can be a partial one. data is an empty list when there is none.
+
+**Risk:** `read`
+
+```ts
+await corsair.youform.api.submissions.getLatest({ form_slug: 'kyir3qrg' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `form_slug` | `string \| number` | Yes | The code in the link of the form, such as kyir3qrg: slug in forms.list. The number in id does not work. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `JsonValue[] \| object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+JsonValue[] | {
+  submission_id: string | number,
+  form_id?: string | number | null,
+  form_name?: string | number | null,
+  started_at?: string | number | null,
+  completed_at?: string | number | null,
+  fields?: {
+    id: string | number,
+    question?: string | number | null,
+    type?: string | number | null,
+    answer?: JsonValue | null,
+    answer_id?: JsonValue | null,
+    position?: number | string | null
+  }[] | null,
+  answers?: JsonValue | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### list
+
+`submissions.list`
+
+List the submissions of a form, oldest first unless you sort them. Each answer stands under the id of its question.
+
+**Risk:** `read`
+
+```ts
+await corsair.youform.api.submissions.list({ form_slug: 'kyir3qrg' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `form_slug` | `string \| number` | Yes | The code in the link of the form, such as kyir3qrg: slug in forms.list. The number in id does not work. |
+| `is_complete` | `boolean` | No | true for finished submissions, false for partial ones. Only for Pro plans and higher: on a lower plan leave it out, and only finished ones come back. |
+| `sort_by` | `created_at \| completed_at \| id` | No | What to sort by. Left out, Youform uses id. |
+| `sort_by_order` | `asc \| desc` | No | desc for the newest first. Left out, Youform uses asc. |
+| `per_page` | `number` | No | Submissions per page, up to 100. Left out, Youform uses 20. |
+| `page` | `number` | No | Page number, from 1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  current_page: number | string,
+  data: {
+    id: string | number,
+    uid?: string | number | null,
+    form_id?: string | number | null,
+    data: JsonValue,
+    is_complete?: boolean | number | string | null,
+    completed_at?: string | number | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null,
+    refill_link_enabled?: boolean | number | string | null
+  }[],
+  per_page?: number | string | null,
+  last_page?: number | string | null,
+  total?: number | string | null,
+  next_page_url?: string | number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### setRefillLink
+
+`submissions.setRefillLink`
+
+Turn the refill link of a submission on or off. With it on, whoever has the link sees the answers that were given and can send them again. Youform answers with a message, not with the link: that is the address of the form followed by ?submission= and the uid of the submission from submissions.list. Needs a Pro plan.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.youform.api.submissions.setRefillLink({ id: 761506, enable: true });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | The number in id of a submission, from submissions.list. |
+| `enable` | `boolean` | Yes | true turns the link on, false turns it off. |
+
+
+
+**Output:** `object \| null`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  success: true
+} | {
+  data: {
+    id: string | number
+  }
+} | null | {
+  message: string
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## Webhooks
+
+### create
+
+`webhooks.create`
+
+Send each new submission of a form, with all answers, to an address. Youform sends a test at once, with the answers of the newest submission or made-up ones, and it looks like a new submission. It switches the webhook off when the address does not answer with a 2xx. Keep the id in the reply: no call lists webhooks. If the answer is lost, look in the Integrations page of the form.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.youform.api.webhooks.create({ form_id: 'kyir3qrg', webhook_url: 'https://example.com/hooks/youform', signing_secret: 'use-a-long-random-text' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `form_id` | `string \| number` | Yes | The code in the link of the form: slug in forms.list. |
+| `webhook_url` | `string` | Yes | Public https address that takes the submissions. |
+| `signing_secret` | `string` | No | A secret of your own. Youform signs each delivery with it, in the Signature header. Without it nothing is signed, and Corsair takes no events from this webhook. Corsair keeps one secret per account, so give the same one for every form. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string | number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### delete
+
+`webhooks.delete`
+
+Delete a webhook. Its address gets no more submissions.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.youform.api.webhooks.delete({ id: 761506 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | The id webhooks.create gave. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | — |
+
+
+
+---
+

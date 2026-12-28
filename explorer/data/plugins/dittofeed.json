@@ -1,0 +1,3555 @@
+{
+  "id": "dittofeed",
+  "displayName": "Dittofeed",
+  "description": "Run customer messaging on your own Dittofeed server: users and events, segments, journeys, templates and broadcasts.",
+  "npmPackageName": "@corsair-dev/dittofeed",
+  "authTypes": ["api_key"],
+  "recommendedAuth": "api_key",
+  "counts": {
+    "api": 70,
+    "webhooks": 0,
+    "db": 0
+  },
+  "category": "marketing",
+  "auth": [
+    {
+      "authType": "api_key",
+      "integrationFields": [],
+      "accountFields": [
+        "api_key",
+        "webhook_signature",
+        "base_url",
+        "workspace_id"
+      ]
+    }
+  ],
+  "connect": {
+    "fields": {
+      "base_url": {
+        "required": true,
+        "label": "Server address",
+        "placeholder": "https://dittofeed.example.org"
+      },
+      "workspace_id": {
+        "required": true,
+        "label": "Workspace id",
+        "placeholder": "From Settings > Admin API Keys"
+      },
+      "api_key": {
+        "required": true,
+        "label": "Admin API key",
+        "placeholder": "From Settings > Admin API Keys"
+      }
+    },
+    "check": {
+      "op": "userProperties.list"
+    }
+  },
+  "api": [
+    {
+      "path": "dittofeed.api.analysis.getChart",
+      "shortPath": "analysis.getChart",
+      "description": "Count messages over time.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "startDate",
+            "optional": false,
+            "type": "string",
+            "description": "From this time."
+          },
+          {
+            "key": "endDate",
+            "optional": false,
+            "type": "string",
+            "description": "Until this time."
+          },
+          {
+            "key": "granularity",
+            "optional": true,
+            "type": "auto | 30second | 1minute | 5minutes | 10minutes | 30minutes | 1hour | 6hours | 12hours | 1day | 7days | 30days",
+            "description": "auto without it."
+          },
+          {
+            "key": "groupBy",
+            "optional": true,
+            "type": "journey | broadcast | messageTemplate | channel | provider | messageState"
+          },
+          {
+            "key": "filters",
+            "optional": true,
+            "type": "{ journeyIds?: (string | number)[], broadcastIds?: (string | number)[], templateIds?: (string | number)[], userIds?: (string | number)[], providers?: string[], messageStates?: string[], channels?: (Email | MobilePush | Sms | Webhook)[] }",
+            "description": "Only messages that match all of these."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ timestamp?: string | number | null, count?: number | string | null, groupKey?: string | number | null, groupLabel?: string | number | null }[]"
+          },
+          {
+            "key": "granularity",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "dittofeed.api.analysis.getJourneyStats",
+      "shortPath": "analysis.getJourneyStats",
+      "description": "Count what happened at each step of a journey in a period.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "journeyId",
+            "optional": false,
+            "type": "string | number",
+            "description": "Id of the journey, from journeys.list."
+          },
+          {
+            "key": "startDate",
+            "optional": false,
+            "type": "string",
+            "description": "From this time."
+          },
+          {
+            "key": "endDate",
+            "optional": false,
+            "type": "string",
+            "description": "Until this time."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "nodeStats",
+            "optional": false,
+            "type": "Record<string, Record<string, JsonValue>>"
+          }
+        ]
+      }
+    },
+    {
+      "path": "dittofeed.api.analysis.getSummary",
+      "shortPath": "analysis.getSummary",
+      "description": "Count messages that were sent, delivered, opened, clicked and bounced.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "startDate",
+            "optional": false,
+            "type": "string",
+            "description": "From this time."
+          },
+          {
+            "key": "endDate",
+            "optional": false,
+            "type": "string",
+            "description": "Until this time."
+          },
+          {
+            "key": "filters",
+            "optional": true,
+            "type": "{ journeyIds?: (string | number)[], broadcastIds?: (string | number)[], templateIds?: (string | number)[], userIds?: (string | number)[], providers?: string[], messageStates?: string[], channel?: Email | MobilePush | Sms | Webhook }",
+            "description": "Only messages that match all of these."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "summary",
+            "optional": false,
+            "type": "{ deliveries?: number | string | null, sent?: number | string | null, opens?: number | string | null, clicks?: number | string | null, bounces?: number | string | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "dittofeed.api.broadcasts.archive",
+      "shortPath": "broadcasts.archive",
+      "description": "Hide a broadcast from the dashboard, or bring it back. This does not stop it.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "broadcastId",
+            "optional": false,
+            "type": "string | number",
+            "description": "Id of the broadcast, from broadcasts.list."
+          },
+          {
+            "key": "archived",
+            "optional": false,
+            "type": "boolean"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "message",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      }
+    },
+    {
+      "path": "dittofeed.api.broadcasts.cancel",
+      "shortPath": "broadcasts.cancel",
+      "description": "Stop a broadcast that is scheduled, being sent or paused, for good. It takes effect after the current batch.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "broadcastId",
+            "optional": false,
+            "type": "string | number",
+            "description": "Id of the broadcast, from broadcasts.list."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "message",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      }
+    },
+    {
+      "path": "dittofeed.api.broadcasts.create",
+      "shortPath": "broadcasts.create",
+      "description": "Add a broadcast as a draft. Nothing is sent until broadcasts.start. A name that exists is refused. Dittofeed would pick a subscription group by itself, so give the one that is meant.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "segmentId",
+            "optional": true,
+            "type": "string | number",
+            "description": "Who gets it, from segments.list."
+          },
+          {
+            "key": "messageTemplateId",
+            "optional": true,
+            "type": "string | number",
+            "description": "What they get, from templates.list."
+          },
+          {
+            "key": "subscriptionGroupId",
+            "optional": false,
+            "type": "string | number",
+            "description": "Only people subscribed to this group get it, from subscriptionGroups.list."
+          },
+          {
+            "key": "config",
+            "optional": true,
+            "type": "{ type: V2, message: { type: Email, providerOverride?: SendGrid | AmazonSes | Resend | PostMark | Smtp | Test | MailChimp | Gmail } | { type: Sms, providerOverride: Twilio, senderOverride?: { type: MessageSid, messagingServiceSid: string } | { type: PhoneNumber, phone: string } | null } | { type: Sms, providerOverride: SignalWire, senderOverride?: { type: PhoneNumber, phone: string } | null } | { type: Sms, providerOverride?: Test | null, senderOverride?: null } | { type: Webhook }, rateLimit?: number, batchSize?: number, defaultTimezone?: string, errorHandling?: PauseOnError | SkipOnError }",
+            "description": "How it is sent. For an email: {\"type\": \"V2\", \"message\": {\"type\": \"Email\"}}. rateLimit is messages a second, above 0. scheduledAt needs defaultTimezone, such as Europe/Paris."
+          },
+          {
+            "key": "scheduledAt",
+            "optional": true,
+            "type": "string",
+            "description": "Local time in defaultTimezone to send it at once it is started, such as 2099-01-15T09:00:00. A time that has passed is refused at the start."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "workspaceId",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "version",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "segmentId",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "messageTemplateId",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "subscriptionGroupId",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "journeyId",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "scheduledAt",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "archived",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "triggeredAt",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "createdAt",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "updatedAt",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "config",
+            "optional": true,
+            "type": "Record<string, JsonValue> | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "dittofeed.api.broadcasts.execute",
+      "shortPath": "broadcasts.execute",
+      "description": "Make a segment, a template and a broadcast in one go and send it right away. A name that exists is refused. It cannot be paused. Only for email.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "broadcastName",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "segmentDefinition",
+            "optional": false,
+            "type": "{ entryNode: { type: Trait, id: string, path: string, operator: { type: Equals, value: string | number } | { type: NotEquals, value: string | number } | { type: Exists } | { type: GreaterThanOrEqual, value: number } | { type: LessThan, value: number } | { type: NotExists } | { type: Within, windowSeconds: number } | { type: AbsoluteTimestamp, absoluteTimestamp: string, direction: after | before } | { type: HasBeen, comparator: GTE | LT, value: string | number, windowSeconds: number } } | { type: And, id: string, children: string[] } | { type: Or, id: string, children: string[] } | { type: Performed, id: string, event: string, times?: number, timesOperator?: = | >= | <, timeOperator?: Within | AfterAbsolute | BeforeAbsolute, withinSeconds?: number, absoluteTimestamp?: string, properties?: { path: string, operator: { type: Equals, value: string | number } | { type: NotEquals, value: string | number } | { type: Exists } | { type: GreaterThanOrEqual, value: number } | { type: LessThan, value: number } | { type: NotExists } | { type: Within, windowSeconds: number } | { type: AbsoluteTimestamp, absoluteTimestamp: string, direction: after | before } | { type: HasBeen, comparator: GTE | LT, value: string | number, windowSeconds: number } }[] } | { type: LastPerformed, id: string, event: string, whereProperties?: { path: string, operator: { type: Equals, value: string | number } | { type: NotEquals, value: string | number } | { type: Exists } | { type: GreaterThanOrEqual, value: number } | { type: LessThan, value: number } | { type: NotExists } | { type: Within, windowSeconds: number } | { type: AbsoluteTimestamp, absoluteTimestamp: string, direction: after | before } | { type: HasBeen, comparator: GTE | LT, value: string | number, windowSeconds: number } }[], hasProperties?: { path: string, operator: { type: Equals, value: string | number } | { type: NotEquals, value: string | number } | { type: Exists } | { type: GreaterThanOrEqual, value: number } | { type: LessThan, value: number } | { type: NotExists } | { type: Within, windowSeconds: number } | { type: AbsoluteTimestamp, absoluteTimestamp: string, direction: after | before } | { type: HasBeen, comparator: GTE | LT, value: string | number, windowSeconds: number } }[] } | { type: Email, id: string, event: DFInternalMessageSent | DFEmailDropped | DFEmailDelivered | DFEmailOpened | DFEmailClicked | DFEmailBounced | DFEmailMarkedSpam, times?: number, templateId: string } | { type: Broadcast, id: string } | { type: SubscriptionGroup, id: string, subscriptionGroupId: string, subscriptionGroupType: OptIn | OptOut } | { type: RandomBucket, id: string, percent: number } | { type: Includes, id: string, path: string, item: string } | { type: Manual, id: string, version: number } | { type: Everyone, id: string } | { type: KeyedPerformed, id: string, event: string, key: string, times?: number, timesOperator?: = | >= | <, properties?: { path: string, operator: { type: Equals, value: string | number } | { type: NotEquals, value: string | number } | { type: Exists } | { type: GreaterThanOrEqual, value: number } | { type: LessThan, value: number } }[] }, nodes: ({ type: Trait, id: string, path: string, operator: { type: Equals, value: string | number } | { type: NotEquals, value: string | number } | { type: Exists } | { type: GreaterThanOrEqual, value: number } | { type: LessThan, value: number } | { type: NotExists } | { type: Within, windowSeconds: number } | { type: AbsoluteTimestamp, absoluteTimestamp: string, direction: after | before } | { type: HasBeen, comparator: GTE | LT, value: string | number, windowSeconds: number } } | { type: And, id: string, children: string[] } | { type: Or, id: string, children: string[] } | { type: Performed, id: string, event: string, times?: number, timesOperator?: = | >= | <, timeOperator?: Within | AfterAbsolute | BeforeAbsolute, withinSeconds?: number, absoluteTimestamp?: string, properties?: { path: string, operator: { type: Equals, value: string | number } | { type: NotEquals, value: string | number } | { type: Exists } | { type: GreaterThanOrEqual, value: number } | { type: LessThan, value: number } | { type: NotExists } | { type: Within, windowSeconds: number } | { type: AbsoluteTimestamp, absoluteTimestamp: string, direction: after | before } | { type: HasBeen, comparator: GTE | LT, value: string | number, windowSeconds: number } }[] } | { type: LastPerformed, id: string, event: string, whereProperties?: { path: string, operator: { type: Equals, value: string | number } | { type: NotEquals, value: string | number } | { type: Exists } | { type: GreaterThanOrEqual, value: number } | { type: LessThan, value: number } | { type: NotExists } | { type: Within, windowSeconds: number } | { type: AbsoluteTimestamp, absoluteTimestamp: string, direction: after | before } | { type: HasBeen, comparator: GTE | LT, value: string | number, windowSeconds: number } }[], hasProperties?: { path: string, operator: { type: Equals, value: string | number } | { type: NotEquals, value: string | number } | { type: Exists } | { type: GreaterThanOrEqual, value: number } | { type: LessThan, value: number } | { type: NotExists } | { type: Within, windowSeconds: number } | { type: AbsoluteTimestamp, absoluteTimestamp: string, direction: after | before } | { type: HasBeen, comparator: GTE | LT, value: string | number, windowSeconds: number } }[] } | { type: Email, id: string, event: DFInternalMessageSent | DFEmailDropped | DFEmailDelivered | DFEmailOpened | DFEmailClicked | DFEmailBounced | DFEmailMarkedSpam, times?: number, templateId: string } | { type: Broadcast, id: string } | { type: SubscriptionGroup, id: string, subscriptionGroupId: string, subscriptionGroupType: OptIn | OptOut } | { type: RandomBucket, id: string, percent: number } | { type: Includes, id: string, path: string, item: string })[] }",
+            "description": "Who gets it. entryNode is the condition, and nodes has the conditions that And and Or name in children. For users on the plan pro: {\"entryNode\": {\"type\": \"Trait\", \"id\": \"1\", \"path\": \"plan\", \"operator\": {\"type\": \"Equals\", \"value\": \"pro\"}}, \"nodes\": []}. A list you fill yourself has {\"type\": \"Manual\", \"id\": \"1\", \"version\": 1} as its entryNode."
+          },
+          {
+            "key": "messageTemplateDefinition",
+            "optional": false,
+            "type": "{ type: Email, from: string, subject: string, replyTo?: string, cc?: string, bcc?: string, name?: string, headers?: { name: string, value: string }[], attachmentUserProperties?: string[], emailContentsType?: Code, body: string } | { type: Email, from: string, subject: string, replyTo?: string, cc?: string, bcc?: string, name?: string, headers?: { name: string, value: string }[], attachmentUserProperties?: string[], emailContentsType: LowCode, body: Record<string, any> }",
+            "description": "What they get. For example: {\"type\": \"Email\", \"from\": \"team@example.org\", \"subject\": \"Hi {{ user.firstName }}\", \"body\": \" ... \"}."
+          },
+          {
+            "key": "subscriptionGroupId",
+            "optional": false,
+            "type": "string | number",
+            "description": "Only people subscribed to this group get it, from subscriptionGroups.list."
+          },
+          {
+            "key": "everyone",
+            "optional": true,
+            "type": "boolean",
+            "description": "Has to be true for a segment of the type Everyone."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "broadcastId",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "broadcastName",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "dittofeed.api.broadcasts.list",
+      "shortPath": "broadcasts.list",
+      "description": "List broadcasts, messages that go once to a segment, with their status.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "ids",
+            "optional": true,
+            "type": "(string | number)[]",
+            "description": "Only these."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id?: string | number | null, workspaceId?: string | number | null, name?: string | number | null, status?: string | number | null, version?: string | number | null, segmentId?: string | number | null, messageTemplateId?: string | number | null, subscriptionGroupId?: string | number | null, journeyId?: string | number | null, scheduledAt?: string | number | null, archived?: boolean | number | string | null, triggeredAt?: number | string | null, createdAt?: number | string | null, updatedAt?: number | string | null, config?: Record<string, JsonValue> | null }[]"
+      }
+    },
+    {
+      "path": "dittofeed.api.broadcasts.pause",
+      "shortPath": "broadcasts.pause",
+      "description": "Pause a broadcast that is being sent. It takes effect after the current batch.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "broadcastId",
+            "optional": false,
+            "type": "string | number",
+            "description": "Id of the broadcast, from broadcasts.list."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "message",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      }
+    },
+    {
+      "path": "dittofeed.api.broadcasts.recomputeSegment",
+      "shortPath": "broadcasts.recomputeSegment",
+      "description": "Work out again who is in the segment of a broadcast, before starting it.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "broadcastId",
+            "optional": false,
+            "type": "string | number",
+            "description": "Id of the broadcast, from broadcasts.list."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "dittofeed.api.broadcasts.resume",
+      "shortPath": "broadcasts.resume",
+      "description": "Go on sending a paused broadcast.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "broadcastId",
+            "optional": false,
+            "type": "string | number",
+            "description": "Id of the broadcast, from broadcasts.list."
+          },
+          {
+            "key": "everyone",
+            "optional": true,
+            "type": "boolean",
+            "description": "Has to be true when the broadcast has no segment, as the rest then goes to everyone in the subscription group."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "message",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      }
+    },
+    {
+      "path": "dittofeed.api.broadcasts.start",
+      "shortPath": "broadcasts.start",
+      "description": "Send a broadcast that is a draft to its segment, now or at scheduledAt. This cannot be taken back for messages that went out. The answer waits up to 10 seconds for the status to change and says when it has not. Until then leave the broadcast, its segment and its subscription group alone.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "broadcastId",
+            "optional": false,
+            "type": "string | number",
+            "description": "Id of the broadcast, from broadcasts.list."
+          },
+          {
+            "key": "everyone",
+            "optional": true,
+            "type": "boolean",
+            "description": "Has to be true to send a broadcast without a segment, which goes to everyone in the subscription group."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "message",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      }
+    },
+    {
+      "path": "dittofeed.api.broadcasts.update",
+      "shortPath": "broadcasts.update",
+      "description": "Change a broadcast that is a draft. Values that are not given stay, and null clears one. config takes the place of the whole old one.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Id of the broadcast, from broadcasts.list."
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "segmentId",
+            "optional": true,
+            "type": "string | number | null",
+            "description": "Who gets it, from segments.list."
+          },
+          {
+            "key": "messageTemplateId",
+            "optional": true,
+            "type": "string | number | null",
+            "description": "What they get, from templates.list."
+          },
+          {
+            "key": "subscriptionGroupId",
+            "optional": true,
+            "type": "string | number | null",
+            "description": "Only people subscribed to this group get it, from subscriptionGroups.list."
+          },
+          {
+            "key": "config",
+            "optional": true,
+            "type": "{ type: V2, message: { type: Email, providerOverride?: SendGrid | AmazonSes | Resend | PostMark | Smtp | Test | MailChimp | Gmail } | { type: Sms, providerOverride: Twilio, senderOverride?: { type: MessageSid, messagingServiceSid: string } | { type: PhoneNumber, phone: string } | null } | { type: Sms, providerOverride: SignalWire, senderOverride?: { type: PhoneNumber, phone: string } | null } | { type: Sms, providerOverride?: Test | null, senderOverride?: null } | { type: Webhook }, rateLimit?: number, batchSize?: number, defaultTimezone?: string, errorHandling?: PauseOnError | SkipOnError }",
+            "description": "How it is sent. For an email: {\"type\": \"V2\", \"message\": {\"type\": \"Email\"}}. rateLimit is messages a second, above 0. scheduledAt needs defaultTimezone, such as Europe/Paris."
+          },
+          {
+            "key": "scheduledAt",
+            "optional": true,
+            "type": "string | null",
+            "description": "Local time in defaultTimezone to send it at once it is started, such as 2099-01-15T09:00:00. A time that has passed is refused at the start."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "workspaceId",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "version",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "segmentId",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "messageTemplateId",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "subscriptionGroupId",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "journeyId",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "scheduledAt",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "archived",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "triggeredAt",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "createdAt",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "updatedAt",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "config",
+            "optional": true,
+            "type": "Record<string, JsonValue> | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "dittofeed.api.computedProperties.listPeriods",
+      "shortPath": "computedProperties.listPeriods",
+      "description": "List when each segment and user property was last worked out.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "step",
+            "optional": false,
+            "type": "ComputeState | ComputeAssignments | ProcessAssignments",
+            "description": "ProcessAssignments is the last step."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "periods",
+            "optional": false,
+            "type": "{ id?: string | number | null, workspaceId?: string | number | null, type?: string | number | null, lastRecomputed?: string | number | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "dittofeed.api.computedProperties.recompute",
+      "shortPath": "computedProperties.recompute",
+      "description": "Work out all segments and user properties now, in place of waiting for the next turn. Journeys see the changes sooner.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "dittofeed.api.deliveries.count",
+      "shortPath": "deliveries.count",
+      "description": "Count messages that were sent.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "userId",
+            "optional": true,
+            "type": "(string | number)[]",
+            "description": "Only messages to these users."
+          },
+          {
+            "key": "channels",
+            "optional": true,
+            "type": "(Email | MobilePush | Sms | Webhook)[]"
+          },
+          {
+            "key": "statuses",
+            "optional": true,
+            "type": "string[]",
+            "description": "Such as DFInternalMessageSent, DFEmailDelivered, DFEmailOpened, DFEmailClicked, DFEmailBounced, DFSmsFailed or DFMessageFailure."
+          },
+          {
+            "key": "to",
+            "optional": true,
+            "type": "string[]",
+            "description": "Only to these addresses."
+          },
+          {
+            "key": "from",
+            "optional": true,
+            "type": "string[]",
+            "description": "Only from these addresses."
+          },
+          {
+            "key": "journeyId",
+            "optional": true,
+            "type": "string | number"
+          },
+          {
+            "key": "broadcastId",
+            "optional": true,
+            "type": "string | number"
+          },
+          {
+            "key": "templateIds",
+            "optional": true,
+            "type": "(string | number)[]"
+          },
+          {
+            "key": "groupId",
+            "optional": true,
+            "type": "(string | number)[]",
+            "description": "Only to users in these groups."
+          },
+          {
+            "key": "startDate",
+            "optional": true,
+            "type": "string",
+            "description": "From this time."
+          },
+          {
+            "key": "endDate",
+            "optional": true,
+            "type": "string",
+            "description": "Until this time."
+          },
+          {
+            "key": "triggeringProperties",
+            "optional": true,
+            "type": "{ key: string, value: string | number }[]",
+            "description": "Only messages started by an event with these properties."
+          },
+          {
+            "key": "contextValues",
+            "optional": true,
+            "type": "{ key: string, value: string | number }[]",
+            "description": "Only messages with these context values. Together with triggeringProperties, one of the two is enough."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "count",
+            "optional": false,
+            "type": "number | string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "dittofeed.api.deliveries.export",
+      "shortPath": "deliveries.export",
+      "description": "Get up to 10,000 messages as a CSV file. Webhooks are not in it, see deliveries.list.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "userId",
+            "optional": true,
+            "type": "(string | number)[]",
+            "description": "Only messages to these users."
+          },
+          {
+            "key": "channels",
+            "optional": true,
+            "type": "(Email | MobilePush | Sms)[]",
+            "description": "All three without it."
+          },
+          {
+            "key": "statuses",
+            "optional": true,
+            "type": "string[]",
+            "description": "Such as DFInternalMessageSent, DFEmailDelivered, DFEmailOpened, DFEmailClicked, DFEmailBounced, DFSmsFailed or DFMessageFailure."
+          },
+          {
+            "key": "to",
+            "optional": true,
+            "type": "string[]",
+            "description": "Only to these addresses."
+          },
+          {
+            "key": "from",
+            "optional": true,
+            "type": "string[]",
+            "description": "Only from these addresses."
+          },
+          {
+            "key": "journeyId",
+            "optional": true,
+            "type": "string | number"
+          },
+          {
+            "key": "broadcastId",
+            "optional": true,
+            "type": "string | number"
+          },
+          {
+            "key": "templateIds",
+            "optional": true,
+            "type": "(string | number)[]"
+          },
+          {
+            "key": "groupId",
+            "optional": true,
+            "type": "(string | number)[]",
+            "description": "Only to users in these groups."
+          },
+          {
+            "key": "startDate",
+            "optional": true,
+            "type": "string",
+            "description": "From this time."
+          },
+          {
+            "key": "endDate",
+            "optional": true,
+            "type": "string",
+            "description": "Until this time."
+          },
+          {
+            "key": "sortBy",
+            "optional": true,
+            "type": "from | to | status | sentAt",
+            "description": "sentAt without it."
+          },
+          {
+            "key": "sortDirection",
+            "optional": true,
+            "type": "Asc | Desc",
+            "description": "Desc without it."
+          },
+          {
+            "key": "triggeringProperties",
+            "optional": true,
+            "type": "{ key: string, value: string | number }[]",
+            "description": "Only messages started by an event with these properties."
+          },
+          {
+            "key": "contextValues",
+            "optional": true,
+            "type": "{ key: string, value: string | number }[]",
+            "description": "Only messages with these context values. Together with triggeringProperties, one of the two is enough."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "contentBase64",
+            "optional": true,
+            "type": "string",
+            "description": "The file, base64-encoded. Missing when the file came back as text or contentOmitted is set."
+          },
+          {
+            "key": "text",
+            "optional": true,
+            "type": "string",
+            "description": "The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8."
+          },
+          {
+            "key": "contentType",
+            "optional": false,
+            "type": "string",
+            "description": "Media type of the file, for example application/pdf."
+          },
+          {
+            "key": "byteLength",
+            "optional": false,
+            "type": "number",
+            "description": "Size of the file in bytes."
+          },
+          {
+            "key": "filename",
+            "optional": true,
+            "type": "string",
+            "description": "The file name, when known."
+          },
+          {
+            "key": "contentOmitted",
+            "optional": true,
+            "type": "not_requested | over_limit",
+            "description": "Set when the content was left out: the caller did not ask for it, or the file was over the limit."
+          },
+          {
+            "key": "fileId",
+            "optional": true,
+            "type": "string",
+            "description": "Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a file id (fil_…): pass it to another app wherever that app takes a file URL, or read its text a page at a time with corsair.files.api files.text."
+          },
+          {
+            "key": "sourceUrl",
+            "optional": true,
+            "type": "string",
+            "description": "The app's own short-lived link to this file, when it gives one. Anyone holding it can download the file until sourceUrlExpiresAt."
+          },
+          {
+            "key": "sourceUrlExpiresAt",
+            "optional": true,
+            "type": "string",
+            "description": "When sourceUrl stops working (ISO 8601), when the app says. Missing when the app gives no time."
+          }
+        ]
+      }
+    },
+    {
+      "path": "dittofeed.api.deliveries.list",
+      "shortPath": "deliveries.list",
+      "description": "List messages that were sent, newest first, with their last status. The address and headers of a webhook are hidden.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "userId",
+            "optional": true,
+            "type": "(string | number)[]",
+            "description": "Only messages to these users."
+          },
+          {
+            "key": "channels",
+            "optional": true,
+            "type": "(Email | MobilePush | Sms | Webhook)[]"
+          },
+          {
+            "key": "statuses",
+            "optional": true,
+            "type": "string[]",
+            "description": "Such as DFInternalMessageSent, DFEmailDelivered, DFEmailOpened, DFEmailClicked, DFEmailBounced, DFSmsFailed or DFMessageFailure."
+          },
+          {
+            "key": "to",
+            "optional": true,
+            "type": "string[]",
+            "description": "Only to these addresses."
+          },
+          {
+            "key": "from",
+            "optional": true,
+            "type": "string[]",
+            "description": "Only from these addresses."
+          },
+          {
+            "key": "journeyId",
+            "optional": true,
+            "type": "string | number"
+          },
+          {
+            "key": "broadcastId",
+            "optional": true,
+            "type": "string | number"
+          },
+          {
+            "key": "templateIds",
+            "optional": true,
+            "type": "(string | number)[]"
+          },
+          {
+            "key": "groupId",
+            "optional": true,
+            "type": "(string | number)[]",
+            "description": "Only to users in these groups."
+          },
+          {
+            "key": "startDate",
+            "optional": true,
+            "type": "string",
+            "description": "From this time."
+          },
+          {
+            "key": "endDate",
+            "optional": true,
+            "type": "string",
+            "description": "Until this time."
+          },
+          {
+            "key": "sortBy",
+            "optional": true,
+            "type": "from | to | status | sentAt",
+            "description": "sentAt without it."
+          },
+          {
+            "key": "sortDirection",
+            "optional": true,
+            "type": "Asc | Desc",
+            "description": "Desc without it."
+          },
+          {
+            "key": "triggeringProperties",
+            "optional": true,
+            "type": "{ key: string, value: string | number }[]",
+            "description": "Only messages started by an event with these properties."
+          },
+          {
+            "key": "contextValues",
+            "optional": true,
+            "type": "{ key: string, value: string | number }[]",
+            "description": "Only messages with these context values. Together with triggeringProperties, one of the two is enough."
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "How many, 20 without it."
+          },
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "string",
+            "description": "cursor or previousCursor of the last reply."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "workspaceId",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "items",
+            "optional": false,
+            "type": "{ status?: string | number | null, variant?: Record<string, JsonValue> | null, sentAt?: string | number | null, updatedAt?: string | number | null, journeyId?: string | number | null, broadcastId?: string | number | null, userId?: string | number | null, isAnonymous?: boolean | number | string | null, originMessageId?: string | number | null, triggeringMessageId?: string | number | null, templateId?: string | number | null }[]"
+          },
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "previousCursor",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "dittofeed.api.events.batch",
+      "shortPath": "events.batch",
+      "description": "Record up to 100 events at once: identify, track, page, screen and group. Each takes the values the operation of its name takes. Journeys that wait for this start or go on, and may write to the person.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "batch",
+            "optional": false,
+            "type": "({ type: identify, userId?: string | number, anonymousId?: string | number, messageId?: string | number, timestamp?: string, context?: Record<string, any>, traits?: Record<string, any> } | { type: track, userId?: string | number, anonymousId?: string | number, messageId?: string | number, timestamp?: string, context?: Record<string, any>, event: string, properties?: Record<string, any> } | { type: page, userId?: string | number, anonymousId?: string | number, messageId?: string | number, timestamp?: string, context?: Record<string, any>, name?: string, properties?: Record<string, any> } | { type: screen, userId?: string | number, anonymousId?: string | number, messageId?: string | number, timestamp?: string, context?: Record<string, any>, name?: string, properties?: Record<string, any> } | { type: group, userId?: string | number, anonymousId?: string | number, messageId?: string | number, timestamp?: string, context?: Record<string, any>, groupId: string | number, assigned?: boolean, traits?: Record<string, any> })[]",
+            "description": "The events."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "dittofeed.api.events.group",
+      "shortPath": "events.group",
+      "description": "Put a user in a group, such as a company, or take them out. The group is then listed among the users too, under its own id. Journeys that wait for this start or go on, and may write to the person.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "userId",
+            "optional": true,
+            "type": "string | number",
+            "description": "Your own id of the person."
+          },
+          {
+            "key": "anonymousId",
+            "optional": true,
+            "type": "string | number",
+            "description": "Id of a visitor who is not signed in."
+          },
+          {
+            "key": "messageId",
+            "optional": true,
+            "type": "string | number",
+            "description": "Your own id for this event. A new one is made without it."
+          },
+          {
+            "key": "timestamp",
+            "optional": true,
+            "type": "string",
+            "description": "When it happened, such as 2026-12-24T09:00:00Z. Now without it."
+          },
+          {
+            "key": "groupId",
+            "optional": false,
+            "type": "string | number",
+            "description": "Your own id of the group."
+          },
+          {
+            "key": "assigned",
+            "optional": true,
+            "type": "boolean",
+            "description": "false takes the user out of the group."
+          },
+          {
+            "key": "traits",
+            "optional": true,
+            "type": "Record<string, JsonValue>",
+            "description": "Values of the group."
+          },
+          {
+            "key": "context",
+            "optional": true,
+            "type": "Record<string, JsonValue>",
+            "description": "More about the circumstances, such as the device."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "dittofeed.api.events.identify",
+      "shortPath": "events.identify",
+      "description": "Save traits of a user, such as email. Traits that are not given stay. Journeys that wait for this start or go on, and may write to the person.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "userId",
+            "optional": true,
+            "type": "string | number",
+            "description": "Your own id of the person."
+          },
+          {
+            "key": "anonymousId",
+            "optional": true,
+            "type": "string | number",
+            "description": "Id of a visitor who is not signed in."
+          },
+          {
+            "key": "messageId",
+            "optional": true,
+            "type": "string | number",
+            "description": "Your own id for this event. A new one is made without it."
+          },
+          {
+            "key": "timestamp",
+            "optional": true,
+            "type": "string",
+            "description": "When it happened, such as 2026-12-24T09:00:00Z. Now without it."
+          },
+          {
+            "key": "traits",
+            "optional": true,
+            "type": "Record<string, JsonValue>",
+            "description": "Values such as email and firstName."
+          },
+          {
+            "key": "context",
+            "optional": true,
+            "type": "Record<string, JsonValue>",
+            "description": "More about the circumstances, such as the device."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "dittofeed.api.events.list",
+      "shortPath": "events.list",
+      "description": "List the newest events, with the number of all that match. traits holds the traits or properties as JSON text, and the address and headers of a webhook are hidden in it. Names that start with DF are events of Dittofeed itself.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "userId",
+            "optional": true,
+            "type": "string | number",
+            "description": "Only events of this user."
+          },
+          {
+            "key": "event",
+            "optional": true,
+            "type": "string[]",
+            "description": "Only events with one of these names."
+          },
+          {
+            "key": "eventType",
+            "optional": true,
+            "type": "identify | track | page | screen | group"
+          },
+          {
+            "key": "searchTerm",
+            "optional": true,
+            "type": "string",
+            "description": "Part of a user id, event name or message id."
+          },
+          {
+            "key": "messageId",
+            "optional": true,
+            "type": "string | number",
+            "description": "Only the event with this id."
+          },
+          {
+            "key": "broadcastId",
+            "optional": true,
+            "type": "string | number",
+            "description": "Only events of this broadcast."
+          },
+          {
+            "key": "journeyId",
+            "optional": true,
+            "type": "string | number",
+            "description": "Only events of this journey."
+          },
+          {
+            "key": "startDate",
+            "optional": true,
+            "type": "number",
+            "description": "From this time, in milliseconds since 1970."
+          },
+          {
+            "key": "endDate",
+            "optional": true,
+            "type": "number",
+            "description": "Until this time, in milliseconds since 1970."
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "How many, 100 without it."
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number",
+            "description": "How many to skip."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "events",
+            "optional": false,
+            "type": "{ messageId?: string | number | null, eventType?: string | number | null, event?: string | number | null, userId?: string | number | null, anonymousId?: string | number | null, processingTime?: string | number | null, eventTime?: string | number | null, traits?: string | number | null }[]"
+          },
+          {
+            "key": "count",
+            "optional": false,
+            "type": "number | string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "dittofeed.api.events.listProperties",
+      "shortPath": "events.listProperties",
+      "description": "List the names of the properties of each event.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "properties",
+            "optional": false,
+            "type": "Record<string, (string | number)[]>"
+          }
+        ]
+      }
+    },
+    {
+      "path": "dittofeed.api.events.listTraits",
+      "shortPath": "events.listTraits",
+      "description": "List the names of the traits users have.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "traits",
+            "optional": false,
+            "type": "(string | number)[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "dittofeed.api.events.track",
+      "shortPath": "events.track",
+      "description": "Record something a user did. Journeys that wait for this start or go on, and may write to the person.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "userId",
+            "optional": true,
+            "type": "string | number",
+            "description": "Your own id of the person."
+          },
+          {
+            "key": "anonymousId",
+            "optional": true,
+            "type": "string | number",
+            "description": "Id of a visitor who is not signed in."
+          },
+          {
+            "key": "messageId",
+            "optional": true,
+            "type": "string | number",
+            "description": "Your own id for this event. A new one is made without it."
+          },
+          {
+            "key": "timestamp",
+            "optional": true,
+            "type": "string",
+            "description": "When it happened, such as 2026-12-24T09:00:00Z. Now without it."
+          },
+          {
+            "key": "event",
+            "optional": false,
+            "type": "string",
+            "description": "Name of the event. Names of events of Dittofeed itself, such as DFSubscriptionChange, are refused."
+          },
+          {
+            "key": "properties",
+            "optional": true,
+            "type": "Record<string, JsonValue>",
+            "description": "Values of the event."
+          },
+          {
+            "key": "context",
+            "optional": true,
+            "type": "Record<string, JsonValue>",
+            "description": "More about the circumstances, such as the device."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "dittofeed.api.groups.listByUser",
+      "shortPath": "groups.listByUser",
+      "description": "List the ids of the groups a user is in.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "userId",
+            "optional": false,
+            "type": "string | number",
+            "description": "Id of the user."
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "How many, 100 without it."
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number",
+            "description": "How many to skip."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "groups",
+            "optional": false,
+            "type": "(string | number)[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "dittofeed.api.groups.listUsers",
+      "shortPath": "groups.listUsers",
+      "description": "List the ids of the users in a group, such as a company.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "groupId",
+            "optional": false,
+            "type": "string | number",
+            "description": "Your own id of the group."
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "How many, 100 without it."
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number",
+            "description": "How many to skip."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "users",
+            "optional": false,
+            "type": "(string | number)[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "dittofeed.api.journeys.create",
+      "shortPath": "journeys.create",
+      "description": "Add a journey, the steps that send messages. It is off until journeys.setStatus starts it. A name that exists is refused. A step without subscriptionGroupId also writes to people who unsubscribed.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "definition",
+            "optional": false,
+            "type": "{ entryNode: { type: EntryNode, segment: string, child: string, reEnter?: boolean } | { type: EventEntryNode, event: string, key?: string, child: string }, exitNode: { type: ExitNode }, nodes: ({ type: MessageNode, id: string, name?: string, subscriptionGroupId?: string, variant: { type: Email, templateId: string, providerOverride?: SendGrid | AmazonSes | Resend | PostMark | Smtp | Test | MailChimp } | { type: MobilePush, templateId: string, providerOverride?: Firebase | Test } | { type: Sms, providerOverride: Twilio, senderOverride?: { type: MessageSid, messagingServiceSid: string } | { type: PhoneNumber, phone: string } | null, templateId: string } | { type: Sms, providerOverride: SignalWire, senderOverride?: { type: PhoneNumber, phone: string } | null, templateId: string } | { type: Sms, providerOverride?: Test | null, senderOverride?: null, templateId: string } | { type: Webhook, templateId: string }, child: string, syncProperties?: boolean, skipOnFailure?: boolean, retryCount?: number } | { type: DelayNode, id: string, variant: { type: Second, seconds: number } | { type: LocalTime, minute?: number, hour: number, allowedDaysOfWeek?: number[], defaultTimezone?: string } | { type: UserProperty, userProperty: string, offsetSeconds?: number, offsetDirection?: after | before }, child: string } | { type: SegmentSplitNode, id: string, name?: string, variant: { type: Boolean, segment: string, trueChild: string, falseChild: string } } | { type: WaitForNode, id: string, timeoutSeconds: number, timeoutChild: string, segmentChildren: { id: string, segmentId: string }[] } | { type: RandomCohortNode, id: string, children: { id: string, percent: number, name: string }[] })[] }",
+            "description": "The steps. entryNode starts it with a segment (EntryNode) or an event (EventEntryNode). child names the id of the next node, and ExitNode ends it."
+          },
+          {
+            "key": "canRunMultiple",
+            "optional": true,
+            "type": "boolean",
+            "description": "Whether one user can be in it more than once at a time."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "workspaceId",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "canRunMultiple",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "createdAt",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "updatedAt",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "definition",
+            "optional": true,
+            "type": "Record<string, JsonValue> | null"
+          },
+          {
+            "key": "draft",
+            "optional": true,
+            "type": "Record<string, JsonValue> | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "dittofeed.api.journeys.delete",
+      "shortPath": "journeys.delete",
+      "description": "Delete a journey.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Id of the journey, from journeys.list."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "dittofeed.api.journeys.getStats",
+      "shortPath": "journeys.getStats",
+      "description": "Get how many users passed each step of journeys, and what happened to the messages, as rates.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "journeyIds",
+            "optional": true,
+            "type": "(string | number)[]",
+            "description": "Only these journeys."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ journeyId?: string | number | null, workspaceId?: string | number | null, nodeStats?: Record<string, JsonValue> | null }[]"
+      }
+    },
+    {
+      "path": "dittofeed.api.journeys.list",
+      "shortPath": "journeys.list",
+      "description": "List journeys with their steps. draft is a change made in the dashboard that is not live yet.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "ids",
+            "optional": true,
+            "type": "(string | number)[]",
+            "description": "Only these."
+          },
+          {
+            "key": "resourceType",
+            "optional": true,
+            "type": "Declarative | Internal",
+            "description": "Internal ones are made by Dittofeed itself."
+          },
+          {
+            "key": "getPartial",
+            "optional": true,
+            "type": "boolean",
+            "description": "Leave out the steps."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "journeys",
+            "optional": false,
+            "type": "{ id?: string | number | null, workspaceId?: string | number | null, name?: string | number | null, status?: string | number | null, canRunMultiple?: boolean | number | string | null, createdAt?: number | string | null, updatedAt?: number | string | null, definition?: Record<string, JsonValue> | null, draft?: Record<string, JsonValue> | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "dittofeed.api.journeys.setStatus",
+      "shortPath": "journeys.setStatus",
+      "description": "Start or pause a journey. A running one writes to people. When it starts with a segment, that includes the users who are in it already, except for a Manual segment, whose users only enter when they are added afterwards. A start is refused when a step has no subscriptionGroupId, unless ignoreSubscriptions is true.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Id of the journey, from journeys.list."
+          },
+          {
+            "key": "status",
+            "optional": false,
+            "type": "Running | Paused"
+          },
+          {
+            "key": "ignoreSubscriptions",
+            "optional": true,
+            "type": "boolean",
+            "description": "Has to be true to start a journey with steps without subscriptionGroupId, which also write to people who unsubscribed."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "workspaceId",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "canRunMultiple",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "createdAt",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "updatedAt",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "definition",
+            "optional": true,
+            "type": "Record<string, JsonValue> | null"
+          },
+          {
+            "key": "draft",
+            "optional": true,
+            "type": "Record<string, JsonValue> | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "dittofeed.api.journeys.update",
+      "shortPath": "journeys.update",
+      "description": "Change a journey. Values that are not given stay. New steps are live at once when it is running, and drop a draft made in the dashboard. Steps without subscriptionGroupId then need ignoreSubscriptions.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Id of the journey, from journeys.list."
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "definition",
+            "optional": true,
+            "type": "{ entryNode: { type: EntryNode, segment: string, child: string, reEnter?: boolean } | { type: EventEntryNode, event: string, key?: string, child: string }, exitNode: { type: ExitNode }, nodes: ({ type: MessageNode, id: string, name?: string, subscriptionGroupId?: string, variant: { type: Email, templateId: string, providerOverride?: SendGrid | AmazonSes | Resend | PostMark | Smtp | Test | MailChimp } | { type: MobilePush, templateId: string, providerOverride?: Firebase | Test } | { type: Sms, providerOverride: Twilio, senderOverride?: { type: MessageSid, messagingServiceSid: string } | { type: PhoneNumber, phone: string } | null, templateId: string } | { type: Sms, providerOverride: SignalWire, senderOverride?: { type: PhoneNumber, phone: string } | null, templateId: string } | { type: Sms, providerOverride?: Test | null, senderOverride?: null, templateId: string } | { type: Webhook, templateId: string }, child: string, syncProperties?: boolean, skipOnFailure?: boolean, retryCount?: number } | { type: DelayNode, id: string, variant: { type: Second, seconds: number } | { type: LocalTime, minute?: number, hour: number, allowedDaysOfWeek?: number[], defaultTimezone?: string } | { type: UserProperty, userProperty: string, offsetSeconds?: number, offsetDirection?: after | before }, child: string } | { type: SegmentSplitNode, id: string, name?: string, variant: { type: Boolean, segment: string, trueChild: string, falseChild: string } } | { type: WaitForNode, id: string, timeoutSeconds: number, timeoutChild: string, segmentChildren: { id: string, segmentId: string }[] } | { type: RandomCohortNode, id: string, children: { id: string, percent: number, name: string }[] })[] }",
+            "description": "Takes the place of all old steps. entryNode starts it with a segment (EntryNode) or an event (EventEntryNode). child names the id of the next node, and ExitNode ends it."
+          },
+          {
+            "key": "canRunMultiple",
+            "optional": true,
+            "type": "boolean",
+            "description": "Whether one user can be in it more than once at a time."
+          },
+          {
+            "key": "ignoreSubscriptions",
+            "optional": true,
+            "type": "boolean",
+            "description": "Has to be true when definition has a message step without subscriptionGroupId while the journey runs, also one that was there before, as they also write to people who unsubscribed."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "workspaceId",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "canRunMultiple",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "createdAt",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "updatedAt",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "definition",
+            "optional": true,
+            "type": "Record<string, JsonValue> | null"
+          },
+          {
+            "key": "draft",
+            "optional": true,
+            "type": "Record<string, JsonValue> | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "dittofeed.api.segments.addUsers",
+      "shortPath": "segments.addUsers",
+      "description": "Add users to a Manual segment. Journeys that start with this segment can write to them.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "segmentId",
+            "optional": false,
+            "type": "string | number",
+            "description": "Id of a Manual segment, from segments.list."
+          },
+          {
+            "key": "userIds",
+            "optional": false,
+            "type": "(string | number)[]",
+            "description": "Ids of the users."
+          },
+          {
+            "key": "sync",
+            "optional": true,
+            "type": "boolean",
+            "description": "Answer only once it is done. Without it the answer comes at once, and users.count with segmentFilter shows when it is."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "dittofeed.api.segments.clear",
+      "shortPath": "segments.clear",
+      "description": "Take all users out of a Manual segment. The answer comes once it is done. The plugin waits a minute and Dittofeed goes on, so look with users.count and segmentFilter before trying again.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "segmentId",
+            "optional": false,
+            "type": "string | number",
+            "description": "Id of a Manual segment, from segments.list."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "dittofeed.api.segments.create",
+      "shortPath": "segments.create",
+      "description": "Add a segment, a group of users. It fills by itself, unless it is a Manual one. A name that exists is refused.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "definition",
+            "optional": false,
+            "type": "{ entryNode: { type: Trait, id: string, path: string, operator: { type: Equals, value: string | number } | { type: NotEquals, value: string | number } | { type: Exists } | { type: GreaterThanOrEqual, value: number } | { type: LessThan, value: number } | { type: NotExists } | { type: Within, windowSeconds: number } | { type: AbsoluteTimestamp, absoluteTimestamp: string, direction: after | before } | { type: HasBeen, comparator: GTE | LT, value: string | number, windowSeconds: number } } | { type: And, id: string, children: string[] } | { type: Or, id: string, children: string[] } | { type: Performed, id: string, event: string, times?: number, timesOperator?: = | >= | <, timeOperator?: Within | AfterAbsolute | BeforeAbsolute, withinSeconds?: number, absoluteTimestamp?: string, properties?: { path: string, operator: { type: Equals, value: string | number } | { type: NotEquals, value: string | number } | { type: Exists } | { type: GreaterThanOrEqual, value: number } | { type: LessThan, value: number } | { type: NotExists } | { type: Within, windowSeconds: number } | { type: AbsoluteTimestamp, absoluteTimestamp: string, direction: after | before } | { type: HasBeen, comparator: GTE | LT, value: string | number, windowSeconds: number } }[] } | { type: LastPerformed, id: string, event: string, whereProperties?: { path: string, operator: { type: Equals, value: string | number } | { type: NotEquals, value: string | number } | { type: Exists } | { type: GreaterThanOrEqual, value: number } | { type: LessThan, value: number } | { type: NotExists } | { type: Within, windowSeconds: number } | { type: AbsoluteTimestamp, absoluteTimestamp: string, direction: after | before } | { type: HasBeen, comparator: GTE | LT, value: string | number, windowSeconds: number } }[], hasProperties?: { path: string, operator: { type: Equals, value: string | number } | { type: NotEquals, value: string | number } | { type: Exists } | { type: GreaterThanOrEqual, value: number } | { type: LessThan, value: number } | { type: NotExists } | { type: Within, windowSeconds: number } | { type: AbsoluteTimestamp, absoluteTimestamp: string, direction: after | before } | { type: HasBeen, comparator: GTE | LT, value: string | number, windowSeconds: number } }[] } | { type: Email, id: string, event: DFInternalMessageSent | DFEmailDropped | DFEmailDelivered | DFEmailOpened | DFEmailClicked | DFEmailBounced | DFEmailMarkedSpam, times?: number, templateId: string } | { type: Broadcast, id: string } | { type: SubscriptionGroup, id: string, subscriptionGroupId: string, subscriptionGroupType: OptIn | OptOut } | { type: RandomBucket, id: string, percent: number } | { type: Includes, id: string, path: string, item: string } | { type: Manual, id: string, version: number } | { type: Everyone, id: string } | { type: KeyedPerformed, id: string, event: string, key: string, times?: number, timesOperator?: = | >= | <, properties?: { path: string, operator: { type: Equals, value: string | number } | { type: NotEquals, value: string | number } | { type: Exists } | { type: GreaterThanOrEqual, value: number } | { type: LessThan, value: number } }[] }, nodes: ({ type: Trait, id: string, path: string, operator: { type: Equals, value: string | number } | { type: NotEquals, value: string | number } | { type: Exists } | { type: GreaterThanOrEqual, value: number } | { type: LessThan, value: number } | { type: NotExists } | { type: Within, windowSeconds: number } | { type: AbsoluteTimestamp, absoluteTimestamp: string, direction: after | before } | { type: HasBeen, comparator: GTE | LT, value: string | number, windowSeconds: number } } | { type: And, id: string, children: string[] } | { type: Or, id: string, children: string[] } | { type: Performed, id: string, event: string, times?: number, timesOperator?: = | >= | <, timeOperator?: Within | AfterAbsolute | BeforeAbsolute, withinSeconds?: number, absoluteTimestamp?: string, properties?: { path: string, operator: { type: Equals, value: string | number } | { type: NotEquals, value: string | number } | { type: Exists } | { type: GreaterThanOrEqual, value: number } | { type: LessThan, value: number } | { type: NotExists } | { type: Within, windowSeconds: number } | { type: AbsoluteTimestamp, absoluteTimestamp: string, direction: after | before } | { type: HasBeen, comparator: GTE | LT, value: string | number, windowSeconds: number } }[] } | { type: LastPerformed, id: string, event: string, whereProperties?: { path: string, operator: { type: Equals, value: string | number } | { type: NotEquals, value: string | number } | { type: Exists } | { type: GreaterThanOrEqual, value: number } | { type: LessThan, value: number } | { type: NotExists } | { type: Within, windowSeconds: number } | { type: AbsoluteTimestamp, absoluteTimestamp: string, direction: after | before } | { type: HasBeen, comparator: GTE | LT, value: string | number, windowSeconds: number } }[], hasProperties?: { path: string, operator: { type: Equals, value: string | number } | { type: NotEquals, value: string | number } | { type: Exists } | { type: GreaterThanOrEqual, value: number } | { type: LessThan, value: number } | { type: NotExists } | { type: Within, windowSeconds: number } | { type: AbsoluteTimestamp, absoluteTimestamp: string, direction: after | before } | { type: HasBeen, comparator: GTE | LT, value: string | number, windowSeconds: number } }[] } | { type: Email, id: string, event: DFInternalMessageSent | DFEmailDropped | DFEmailDelivered | DFEmailOpened | DFEmailClicked | DFEmailBounced | DFEmailMarkedSpam, times?: number, templateId: string } | { type: Broadcast, id: string } | { type: SubscriptionGroup, id: string, subscriptionGroupId: string, subscriptionGroupType: OptIn | OptOut } | { type: RandomBucket, id: string, percent: number } | { type: Includes, id: string, path: string, item: string })[] }",
+            "description": "Who is in it. entryNode is the condition, and nodes has the conditions that And and Or name in children. For users on the plan pro: {\"entryNode\": {\"type\": \"Trait\", \"id\": \"1\", \"path\": \"plan\", \"operator\": {\"type\": \"Equals\", \"value\": \"pro\"}}, \"nodes\": []}. A list you fill yourself has {\"type\": \"Manual\", \"id\": \"1\", \"version\": 1} as its entryNode."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "workspaceId",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "subscriptionGroupId",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "lastRecomputed",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "resourceType",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "definitionUpdatedAt",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "createdAt",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "updatedAt",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "definition",
+            "optional": true,
+            "type": "Record<string, JsonValue> | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "dittofeed.api.segments.delete",
+      "shortPath": "segments.delete",
+      "description": "Delete a segment. Refused while a broadcast that uses it is scheduled, being sent or paused, as that would go to everyone. It cannot tell when a broadcast was started a moment ago and still shows as Draft, so wait for its status in broadcasts.list. A draft loses its segment. Journeys that use it no longer find it.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Id of the segment, from segments.list."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "dittofeed.api.segments.export",
+      "shortPath": "segments.export",
+      "description": "Get a CSV file with every user and segment, and whether the user is in it.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "contentBase64",
+            "optional": true,
+            "type": "string",
+            "description": "The file, base64-encoded. Missing when the file came back as text or contentOmitted is set."
+          },
+          {
+            "key": "text",
+            "optional": true,
+            "type": "string",
+            "description": "The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8."
+          },
+          {
+            "key": "contentType",
+            "optional": false,
+            "type": "string",
+            "description": "Media type of the file, for example application/pdf."
+          },
+          {
+            "key": "byteLength",
+            "optional": false,
+            "type": "number",
+            "description": "Size of the file in bytes."
+          },
+          {
+            "key": "filename",
+            "optional": true,
+            "type": "string",
+            "description": "The file name, when known."
+          },
+          {
+            "key": "contentOmitted",
+            "optional": true,
+            "type": "not_requested | over_limit",
+            "description": "Set when the content was left out: the caller did not ask for it, or the file was over the limit."
+          },
+          {
+            "key": "fileId",
+            "optional": true,
+            "type": "string",
+            "description": "Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a file id (fil_…): pass it to another app wherever that app takes a file URL, or read its text a page at a time with corsair.files.api files.text."
+          },
+          {
+            "key": "sourceUrl",
+            "optional": true,
+            "type": "string",
+            "description": "The app's own short-lived link to this file, when it gives one. Anyone holding it can download the file until sourceUrlExpiresAt."
+          },
+          {
+            "key": "sourceUrlExpiresAt",
+            "optional": true,
+            "type": "string",
+            "description": "When sourceUrl stops working (ISO 8601), when the app says. Missing when the app gives no time."
+          }
+        ]
+      }
+    },
+    {
+      "path": "dittofeed.api.segments.getManualStatus",
+      "shortPath": "segments.getManualStatus",
+      "description": "Get when Dittofeed last worked out a Manual segment as a whole. null means not yet since its last change. users.count with segmentFilter shows who is in it already.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "segmentId",
+            "optional": false,
+            "type": "string | number",
+            "description": "Id of a Manual segment, from segments.list."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "lastComputedAt",
+            "optional": false,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "dittofeed.api.segments.importUsers",
+      "shortPath": "segments.importUsers",
+      "description": "Fill a Manual segment from a CSV file with a column id. Other columns are saved as traits of the users, as text. Journeys that start with this segment can write to them.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "segmentId",
+            "optional": false,
+            "type": "string | number",
+            "description": "Id of a Manual segment, from segments.list."
+          },
+          {
+            "key": "file",
+            "optional": false,
+            "type": "string | { url: string, filename?: string, contentType?: string } | { base64: string, filename?: string, contentType?: string }",
+            "description": "The CSV file."
+          },
+          {
+            "key": "keep",
+            "optional": false,
+            "type": "boolean",
+            "description": "true keeps the users who are in it. false takes everyone out who is not in the file."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "dittofeed.api.segments.list",
+      "shortPath": "segments.list",
+      "description": "List segments with their conditions.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "ids",
+            "optional": true,
+            "type": "(string | number)[]",
+            "description": "Only these."
+          },
+          {
+            "key": "resourceType",
+            "optional": true,
+            "type": "Declarative | Internal",
+            "description": "Internal ones are made by Dittofeed itself."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "segments",
+            "optional": false,
+            "type": "{ id?: string | number | null, workspaceId?: string | number | null, name?: string | number | null, subscriptionGroupId?: string | number | null, lastRecomputed?: number | string | null, resourceType?: string | number | null, status?: string | number | null, definitionUpdatedAt?: number | string | null, createdAt?: number | string | null, updatedAt?: number | string | null, definition?: Record<string, JsonValue> | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "dittofeed.api.segments.replaceUsers",
+      "shortPath": "segments.replaceUsers",
+      "description": "Fill a Manual segment with these users only. Everyone else leaves it. Journeys that start with this segment can write to them.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "segmentId",
+            "optional": false,
+            "type": "string | number",
+            "description": "Id of a Manual segment, from segments.list."
+          },
+          {
+            "key": "userIds",
+            "optional": false,
+            "type": "(string | number)[]",
+            "description": "Ids of all users it should have."
+          },
+          {
+            "key": "sync",
+            "optional": true,
+            "type": "boolean",
+            "description": "Answer only once it is done. Without it the answer comes at once, and users.count with segmentFilter shows when it is."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "dittofeed.api.segments.setStatus",
+      "shortPath": "segments.setStatus",
+      "description": "Stop or start working out a segment. While it is paused, nobody enters or leaves. Not for Manual segments.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Id of the segment, from segments.list."
+          },
+          {
+            "key": "status",
+            "optional": false,
+            "type": "Running | Paused"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "workspaceId",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "subscriptionGroupId",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "lastRecomputed",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "resourceType",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "definitionUpdatedAt",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "createdAt",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "updatedAt",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "definition",
+            "optional": true,
+            "type": "Record<string, JsonValue> | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "dittofeed.api.segments.update",
+      "shortPath": "segments.update",
+      "description": "Rename a segment or change its conditions. Who is in it is worked out again, and journeys that start with it can write to the users who enter. A scheduled broadcast goes to who is in it by then.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Id of the segment, from segments.list."
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "definition",
+            "optional": true,
+            "type": "{ entryNode: { type: Trait, id: string, path: string, operator: { type: Equals, value: string | number } | { type: NotEquals, value: string | number } | { type: Exists } | { type: GreaterThanOrEqual, value: number } | { type: LessThan, value: number } | { type: NotExists } | { type: Within, windowSeconds: number } | { type: AbsoluteTimestamp, absoluteTimestamp: string, direction: after | before } | { type: HasBeen, comparator: GTE | LT, value: string | number, windowSeconds: number } } | { type: And, id: string, children: string[] } | { type: Or, id: string, children: string[] } | { type: Performed, id: string, event: string, times?: number, timesOperator?: = | >= | <, timeOperator?: Within | AfterAbsolute | BeforeAbsolute, withinSeconds?: number, absoluteTimestamp?: string, properties?: { path: string, operator: { type: Equals, value: string | number } | { type: NotEquals, value: string | number } | { type: Exists } | { type: GreaterThanOrEqual, value: number } | { type: LessThan, value: number } | { type: NotExists } | { type: Within, windowSeconds: number } | { type: AbsoluteTimestamp, absoluteTimestamp: string, direction: after | before } | { type: HasBeen, comparator: GTE | LT, value: string | number, windowSeconds: number } }[] } | { type: LastPerformed, id: string, event: string, whereProperties?: { path: string, operator: { type: Equals, value: string | number } | { type: NotEquals, value: string | number } | { type: Exists } | { type: GreaterThanOrEqual, value: number } | { type: LessThan, value: number } | { type: NotExists } | { type: Within, windowSeconds: number } | { type: AbsoluteTimestamp, absoluteTimestamp: string, direction: after | before } | { type: HasBeen, comparator: GTE | LT, value: string | number, windowSeconds: number } }[], hasProperties?: { path: string, operator: { type: Equals, value: string | number } | { type: NotEquals, value: string | number } | { type: Exists } | { type: GreaterThanOrEqual, value: number } | { type: LessThan, value: number } | { type: NotExists } | { type: Within, windowSeconds: number } | { type: AbsoluteTimestamp, absoluteTimestamp: string, direction: after | before } | { type: HasBeen, comparator: GTE | LT, value: string | number, windowSeconds: number } }[] } | { type: Email, id: string, event: DFInternalMessageSent | DFEmailDropped | DFEmailDelivered | DFEmailOpened | DFEmailClicked | DFEmailBounced | DFEmailMarkedSpam, times?: number, templateId: string } | { type: Broadcast, id: string } | { type: SubscriptionGroup, id: string, subscriptionGroupId: string, subscriptionGroupType: OptIn | OptOut } | { type: RandomBucket, id: string, percent: number } | { type: Includes, id: string, path: string, item: string } | { type: Manual, id: string, version: number } | { type: Everyone, id: string } | { type: KeyedPerformed, id: string, event: string, key: string, times?: number, timesOperator?: = | >= | <, properties?: { path: string, operator: { type: Equals, value: string | number } | { type: NotEquals, value: string | number } | { type: Exists } | { type: GreaterThanOrEqual, value: number } | { type: LessThan, value: number } }[] }, nodes: ({ type: Trait, id: string, path: string, operator: { type: Equals, value: string | number } | { type: NotEquals, value: string | number } | { type: Exists } | { type: GreaterThanOrEqual, value: number } | { type: LessThan, value: number } | { type: NotExists } | { type: Within, windowSeconds: number } | { type: AbsoluteTimestamp, absoluteTimestamp: string, direction: after | before } | { type: HasBeen, comparator: GTE | LT, value: string | number, windowSeconds: number } } | { type: And, id: string, children: string[] } | { type: Or, id: string, children: string[] } | { type: Performed, id: string, event: string, times?: number, timesOperator?: = | >= | <, timeOperator?: Within | AfterAbsolute | BeforeAbsolute, withinSeconds?: number, absoluteTimestamp?: string, properties?: { path: string, operator: { type: Equals, value: string | number } | { type: NotEquals, value: string | number } | { type: Exists } | { type: GreaterThanOrEqual, value: number } | { type: LessThan, value: number } | { type: NotExists } | { type: Within, windowSeconds: number } | { type: AbsoluteTimestamp, absoluteTimestamp: string, direction: after | before } | { type: HasBeen, comparator: GTE | LT, value: string | number, windowSeconds: number } }[] } | { type: LastPerformed, id: string, event: string, whereProperties?: { path: string, operator: { type: Equals, value: string | number } | { type: NotEquals, value: string | number } | { type: Exists } | { type: GreaterThanOrEqual, value: number } | { type: LessThan, value: number } | { type: NotExists } | { type: Within, windowSeconds: number } | { type: AbsoluteTimestamp, absoluteTimestamp: string, direction: after | before } | { type: HasBeen, comparator: GTE | LT, value: string | number, windowSeconds: number } }[], hasProperties?: { path: string, operator: { type: Equals, value: string | number } | { type: NotEquals, value: string | number } | { type: Exists } | { type: GreaterThanOrEqual, value: number } | { type: LessThan, value: number } | { type: NotExists } | { type: Within, windowSeconds: number } | { type: AbsoluteTimestamp, absoluteTimestamp: string, direction: after | before } | { type: HasBeen, comparator: GTE | LT, value: string | number, windowSeconds: number } }[] } | { type: Email, id: string, event: DFInternalMessageSent | DFEmailDropped | DFEmailDelivered | DFEmailOpened | DFEmailClicked | DFEmailBounced | DFEmailMarkedSpam, times?: number, templateId: string } | { type: Broadcast, id: string } | { type: SubscriptionGroup, id: string, subscriptionGroupId: string, subscriptionGroupType: OptIn | OptOut } | { type: RandomBucket, id: string, percent: number } | { type: Includes, id: string, path: string, item: string })[] }",
+            "description": "Takes the place of the old one. entryNode is the condition, and nodes has the conditions that And and Or name in children. For users on the plan pro: {\"entryNode\": {\"type\": \"Trait\", \"id\": \"1\", \"path\": \"plan\", \"operator\": {\"type\": \"Equals\", \"value\": \"pro\"}}, \"nodes\": []}. A list you fill yourself has {\"type\": \"Manual\", \"id\": \"1\", \"version\": 1} as its entryNode."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "workspaceId",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "subscriptionGroupId",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "lastRecomputed",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "resourceType",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "definitionUpdatedAt",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "createdAt",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "updatedAt",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "definition",
+            "optional": true,
+            "type": "Record<string, JsonValue> | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "dittofeed.api.settings.setDefaultEmailProvider",
+      "shortPath": "settings.setDefaultEmailProvider",
+      "description": "Choose which email provider sends when a message names none. It has to be set up in Dittofeed.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "emailProvider",
+            "optional": false,
+            "type": "SendGrid | AmazonSes | Resend | PostMark | Smtp | Test | MailChimp"
+          },
+          {
+            "key": "fromAddress",
+            "optional": false,
+            "type": "string | null",
+            "description": "Address new templates start with. null for none."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "dittofeed.api.subscriptionGroups.create",
+      "shortPath": "subscriptionGroups.create",
+      "description": "Add a subscription group. A name that exists is refused.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "type",
+            "optional": false,
+            "type": "OptIn | OptOut",
+            "description": "OptIn: only who subscribed gets messages. OptOut: everyone who did not unsubscribe."
+          },
+          {
+            "key": "channel",
+            "optional": false,
+            "type": "Email | MobilePush | Sms | Webhook"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "workspaceId",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "channel",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "type",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "segmentId",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "unsubscribedSegmentId",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "createdAt",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "updatedAt",
+            "optional": true,
+            "type": "number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "dittofeed.api.subscriptionGroups.delete",
+      "shortPath": "subscriptionGroups.delete",
+      "description": "Delete a subscription group. Who had unsubscribed from it is no longer known. Refused while a started journey or a broadcast that is scheduled, being sent or paused uses it, as those would write to people who unsubscribed. Refused for an hour after broadcasts.execute used it too. A broadcast that was started some seconds ago may not show yet, so wait for it. Its segments stay behind without a group.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Id of the subscription group, from subscriptionGroups.list."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "dittofeed.api.subscriptionGroups.importUsers",
+      "shortPath": "subscriptionGroups.importUsers",
+      "description": "Subscribe or unsubscribe users from a CSV file with a column id or email. A column action has subscribe or unsubscribe, and without it everyone is subscribed. An email nobody has makes a new user. Other columns are saved as traits. Subscribe only people who agreed.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "subscriptionGroupId",
+            "optional": false,
+            "type": "string | number",
+            "description": "Id of the group, from subscriptionGroups.list."
+          },
+          {
+            "key": "file",
+            "optional": false,
+            "type": "string | { url: string, filename?: string, contentType?: string } | { base64: string, filename?: string, contentType?: string }",
+            "description": "The CSV file."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "dittofeed.api.subscriptionGroups.list",
+      "shortPath": "subscriptionGroups.list",
+      "description": "List subscription groups, the kinds of messages people can subscribe to.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id?: string | number | null, workspaceId?: string | number | null, name?: string | number | null, channel?: string | number | null, type?: string | number | null, segmentId?: string | number | null, unsubscribedSegmentId?: string | number | null, createdAt?: number | string | null, updatedAt?: number | string | null }[]"
+      }
+    },
+    {
+      "path": "dittofeed.api.subscriptionGroups.setSubscriptions",
+      "shortPath": "subscriptionGroups.setSubscriptions",
+      "description": "Subscribe users to groups or unsubscribe them. Subscribe only with the agreement of the person.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "userUpdates",
+            "optional": false,
+            "type": "{ userId: string | number, changes: Record<string, boolean> }[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "dittofeed.api.subscriptionGroups.update",
+      "shortPath": "subscriptionGroups.update",
+      "description": "Rename a subscription group or change its type. OptOut makes everyone subscribed who did not unsubscribe.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Id of the subscription group, from subscriptionGroups.list."
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "type",
+            "optional": true,
+            "type": "OptIn | OptOut",
+            "description": "OptIn: only who subscribed gets messages. OptOut: everyone who did not unsubscribe."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "workspaceId",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "channel",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "type",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "segmentId",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "unsubscribedSegmentId",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "createdAt",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "updatedAt",
+            "optional": true,
+            "type": "number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "dittofeed.api.templates.create",
+      "shortPath": "templates.create",
+      "description": "Add a message template. A name that exists is refused, but one saved in the same moment by someone else would be changed.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "definition",
+            "optional": false,
+            "type": "{ type: Email, from: string, subject: string, replyTo?: string, cc?: string, bcc?: string, name?: string, headers?: { name: string, value: string }[], attachmentUserProperties?: string[], emailContentsType?: Code, body: string } | { type: Email, from: string, subject: string, replyTo?: string, cc?: string, bcc?: string, name?: string, headers?: { name: string, value: string }[], attachmentUserProperties?: string[], emailContentsType: LowCode, body: Record<string, any> } | { type: Sms, body: string } | { type: MobilePush, title?: string, body?: string, imageUrl?: string, android?: { notification: { channelId?: string } } } | { type: Webhook, identifierKey: string, body: string }",
+            "description": "The message. For an email: {\"type\": \"Email\", \"from\": \"team@example.org\", \"subject\": \"Hi {{ user.firstName }}\", \"body\": \" ... \"}. The body of a Webhook template is JSON text with config and secret. Refer to keys as {{ secrets.name }} there, as others can read the template."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "workspaceId",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "type",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "createdAt",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "updatedAt",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "definition",
+            "optional": true,
+            "type": "Record<string, JsonValue> | null"
+          },
+          {
+            "key": "draft",
+            "optional": true,
+            "type": "Record<string, JsonValue> | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "dittofeed.api.templates.delete",
+      "shortPath": "templates.delete",
+      "description": "Delete a message template. Journeys and broadcasts that use it can no longer send it.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Id of the template, from templates.list."
+          },
+          {
+            "key": "type",
+            "optional": false,
+            "type": "Email | MobilePush | Sms | Webhook",
+            "description": "Channel of the template."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "dittofeed.api.templates.list",
+      "shortPath": "templates.list",
+      "description": "List message templates with their text. draft is a change that is not live yet.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "ids",
+            "optional": true,
+            "type": "(string | number)[]",
+            "description": "Only these."
+          },
+          {
+            "key": "resourceType",
+            "optional": true,
+            "type": "Declarative | Internal",
+            "description": "Internal ones are made by Dittofeed itself."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "templates",
+            "optional": false,
+            "type": "{ id?: string | number | null, workspaceId?: string | number | null, name?: string | number | null, type?: string | number | null, createdAt?: number | string | null, updatedAt?: number | string | null, definition?: Record<string, JsonValue> | null, draft?: Record<string, JsonValue> | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "dittofeed.api.templates.render",
+      "shortPath": "templates.render",
+      "description": "Fill in texts for a user without sending anything. Secrets show as asterisks. Each text gives Ok with a value, or Err.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "channel",
+            "optional": false,
+            "type": "Email | MobilePush | Sms | Webhook"
+          },
+          {
+            "key": "contents",
+            "optional": false,
+            "type": "Record<string, { type: PlainText | Mjml, value: string }>",
+            "description": "The texts, each under a name of your choice."
+          },
+          {
+            "key": "userProperties",
+            "optional": false,
+            "type": "Record<string, JsonValue>",
+            "description": "Values of the user, such as firstName."
+          },
+          {
+            "key": "subscriptionGroupId",
+            "optional": true,
+            "type": "string | number",
+            "description": "For the unsubscribe link, from subscriptionGroups.list."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "contents",
+            "optional": false,
+            "type": "Record<string, { type?: string | number | null, value?: string | number | null, err?: string | number | null }>"
+          }
+        ]
+      }
+    },
+    {
+      "path": "dittofeed.api.templates.send",
+      "shortPath": "templates.send",
+      "description": "Send a template to users right away. With subscriptionGroupId, people who are not subscribed are skipped. ignoreSubscriptions true sends to everyone, also who unsubscribed, so use it only for messages people need, such as receipts. Give one of the two. Look at the type of each result.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "templateId",
+            "optional": false,
+            "type": "string | number",
+            "description": "Id of the template, from templates.list."
+          },
+          {
+            "key": "channel",
+            "optional": false,
+            "type": "Email | Sms | Webhook"
+          },
+          {
+            "key": "subscriptionGroupId",
+            "optional": true,
+            "type": "string | number",
+            "description": "Group that decides who may get it, from subscriptionGroups.list."
+          },
+          {
+            "key": "ignoreSubscriptions",
+            "optional": true,
+            "type": "boolean",
+            "description": "Has to be true to send without subscriptionGroupId."
+          },
+          {
+            "key": "users",
+            "optional": false,
+            "type": "{ id: string | number, properties?: Record<string, JsonValue>, messageId?: string | number, context?: Record<string, JsonValue> }[]",
+            "description": "Who gets it."
+          },
+          {
+            "key": "context",
+            "optional": true,
+            "type": "Record<string, JsonValue>",
+            "description": "Kept with each message."
+          },
+          {
+            "key": "provider",
+            "optional": true,
+            "type": "SendGrid | AmazonSes | Resend | PostMark | Smtp | Test | MailChimp | Gmail | Twilio | SignalWire",
+            "description": "The provider to send with, in place of the default one. Test sends nothing."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "results",
+            "optional": false,
+            "type": "{ userId?: string | number | null, type?: string | number | null, messageId?: string | number | null, reason?: string | number | null, error?: Record<string, JsonValue> | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "dittofeed.api.templates.sendTest",
+      "shortPath": "templates.sendTest",
+      "description": "Send a template once, for real, to the address in userProperties. A draft goes before the live text. type is Err when it was not sent, with suggestions.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "templateId",
+            "optional": false,
+            "type": "string | number",
+            "description": "Id of the template, from templates.list."
+          },
+          {
+            "key": "channel",
+            "optional": false,
+            "type": "Email | MobilePush | Sms | Webhook"
+          },
+          {
+            "key": "userProperties",
+            "optional": false,
+            "type": "Record<string, JsonValue>",
+            "description": "Values of the user. Needs the address: email, phone or deviceToken."
+          },
+          {
+            "key": "provider",
+            "optional": true,
+            "type": "SendGrid | AmazonSes | Resend | PostMark | Smtp | Test | MailChimp | Gmail | Twilio | SignalWire",
+            "description": "The provider to send with, in place of the default one. Test sends nothing."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "type",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "value",
+            "optional": true,
+            "type": "Record<string, JsonValue> | null"
+          },
+          {
+            "key": "err",
+            "optional": true,
+            "type": "{ suggestions?: (string | number)[] | null, responseData?: string | number | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "dittofeed.api.templates.update",
+      "shortPath": "templates.update",
+      "description": "Change a message template. Journeys and broadcasts send the new definition from then on. A draft is only used by templates.sendTest.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Id of the template, from templates.list."
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "definition",
+            "optional": true,
+            "type": "{ type: Email, from: string, subject: string, replyTo?: string, cc?: string, bcc?: string, name?: string, headers?: { name: string, value: string }[], attachmentUserProperties?: string[], emailContentsType?: Code, body: string } | { type: Email, from: string, subject: string, replyTo?: string, cc?: string, bcc?: string, name?: string, headers?: { name: string, value: string }[], attachmentUserProperties?: string[], emailContentsType: LowCode, body: Record<string, any> } | { type: Sms, body: string } | { type: MobilePush, title?: string, body?: string, imageUrl?: string, android?: { notification: { channelId?: string } } } | { type: Webhook, identifierKey: string, body: string }",
+            "description": "Takes the place of the old one. For an email: {\"type\": \"Email\", \"from\": \"team@example.org\", \"subject\": \"Hi {{ user.firstName }}\", \"body\": \" ... \"}. The body of a Webhook template is JSON text with config and secret. Refer to keys as {{ secrets.name }} there, as others can read the template."
+          },
+          {
+            "key": "draft",
+            "optional": true,
+            "type": "{ type: Email, from: string, subject: string, replyTo?: string, cc?: string, bcc?: string, name?: string, headers?: { name: string, value: string }[], attachmentUserProperties?: string[], emailContentsType?: Code, body: string } | { type: Email, from: string, subject: string, replyTo?: string, cc?: string, bcc?: string, name?: string, headers?: { name: string, value: string }[], attachmentUserProperties?: string[], emailContentsType: LowCode, body: Record<string, any> } | { type: Sms, body: string } | { type: MobilePush, title?: string, body?: string, imageUrl?: string, android?: { notification: { channelId?: string } } } | { type: Webhook, identifierKey: string, body: string } | null",
+            "description": "A change to try first. null drops the draft."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "workspaceId",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "type",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "createdAt",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "updatedAt",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "definition",
+            "optional": true,
+            "type": "Record<string, JsonValue> | null"
+          },
+          {
+            "key": "draft",
+            "optional": true,
+            "type": "Record<string, JsonValue> | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "dittofeed.api.userProperties.create",
+      "shortPath": "userProperties.create",
+      "description": "Add a user property. A name that exists is refused.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "definition",
+            "optional": false,
+            "type": "{ type: Trait, id?: string, path: string } | { type: Performed, id?: string, event: string, path: string, skipReCompute?: boolean, properties?: { path: string, operator: { type: Equals, value: string } }[] } | { type: KeyedPerformed, id?: string, event: string, path: string, key: string, properties?: { path: string, operator: { type: Equals, value: string } }[] } | { type: File, id?: string, name: string, skipReCompute?: boolean } | { type: Group, entry: string, nodes: ({ type: Trait, id?: string, path: string } | { type: Performed, id?: string, event: string, path: string, skipReCompute?: boolean, properties?: { path: string, operator: { type: Equals, value: string } }[] } | { type: KeyedPerformed, id?: string, event: string, path: string, key: string, properties?: { path: string, operator: { type: Equals, value: string } }[] } | { type: File, id?: string, name: string, skipReCompute?: boolean } | { type: AnyOf, id: string, children: string[] })[] } | { type: PerformedMany, id?: string, or: { event: string }[] }",
+            "description": "Where the value comes from. For a trait: {\"type\": \"Trait\", \"path\": \"plan\"}."
+          },
+          {
+            "key": "exampleValue",
+            "optional": true,
+            "type": "string",
+            "description": "An example as JSON text, for previews, such as \"\\\"pro\\\"\"."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "workspaceId",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "exampleValue",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "lastRecomputed",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "definitionUpdatedAt",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "createdAt",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "updatedAt",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "definition",
+            "optional": true,
+            "type": "Record<string, JsonValue> | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "dittofeed.api.userProperties.delete",
+      "shortPath": "userProperties.delete",
+      "description": "Delete a user property and the values users have for it.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Id of the user property, from userProperties.list."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "dittofeed.api.userProperties.list",
+      "shortPath": "userProperties.list",
+      "description": "List the user properties, the values segments and messages can use.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "userProperties",
+            "optional": false,
+            "type": "{ id?: string | number | null, workspaceId?: string | number | null, name?: string | number | null, exampleValue?: string | number | null, lastRecomputed?: number | string | null, status?: string | number | null, definitionUpdatedAt?: number | string | null, createdAt?: number | string | null, updatedAt?: number | string | null, definition?: Record<string, JsonValue> | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "dittofeed.api.userProperties.setStatus",
+      "shortPath": "userProperties.setStatus",
+      "description": "Stop or start working out a user property. While it is paused, values do not follow new events.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Id of the user property, from userProperties.list."
+          },
+          {
+            "key": "status",
+            "optional": false,
+            "type": "Running | Paused"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "workspaceId",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "exampleValue",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "lastRecomputed",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "definitionUpdatedAt",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "createdAt",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "updatedAt",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "definition",
+            "optional": true,
+            "type": "Record<string, JsonValue> | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "dittofeed.api.userProperties.update",
+      "shortPath": "userProperties.update",
+      "description": "Change a user property. Values that are not given stay. Segments, journeys and messages use the new value, and one that uses the old name no longer finds it.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Id of the user property, from userProperties.list."
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "definition",
+            "optional": true,
+            "type": "{ type: Trait, id?: string, path: string } | { type: Performed, id?: string, event: string, path: string, skipReCompute?: boolean, properties?: { path: string, operator: { type: Equals, value: string } }[] } | { type: KeyedPerformed, id?: string, event: string, path: string, key: string, properties?: { path: string, operator: { type: Equals, value: string } }[] } | { type: File, id?: string, name: string, skipReCompute?: boolean } | { type: Group, entry: string, nodes: ({ type: Trait, id?: string, path: string } | { type: Performed, id?: string, event: string, path: string, skipReCompute?: boolean, properties?: { path: string, operator: { type: Equals, value: string } }[] } | { type: KeyedPerformed, id?: string, event: string, path: string, key: string, properties?: { path: string, operator: { type: Equals, value: string } }[] } | { type: File, id?: string, name: string, skipReCompute?: boolean } | { type: AnyOf, id: string, children: string[] })[] } | { type: PerformedMany, id?: string, or: { event: string }[] }",
+            "description": "Takes the place of the old one. For a trait: {\"type\": \"Trait\", \"path\": \"plan\"}."
+          },
+          {
+            "key": "exampleValue",
+            "optional": true,
+            "type": "string",
+            "description": "An example as JSON text."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "workspaceId",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "exampleValue",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "lastRecomputed",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "definitionUpdatedAt",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "createdAt",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "updatedAt",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "definition",
+            "optional": true,
+            "type": "Record<string, JsonValue> | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "dittofeed.api.users.count",
+      "shortPath": "users.count",
+      "description": "Count the users that match.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "userIds",
+            "optional": true,
+            "type": "(string | number)[]",
+            "description": "Only these users."
+          },
+          {
+            "key": "segmentFilter",
+            "optional": true,
+            "type": "string[]",
+            "description": "Only users in all of these segments, by id."
+          },
+          {
+            "key": "subscriptionGroupFilter",
+            "optional": true,
+            "type": "string[]",
+            "description": "Only users subscribed to these groups, by id."
+          },
+          {
+            "key": "userPropertyFilter",
+            "optional": true,
+            "type": "{ id: string | number, values: string[] }[]",
+            "description": "Only users with one of these values."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "userCount",
+            "optional": false,
+            "type": "number | string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "dittofeed.api.users.delete",
+      "shortPath": "users.delete",
+      "description": "Delete users with their events, properties and segments. Who had unsubscribed is forgotten too.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "userIds",
+            "optional": false,
+            "type": "(string | number)[]",
+            "description": "Ids of the users."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "dittofeed.api.users.list",
+      "shortPath": "users.list",
+      "description": "List users with their properties and segments. userCount is always 0 here, see users.count.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "How many, 10 without it."
+          },
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "string",
+            "description": "nextCursor or previousCursor of the last reply."
+          },
+          {
+            "key": "direction",
+            "optional": true,
+            "type": "after | before",
+            "description": "before goes back from the cursor."
+          },
+          {
+            "key": "userIds",
+            "optional": true,
+            "type": "(string | number)[]",
+            "description": "Only these users."
+          },
+          {
+            "key": "segmentFilter",
+            "optional": true,
+            "type": "string[]",
+            "description": "Only users in all of these segments, by id."
+          },
+          {
+            "key": "subscriptionGroupFilter",
+            "optional": true,
+            "type": "string[]",
+            "description": "Only users subscribed to these groups, by id."
+          },
+          {
+            "key": "userPropertyFilter",
+            "optional": true,
+            "type": "{ id: string | number, values: string[] }[]",
+            "description": "Only users with one of these values."
+          },
+          {
+            "key": "includeSubscriptions",
+            "optional": true,
+            "type": "boolean",
+            "description": "Also give the subscription groups of each user."
+          },
+          {
+            "key": "sortBy",
+            "optional": true,
+            "type": "string",
+            "description": "Id of a user property that has an index. The user id without it."
+          },
+          {
+            "key": "sortOrder",
+            "optional": true,
+            "type": "asc | desc"
+          },
+          {
+            "key": "exclusiveCursor",
+            "optional": true,
+            "type": "boolean",
+            "description": "Leave out the user at the cursor when going back."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "users",
+            "optional": false,
+            "type": "{ id?: string | number | null, properties?: Record<string, { name?: string | number | null, value?: JsonValue | null }> | null, segments?: { id?: string | number | null, name?: string | number | null }[] | null, subscriptions?: { id?: string | number | null, name?: string | number | null, subscribed?: boolean | number | string | null }[] | null }[]"
+          },
+          {
+            "key": "nextCursor",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "previousCursor",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "userCount",
+            "optional": true,
+            "type": "number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "dittofeed.api.users.listSubscriptions",
+      "shortPath": "users.listSubscriptions",
+      "description": "List all subscription groups and whether a user is subscribed to each.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "userId",
+            "optional": false,
+            "type": "string | number",
+            "description": "Id of the user."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "workspaceId",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "userId",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "subscriptionGroups",
+            "optional": false,
+            "type": "{ id?: string | number | null, name?: string | number | null, isSubscribed?: boolean | number | string | null, channel?: string | number | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "dittofeed.api.writeKeys.create",
+      "shortPath": "writeKeys.create",
+      "description": "Add a write key. The events operations need one to exist. The key itself is shown in the settings of Dittofeed.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "writeKeyName",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "dittofeed.api.writeKeys.delete",
+      "shortPath": "writeKeys.delete",
+      "description": "Delete a write key. Apps that send events with it are refused from then on.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "writeKeyName",
+            "optional": false,
+            "type": "string",
+            "description": "Name from writeKeys.list."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "dittofeed.api.writeKeys.list",
+      "shortPath": "writeKeys.list",
+      "description": "List the names of the write keys. The events operations use the first one. The keys themselves are not shown.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ writeKeyName?: string | number | null, secretId?: string | number | null, workspaceId?: string | number | null }[]"
+      }
+    }
+  ],
+  "webhooks": [],
+  "db": []
+}

@@ -1,0 +1,291 @@
+---
+title: "Little Green Light API: Notes"
+sidebarTitle: "Notes"
+description: "Little Green Light API reference for Notes: 6 `littlegreenlight.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Little Green Light API reference](/plugins/littlegreenlight/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`notes.create`
+
+Add a note to a constituent.
+
+**Risk:** `write`
+
+```ts
+await corsair.littlegreenlight.api.notes.create({
+	constituent_id: 959480,
+	text: 'New Note',
+	original_date: '2025-02-01',
+	note_type_name: 'General',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `constituent_id` | `string \| number` | Yes | Id of the constituent, from constituents.search. |
+| `note_type_id` | `string \| number` | No | Id from types.get with note_types. |
+| `note_type_name` | `string` | No | Exact name from types.get with note_types. Give this or the id. |
+| `text` | `string` | Yes | The text. |
+| `external_id` | `string \| number` | No | Your own id for it. |
+| `original_date` | `string` | Yes | Day it took place, such as 2026-12-01. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `api_version` | `number \| string \| null` | No | — |
+| `id` | `string \| number` | Yes | — |
+| `constituent_id` | `string \| number \| null` | No | — |
+| `note_type_id` | `string \| number \| null` | No | — |
+| `note_type_name` | `string \| number \| null` | No | — |
+| `text` | `string \| number \| null` | No | — |
+| `external_id` | `string \| number \| null` | No | — |
+| `original_date` | `string \| number \| null` | No | — |
+| `created_at` | `string \| number \| null` | No | — |
+| `updated_at` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## delete
+
+`notes.delete`
+
+Delete a note for good.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.littlegreenlight.api.notes.delete({ id: 13767 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Its id. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `success` | Yes | — |
+
+
+
+---
+
+## get
+
+`notes.get`
+
+Get one note.
+
+**Risk:** `read`
+
+```ts
+await corsair.littlegreenlight.api.notes.get({ id: 13767 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Its id. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `api_version` | `number \| string \| null` | No | — |
+| `id` | `string \| number` | Yes | — |
+| `constituent_id` | `string \| number \| null` | No | — |
+| `note_type_id` | `string \| number \| null` | No | — |
+| `note_type_name` | `string \| number \| null` | No | — |
+| `text` | `string \| number \| null` | No | — |
+| `external_id` | `string \| number \| null` | No | — |
+| `original_date` | `string \| number \| null` | No | — |
+| `created_at` | `string \| number \| null` | No | — |
+| `updated_at` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## list
+
+`notes.list`
+
+List the notes of the whole account.
+
+**Risk:** `read`
+
+```ts
+await corsair.littlegreenlight.api.notes.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | How many to give. Left out, it is 25. |
+| `offset` | `number` | No | How many to skip: next_item of the page before. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `api_version` | `number \| string \| null` | No | — |
+| `items_count` | `number \| string \| null` | No | — |
+| `total_items` | `number \| string \| null` | No | — |
+| `limit` | `number \| string \| null` | No | — |
+| `offset` | `number \| string \| null` | No | — |
+| `next_item` | `number \| string \| null` | No | — |
+| `next_link` | `string \| number \| null` | No | — |
+| `item_type` | `string \| number \| null` | No | — |
+| `items` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id?: string | number | null,
+  constituent_id?: string | number | null,
+  note_type_id?: string | number | null,
+  note_type_name?: string | number | null,
+  text?: string | number | null,
+  external_id?: string | number | null,
+  original_date?: string | number | null,
+  created_at?: string | number | null,
+  updated_at?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listForConstituent
+
+`notes.listForConstituent`
+
+List the notes of one constituent.
+
+**Risk:** `read`
+
+```ts
+await corsair.littlegreenlight.api.notes.listForConstituent({ constituent_id: 959480 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `constituent_id` | `string \| number` | Yes | Id of the constituent, from constituents.search. |
+| `limit` | `number` | No | How many to give. Left out, it is 25. |
+| `offset` | `number` | No | How many to skip: next_item of the page before. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `api_version` | `number \| string \| null` | No | — |
+| `items_count` | `number \| string \| null` | No | — |
+| `total_items` | `number \| string \| null` | No | — |
+| `limit` | `number \| string \| null` | No | — |
+| `offset` | `number \| string \| null` | No | — |
+| `next_item` | `number \| string \| null` | No | — |
+| `next_link` | `string \| number \| null` | No | — |
+| `item_type` | `string \| number \| null` | No | — |
+| `items` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id?: string | number | null,
+  constituent_id?: string | number | null,
+  note_type_id?: string | number | null,
+  note_type_name?: string | number | null,
+  text?: string | number | null,
+  external_id?: string | number | null,
+  original_date?: string | number | null,
+  created_at?: string | number | null,
+  updated_at?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`notes.update`
+
+Change a note. What you leave out stays.
+
+**Risk:** `write`
+
+```ts
+await corsair.littlegreenlight.api.notes.update({ id: 13767, note_type_name: 'Update' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Its id. |
+| `constituent_id` | `string \| number` | No | Constituent it belongs to: an id from constituents.search. |
+| `note_type_id` | `string \| number` | No | Id from types.get with note_types. |
+| `note_type_name` | `string` | No | Exact name from types.get with note_types. Give this or the id. |
+| `text` | `string` | No | The text. |
+| `external_id` | `string \| number` | No | Your own id for it. |
+| `original_date` | `string` | No | Day it took place, such as 2026-12-01. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `api_version` | `number \| string \| null` | No | — |
+| `id` | `string \| number` | Yes | — |
+| `constituent_id` | `string \| number \| null` | No | — |
+| `note_type_id` | `string \| number \| null` | No | — |
+| `note_type_name` | `string \| number \| null` | No | — |
+| `text` | `string \| number \| null` | No | — |
+| `external_id` | `string \| number \| null` | No | — |
+| `original_date` | `string \| number \| null` | No | — |
+| `created_at` | `string \| number \| null` | No | — |
+| `updated_at` | `string \| number \| null` | No | — |
+
+
+
+---
+

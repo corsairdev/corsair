@@ -1,0 +1,418 @@
+---
+title: "Firefly III API: Budgets"
+sidebarTitle: "Budgets"
+description: "Firefly III API reference for Budgets: 7 `fireflyiii.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Firefly III API reference](/plugins/fireflyiii/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`budgets.create`
+
+Adds a budget, and if you like an amount it gets by itself each period.
+
+**Risk:** `write`
+
+```ts
+await corsair.fireflyiii.api.budgets.create({ name: 'Groceries' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Name |
+| `active` | `boolean` | No | false hides it from forms |
+| `notes` | `string \| null` | No | Notes. Markdown works. null takes it away |
+| `auto_budget_type` | `reset \| rollover \| adjusted \| none` | No | How the budget fills itself: reset sets the amount each period, rollover adds what was left, adjusted also takes off what was overspent, none switches it off |
+| `auto_budget_amount` | `string` | No | Amount for each period. Needed for every type but none |
+| `auto_budget_currency_code` | `string` | No | Currency of auto_budget_amount. If left out, it stays as it is, and is the primary one at first |
+| `auto_budget_period` | `daily \| weekly \| monthly \| quarterly \| half_year \| yearly` | No | Period the amount is for. Needed for every type but none |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `created_at` | `string \| number \| null` | No | — |
+| `updated_at` | `string \| number \| null` | No | — |
+| `active` | `boolean \| number \| string \| null` | No | — |
+| `name` | `string \| number \| null` | No | — |
+| `order` | `number \| string \| null` | No | — |
+| `notes` | `string \| number \| null` | No | — |
+| `auto_budget_type` | `string \| number \| null` | No | — |
+| `auto_budget_period` | `string \| number \| null` | No | — |
+| `currency_code` | `string \| number \| null` | No | — |
+| `auto_budget_amount` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## delete
+
+`budgets.delete`
+
+Deletes a budget with all its limits, notes and attachments. Its transactions stay, without a budget. Rules that name it stay and match nothing, and their set_budget does nothing.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.fireflyiii.api.budgets.delete({ budgetId: '900002' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `budgetId` | `string \| number` | Yes | Id of the budget, from budgets.list |
+
+
+
+**Output:** `null`
+
+
+---
+
+## get
+
+`budgets.get`
+
+Reads one budget. With start and end, also what was spent.
+
+**Risk:** `read`
+
+```ts
+await corsair.fireflyiii.api.budgets.get({ budgetId: '2' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `budgetId` | `string \| number` | Yes | Id of the budget, from budgets.list |
+| `start` | `string` | No | First day to add up what was spent |
+| `end` | `string` | No | Last day to add up what was spent |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `created_at` | `string \| number \| null` | No | — |
+| `updated_at` | `string \| number \| null` | No | — |
+| `active` | `boolean \| number \| string \| null` | No | — |
+| `name` | `string \| number \| null` | No | — |
+| `order` | `number \| string \| null` | No | — |
+| `notes` | `string \| number \| null` | No | — |
+| `primary_currency_code` | `string \| number \| null` | No | — |
+| `spent` | `object[] \| null` | No | — |
+| `pc_spent` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="spent full type">
+
+```text
+{
+  sum?: string | number | null,
+  currency_code?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pc_spent full type">
+
+```text
+{
+  sum?: string | number | null,
+  currency_code?: string | number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`budgets.list`
+
+Lists budgets. With start and end, also what was spent.
+
+**Risk:** `read`
+
+```ts
+await corsair.fireflyiii.api.budgets.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `start` | `string` | No | First day to add up what was spent |
+| `end` | `string` | No | Last day to add up what was spent |
+| `page` | `number` | No | Page to read, starting at 1 |
+| `limit` | `number` | No | Records per page. If left out, the number in the preferences of the user, 50 at first |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `total` | `number \| string \| null` | No | — |
+| `per_page` | `number \| string \| null` | No | — |
+| `current_page` | `number \| string \| null` | No | — |
+| `total_pages` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  created_at?: string | number | null,
+  updated_at?: string | number | null,
+  active?: boolean | number | string | null,
+  name?: string | number | null,
+  order?: number | string | null,
+  spent?: {
+    sum?: string | number | null,
+    currency_code?: string | number | null
+  }[] | null,
+  primary_currency_code?: string | number | null,
+  pc_spent?: {
+    sum?: string | number | null,
+    currency_code?: string | number | null
+  }[] | null,
+  notes?: string | number | null,
+  auto_budget_type?: string | number | null,
+  auto_budget_period?: string | number | null,
+  currency_code?: string | number | null,
+  auto_budget_amount?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listTransactions
+
+`budgets.listTransactions`
+
+Lists the transactions of a budget.
+
+**Risk:** `read`
+
+```ts
+await corsair.fireflyiii.api.budgets.listTransactions({ budgetId: '2' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `budgetId` | `string \| number` | Yes | Id of the budget, from budgets.list |
+| `page` | `number` | No | Page to read, starting at 1 |
+| `limit` | `number` | No | Records per page. If left out, the number in the preferences of the user, 50 at first |
+| `start` | `string` | No | First day |
+| `end` | `string` | No | Last day |
+| `type` | `withdrawal \| deposit \| transfer \| opening_balance \| reconciliation` | No | Only this kind |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `total` | `number \| string \| null` | No | — |
+| `per_page` | `number \| string \| null` | No | — |
+| `current_page` | `number \| string \| null` | No | — |
+| `total_pages` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  created_at?: string | number | null,
+  updated_at?: string | number | null,
+  group_title?: string | number | null,
+  transactions?: {
+    transaction_journal_id?: string | number | null,
+    type?: string | number | null,
+    date?: string | number | null,
+    order?: number | string | null,
+    currency_code?: string | number | null,
+    amount?: string | number | null,
+    source_balance_after?: string | number | null,
+    destination_balance_after?: string | number | null,
+    description?: string | number | null,
+    source_id?: string | number | null,
+    source_name?: string | number | null,
+    source_type?: string | number | null,
+    destination_id?: string | number | null,
+    destination_name?: string | number | null,
+    destination_type?: string | number | null,
+    budget_id?: string | number | null,
+    budget_name?: string | number | null,
+    category_id?: string | number | null,
+    category_name?: string | number | null,
+    bill_id?: string | number | null,
+    bill_name?: string | number | null,
+    subscription_id?: string | number | null,
+    subscription_name?: string | number | null,
+    reconciled?: boolean | number | string | null,
+    tags?: (string | number)[] | null,
+    internal_reference?: string | number | null,
+    external_url?: string | number | null,
+    has_attachments?: boolean | number | string | null
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listTransactionsWithout
+
+`budgets.listTransactionsWithout`
+
+Lists the withdrawals that have no budget.
+
+**Risk:** `read`
+
+```ts
+await corsair.fireflyiii.api.budgets.listTransactionsWithout({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | Page to read, starting at 1 |
+| `limit` | `number` | No | Records per page. If left out, the number in the preferences of the user, 50 at first |
+| `start` | `string` | No | First day |
+| `end` | `string` | No | Last day |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `total` | `number \| string \| null` | No | — |
+| `per_page` | `number \| string \| null` | No | — |
+| `current_page` | `number \| string \| null` | No | — |
+| `total_pages` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  created_at?: string | number | null,
+  updated_at?: string | number | null,
+  transactions?: {
+    transaction_journal_id?: string | number | null,
+    type?: string | number | null,
+    date?: string | number | null,
+    order?: number | string | null,
+    currency_code?: string | number | null,
+    foreign_currency_code?: string | number | null,
+    amount?: string | number | null,
+    foreign_amount?: string | number | null,
+    source_balance_after?: string | number | null,
+    destination_balance_after?: string | number | null,
+    description?: string | number | null,
+    source_id?: string | number | null,
+    source_name?: string | number | null,
+    source_type?: string | number | null,
+    destination_id?: string | number | null,
+    destination_name?: string | number | null,
+    destination_type?: string | number | null,
+    reconciled?: boolean | number | string | null,
+    tags?: JsonValue[] | null,
+    has_attachments?: boolean | number | string | null,
+    category_id?: string | number | null,
+    category_name?: string | number | null
+  }[] | null,
+  group_title?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`budgets.update`
+
+Changes a budget. Fields left out stay. Rules that name the budget follow a new name, but one that leaves it out with prohibited then matches nothing.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.fireflyiii.api.budgets.update({ budgetId: '900002', notes: 'Paid by card' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `budgetId` | `string \| number` | Yes | Id of the budget, from budgets.list |
+| `name` | `string` | No | Name |
+| `active` | `boolean` | No | false hides it from forms |
+| `notes` | `string \| null` | No | Notes. Markdown works. null takes it away |
+| `auto_budget_type` | `reset \| rollover \| adjusted \| none` | No | How the budget fills itself: reset sets the amount each period, rollover adds what was left, adjusted also takes off what was overspent, none switches it off |
+| `auto_budget_amount` | `string` | No | Amount for each period. Needed for every type but none |
+| `auto_budget_currency_code` | `string` | No | Currency of auto_budget_amount. If left out, it stays as it is, and is the primary one at first |
+| `auto_budget_period` | `daily \| weekly \| monthly \| quarterly \| half_year \| yearly` | No | Period the amount is for. Needed for every type but none |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `created_at` | `string \| number \| null` | No | — |
+| `updated_at` | `string \| number \| null` | No | — |
+| `active` | `boolean \| number \| string \| null` | No | — |
+| `name` | `string \| number \| null` | No | — |
+| `order` | `number \| string \| null` | No | — |
+| `notes` | `string \| number \| null` | No | — |
+| `auto_budget_type` | `string \| number \| null` | No | — |
+| `auto_budget_period` | `string \| number \| null` | No | — |
+| `currency_code` | `string \| number \| null` | No | — |
+| `auto_budget_amount` | `string \| number \| null` | No | — |
+| `primary_currency_code` | `string \| number \| null` | No | — |
+
+
+
+---
+

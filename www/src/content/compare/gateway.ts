@@ -3,7 +3,7 @@
  * (corsair.dev/compare). Moved from lug.dev/compare: Corsair's hub repo,
  * apps/lug/src/data/compare.ts at 01b9a8d64 (2026-11-23). Only the naming
  * changed (Lug became Corsair) and the app count is stated the way the rest
- * of corsair.dev states it (1,000+). Every claim about another product comes
+ * of corsair.dev states it (2,000+). Every claim about another product comes
  * from its own public pages, checked on CHECKED; the links are in each
  * page's `sources`. Each page says plainly where the other product is the
  * better choice. Fact sheets with every source: corsair-brain
@@ -16,7 +16,7 @@ export const CHECKED = '2026-11-20';
 export const CHECKED_LABEL = '20 November 2026';
 
 /** How many apps the gateway connects, rounded down as on the rest of corsair.dev. */
-export const APP_COUNT = '1,000+';
+export const APP_COUNT = '2,000+';
 
 export type CompareGroup = 'one-url' | 'paid-data' | 'memory';
 
@@ -63,7 +63,7 @@ const CORSAIR = {
 	skills:
 		'Skills kept in your own GitHub repo, which agents load on any path not in Read mode; routines that run on a schedule or when something happens.',
 	approvals:
-		'A mode per path: Read, Cautious (the default: deletes wait for your approval), Strict (every write waits) or Open.',
+		'A mode per path: Read, Cautious (deletes wait for your approval), Strict (every write waits) or Open (only a few apps, such as YouTube, ask), where a new link starts.',
 	open: "Runs on the Corsair SDK, open source under Apache 2.0; the hosted service is Corsair's.",
 };
 
@@ -75,14 +75,14 @@ export const COMPARISONS: GatewayComparison[] = [
 		url: 'https://composio.dev/for-you',
 		group: 'one-url',
 		checked: { date: '2026-12-15', label: '15 December 2026' },
-		card: 'More apps and a free team plan. No built-in file store and no routines listed; replaced Rube in May 2026.',
+		card: 'About as many apps and a free team plan. No built-in file store and no routines listed; replaced Rube in May 2026.',
 		metaTitle: 'Open-source alternative to Composio: Corsair vs Composio',
 		metaDescription:
-			'Corsair is an open-source alternative to Composio: an Apache 2.0 TypeScript SDK and MCP package for 1,000+ apps. Compared on license, hosting and MCP.',
+			'Corsair is an open-source alternative to Composio: an Apache 2.0 TypeScript SDK and MCP package for 2,000+ apps. Compared on license, hosting and MCP.',
 		answer:
-			"Corsair is an open-source alternative to Composio: its TypeScript SDK, app packages and MCP package for 1,000+ apps are licensed under Apache 2.0, and its hosted MCP gateway is an optional service on top. Composio's SDK is open source too (MIT), so the main difference is where it runs: Corsair stores credentials in your own database and can run without any hosted service.",
+			"Corsair is an open-source alternative to Composio: its TypeScript SDK, app packages and MCP package for 2,000+ apps are licensed under Apache 2.0, and its hosted MCP gateway is an optional service on top. Composio's SDK is open source too (MIT), so the main difference is where it runs: Corsair stores credentials in your own database and can run without any hosted service.",
 		intro:
-			"Composio For You is Composio's MCP server and CLI for people working in their own accounts, and it's where Rube's users were pointed when Rube shut down on 16 May 2026. Like Corsair it is one URL your agents share. It lists more apps and lets a small team start free. Corsair comes with its own files and memories, runs routines, and holds deletes for your approval on every plan.",
+			"Composio For You is Composio's MCP server and CLI for people working in their own accounts, and it's where Rube's users were pointed when Rube shut down on 16 May 2026. Like Corsair it is one URL your agents share. It lists about as many apps and lets a small team start free. Corsair comes with its own files and memories, runs routines, and can hold deletes for your approval on every plan.",
 		rows: [
 			{
 				label: 'What it is',
@@ -136,7 +136,7 @@ export const COMPARISONS: GatewayComparison[] = [
 			},
 		],
 		pickThem: [
-			`You need an app Corsair doesn't have: Composio lists 2,000+ against Corsair's ${APP_COUNT}.`,
+			'You need an app that only Composio has. Both list 2,000+, so look yours up in each catalog.',
 			'A team of up to 3 wants to start free with its own MCP servers next to the catalog.',
 			"You want SOC 2 Type II and ISO 27001 on paper today. Corsair's pages describe its encryption but state no certification.",
 			"You need Enterprise options Corsair doesn't publish: your own cloud, SCIM, streaming logs to a SIEM.",
@@ -159,7 +159,7 @@ export const COMPARISONS: GatewayComparison[] = [
 		faq: [
 			{
 				q: 'What is an open-source alternative to Composio?',
-				a: "Corsair. It is a TypeScript SDK and MCP gateway for 1,000+ apps, licensed under Apache 2.0. You can run it inside your own app, with credentials in your own database. Composio's SDK is open source too (MIT), so compare where each one runs, not only the license.",
+				a: "Corsair. It is a TypeScript SDK and MCP gateway for 2,000+ apps, licensed under Apache 2.0. You can run it inside your own app, with credentials in your own database. Composio's SDK is open source too (MIT), so compare where each one runs, not only the license.",
 			},
 			{
 				q: 'Is Composio open source?',
@@ -179,7 +179,7 @@ export const COMPARISONS: GatewayComparison[] = [
 			},
 			{
 				q: 'Which has more apps?',
-				a: `Composio lists 2,000+ apps; Corsair connects ${APP_COUNT}. Both cover Gmail, Slack, GitHub, Google Calendar, Linear and Notion.`,
+				a: 'About the same: both list 2,000+ apps, and both cover Gmail, Slack, GitHub, Google Calendar, Linear and Notion. Look up the others you need in each catalog.',
 			},
 		],
 		sources: [
@@ -292,7 +292,7 @@ export const COMPARISONS: GatewayComparison[] = [
 		pickCorsair: [
 			'Your agent makes a lot of calls: app actions are unlimited on Corsair Free, while Zapier Free has 100 tasks a month, 1 per call, from 5 January 2027.',
 			'You want files, memories and Postgres built in.',
-			'Deletes should wait for your approval by default, path by path.',
+			'You want to choose, path by path, whether deletes wait for your approval.',
 			'You want your apps synced so one search covers all of them.',
 		],
 		faq: [
@@ -321,11 +321,11 @@ export const COMPARISONS: GatewayComparison[] = [
 		group: 'one-url',
 		checked: { date: '2026-12-15', label: '15 December 2026' },
 		card: "Free, with 3,000+ APIs. Each app's actions load as separate tools, and no approvals, skills or built-in apps are listed (as of 15 December 2026).",
-		metaTitle: 'Corsair vs Pipedream MCP',
+		metaTitle: 'Corsair vs Pipedream MCP: tools and approvals',
 		metaDescription:
 			"Corsair and Pipedream's free MCP server side by side: apps, tool count, approvals, skills, routines and built-in apps, with sources.",
 		intro:
-			"Pipedream MCP is a free MCP URL for 3,000+ APIs, where you sign in and pick the apps to turn on. It is the cheapest way to reach a long list of apps. Corsair keeps the agent's tool list to 11 or fewer however many apps are connected, holds deletes for approval, and adds skills, routines and its own files and memories.",
+			"Pipedream MCP is a free MCP URL for 3,000+ APIs, where you sign in and pick the apps to turn on. It is the cheapest way to reach a long list of apps. Corsair keeps the agent's tool list to 11 or fewer however many apps are connected, can hold deletes for approval, and adds skills, routines and its own files and memories.",
 		rows: [
 			{
 				label: 'What it is',
@@ -466,7 +466,7 @@ export const COMPARISONS: GatewayComparison[] = [
 		group: 'paid-data',
 		checked: { date: '2026-12-15', label: '15 December 2026' },
 		card: "More than 4,500 paid tools on one balance. It doesn't act in your own apps; it says that isn't its job.",
-		metaTitle: 'Corsair vs Monid',
+		metaTitle: 'Corsair vs Monid: your own apps or paid data tools',
 		metaDescription:
 			'Corsair and Monid side by side: your own apps vs paid data tools per call, pricing, built-in apps, skills and routines, with sources.',
 		intro:
@@ -545,7 +545,7 @@ export const COMPARISONS: GatewayComparison[] = [
 		group: 'paid-data',
 		checked: { date: '2026-12-15', label: '15 December 2026' },
 		card: "4,400+ data endpoints at the provider's own rate. Some of your own ad, analytics and social accounts, and no routines.",
-		metaTitle: 'Corsair vs treg',
+		metaTitle: 'Corsair vs treg: your own apps or paid data APIs',
 		metaDescription:
 			'Corsair and treg side by side: your own apps vs paid data endpoints at cost, pricing, built-in apps, routines and controls, with sources.',
 		intro: `treg routes an agent to 4,400+ paid data endpoints across 150+ providers at the provider's own rate, with 0% markup written into its terms. It connects some of your own ad, analytics and social accounts and has no triggers or schedules. Corsair connects ${APP_COUNT} of your own apps and runs routines; for SEO, ad and enrichment data at scale, treg goes deeper.`,
@@ -632,7 +632,7 @@ export const COMPARISONS: GatewayComparison[] = [
 		group: 'memory',
 		checked: { date: '2026-12-15', label: '15 December 2026' },
 		card: 'A shared written memory and skill packs, from $19 a month. Corsair has a free plan and more apps.',
-		metaTitle: 'Corsair vs GBrain',
+		metaTitle: 'Corsair vs GBrain: apps, team memory and pricing',
 		metaDescription:
 			'Corsair and GBrain side by side: apps, team memory, skills, permissions and pricing, with sources.',
 		intro:

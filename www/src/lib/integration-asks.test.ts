@@ -14,7 +14,13 @@ describe('integrationAsks', () => {
 			'dribbble',
 			'slack',
 			'whoop',
+			'kalshi',
 			'googledrive',
+			'splitwise',
+			'linear',
+			'outlook',
+			'googlesheets',
+			'quickbooks',
 		]) {
 			const asks = integrationAsks(id);
 			assert.ok(asks.length >= 3 && asks.length <= 4, id);
@@ -23,6 +29,6 @@ describe('integrationAsks', () => {
 	});
 
 	it('has none for other apps', () => {
-		assert.deepEqual(integrationAsks('linear'), []);
+		assert.deepEqual(integrationAsks('notion'), []);
 	});
 });

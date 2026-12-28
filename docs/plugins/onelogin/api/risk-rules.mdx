@@ -1,0 +1,284 @@
+---
+title: "OneLogin API: Risk Rules"
+sidebarTitle: "Risk Rules"
+description: "OneLogin API reference for Risk Rules: 6 `onelogin.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [OneLogin API reference](/plugins/onelogin/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`riskRules.create`
+
+Raise or lower the risk score of sign-ins from some addresses or countries. A high score can make OneLogin ask for a factor or refuse the sign-in. It can take 10 minutes to count.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.onelogin.api.riskRules.create({
+	body: {
+		name: 'Blocked office',
+		type: 'blacklist',
+		target: 'location.ip',
+		filters: ['192.0.2.10'],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name: string,
+  description?: string,
+  type: blacklist | whitelist,
+  target: location.ip | location.address.country_iso_code,
+  filters: string[],
+  source?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `target` | `string \| null` | No | — |
+| `source` | `string \| null` | No | — |
+| `filters` | `string[] \| null` | No | — |
+
+
+
+---
+
+## delete
+
+`riskRules.delete`
+
+Delete a risk rule. Sign-ins it stopped can work again. It can take 10 minutes to count. It cannot be undone.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.onelogin.api.riskRules.delete({ risk_rule_id: 'example-risk-rule-id' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `risk_rule_id` | `number \| string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `target` | `string \| null` | No | — |
+| `source` | `string \| null` | No | — |
+| `filters` | `string \| null` | No | — |
+
+
+
+---
+
+## get
+
+`riskRules.get`
+
+Read one risk rule.
+
+**Risk:** `read`
+
+```ts
+await corsair.onelogin.api.riskRules.get({ risk_rule_id: '132456789' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `risk_rule_id` | `number \| string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `target` | `string \| null` | No | — |
+| `source` | `string \| null` | No | — |
+| `filters` | `string \| null` | No | — |
+
+
+
+---
+
+## getScores
+
+`riskRules.getScores`
+
+Count the sign-ins by risk, from minimal to very high. Without dates it covers the last 30 days, and no more than 90 days back.
+
+**Risk:** `read`
+
+```ts
+await corsair.onelogin.api.riskRules.getScores({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `after` | `string` | No | A time with its offset, such as 2027-01-04T12:00:00Z. |
+| `before` | `string` | No | A time with its offset, such as 2027-01-04T12:00:00Z. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `scores` | `object \| null` | No | — |
+| `total` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="scores full type">
+
+```text
+{
+  minimal?: number | string | null,
+  low?: number | string | null,
+  medium?: number | string | null,
+  high?: number | string | null,
+  very_high?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`riskRules.list`
+
+List the rules for the risk score of a sign-in.
+
+**Risk:** `read`
+
+```ts
+await corsair.onelogin.api.riskRules.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | string | null,
+  name?: string | null,
+  description?: string | null,
+  type?: string | null,
+  target?: string | null,
+  source?: string | null,
+  filters?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`riskRules.update`
+
+Change a risk rule. Fields you leave out stay, but filters replaces the saved list. It can take 10 minutes to count.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.onelogin.api.riskRules.update({
+	risk_rule_id: 'example-risk-rule-id',
+	body: {
+		filters: ['192.0.2.10', '192.0.2.11'],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `risk_rule_id` | `number \| string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name?: string,
+  description?: string,
+  type?: blacklist | whitelist,
+  target?: location.ip | location.address.country_iso_code,
+  filters?: string[],
+  source?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `target` | `string \| null` | No | — |
+| `source` | `string \| null` | No | — |
+| `filters` | `string[] \| null` | No | — |
+
+
+
+---
+

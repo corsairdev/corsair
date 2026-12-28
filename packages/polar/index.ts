@@ -11,6 +11,7 @@ import type {
 	RequiredPluginEndpointMeta,
 } from 'corsair/core';
 import { AuthMissingError, getOAuthAccessToken } from 'corsair/core';
+import { resolveManagedAccessToken } from 'corsair/hub';
 import type { PolarEnvironment } from './client';
 import { parsePolarEnvironment, tryGetStoredKey } from './client';
 import {
@@ -36,16 +37,18 @@ import {
 export type PolarPluginOptions = {
 	/**
 	 * `api_key` (default): an organization access token. `oauth_2`: each
-	 * account signs in through your own Polar OAuth app.
+	 * account signs in through your own Polar OAuth app. `managed`: each account
+	 * signs in through Corsair Hub, which holds the app and renews the token
+	 * (production only).
 	 */
-	authType?: PickAuth<'api_key' | 'oauth_2'>;
-	/** An organization access token (`polar_oat_…`) from Settings > Access Tokens, sent as a Bearer token. */
+	authType?: PickAuth<'api_key' | 'oauth_2' | 'managed'>;
+	/** An organization access token (`polar_oat_…`) from Settings > Access Tokens, sent as a Bearer token. `managed` ignores it. */
 	key?: string;
 	/**
 	 * `production` (api.polar.sh, the default) or `sandbox`
 	 * (sandbox-api.polar.sh). An account's stored `environment` wins over this.
 	 * It also picks the OAuth sign-in and token URLs, so an OAuth app made in
-	 * the sandbox needs `sandbox` here.
+	 * the sandbox needs `sandbox` here. `managed` refuses `sandbox`.
 	 */
 	environment?: PolarEnvironment;
 	/**
@@ -61,8 +64,9 @@ export type PolarPluginOptions = {
 };
 
 /**
- * An organization access token (`api_key`) or OAuth sign-in (`oauth_2`, one
- * organization picked on the consent screen). Each account can store the
+ * An organization access token (`api_key`) or OAuth sign-in (`oauth_2` with
+ * your own app, `managed` through Corsair Hub; one organization picked on the
+ * consent screen). Each account can store the
  * Polar organization it belongs to (`organization_id`, which routes webhook
  * deliveries to it; it isn't learned at connect, and organizations.list
  * returns the token's one organization) and, for tokens, the `environment`
@@ -71,6 +75,7 @@ export type PolarPluginOptions = {
 export const polarAuthConfig = {
 	api_key: { account: ['organization_id', 'environment'] },
 	oauth_2: { account: ['organization_id'] },
+	managed: { account: ['organization_id'] },
 } as const satisfies PluginAuthConfig;
 
 export type PolarContext = CorsairPluginContext<
@@ -170,6 +175,10 @@ export const POLAR_DEFAULT_SCOPES: readonly string[] = [
 	'webhooks:write',
 ];
 
+// Corsair's Polar app exists in production only, and the sandbox has its own accounts and tokens.
+const MANAGED_SANDBOX_ERROR =
+	"Polar managed sign-in works in production only. For the sandbox, use authType 'api_key' with a sandbox token, or 'oauth_2' with an app made in the sandbox.";
+
 export type BasePolarPlugin<T extends PolarPluginOptions> = CorsairPlugin<
 	'polar',
 	typeof PolarSchema,
@@ -194,10 +203,11 @@ export function polar<const T extends PolarPluginOptions>(
 		authType: incomingOptions.authType ?? defaultAuthType,
 	};
 	// Checked here so a misspelled environment fails when the plugin is made.
-	const oauthUrls =
-		POLAR_OAUTH_URLS[
-			parsePolarEnvironment(options.environment) ?? 'production'
-		];
+	const environment =
+		parsePolarEnvironment(options.environment) ?? 'production';
+	if (options.authType === 'managed' && environment === 'sandbox')
+		throw new Error(MANAGED_SANDBOX_ERROR);
+	const oauthUrls = POLAR_OAUTH_URLS[environment];
 	return {
 		id: 'polar',
 		schema: PolarSchema,
@@ -252,6 +262,18 @@ export function polar<const T extends PolarPluginOptions>(
 				return secret;
 			}
 			if (source !== 'endpoint') return '';
+			// Corsair's Polar app issued the token. A missing connection never
+			// falls back to the key option, which is someone's own organization.
+			if (options.authType === 'managed' || ctx.authType === 'managed') {
+				if (environment === 'sandbox') throw new Error(MANAGED_SANDBOX_ERROR);
+				if (ctx.authType !== 'managed' || !ctx.keys)
+					throw new AuthMissingError('polar', 'managed');
+				const token = await tryGetStoredKey(() =>
+					resolveManagedAccessToken(ctx, 'polar'),
+				);
+				if (!token) throw new AuthMissingError('polar', 'managed');
+				return token;
+			}
 			if (ctx.authType === 'oauth_2') {
 				// Access tokens last 10 days; each refresh also returns a new
 				// refresh token, which the shared helper stores.

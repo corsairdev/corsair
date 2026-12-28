@@ -1,0 +1,168 @@
+---
+title: "Matomo API: Dashboards"
+sidebarTitle: "Dashboards"
+description: "Matomo API reference for Dashboards: 5 `matomo.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Matomo API reference](/plugins/matomo/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## copyToUser
+
+`dashboards.copyToUser`
+
+Copy one of your own dashboards into the account of another user, who then sees it, and return the id of the copy.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.matomo.api.dashboards.copyToUser({ idDashboard: 2, copyToUser: 'sam', dashboardName: 'Marketing' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idDashboard` | `number \| string` | Yes | Id of your dashboard. |
+| `copyToUser` | `string` | Yes | The login name of the other user. |
+| `dashboardName` | `string` | Yes | Name of the copy. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `value` | `number \| string` | Yes | — |
+
+
+
+---
+
+## create
+
+`dashboards.create`
+
+Create a dashboard for a user and return its id. Only a super user can create one for someone else.
+
+**Risk:** `write`
+
+```ts
+await corsair.matomo.api.dashboards.create({ login: 'sam', dashboardName: 'Marketing' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `login` | `string` | Yes | The login name of the user it is for. |
+| `dashboardName` | `string` | Yes | Name of the dashboard. |
+| `addDefaultWidgets` | `boolean` | No | Start with the default widgets. false starts empty. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `value` | `number \| string` | Yes | — |
+
+
+
+---
+
+## delete
+
+`dashboards.delete`
+
+Delete a dashboard for good. Matomo answers the same when there is no such dashboard, and advises to add a new one right after removing the one with id 1.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.matomo.api.dashboards.delete({ idDashboard: 2, login: 'sam' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idDashboard` | `number \| string` | Yes | Id of the dashboard. |
+| `login` | `string` | No | The login name of a user. Left out, it is your own. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `done` | `true` | Yes | — |
+
+
+
+---
+
+## list
+
+`dashboards.list`
+
+List the dashboards of a user, with the widgets of each.
+
+**Risk:** `read`
+
+```ts
+await corsair.matomo.api.dashboards.list({ login: 'sam' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `login` | `string` | No | The login name of a user. Left out, it is your own. |
+| `returnDefaultIfEmpty` | `boolean` | No | Give the default dashboard when the user has none. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `JsonValue[]` | Yes | — |
+
+
+
+---
+
+## reset
+
+`dashboards.reset`
+
+Replace the layout of a dashboard with the default widgets. The old layout is lost.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.matomo.api.dashboards.reset({ idDashboard: 2, login: 'sam' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idDashboard` | `number \| string` | Yes | Id of the dashboard. |
+| `login` | `string` | No | The login name of a user. Left out, it is your own. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `done` | `true` | Yes | — |
+
+
+
+---
+

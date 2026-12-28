@@ -1,0 +1,204 @@
+---
+title: "Hasura API: Scheduled Events"
+sidebarTitle: "Scheduled Events"
+description: "Hasura API reference for Scheduled Events: 4 `hasura.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Hasura API reference](/plugins/hasura/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`scheduledEvents.create`
+
+Has Hasura call an address once at a set time.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.hasura.api.scheduledEvents.create({
+	webhook: 'https://backend.example.org/remind',
+	at: '2030-01-31T09:00:00Z',
+	payload: { order: 900001 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webhook` | `string` | Yes | Address Hasura calls. An environment variable of Hasura can stand in it, such as &#123;&#123;BACKEND&#125;&#125;/hook |
+| `at` | `string` | Yes | When, with time zone, such as 2030-01-31T09:00:00Z. Up to 10 seconds later is normal |
+| `payload` | `string \| number \| boolean \| null \| JsonValue[] \| Record<string, JsonValue>` | No | Values to send along |
+| `headers` | `object[]` | No | Headers Hasura sends along. A secret is best kept in an environment variable of Hasura and named in env |
+| `comment` | `string` | No | What it is for |
+| `retries` | `number` | No | How often Hasura tries again when the address does not answer with success. Left out, 0 |
+| `timeoutSeconds` | `number` | No | Seconds Hasura waits for an answer. Left out, 60 |
+
+<AccordionGroup>
+<Accordion title="headers full type">
+
+```text
+{
+  name: string,
+  value?: string,
+  env?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event_id` | `string` | Yes | — |
+
+
+
+---
+
+## delete
+
+`scheduledEvents.delete`
+
+Deletes a planned call, one_off or of a cron trigger, so that it does not happen. One that is due at this moment can still go out.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.hasura.api.scheduledEvents.delete({ type: 'one_off', eventId: '8b7c0f7e-5a0b-4c3d-9e61-0f6f0c1d2e3a' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `one_off \| cron` | Yes | one_off for single calls, cron for the calls of a cron trigger |
+| `trigger` | `string` | No | For cron: name of the cron trigger |
+| `eventId` | `string` | Yes | Id of the call, from scheduledEvents.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `deleted` | `true` | Yes | — |
+
+
+
+---
+
+## list
+
+`scheduledEvents.list`
+
+Lists single calls that are planned or done, or the calls of a cron trigger.
+
+**Risk:** `read`
+
+```ts
+await corsair.hasura.api.scheduledEvents.list({
+	type: 'one_off',
+	status: ['scheduled'],
+	limit: 10,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `one_off \| cron` | Yes | one_off for single calls, cron for the calls of a cron trigger |
+| `trigger` | `string` | No | For cron: name of the cron trigger |
+| `status` | `(scheduled \| locked \| delivered \| error \| dead)[]` | No | Only these. dead was too late to send |
+| `limit` | `number` | No | Records on one page. Left out, 50 |
+| `offset` | `number` | No | How many records to skip |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `events` | `object[]` | Yes | — |
+| `total` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="events full type">
+
+```text
+{
+  id: string,
+  scheduled_time?: string | number | null,
+  status?: string | number | null,
+  tries?: number | string | null,
+  created_at?: string | number | null,
+  webhook?: string | number | null,
+  payload?: JsonValue | null,
+  comment?: string | number | null,
+  trigger_name?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listAttempts
+
+`scheduledEvents.listAttempts`
+
+Lists the attempts to make planned calls, newest first, with what the service answered. An answer can repeat a key, so it is there only when the call sent no header of its own and no key in its address. Otherwise response_length tells how long it was.
+
+**Risk:** `read`
+
+```ts
+await corsair.hasura.api.scheduledEvents.listAttempts({ type: 'one_off', limit: 10 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `one_off \| cron` | Yes | one_off for single calls, cron for the calls of a cron trigger |
+| `eventId` | `string` | No | Only attempts for this call, from scheduledEvents.list |
+| `trigger` | `string` | No | For cron: only attempts for this cron trigger |
+| `limit` | `number` | No | Records on one page. Left out, 50 |
+| `offset` | `number` | No | How many records to skip |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `attempts` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="attempts full type">
+
+```text
+{
+  id?: string | number | null,
+  event_id?: string | number | null,
+  status?: number | string | null,
+  created_at?: string | number | null,
+  response?: string | number | null,
+  response_length?: number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

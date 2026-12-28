@@ -1,0 +1,287 @@
+---
+title: "LeadSquared API: Webhooks"
+sidebarTitle: "Webhooks"
+description: "LeadSquared API reference for Webhooks: 4 `leadsquared.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [LeadSquared API reference](/plugins/leadsquared/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`webhooks.create`
+
+Send one kind of event to an address from now on, with the data of the lead or opportunity.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.leadsquared.api.webhooks.create({
+	body: {
+		Description: 'New leads',
+		URL: 'https://hooks.example.org/leadsquared',
+		Method: 'POST',
+		ContentType: 'application/json',
+		WebhookEvent: '3',
+		NotifyOnFailure: true,
+		CustomHeaders: [{ Key: 'x-api-key', Value: 'a long random text' }],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  Description?: string,
+  URL: string,
+  Method: POST,
+  ContentType: application/json | application/x-www-form-urlencoded | text/plain,
+  WebhookEvent: string,
+  LandingPageUrls?: string | null,
+  IsSpecificLandingPage?: boolean,
+  NotifyOnFailure: boolean,
+  WebhookProperties?: string | null,
+  CustomHeaders?: {
+    Key: string,
+    Value: string
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Status` | `Success` | Yes | — |
+| `Message` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="Message full type">
+
+```text
+{
+  Id?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`webhooks.delete`
+
+Delete a webhook. The tool behind it gets no more events.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.leadsquared.api.webhooks.delete({ webhook_id: 'b1c420d7-9c3e-11e7-b0ab-02e89b2fb8f4' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webhook_id` | `string` | Yes | ID in LeadSquared, such as 5492ac10-3fc9-4114-8d07-04a5e8917b3e. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Status` | `Success` | Yes | — |
+| `Message` | `JsonValue \| null` | No | — |
+
+
+
+---
+
+## list
+
+`webhooks.list`
+
+List the webhooks. Of each address only the host shows, and headers are left out.
+
+**Risk:** `read`
+
+```ts
+await corsair.leadsquared.api.webhooks.list({
+	body: {
+		Parameter: {
+			Type: 'Webhook',
+			WebhookEvent: 'Lead_Post_Create',
+			StatusCode: 0,
+			WebhookId: '',
+			SearchText: '',
+		},
+		Sorting: { ColumnName: 'ModifiedOn', Direction: '1' },
+		Paging: { PageIndex: 1, PageSize: 25 },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  Parameter: {
+    Type?: Webhook | Lapp,
+    WebhookEvent?: string,
+    StatusCode?: 0 | 1,
+    WebhookId?: string,
+    SearchText?: string
+  },
+  Sorting?: {
+    ColumnName: string,
+    Direction?: 0 | 1 | 0 | 1
+  },
+  Paging?: {
+    PageIndex: number | string,
+    PageSize: number | string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `RecordCount` | `number \| string \| null` | No | — |
+| `Response` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="Response full type">
+
+```text
+{
+  WebhookId?: number | string | null,
+  EventName?: string | null,
+  EventCode?: string | null,
+  Description?: string | null,
+  URL?: string | null,
+  Method?: string | null,
+  ContentType?: string | null,
+  LandingPageIds?: JsonValue | null,
+  LandingPageUrls?: JsonValue | null,
+  IsSpecificLandingPage?: boolean | null,
+  NotifyOnFailure?: boolean | null,
+  StatusCode?: number | string | null,
+  StatusReason?: number | string | null,
+  CreatedBy?: string | null,
+  CreatedOn?: string | null,
+  ModifiedBy?: string | null,
+  ModifiedOn?: string | null,
+  CreatedByName?: string | null,
+  CreatedByEmail?: string | null,
+  ModifiedByName?: string | null,
+  WebhookProperties?: JsonValue | null,
+  IsInternal?: number | string | null,
+  ExecutionDelay?: number | string | null,
+  CustomHeaders?: string | null,
+  IsLappEnabled?: boolean | null,
+  LappConfiguration?: JsonValue | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`webhooks.update`
+
+Change a webhook. Send the whole webhook, also its full address and all its headers: webhooks.list hides both, so you need them from elsewhere. Events go to the new address at once.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.leadsquared.api.webhooks.update({
+	body: {
+		WebhookId: 'b1c420d7-9c3e-11e7-b0ab-02e89b2fb8f4',
+		Description: 'New leads',
+		URL: 'https://hooks.example.org/leadsquared',
+		Method: 'POST',
+		ContentType: 'application/json',
+		WebhookEvent: '3',
+		NotifyOnFailure: true,
+		CustomHeaders: [{ Key: 'x-api-key', Value: 'a long random text' }],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  WebhookId: string,
+  Description?: string,
+  URL: string,
+  Method: POST,
+  ContentType: application/json | application/x-www-form-urlencoded | text/plain,
+  WebhookEvent: string,
+  LandingPageUrls?: string | null,
+  IsSpecificLandingPage?: boolean,
+  NotifyOnFailure: boolean,
+  WebhookProperties?: string | null,
+  CustomHeaders: {
+    Key: string,
+    Value: string
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Status` | `Success` | Yes | — |
+| `Message` | `JsonValue \| null` | No | — |
+
+
+
+---
+
