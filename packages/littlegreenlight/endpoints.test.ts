@@ -408,7 +408,6 @@ const PATHS: Partial<Record<Id, readonly string[]>> = {
 	'constituents.get': ['id'],
 	'constituents.update': ['id'],
 	'constituents.replaceDetails': ['id'],
-	'constituents.replaceKeywords': ['id'],
 	'constituents.delete': ['id'],
 	'contactReports.listForConstituent': ['constituent_id'],
 	'contactReports.create': ['constituent_id'],

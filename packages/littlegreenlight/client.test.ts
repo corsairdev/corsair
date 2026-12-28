@@ -151,32 +151,12 @@ test('an ordinary change of a constituent removes nothing', async () => {
 			categories: [{ ...tags, remove_previous_keywords: true }],
 		}),
 	).toBe(false);
-	expect(
-		takes('constituents.replaceKeywords', {
-			id: 1,
-			categories: [{ ...tags, remove_previous_keywords: true }],
-		}),
-	).toBe(true);
-	expect(
-		takes('constituents.replaceKeywords', { id: 1, categories: [tags] }),
-	).toBe(false);
-	// With false the keywords would only be added.
-	expect(
-		takes('constituents.replaceKeywords', {
-			id: 1,
-			categories: [{ ...tags, remove_previous_keywords: false }],
-		}),
-	).toBe(false);
-	expect(takes('constituents.replaceKeywords', { id: 1, categories: [] })).toBe(
-		false,
+	expect(endpointMeta['constituents.removeKeyword'].riskLevel).toBe(
+		'destructive',
 	);
-	for (const id of [
-		'constituents.replaceKeywords',
-		'constituents.removeKeyword',
-	] as const) {
-		expect(endpointMeta[id].riskLevel).toBe('destructive');
-		expect(endpointMeta[id].description).toContain('Do not email');
-	}
+	expect(endpointMeta['constituents.removeKeyword'].description).toContain(
+		'Do not email',
+	);
 });
 
 test('a gift goes to QuickBooks only when asked', async () => {
@@ -318,4 +298,119 @@ test('a value of a custom field goes by its id or its name', async () => {
 				custom_fields: [{ id: 1056, values: [value] }],
 			}),
 		).toBe(false);
+});
+
+test('an id and a name for the same thing are never sent together, in lists neither', () => {
+	const id = 1;
+	for (const [operation, both] of [
+		[
+			'emailAddresses.create',
+			{
+				constituent_id: id,
+				address: 'joe@example.org',
+				email_address_type_id: 1,
+				email_type_name: 'Work',
+			},
+		],
+		[
+			'phoneNumbers.create',
+			{
+				constituent_id: id,
+				number: '555 0100',
+				phone_number_type_id: 1,
+				phone_type_name: 'Work',
+			},
+		],
+		[
+			'relationships.create',
+			{
+				constituent_id: id,
+				related_constituent_id: 2,
+				relationship_type_id: 1,
+				name: 'Employer',
+			},
+		],
+		[
+			'constituents.update',
+			{
+				id,
+				email_addresses: [
+					{
+						address: 'joe@example.org',
+						email_address_type_id: 1,
+						email_type_name: 'Work',
+					},
+				],
+			},
+		],
+		[
+			'constituents.update',
+			{ id, groups: [{ group_id: 1, group_name: 'Board' }] },
+		],
+		[
+			'constituents.update',
+			{
+				id,
+				categories: [{ name: 'Tags', keywords: [{ id: 1, name: 'Donor' }] }],
+			},
+		],
+		[
+			'gifts.update',
+			{
+				id,
+				custom_fields: [{ id: 1, name: 'Source', values: [{ name: 'Web' }] }],
+			},
+		],
+	] as const)
+		expect([operation, takes(operation, both)]).toEqual([operation, false]);
+	expect(
+		takes('constituents.update', {
+			id,
+			email_addresses: [
+				{ address: 'joe@example.org', email_type_name: 'Work' },
+			],
+		}),
+	).toBe(true);
+	expect(takes('constituents.update', { id, groups: [{ group_id: 1 }] })).toBe(
+		true,
+	);
+});
+
+test('what expand adds to a search has its own types', async () => {
+	const donor = {
+		id: 1,
+		email_addresses: [{ id: 2, address: 'joe@example.org' }],
+		groups: [{ id: 3, group_name: 'Board' }],
+	};
+	mock.mockImplementation(async () =>
+		Response.json({ ...page, items: [donor] }),
+	);
+	const { items } = await api.constituents.search({
+		name: 'joe',
+		expand: ['email_addresses', 'groups'],
+	});
+	// These lines compile only when the fields are typed.
+	const address = items[0]?.email_addresses?.[0]?.address;
+	const group = items[0]?.groups?.[0]?.group_name;
+	expect([address, group]).toEqual(['joe@example.org', 'Board']);
+	mock.mockImplementation(async () =>
+		Response.json({
+			...page,
+			items: [
+				{
+					id: 5,
+					last_name: 'Doe',
+					phone_numbers: [{ id: 6, number: '555 0100' }],
+				},
+			],
+		}),
+	);
+	const gifts = await api.gifts.search({
+		gift_types: 'in|1',
+		expand: ['last_name', 'phone_numbers'],
+	});
+	expect([
+		gifts.items[0]?.last_name,
+		gifts.items[0]?.phone_numbers?.[0]?.number,
+	]).toEqual(['Doe', '555 0100']);
 });

@@ -147,7 +147,6 @@ export const endpoints = {
 		get: operation('constituents.get'),
 		update: operation('constituents.update'),
 		replaceDetails: operation('constituents.replaceDetails'),
-		replaceKeywords: operation('constituents.replaceKeywords'),
 		delete: operation('constituents.delete'),
 		addKeyword: operation('constituents.addKeyword'),
 		removeKeyword: operation('constituents.removeKeyword'),

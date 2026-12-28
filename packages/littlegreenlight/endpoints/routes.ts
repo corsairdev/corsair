@@ -307,7 +307,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'write',
 		description:
-			'Change a constituent. What you leave out stays. Email addresses, phone numbers, addresses, relationships and groups you give are added to those there: to change one of them use its own operation, such as emailAddresses.update. Keywords are added too: constituents.replaceKeywords and constituents.removeKeyword take them off.',
+			'Change a constituent. What you leave out stays. Email addresses, phone numbers, addresses, relationships and groups you give are added to those there: to change one of them use its own operation, such as emailAddresses.update. Keywords are added too: constituents.removeKeyword takes one off.',
 	},
 	'constituents.replaceDetails': {
 		method: 'PATCH',
@@ -317,15 +317,6 @@ export const routes = {
 		irreversible: true,
 		description:
 			'Remove all email addresses, phone numbers, addresses, web addresses, relationships, class affiliations or groups of a constituent, and put new ones in their place. Each remove_previous value takes away every earlier entry of its kind. Read constituents.get first.',
-	},
-	'constituents.replaceKeywords': {
-		method: 'PATCH',
-		path: '/v1/constituents/{id}',
-		body: 'json',
-		riskLevel: 'destructive',
-		irreversible: true,
-		description:
-			'Replace the keywords a constituent has in a category. The earlier ones there are taken off. Marks such as Do not email are keywords too, so read constituents.listCategories first and send everything that stays. Take such a mark off only when the person asked for it.',
 	},
 	'constituents.delete': {
 		method: 'DELETE',
@@ -409,7 +400,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'write',
 		description:
-			'Add an email address to a constituent. If the account is linked to Mailchimp, a new preferred address takes the place of the old one there. The same goes for people on Constant Contact lists that are managed in Little Green Light.',
+			'Add an email address to a constituent. If the account is linked to Mailchimp, a new preferred address takes the place of the old one there. For somebody who is sent to Constant Contact already, it overwrites the address in their record there.',
 	},
 	'emailAddresses.get': {
 		method: 'GET',
@@ -423,7 +414,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'write',
 		description:
-			'Change an email address. What you leave out stays. To keep an old address without using it, set not_current. If the account is linked to Mailchimp, a new preferred address takes the place of the old one there. The same goes for people on Constant Contact lists that are managed in Little Green Light.',
+			'Change an email address. What you leave out stays. To keep an old address without using it, set not_current. If the account is linked to Mailchimp, a new preferred address takes the place of the old one there. For somebody who is sent to Constant Contact already, it overwrites the address in their record there.',
 	},
 	'emailAddresses.delete': {
 		method: 'DELETE',

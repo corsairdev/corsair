@@ -33,7 +33,6 @@ const moment = z.union([z.iso.date(), z.iso.datetime({ offset: true })], {
 	error:
 		'Give a day such as 2026-12-01, or a time such as 2026-12-01T00:00:00Z',
 });
-const yes = z.literal(true);
 /** Terms of a search are joined with a semicolon, so one inside a value would start another term. */
 const term = z
 	.string()
@@ -191,46 +190,6 @@ const constituentRelationshipsConstituentRelationshipResponseReply =
 		share_address: count.nullish(),
 		share_phone: count.nullish(),
 	});
-const constituentsConstituentResponseIndexReply = z.looseObject({
-	id: text.nullish(),
-	external_constituent_id: text.nullish(),
-	is_org: flag.nullish(),
-	constituent_contact_type_id: text.nullish(),
-	constituent_contact_type_name: text.nullish(),
-	prefix: text.nullish(),
-	first_name: text.nullish(),
-	middle_name: text.nullish(),
-	last_name: text.nullish(),
-	suffix: text.nullish(),
-	spouse_name: text.nullish(),
-	org_name: text.nullish(),
-	job_title: text.nullish(),
-	addressee: text.nullish(),
-	salutation: text.nullish(),
-	sort_name: text.nullish(),
-	constituent_interest_level_id: text.nullish(),
-	constituent_interest_level_name: text.nullish(),
-	constituent_rating_id: text.nullish(),
-	constituent_rating_name: text.nullish(),
-	is_deceased: flag.nullish(),
-	deceased_date: text.nullish(),
-	annual_report_name: text.nullish(),
-	birthday: text.nullish(),
-	gender: text.nullish(),
-	maiden_name: text.nullish(),
-	nick_name: text.nullish(),
-	spouse_nick_name: text.nullish(),
-	date_added: text.nullish(),
-	alt_salutation: text.nullish(),
-	alt_addressee: text.nullish(),
-	honorary_name: text.nullish(),
-	assistant_name: text.nullish(),
-	marital_status_id: text.nullish(),
-	marital_status_name: text.nullish(),
-	is_anon: flag.nullish(),
-	created_at: text.nullish(),
-	updated_at: text.nullish(),
-});
 const constituentsClassAffiliationAggregatedResponseReply = z.looseObject({
 	id: text.nullish(),
 	constituent_id: text.nullish(),
@@ -251,26 +210,6 @@ const constituentsConstituentRelationshipAggregatedResponseReply =
 		share_address: count.nullish(),
 		share_phone: count.nullish(),
 	});
-const constituentsEmailAddressAggregatedResponseReply = z.looseObject({
-	id: text.nullish(),
-	address: text.nullish(),
-	email_address_type_id: text.nullish(),
-	email_type_name: text.nullish(),
-	is_preferred: flag.nullish(),
-	not_current: flag.nullish(),
-	created_at: text.nullish(),
-	updated_at: text.nullish(),
-});
-const constituentsPhoneNumberAggregatedResponseReply = z.looseObject({
-	id: text.nullish(),
-	number: text.nullish(),
-	phone_number_type_id: text.nullish(),
-	phone_type_name: text.nullish(),
-	is_preferred: flag.nullish(),
-	not_current: flag.nullish(),
-	created_at: text.nullish(),
-	updated_at: text.nullish(),
-});
 const constituentsStreetAddressAggregatedResponseReply = z.looseObject({
 	id: text.nullish(),
 	street: text.nullish(),
@@ -291,6 +230,26 @@ const constituentsStreetAddressAggregatedResponseReply = z.looseObject({
 	zip5: text.nullish(),
 	verified: flag.nullish(),
 	verified_on: text.nullish(),
+	created_at: text.nullish(),
+	updated_at: text.nullish(),
+});
+const constituentsPhoneNumberAggregatedResponseReply = z.looseObject({
+	id: text.nullish(),
+	number: text.nullish(),
+	phone_number_type_id: text.nullish(),
+	phone_type_name: text.nullish(),
+	is_preferred: flag.nullish(),
+	not_current: flag.nullish(),
+	created_at: text.nullish(),
+	updated_at: text.nullish(),
+});
+const constituentsEmailAddressAggregatedResponseReply = z.looseObject({
+	id: text.nullish(),
+	address: text.nullish(),
+	email_address_type_id: text.nullish(),
+	email_type_name: text.nullish(),
+	is_preferred: flag.nullish(),
+	not_current: flag.nullish(),
 	created_at: text.nullish(),
 	updated_at: text.nullish(),
 });
@@ -357,6 +316,46 @@ const constituentsCustomAttrReply = z.looseObject({
 	key: text.nullish(),
 	ordinal: count.nullish(),
 	value: text.nullish(),
+});
+const constituentsConstituentResponseIndexReply = z.looseObject({
+	id: text.nullish(),
+	external_constituent_id: text.nullish(),
+	is_org: flag.nullish(),
+	constituent_contact_type_id: text.nullish(),
+	constituent_contact_type_name: text.nullish(),
+	prefix: text.nullish(),
+	first_name: text.nullish(),
+	middle_name: text.nullish(),
+	last_name: text.nullish(),
+	suffix: text.nullish(),
+	spouse_name: text.nullish(),
+	org_name: text.nullish(),
+	job_title: text.nullish(),
+	addressee: text.nullish(),
+	salutation: text.nullish(),
+	sort_name: text.nullish(),
+	constituent_interest_level_id: text.nullish(),
+	constituent_interest_level_name: text.nullish(),
+	constituent_rating_id: text.nullish(),
+	constituent_rating_name: text.nullish(),
+	is_deceased: flag.nullish(),
+	deceased_date: text.nullish(),
+	annual_report_name: text.nullish(),
+	birthday: text.nullish(),
+	gender: text.nullish(),
+	maiden_name: text.nullish(),
+	nick_name: text.nullish(),
+	spouse_nick_name: text.nullish(),
+	date_added: text.nullish(),
+	alt_salutation: text.nullish(),
+	alt_addressee: text.nullish(),
+	honorary_name: text.nullish(),
+	assistant_name: text.nullish(),
+	marital_status_id: text.nullish(),
+	marital_status_name: text.nullish(),
+	is_anon: flag.nullish(),
+	created_at: text.nullish(),
+	updated_at: text.nullish(),
 });
 const contactReportsContactReportResponseReply = z.looseObject({
 	id: text.nullish(),
@@ -777,40 +776,48 @@ export const littlegreenlightEndpointInputSchemas = {
 			),
 		custom_fields: z
 			.array(
-				z.strictObject({
-					name: z
-						.string()
-						.optional()
-						.describe(
-							'Name of the custom field. Give this, the key or the id.',
-						),
-					key: z
-						.string()
-						.optional()
-						.describe('Key of it, a short name without spaces.'),
-					remove_previous_values: z
-						.boolean()
-						.optional()
-						.describe('true takes away the values this field has now.'),
-					values: z
-						.array(
-							z.union([
-								z.strictObject({
-									id: id.describe('Id of the value, from keywords.list.'),
-								}),
-								z.strictObject({
-									name: z.string().min(1).describe('Exact name of the value.'),
-								}),
-							]),
-						)
-						.min(1)
-						.describe(
-							'The values. Give the id or the exact name of each: they are keywords of the field.',
-						),
-					id: id
-						.optional()
-						.describe('Id of the custom field, from categories.list.'),
-				}),
+				z
+					.strictObject({
+						name: z
+							.string()
+							.optional()
+							.describe(
+								'Name of the custom field. Give this, the key or the id.',
+							),
+						key: z
+							.string()
+							.optional()
+							.describe('Key of it, a short name without spaces.'),
+						remove_previous_values: z
+							.boolean()
+							.optional()
+							.describe('true takes away the values this field has now.'),
+						values: z
+							.array(
+								z.union([
+									z.strictObject({
+										id: id.describe('Id of the value, from keywords.list.'),
+									}),
+									z.strictObject({
+										name: z
+											.string()
+											.min(1)
+											.describe('Exact name of the value.'),
+									}),
+								]),
+							)
+							.min(1)
+							.describe(
+								'The values. Give the id or the exact name of each: they are keywords of the field.',
+							),
+						id: id
+							.optional()
+							.describe('Id of the custom field, from categories.list.'),
+					})
+					.refine(
+						(value) => value.id === undefined || value.name === undefined,
+						'Give id or name, not both',
+					),
 			)
 			.min(1)
 			.optional()
@@ -852,43 +859,48 @@ export const littlegreenlightEndpointInputSchemas = {
 				),
 			custom_fields: z
 				.array(
-					z.strictObject({
-						name: z
-							.string()
-							.optional()
-							.describe(
-								'Name of the custom field. Give this, the key or the id.',
-							),
-						key: z
-							.string()
-							.optional()
-							.describe('Key of it, a short name without spaces.'),
-						remove_previous_values: z
-							.boolean()
-							.optional()
-							.describe('true takes away the values this field has now.'),
-						values: z
-							.array(
-								z.union([
-									z.strictObject({
-										id: id.describe('Id of the value, from keywords.list.'),
-									}),
-									z.strictObject({
-										name: z
-											.string()
-											.min(1)
-											.describe('Exact name of the value.'),
-									}),
-								]),
-							)
-							.min(1)
-							.describe(
-								'The values. Give the id or the exact name of each: they are keywords of the field.',
-							),
-						id: id
-							.optional()
-							.describe('Id of the custom field, from categories.list.'),
-					}),
+					z
+						.strictObject({
+							name: z
+								.string()
+								.optional()
+								.describe(
+									'Name of the custom field. Give this, the key or the id.',
+								),
+							key: z
+								.string()
+								.optional()
+								.describe('Key of it, a short name without spaces.'),
+							remove_previous_values: z
+								.boolean()
+								.optional()
+								.describe('true takes away the values this field has now.'),
+							values: z
+								.array(
+									z.union([
+										z.strictObject({
+											id: id.describe('Id of the value, from keywords.list.'),
+										}),
+										z.strictObject({
+											name: z
+												.string()
+												.min(1)
+												.describe('Exact name of the value.'),
+										}),
+									]),
+								)
+								.min(1)
+								.describe(
+									'The values. Give the id or the exact name of each: they are keywords of the field.',
+								),
+							id: id
+								.optional()
+								.describe('Id of the custom field, from categories.list.'),
+						})
+						.refine(
+							(value) => value.id === undefined || value.name === undefined,
+							'Give id or name, not both',
+						),
 				)
 				.min(1)
 				.optional()
@@ -1310,6 +1322,16 @@ export const littlegreenlightEndpointInputSchemas = {
 			(value) =>
 				value.relationship_type_id !== undefined || value.name !== undefined,
 			'Give relationship_type_id or its name',
+		)
+		.refine(
+			(value) =>
+				value.relationship_type_id === undefined || value.name === undefined,
+			'Give relationship_type_id or name, not both',
+		)
+		.refine(
+			(value) =>
+				value.reciprocal_id === undefined || value.rec_name === undefined,
+			'Give reciprocal_id or rec_name, not both',
 		),
 	'relationships.get': z.strictObject({ id: segment.describe('Its id.') }),
 	'relationships.update': z
@@ -1361,6 +1383,16 @@ export const littlegreenlightEndpointInputSchemas = {
 			({ id: record, ...rest }) =>
 				Object.values(rest).some((part) => part !== undefined),
 			'Give at least one value to change',
+		)
+		.refine(
+			(value) =>
+				value.relationship_type_id === undefined || value.name === undefined,
+			'Give relationship_type_id or name, not both',
+		)
+		.refine(
+			(value) =>
+				value.reciprocal_id === undefined || value.rec_name === undefined,
+			'Give reciprocal_id or rec_name, not both',
 		),
 	'relationships.delete': z.strictObject({ id: segment.describe('Its id.') }),
 	'constituents.search': z
@@ -1587,165 +1619,208 @@ export const littlegreenlightEndpointInputSchemas = {
 				.describe('Class affiliations.'),
 			relationships: z
 				.array(
-					z.strictObject({
-						related_constituent_id: id.describe('Id from constituents.search.'),
-						relationship_type_id: id
-							.optional()
-							.describe('Id from relationshipTypes.list.'),
-						name: z.string().optional().describe('Relationship name.'),
-						description: z
-							.string()
-							.optional()
-							.describe('Relationship description.'),
-						reciprocal_id: id
-							.optional()
-							.describe(
-								'Relationship type as the other person sees it: an id from relationshipTypes.list.',
+					z
+						.strictObject({
+							related_constituent_id: id.describe(
+								'Id from constituents.search.',
 							),
-						rec_name: z
-							.string()
-							.optional()
-							.describe(
-								'Relationship as the other person sees it, such as Employer.',
-							),
-						reciprocal_description: z
-							.string()
-							.optional()
-							.describe('Note on the relationship for the other person.'),
-						share_address: whole
-							.optional()
-							.describe('1 when both share an address, 0 when not.'),
-						share_phone: whole
-							.optional()
-							.describe('1 when both share a phone number, 0 when not.'),
-						auto_soft_credit: z
-							.boolean()
-							.optional()
-							.describe(
-								'true to credit the other person for coming gifts of this one.',
-							),
-						also_acknowledge: z
-							.boolean()
-							.optional()
-							.describe(
-								'true to have memorial acknowledgments made for the other person too.',
-							),
-					}),
+							relationship_type_id: id
+								.optional()
+								.describe('Id from relationshipTypes.list.'),
+							name: z.string().optional().describe('Relationship name.'),
+							description: z
+								.string()
+								.optional()
+								.describe('Relationship description.'),
+							reciprocal_id: id
+								.optional()
+								.describe(
+									'Relationship type as the other person sees it: an id from relationshipTypes.list.',
+								),
+							rec_name: z
+								.string()
+								.optional()
+								.describe(
+									'Relationship as the other person sees it, such as Employer.',
+								),
+							reciprocal_description: z
+								.string()
+								.optional()
+								.describe('Note on the relationship for the other person.'),
+							share_address: whole
+								.optional()
+								.describe('1 when both share an address, 0 when not.'),
+							share_phone: whole
+								.optional()
+								.describe('1 when both share a phone number, 0 when not.'),
+							auto_soft_credit: z
+								.boolean()
+								.optional()
+								.describe(
+									'true to credit the other person for coming gifts of this one.',
+								),
+							also_acknowledge: z
+								.boolean()
+								.optional()
+								.describe(
+									'true to have memorial acknowledgments made for the other person too.',
+								),
+						})
+						.refine(
+							(value) =>
+								value.relationship_type_id === undefined ||
+								value.name === undefined,
+							'Give relationship_type_id or name, not both',
+						)
+						.refine(
+							(value) =>
+								value.reciprocal_id === undefined ||
+								value.rec_name === undefined,
+							'Give reciprocal_id or rec_name, not both',
+						),
 				)
 				.min(1)
 				.optional()
 				.describe('Relationships to other constituents.'),
 			email_addresses: z
 				.array(
-					z.strictObject({
-						address: z.string().describe('Email Address.'),
-						email_address_type_id: id
-							.optional()
-							.describe('Id from types.get with email_address_types.'),
-						email_type_name: z
-							.string()
-							.optional()
-							.describe(
-								'Exact name from types.get with email_address_types. Give this or the id.',
-							),
-						is_preferred: z
-							.boolean()
-							.optional()
-							.describe('true makes it the one that is used first.'),
-						not_current: z
-							.boolean()
-							.optional()
-							.describe('true when it is no longer in use.'),
-					}),
+					z
+						.strictObject({
+							address: z.string().describe('Email Address.'),
+							email_address_type_id: id
+								.optional()
+								.describe('Id from types.get with email_address_types.'),
+							email_type_name: z
+								.string()
+								.optional()
+								.describe(
+									'Exact name from types.get with email_address_types. Give this or the id.',
+								),
+							is_preferred: z
+								.boolean()
+								.optional()
+								.describe('true makes it the one that is used first.'),
+							not_current: z
+								.boolean()
+								.optional()
+								.describe('true when it is no longer in use.'),
+						})
+						.refine(
+							(value) =>
+								value.email_address_type_id === undefined ||
+								value.email_type_name === undefined,
+							'Give email_address_type_id or email_type_name, not both',
+						),
 				)
 				.min(1)
 				.optional()
 				.describe('Email addresses.'),
 			phone_numbers: z
 				.array(
-					z.strictObject({
-						number: z.string().describe('Phone Number.'),
-						phone_number_type_id: id
-							.optional()
-							.describe('Id from types.get with phone_number_types.'),
-						phone_type_name: z
-							.string()
-							.optional()
-							.describe(
-								'Exact name from types.get with phone_number_types. Give this or the id.',
-							),
-						is_preferred: z
-							.boolean()
-							.optional()
-							.describe('true makes it the one that is used first.'),
-						not_current: z
-							.boolean()
-							.optional()
-							.describe('true when it is no longer in use.'),
-					}),
+					z
+						.strictObject({
+							number: z.string().describe('Phone Number.'),
+							phone_number_type_id: id
+								.optional()
+								.describe('Id from types.get with phone_number_types.'),
+							phone_type_name: z
+								.string()
+								.optional()
+								.describe(
+									'Exact name from types.get with phone_number_types. Give this or the id.',
+								),
+							is_preferred: z
+								.boolean()
+								.optional()
+								.describe('true makes it the one that is used first.'),
+							not_current: z
+								.boolean()
+								.optional()
+								.describe('true when it is no longer in use.'),
+						})
+						.refine(
+							(value) =>
+								value.phone_number_type_id === undefined ||
+								value.phone_type_name === undefined,
+							'Give phone_number_type_id or phone_type_name, not both',
+						),
 				)
 				.min(1)
 				.optional()
 				.describe('Phone numbers.'),
 			street_addresses: z
 				.array(
-					z.strictObject({
-						street: z.string().optional().describe('Street.'),
-						street_address_type_id: id
-							.optional()
-							.describe('Id from types.get with street_address_types.'),
-						street_type_name: z
-							.string()
-							.optional()
-							.describe(
-								'Exact name from types.get with street_address_types. Give this or the id.',
-							),
-						city: z.string().optional().describe('City.'),
-						state: z.string().optional().describe('State/Province.'),
-						postal_code: z.string().optional().describe('Zip/Postal Code.'),
-						county: z.string().optional().describe('County.'),
-						country: z.string().optional().describe('Country.'),
-						seasonal_from: monthDay
-							.optional()
-							.describe('First day of the season, as month and day: 06-01.'),
-						seasonal_to: monthDay
-							.optional()
-							.describe('Last day of the season, as month and day: 09-15.'),
-						seasonal: z
-							.boolean()
-							.optional()
-							.describe('true when they live there for a part of the year.'),
-						is_preferred: z
-							.boolean()
-							.optional()
-							.describe('true makes it the one that is used first.'),
-						not_current: z
-							.boolean()
-							.optional()
-							.describe('true when it is no longer in use.'),
-					}),
+					z
+						.strictObject({
+							street: z.string().optional().describe('Street.'),
+							street_address_type_id: id
+								.optional()
+								.describe('Id from types.get with street_address_types.'),
+							street_type_name: z
+								.string()
+								.optional()
+								.describe(
+									'Exact name from types.get with street_address_types. Give this or the id.',
+								),
+							city: z.string().optional().describe('City.'),
+							state: z.string().optional().describe('State/Province.'),
+							postal_code: z.string().optional().describe('Zip/Postal Code.'),
+							county: z.string().optional().describe('County.'),
+							country: z.string().optional().describe('Country.'),
+							seasonal_from: monthDay
+								.optional()
+								.describe('First day of the season, as month and day: 06-01.'),
+							seasonal_to: monthDay
+								.optional()
+								.describe('Last day of the season, as month and day: 09-15.'),
+							seasonal: z
+								.boolean()
+								.optional()
+								.describe('true when they live there for a part of the year.'),
+							is_preferred: z
+								.boolean()
+								.optional()
+								.describe('true makes it the one that is used first.'),
+							not_current: z
+								.boolean()
+								.optional()
+								.describe('true when it is no longer in use.'),
+						})
+						.refine(
+							(value) =>
+								value.street_address_type_id === undefined ||
+								value.street_type_name === undefined,
+							'Give street_address_type_id or street_type_name, not both',
+						),
 				)
 				.min(1)
 				.optional()
 				.describe('Street addresses.'),
 			web_addresses: z
 				.array(
-					z.strictObject({
-						url: z.string().describe('Web Address.'),
-						web_address_type_id: id
-							.optional()
-							.describe('Id from types.get with web_address_types.'),
-						web_address_type_name: z
-							.string()
-							.optional()
-							.describe(
-								'Exact name from types.get with web_address_types. Give this or the id.',
-							),
-						is_preferred: z
-							.boolean()
-							.optional()
-							.describe('true makes it the one that is used first.'),
-					}),
+					z
+						.strictObject({
+							url: z.string().describe('Web Address.'),
+							web_address_type_id: id
+								.optional()
+								.describe('Id from types.get with web_address_types.'),
+							web_address_type_name: z
+								.string()
+								.optional()
+								.describe(
+									'Exact name from types.get with web_address_types. Give this or the id.',
+								),
+							is_preferred: z
+								.boolean()
+								.optional()
+								.describe('true makes it the one that is used first.'),
+						})
+						.refine(
+							(value) =>
+								value.web_address_type_id === undefined ||
+								value.web_address_type_name === undefined,
+							'Give web_address_type_id or web_address_type_name, not both',
+						),
 				)
 				.min(1)
 				.optional()
@@ -1776,19 +1851,25 @@ export const littlegreenlightEndpointInputSchemas = {
 				),
 			groups: z
 				.array(
-					z.strictObject({
-						group_id: id.optional().describe('Id from groups.list.'),
-						group_name: z
-							.string()
-							.optional()
-							.describe('Exact name from groups.list. Give this or the id.'),
-						date_start: day.optional().describe('First day.'),
-						date_end: day.optional().describe('Last day.'),
-						is_current: z
-							.boolean()
-							.optional()
-							.describe('Whether they are in the group now.'),
-					}),
+					z
+						.strictObject({
+							group_id: id.optional().describe('Id from groups.list.'),
+							group_name: z
+								.string()
+								.optional()
+								.describe('Exact name from groups.list. Give this or the id.'),
+							date_start: day.optional().describe('First day.'),
+							date_end: day.optional().describe('Last day.'),
+							is_current: z
+								.boolean()
+								.optional()
+								.describe('Whether they are in the group now.'),
+						})
+						.refine(
+							(value) =>
+								value.group_id === undefined || value.group_name === undefined,
+							'Give group_id or group_name, not both',
+						),
 				)
 				.min(1)
 				.optional()
@@ -1892,50 +1973,65 @@ export const littlegreenlightEndpointInputSchemas = {
 				.describe('Class affiliations. They are added to those there.'),
 			relationships: z
 				.array(
-					z.strictObject({
-						related_constituent_id: id.describe('Id from constituents.search.'),
-						relationship_type_id: id
-							.optional()
-							.describe('Id from relationshipTypes.list.'),
-						name: z.string().optional().describe('Relationship name.'),
-						description: z
-							.string()
-							.optional()
-							.describe('Relationship description.'),
-						reciprocal_id: id
-							.optional()
-							.describe(
-								'Relationship type as the other person sees it: an id from relationshipTypes.list.',
+					z
+						.strictObject({
+							related_constituent_id: id.describe(
+								'Id from constituents.search.',
 							),
-						rec_name: z
-							.string()
-							.optional()
-							.describe(
-								'Relationship as the other person sees it, such as Employer.',
-							),
-						reciprocal_description: z
-							.string()
-							.optional()
-							.describe('Note on the relationship for the other person.'),
-						share_address: whole
-							.optional()
-							.describe('1 when both share an address, 0 when not.'),
-						share_phone: whole
-							.optional()
-							.describe('1 when both share a phone number, 0 when not.'),
-						auto_soft_credit: z
-							.boolean()
-							.optional()
-							.describe(
-								'true to credit the other person for coming gifts of this one.',
-							),
-						also_acknowledge: z
-							.boolean()
-							.optional()
-							.describe(
-								'true to have memorial acknowledgments made for the other person too.',
-							),
-					}),
+							relationship_type_id: id
+								.optional()
+								.describe('Id from relationshipTypes.list.'),
+							name: z.string().optional().describe('Relationship name.'),
+							description: z
+								.string()
+								.optional()
+								.describe('Relationship description.'),
+							reciprocal_id: id
+								.optional()
+								.describe(
+									'Relationship type as the other person sees it: an id from relationshipTypes.list.',
+								),
+							rec_name: z
+								.string()
+								.optional()
+								.describe(
+									'Relationship as the other person sees it, such as Employer.',
+								),
+							reciprocal_description: z
+								.string()
+								.optional()
+								.describe('Note on the relationship for the other person.'),
+							share_address: whole
+								.optional()
+								.describe('1 when both share an address, 0 when not.'),
+							share_phone: whole
+								.optional()
+								.describe('1 when both share a phone number, 0 when not.'),
+							auto_soft_credit: z
+								.boolean()
+								.optional()
+								.describe(
+									'true to credit the other person for coming gifts of this one.',
+								),
+							also_acknowledge: z
+								.boolean()
+								.optional()
+								.describe(
+									'true to have memorial acknowledgments made for the other person too.',
+								),
+						})
+						.refine(
+							(value) =>
+								value.relationship_type_id === undefined ||
+								value.name === undefined,
+							'Give relationship_type_id or name, not both',
+						)
+						.refine(
+							(value) =>
+								value.reciprocal_id === undefined ||
+								value.rec_name === undefined,
+							'Give reciprocal_id or rec_name, not both',
+						),
 				)
 				.min(1)
 				.optional()
@@ -1944,115 +2040,143 @@ export const littlegreenlightEndpointInputSchemas = {
 				),
 			email_addresses: z
 				.array(
-					z.strictObject({
-						address: z.string().describe('Email Address.'),
-						email_address_type_id: id
-							.optional()
-							.describe('Id from types.get with email_address_types.'),
-						email_type_name: z
-							.string()
-							.optional()
-							.describe(
-								'Exact name from types.get with email_address_types. Give this or the id.',
-							),
-						is_preferred: z
-							.boolean()
-							.optional()
-							.describe('true makes it the one that is used first.'),
-						not_current: z
-							.boolean()
-							.optional()
-							.describe('true when it is no longer in use.'),
-					}),
+					z
+						.strictObject({
+							address: z.string().describe('Email Address.'),
+							email_address_type_id: id
+								.optional()
+								.describe('Id from types.get with email_address_types.'),
+							email_type_name: z
+								.string()
+								.optional()
+								.describe(
+									'Exact name from types.get with email_address_types. Give this or the id.',
+								),
+							is_preferred: z
+								.boolean()
+								.optional()
+								.describe('true makes it the one that is used first.'),
+							not_current: z
+								.boolean()
+								.optional()
+								.describe('true when it is no longer in use.'),
+						})
+						.refine(
+							(value) =>
+								value.email_address_type_id === undefined ||
+								value.email_type_name === undefined,
+							'Give email_address_type_id or email_type_name, not both',
+						),
 				)
 				.min(1)
 				.optional()
 				.describe('Email addresses. They are added to those there.'),
 			phone_numbers: z
 				.array(
-					z.strictObject({
-						number: z.string().describe('Phone Number.'),
-						phone_number_type_id: id
-							.optional()
-							.describe('Id from types.get with phone_number_types.'),
-						phone_type_name: z
-							.string()
-							.optional()
-							.describe(
-								'Exact name from types.get with phone_number_types. Give this or the id.',
-							),
-						is_preferred: z
-							.boolean()
-							.optional()
-							.describe('true makes it the one that is used first.'),
-						not_current: z
-							.boolean()
-							.optional()
-							.describe('true when it is no longer in use.'),
-					}),
+					z
+						.strictObject({
+							number: z.string().describe('Phone Number.'),
+							phone_number_type_id: id
+								.optional()
+								.describe('Id from types.get with phone_number_types.'),
+							phone_type_name: z
+								.string()
+								.optional()
+								.describe(
+									'Exact name from types.get with phone_number_types. Give this or the id.',
+								),
+							is_preferred: z
+								.boolean()
+								.optional()
+								.describe('true makes it the one that is used first.'),
+							not_current: z
+								.boolean()
+								.optional()
+								.describe('true when it is no longer in use.'),
+						})
+						.refine(
+							(value) =>
+								value.phone_number_type_id === undefined ||
+								value.phone_type_name === undefined,
+							'Give phone_number_type_id or phone_type_name, not both',
+						),
 				)
 				.min(1)
 				.optional()
 				.describe('Phone numbers. They are added to those there.'),
 			street_addresses: z
 				.array(
-					z.strictObject({
-						street: z.string().optional().describe('Street.'),
-						street_address_type_id: id
-							.optional()
-							.describe('Id from types.get with street_address_types.'),
-						street_type_name: z
-							.string()
-							.optional()
-							.describe(
-								'Exact name from types.get with street_address_types. Give this or the id.',
-							),
-						city: z.string().optional().describe('City.'),
-						state: z.string().optional().describe('State/Province.'),
-						postal_code: z.string().optional().describe('Zip/Postal Code.'),
-						county: z.string().optional().describe('County.'),
-						country: z.string().optional().describe('Country.'),
-						seasonal_from: monthDay
-							.optional()
-							.describe('First day of the season, as month and day: 06-01.'),
-						seasonal_to: monthDay
-							.optional()
-							.describe('Last day of the season, as month and day: 09-15.'),
-						seasonal: z
-							.boolean()
-							.optional()
-							.describe('true when they live there for a part of the year.'),
-						is_preferred: z
-							.boolean()
-							.optional()
-							.describe('true makes it the one that is used first.'),
-						not_current: z
-							.boolean()
-							.optional()
-							.describe('true when it is no longer in use.'),
-					}),
+					z
+						.strictObject({
+							street: z.string().optional().describe('Street.'),
+							street_address_type_id: id
+								.optional()
+								.describe('Id from types.get with street_address_types.'),
+							street_type_name: z
+								.string()
+								.optional()
+								.describe(
+									'Exact name from types.get with street_address_types. Give this or the id.',
+								),
+							city: z.string().optional().describe('City.'),
+							state: z.string().optional().describe('State/Province.'),
+							postal_code: z.string().optional().describe('Zip/Postal Code.'),
+							county: z.string().optional().describe('County.'),
+							country: z.string().optional().describe('Country.'),
+							seasonal_from: monthDay
+								.optional()
+								.describe('First day of the season, as month and day: 06-01.'),
+							seasonal_to: monthDay
+								.optional()
+								.describe('Last day of the season, as month and day: 09-15.'),
+							seasonal: z
+								.boolean()
+								.optional()
+								.describe('true when they live there for a part of the year.'),
+							is_preferred: z
+								.boolean()
+								.optional()
+								.describe('true makes it the one that is used first.'),
+							not_current: z
+								.boolean()
+								.optional()
+								.describe('true when it is no longer in use.'),
+						})
+						.refine(
+							(value) =>
+								value.street_address_type_id === undefined ||
+								value.street_type_name === undefined,
+							'Give street_address_type_id or street_type_name, not both',
+						),
 				)
 				.min(1)
 				.optional()
 				.describe('Street addresses. They are added to those there.'),
 			web_addresses: z
 				.array(
-					z.strictObject({
-						url: z.string().describe('Web Address.'),
-						web_address_type_id: id
-							.optional()
-							.describe('Id from types.get with web_address_types.'),
-						web_address_type_name: z
-							.string()
-							.optional()
-							.describe(
-								'Exact name from types.get with web_address_types. Give this or the id.',
-							),
-						is_preferred: z
-							.boolean()
-							.optional()
-							.describe('true makes it the one that is used first.'),
-					}),
+					z
+						.strictObject({
+							url: z.string().describe('Web Address.'),
+							web_address_type_id: id
+								.optional()
+								.describe('Id from types.get with web_address_types.'),
+							web_address_type_name: z
+								.string()
+								.optional()
+								.describe(
+									'Exact name from types.get with web_address_types. Give this or the id.',
+								),
+							is_preferred: z
+								.boolean()
+								.optional()
+								.describe('true makes it the one that is used first.'),
+						})
+						.refine(
+							(value) =>
+								value.web_address_type_id === undefined ||
+								value.web_address_type_name === undefined,
+							'Give web_address_type_id or web_address_type_name, not both',
+						),
 				)
 				.min(1)
 				.optional()
@@ -2083,19 +2207,25 @@ export const littlegreenlightEndpointInputSchemas = {
 				),
 			groups: z
 				.array(
-					z.strictObject({
-						group_id: id.optional().describe('Id from groups.list.'),
-						group_name: z
-							.string()
-							.optional()
-							.describe('Exact name from groups.list. Give this or the id.'),
-						date_start: day.optional().describe('First day.'),
-						date_end: day.optional().describe('Last day.'),
-						is_current: z
-							.boolean()
-							.optional()
-							.describe('Whether they are in the group now.'),
-					}),
+					z
+						.strictObject({
+							group_id: id.optional().describe('Id from groups.list.'),
+							group_name: z
+								.string()
+								.optional()
+								.describe('Exact name from groups.list. Give this or the id.'),
+							date_start: day.optional().describe('First day.'),
+							date_end: day.optional().describe('Last day.'),
+							is_current: z
+								.boolean()
+								.optional()
+								.describe('Whether they are in the group now.'),
+						})
+						.refine(
+							(value) =>
+								value.group_id === undefined || value.group_name === undefined,
+							'Give group_id or group_name, not both',
+						),
 				)
 				.min(1)
 				.optional()
@@ -2140,26 +2270,33 @@ export const littlegreenlightEndpointInputSchemas = {
 				.describe('true removes all email addresses there now.'),
 			email_addresses: z
 				.array(
-					z.strictObject({
-						address: z.string().describe('Email Address.'),
-						email_address_type_id: id
-							.optional()
-							.describe('Id from types.get with email_address_types.'),
-						email_type_name: z
-							.string()
-							.optional()
-							.describe(
-								'Exact name from types.get with email_address_types. Give this or the id.',
-							),
-						is_preferred: z
-							.boolean()
-							.optional()
-							.describe('true makes it the one that is used first.'),
-						not_current: z
-							.boolean()
-							.optional()
-							.describe('true when it is no longer in use.'),
-					}),
+					z
+						.strictObject({
+							address: z.string().describe('Email Address.'),
+							email_address_type_id: id
+								.optional()
+								.describe('Id from types.get with email_address_types.'),
+							email_type_name: z
+								.string()
+								.optional()
+								.describe(
+									'Exact name from types.get with email_address_types. Give this or the id.',
+								),
+							is_preferred: z
+								.boolean()
+								.optional()
+								.describe('true makes it the one that is used first.'),
+							not_current: z
+								.boolean()
+								.optional()
+								.describe('true when it is no longer in use.'),
+						})
+						.refine(
+							(value) =>
+								value.email_address_type_id === undefined ||
+								value.email_type_name === undefined,
+							'Give email_address_type_id or email_type_name, not both',
+						),
 				)
 				.min(1)
 				.optional()
@@ -2170,26 +2307,33 @@ export const littlegreenlightEndpointInputSchemas = {
 				.describe('true removes all phone numbers there now.'),
 			phone_numbers: z
 				.array(
-					z.strictObject({
-						number: z.string().describe('Phone Number.'),
-						phone_number_type_id: id
-							.optional()
-							.describe('Id from types.get with phone_number_types.'),
-						phone_type_name: z
-							.string()
-							.optional()
-							.describe(
-								'Exact name from types.get with phone_number_types. Give this or the id.',
-							),
-						is_preferred: z
-							.boolean()
-							.optional()
-							.describe('true makes it the one that is used first.'),
-						not_current: z
-							.boolean()
-							.optional()
-							.describe('true when it is no longer in use.'),
-					}),
+					z
+						.strictObject({
+							number: z.string().describe('Phone Number.'),
+							phone_number_type_id: id
+								.optional()
+								.describe('Id from types.get with phone_number_types.'),
+							phone_type_name: z
+								.string()
+								.optional()
+								.describe(
+									'Exact name from types.get with phone_number_types. Give this or the id.',
+								),
+							is_preferred: z
+								.boolean()
+								.optional()
+								.describe('true makes it the one that is used first.'),
+							not_current: z
+								.boolean()
+								.optional()
+								.describe('true when it is no longer in use.'),
+						})
+						.refine(
+							(value) =>
+								value.phone_number_type_id === undefined ||
+								value.phone_type_name === undefined,
+							'Give phone_number_type_id or phone_type_name, not both',
+						),
 				)
 				.min(1)
 				.optional()
@@ -2200,41 +2344,48 @@ export const littlegreenlightEndpointInputSchemas = {
 				.describe('true removes all street addresses there now.'),
 			street_addresses: z
 				.array(
-					z.strictObject({
-						street: z.string().optional().describe('Street.'),
-						street_address_type_id: id
-							.optional()
-							.describe('Id from types.get with street_address_types.'),
-						street_type_name: z
-							.string()
-							.optional()
-							.describe(
-								'Exact name from types.get with street_address_types. Give this or the id.',
-							),
-						city: z.string().optional().describe('City.'),
-						state: z.string().optional().describe('State/Province.'),
-						postal_code: z.string().optional().describe('Zip/Postal Code.'),
-						county: z.string().optional().describe('County.'),
-						country: z.string().optional().describe('Country.'),
-						seasonal_from: monthDay
-							.optional()
-							.describe('First day of the season, as month and day: 06-01.'),
-						seasonal_to: monthDay
-							.optional()
-							.describe('Last day of the season, as month and day: 09-15.'),
-						seasonal: z
-							.boolean()
-							.optional()
-							.describe('true when they live there for a part of the year.'),
-						is_preferred: z
-							.boolean()
-							.optional()
-							.describe('true makes it the one that is used first.'),
-						not_current: z
-							.boolean()
-							.optional()
-							.describe('true when it is no longer in use.'),
-					}),
+					z
+						.strictObject({
+							street: z.string().optional().describe('Street.'),
+							street_address_type_id: id
+								.optional()
+								.describe('Id from types.get with street_address_types.'),
+							street_type_name: z
+								.string()
+								.optional()
+								.describe(
+									'Exact name from types.get with street_address_types. Give this or the id.',
+								),
+							city: z.string().optional().describe('City.'),
+							state: z.string().optional().describe('State/Province.'),
+							postal_code: z.string().optional().describe('Zip/Postal Code.'),
+							county: z.string().optional().describe('County.'),
+							country: z.string().optional().describe('Country.'),
+							seasonal_from: monthDay
+								.optional()
+								.describe('First day of the season, as month and day: 06-01.'),
+							seasonal_to: monthDay
+								.optional()
+								.describe('Last day of the season, as month and day: 09-15.'),
+							seasonal: z
+								.boolean()
+								.optional()
+								.describe('true when they live there for a part of the year.'),
+							is_preferred: z
+								.boolean()
+								.optional()
+								.describe('true makes it the one that is used first.'),
+							not_current: z
+								.boolean()
+								.optional()
+								.describe('true when it is no longer in use.'),
+						})
+						.refine(
+							(value) =>
+								value.street_address_type_id === undefined ||
+								value.street_type_name === undefined,
+							'Give street_address_type_id or street_type_name, not both',
+						),
 				)
 				.min(1)
 				.optional()
@@ -2245,22 +2396,29 @@ export const littlegreenlightEndpointInputSchemas = {
 				.describe('true removes all web addresses there now.'),
 			web_addresses: z
 				.array(
-					z.strictObject({
-						url: z.string().describe('Web Address.'),
-						web_address_type_id: id
-							.optional()
-							.describe('Id from types.get with web_address_types.'),
-						web_address_type_name: z
-							.string()
-							.optional()
-							.describe(
-								'Exact name from types.get with web_address_types. Give this or the id.',
-							),
-						is_preferred: z
-							.boolean()
-							.optional()
-							.describe('true makes it the one that is used first.'),
-					}),
+					z
+						.strictObject({
+							url: z.string().describe('Web Address.'),
+							web_address_type_id: id
+								.optional()
+								.describe('Id from types.get with web_address_types.'),
+							web_address_type_name: z
+								.string()
+								.optional()
+								.describe(
+									'Exact name from types.get with web_address_types. Give this or the id.',
+								),
+							is_preferred: z
+								.boolean()
+								.optional()
+								.describe('true makes it the one that is used first.'),
+						})
+						.refine(
+							(value) =>
+								value.web_address_type_id === undefined ||
+								value.web_address_type_name === undefined,
+							'Give web_address_type_id or web_address_type_name, not both',
+						),
 				)
 				.min(1)
 				.optional()
@@ -2271,50 +2429,65 @@ export const littlegreenlightEndpointInputSchemas = {
 				.describe('true removes all relationships there now.'),
 			relationships: z
 				.array(
-					z.strictObject({
-						related_constituent_id: id.describe('Id from constituents.search.'),
-						relationship_type_id: id
-							.optional()
-							.describe('Id from relationshipTypes.list.'),
-						name: z.string().optional().describe('Relationship name.'),
-						description: z
-							.string()
-							.optional()
-							.describe('Relationship description.'),
-						reciprocal_id: id
-							.optional()
-							.describe(
-								'Relationship type as the other person sees it: an id from relationshipTypes.list.',
+					z
+						.strictObject({
+							related_constituent_id: id.describe(
+								'Id from constituents.search.',
 							),
-						rec_name: z
-							.string()
-							.optional()
-							.describe(
-								'Relationship as the other person sees it, such as Employer.',
-							),
-						reciprocal_description: z
-							.string()
-							.optional()
-							.describe('Note on the relationship for the other person.'),
-						share_address: whole
-							.optional()
-							.describe('1 when both share an address, 0 when not.'),
-						share_phone: whole
-							.optional()
-							.describe('1 when both share a phone number, 0 when not.'),
-						auto_soft_credit: z
-							.boolean()
-							.optional()
-							.describe(
-								'true to credit the other person for coming gifts of this one.',
-							),
-						also_acknowledge: z
-							.boolean()
-							.optional()
-							.describe(
-								'true to have memorial acknowledgments made for the other person too.',
-							),
-					}),
+							relationship_type_id: id
+								.optional()
+								.describe('Id from relationshipTypes.list.'),
+							name: z.string().optional().describe('Relationship name.'),
+							description: z
+								.string()
+								.optional()
+								.describe('Relationship description.'),
+							reciprocal_id: id
+								.optional()
+								.describe(
+									'Relationship type as the other person sees it: an id from relationshipTypes.list.',
+								),
+							rec_name: z
+								.string()
+								.optional()
+								.describe(
+									'Relationship as the other person sees it, such as Employer.',
+								),
+							reciprocal_description: z
+								.string()
+								.optional()
+								.describe('Note on the relationship for the other person.'),
+							share_address: whole
+								.optional()
+								.describe('1 when both share an address, 0 when not.'),
+							share_phone: whole
+								.optional()
+								.describe('1 when both share a phone number, 0 when not.'),
+							auto_soft_credit: z
+								.boolean()
+								.optional()
+								.describe(
+									'true to credit the other person for coming gifts of this one.',
+								),
+							also_acknowledge: z
+								.boolean()
+								.optional()
+								.describe(
+									'true to have memorial acknowledgments made for the other person too.',
+								),
+						})
+						.refine(
+							(value) =>
+								value.relationship_type_id === undefined ||
+								value.name === undefined,
+							'Give relationship_type_id or name, not both',
+						)
+						.refine(
+							(value) =>
+								value.reciprocal_id === undefined ||
+								value.rec_name === undefined,
+							'Give reciprocal_id or rec_name, not both',
+						),
 				)
 				.min(1)
 				.optional()
@@ -2342,19 +2515,25 @@ export const littlegreenlightEndpointInputSchemas = {
 				.describe('true removes all groups there now.'),
 			groups: z
 				.array(
-					z.strictObject({
-						group_id: id.optional().describe('Id from groups.list.'),
-						group_name: z
-							.string()
-							.optional()
-							.describe('Exact name from groups.list. Give this or the id.'),
-						date_start: day.optional().describe('First day.'),
-						date_end: day.optional().describe('Last day.'),
-						is_current: z
-							.boolean()
-							.optional()
-							.describe('Whether they are in the group now.'),
-					}),
+					z
+						.strictObject({
+							group_id: id.optional().describe('Id from groups.list.'),
+							group_name: z
+								.string()
+								.optional()
+								.describe('Exact name from groups.list. Give this or the id.'),
+							date_start: day.optional().describe('First day.'),
+							date_end: day.optional().describe('Last day.'),
+							is_current: z
+								.boolean()
+								.optional()
+								.describe('Whether they are in the group now.'),
+						})
+						.refine(
+							(value) =>
+								value.group_id === undefined || value.group_name === undefined,
+							'Give group_id or group_name, not both',
+						),
 				)
 				.min(1)
 				.optional()
@@ -2409,35 +2588,6 @@ export const littlegreenlightEndpointInputSchemas = {
 				value.groups === undefined || value.remove_previous_groups === true,
 			'groups goes with remove_previous_groups. To add only, use constituents.update',
 		),
-	'constituents.replaceKeywords': z.strictObject({
-		id: segment.describe('Its id.'),
-		categories: z
-			.array(
-				z.strictObject({
-					name: z.string().optional().describe('Name.'),
-					key: z
-						.string()
-						.optional()
-						.describe('Key of it, a short name without spaces.'),
-					keywords: z
-						.array(
-							z.strictObject({
-								name: z.string().optional().describe('Name.'),
-								short_code: z.string().optional().describe('Short code.'),
-							}),
-						)
-						.min(1)
-						.describe('Keyword Values.'),
-					remove_previous_keywords: yes.describe(
-						'true: the keywords the person has in this category now are taken off.',
-					),
-				}),
-			)
-			.min(1)
-			.describe(
-				'Categories with all the keywords the person has in them afterwards. To take off the last one, use constituents.removeKeyword.',
-			),
-	}),
 	'constituents.delete': z.strictObject({ id: segment.describe('Its id.') }),
 	'contactReports.listForConstituent': z.strictObject({
 		constituent_id: segment.describe(
@@ -2623,29 +2773,36 @@ export const littlegreenlightEndpointInputSchemas = {
 			.optional()
 			.describe('How many to skip: next_item of the page before.'),
 	}),
-	'emailAddresses.create': z.strictObject({
-		constituent_id: segment.describe(
-			'Id of the constituent, from constituents.search.',
-		),
-		address: z.string().describe('Email Address.'),
-		email_address_type_id: id
-			.optional()
-			.describe('Id from types.get with email_address_types.'),
-		email_type_name: z
-			.string()
-			.optional()
-			.describe(
-				'Exact name from types.get with email_address_types. Give this or the id.',
+	'emailAddresses.create': z
+		.strictObject({
+			constituent_id: segment.describe(
+				'Id of the constituent, from constituents.search.',
 			),
-		is_preferred: z
-			.boolean()
-			.optional()
-			.describe('true makes it the one that is used first.'),
-		not_current: z
-			.boolean()
-			.optional()
-			.describe('true when it is no longer in use.'),
-	}),
+			address: z.string().describe('Email Address.'),
+			email_address_type_id: id
+				.optional()
+				.describe('Id from types.get with email_address_types.'),
+			email_type_name: z
+				.string()
+				.optional()
+				.describe(
+					'Exact name from types.get with email_address_types. Give this or the id.',
+				),
+			is_preferred: z
+				.boolean()
+				.optional()
+				.describe('true makes it the one that is used first.'),
+			not_current: z
+				.boolean()
+				.optional()
+				.describe('true when it is no longer in use.'),
+		})
+		.refine(
+			(value) =>
+				value.email_address_type_id === undefined ||
+				value.email_type_name === undefined,
+			'Give email_address_type_id or email_type_name, not both',
+		),
 	'emailAddresses.get': z.strictObject({ id: segment.describe('Its id.') }),
 	'emailAddresses.update': z
 		.strictObject({
@@ -2673,6 +2830,12 @@ export const littlegreenlightEndpointInputSchemas = {
 			({ id: record, ...rest }) =>
 				Object.values(rest).some((part) => part !== undefined),
 			'Give at least one value to change',
+		)
+		.refine(
+			(value) =>
+				value.email_address_type_id === undefined ||
+				value.email_type_name === undefined,
+			'Give email_address_type_id or email_type_name, not both',
 		),
 	'emailAddresses.delete': z.strictObject({ id: segment.describe('Its id.') }),
 	'events.list': z.strictObject({
@@ -3030,43 +3193,48 @@ export const littlegreenlightEndpointInputSchemas = {
 				),
 			custom_fields: z
 				.array(
-					z.strictObject({
-						name: z
-							.string()
-							.optional()
-							.describe(
-								'Name of the custom field. Give this, the key or the id.',
-							),
-						key: z
-							.string()
-							.optional()
-							.describe('Key of it, a short name without spaces.'),
-						remove_previous_values: z
-							.boolean()
-							.optional()
-							.describe('true takes away the values this field has now.'),
-						values: z
-							.array(
-								z.union([
-									z.strictObject({
-										id: id.describe('Id of the value, from keywords.list.'),
-									}),
-									z.strictObject({
-										name: z
-											.string()
-											.min(1)
-											.describe('Exact name of the value.'),
-									}),
-								]),
-							)
-							.min(1)
-							.describe(
-								'The values. Give the id or the exact name of each: they are keywords of the field.',
-							),
-						id: id
-							.optional()
-							.describe('Id of the custom field, from categories.list.'),
-					}),
+					z
+						.strictObject({
+							name: z
+								.string()
+								.optional()
+								.describe(
+									'Name of the custom field. Give this, the key or the id.',
+								),
+							key: z
+								.string()
+								.optional()
+								.describe('Key of it, a short name without spaces.'),
+							remove_previous_values: z
+								.boolean()
+								.optional()
+								.describe('true takes away the values this field has now.'),
+							values: z
+								.array(
+									z.union([
+										z.strictObject({
+											id: id.describe('Id of the value, from keywords.list.'),
+										}),
+										z.strictObject({
+											name: z
+												.string()
+												.min(1)
+												.describe('Exact name of the value.'),
+										}),
+									]),
+								)
+								.min(1)
+								.describe(
+									'The values. Give the id or the exact name of each: they are keywords of the field.',
+								),
+							id: id
+								.optional()
+								.describe('Id of the custom field, from categories.list.'),
+						})
+						.refine(
+							(value) => value.id === undefined || value.name === undefined,
+							'Give id or name, not both',
+						),
 				)
 				.min(1)
 				.optional()
@@ -3373,43 +3541,48 @@ export const littlegreenlightEndpointInputSchemas = {
 				),
 			custom_fields: z
 				.array(
-					z.strictObject({
-						name: z
-							.string()
-							.optional()
-							.describe(
-								'Name of the custom field. Give this, the key or the id.',
-							),
-						key: z
-							.string()
-							.optional()
-							.describe('Key of it, a short name without spaces.'),
-						remove_previous_values: z
-							.boolean()
-							.optional()
-							.describe('true takes away the values this field has now.'),
-						values: z
-							.array(
-								z.union([
-									z.strictObject({
-										id: id.describe('Id of the value, from keywords.list.'),
-									}),
-									z.strictObject({
-										name: z
-											.string()
-											.min(1)
-											.describe('Exact name of the value.'),
-									}),
-								]),
-							)
-							.min(1)
-							.describe(
-								'The values. Give the id or the exact name of each: they are keywords of the field.',
-							),
-						id: id
-							.optional()
-							.describe('Id of the custom field, from categories.list.'),
-					}),
+					z
+						.strictObject({
+							name: z
+								.string()
+								.optional()
+								.describe(
+									'Name of the custom field. Give this, the key or the id.',
+								),
+							key: z
+								.string()
+								.optional()
+								.describe('Key of it, a short name without spaces.'),
+							remove_previous_values: z
+								.boolean()
+								.optional()
+								.describe('true takes away the values this field has now.'),
+							values: z
+								.array(
+									z.union([
+										z.strictObject({
+											id: id.describe('Id of the value, from keywords.list.'),
+										}),
+										z.strictObject({
+											name: z
+												.string()
+												.min(1)
+												.describe('Exact name of the value.'),
+										}),
+									]),
+								)
+								.min(1)
+								.describe(
+									'The values. Give the id or the exact name of each: they are keywords of the field.',
+								),
+							id: id
+								.optional()
+								.describe('Id of the custom field, from categories.list.'),
+						})
+						.refine(
+							(value) => value.id === undefined || value.name === undefined,
+							'Give id or name, not both',
+						),
 				)
 				.min(1)
 				.optional()
@@ -3655,43 +3828,48 @@ export const littlegreenlightEndpointInputSchemas = {
 				.describe('The days they came.'),
 			custom_fields: z
 				.array(
-					z.strictObject({
-						name: z
-							.string()
-							.optional()
-							.describe(
-								'Name of the custom field. Give this, the key or the id.',
-							),
-						key: z
-							.string()
-							.optional()
-							.describe('Key of it, a short name without spaces.'),
-						remove_previous_values: z
-							.boolean()
-							.optional()
-							.describe('true takes away the values this field has now.'),
-						values: z
-							.array(
-								z.union([
-									z.strictObject({
-										id: id.describe('Id of the value, from keywords.list.'),
-									}),
-									z.strictObject({
-										name: z
-											.string()
-											.min(1)
-											.describe('Exact name of the value.'),
-									}),
-								]),
-							)
-							.min(1)
-							.describe(
-								'The values. Give the id or the exact name of each: they are keywords of the field.',
-							),
-						id: id
-							.optional()
-							.describe('Id of the custom field, from categories.list.'),
-					}),
+					z
+						.strictObject({
+							name: z
+								.string()
+								.optional()
+								.describe(
+									'Name of the custom field. Give this, the key or the id.',
+								),
+							key: z
+								.string()
+								.optional()
+								.describe('Key of it, a short name without spaces.'),
+							remove_previous_values: z
+								.boolean()
+								.optional()
+								.describe('true takes away the values this field has now.'),
+							values: z
+								.array(
+									z.union([
+										z.strictObject({
+											id: id.describe('Id of the value, from keywords.list.'),
+										}),
+										z.strictObject({
+											name: z
+												.string()
+												.min(1)
+												.describe('Exact name of the value.'),
+										}),
+									]),
+								)
+								.min(1)
+								.describe(
+									'The values. Give the id or the exact name of each: they are keywords of the field.',
+								),
+							id: id
+								.optional()
+								.describe('Id of the custom field, from categories.list.'),
+						})
+						.refine(
+							(value) => value.id === undefined || value.name === undefined,
+							'Give id or name, not both',
+						),
 				)
 				.min(1)
 				.optional()
@@ -3776,43 +3954,48 @@ export const littlegreenlightEndpointInputSchemas = {
 				.describe('The days they came.'),
 			custom_fields: z
 				.array(
-					z.strictObject({
-						name: z
-							.string()
-							.optional()
-							.describe(
-								'Name of the custom field. Give this, the key or the id.',
-							),
-						key: z
-							.string()
-							.optional()
-							.describe('Key of it, a short name without spaces.'),
-						remove_previous_values: z
-							.boolean()
-							.optional()
-							.describe('true takes away the values this field has now.'),
-						values: z
-							.array(
-								z.union([
-									z.strictObject({
-										id: id.describe('Id of the value, from keywords.list.'),
-									}),
-									z.strictObject({
-										name: z
-											.string()
-											.min(1)
-											.describe('Exact name of the value.'),
-									}),
-								]),
-							)
-							.min(1)
-							.describe(
-								'The values. Give the id or the exact name of each: they are keywords of the field.',
-							),
-						id: id
-							.optional()
-							.describe('Id of the custom field, from categories.list.'),
-					}),
+					z
+						.strictObject({
+							name: z
+								.string()
+								.optional()
+								.describe(
+									'Name of the custom field. Give this, the key or the id.',
+								),
+							key: z
+								.string()
+								.optional()
+								.describe('Key of it, a short name without spaces.'),
+							remove_previous_values: z
+								.boolean()
+								.optional()
+								.describe('true takes away the values this field has now.'),
+							values: z
+								.array(
+									z.union([
+										z.strictObject({
+											id: id.describe('Id of the value, from keywords.list.'),
+										}),
+										z.strictObject({
+											name: z
+												.string()
+												.min(1)
+												.describe('Exact name of the value.'),
+										}),
+									]),
+								)
+								.min(1)
+								.describe(
+									'The values. Give the id or the exact name of each: they are keywords of the field.',
+								),
+							id: id
+								.optional()
+								.describe('Id of the custom field, from categories.list.'),
+						})
+						.refine(
+							(value) => value.id === undefined || value.name === undefined,
+							'Give id or name, not both',
+						),
 				)
 				.min(1)
 				.optional()
@@ -4230,29 +4413,36 @@ export const littlegreenlightEndpointInputSchemas = {
 			.optional()
 			.describe('How many to skip: next_item of the page before.'),
 	}),
-	'phoneNumbers.create': z.strictObject({
-		constituent_id: segment.describe(
-			'Id of the constituent, from constituents.search.',
-		),
-		number: z.string().describe('Phone Number.'),
-		phone_number_type_id: id
-			.optional()
-			.describe('Id from types.get with phone_number_types.'),
-		phone_type_name: z
-			.string()
-			.optional()
-			.describe(
-				'Exact name from types.get with phone_number_types. Give this or the id.',
+	'phoneNumbers.create': z
+		.strictObject({
+			constituent_id: segment.describe(
+				'Id of the constituent, from constituents.search.',
 			),
-		is_preferred: z
-			.boolean()
-			.optional()
-			.describe('true makes it the one that is used first.'),
-		not_current: z
-			.boolean()
-			.optional()
-			.describe('true when it is no longer in use.'),
-	}),
+			number: z.string().describe('Phone Number.'),
+			phone_number_type_id: id
+				.optional()
+				.describe('Id from types.get with phone_number_types.'),
+			phone_type_name: z
+				.string()
+				.optional()
+				.describe(
+					'Exact name from types.get with phone_number_types. Give this or the id.',
+				),
+			is_preferred: z
+				.boolean()
+				.optional()
+				.describe('true makes it the one that is used first.'),
+			not_current: z
+				.boolean()
+				.optional()
+				.describe('true when it is no longer in use.'),
+		})
+		.refine(
+			(value) =>
+				value.phone_number_type_id === undefined ||
+				value.phone_type_name === undefined,
+			'Give phone_number_type_id or phone_type_name, not both',
+		),
 	'phoneNumbers.get': z.strictObject({ id: segment.describe('Its id.') }),
 	'phoneNumbers.update': z
 		.strictObject({
@@ -4280,6 +4470,12 @@ export const littlegreenlightEndpointInputSchemas = {
 			({ id: record, ...rest }) =>
 				Object.values(rest).some((part) => part !== undefined),
 			'Give at least one value to change',
+		)
+		.refine(
+			(value) =>
+				value.phone_number_type_id === undefined ||
+				value.phone_type_name === undefined,
+			'Give phone_number_type_id or phone_type_name, not both',
 		),
 	'phoneNumbers.delete': z.strictObject({ id: segment.describe('Its id.') }),
 	'relationshipTypes.list': z.strictObject({
@@ -4362,6 +4558,12 @@ export const littlegreenlightEndpointInputSchemas = {
 					value.country,
 				].some((part) => part !== undefined),
 			'Give at least a part of the address',
+		)
+		.refine(
+			(value) =>
+				value.street_address_type_id === undefined ||
+				value.street_type_name === undefined,
+			'Give street_address_type_id or street_type_name, not both',
 		),
 	'streetAddresses.get': z.strictObject({ id: segment.describe('Its id.') }),
 	'streetAddresses.update': z
@@ -4405,6 +4607,12 @@ export const littlegreenlightEndpointInputSchemas = {
 			({ id: record, ...rest }) =>
 				Object.values(rest).some((part) => part !== undefined),
 			'Give at least one value to change',
+		)
+		.refine(
+			(value) =>
+				value.street_address_type_id === undefined ||
+				value.street_type_name === undefined,
+			'Give street_address_type_id or street_type_name, not both',
 		),
 	'streetAddresses.delete': z.strictObject({ id: segment.describe('Its id.') }),
 	'teamMembers.list': z.strictObject({
@@ -4485,43 +4693,48 @@ export const littlegreenlightEndpointInputSchemas = {
 			completed_hours: amount.optional().describe('Hours worked.'),
 			custom_fields: z
 				.array(
-					z.strictObject({
-						name: z
-							.string()
-							.optional()
-							.describe(
-								'Name of the custom field. Give this, the key or the id.',
-							),
-						key: z
-							.string()
-							.optional()
-							.describe('Key of it, a short name without spaces.'),
-						remove_previous_values: z
-							.boolean()
-							.optional()
-							.describe('true takes away the values this field has now.'),
-						values: z
-							.array(
-								z.union([
-									z.strictObject({
-										id: id.describe('Id of the value, from keywords.list.'),
-									}),
-									z.strictObject({
-										name: z
-											.string()
-											.min(1)
-											.describe('Exact name of the value.'),
-									}),
-								]),
-							)
-							.min(1)
-							.describe(
-								'The values. Give the id or the exact name of each: they are keywords of the field.',
-							),
-						id: id
-							.optional()
-							.describe('Id of the custom field, from categories.list.'),
-					}),
+					z
+						.strictObject({
+							name: z
+								.string()
+								.optional()
+								.describe(
+									'Name of the custom field. Give this, the key or the id.',
+								),
+							key: z
+								.string()
+								.optional()
+								.describe('Key of it, a short name without spaces.'),
+							remove_previous_values: z
+								.boolean()
+								.optional()
+								.describe('true takes away the values this field has now.'),
+							values: z
+								.array(
+									z.union([
+										z.strictObject({
+											id: id.describe('Id of the value, from keywords.list.'),
+										}),
+										z.strictObject({
+											name: z
+												.string()
+												.min(1)
+												.describe('Exact name of the value.'),
+										}),
+									]),
+								)
+								.min(1)
+								.describe(
+									'The values. Give the id or the exact name of each: they are keywords of the field.',
+								),
+							id: id
+								.optional()
+								.describe('Id of the custom field, from categories.list.'),
+						})
+						.refine(
+							(value) => value.id === undefined || value.name === undefined,
+							'Give id or name, not both',
+						),
 				)
 				.min(1)
 				.optional()
@@ -4632,43 +4845,48 @@ export const littlegreenlightEndpointInputSchemas = {
 			completed_hours: amount.optional().describe('Hours worked.'),
 			custom_fields: z
 				.array(
-					z.strictObject({
-						name: z
-							.string()
-							.optional()
-							.describe(
-								'Name of the custom field. Give this, the key or the id.',
-							),
-						key: z
-							.string()
-							.optional()
-							.describe('Key of it, a short name without spaces.'),
-						remove_previous_values: z
-							.boolean()
-							.optional()
-							.describe('true takes away the values this field has now.'),
-						values: z
-							.array(
-								z.union([
-									z.strictObject({
-										id: id.describe('Id of the value, from keywords.list.'),
-									}),
-									z.strictObject({
-										name: z
-											.string()
-											.min(1)
-											.describe('Exact name of the value.'),
-									}),
-								]),
-							)
-							.min(1)
-							.describe(
-								'The values. Give the id or the exact name of each: they are keywords of the field.',
-							),
-						id: id
-							.optional()
-							.describe('Id of the custom field, from categories.list.'),
-					}),
+					z
+						.strictObject({
+							name: z
+								.string()
+								.optional()
+								.describe(
+									'Name of the custom field. Give this, the key or the id.',
+								),
+							key: z
+								.string()
+								.optional()
+								.describe('Key of it, a short name without spaces.'),
+							remove_previous_values: z
+								.boolean()
+								.optional()
+								.describe('true takes away the values this field has now.'),
+							values: z
+								.array(
+									z.union([
+										z.strictObject({
+											id: id.describe('Id of the value, from keywords.list.'),
+										}),
+										z.strictObject({
+											name: z
+												.string()
+												.min(1)
+												.describe('Exact name of the value.'),
+										}),
+									]),
+								)
+								.min(1)
+								.describe(
+									'The values. Give the id or the exact name of each: they are keywords of the field.',
+								),
+							id: id
+								.optional()
+								.describe('Id of the custom field, from categories.list.'),
+						})
+						.refine(
+							(value) => value.id === undefined || value.name === undefined,
+							'Give id or name, not both',
+						),
 				)
 				.min(1)
 				.optional()
@@ -5118,7 +5336,74 @@ export const littlegreenlightEndpointOutputSchemas = {
 		next_item: count.nullish(),
 		next_link: text.nullish(),
 		item_type: text.nullish(),
-		items: z.array(constituentsConstituentResponseIndexReply),
+		items: z.array(
+			z.looseObject({
+				id: text.nullish(),
+				external_constituent_id: text.nullish(),
+				is_org: flag.nullish(),
+				constituent_contact_type_id: text.nullish(),
+				constituent_contact_type_name: text.nullish(),
+				prefix: text.nullish(),
+				first_name: text.nullish(),
+				middle_name: text.nullish(),
+				last_name: text.nullish(),
+				suffix: text.nullish(),
+				spouse_name: text.nullish(),
+				org_name: text.nullish(),
+				job_title: text.nullish(),
+				addressee: text.nullish(),
+				salutation: text.nullish(),
+				sort_name: text.nullish(),
+				constituent_interest_level_id: text.nullish(),
+				constituent_interest_level_name: text.nullish(),
+				constituent_rating_id: text.nullish(),
+				constituent_rating_name: text.nullish(),
+				is_deceased: flag.nullish(),
+				deceased_date: text.nullish(),
+				annual_report_name: text.nullish(),
+				birthday: text.nullish(),
+				gender: text.nullish(),
+				maiden_name: text.nullish(),
+				nick_name: text.nullish(),
+				spouse_nick_name: text.nullish(),
+				date_added: text.nullish(),
+				alt_salutation: text.nullish(),
+				alt_addressee: text.nullish(),
+				honorary_name: text.nullish(),
+				assistant_name: text.nullish(),
+				marital_status_id: text.nullish(),
+				marital_status_name: text.nullish(),
+				is_anon: flag.nullish(),
+				created_at: text.nullish(),
+				updated_at: text.nullish(),
+				class_affiliations: z
+					.array(constituentsClassAffiliationAggregatedResponseReply)
+					.nullish(),
+				relationships: z
+					.array(constituentsConstituentRelationshipAggregatedResponseReply)
+					.nullish(),
+				street_addresses: z
+					.array(constituentsStreetAddressAggregatedResponseReply)
+					.nullish(),
+				phone_numbers: z
+					.array(constituentsPhoneNumberAggregatedResponseReply)
+					.nullish(),
+				email_addresses: z
+					.array(constituentsEmailAddressAggregatedResponseReply)
+					.nullish(),
+				web_addresses: z
+					.array(constituentsWebAddressAggregatedResponseReply)
+					.nullish(),
+				categories: z.array(constituentsCategoryReply).nullish(),
+				groups: z
+					.array(constituentsGroupMembershipAggregatedResponseReply)
+					.nullish(),
+				memberships: z
+					.array(constituentsMembershipAggregatedResponseReply)
+					.nullish(),
+				custom_attrs: z.array(constituentsCustomAttrReply).nullish(),
+			}),
+		),
 	}),
 	'constituents.list': z.looseObject({
 		api_version: count.nullish(),
@@ -5333,73 +5618,6 @@ export const littlegreenlightEndpointOutputSchemas = {
 		custom_attrs: z.array(constituentsCustomAttrReply).nullish(),
 	}),
 	'constituents.replaceDetails': z.looseObject({
-		api_version: count.nullish(),
-		id: text,
-		external_constituent_id: text.nullish(),
-		is_org: flag.nullish(),
-		constituent_contact_type_id: text.nullish(),
-		constituent_contact_type_name: text.nullish(),
-		prefix: text.nullish(),
-		first_name: text.nullish(),
-		middle_name: text.nullish(),
-		last_name: text.nullish(),
-		suffix: text.nullish(),
-		spouse_name: text.nullish(),
-		org_name: text.nullish(),
-		job_title: text.nullish(),
-		addressee: text.nullish(),
-		salutation: text.nullish(),
-		sort_name: text.nullish(),
-		constituent_interest_level_id: text.nullish(),
-		constituent_interest_level_name: text.nullish(),
-		constituent_rating_id: text.nullish(),
-		constituent_rating_name: text.nullish(),
-		is_deceased: flag.nullish(),
-		deceased_date: text.nullish(),
-		annual_report_name: text.nullish(),
-		birthday: text.nullish(),
-		gender: text.nullish(),
-		maiden_name: text.nullish(),
-		nick_name: text.nullish(),
-		spouse_nick_name: text.nullish(),
-		date_added: text.nullish(),
-		alt_salutation: text.nullish(),
-		alt_addressee: text.nullish(),
-		honorary_name: text.nullish(),
-		assistant_name: text.nullish(),
-		marital_status_id: text.nullish(),
-		marital_status_name: text.nullish(),
-		is_anon: flag.nullish(),
-		created_at: text.nullish(),
-		updated_at: text.nullish(),
-		class_affiliations: z
-			.array(constituentsClassAffiliationAggregatedResponseReply)
-			.nullish(),
-		relationships: z
-			.array(constituentsConstituentRelationshipAggregatedResponseReply)
-			.nullish(),
-		email_addresses: z
-			.array(constituentsEmailAddressAggregatedResponseReply)
-			.nullish(),
-		phone_numbers: z
-			.array(constituentsPhoneNumberAggregatedResponseReply)
-			.nullish(),
-		street_addresses: z
-			.array(constituentsStreetAddressAggregatedResponseReply)
-			.nullish(),
-		web_addresses: z
-			.array(constituentsWebAddressAggregatedResponseReply)
-			.nullish(),
-		categories: z.array(constituentsCategoryReply).nullish(),
-		groups: z
-			.array(constituentsGroupMembershipAggregatedResponseReply)
-			.nullish(),
-		memberships: z
-			.array(constituentsMembershipAggregatedResponseReply)
-			.nullish(),
-		custom_attrs: z.array(constituentsCustomAttrReply).nullish(),
-	}),
-	'constituents.replaceKeywords': z.looseObject({
 		api_version: count.nullish(),
 		id: text,
 		external_constituent_id: text.nullish(),
@@ -5789,7 +6007,66 @@ export const littlegreenlightEndpointOutputSchemas = {
 		next_item: count.nullish(),
 		next_link: text.nullish(),
 		item_type: text.nullish(),
-		items: z.array(giftsGiftResponseReply),
+		items: z.array(
+			z.looseObject({
+				id: text.nullish(),
+				constituent_id: text.nullish(),
+				external_id: text.nullish(),
+				is_anon: flag.nullish(),
+				gift_type_id: text.nullish(),
+				gift_type_name: text.nullish(),
+				gift_category_id: text.nullish(),
+				gift_category_name: text.nullish(),
+				campaign_id: text.nullish(),
+				campaign_name: text.nullish(),
+				fund_id: text.nullish(),
+				fund_name: text.nullish(),
+				appeal_id: text.nullish(),
+				appeal_name: text.nullish(),
+				event_id: text.nullish(),
+				event_name: text.nullish(),
+				received_amount: count.nullish(),
+				received_date: text.nullish(),
+				payment_type_id: text.nullish(),
+				payment_type_name: text.nullish(),
+				check_number: text.nullish(),
+				deductible_amount: count.nullish(),
+				in_kind_quantity: count.nullish(),
+				note: text.nullish(),
+				ack_template_name: text.nullish(),
+				deposit_date: text.nullish(),
+				deposited_amount: count.nullish(),
+				parent_gift_id: text.nullish(),
+				parent_external_id: text.nullish(),
+				auto_sync_to_qbo: flag.nullish(),
+				tribute_name: text.nullish(),
+				tributee_name: text.nullish(),
+				tribute_dedication: text.nullish(),
+				tribute_recipient_name: text.nullish(),
+				tribute_recipient_salutation: text.nullish(),
+				tribute_recipient_email: text.nullish(),
+				tribute_recipient_address: text.nullish(),
+				tribute_recipient_notification_template: text.nullish(),
+				team_member_email: text.nullish(),
+				custom_fields: z.array(giftsCustomFieldReply).nullish(),
+				created_at: text.nullish(),
+				updated_at: text.nullish(),
+				external_constituent_id: text.nullish(),
+				constituent_is_org: flag.nullish(),
+				first_name: text.nullish(),
+				last_name: text.nullish(),
+				org_name: text.nullish(),
+				phone_numbers: z
+					.array(constituentsPhoneNumberAggregatedResponseReply)
+					.nullish(),
+				email_addresses: z
+					.array(constituentsEmailAddressAggregatedResponseReply)
+					.nullish(),
+				street_addresses: z
+					.array(constituentsStreetAddressAggregatedResponseReply)
+					.nullish(),
+			}),
+		),
 	}),
 	'gifts.get': z.looseObject({
 		api_version: count.nullish(),
