@@ -166,7 +166,13 @@ export const routes = {
 		description:
 			'Refund a payment of an order. Money can go back to the customer, and the API has no way to undo it. Aryeo names no unit for these two amounts, while its other amounts are in cents: read the payment with orders.get first. An error says so when Aryeo recorded another amount.',
 		repeats: { amount: 'data.amount', tip_amount: 'data.tip_amount' },
-		shows: ['data.id', 'data.amount', 'data.total_amount', 'data.completed_at'],
+		shows: [
+			'data.id',
+			'data.amount',
+			'data.tip_amount',
+			'data.total_amount',
+			'data.completed_at',
+		],
 		advice:
 			'The refund was made by now. Read the order with orders.get, and do not send it again.',
 		tells: ['data.id'],
