@@ -87,6 +87,10 @@ const entity = (whole: string, name: string) => {
 	return ENTITIES[name.toLowerCase()] ?? whole;
 };
 
+/** Text with its HTML entities as the characters they stand for. */
+export const decodeEntities = (html: string) =>
+	html.replace(/&(#\d{1,7}|#x[\da-f]{1,6}|[a-z]{2,8});/gi, entity);
+
 /**
  * Drops an element and all it holds, in one pass. One that never closes takes
  * the rest along, as it does in a browser; a <head> also ends where <body> begins.

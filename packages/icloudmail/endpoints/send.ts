@@ -30,7 +30,7 @@ import {
 	isInline,
 	SPECIAL,
 } from '../read';
-import { decodeTransfer } from '../text';
+import { decodeEntities, decodeTransfer } from '../text';
 
 /** Every address of the account that is known without asking. icloud.com, me.com and mac.com are one mailbox. */
 export function ownAddresses(...emails: string[]): string[] {
@@ -138,17 +138,25 @@ export async function filesOf(
 	});
 }
 
-/** The Content-IDs that HTML shows pictures by. As links, they may be written with %40 for an @. */
-export const picturesOf = (html = '') =>
-	new Set(
-		[...html.matchAll(/\bcid:([^"'\s<>)]+)/gi)].map(([, id = '']) => {
+/**
+ * Tells whether HTML shows the picture with a Content-ID. A link can be written
+ * with %40 or &#39; in it, so the search is in the HTML as it is and decoded.
+ */
+export function pictureFinder(html = '') {
+	const decoded = decodeEntities(html).replace(
+		/(?:%[\da-f]{2})+/gi,
+		(escapes) => {
 			try {
-				return decodeURIComponent(id);
+				return decodeURIComponent(escapes);
 			} catch {
-				return id;
+				return escapes;
 			}
-		}),
+		},
 	);
+	const all = `${html}\n${decoded}`.replace(/\bcid:/gi, 'cid:');
+	return (cid: string | undefined) =>
+		cid !== undefined && all.includes(`cid:${cid}`);
+}
 
 const cidOf = (part: Part) => part.id?.replace(/^<|>$/g, '');
 
@@ -163,9 +171,9 @@ export async function picturesIn(
 	html: string | undefined,
 	given: Attachment[],
 ): Promise<Attachment[]> {
-	const wanted = picturesOf(html);
+	const shows = pictureFinder(html);
 	const shown = contents(quoted.bodyStructure).attachments.filter(
-		(part) => isInline(part) && wanted.has(cidOf(part) ?? ''),
+		(part) => isInline(part) && shows(cidOf(part)),
 	);
 	const size =
 		shown.reduce((sum, part) => sum + attachmentView(part).size, 0) +

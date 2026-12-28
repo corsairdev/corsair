@@ -29,8 +29,8 @@ import {
 	parseMessage,
 	pathFor,
 	people,
+	pictureFinder,
 	picturesIn,
-	picturesOf,
 	resolveAttachments,
 	save,
 	senderOf,
@@ -290,7 +290,7 @@ export const drafts = {
 					const { messageId: _old, ...draft } = await parseMessage(source);
 					const rewritten =
 						input.text !== undefined || input.html !== undefined;
-					const kept = picturesOf(input.html);
+					const shows = pictureFinder(input.html);
 					const from = {
 						address: who.from?.email ?? draft.from.address,
 						name: input.fromName ?? who.from?.name ?? draft.from.name,
@@ -311,7 +311,7 @@ export const drafts = {
 									html: input.html,
 									// The pictures of the old words go with them.
 									attachments: draft.attachments.filter(
-										({ shown, cid }) => !shown || kept.has(cid ?? ''),
+										({ shown, cid }) => !shown || shows(cid),
 									),
 								}
 							: {}),
@@ -358,12 +358,19 @@ export const drafts = {
 							uidValidity: ref.uidValidity,
 						});
 						await client.messageFlagsAdd([ref.uid], [SENT], { uid: true });
+						// The owner's phone may have moved it meanwhile, so look.
+						const still = await client.fetchOne(
+							String(ref.uid),
+							{ uid: true },
+							{ uid: true },
+						);
+						return Boolean(still);
 					};
-					await within(
+					const kept = await within(
 						2_000,
-						mark().catch(() => {}),
+						mark().catch(() => false),
 					);
-					return { ...sent, draftKept: true };
+					return { ...sent, ...(kept ? { draftKept: true } : {}) };
 				});
 			return alone(key, input.messageId, send);
 		},

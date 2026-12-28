@@ -839,22 +839,25 @@ BEGIN:VCALENDAR
 		expect(cloud.delivered[1]?.raw).not.toContain('map1');
 	});
 
-	it('knows a picture by a link written with %40', async () => {
-		cloud.add(
-			'INBOX',
-			RICH.replace('<map1>', '<map1@example.com>').replace(
-				'cid:map1',
-				'cid:map1%40example.com',
-			),
-		);
-		const [mailed] = (await api().messages.list({})).messages;
-		await api().messages.reply({
-			messageId: mailed?.id as string,
-			text: 'Yes',
-		});
-		expect(cloud.delivered[0]?.raw).toMatch(
-			/Content-I[dD]: <map1@example\.com>/,
-		);
+	it('knows a picture however its link is written', async () => {
+		const id = "map'1&2@example.com";
+		for (const link of [
+			`"cid:${id}"`,
+			`"CID:map'1&amp;2@example.com"`,
+			`'cid:map&#39;1&amp;2@example.com'`,
+			'"cid:map%271%262%40example.com"',
+		]) {
+			cloud.box('INBOX').messages.length = 0;
+			cloud.delivered.length = 0;
+			cloud.add(
+				'INBOX',
+				RICH.replace('<map1>', `<${id}>`).replace('"cid:map1"', link),
+			);
+			const [mailed] = (await api().messages.list({})).messages;
+			const messageId = mailed?.id as string;
+			await api().messages.reply({ messageId, text: 'Yes' });
+			expect(cloud.delivered[0]?.raw).toMatch(/filename="?map\.png/);
+		}
 	});
 
 	it('forwards with the files, or without', async () => {
@@ -1181,6 +1184,21 @@ describe('drafts', () => {
 		);
 		expect(cloud.delivered).toHaveLength(1);
 		expect(cloud.box('Drafts').messages).toHaveLength(1);
+	});
+
+	it('does not call a draft kept that went away while it was sent', async () => {
+		const { messageId } = await api().drafts.create({
+			to: 'bo@example.com',
+			text: 'Once',
+		});
+		cloud.before = (command) => {
+			if (command !== 'APPEND') return;
+			cloud.answers.APPEND = 'NO [OVERQUOTA] full';
+			cloud.box('Drafts').messages.length = 0;
+		};
+		const sent = await api().drafts.send({ messageId });
+		expect(sent.savedToSent).toBe(false);
+		expect(sent.draftKept).toBeUndefined();
 	});
 
 	it('does not change a draft while it is being sent', async () => {
