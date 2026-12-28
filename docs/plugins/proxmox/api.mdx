@@ -1,0 +1,181 @@
+---
+title: "Proxmox VE API reference"
+sidebarTitle: "API"
+description: "API reference for the Proxmox VE plugin in Corsair: every `proxmox.api.*` operation with its input and output types, taken from the plugin's Zod schemas."
+---
+
+<Info>
+**New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+Proxmox VE has 79 operations, too many for one page, so each resource has its own page. The tables below list every operation and link to its reference.
+
+## Account
+
+Reference: [Account](/plugins/proxmox/api/account)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`account.get`](/plugins/proxmox/api/account#get) | `read` | Reads which token is connected, what it may do and where, and the version of Proxmox VE. |
+
+## Backup Jobs
+
+Reference: [Backup Jobs](/plugins/proxmox/api/backup-jobs)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`backupJobs.create`](/plugins/proxmox/api/backup-jobs#create) | `destructive` · irreversible | Makes a job that makes backups by itself. |
+| [`backupJobs.delete`](/plugins/proxmox/api/backup-jobs#delete) | `destructive` · irreversible | Deletes a backup job, so nothing makes these backups any more. |
+| [`backupJobs.list`](/plugins/proxmox/api/backup-jobs#list) | `read` | Lists the jobs that make backups by themselves: when, of which guests, where to, and how many are kept. |
+| [`backupJobs.listUncoveredGuests`](/plugins/proxmox/api/backup-jobs#listuncoveredguests) | `read` | Lists the guests that no backup job names. |
+| [`backupJobs.update`](/plugins/proxmox/api/backup-jobs#update) | `destructive` · irreversible | Changes a backup job. |
+
+## Backups
+
+Reference: [Backups](/plugins/proxmox/api/backups)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`backups.create`](/plugins/proxmox/api/backups#create) | `destructive` | Makes a backup of a guest now. |
+| [`backups.delete`](/plugins/proxmox/api/backups#delete) | `destructive` · irreversible | Deletes a backup. |
+| [`backups.getConfig`](/plugins/proxmox/api/backups#getconfig) | `read` | Reads how the guest in a backup was set up. |
+| [`backups.list`](/plugins/proxmox/api/backups#list) | `read` | Lists the backups in all storages, the newest first. |
+| [`backups.restore`](/plugins/proxmox/api/backups#restore) | `destructive` · irreversible | Makes a guest from a backup: a new one, or in the place of a present one, which LOSES ALL ITS DISKS with overwrite. |
+| [`backups.update`](/plugins/proxmox/api/backups#update) | `destructive` | Changes the notes of a backup, or whether it is protected against deleting. |
+
+## Cluster
+
+Reference: [Cluster](/plugins/proxmox/api/cluster)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`cluster.getStatus`](/plugins/proxmox/api/cluster#getstatus) | `read` | Reads which nodes the cluster has, which are online, and whether they are enough to decide (quorum) |
+
+## Containers
+
+Reference: [Containers](/plugins/proxmox/api/containers)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`containers.create`](/plugins/proxmox/api/containers#create) | `write` | Makes a container from a template. |
+
+## Guests
+
+Reference: [Guests](/plugins/proxmox/api/guests)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`guests.addDisk`](/plugins/proxmox/api/guests#adddisk) | `write` | Makes a new, empty disk for a guest. |
+| [`guests.addFirewallRule`](/plugins/proxmox/api/guests#addfirewallrule) | `destructive` | Adds a rule to the firewall of a guest, in front of all others. |
+| [`guests.attachDisk`](/plugins/proxmox/api/guests#attachdisk) | `write` | Puts an unused disk of a guest back in use, with what is on it. |
+| [`guests.clone`](/plugins/proxmox/api/guests#clone) | `write` | Makes a new guest from a guest, a template or a snapshot. |
+| [`guests.convertToTemplate`](/plugins/proxmox/api/guests#converttotemplate) | `destructive` · irreversible | Turns a guest into a template to make others from. |
+| [`guests.createSnapshot`](/plugins/proxmox/api/guests#createsnapshot) | `write` | Keeps the present state of a guest, to go back to later. |
+| [`guests.delete`](/plugins/proxmox/api/guests#delete) | `destructive` · irreversible | Deletes a guest with ALL ITS DISKS, its snapshots, its firewall rules and its permissions. |
+| [`guests.deleteFirewallRule`](/plugins/proxmox/api/guests#deletefirewallrule) | `destructive` | Deletes a rule of the firewall of a guest. |
+| [`guests.deleteSnapshot`](/plugins/proxmox/api/guests#deletesnapshot) | `destructive` · irreversible | Deletes a snapshot. |
+| [`guests.deleteUnusedDisk`](/plugins/proxmox/api/guests#deleteunuseddisk) | `destructive` · irreversible | Deletes an unused disk with ALL THAT IS ON IT. |
+| [`guests.detachDisk`](/plugins/proxmox/api/guests#detachdisk) | `destructive` | Takes a disk out of a guest and keeps what is on it. |
+| [`guests.get`](/plugins/proxmox/api/guests#get) | `read` | Reads how one virtual machine or container is right now: its status and what it uses. |
+| [`guests.getAddresses`](/plugins/proxmox/api/guests#getaddresses) | `read` | Reads the IP addresses of a running guest. |
+| [`guests.getConfig`](/plugins/proxmox/api/guests#getconfig) | `read` | Reads how a guest is set up: its disks, its network cards, all other settings, and the changes that wait for its next start. |
+| [`guests.getFirewall`](/plugins/proxmox/api/guests#getfirewall) | `read` | Reads the firewall of a guest: its rules in their order, what happens to the rest, and whether it works at all. |
+| [`guests.getMetrics`](/plugins/proxmox/api/guests#getmetrics) | `read` | Reads what a guest used over time: processor, memory, disk and network. |
+| [`guests.list`](/plugins/proxmox/api/guests#list) | `read` | Lists the virtual machines and containers of all nodes, by id, with their status and what they use. |
+| [`guests.listSnapshots`](/plugins/proxmox/api/guests#listsnapshots) | `read` | Lists the snapshots of a guest. |
+| [`guests.migrate`](/plugins/proxmox/api/guests#migrate) | `destructive` | Moves a guest to another node of the cluster. |
+| [`guests.moveDisk`](/plugins/proxmox/api/guests#movedisk) | `destructive` | Moves a disk to another storage. |
+| [`guests.reboot`](/plugins/proxmox/api/guests#reboot) | `destructive` | Shuts a guest down in order and starts it again, which also puts waiting changes into effect. |
+| [`guests.removeNetwork`](/plugins/proxmox/api/guests#removenetwork) | `destructive` | Takes a network card out of a guest. |
+| [`guests.resizeDisk`](/plugins/proxmox/api/guests#resizedisk) | `destructive` · irreversible | Makes a disk larger, which cannot be undone. |
+| [`guests.rollbackSnapshot`](/plugins/proxmox/api/guests#rollbacksnapshot) | `destructive` · irreversible | Puts a guest back to a snapshot. |
+| [`guests.setFirewall`](/plugins/proxmox/api/guests#setfirewall) | `destructive` | Switches the firewall of a guest on or off, or changes how it treats traffic that fits no rule. |
+| [`guests.setNetwork`](/plugins/proxmox/api/guests#setnetwork) | `destructive` | Adds a network card, or changes one. |
+| [`guests.shutdown`](/plugins/proxmox/api/guests#shutdown) | `destructive` | Asks a guest to shut down in order, and waits for it. |
+| [`guests.start`](/plugins/proxmox/api/guests#start) | `write` | Starts a guest, or wakes one that was suspended to disk. |
+| [`guests.stop`](/plugins/proxmox/api/guests#stop) | `destructive` | Cuts the power of a guest at once, so what it has not saved is lost. |
+| [`guests.updateFirewallRule`](/plugins/proxmox/api/guests#updatefirewallrule) | `destructive` | Changes a rule of the firewall of a guest, or moves it. |
+| [`guests.updateSettings`](/plugins/proxmox/api/guests#updatesettings) | `destructive` | Changes settings of a guest. |
+
+## Ha
+
+Reference: [Ha](/plugins/proxmox/api/ha)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`ha.getStatus`](/plugins/proxmox/api/ha#getstatus) | `read` | Reads how high availability is: which guests it looks after, where they are and in which state. |
+
+## Nodes
+
+Reference: [Nodes](/plugins/proxmox/api/nodes)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`nodes.getDiskHealth`](/plugins/proxmox/api/nodes#getdiskhealth) | `read` | Reads what a disk says about its own health (SMART) |
+| [`nodes.getMetrics`](/plugins/proxmox/api/nodes#getmetrics) | `read` | Reads what a node used over time: processor, memory, disk and network. |
+| [`nodes.getStatus`](/plugins/proxmox/api/nodes#getstatus) | `read` | Reads how one node is right now: version, processor, memory, disk and load. |
+| [`nodes.list`](/plugins/proxmox/api/nodes#list) | `read` | Lists the nodes, with their status and what they use. |
+| [`nodes.listCertificates`](/plugins/proxmox/api/nodes#listcertificates) | `read` | Lists the certificates of a node, and how long they last. |
+| [`nodes.listDisks`](/plugins/proxmox/api/nodes#listdisks) | `read` | Lists the disks in a node, with what they are used for and whether they are healthy. |
+| [`nodes.listNetworks`](/plugins/proxmox/api/nodes#listnetworks) | `read` | Lists the network cards, bridges and VLANs of a node. |
+| [`nodes.listServices`](/plugins/proxmox/api/nodes#listservices) | `read` | Lists the services of Proxmox VE on a node, and whether they run. |
+| [`nodes.listUpdates`](/plugins/proxmox/api/nodes#listupdates) | `read` | Lists the updates that wait for a node. |
+| [`nodes.readLog`](/plugins/proxmox/api/nodes#readlog) | `read` | Reads the last lines of the log of a node. |
+| [`nodes.refreshUpdates`](/plugins/proxmox/api/nodes#refreshupdates) | `write` | Makes a node look for updates now. |
+
+## Pools
+
+Reference: [Pools](/plugins/proxmox/api/pools)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`pools.get`](/plugins/proxmox/api/pools#get) | `read` | Reads which guests and storages are in a pool. |
+| [`pools.list`](/plugins/proxmox/api/pools#list) | `read` | Lists the pools, which are groups of guests and storages. |
+
+## Storages
+
+Reference: [Storages](/plugins/proxmox/api/storages)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`storages.deleteFile`](/plugins/proxmox/api/storages#deletefile) | `destructive` · irreversible | Deletes an ISO image, a template, a disk image or a snippet. |
+| [`storages.downloadFromUrl`](/plugins/proxmox/api/storages#downloadfromurl) | `write` | Makes a node download an ISO image, a template or a disk image from the internet into a storage. |
+| [`storages.downloadTemplate`](/plugins/proxmox/api/storages#downloadtemplate) | `write` | Downloads a container template from the list of Proxmox VE into a storage. |
+| [`storages.list`](/plugins/proxmox/api/storages#list) | `read` | Lists the storages of all nodes: what each one takes and how full it is. |
+| [`storages.listContent`](/plugins/proxmox/api/storages#listcontent) | `read` | Lists what is in a storage: ISO images, templates, disk images, backups and the disks of guests. |
+| [`storages.listTemplates`](/plugins/proxmox/api/storages#listtemplates) | `read` | Lists the container templates that Proxmox VE offers for download, such as Debian, Ubuntu and Alpine. |
+
+## Tasks
+
+Reference: [Tasks](/plugins/proxmox/api/tasks)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`tasks.get`](/plugins/proxmox/api/tasks#get) | `read` | Reads whether a task still runs, or how it ended. |
+| [`tasks.list`](/plugins/proxmox/api/tasks#list) | `read` | Lists what the server did and does, the newest first: starts, backups, copies and the like, with who asked for it and how it ended. |
+| [`tasks.readLog`](/plugins/proxmox/api/tasks#readlog) | `read` | Reads the last lines of the log of a task, which say why it failed. |
+| [`tasks.stop`](/plugins/proxmox/api/tasks#stop) | `destructive` | Stops a task that runs. |
+
+## Users
+
+Reference: [Users](/plugins/proxmox/api/users)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`users.list`](/plugins/proxmox/api/users#list) | `read` | Lists the users and their API tokens, with their groups and until when they are valid. |
+
+## Vms
+
+Reference: [Vms](/plugins/proxmox/api/vms)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`vms.create`](/plugins/proxmox/api/vms#create) | `write` | Makes a virtual machine with an empty disk, or from a disk image, such as the cloud image of a Linux system. |
+| [`vms.getCommandResult`](/plugins/proxmox/api/vms#getcommandresult) | `read` | Reads what became of a program that vms.runCommand did not see the end of. |
+| [`vms.getGuestInfo`](/plugins/proxmox/api/vms#getguestinfo) | `read` | Reads the system in a running virtual machine: its name, its version and how full its file systems are. |
+| [`vms.reset`](/plugins/proxmox/api/vms#reset) | `destructive` | Presses the reset button of a virtual machine, so what it has not saved is lost. |
+| [`vms.resume`](/plugins/proxmox/api/vms#resume) | `write` | Lets a paused virtual machine go on. |
+| [`vms.runCommand`](/plugins/proxmox/api/vms#runcommand) | `destructive` · irreversible | Runs a program in a virtual machine AS ITS ADMINISTRATOR (root), and waits up to 10 seconds for the end. |
+| [`vms.setCdrom`](/plugins/proxmox/api/vms#setcdrom) | `destructive` | Puts an ISO image into the CD drive of a virtual machine, or takes it out. |
+| [`vms.setCloudInit`](/plugins/proxmox/api/vms#setcloudinit) | `destructive` | Changes the user, the password, the SSH keys and the address that cloud-init sets up in a virtual machine at its next start. |
+| [`vms.suspend`](/plugins/proxmox/api/vms#suspend) | `destructive` | Pauses a virtual machine, so nobody can reach it. |

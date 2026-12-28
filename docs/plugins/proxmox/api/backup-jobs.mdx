@@ -1,0 +1,323 @@
+---
+title: "Proxmox VE API: Backup Jobs"
+sidebarTitle: "Backup Jobs"
+description: "Proxmox VE API reference for Backup Jobs: 5 `proxmox.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Proxmox VE API reference](/plugins/proxmox/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`backupJobs.create`
+
+Makes a job that makes backups by itself. After each run it DELETES OLDER BACKUPS of the same guests in this storage, as keep says, also those made by hand. It leaves protected ones.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.proxmox.api.backupJobs.create({
+	schedule: 'sat 03:00',
+	storage: 'local',
+	enabled: false,
+	keep: { last: 3, weekly: 4 },
+	vmids: [900101, 900102],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `schedule` | `string` | Yes | When it runs, by the clock of the node, such as 03:00, sat 03:00 or mon..fri 22:30 |
+| `storage` | `string` | Yes | Storage for the backups, from storages.list |
+| `enabled` | `boolean` | Yes | false keeps the job without running it |
+| `keep` | `object` | Yes | Which backups stay. After each run, all others of the same guest in this storage are deleted, except protected ones |
+| `vmids` | `number[]` | No | Only these guests |
+| `pool` | `string` | No | All guests of this pool |
+| `all_guests` | `true` | No | true takes all guests, also those that come later |
+| `except_vmids` | `number[]` | No | All but these. It goes with all_guests |
+| `mode` | `snapshot \| suspend \| stop` | No | snapshot lets the guest run, suspend pauses it, stop shuts it down for the start of the backup. snapshot if left out |
+| `comment` | `string` | No | Note |
+| `node` | `string` | No | Runs only on this node. All nodes if left out |
+
+<AccordionGroup>
+<Accordion title="keep full type">
+
+```text
+{
+  all?: true,
+  last?: number,
+  hourly?: number,
+  daily?: number,
+  weekly?: number,
+  monthly?: number,
+  yearly?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `job_id` | `string \| number \| null` | No | — |
+| `enabled` | `boolean \| number \| string \| null` | No | — |
+| `schedule` | `string \| number \| null` | No | — |
+| `next_run_at` | `string \| number \| null` | No | — |
+| `guests` | `string \| number \| null` | No | — |
+| `storage` | `string \| number \| null` | No | — |
+| `mode` | `string \| number \| null` | No | — |
+| `keep` | `object \| null` | No | — |
+| `changed` | `boolean \| number \| string` | Yes | — |
+| `except_vmids` | `(number \| string)[] \| null` | No | — |
+| `vmids` | `(number \| string)[] \| null` | No | — |
+| `node` | `string \| number \| null` | No | — |
+| `comment` | `string \| number \| null` | No | — |
+| `pool` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="keep full type">
+
+```text
+{
+  last?: number | string | null,
+  weekly?: number | string | null,
+  hourly?: number | string | null,
+  daily?: number | string | null,
+  monthly?: number | string | null,
+  yearly?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`backupJobs.delete`
+
+Deletes a backup job, so nothing makes these backups any more. Those that are there stay.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.proxmox.api.backupJobs.delete({ job_id: 'backup-1a2b3c4d-5e6f' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `job_id` | `string` | Yes | Id of the job, from backupJobs.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `job_id` | `string \| number \| null` | No | — |
+| `enabled` | `boolean \| number \| string \| null` | No | — |
+| `schedule` | `string \| number \| null` | No | — |
+| `guests` | `string \| number \| null` | No | — |
+| `except_vmids` | `(number \| string)[] \| null` | No | — |
+| `storage` | `string \| number \| null` | No | — |
+| `mode` | `string \| number \| null` | No | — |
+| `keep` | `object \| null` | No | — |
+| `changed` | `boolean \| number \| string` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="keep full type">
+
+```text
+{
+  last?: number | string | null,
+  hourly?: number | string | null,
+  daily?: number | string | null,
+  weekly?: number | string | null,
+  monthly?: number | string | null,
+  yearly?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`backupJobs.list`
+
+Lists the jobs that make backups by themselves: when, of which guests, where to, and how many are kept.
+
+**Risk:** `read`
+
+```ts
+await corsair.proxmox.api.backupJobs.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `jobs` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="jobs full type">
+
+```text
+{
+  job_id?: string | number | null,
+  enabled?: boolean | number | string | null,
+  schedule?: string | number | null,
+  next_run_at?: string | number | null,
+  guests?: string | number | null,
+  vmids?: (number | string)[] | null,
+  node?: string | number | null,
+  storage?: string | number | null,
+  mode?: string | number | null,
+  keep?: {
+    last?: number | string | null,
+    weekly?: number | string | null
+  } | null,
+  comment?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listUncoveredGuests
+
+`backupJobs.listUncoveredGuests`
+
+Lists the guests that no backup job names. A job that is switched off counts as well, so look at backupJobs.list too.
+
+**Risk:** `read`
+
+```ts
+await corsair.proxmox.api.backupJobs.listUncoveredGuests({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `guests` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="guests full type">
+
+```text
+{
+  vmid?: number | string | null,
+  name?: string | number | null,
+  kind?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`backupJobs.update`
+
+Changes a backup job. Fields left out stay. A smaller keep DELETES OLDER BACKUPS at the next run.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.proxmox.api.backupJobs.update({ job_id: 'backup-1a2b3c4d-5e6f', schedule: 'sun 04:00' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `job_id` | `string` | Yes | Id of the job, from backupJobs.list |
+| `schedule` | `string` | No | When it runs, by the clock of the node, such as 03:00, sat 03:00 or mon..fri 22:30 |
+| `storage` | `string` | No | Storage for the backups, from storages.list |
+| `enabled` | `boolean` | No | false keeps the job without running it |
+| `keep` | `object` | No | Which backups stay. After each run, all others of the same guest in this storage are deleted, except protected ones |
+| `vmids` | `number[]` | No | Only these guests |
+| `pool` | `string` | No | All guests of this pool |
+| `all_guests` | `true` | No | true takes all guests, also those that come later |
+| `except_vmids` | `number[]` | No | All but these. It goes with all_guests |
+| `mode` | `snapshot \| suspend \| stop` | No | snapshot lets the guest run, suspend pauses it, stop shuts it down for the start of the backup. snapshot if left out |
+| `comment` | `string \| null` | No | Note. null takes it away |
+| `node` | `string \| null` | No | Runs only on this node. null is all nodes |
+
+<AccordionGroup>
+<Accordion title="keep full type">
+
+```text
+{
+  all?: true,
+  last?: number,
+  hourly?: number,
+  daily?: number,
+  weekly?: number,
+  monthly?: number,
+  yearly?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `job_id` | `string \| number \| null` | No | — |
+| `enabled` | `boolean \| number \| string \| null` | No | — |
+| `schedule` | `string \| number \| null` | No | — |
+| `next_run_at` | `string \| number \| null` | No | — |
+| `guests` | `string \| number \| null` | No | — |
+| `except_vmids` | `(number \| string)[] \| null` | No | — |
+| `storage` | `string \| number \| null` | No | — |
+| `mode` | `string \| number \| null` | No | — |
+| `keep` | `object \| null` | No | — |
+| `changed` | `boolean \| number \| string` | Yes | — |
+| `pool` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="keep full type">
+
+```text
+{
+  all?: boolean | number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

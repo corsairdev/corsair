@@ -1,0 +1,367 @@
+displayName: Proxmox VE
+domain: proxmox.com
+description: 'Look after your own Proxmox VE servers: see how virtual machines and containers are, start, stop and
+  make them, change their memory, disks, network and firewall, take snapshots, make and restore backups, and read
+  in the logs why something failed.'
+category: cloud
+readmeAuthLine: 'Make an API token in Proxmox VE under Datacenter, Permissions, API Tokens. Its secret is shown
+  only once. With Privilege Separation the token has no permissions of its own yet: give it some under Permissions,
+  Add, API Token Permission. The role PVEAdmin on the path / is enough for nearly all, PVEAuditor for looking only.
+  Corsair has to reach your server over HTTPS with a certificate it can check, and the one that Proxmox VE comes
+  with is not one. For Corsair Cloud, that means from the internet: use a tunnel or a reverse proxy, or a certificate
+  from Let’s Encrypt, which Proxmox VE can get by itself.'
+recommendedAuth: api_key
+connect:
+  fields:
+    base_url:
+      required: true
+      label: Server address
+      placeholder: https://pve.example.org
+    username:
+      required: true
+      label: Token ID
+      example: corsair@pve!agent
+    api_key:
+      required: true
+      label: Token secret
+      placeholder: aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee
+  check:
+    op: account.get
+overviewNote: 'Make an API token in Proxmox VE under Datacenter, Permissions, API Tokens. Its secret is shown only
+  once. With Privilege Separation the token has no permissions of its own yet: give it some under Permissions, Add,
+  API Token Permission. The role PVEAdmin on the path / is enough for nearly all, PVEAuditor for looking only. Corsair
+  has to reach your server over HTTPS with a certificate it can check, and the one that Proxmox VE comes with is
+  not one. For Corsair Cloud, that means from the internet: use a tunnel or a reverse proxy, or a certificate from
+  Let’s Encrypt, which Proxmox VE can get by itself.
+
+
+  Made for Proxmox VE 9, tested on 9.3.1. A guest is a virtual machine or a container, and its id (vmid) is enough:
+  Corsair finds out which one it is and on which node. node is only needed where several nodes could be meant. Most
+  changes are tasks. Corsair waits up to 15 seconds for one: done false means that it goes on, and tasks.get shows
+  how it ends. If the tunnel or the proxy that Corsair comes through runs in a guest of the same server, then stopping
+  that guest, or changing its network, cuts the connection, and you have to start it again yourself. Backup jobs
+  and a fresh look for updates need the permission Sys.Modify on /, and storages.downloadFromUrl needs Sys.AccessNetwork
+  on the node. Of the ready roles only Administrator has them. Things that could cut the connection or shut everybody
+  out are not here: the network, the firewall and the power of a node, users, tokens and permissions. Passwords
+  and keys are never shown. Fields without a value are left out of a reply. Sizes are in bytes where the name says
+  so, and in units of 1024 else.
+
+
+  [Proxmox VE API reference](https://pve.proxmox.com/pve-docs/api-viewer/)'
+examples:
+  read:
+    path: guests.list
+    title: See which guests run
+    args:
+      status: running
+  write:
+    path: guests.createSnapshot
+    title: Take a snapshot before an update
+    args:
+      vmid: 900101
+      snapshot: before-update
+      description: Before the update to Debian 14
+apiExamples:
+  users.list:
+    args: {}
+  backupJobs.list:
+    args: {}
+  backupJobs.create:
+    args:
+      schedule: sat 03:00
+      storage: local
+      enabled: false
+      keep:
+        last: 3
+        weekly: 4
+      vmids:
+      - 900101
+      - 900102
+  backupJobs.update:
+    args:
+      job_id: backup-1a2b3c4d-5e6f
+      schedule: sun 04:00
+  backupJobs.delete:
+    args:
+      job_id: backup-1a2b3c4d-5e6f
+  backupJobs.listUncoveredGuests:
+    args: {}
+  ha.getStatus:
+    args: {}
+  guests.list:
+    args:
+      status: running
+  storages.list:
+    args:
+      takes: backup
+  cluster.getStatus:
+    args: {}
+  nodes.list:
+    args: {}
+  vms.create:
+    args:
+      name: web1
+      storage: local-lvm
+      cores: 2
+      memory_mb: 2048
+      vmid: 900101
+      disk_gb: 32
+      iso: local:iso/debian-13.iso
+      bridge: vmbr0
+  backups.restore:
+    args:
+      file_id: local:backup/vzdump-qemu-900101-2026_12_01-03_00_00.vma.zst
+      overwrite: false
+      vmid: 900104
+      start: false
+  guests.delete:
+    args:
+      vmid: 900101
+      name: old-test
+  guests.getFirewall:
+    args:
+      vmid: 101
+  guests.addFirewallRule:
+    args:
+      vmid: 900101
+      direction: in
+      action: ACCEPT
+      enabled: true
+      macro: SSH
+      source: 192.168.1.0/24
+  guests.updateFirewallRule:
+    args:
+      vmid: 900101
+      position: 1
+      digest: 0f5cbf0a6bd4d0e0c5c1b2a39488776655443322
+      source: 192.168.2.0/24
+  guests.deleteFirewallRule:
+    args:
+      vmid: 900101
+      position: 1
+      digest: 0f5cbf0a6bd4d0e0c5c1b2a39488776655443322
+  guests.setFirewall:
+    args:
+      vmid: 900101
+      log_level_in: info
+  vms.getGuestInfo:
+    args:
+      vmid: 101
+  guests.getAddresses:
+    args:
+      vmid: 101
+  vms.runCommand:
+    args:
+      vmid: 900101
+      command:
+      - df
+      - -h
+  vms.getCommandResult:
+    args:
+      vmid: 101
+      pid: 1412
+  guests.getMetrics:
+    args:
+      vmid: 101
+      period: day
+  guests.getConfig:
+    args:
+      vmid: 101
+  guests.updateSettings:
+    args:
+      vmid: 900101
+      tags:
+      - web
+  guests.addDisk:
+    args:
+      vmid: 900101
+      storage: local-lvm
+      size_gb: 32
+  guests.detachDisk:
+    args:
+      vmid: 900101
+      slot: scsi1
+  vms.setCdrom:
+    args:
+      vmid: 900101
+      iso: local:iso/debian-13.iso
+  guests.setNetwork:
+    args:
+      vmid: 900101
+      bridge: vmbr0
+      vlan: 20
+  vms.setCloudInit:
+    args:
+      vmid: 900101
+      user: kim
+  guests.get:
+    args:
+      vmid: 101
+  guests.start:
+    args:
+      vmid: 900101
+  guests.stop:
+    args:
+      vmid: 900101
+  vms.reset:
+    args:
+      vmid: 900101
+  guests.shutdown:
+    args:
+      vmid: 900101
+  guests.reboot:
+    args:
+      vmid: 900101
+  vms.suspend:
+    args:
+      vmid: 900101
+      to_disk: false
+  vms.resume:
+    args:
+      vmid: 900101
+  guests.clone:
+    args:
+      vmid: 900101
+      name: web2
+      new_vmid: 900102
+  guests.moveDisk:
+    args:
+      vmid: 900101
+      slot: scsi0
+      storage: local-lvm
+  guests.migrate:
+    args:
+      vmid: 900101
+      target_node: pve2
+  guests.resizeDisk:
+    args:
+      vmid: 900101
+      slot: scsi0
+      size_gb: 64
+  guests.listSnapshots:
+    args:
+      vmid: 101
+  guests.createSnapshot:
+    args:
+      vmid: 900101
+      snapshot: before-update
+  guests.deleteSnapshot:
+    args:
+      vmid: 900101
+      snapshot: before-update
+      name: old-test
+  guests.rollbackSnapshot:
+    args:
+      vmid: 900101
+      snapshot: before-update
+      name: old-test
+  guests.convertToTemplate:
+    args:
+      vmid: 900101
+      name: old-test
+  containers.create:
+    args:
+      name: web1
+      template: local:vztmpl/debian-13-standard_13.1-2_amd64.tar.zst
+      storage: local-lvm
+      disk_gb: 8
+      cores: 1
+      memory_mb: 512
+      vmid: 900103
+      bridge: vmbr0
+      ssh_keys:
+      - ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAII1vIiedacjf3mKUhfamLRFsQmQTq5Mn3AN7VTJqRVAT kim
+  guests.removeNetwork:
+    args:
+      vmid: 900101
+      slot: net1
+  guests.attachDisk:
+    args:
+      vmid: 900101
+      unused_slot: unused0
+  guests.deleteUnusedDisk:
+    args:
+      vmid: 900101
+      slot: unused0
+      volume: local-lvm:vm-900101-disk-1
+  backups.create:
+    args:
+      vmid: 900101
+      storage: local
+  backups.getConfig:
+    args:
+      file_id: local:backup/vzdump-qemu-101-2026_12_01-03_00_00.vma.zst
+  nodes.listServices:
+    args: {}
+  nodes.listNetworks:
+    args: {}
+  tasks.list:
+    args:
+      state: failed
+      limit: 20
+  tasks.stop:
+    args:
+      task_id: 'UPID:pve1:0004F2A1:01B2C3D4:6B31B205:vzdump:900101:corsair@pve!agent:'
+  tasks.readLog:
+    args:
+      task_id: 'UPID:pve1:0004F2A1:01B2C3D4:6B31B205:vzdump:101:corsair@pve!agent:'
+  tasks.get:
+    args:
+      task_id: 'UPID:pve1:0004F2A1:01B2C3D4:6B31B205:vzdump:101:corsair@pve!agent:'
+  backups.list:
+    args:
+      vmid: 101
+  storages.listContent:
+    args:
+      storage: local
+      kind: iso
+  backups.update:
+    args:
+      file_id: local:backup/vzdump-qemu-900101-2026_12_01-03_00_00.vma.zst
+      notes: Before the update
+  backups.delete:
+    args:
+      file_id: local:backup/vzdump-qemu-900101-2026_12_01-03_00_00.vma.zst
+  storages.deleteFile:
+    args:
+      file_id: local:iso/example-old-installer.iso
+  storages.downloadFromUrl:
+    args:
+      storage: local
+      url: https://cloud.example.org/debian-13-genericcloud-amd64.qcow2
+      kind: image
+      file_name: debian-13-genericcloud-amd64.qcow2
+  nodes.listDisks:
+    args: {}
+  nodes.getDiskHealth:
+    args:
+      disk: /dev/sda
+  nodes.listUpdates:
+    args: {}
+  nodes.refreshUpdates:
+    args: {}
+  nodes.listCertificates:
+    args: {}
+  nodes.getStatus:
+    args: {}
+  nodes.getMetrics:
+    args:
+      period: day
+  nodes.readLog:
+    args:
+      contains: error
+      lines: 50
+  storages.listTemplates:
+    args:
+      contains: debian
+  storages.downloadTemplate:
+    args:
+      template: debian-13-standard_13.1-2_amd64.tar.zst
+      storage: local
+  pools.list:
+    args: {}
+  pools.get:
+    args:
+      pool: office
+  account.get:
+    args: {}

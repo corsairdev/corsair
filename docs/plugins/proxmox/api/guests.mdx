@@ -1,0 +1,1668 @@
+---
+title: "Proxmox VE API: Guests"
+sidebarTitle: "Guests"
+description: "Proxmox VE API reference for Guests: 31 `proxmox.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Proxmox VE API reference](/plugins/proxmox/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## addDisk
+
+`guests.addDisk`
+
+Makes a new, empty disk for a guest. A container mounts it at mount_path. The system in a virtual machine has to format it.
+
+**Risk:** `write`
+
+```ts
+await corsair.proxmox.api.guests.addDisk({ vmid: 900101, storage: 'local-lvm', size_gb: 32 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `vmid` | `number` | Yes | Id of the virtual machine or container, from guests.list |
+| `storage` | `string` | Yes | Storage for it, from storages.list |
+| `size_gb` | `number` | Yes | Size in GB |
+| `mount_path` | `string` | No | Folder where a container shows it. Only for containers, which need it |
+| `bus` | `scsi \| virtio \| sata \| ide` | No | How a virtual machine sees it. scsi if left out. ide and sata need a restart |
+| `in_backups` | `boolean` | No | Whether backups hold it. true if left out |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `vmid` | `number \| string \| null` | No | — |
+| `name` | `string \| number \| null` | No | — |
+| `kind` | `string \| number \| null` | No | — |
+| `node` | `string \| number \| null` | No | — |
+| `slot` | `string \| number \| null` | No | — |
+| `use` | `string \| number \| null` | No | — |
+| `storage` | `string \| number \| null` | No | — |
+| `volume` | `string \| number \| null` | No | — |
+| `size` | `string \| number \| null` | No | — |
+| `mount_path` | `string \| number \| null` | No | — |
+| `in_backups` | `boolean \| number \| string \| null` | No | — |
+| `changed` | `boolean \| number \| string` | Yes | — |
+| `waits_for_restart` | `boolean \| number \| string \| null` | No | — |
+
+
+
+---
+
+## addFirewallRule
+
+`guests.addFirewallRule`
+
+Adds a rule to the firewall of a guest, in front of all others. The first rule that fits counts.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.proxmox.api.guests.addFirewallRule({
+	vmid: 900101,
+	direction: 'in',
+	action: 'ACCEPT',
+	enabled: true,
+	macro: 'SSH',
+	source: '192.168.1.0/24',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `vmid` | `number` | Yes | Id of the virtual machine or container, from guests.list |
+| `direction` | `in \| out` | Yes | in is traffic to the guest, out is traffic from it |
+| `action` | `ACCEPT \| DROP \| REJECT` | Yes | What happens to it. REJECT says no, DROP says nothing |
+| `enabled` | `boolean` | Yes | Whether the rule counts. false only keeps it for later |
+| `macro` | `string` | No | Name of a ready rule, such as SSH, HTTPS or Ping. It sets the protocol and the port |
+| `source` | `string` | No | Where it comes from: an address, a subnet, a range, or the name of an alias or IP set |
+| `destination` | `string` | No | Where it goes to |
+| `protocol` | `string` | No | Such as tcp, udp or icmp |
+| `source_port` | `string` | No | Port it comes from. It needs protocol tcp or udp |
+| `destination_port` | `string` | No | Port it goes to, such as 443. It needs protocol tcp or udp |
+| `icmp_type` | `string` | No | Such as echo-request. It needs protocol icmp |
+| `network` | `string` | No | Only for this network card, such as net0 |
+| `log` | `nolog \| emerg \| alert \| crit \| err \| warning \| notice \| info \| debug` | No | How loud the log is about it. nolog if left out |
+| `comment` | `string` | No | Note |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `vmid` | `number \| string \| null` | No | — |
+| `name` | `string \| number \| null` | No | — |
+| `kind` | `string \| number \| null` | No | — |
+| `node` | `string \| number \| null` | No | — |
+| `enabled` | `boolean \| number \| string \| null` | No | — |
+| `cluster_enabled` | `boolean \| number \| string \| null` | No | — |
+| `networks_without_firewall` | `JsonValue[] \| null` | No | — |
+| `policy_in` | `string \| number \| null` | No | — |
+| `policy_out` | `string \| number \| null` | No | — |
+| `mac_filter` | `boolean \| number \| string \| null` | No | — |
+| `ip_filter` | `boolean \| number \| string \| null` | No | — |
+| `dhcp` | `boolean \| number \| string \| null` | No | — |
+| `digest` | `string \| number \| null` | No | — |
+| `rules` | `object[] \| null` | No | — |
+| `changed` | `boolean \| number \| string` | Yes | — |
+| `log_level_in` | `string \| number \| null` | No | — |
+| `log_level_out` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="rules full type">
+
+```text
+{
+  position?: number | string | null,
+  enabled?: boolean | number | string | null,
+  direction?: string | number | null,
+  action?: string | number | null,
+  protocol?: string | number | null,
+  icmp_type?: string | number | null,
+  macro?: string | number | null,
+  network?: string | number | null,
+  source?: string | number | null,
+  destination?: string | number | null,
+  source_port?: string | number | null,
+  destination_port?: string | number | null,
+  log?: string | number | null,
+  comment?: string | number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## attachDisk
+
+`guests.attachDisk`
+
+Puts an unused disk of a guest back in use, with what is on it.
+
+**Risk:** `write`
+
+```ts
+await corsair.proxmox.api.guests.attachDisk({ vmid: 900101, unused_slot: 'unused0' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `vmid` | `number` | Yes | Id of the virtual machine or container, from guests.list |
+| `unused_slot` | `string` | Yes | Unused disk, from guests.getConfig |
+| `mount_path` | `string` | No | Folder where a container shows it. Only for containers, which need it |
+| `bus` | `scsi \| virtio \| sata \| ide` | No | How a virtual machine sees it. scsi if left out |
+| `in_backups` | `boolean` | No | Whether backups hold it. true if left out |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `vmid` | `number \| string \| null` | No | — |
+| `name` | `string \| number \| null` | No | — |
+| `kind` | `string \| number \| null` | No | — |
+| `node` | `string \| number \| null` | No | — |
+| `slot` | `string \| number \| null` | No | — |
+| `use` | `string \| number \| null` | No | — |
+| `storage` | `string \| number \| null` | No | — |
+| `volume` | `string \| number \| null` | No | — |
+| `size` | `string \| number \| null` | No | — |
+| `mount_path` | `string \| number \| null` | No | — |
+| `in_backups` | `boolean \| number \| string \| null` | No | — |
+| `changed` | `boolean \| number \| string` | Yes | — |
+| `waits_for_restart` | `boolean \| number \| string \| null` | No | — |
+
+
+
+---
+
+## clone
+
+`guests.clone`
+
+Makes a new guest from a guest, a template or a snapshot. Both have the same addresses and names inside, so change those before both run.
+
+**Risk:** `write`
+
+```ts
+await corsair.proxmox.api.guests.clone({ vmid: 900101, name: 'web2', new_vmid: 900102 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `vmid` | `number` | Yes | Id of the virtual machine or container, from guests.list |
+| `name` | `string` | Yes | Name of the new guest |
+| `new_vmid` | `number` | No | Id for it. The next free one if left out |
+| `snapshot` | `string` | No | Copies this snapshot, and not the present state |
+| `full_copy` | `boolean` | No | false makes a small copy that needs its template for ever. Only a template can have those, and they are its default |
+| `storage` | `string` | No | Storage for the disks. That of the original if left out |
+| `target_node` | `string` | No | Node for it. That of the original if left out, and for local disks |
+| `pool` | `string` | No | Pool to put it into, from pools.list |
+| `description` | `string` | No | Notes |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `vmid` | `number \| string \| null` | No | — |
+| `name` | `string \| number \| null` | No | — |
+| `kind` | `string \| number \| null` | No | — |
+| `node` | `string \| number \| null` | No | — |
+| `copy_of` | `number \| string \| null` | No | — |
+| `changed` | `boolean \| number \| string` | Yes | — |
+| `done` | `boolean \| number \| string \| null` | No | — |
+| `task_id` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## convertToTemplate
+
+`guests.convertToTemplate`
+
+Turns a guest into a template to make others from. It can never start again, and there is no way back. It has to be off.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.proxmox.api.guests.convertToTemplate({ vmid: 900101, name: 'old-test' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `vmid` | `number` | Yes | Id of the virtual machine or container, from guests.list |
+| `name` | `string \| ""` | Yes | Name of the guest, to make sure that it is the right one. An empty text if it has none |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `vmid` | `number \| string \| null` | No | — |
+| `name` | `string \| number \| null` | No | — |
+| `kind` | `string \| number \| null` | No | — |
+| `node` | `string \| number \| null` | No | — |
+| `changed` | `boolean \| number \| string` | Yes | — |
+| `done` | `boolean \| number \| string \| null` | No | — |
+| `task_id` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## createSnapshot
+
+`guests.createSnapshot`
+
+Keeps the present state of a guest, to go back to later. It is no backup, because it is on the same disk.
+
+**Risk:** `write`
+
+```ts
+await corsair.proxmox.api.guests.createSnapshot({ vmid: 900101, snapshot: 'before-update' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `vmid` | `number` | Yes | Id of the virtual machine or container, from guests.list |
+| `snapshot` | `string` | Yes | Name |
+| `description` | `string` | No | Notes |
+| `with_memory` | `boolean` | No | true also keeps the memory of a running virtual machine, so it goes on from there. It takes longer |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `vmid` | `number \| string \| null` | No | — |
+| `name` | `string \| number \| null` | No | — |
+| `kind` | `string \| number \| null` | No | — |
+| `node` | `string \| number \| null` | No | — |
+| `snapshot` | `string \| number \| null` | No | — |
+| `changed` | `boolean \| number \| string` | Yes | — |
+| `done` | `boolean \| number \| string \| null` | No | — |
+| `task_id` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## delete
+
+`guests.delete`
+
+Deletes a guest with ALL ITS DISKS, its snapshots, its firewall rules and its permissions. Its backups stay. It has to be off, and name has to fit.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.proxmox.api.guests.delete({ vmid: 900101, name: 'old-test' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `vmid` | `number` | Yes | Id of the virtual machine or container, from guests.list |
+| `name` | `string \| ""` | Yes | Name of the guest, to make sure that it is the right one. An empty text if it has none |
+| `remove_from_jobs` | `boolean` | No | true also takes it out of backup jobs, replication and high availability. A backup job for this guest alone is deleted then |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `vmid` | `number \| string \| null` | No | — |
+| `kind` | `string \| number \| null` | No | — |
+| `node` | `string \| number \| null` | No | — |
+| `changed` | `boolean \| number \| string` | Yes | — |
+| `done` | `boolean \| number \| string \| null` | No | — |
+| `task_id` | `string \| number \| null` | No | — |
+| `name` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## deleteFirewallRule
+
+`guests.deleteFirewallRule`
+
+Deletes a rule of the firewall of a guest.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.proxmox.api.guests.deleteFirewallRule({ vmid: 900101, position: 1, digest: '0f5cbf0a6bd4d0e0c5c1b2a39488776655443322' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `vmid` | `number` | Yes | Id of the virtual machine or container, from guests.list |
+| `position` | `string \| number` | Yes | Place of the rule, from guests.getFirewall. The first one is 0 |
+| `digest` | `string` | Yes | digest from guests.getFirewall. It makes sure that the rules are still those you saw |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `vmid` | `number \| string \| null` | No | — |
+| `name` | `string \| number \| null` | No | — |
+| `kind` | `string \| number \| null` | No | — |
+| `node` | `string \| number \| null` | No | — |
+| `enabled` | `boolean \| number \| string \| null` | No | — |
+| `cluster_enabled` | `boolean \| number \| string \| null` | No | — |
+| `networks_without_firewall` | `JsonValue[] \| null` | No | — |
+| `policy_in` | `string \| number \| null` | No | — |
+| `policy_out` | `string \| number \| null` | No | — |
+| `mac_filter` | `boolean \| number \| string \| null` | No | — |
+| `ip_filter` | `boolean \| number \| string \| null` | No | — |
+| `dhcp` | `boolean \| number \| string \| null` | No | — |
+| `log_level_in` | `string \| number \| null` | No | — |
+| `log_level_out` | `string \| number \| null` | No | — |
+| `digest` | `string \| number \| null` | No | — |
+| `rules` | `object[] \| null` | No | — |
+| `changed` | `boolean \| number \| string` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="rules full type">
+
+```text
+{
+  position?: number | string | null,
+  enabled?: boolean | number | string | null,
+  direction?: string | number | null,
+  action?: string | number | null,
+  protocol?: string | number | null,
+  icmp_type?: string | number | null,
+  macro?: string | number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## deleteSnapshot
+
+`guests.deleteSnapshot`
+
+Deletes a snapshot. The guest stays as it is.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.proxmox.api.guests.deleteSnapshot({ vmid: 900101, snapshot: 'before-update', name: 'old-test' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `vmid` | `number` | Yes | Id of the virtual machine or container, from guests.list |
+| `snapshot` | `string` | Yes | Name of the snapshot, from guests.listSnapshots |
+| `name` | `string \| ""` | Yes | Name of the guest, to make sure that it is the right one. An empty text if it has none |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `vmid` | `number \| string \| null` | No | — |
+| `name` | `string \| number \| null` | No | — |
+| `kind` | `string \| number \| null` | No | — |
+| `node` | `string \| number \| null` | No | — |
+| `snapshot` | `string \| number \| null` | No | — |
+| `changed` | `boolean \| number \| string` | Yes | — |
+| `done` | `boolean \| number \| string \| null` | No | — |
+| `task_id` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## deleteUnusedDisk
+
+`guests.deleteUnusedDisk`
+
+Deletes an unused disk with ALL THAT IS ON IT. Snapshots and backups that hold it stay.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.proxmox.api.guests.deleteUnusedDisk({ vmid: 900101, slot: 'unused0', volume: 'local-lvm:vm-900101-disk-1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `vmid` | `number` | Yes | Id of the virtual machine or container, from guests.list |
+| `slot` | `string` | Yes | Unused disk, from guests.getConfig |
+| `volume` | `string` | Yes | Its volume, from guests.getConfig, to make sure that it is the right one |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `vmid` | `number \| string \| null` | No | — |
+| `name` | `string \| number \| null` | No | — |
+| `kind` | `string \| number \| null` | No | — |
+| `node` | `string \| number \| null` | No | — |
+| `slot` | `string \| number \| null` | No | — |
+| `volume` | `string \| number \| null` | No | — |
+| `changed` | `boolean \| number \| string` | Yes | — |
+
+
+
+---
+
+## detachDisk
+
+`guests.detachDisk`
+
+Takes a disk out of a guest and keeps what is on it. It is then an unused disk of the guest, which guests.attachDisk puts back.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.proxmox.api.guests.detachDisk({ vmid: 900101, slot: 'scsi1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `vmid` | `number` | Yes | Id of the virtual machine or container, from guests.list |
+| `slot` | `string` | Yes | Place of the disk, from guests.getConfig |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `vmid` | `number \| string \| null` | No | — |
+| `name` | `string \| number \| null` | No | — |
+| `kind` | `string \| number \| null` | No | — |
+| `node` | `string \| number \| null` | No | — |
+| `slot` | `string \| number \| null` | No | — |
+| `volume` | `string \| number \| null` | No | — |
+| `changed` | `boolean \| number \| string` | Yes | — |
+| `waits_for_restart` | `boolean \| number \| string \| null` | No | — |
+| `unused_slot` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## get
+
+`guests.get`
+
+Reads how one virtual machine or container is right now: its status and what it uses.
+
+**Risk:** `read`
+
+```ts
+await corsair.proxmox.api.guests.get({ vmid: 101 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `vmid` | `number` | Yes | Id of the virtual machine or container, from guests.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `vmid` | `number \| string \| null` | No | — |
+| `name` | `string \| number \| null` | No | — |
+| `kind` | `string \| number \| null` | No | — |
+| `node` | `string \| number \| null` | No | — |
+| `status` | `string \| number \| null` | No | — |
+| `template` | `boolean \| number \| string \| null` | No | — |
+| `tags` | `(string \| number)[] \| null` | No | — |
+| `cores` | `number \| string \| null` | No | — |
+| `cpu_percent` | `number \| string \| null` | No | — |
+| `memory_used_bytes` | `number \| string \| null` | No | — |
+| `memory_total_bytes` | `number \| string \| null` | No | — |
+| `disk_total_bytes` | `number \| string \| null` | No | — |
+| `uptime_seconds` | `number \| string \| null` | No | — |
+| `disk_read_bytes` | `number \| string \| null` | No | — |
+| `disk_written_bytes` | `number \| string \| null` | No | — |
+| `network_in_bytes` | `number \| string \| null` | No | — |
+| `network_out_bytes` | `number \| string \| null` | No | — |
+| `disk_used_bytes` | `number \| string \| null` | No | — |
+| `swap_used_bytes` | `number \| string \| null` | No | — |
+| `swap_total_bytes` | `number \| string \| null` | No | — |
+| `agent_enabled` | `boolean \| number \| string \| null` | No | — |
+
+
+
+---
+
+## getAddresses
+
+`guests.getAddresses`
+
+Reads the IP addresses of a running guest. A virtual machine needs the QEMU guest agent for this.
+
+**Risk:** `read`
+
+```ts
+await corsair.proxmox.api.guests.getAddresses({ vmid: 101 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `vmid` | `number` | Yes | Id of the virtual machine or container, from guests.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `vmid` | `number \| string \| null` | No | — |
+| `name` | `string \| number \| null` | No | — |
+| `kind` | `string \| number \| null` | No | — |
+| `node` | `string \| number \| null` | No | — |
+| `interfaces` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="interfaces full type">
+
+```text
+{
+  name?: string | number | null,
+  mac?: string | number | null,
+  addresses?: {
+    address?: string | number | null,
+    prefix?: number | string | null,
+    family?: string | number | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getConfig
+
+`guests.getConfig`
+
+Reads how a guest is set up: its disks, its network cards, all other settings, and the changes that wait for its next start. Passwords are shown as [hidden].
+
+**Risk:** `read`
+
+```ts
+await corsair.proxmox.api.guests.getConfig({ vmid: 101 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `vmid` | `number` | Yes | Id of the virtual machine or container, from guests.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `vmid` | `number \| string \| null` | No | — |
+| `name` | `string \| number \| null` | No | — |
+| `kind` | `string \| number \| null` | No | — |
+| `node` | `string \| number \| null` | No | — |
+| `description` | `string \| number \| null` | No | — |
+| `tags` | `(string \| number)[] \| null` | No | — |
+| `template` | `boolean \| number \| string \| null` | No | — |
+| `disks` | `object[] \| null` | No | — |
+| `networks` | `object[] \| null` | No | — |
+| `settings` | `object[] \| null` | No | — |
+| `pending` | `JsonValue[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="disks full type">
+
+```text
+{
+  slot?: string | number | null,
+  use?: string | number | null,
+  storage?: string | number | null,
+  volume?: string | number | null,
+  size?: string | number | null,
+  in_backups?: boolean | number | string | null,
+  mount_path?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="networks full type">
+
+```text
+{
+  slot?: string | number | null,
+  model?: string | number | null,
+  mac?: string | number | null,
+  bridge?: string | number | null,
+  firewall?: boolean | number | string | null,
+  connected?: boolean | number | string | null,
+  name?: string | number | null,
+  ipv4?: string | number | null,
+  gateway4?: string | number | null,
+  ipv6?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="settings full type">
+
+```text
+{
+  setting?: string | number | null,
+  value?: string | number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getFirewall
+
+`guests.getFirewall`
+
+Reads the firewall of a guest: its rules in their order, what happens to the rest, and whether it works at all.
+
+**Risk:** `read`
+
+```ts
+await corsair.proxmox.api.guests.getFirewall({ vmid: 101 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `vmid` | `number` | Yes | Id of the virtual machine or container, from guests.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `vmid` | `number \| string \| null` | No | — |
+| `name` | `string \| number \| null` | No | — |
+| `kind` | `string \| number \| null` | No | — |
+| `node` | `string \| number \| null` | No | — |
+| `enabled` | `boolean \| number \| string \| null` | No | — |
+| `cluster_enabled` | `boolean \| number \| string \| null` | No | — |
+| `networks_without_firewall` | `JsonValue[] \| null` | No | — |
+| `policy_in` | `string \| number \| null` | No | — |
+| `policy_out` | `string \| number \| null` | No | — |
+| `mac_filter` | `boolean \| number \| string \| null` | No | — |
+| `ip_filter` | `boolean \| number \| string \| null` | No | — |
+| `dhcp` | `boolean \| number \| string \| null` | No | — |
+| `log_level_in` | `string \| number \| null` | No | — |
+| `log_level_out` | `string \| number \| null` | No | — |
+| `digest` | `string \| number \| null` | No | — |
+| `rules` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="rules full type">
+
+```text
+{
+  position?: number | string | null,
+  enabled?: boolean | number | string | null,
+  direction?: string | number | null,
+  action?: string | number | null,
+  protocol?: string | number | null,
+  icmp_type?: string | number | null,
+  macro?: string | number | null,
+  network?: string | number | null,
+  source?: string | number | null,
+  destination?: string | number | null,
+  source_port?: string | number | null,
+  destination_port?: string | number | null,
+  log?: string | number | null,
+  comment?: string | number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getMetrics
+
+`guests.getMetrics`
+
+Reads what a guest used over time: processor, memory, disk and network. At most 100 points.
+
+**Risk:** `read`
+
+```ts
+await corsair.proxmox.api.guests.getMetrics({ vmid: 101, period: 'day' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `vmid` | `number` | Yes | Id of the virtual machine or container, from guests.list |
+| `period` | `hour \| day \| week \| month \| year` | Yes | How far back |
+| `highest` | `boolean` | No | true gives the highest value of each stretch of time, not the mean |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `vmid` | `number \| string \| null` | No | — |
+| `name` | `string \| number \| null` | No | — |
+| `kind` | `string \| number \| null` | No | — |
+| `node` | `string \| number \| null` | No | — |
+| `points` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="points full type">
+
+```text
+{
+  at?: string | number | null,
+  network_out_bytes_per_second?: number | string | null,
+  cpu_percent?: number | string | null,
+  memory_used_bytes?: number | string | null,
+  disk_used_bytes?: number | string | null,
+  network_in_bytes_per_second?: number | string | null,
+  disk_write_bytes_per_second?: number | string | null,
+  disk_read_bytes_per_second?: number | string | null,
+  disk_total_bytes?: number | string | null,
+  memory_total_bytes?: number | string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`guests.list`
+
+Lists the virtual machines and containers of all nodes, by id, with their status and what they use. This list can be 10 seconds old.
+
+**Risk:** `read`
+
+```ts
+await corsair.proxmox.api.guests.list({ status: 'running' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contains` | `string` | No | Only those with this text in the name or the id |
+| `kind` | `vm \| container` | No | Only this kind |
+| `status` | `running \| stopped` | No | Only those in this status |
+| `node` | `string` | No | Only those on this node |
+| `pool` | `string` | No | Only those in this pool |
+| `tag` | `string` | No | Only those with this tag |
+| `template` | `boolean` | No | false leaves templates out, true gives only those |
+| `limit` | `number` | No | Most guests to give, 100 if left out |
+| `offset` | `number` | No | How many to skip |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `total` | `number \| string \| null` | No | — |
+| `guests` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="guests full type">
+
+```text
+{
+  vmid?: number | string | null,
+  name?: string | number | null,
+  kind?: string | number | null,
+  node?: string | number | null,
+  status?: string | number | null,
+  template?: boolean | number | string | null,
+  tags?: (string | number)[] | null,
+  pool?: string | number | null,
+  cores?: number | string | null,
+  cpu_percent?: number | string | null,
+  memory_used_bytes?: number | string | null,
+  memory_total_bytes?: number | string | null,
+  disk_total_bytes?: number | string | null,
+  uptime_seconds?: number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listSnapshots
+
+`guests.listSnapshots`
+
+Lists the snapshots of a guest.
+
+**Risk:** `read`
+
+```ts
+await corsair.proxmox.api.guests.listSnapshots({ vmid: 101 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `vmid` | `number` | Yes | Id of the virtual machine or container, from guests.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `vmid` | `number \| string \| null` | No | — |
+| `name` | `string \| number \| null` | No | — |
+| `kind` | `string \| number \| null` | No | — |
+| `node` | `string \| number \| null` | No | — |
+| `snapshots` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="snapshots full type">
+
+```text
+{
+  snapshot?: string | number | null,
+  created_at?: string | number | null,
+  with_memory?: boolean | number | string | null,
+  latest?: boolean | number | string | null,
+  after?: string | number | null,
+  description?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## migrate
+
+`guests.migrate`
+
+Moves a guest to another node of the cluster. A container that runs is shut down for it and started again.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.proxmox.api.guests.migrate({ vmid: 900101, target_node: 'pve2' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `vmid` | `number` | Yes | Id of the virtual machine or container, from guests.list |
+| `target_node` | `string` | Yes | Node to move it to, from nodes.list |
+| `while_running` | `boolean` | No | true also moves a guest that runs. A virtual machine goes on meanwhile, a container is started again |
+| `target_storage` | `string` | No | Storage there, if the present one is not there |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `vmid` | `number \| string \| null` | No | — |
+| `name` | `string \| number \| null` | No | — |
+| `kind` | `string \| number \| null` | No | — |
+| `node` | `string \| number \| null` | No | — |
+| `changed` | `boolean \| number \| string` | Yes | — |
+| `status` | `string \| number \| null` | No | — |
+| `done` | `boolean \| number \| string \| null` | No | — |
+| `task_id` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## moveDisk
+
+`guests.moveDisk`
+
+Moves a disk to another storage. A virtual machine can run meanwhile, a container has to be off.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.proxmox.api.guests.moveDisk({ vmid: 900101, slot: 'scsi0', storage: 'local-lvm' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `vmid` | `number` | Yes | Id of the virtual machine or container, from guests.list |
+| `slot` | `string` | Yes | Place of the disk, from guests.getConfig |
+| `storage` | `string` | Yes | Storage to move it to |
+| `delete_original` | `boolean` | No | true deletes the old copy after the move. false keeps it as an unused disk, also if left out |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `vmid` | `number \| string \| null` | No | — |
+| `name` | `string \| number \| null` | No | — |
+| `kind` | `string \| number \| null` | No | — |
+| `node` | `string \| number \| null` | No | — |
+| `slot` | `string \| number \| null` | No | — |
+| `use` | `string \| number \| null` | No | — |
+| `storage` | `string \| number \| null` | No | — |
+| `volume` | `string \| number \| null` | No | — |
+| `size` | `string \| number \| null` | No | — |
+| `mount_path` | `string \| number \| null` | No | — |
+| `in_backups` | `boolean \| number \| string \| null` | No | — |
+| `changed` | `boolean \| number \| string` | Yes | — |
+| `done` | `boolean \| number \| string \| null` | No | — |
+| `task_id` | `string \| number \| null` | No | — |
+| `original_slot` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## reboot
+
+`guests.reboot`
+
+Shuts a guest down in order and starts it again, which also puts waiting changes into effect.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.proxmox.api.guests.reboot({ vmid: 900101 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `vmid` | `number` | Yes | Id of the virtual machine or container, from guests.list |
+| `timeout_seconds` | `number` | No | How long the guest may take, in seconds. 180 for a virtual machine and 60 for a container if left out |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `vmid` | `number \| string \| null` | No | — |
+| `name` | `string \| number \| null` | No | — |
+| `kind` | `string \| number \| null` | No | — |
+| `node` | `string \| number \| null` | No | — |
+| `changed` | `boolean \| number \| string` | Yes | — |
+| `status` | `string \| number \| null` | No | — |
+| `done` | `boolean \| number \| string \| null` | No | — |
+| `task_id` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## removeNetwork
+
+`guests.removeNetwork`
+
+Takes a network card out of a guest.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.proxmox.api.guests.removeNetwork({ vmid: 900101, slot: 'net1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `vmid` | `number` | Yes | Id of the virtual machine or container, from guests.list |
+| `slot` | `string` | Yes | Card, from guests.getConfig |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `vmid` | `number \| string \| null` | No | — |
+| `name` | `string \| number \| null` | No | — |
+| `kind` | `string \| number \| null` | No | — |
+| `node` | `string \| number \| null` | No | — |
+| `slot` | `string \| number \| null` | No | — |
+| `changed` | `boolean \| number \| string` | Yes | — |
+| `waits_for_restart` | `boolean \| number \| string \| null` | No | — |
+
+
+
+---
+
+## resizeDisk
+
+`guests.resizeDisk`
+
+Makes a disk larger, which cannot be undone. The system in a virtual machine still has to extend its partition.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.proxmox.api.guests.resizeDisk({ vmid: 900101, slot: 'scsi0', size_gb: 64 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `vmid` | `number` | Yes | Id of the virtual machine or container, from guests.list |
+| `slot` | `string` | Yes | Place of the disk, from guests.getConfig |
+| `size_gb` | `number` | Yes | New size in GB, which has to be larger |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `vmid` | `number \| string \| null` | No | — |
+| `name` | `string \| number \| null` | No | — |
+| `kind` | `string \| number \| null` | No | — |
+| `node` | `string \| number \| null` | No | — |
+| `slot` | `string \| number \| null` | No | — |
+| `use` | `string \| number \| null` | No | — |
+| `storage` | `string \| number \| null` | No | — |
+| `volume` | `string \| number \| null` | No | — |
+| `size` | `string \| number \| null` | No | — |
+| `mount_path` | `string \| number \| null` | No | — |
+| `in_backups` | `boolean \| number \| string \| null` | No | — |
+| `changed` | `boolean \| number \| string` | Yes | — |
+| `done` | `boolean \| number \| string \| null` | No | — |
+| `task_id` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## rollbackSnapshot
+
+`guests.rollbackSnapshot`
+
+Puts a guest back to a snapshot. ALL THAT CHANGED SINCE THEN IS LOST, also its settings. A running guest is stopped at once for it.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.proxmox.api.guests.rollbackSnapshot({ vmid: 900101, snapshot: 'before-update', name: 'old-test' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `vmid` | `number` | Yes | Id of the virtual machine or container, from guests.list |
+| `snapshot` | `string` | Yes | Name of the snapshot, from guests.listSnapshots |
+| `name` | `string \| ""` | Yes | Name of the guest, to make sure that it is the right one. An empty text if it has none |
+| `start` | `boolean` | No | true starts the guest afterwards. With the memory kept, it runs in any case |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `snapshot` | `string \| number \| null` | No | — |
+| `vmid` | `number \| string \| null` | No | — |
+| `name` | `string \| number \| null` | No | — |
+| `kind` | `string \| number \| null` | No | — |
+| `node` | `string \| number \| null` | No | — |
+| `changed` | `boolean \| number \| string` | Yes | — |
+| `status` | `string \| number \| null` | No | — |
+| `done` | `boolean \| number \| string \| null` | No | — |
+| `task_id` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## setFirewall
+
+`guests.setFirewall`
+
+Switches the firewall of a guest on or off, or changes how it treats traffic that fits no rule. Off lets everybody through, and DROP without rules lets nobody in.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.proxmox.api.guests.setFirewall({ vmid: 900101, log_level_in: 'info' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `vmid` | `number` | Yes | Id of the virtual machine or container, from guests.list |
+| `enabled` | `boolean` | No | Whether the firewall of this guest works. It also has to be on for the whole cluster, and for each card |
+| `policy_in` | `ACCEPT \| DROP \| REJECT` | No | What happens to incoming traffic that fits no rule |
+| `policy_out` | `ACCEPT \| DROP \| REJECT` | No | What happens to outgoing traffic that fits no rule |
+| `mac_filter` | `boolean` | No | Whether the guest may only use its own hardware address |
+| `ip_filter` | `boolean` | No | Whether the guest may only use its own IP addresses |
+| `dhcp` | `boolean` | No | Whether DHCP is let through |
+| `log_level_in` | `nolog \| emerg \| alert \| crit \| err \| warning \| notice \| info \| debug` | No | How loud the log is about incoming traffic |
+| `log_level_out` | `nolog \| emerg \| alert \| crit \| err \| warning \| notice \| info \| debug` | No | How loud the log is about outgoing traffic |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `vmid` | `number \| string \| null` | No | — |
+| `name` | `string \| number \| null` | No | — |
+| `kind` | `string \| number \| null` | No | — |
+| `node` | `string \| number \| null` | No | — |
+| `enabled` | `boolean \| number \| string \| null` | No | — |
+| `cluster_enabled` | `boolean \| number \| string \| null` | No | — |
+| `networks_without_firewall` | `JsonValue[] \| null` | No | — |
+| `policy_in` | `string \| number \| null` | No | — |
+| `policy_out` | `string \| number \| null` | No | — |
+| `mac_filter` | `boolean \| number \| string \| null` | No | — |
+| `ip_filter` | `boolean \| number \| string \| null` | No | — |
+| `dhcp` | `boolean \| number \| string \| null` | No | — |
+| `log_level_in` | `string \| number \| null` | No | — |
+| `log_level_out` | `string \| number \| null` | No | — |
+| `digest` | `string \| number \| null` | No | — |
+| `rules` | `object[] \| null` | No | — |
+| `changed` | `boolean \| number \| string` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="rules full type">
+
+```text
+{
+  position?: number | string | null,
+  enabled?: boolean | number | string | null,
+  direction?: string | number | null,
+  action?: string | number | null,
+  protocol?: string | number | null,
+  icmp_type?: string | number | null,
+  macro?: string | number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## setNetwork
+
+`guests.setNetwork`
+
+Adds a network card, or changes one. Fields left out stay. The wrong bridge or VLAN takes the guest off the network at once.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.proxmox.api.guests.setNetwork({ vmid: 900101, bridge: 'vmbr0', vlan: 20 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `vmid` | `number` | Yes | Id of the virtual machine or container, from guests.list |
+| `slot` | `string` | No | Card to change, such as net0. A new card if left out |
+| `bridge` | `string` | No | Bridge that it is connected to, from nodes.listNetworks |
+| `vlan` | `number \| null` | No | VLAN. null takes it away |
+| `firewall` | `boolean` | No | Whether the firewall of the guest looks at this card. true for a new card if left out |
+| `connected` | `boolean` | No | false pulls the cable |
+| `model` | `virtio \| e1000 \| e1000e \| rtl8139 \| vmxnet3` | No | Kind of card. Another one than virtio is for systems without its driver. Only for virtual machines |
+| `mac` | `string` | No | Hardware address. One is made up if left out |
+| `name` | `string` | No | Name of the card in a container |
+| `ipv4` | `dhcp \| manual \| string \| null` | No | Address of a container: dhcp, manual or one such as 192.168.1.50/24 |
+| `gateway4` | `string \| null` | No | Gateway of a container for ipv4 |
+| `ipv6` | `auto \| dhcp \| manual \| string \| null` | No | Address of a container: auto, dhcp, manual or one such as 2001:db8::50/64 |
+| `gateway6` | `string \| null` | No | Gateway of a container for ipv6 |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `vmid` | `number \| string \| null` | No | — |
+| `name` | `string \| number \| null` | No | — |
+| `kind` | `string \| number \| null` | No | — |
+| `node` | `string \| number \| null` | No | — |
+| `slot` | `string \| number \| null` | No | — |
+| `mac` | `string \| number \| null` | No | — |
+| `bridge` | `string \| number \| null` | No | — |
+| `vlan` | `number \| string \| null` | No | — |
+| `firewall` | `boolean \| number \| string \| null` | No | — |
+| `connected` | `boolean \| number \| string \| null` | No | — |
+| `ipv4` | `string \| number \| null` | No | — |
+| `ipv6` | `string \| number \| null` | No | — |
+| `changed` | `boolean \| number \| string` | Yes | — |
+| `waits_for_restart` | `boolean \| number \| string \| null` | No | — |
+| `model` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## shutdown
+
+`guests.shutdown`
+
+Asks a guest to shut down in order, and waits for it. If Corsair reaches Proxmox VE through this guest, the connection is lost.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.proxmox.api.guests.shutdown({ vmid: 900101 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `vmid` | `number` | Yes | Id of the virtual machine or container, from guests.list |
+| `timeout_seconds` | `number` | No | How long the guest may take, in seconds. 180 for a virtual machine and 60 for a container if left out |
+| `force_after_timeout` | `boolean` | No | true cuts the power when the time is over. false leaves it running then |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `vmid` | `number \| string \| null` | No | — |
+| `name` | `string \| number \| null` | No | — |
+| `kind` | `string \| number \| null` | No | — |
+| `node` | `string \| number \| null` | No | — |
+| `changed` | `boolean \| number \| string` | Yes | — |
+| `status` | `string \| number \| null` | No | — |
+| `done` | `boolean \| number \| string \| null` | No | — |
+| `task_id` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## start
+
+`guests.start`
+
+Starts a guest, or wakes one that was suspended to disk.
+
+**Risk:** `write`
+
+```ts
+await corsair.proxmox.api.guests.start({ vmid: 900101 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `vmid` | `number` | Yes | Id of the virtual machine or container, from guests.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `vmid` | `number \| string \| null` | No | — |
+| `name` | `string \| number \| null` | No | — |
+| `kind` | `string \| number \| null` | No | — |
+| `node` | `string \| number \| null` | No | — |
+| `changed` | `boolean \| number \| string` | Yes | — |
+| `status` | `string \| number \| null` | No | — |
+| `done` | `boolean \| number \| string \| null` | No | — |
+| `task_id` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## stop
+
+`guests.stop`
+
+Cuts the power of a guest at once, so what it has not saved is lost. guests.shutdown is the gentle way.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.proxmox.api.guests.stop({ vmid: 900101 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `vmid` | `number` | Yes | Id of the virtual machine or container, from guests.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `vmid` | `number \| string \| null` | No | — |
+| `name` | `string \| number \| null` | No | — |
+| `kind` | `string \| number \| null` | No | — |
+| `node` | `string \| number \| null` | No | — |
+| `changed` | `boolean \| number \| string` | Yes | — |
+| `status` | `string \| number \| null` | No | — |
+| `done` | `boolean \| number \| string \| null` | No | — |
+| `task_id` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## updateFirewallRule
+
+`guests.updateFirewallRule`
+
+Changes a rule of the firewall of a guest, or moves it. Fields left out stay, null takes one away.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.proxmox.api.guests.updateFirewallRule({
+	vmid: 900101,
+	position: 1,
+	digest: '0f5cbf0a6bd4d0e0c5c1b2a39488776655443322',
+	source: '192.168.2.0/24',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `vmid` | `number` | Yes | Id of the virtual machine or container, from guests.list |
+| `position` | `string \| number` | Yes | Place of the rule, from guests.getFirewall. The first one is 0 |
+| `digest` | `string` | Yes | digest from guests.getFirewall. It makes sure that the rules are still those you saw |
+| `direction` | `in \| out` | No | in is traffic to the guest, out is traffic from it |
+| `action` | `ACCEPT \| DROP \| REJECT` | No | What happens to it. REJECT says no, DROP says nothing |
+| `enabled` | `boolean` | No | Whether the rule counts. false only keeps it for later |
+| `macro` | `string \| null` | No | Name of a ready rule, such as SSH, HTTPS or Ping. It sets the protocol and the port |
+| `source` | `string \| null` | No | Where it comes from: an address, a subnet, a range, or the name of an alias or IP set |
+| `destination` | `string \| null` | No | Where it goes to |
+| `protocol` | `string \| null` | No | Such as tcp, udp or icmp |
+| `source_port` | `string \| null` | No | Port it comes from. It needs protocol tcp or udp |
+| `destination_port` | `string \| null` | No | Port it goes to, such as 443. It needs protocol tcp or udp |
+| `icmp_type` | `string \| null` | No | Such as echo-request. It needs protocol icmp |
+| `network` | `string \| null` | No | Only for this network card, such as net0 |
+| `log` | `nolog \| emerg \| alert \| crit \| err \| warning \| notice \| info \| debug` | No | How loud the log is about it. nolog if left out |
+| `comment` | `string \| null` | No | Note |
+| `move_to` | `number` | No | New place of the rule. The first one is 0 |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `vmid` | `number \| string \| null` | No | — |
+| `name` | `string \| number \| null` | No | — |
+| `kind` | `string \| number \| null` | No | — |
+| `node` | `string \| number \| null` | No | — |
+| `enabled` | `boolean \| number \| string \| null` | No | — |
+| `cluster_enabled` | `boolean \| number \| string \| null` | No | — |
+| `networks_without_firewall` | `JsonValue[] \| null` | No | — |
+| `policy_in` | `string \| number \| null` | No | — |
+| `policy_out` | `string \| number \| null` | No | — |
+| `mac_filter` | `boolean \| number \| string \| null` | No | — |
+| `ip_filter` | `boolean \| number \| string \| null` | No | — |
+| `dhcp` | `boolean \| number \| string \| null` | No | — |
+| `log_level_in` | `string \| number \| null` | No | — |
+| `log_level_out` | `string \| number \| null` | No | — |
+| `digest` | `string \| number \| null` | No | — |
+| `rules` | `object[] \| null` | No | — |
+| `changed` | `boolean \| number \| string` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="rules full type">
+
+```text
+{
+  position?: number | string | null,
+  enabled?: boolean | number | string | null,
+  direction?: string | number | null,
+  action?: string | number | null,
+  network?: string | number | null,
+  source?: string | number | null,
+  destination?: string | number | null,
+  protocol?: string | number | null,
+  destination_port?: string | number | null,
+  icmp_type?: string | number | null,
+  macro?: string | number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateSettings
+
+`guests.updateSettings`
+
+Changes settings of a guest. Fields left out stay, null takes one away. Some only count after the next start: pending shows them.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.proxmox.api.guests.updateSettings({
+	vmid: 900101,
+	tags: ['web'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `vmid` | `number` | Yes | Id of the virtual machine or container, from guests.list |
+| `name` | `string` | No | New name |
+| `description` | `string` | No | Notes. An empty text takes them away |
+| `tags` | `string[]` | No | Tags, in the place of the present ones. An empty list takes them away |
+| `cores` | `number` | No | Processor cores. For a virtual machine these are for each socket |
+| `memory_mb` | `number` | No | Memory in MB |
+| `start_at_boot` | `boolean` | No | Whether it starts together with the node |
+| `protection` | `boolean` | No | true guards it and its disks against deleting |
+| `startup` | `object \| null` | No | Order in which guests start and stop. null takes it away |
+| `cpu_limit` | `number \| null` | No | Most processor time, in cores. 0 or null is without a limit |
+| `cpu_weight` | `number \| null` | No | Share of processor time when all want some. 100 is usual |
+| `sockets` | `number` | No | Processor sockets of a virtual machine |
+| `cpu_type` | `string` | No | Processor model that a virtual machine sees, such as host. The wrong one stops its system from starting |
+| `min_memory_mb` | `number \| null` | No | Memory in MB that a virtual machine always keeps, when others need some. 0 takes this away |
+| `os_type` | `l26 \| win11 \| win10 \| win8 \| win7 \| l24 \| solaris \| other` | No | System in a virtual machine. l26 is Linux |
+| `guest_agent` | `boolean` | No | Whether Proxmox VE talks to the QEMU guest agent in a virtual machine |
+| `boot_order` | `string[]` | No | What a virtual machine starts from, the first one first. Others are left out |
+| `swap_mb` | `number` | No | Swap of a container, in MB |
+| `search_domain` | `string \| null` | No | Domain for short names in a container |
+| `dns_servers` | `(string \| string)[]` | No | Name servers of a container. An empty list goes back to those of the node |
+
+<AccordionGroup>
+<Accordion title="startup full type">
+
+```text
+{
+  order?: number,
+  wait_seconds?: number,
+  shutdown_seconds?: number
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `vmid` | `number \| string \| null` | No | — |
+| `name` | `string \| number \| null` | No | — |
+| `kind` | `string \| number \| null` | No | — |
+| `node` | `string \| number \| null` | No | — |
+| `description` | `string \| number \| null` | No | — |
+| `tags` | `(string \| number)[] \| null` | No | — |
+| `template` | `boolean \| number \| string \| null` | No | — |
+| `disks` | `object[] \| null` | No | — |
+| `networks` | `object[] \| null` | No | — |
+| `settings` | `object[] \| null` | No | — |
+| `pending` | `object[] \| null` | No | — |
+| `changed` | `boolean \| number \| string` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="disks full type">
+
+```text
+{
+  slot?: string | number | null,
+  use?: string | number | null,
+  storage?: string | number | null,
+  volume?: string | number | null,
+  size?: string | number | null,
+  in_backups?: boolean | number | string | null,
+  mount_path?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="networks full type">
+
+```text
+{
+  slot?: string | number | null,
+  mac?: string | number | null,
+  bridge?: string | number | null,
+  firewall?: boolean | number | string | null,
+  connected?: boolean | number | string | null,
+  model?: string | number | null,
+  name?: string | number | null,
+  ipv4?: string | number | null,
+  gateway4?: string | number | null,
+  ipv6?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="settings full type">
+
+```text
+{
+  setting?: string | number | null,
+  value?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pending full type">
+
+```text
+{
+  setting?: string | number | null,
+  now?: string | number | null,
+  next?: string | number | null,
+  removed?: boolean | number | string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

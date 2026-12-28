@@ -1,0 +1,256 @@
+[
+  { "id": "users.list", "input": {} },
+  { "id": "backupJobs.list", "input": {} },
+  {
+    "id": "backupJobs.create",
+    "input": {
+      "schedule": "sat 03:00",
+      "storage": "local",
+      "enabled": false,
+      "keep": { "last": 3, "weekly": 4 },
+      "vmids": [900101, 900102]
+    }
+  },
+  {
+    "id": "backupJobs.update",
+    "input": { "job_id": "backup-1a2b3c4d-5e6f", "schedule": "sun 04:00" }
+  },
+  { "id": "backupJobs.delete", "input": { "job_id": "backup-1a2b3c4d-5e6f" } },
+  { "id": "backupJobs.listUncoveredGuests", "input": {} },
+  { "id": "ha.getStatus", "input": {} },
+  { "id": "guests.list", "input": { "status": "running" } },
+  { "id": "storages.list", "input": { "takes": "backup" } },
+  { "id": "cluster.getStatus", "input": {} },
+  { "id": "nodes.list", "input": {} },
+  {
+    "id": "vms.create",
+    "input": {
+      "name": "web1",
+      "storage": "local-lvm",
+      "cores": 2,
+      "memory_mb": 2048,
+      "vmid": 900101,
+      "disk_gb": 32,
+      "iso": "local:iso/debian-13.iso",
+      "bridge": "vmbr0"
+    }
+  },
+  {
+    "id": "backups.restore",
+    "input": {
+      "file_id": "local:backup/vzdump-qemu-900101-2026_12_01-03_00_00.vma.zst",
+      "overwrite": false,
+      "vmid": 900104,
+      "start": false
+    }
+  },
+  { "id": "guests.delete", "input": { "vmid": 900101, "name": "old-test" } },
+  { "id": "guests.getFirewall", "input": { "vmid": 101 } },
+  {
+    "id": "guests.addFirewallRule",
+    "input": {
+      "vmid": 900101,
+      "direction": "in",
+      "action": "ACCEPT",
+      "enabled": true,
+      "macro": "SSH",
+      "source": "192.168.1.0/24"
+    }
+  },
+  {
+    "id": "guests.updateFirewallRule",
+    "input": {
+      "vmid": 900101,
+      "position": 1,
+      "digest": "0f5cbf0a6bd4d0e0c5c1b2a39488776655443322",
+      "source": "192.168.2.0/24"
+    }
+  },
+  {
+    "id": "guests.deleteFirewallRule",
+    "input": {
+      "vmid": 900101,
+      "position": 1,
+      "digest": "0f5cbf0a6bd4d0e0c5c1b2a39488776655443322"
+    }
+  },
+  {
+    "id": "guests.setFirewall",
+    "input": { "vmid": 900101, "log_level_in": "info" }
+  },
+  { "id": "vms.getGuestInfo", "input": { "vmid": 101 } },
+  { "id": "guests.getAddresses", "input": { "vmid": 101 } },
+  {
+    "id": "vms.runCommand",
+    "input": { "vmid": 900101, "command": ["df", "-h"] }
+  },
+  { "id": "vms.getCommandResult", "input": { "vmid": 101, "pid": 1412 } },
+  { "id": "guests.getMetrics", "input": { "vmid": 101, "period": "day" } },
+  { "id": "guests.getConfig", "input": { "vmid": 101 } },
+  {
+    "id": "guests.updateSettings",
+    "input": { "vmid": 900101, "tags": ["web"] }
+  },
+  {
+    "id": "guests.addDisk",
+    "input": { "vmid": 900101, "storage": "local-lvm", "size_gb": 32 }
+  },
+  { "id": "guests.detachDisk", "input": { "vmid": 900101, "slot": "scsi1" } },
+  {
+    "id": "vms.setCdrom",
+    "input": { "vmid": 900101, "iso": "local:iso/debian-13.iso" }
+  },
+  {
+    "id": "guests.setNetwork",
+    "input": { "vmid": 900101, "bridge": "vmbr0", "vlan": 20 }
+  },
+  { "id": "vms.setCloudInit", "input": { "vmid": 900101, "user": "kim" } },
+  { "id": "guests.get", "input": { "vmid": 101 } },
+  { "id": "guests.start", "input": { "vmid": 900101 } },
+  { "id": "guests.stop", "input": { "vmid": 900101 } },
+  { "id": "vms.reset", "input": { "vmid": 900101 } },
+  { "id": "guests.shutdown", "input": { "vmid": 900101 } },
+  { "id": "guests.reboot", "input": { "vmid": 900101 } },
+  { "id": "vms.suspend", "input": { "vmid": 900101, "to_disk": false } },
+  { "id": "vms.resume", "input": { "vmid": 900101 } },
+  {
+    "id": "guests.clone",
+    "input": { "vmid": 900101, "name": "web2", "new_vmid": 900102 }
+  },
+  {
+    "id": "guests.moveDisk",
+    "input": { "vmid": 900101, "slot": "scsi0", "storage": "local-lvm" }
+  },
+  {
+    "id": "guests.migrate",
+    "input": { "vmid": 900101, "target_node": "pve2" }
+  },
+  {
+    "id": "guests.resizeDisk",
+    "input": { "vmid": 900101, "slot": "scsi0", "size_gb": 64 }
+  },
+  { "id": "guests.listSnapshots", "input": { "vmid": 101 } },
+  {
+    "id": "guests.createSnapshot",
+    "input": { "vmid": 900101, "snapshot": "before-update" }
+  },
+  {
+    "id": "guests.deleteSnapshot",
+    "input": { "vmid": 900101, "snapshot": "before-update", "name": "old-test" }
+  },
+  {
+    "id": "guests.rollbackSnapshot",
+    "input": { "vmid": 900101, "snapshot": "before-update", "name": "old-test" }
+  },
+  {
+    "id": "guests.convertToTemplate",
+    "input": { "vmid": 900101, "name": "old-test" }
+  },
+  {
+    "id": "containers.create",
+    "input": {
+      "name": "web1",
+      "template": "local:vztmpl/debian-13-standard_13.1-2_amd64.tar.zst",
+      "storage": "local-lvm",
+      "disk_gb": 8,
+      "cores": 1,
+      "memory_mb": 512,
+      "vmid": 900103,
+      "bridge": "vmbr0",
+      "ssh_keys": [
+        "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAII1vIiedacjf3mKUhfamLRFsQmQTq5Mn3AN7VTJqRVAT kim"
+      ]
+    }
+  },
+  { "id": "guests.removeNetwork", "input": { "vmid": 900101, "slot": "net1" } },
+  {
+    "id": "guests.attachDisk",
+    "input": { "vmid": 900101, "unused_slot": "unused0" }
+  },
+  {
+    "id": "guests.deleteUnusedDisk",
+    "input": {
+      "vmid": 900101,
+      "slot": "unused0",
+      "volume": "local-lvm:vm-900101-disk-1"
+    }
+  },
+  { "id": "backups.create", "input": { "vmid": 900101, "storage": "local" } },
+  {
+    "id": "backups.getConfig",
+    "input": {
+      "file_id": "local:backup/vzdump-qemu-101-2026_12_01-03_00_00.vma.zst"
+    }
+  },
+  { "id": "nodes.listServices", "input": {} },
+  { "id": "nodes.listNetworks", "input": {} },
+  { "id": "tasks.list", "input": { "state": "failed", "limit": 20 } },
+  {
+    "id": "tasks.stop",
+    "input": {
+      "task_id": "UPID:pve1:0004F2A1:01B2C3D4:6B31B205:vzdump:900101:corsair@pve!agent:"
+    }
+  },
+  {
+    "id": "tasks.readLog",
+    "input": {
+      "task_id": "UPID:pve1:0004F2A1:01B2C3D4:6B31B205:vzdump:101:corsair@pve!agent:"
+    }
+  },
+  {
+    "id": "tasks.get",
+    "input": {
+      "task_id": "UPID:pve1:0004F2A1:01B2C3D4:6B31B205:vzdump:101:corsair@pve!agent:"
+    }
+  },
+  { "id": "backups.list", "input": { "vmid": 101 } },
+  {
+    "id": "storages.listContent",
+    "input": { "storage": "local", "kind": "iso" }
+  },
+  {
+    "id": "backups.update",
+    "input": {
+      "file_id": "local:backup/vzdump-qemu-900101-2026_12_01-03_00_00.vma.zst",
+      "notes": "Before the update"
+    }
+  },
+  {
+    "id": "backups.delete",
+    "input": {
+      "file_id": "local:backup/vzdump-qemu-900101-2026_12_01-03_00_00.vma.zst"
+    }
+  },
+  {
+    "id": "storages.deleteFile",
+    "input": { "file_id": "local:iso/example-old-installer.iso" }
+  },
+  {
+    "id": "storages.downloadFromUrl",
+    "input": {
+      "storage": "local",
+      "url": "https://cloud.example.org/debian-13-genericcloud-amd64.qcow2",
+      "kind": "image",
+      "file_name": "debian-13-genericcloud-amd64.qcow2"
+    }
+  },
+  { "id": "nodes.listDisks", "input": {} },
+  { "id": "nodes.getDiskHealth", "input": { "disk": "/dev/sda" } },
+  { "id": "nodes.listUpdates", "input": {} },
+  { "id": "nodes.refreshUpdates", "input": {} },
+  { "id": "nodes.listCertificates", "input": {} },
+  { "id": "nodes.getStatus", "input": {} },
+  { "id": "nodes.getMetrics", "input": { "period": "day" } },
+  { "id": "nodes.readLog", "input": { "contains": "error", "lines": 50 } },
+  { "id": "storages.listTemplates", "input": { "contains": "debian" } },
+  {
+    "id": "storages.downloadTemplate",
+    "input": {
+      "template": "debian-13-standard_13.1-2_amd64.tar.zst",
+      "storage": "local"
+    }
+  },
+  { "id": "pools.list", "input": {} },
+  { "id": "pools.get", "input": { "pool": "office" } },
+  { "id": "account.get", "input": {} }
+]
