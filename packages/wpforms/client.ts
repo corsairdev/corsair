@@ -30,7 +30,7 @@ function problem(status: number, body: Raw, id: string): Problem {
 	const own = Object.hasOwn(SAYS, String(code)) ? SAYS[code] : undefined;
 	const text =
 		status >= 300 && status < 400
-			? 'the site sends calls on to another address. Use the exact address it opens at, with or without www'
+			? 'the site sends calls on to another address. Use the exact address it opens at, with or without www. Its permalinks must not be set to Plain'
 			: code === 'rest_ability_not_found'
 				? missing(id)
 				: status === 401

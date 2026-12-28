@@ -39,7 +39,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'destructive',
 		description:
-			'Changes the title, the description or the button text of a form. What you leave out stays. If the form is on a page, visitors see the change at once.',
+			'Changes the title, the description or the button text of a form. What you leave out stays. If the form is on a page, visitors see the change at once. If the WordPress user may not save unfiltered HTML (site administrators in a multisite network, or sites that switch it off), WPForms removes the HTML from the whole form with each change. It also takes backslashes out of the whole form, as its form builder does.',
 	},
 	'fields.listTypes': {
 		method: 'GET',
@@ -54,7 +54,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'destructive',
 		description:
-			'Adds a field at the end of a form. If the form is on a page, visitors see the change at once.',
+			'Adds a field at the end of a form. If the form is on a page, visitors see the change at once. If the WordPress user may not save unfiltered HTML (site administrators in a multisite network, or sites that switch it off), WPForms removes the HTML from the whole form with each change. It also takes backslashes out of the whole form, as its form builder does.',
 	},
 	'fields.update': {
 		method: 'POST',
@@ -62,7 +62,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'destructive',
 		description:
-			'Changes a field. What you leave out stays. Properties this type of field does not have come back in ignored. If the form is on a page, visitors see the change at once.',
+			'Changes a field. What you leave out stays. Properties this type of field does not have come back in ignored. If the form is on a page, visitors see the change at once. If the WordPress user may not save unfiltered HTML (site administrators in a multisite network, or sites that switch it off), WPForms removes the HTML from the whole form with each change. It also takes backslashes out of the whole form, as its form builder does.',
 	},
 	'entries.list': {
 		method: 'GET',

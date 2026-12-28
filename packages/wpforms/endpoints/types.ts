@@ -113,7 +113,7 @@ export const wpformsEndpointInputSchemas = {
 							.string()
 							.optional()
 							.describe(
-								'What a text, textarea, email, number or phone field starts with',
+								'What a text, textarea, email, number or phone field starts with. An email field takes an address or a smart tag such as {user_email}. Anything else is saved as empty there',
 							),
 						choices: z
 							.array(
@@ -256,7 +256,7 @@ export const wpformsEndpointInputSchemas = {
 				.string()
 				.optional()
 				.describe(
-					'What a text, textarea, email, number or phone field starts with',
+					'What a text, textarea, email, number or phone field starts with. An email field takes an address or a smart tag such as {user_email}. Anything else is saved as empty there',
 				),
 			choices: z
 				.array(
@@ -342,7 +342,7 @@ export const wpformsEndpointInputSchemas = {
 				.string()
 				.optional()
 				.describe(
-					'What a text, textarea, email, number or phone field starts with',
+					'What a text, textarea, email, number or phone field starts with. An email field takes an address or a smart tag such as {user_email}. Anything else is saved as empty there',
 				),
 			choices: z
 				.array(
@@ -359,7 +359,7 @@ export const wpformsEndpointInputSchemas = {
 				.min(1)
 				.optional()
 				.describe(
-					'The whole new list of choices, in order. WPForms goes by place in the list: a choice keeps the picture, the preselection and the rules of the one that was at its place, a value left out becomes empty, and choices beyond the end of the list are gone',
+					'The whole new list of choices, in order. WPForms goes by place in the list: a choice keeps the picture, the preselection and the rules of the one that was at its place, a value left out becomes empty, and choices beyond the end of the list are gone. When choices were deleted in the form builder before, the places no longer match, so look at the pictures and the preselection in WordPress afterwards',
 				),
 			input_columns: z
 				.enum(['', 'inline', '2', '3'])

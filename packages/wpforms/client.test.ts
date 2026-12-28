@@ -147,7 +147,7 @@ it('explains what the site refused, without its words', async () => {
 				status: 301,
 				headers: { Location: 'https://other.example' },
 			}),
-			'with or without www',
+			'must not be set to Plain',
 		],
 		[
 			'forms.list',
