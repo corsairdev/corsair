@@ -184,7 +184,7 @@ export const routes = {
 		query: ['lines'],
 		riskLevel: 'read',
 		description:
-			'Reads the last lines of a log. Passwords, keys and logins in it are shown as [hidden].',
+			'Reads the last lines of a log. Passwords, keys and logins are shown as [hidden] where they can be recognised, so read a log before you pass it on.',
 	},
 	'server.restart': {
 		method: 'POST',

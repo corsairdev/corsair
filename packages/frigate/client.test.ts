@@ -1445,8 +1445,12 @@ describe('users', () => {
 
 describe('the rest', () => {
 	it('gives no list that has holes', async () => {
-		state['/users'].push(null);
-		expect(await failure('users.list')).toContain('the list could not be read');
+		for (const hole of [null, [], 7]) {
+			state['/users'] = [hole];
+			expect(await failure('users.list')).toContain(
+				'the list could not be read',
+			);
+		}
 	});
 	it('goes back to the settings without a profile with null', async () => {
 		expect(await run('profiles.activate', { profile: 'away' })).toEqual({

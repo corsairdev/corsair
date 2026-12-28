@@ -390,7 +390,7 @@ class Tools {
 		const found = await this.read(path, query);
 		if (
 			!Array.isArray(found) ||
-			found.some((one) => !one || typeof one !== 'object')
+			found.some((one) => !one || typeof one !== 'object' || Array.isArray(one))
 		)
 			this.stop('the list could not be read');
 		return list(found);
