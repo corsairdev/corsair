@@ -837,6 +837,7 @@ export const BaseProviders = [
 	'novu',
 	'onepagecrm',
 	'onfleet',
+	'onshape',
 	'ontraport',
 	'openobserve',
 	'ortto',
@@ -2813,6 +2814,7 @@ export const ProviderDisplayNames = {
 	novu: 'Novu',
 	onepagecrm: 'OnePageCRM',
 	onfleet: 'Onfleet',
+	onshape: 'Onshape',
 	ontraport: 'Ontraport',
 	openobserve: 'OpenObserve',
 	ortto: 'Ortto',
@@ -4796,6 +4798,7 @@ export type AllProviders =
 	| 'novu'
 	| 'onepagecrm'
 	| 'onfleet'
+	| 'onshape'
 	| 'ontraport'
 	| 'openobserve'
 	| 'ortto'
