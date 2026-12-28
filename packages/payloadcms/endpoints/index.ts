@@ -98,8 +98,6 @@ export const endpoints = {
 		create: operation('users.create'),
 		update: operation('users.update'),
 		delete: operation('users.delete'),
-		unlock: operation('users.unlock'),
-		sendPasswordReset: operation('users.sendPasswordReset'),
 	},
 	versions: {
 		list: operation('versions.list'),

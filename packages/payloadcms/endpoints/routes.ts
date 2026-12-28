@@ -66,7 +66,7 @@ export const routes = {
 		files: ['file'],
 		riskLevel: 'write',
 		description:
-			'Uploads a file to a collection of files. Its address is open to everyone who may read the collection, so on most sites to the public. A name that is taken gets a number.',
+			'Uploads a file to a collection of files. Its address is open to everyone who may read the collection, so on most sites to the public, and a page that lists this collection shows it at once. A name that is taken gets a number.',
 	},
 	'users.create': {
 		method: 'POST',
@@ -86,7 +86,7 @@ export const routes = {
 		mixed: true,
 		riskLevel: 'destructive',
 		description:
-			'Changes every document that matches a filter in the same way. In a collection that keeps drafts it changes only their drafts, in others the site can show it at once. Documents in the trash are left alone. failed lists the ones that were refused; the others are changed.',
+			'Changes up to 100 documents in the same way. In a collection that keeps drafts it changes only their drafts. If publishing is planned for one in the admin panel, its new text goes live at that time. In others the site can show it at once. Documents in the trash are left alone. failed lists the ones that were refused, and notFound the ids that are not there.',
 	},
 	'documents.deleteMany': {
 		method: 'DELETE',
@@ -95,7 +95,7 @@ export const routes = {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
-			'Deletes every document that matches a filter for good, with all versions and files, also where the collection has a trash. Look at them first with documents.find. failed lists the ones that were refused; the others are gone.',
+			'Deletes up to 100 documents for good, with all versions and files, also where the collection has a trash. Documents in the trash are left alone. failed lists the ones that were refused, and notFound the ids that are not there.',
 	},
 	'documents.get': {
 		method: 'GET',
@@ -121,7 +121,7 @@ export const routes = {
 		whole: true,
 		riskLevel: 'write',
 		description:
-			'Changes the newest draft of a document and leaves the published text as it is. Only in a collection that keeps drafts.',
+			'Changes the newest draft of a document and leaves the published text as it is. If publishing is planned for it in the admin panel, this text goes live at that time. Only in a collection that keeps drafts.',
 	},
 	'documents.update': {
 		method: 'PATCH',
@@ -201,7 +201,7 @@ export const routes = {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
-			'Deletes someone who can sign in, for good. The user of this connection is refused.',
+			'Deletes someone who can sign in, for good. The user of this connection is refused, and so is the only one in a collection: Payload lets any visitor make the first account of an empty one.',
 	},
 	'documents.duplicate': {
 		method: 'POST',
@@ -231,7 +231,7 @@ export const routes = {
 		own: true,
 		riskLevel: 'write',
 		description:
-			'Makes a new draft from an older version and leaves the published text as it is (on Payload before 3.65 the site shows it at once). The draft has all languages as they were then, so a translation added since is missing in it. Only in a collection that keeps drafts; publish it with documents.publish.',
+			'Makes a new draft from an older version and leaves the published text as it is (on Payload before 3.65 the site shows it at once). The draft has all languages as they were then, so a translation added since is missing in it. If publishing is planned for it in the admin panel, this text goes live at that time. Only in a collection that keeps drafts; publish it with documents.publish.',
 	},
 	'versions.restore': {
 		method: 'POST',
@@ -258,7 +258,7 @@ export const routes = {
 		whole: true,
 		riskLevel: 'write',
 		description:
-			'Changes the draft of a global and leaves the published one as it is. Only for a global that keeps drafts.',
+			'Changes the draft of a global and leaves the published one as it is. If publishing is planned for it in the admin panel, this text goes live at that time. Only for a global that keeps drafts.',
 	},
 	'globals.update': {
 		method: 'POST',
@@ -301,22 +301,5 @@ export const routes = {
 		riskLevel: 'destructive',
 		description:
 			'Brings back an older version of a global, in all languages: a translation added since is gone from it. The whole site can show it at once, also where the global keeps drafts, because Payload saves no draft here. A version that was only a draft is refused.',
-	},
-	'users.unlock': {
-		method: 'POST',
-		path: '/{collection}/unlock',
-		body: 'json',
-		whole: true,
-		riskLevel: 'destructive',
-		description:
-			'Lets someone sign in again who was locked out after too many wrong passwords.',
-	},
-	'users.sendPasswordReset': {
-		method: 'POST',
-		path: '/{collection}/forgot-password',
-		body: 'json',
-		whole: true,
-		riskLevel: 'destructive',
-		description: 'Emails someone a link to choose a new password.',
 	},
 } as const satisfies Record<string, Route>;

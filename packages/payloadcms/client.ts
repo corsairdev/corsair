@@ -1,6 +1,6 @@
 import { ApiError } from 'corsair/http';
 import { routes } from './endpoints/routes';
-import { chosen, named } from './filter';
+import { apart, chosen, harmless, named, tests } from './filter';
 import type { Problem, Raw, Route, Target } from './transport';
 import { partly, refusal, run } from './transport';
 
@@ -142,6 +142,12 @@ export function safe(raw: Raw): Raw {
 	);
 }
 
+/** What a sign-in is made of. No filter and no order may tell anything about it. */
+const SIGN_IN =
+	/^(password|apiKey|apiKeyIndex|hash|salt|sessions|loginAttempts|lockUntil|resetPassword.*|_verificationToken)$/;
+/** What the server works out from a file itself. Given by hand, it would point to another file or fetch one. */
+const OF_THE_FILE =
+	/^(id|filename|mimeType|filesize|url|thumbnailURL|sizes|prefix)$/;
 /** Fields of a person that hold a sign-in, or that have an argument of their own. */
 const OWN =
 	/^(password|email|username|apiKey|apiKeyIndex|enableAPIKey|hash|salt|sessions|loginAttempts|lockUntil|resetPassword.*|_verif.*)$/;
@@ -268,9 +274,12 @@ class Call {
 	/** Whether the server can filter by these fields, which tells how a collection is set up. */
 	async has(path: string, args: Loose, ...fields: string[]) {
 		let unknown = false;
-		const query = Object.fromEntries(
-			fields.map((name) => [`where[${name}][exists]`, 'true']),
-		);
+		const query = {
+			...Object.fromEntries(
+				fields.map((name) => [`where[${name}][exists]`, 'true']),
+			),
+			...(path === '/{collection}' && { limit: '1', depth: '0' }),
+		};
 		try {
 			await this.look(path, args, query, (status, body) => {
 				unknown = Object(Object(body).errors?.[0]).name === 'QueryError';
@@ -295,6 +304,80 @@ class Call {
 			'mimeType',
 			'filesize',
 		);
+
+	/** A new or changed document of a collection of files comes with a file, not with the address of one. */
+	async noFile(collection: Raw, data: Raw) {
+		const name = Object.keys(Object(data)).find((one) => OF_THE_FILE.test(one));
+		if (name && (await this.files(collection)))
+			this.refuse(
+				`${name} comes from the file itself, so use files.upload or files.replace`,
+			);
+	}
+
+	/** Stops a filter or an order that would tell what the key may not see. */
+	async allowed(collection: Raw, where: Raw, sort: Raw) {
+		const asked = tests(where);
+		const order = String(sort ?? '')
+			.split(',')
+			.map((name) => name.trim().replace(/^-/, ''))
+			.filter((name) => name && name !== 'id');
+		for (const name of new Set([
+			...asked.map(({ field }) => field),
+			...order,
+		])) {
+			// Payload reads author__name as author.name.
+			const path = name.replace(/__/g, '.').split('.');
+			const at = path.findIndex((part) => SIGN_IN.test(part));
+			if (at < 0) continue;
+			const owner = path.slice(0, at).join('.');
+			// A field of the site can have such a name as well.
+			const person = owner
+				? (await this.has(
+						'/{collection}/count',
+						{ collection },
+						`${owner}.email`,
+					)) ||
+					(await this.has(
+						'/{collection}/count',
+						{ collection },
+						`${owner}.username`,
+					))
+				: await this.people(collection);
+			if (person)
+				this.refuse(
+					'this field is part of how someone signs in, so it is not for a filter or an order',
+				);
+		}
+		// Before 3.88 Payload also sorts by a field it hides, but it never filters by one.
+		// Old versions with SQLite cannot count by a field kept per language, so this asks for the list.
+		if (
+			order.length &&
+			!(await this.has('/{collection}', { collection }, ...order))
+		)
+			this.refuse(
+				'there is no such field to sort by, or the key may not see it',
+			);
+		const risky = asked.filter(
+			({ field, test, value }) => /\.|__/.test(field) && !harmless(test, value),
+		);
+		for (const field of new Set(risky.map((one) => one.field))) {
+			let fault = false;
+			// A quotation mark alone breaks the SQL of a version that does not look at the value.
+			await this.look(
+				'/{collection}/count',
+				{ collection },
+				{ [`where[${field}][equals]`]: "'" },
+				(status, body) => {
+					fault = status === 500;
+					return problem(status, body);
+				},
+			).catch(() => undefined);
+			if (fault)
+				this.refuse(
+					'this version of Payload would run such a text as a part of its database query. Use words without signs, or update Payload to 3.97 or later',
+				);
+		}
+	}
 
 	/** Only a collection of people who sign in has this address. In others it is read as an id. */
 	async people(collection: Raw) {
@@ -548,7 +631,8 @@ async function act(call: Call, id: Id, args: Loose): Promise<Raw> {
 	if (id.startsWith('globals.')) return globals(call, id, args);
 	if (id.startsWith('files.')) return files(call, id, args);
 	const { collection, id: document, where, fields, data, depth, locale } = args;
-	const filter = Object.fromEntries(named('where', where));
+	const filter =
+		where === undefined ? {} : Object.fromEntries(named('where', apart(where)));
 	switch (id) {
 		case 'account.getMe': {
 			const { user, collection: from } = Object(
@@ -599,6 +683,7 @@ async function act(call: Call, id: Id, args: Loose): Promise<Raw> {
 			};
 		}
 		case 'documents.find':
+			await call.allowed(collection, where, args.sort);
 			return call.main(
 				{ ...args, depth: depth ?? 0 },
 				{ ...filter, ...select(fields) },
@@ -614,11 +699,13 @@ async function act(call: Call, id: Id, args: Loose): Promise<Raw> {
 				...select(fields),
 			});
 		case 'documents.count':
+			await call.allowed(collection, where, undefined);
 			return call.main(args, filter);
 		case 'documents.createDraft':
 		case 'documents.create': {
 			const draft = id === 'documents.createDraft';
 			await call.documents(collection, draft);
+			await call.noFile(collection, data);
 			await call.language(locale, call.some(collection));
 			return call.saved(
 				await call.main(
@@ -638,6 +725,7 @@ async function act(call: Call, id: Id, args: Loose): Promise<Raw> {
 				call.refuse('the id of a document cannot change');
 			const draft = id === 'documents.updateDraft';
 			await call.documents(collection, draft);
+			await call.noFile(collection, data);
 			await call.language(locale, (query) =>
 				call.one(collection, document, query),
 			);
@@ -716,7 +804,7 @@ async function act(call: Call, id: Id, args: Loose): Promise<Raw> {
 			return remove(call, collection, document);
 		case 'documents.updateMany':
 		case 'documents.deleteMany':
-			return many(call, id, args, filter);
+			return many(call, id, args);
 		case 'versions.list':
 			return versions(
 				call,
@@ -753,11 +841,20 @@ const select = (fields: Raw): Query =>
 			)
 		: {};
 
+/** Publishes only the draft that was read, and that the person who approves it could look up. */
 function unchanged(call: Call, read: Raw, now: Raw) {
-	if (
-		read !== undefined &&
-		Date.parse(String(read)) !== Date.parse(String(now))
-	)
+	if (isEmpty(now)) {
+		// Before 3.97 a global that was never published has no date.
+		if (read === undefined) return;
+		call.refuse(
+			'Payload gives no date for this draft, so it cannot be compared. Publish it in the admin panel',
+		);
+	}
+	if (read === undefined)
+		call.refuse(
+			'give updatedAt of the draft you read, so that exactly this one is published',
+		);
+	if (Date.parse(String(read)) !== Date.parse(String(now)))
 		call.refuse(
 			'the draft changed since you read it, so nothing was published. Read it again first',
 			409,
@@ -795,49 +892,20 @@ async function versions(call: Call, args: Loose, query: Query = {}) {
 	return { ...reply, docs: Array.isArray(docs) ? docs.map(outline) : docs };
 }
 
-async function many(call: Call, id: Id, args: Loose, filter: Query) {
-	const { collection, data, max, locale } = args;
+async function many(call: Call, id: Id, args: Loose) {
+	const { collection, data, locale } = args;
+	const ids: Raw[] = Array.isArray(args.ids) ? args.ids : [];
 	if ('id' in Object(data)) call.refuse('the id of a document cannot change');
 	const keeps = await call.documents(collection);
-	await call.language(
-		locale,
-		call.some(collection, { ...filter, ...plain({ locale }) }),
-	);
+	await call.noFile(collection, data);
+	// Alone, this test is read right by every version and database.
+	const these = Object.fromEntries(named('where', { id: { in: ids } }));
+	await call.language(locale, call.some(collection, these));
 	const changes = id === 'documents.updateMany';
-	const found = await call.look(
-		'/{collection}',
-		{ collection },
-		{
-			...filter,
-			...plain({
-				locale,
-				depth: 0,
-				limit: max,
-				draft: (changes && keeps) || undefined,
-			}),
-			'select[updatedAt]': 'true',
-		},
-	);
-	const { totalDocs } = found;
-	const ids = (Array.isArray(found.docs) ? found.docs : []).map(
-		(one: Raw) => Object(one).id,
-	);
-	if (typeof totalDocs !== 'number' || ids.some(isEmpty))
-		call.refuse('the server did not say which documents match');
-	if (!totalDocs)
-		call.refuse('no document matches the filter, so nothing changed', 404);
-	if (totalDocs > Number(max))
-		call.refuse(
-			`the filter matches ${totalDocs} documents, more than max, so nothing changed`,
+	const unclear = () =>
+		new Error(
+			`Payload ${id}: the answer could not be read, so some documents may be ${changes ? 'changed' : 'deleted'}. Check the outcome before retrying.`,
 		);
-	if (ids.length !== totalDocs)
-		call.refuse('the server did not say which documents match');
-	// One that begins to match now is not among them, so max holds.
-	const where = Object(args.where);
-	const exactly = named('where', {
-		...where,
-		id: { ...Object(where.id), in: ids },
-	});
 	// Some can fail while the others are done. Payload then answers 400 with both lists.
 	let split: Raw;
 	let unread = false;
@@ -846,13 +914,10 @@ async function many(call: Call, id: Id, args: Loose, filter: Query) {
 			.main(
 				{ collection, locale, ...(changes && { body: data }) },
 				{
-					...Object.fromEntries(exactly),
+					...these,
 					depth: '0',
 					'select[updatedAt]': 'true',
-					...(changes && {
-						limit: String(max),
-						...(keeps && { draft: 'true' }),
-					}),
+					...(changes && keeps && { draft: 'true' }),
 				},
 				{},
 				(status, body) => {
@@ -862,34 +927,69 @@ async function many(call: Call, id: Id, args: Loose, filter: Query) {
 					// Only a list of errors without documents says that none was changed.
 					else if (status === 400)
 						unread = docs !== undefined || !Array.isArray(errors);
-					return {
-						...problem(status, body),
-						...([414, 431].includes(status) && {
-							text: 'the filter with the ids of the documents is too long for one request. Use a shorter filter or a smaller max',
-						}),
-					};
+					return problem(status, body);
 				},
 			)
 			.catch((error) => {
 				if (split) return split;
-				if (unread)
-					throw new Error(
-						`Payload ${id}: the answer could not be read, so some documents may be ${changes ? 'changed' : 'deleted'}. Check the outcome before retrying.`,
-					);
-				throw error;
+				throw unread ? unclear() : error;
 			}),
 	);
 	if (!Array.isArray(reply.docs)) return reply;
+	const said: Loose[] = reply.docs.map((one: Raw) => Object(one));
+	const failed: { id: Raw; reason: string }[] = (
+		Array.isArray(reply.errors) ? reply.errors : []
+	).map((one: Raw) => ({
+		id: Object(one).id,
+		reason: reason(Object(one).message),
+	}));
+	let undone: Loose[] = [];
+	if (failed.length && said.length) {
+		// With Postgres one failure takes back all the others, and Payload still lists them as done.
+		const { docs } = await call
+			.look(
+				'/{collection}',
+				{ collection },
+				{
+					...Object.fromEntries(
+						named('where', { id: { in: said.map((one) => one.id) } }),
+					),
+					...plain({
+						limit: 100,
+						depth: 0,
+						draft: (changes && keeps) || undefined,
+					}),
+					'select[updatedAt]': 'true',
+				},
+			)
+			.catch(() => ({ docs: undefined }));
+		if (!Array.isArray(docs)) throw unclear();
+		undone = said.filter((one) => {
+			const now = docs
+				.map((other): Loose => Object(other))
+				.find(({ id: other }) => same(other, one.id));
+			if (!changes) return now !== undefined;
+			// Without dates, nothing tells whether it was changed.
+			if (!now?.updatedAt || !one.updatedAt) throw unclear();
+			return now.updatedAt !== one.updatedAt;
+		});
+	}
+	const done = said.filter((one) => !undone.includes(one)).map((one) => one.id);
+	failed.push(
+		...undone.map((one) => ({
+			id: one.id,
+			reason: 'the site took it back because another one failed',
+		})),
+	);
+	const refused = failed.map((one) => one.id);
+	const known = new Set([...done, ...refused].map(String));
 	return {
-		[changes ? 'changed' : 'deleted']: reply.docs.map(
-			(one: Raw) => Object(one).id,
-		),
-		failed: (Array.isArray(reply.errors) ? reply.errors : []).map(
-			(one: Raw) => ({
-				id: Object(one).id,
-				reason: reason(Object(one).message),
-			}),
-		),
+		[changes ? 'changed' : 'deleted']: done,
+		failed,
+		// A failure without an id could be any of them.
+		...(!refused.some(isEmpty) && {
+			notFound: ids.filter((one) => !known.has(String(one))),
+		}),
 	};
 }
 
@@ -1034,9 +1134,7 @@ async function files(call: Call, id: Id, args: Loose) {
 		await call.one(collection, document);
 	}
 	const more = Object(data);
-	const taken = Object.keys(more).find((name) =>
-		/^(id|filename|mimeType|filesize|url|thumbnailURL|sizes)$/.test(name),
-	);
+	const taken = Object.keys(more).find((name) => OF_THE_FILE.test(name));
 	if (taken) call.refuse(`${taken} comes from the file itself`);
 	await call.language(
 		locale,
@@ -1076,46 +1174,35 @@ async function people(call: Call, id: Id, args: Loose) {
 	if (id === 'users.create' && email === undefined && username === undefined)
 		call.refuse('give email or username');
 	const body = { ...Object(data), email, username, password };
-	switch (id) {
-		case 'users.create':
-			return call.saved(
-				await call.main({ collection, body }, { depth: '0' }),
-				data,
-			);
-		case 'users.update':
-		case 'users.delete': {
-			const { user } = await call.look(
-				'/{users}/me',
-				{ users: call.users },
-				{ depth: '0' },
-			);
-			if (!user) call.refuse('the credentials were not accepted', 401);
-			if (collection === call.users && same(Object(user).id, person))
-				call.refuse(
-					'this is the user of the connection, so change it in Payload itself',
-				);
-			if (id === 'users.delete') return remove(call, collection, person);
-			return call.saved(
-				await call.main({ collection, id: person, body }, { depth: '0' }),
-				data,
-			);
-		}
-		default: {
-			const by = email === undefined ? 'username' : 'email';
-			const who = String(args[by]).toLowerCase().trim();
-			const { totalDocs } = await call.look(
-				'/{collection}/count',
-				{ collection },
-				{ [`where[${by}][equals]`]: who },
-			);
-			// Payload says "done" for an address it does not know.
-			if (!totalDocs)
-				call.refuse(`there is nobody with this ${by} in the collection`, 404);
-			const { message } = Object(
-				await call.main({ collection, body: { [by]: who } }),
-			);
-			if (typeof message !== 'string') return {};
-			return id === 'users.unlock' ? { unlocked: true } : { requested: true };
-		}
-	}
+	if (id === 'users.create')
+		return call.saved(
+			await call.main({ collection, body }, { depth: '0' }),
+			data,
+		);
+	const { user } = await call.look(
+		'/{users}/me',
+		{ users: call.users },
+		{ depth: '0' },
+	);
+	if (!user) call.refuse('the credentials were not accepted', 401);
+	if (collection === call.users && same(Object(user).id, person))
+		call.refuse(
+			'this is the user of the connection, so change it in Payload itself',
+		);
+	if (id === 'users.update')
+		return call.saved(
+			await call.main({ collection, id: person, body }, { depth: '0' }),
+			data,
+		);
+	const { docs } = await call.look(
+		'/{collection}',
+		{ collection },
+		{ limit: '2', depth: '0', 'select[updatedAt]': 'true' },
+	);
+	// Nobody left means that the next visitor makes the first account, without a sign-in.
+	if (!Array.isArray(docs) || docs.every((one) => same(Object(one).id, person)))
+		call.refuse(
+			'this is the only person the key sees in this collection. Without anyone in it, Payload lets every visitor make the first account',
+		);
+	return remove(call, collection, person);
 }

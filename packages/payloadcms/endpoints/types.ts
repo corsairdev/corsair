@@ -1,6 +1,6 @@
 import { FileInputSchema, FileOutputSchema } from 'corsair/http';
 import { z } from 'zod';
-import { short, understood } from '../filter';
+import { reaches, understood } from '../filter';
 
 /** One part of a path: refuses what would leave the part, such as a slash or "..". */
 const segment = z
@@ -17,6 +17,8 @@ const count = z.union([z.number(), z.string()]);
 const flag = z.union([z.boolean(), z.number(), z.string()]);
 // Values the API reference leaves open: custom fields and settings that differ per account.
 const open = z.json();
+// Named values that differ per account.
+const map = z.record(z.string(), z.json());
 
 /** The name of a collection or a global. */
 const slug = z
@@ -50,8 +52,16 @@ const filter = z
 		'Give conditions such as {"title":{"equals":"News"}}. Payload would read a part it does not know as everything',
 	)
 	.refine(
-		short,
-		'Give at most 200 values in all, since longer filters do not reach the site whole',
+		reaches,
+		'Give at most 200 values and fewer lists inside each other: the site would not read the rest',
+	);
+const ids = z
+	.array(id)
+	.min(1)
+	.max(100)
+	.refine(
+		(all) => new Set(all.map(String)).size === all.length,
+		'Give each id once',
 	);
 /** What a document holds. Publishing and the trash have operations of their own. */
 const content = z
@@ -92,7 +102,7 @@ export const payloadcmsEndpointInputSchemas = {
 		where: filter
 			.optional()
 			.describe(
-				'Conditions, such as {"title":{"like":"summer"}}. Several fields must all match; and and or take lists of conditions. Tests: equals, not_equals, in, not_in, all, exists, greater_than, greater_than_equal, less_than, less_than_equal, like (every word), not_like, contains, near. A field in a group is written seo.title, and one of a related document author.name',
+				'Conditions, such as {"title":{"like":"summer"}}. Several fields must all match; and and or take lists of conditions. Tests: equals, not_equals, in, not_in, all, exists, greater_than, greater_than_equal, less_than, less_than_equal, like (every word), contains. A field in a group is written seo.title, and one of a related document author.name. Give a value of the kind the field holds, such as 2026-01-31 for a date: with another kind Payload can leave the condition out',
 			),
 	}),
 	'documents.find': z.strictObject({
@@ -145,7 +155,7 @@ export const payloadcmsEndpointInputSchemas = {
 		where: filter
 			.optional()
 			.describe(
-				'Conditions, such as {"title":{"like":"summer"}}. Several fields must all match; and and or take lists of conditions. Tests: equals, not_equals, in, not_in, all, exists, greater_than, greater_than_equal, less_than, less_than_equal, like (every word), not_like, contains, near. A field in a group is written seo.title, and one of a related document author.name',
+				'Conditions, such as {"title":{"like":"summer"}}. Several fields must all match; and and or take lists of conditions. Tests: equals, not_equals, in, not_in, all, exists, greater_than, greater_than_equal, less_than, less_than_equal, like (every word), contains. A field in a group is written seo.title, and one of a related document author.name. Give a value of the kind the field holds, such as 2026-01-31 for a date: with another kind Payload can leave the condition out',
 			),
 		fields: names
 			.optional()
@@ -222,17 +232,9 @@ export const payloadcmsEndpointInputSchemas = {
 			.describe(
 				'Language of the texts in data, as the site names it, such as de. Left out, the main language. Fields that are not kept per language change for all of them',
 			),
-		where: filter.describe(
-			'Conditions, such as {"title":{"like":"summer"}}. Several fields must all match; and and or take lists of conditions. Tests: equals, not_equals, in, not_in, all, exists, greater_than, greater_than_equal, less_than, less_than_equal, like (every word), not_like, contains, near. A field in a group is written seo.title, and one of a related document author.name',
+		ids: ids.describe(
+			'Ids of up to 100 documents, such as from documents.find',
 		),
-		max: z
-			.number()
-			.int()
-			.min(1)
-			.max(100)
-			.describe(
-				'The most documents this may change. When the filter matches more, nothing happens',
-			),
 		data: content.describe(
 			'Fields to change in all of them. A list you give replaces the whole list; in a group only the fields you name change',
 		),
@@ -241,17 +243,9 @@ export const payloadcmsEndpointInputSchemas = {
 		collection: collection.describe(
 			'Name of the collection, from site.listCollections',
 		),
-		where: filter.describe(
-			'Conditions, such as {"title":{"like":"summer"}}. Several fields must all match; and and or take lists of conditions. Tests: equals, not_equals, in, not_in, all, exists, greater_than, greater_than_equal, less_than, less_than_equal, like (every word), not_like, contains, near. A field in a group is written seo.title, and one of a related document author.name',
+		ids: ids.describe(
+			'Ids of up to 100 documents, such as from documents.find',
 		),
-		max: z
-			.number()
-			.int()
-			.min(1)
-			.max(100)
-			.describe(
-				'The most documents this may delete. When the filter matches more, nothing happens',
-			),
 	}),
 	'documents.get': z.strictObject({
 		collection: slug.describe(
@@ -336,7 +330,7 @@ export const payloadcmsEndpointInputSchemas = {
 		id: segment.describe('Id of the document'),
 		updatedAt: z
 			.string()
-			.optional()
+			.min(1)
 			.describe(
 				'updatedAt of the draft you read. When it changed since, nothing is published. This is checked just before, so an edit in the same moment can still slip in',
 			),
@@ -506,9 +500,10 @@ export const payloadcmsEndpointInputSchemas = {
 		global: slug.describe('Name of the global, from site.listCollections'),
 		updatedAt: z
 			.string()
+			.min(1)
 			.optional()
 			.describe(
-				'updatedAt of the draft you read. When it changed since, nothing is published. This is checked just before, so an edit in the same moment can still slip in',
+				'updatedAt of the draft you read. When it changed since, nothing is published. This is checked just before, so an edit in the same moment can still slip in. Leave it out only when the draft has none, as before Payload 3.97 for a global that was never published',
 			),
 	}),
 	'globals.listVersions': z.strictObject({
@@ -535,44 +530,6 @@ export const payloadcmsEndpointInputSchemas = {
 		global: slug.describe('Name of the global, from site.listCollections'),
 		versionId: segment.describe('Id of the version'),
 	}),
-	'users.unlock': z
-		.strictObject({
-			collection: collection
-				.optional()
-				.describe(
-					'Collection of the user. Left out, the one of the connection',
-				),
-			email: z.email().optional().describe('Email address of the user'),
-			username: z
-				.string()
-				.min(1)
-				.optional()
-				.describe('Or the name they sign in with'),
-		})
-		.refine(
-			({ email, username }) =>
-				(email === undefined) !== (username === undefined),
-			'Give email or username',
-		),
-	'users.sendPasswordReset': z
-		.strictObject({
-			collection: collection
-				.optional()
-				.describe(
-					'Collection of the user. Left out, the one of the connection',
-				),
-			email: z.email().optional().describe('Email address of the user'),
-			username: z
-				.string()
-				.min(1)
-				.optional()
-				.describe('Or the name they sign in with'),
-		})
-		.refine(
-			({ email, username }) =>
-				(email === undefined) !== (username === undefined),
-			'Give email or username',
-		),
 };
 
 export const payloadcmsEndpointOutputSchemas = {
@@ -628,10 +585,12 @@ export const payloadcmsEndpointOutputSchemas = {
 	'documents.updateMany': z.looseObject({
 		changed: z.array(id),
 		failed: z.array(z.looseObject({ id: id.nullish(), reason: z.string() })),
+		notFound: z.array(id).nullish(),
 	}),
 	'documents.deleteMany': z.looseObject({
 		deleted: z.array(id),
 		failed: z.array(z.looseObject({ id: id.nullish(), reason: z.string() })),
+		notFound: z.array(id).nullish(),
 	}),
 	'documents.get': z.looseObject({ id }),
 	'files.download': FileOutputSchema,
@@ -716,6 +675,4 @@ export const payloadcmsEndpointOutputSchemas = {
 		version: z.looseObject({}),
 	}),
 	'globals.restoreVersion': z.looseObject({ version: z.looseObject({}) }),
-	'users.unlock': z.looseObject({ unlocked: z.literal(true) }),
-	'users.sendPasswordReset': z.looseObject({ requested: z.literal(true) }),
 };

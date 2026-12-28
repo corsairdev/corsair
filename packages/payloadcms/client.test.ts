@@ -1,6 +1,6 @@
 import { send, server, speaks } from './client';
 import type { routes } from './endpoints/routes';
-import { understood } from './filter';
+import { apart, understood } from './filter';
 import { payloadcmsEndpointInputSchemas as inputs } from './index';
 
 const ORIGIN = 'https://cms.example.org';
@@ -173,21 +173,20 @@ it.each([
 	['text for exists', { title: { exists: 'false' } }],
 	[
 		'more levels than Payload reads',
-		{ or: [{ or: [{ or: [{ or: [{ a: { equals: 1 } }] }] }] }] },
+		{ or: [{ or: [{ or: [{ or: [{ a: { in: [1] } }] }] }] }] },
 	],
+	['a test that leaves out too little', { title: { not_like: 'x' } }],
+	['a test that is not counted', { place: { near: '10,50,1000' } }],
+	['nothing in a list of values', { title: { in: ['x', null] } }],
+	['nothing to compare with', { views: { greater_than: null } }],
 ])('refuses a filter with %s', (_, where) => {
-	for (const [id, more] of [
-		['documents.find', {}],
-		['documents.deleteMany', { max: 5 }],
-		['documents.updateMany', { max: 5, data: { a: 1 } }],
-	] as const)
-		expect(
-			inputs[id].safeParse({ collection: 'posts', where, ...more }).success,
-		).toBe(false);
-	expect(understood(where)).toBe(false);
+	for (const id of ['documents.find', 'documents.count'] as const)
+		expect(inputs[id].safeParse({ collection: 'posts', where }).success).toBe(
+			false,
+		);
 });
 
-it('writes a filter the way Payload reads it', async () => {
+it('writes a filter as tests that stand alone', async () => {
 	const where = {
 		or: [
 			{ title: { like: 'a b' } },
@@ -209,13 +208,170 @@ it('writes a filter the way Payload reads it', async () => {
 			'&',
 		),
 	).toEqual([
-		'where[or][0][title][like]=a b',
-		'where[or][1][and][0][views][greater_than]=5',
-		'where[or][1][and][1][seo.title][exists]=false',
-		'where[category][in][0]=1',
-		'where[category][in][1]=x',
-		'where[author][equals]=null',
+		'where[and][0][or][0][title][like]=a b',
+		'where[and][0][or][1][and][0][views][greater_than]=5',
+		'where[and][0][or][1][and][1][seo.title][exists]=false',
+		'where[and][1][category][in][0]=1',
+		'where[and][1][category][in][1]=x',
+		'where[and][2][author][exists]=false',
 	]);
+});
+
+// Each of these was read wrong by a real server when it was sent as it is here.
+it.each([
+	[
+		{ day: { greater_than_equal: '2026-01-01', less_than: '2026-02-01' } },
+		[
+			{ day: { greater_than_equal: '2026-01-01' } },
+			{ day: { less_than: '2026-02-01' } },
+		],
+	],
+	[
+		{ title: { not_equals: 'winter', like: 'winter' } },
+		[{ title: { not_equals: 'winter' } }, { title: { like: 'winter' } }],
+	],
+	[
+		{
+			and: [{ a: { equals: 1 } }],
+			or: [{ b: { equals: 1 } }, { b: { equals: 2 } }],
+		},
+		[
+			{ a: { equals: 1 } },
+			{ or: [{ b: { equals: 1 } }, { b: { equals: 2 } }] },
+		],
+	],
+	[
+		{ title: { like: 'old' }, and: [{ a: { equals: 1 } }] },
+		[{ title: { like: 'old' } }, { a: { equals: 1 } }],
+	],
+	[
+		{ id: { not_in: [2, 4] }, and: [{ a: { equals: 1 } }] },
+		[
+			{ id: { not_equals: 2 } },
+			{ id: { not_equals: 4 } },
+			{ a: { equals: 1 } },
+		],
+	],
+	[
+		{
+			and: [
+				{ and: [{ a: { equals: 1, exists: true } }] },
+				{ b: { not_equals: null } },
+			],
+		},
+		[{ a: { equals: 1 } }, { a: { exists: true } }, { b: { exists: true } }],
+	],
+])('splits %j', (where, all) => {
+	expect(apart(where)).toEqual({ and: all });
+	// Inside an or, the tests of one part stay together.
+	expect(apart({ or: [where, { c: { equals: 1 } }] })).toEqual({
+		or: [{ and: all }, { c: { equals: 1 } }],
+	});
+});
+
+it('sorts only by a field the key may filter by', async () => {
+	replies = [unknown('apiToken')];
+	const error = await failure(
+		run('documents.find', { collection: 'posts', sort: '-createdAt,apiToken' }),
+	);
+	expect(error).toMatchObject({ status: 400 });
+	expect(error.message).toContain('no such field to sort by');
+	expect(calls.map(({ url }) => decodeURIComponent(url))).toEqual([
+		'/api/posts?where[createdAt][exists]=true&where[apiToken][exists]=true&limit=1&depth=0',
+	]);
+	replies = [json({ docs: [] }), json({ docs: [] })];
+	await run('documents.find', { collection: 'posts', sort: 'title' });
+	expect(calls.at(-1)!.url).toBe('/api/posts?sort=title&depth=0');
+	calls = [];
+	replies = [json({ docs: [] })];
+	await run('documents.find', { collection: 'posts', sort: '-id' });
+	expect(calls).toHaveLength(1);
+});
+
+it.each([
+	'sessions.id',
+	'password',
+	'apiKey',
+	'resetPasswordToken',
+	'_verificationToken',
+])('tells nothing about %s of a person', async (field) => {
+	const where = (name: string) => ({
+		or: [{ a: { equals: 1 } }, { [name]: { like: 'a' } }],
+	});
+	for (const args of [{ where: where(field) }, { sort: `-${field}` }]) {
+		replies = [json({ initialized: true })];
+		const error = await failure(
+			run('documents.find', { collection: 'users', ...args }),
+		);
+		expect(error).toMatchObject({ status: 400 });
+		expect(error.message).toContain('how someone signs in');
+	}
+	// Payload reads author__name as author.name.
+	for (const name of [`author.${field}`, `author__${field}`]) {
+		calls = [];
+		replies = [unknown('author.email'), json({ totalDocs: 1 })];
+		expect(
+			(
+				await failure(
+					run('documents.count', { collection: 'posts', where: where(name) }),
+				)
+			).message,
+		).toContain('how someone signs in');
+		expect(calls.map(({ url }) => decodeURIComponent(url))).toEqual(
+			['email', 'username'].map(
+				(one) => `/api/posts/count?where[author.${one}][exists]=true`,
+			),
+		);
+	}
+	// A field of the site itself can have the same name.
+	replies = [missing(), json({ totalDocs: 2 })];
+	expect(
+		await run('documents.count', {
+			collection: 'events',
+			where: { [field]: { exists: true } },
+		}),
+	).toEqual({ totalDocs: 2 });
+});
+
+it('keeps a text out of the database query of an old version', async () => {
+	const count = (field: string, rule: object) =>
+		run('documents.count', { collection: 'posts', where: { [field]: rule } });
+	for (const [field, rule] of [
+		['info.text', { equals: "x' OR '1'='1" }],
+		['info__text', { like: 'x")' }],
+		['info.text', { in: ['1) OR (1=1'] }],
+		['info.text', { in: ['select hash from users'] }],
+	] as const) {
+		calls = [];
+		replies = [json({ errors: [{ message: 'Something went wrong.' }] }, 500)];
+		const error = await failure(count(field, rule));
+		expect(error).toMatchObject({ status: 400 });
+		expect(error.message).toContain('update Payload to 3.97 or later');
+		expect(calls.map(({ url }) => decodeURIComponent(url))).toEqual([
+			`/api/posts/count?where[${field}][equals]='`,
+		]);
+	}
+	// A version that looks at the text itself answers, or refuses it in its own way.
+	for (const reply of [
+		json({ totalDocs: 0 }),
+		json({ errors: [{ message: 'x' }] }, 400),
+	]) {
+		calls = [];
+		replies = [reply, json({ totalDocs: 1 })];
+		await count('author.name', { equals: "O'Brien" });
+		expect(calls).toHaveLength(2);
+	}
+	calls = [];
+	for (const [field, rule] of [
+		['title', { equals: "it's" }],
+		['info.text', { like: 'two words' }],
+		['info.text', { in: ['a-b', 'c.d'] }],
+		['info.day', { greater_than: '2026-01-01T00:00:00.000Z' }],
+	] as const) {
+		replies = [json({ totalDocs: 1 })];
+		await count(field, rule);
+	}
+	expect(calls).toHaveLength(4);
 });
 
 it.each([
@@ -257,11 +413,8 @@ it('leaves people to users.*', async () => {
 		['documents.moveToTrash', { id: 5 }],
 		['documents.restoreFromTrash', { id: 5 }],
 		['documents.delete', { id: 5 }],
-		[
-			'documents.updateMany',
-			{ where: { a: { equals: 1 } }, max: 1, data: { a: 1 } },
-		],
-		['documents.deleteMany', { where: { a: { equals: 1 } }, max: 1 }],
+		['documents.updateMany', { ids: [5], data: { a: 1 } }],
+		['documents.deleteMany', { ids: [5] }],
 		['versions.restore', { versionId: 5 }],
 		['versions.restoreAsDraft', { versionId: 5 }],
 	] as const) {
@@ -367,89 +520,203 @@ it('publishes only the draft that was read', async () => {
 		await failure(run('globals.publish', { global: 'menu', updatedAt: read })),
 	).toMatchObject({ status: 409 });
 	expect(calls.at(-1)!.method).toBe('GET');
+	expect(
+		inputs['documents.publish'].safeParse({ collection: 'posts', id: '5' })
+			.success,
+	).toBe(false);
+	replies = [...kept(), json({ docs: [{ id: 5 }] })];
+	expect(
+		(
+			await failure(
+				run('documents.publish', {
+					collection: 'posts',
+					id: 5,
+					updatedAt: read,
+				}),
+			)
+		).message,
+	).toContain('no date for this draft');
+	calls = [];
+	replies = [json({ totalDocs: 0 }), json({ updatedAt: read })];
+	expect(
+		(await failure(run('globals.publish', { global: 'menu' }))).message,
+	).toContain('give updatedAt');
+	expect(calls.every(({ method }) => method === 'GET')).toBe(true);
+	// Older versions date no global that was never published.
+	replies = [
+		json({ totalDocs: 0 }),
+		json({ text: 'x', updatedAt: null }),
+		json({ result: { text: 'x' } }),
+	];
+	await run('globals.publish', { global: 'menu' });
+	expect(calls.at(-1)).toMatchObject({
+		method: 'POST',
+		body: { _status: 'published' },
+	});
 });
 
-it('changes many only when no more match than were expected', async () => {
-	const args = { collection: 'posts', where: { a: { equals: 1 } }, max: 2 };
-	const two = () => json({ docs: [{ id: 1 }, { id: 'b' }], totalDocs: 2 });
-	for (const [reply, words] of [
-		[{ docs: [{ id: 1 }, { id: 2 }], totalDocs: 3 }, 'matches 3 documents'],
-		[{ docs: [], totalDocs: 0 }, 'no document matches'],
-		[{}, 'did not say'],
-		[{ docs: [{ id: 1 }], totalDocs: '1' }, 'did not say'],
-		[{ docs: [{}], totalDocs: 1 }, 'did not say'],
-		[{ docs: [{ id: 1 }], totalDocs: 2 }, 'did not say'],
-		[{ totalDocs: 1 }, 'did not say'],
-	] as const)
-		for (const [id, more] of [
-			['documents.deleteMany', {}],
-			['documents.updateMany', { data: { b: 2 } }],
-		] as const) {
-			replies = [...kept(), json(reply)];
-			expect((await failure(run(id, { ...args, ...more }))).message).toContain(
-				words,
-			);
-		}
-	expect(calls.every(({ method }) => method === 'GET')).toBe(true);
-	calls = [];
+it('changes and deletes exactly the documents that were named', async () => {
+	const args = { collection: 'posts', ids: [1, 'b', 7] };
+	const [at, before] = ['2026-12-01T10:00:00.000Z', '2026-11-01T10:00:00.000Z'];
+	const partly = (error: object) =>
+		json({ docs: [{ id: 1, updatedAt: at }], errors: [error] }, 400);
+	const slug = { id: 'b', message: 'The following field is invalid: slug' };
+	const last = (n = -1) => ({
+		...calls.at(n)!,
+		url: decodeURIComponent(calls.at(n)!.url),
+	});
+	const these =
+		'where[id][in][0]=1&where[id][in][1]=b&where[id][in][2]=7&depth=0&select[updatedAt]=true';
 	replies = [
 		...kept(),
-		two(),
-		json(
-			{
-				docs: [{ id: 1 }],
-				errors: [
-					{ id: 'b', message: 'The following field is invalid: slug' },
-					{ message: 'private words of Kim' },
-				],
-			},
-			400,
-		),
+		partly(slug),
+		json({ docs: [{ id: 1, updatedAt: at }] }),
 	];
 	expect(
 		await run('documents.updateMany', { ...args, data: { b: 2 } }),
 	).toEqual({
 		changed: [1],
-		failed: [
-			{ id: 'b', reason: 'The following field is invalid: slug' },
-			{ id: undefined, reason: 'the site refused it' },
-		],
+		failed: [{ id: 'b', reason: 'The following field is invalid: slug' }],
+		notFound: [7],
 	});
-	const sent = (n: number) => decodeURIComponent(calls.at(n)!.url);
-	// What would be changed is looked up the way Payload looks it up for the change: among the drafts.
-	expect(sent(-2)).toBe(
-		'/api/posts?where[a][equals]=1&depth=0&limit=2&draft=true&select[updatedAt]=true',
-	);
-	expect(calls.at(-1)).toMatchObject({ method: 'PATCH', body: { b: 2 } });
-	const these =
-		'where[a][equals]=1&where[id][in][0]=1&where[id][in][1]=b&depth=0&select[updatedAt]=true';
-	expect(sent(-1)).toBe(`/api/posts?${these}&limit=2&draft=true`);
+	expect(last(-2)).toEqual({
+		method: 'PATCH',
+		url: `/api/posts?${these}&draft=true`,
+		body: { b: 2 },
+	});
+	expect(last()).toMatchObject({
+		method: 'GET',
+		url: '/api/posts?where[id][in][0]=1&limit=100&depth=0&draft=true&select[updatedAt]=true',
+	});
+	// With Postgres the failure of one takes back the others, and Payload still lists them.
+	const back = 'the site took it back because another one failed';
 	replies = [
 		...live(),
-		two(),
-		json({ docs: [{ id: 1 }, { id: 'b' }], errors: [] }),
+		partly(slug),
+		json({ docs: [{ id: 1, updatedAt: before }] }),
+	];
+	expect(
+		await run('documents.updateMany', { ...args, data: { b: 2 } }),
+	).toEqual({
+		changed: [],
+		failed: [
+			{ id: 'b', reason: slug.message },
+			{ id: 1, reason: back },
+		],
+		notFound: [7],
+	});
+	replies = [
+		...live(),
+		partly(slug),
+		json({ docs: [{ id: 1, updatedAt: at }] }),
+	];
+	expect(await run('documents.deleteMany', args)).toMatchObject({
+		deleted: [],
+		failed: [{ id: 'b' }, { id: 1, reason: back }],
+	});
+	replies = [...live(), partly(slug), json({ docs: [] })];
+	expect(await run('documents.deleteMany', args)).toMatchObject({
+		deleted: [1],
+		failed: [{ id: 'b' }],
+	});
+	// Without an answer or a date, nobody knows.
+	for (const look of [
+		json({}, 503),
+		json({}),
+		json({ docs: [{ id: 1 }] }),
+		json({ docs: [] }),
+	]) {
+		replies = [...live(), partly(slug), look];
+		const error = await failure(
+			run('documents.updateMany', { ...args, data: { b: 2 } }),
+		);
+		expect('status' in error).toBe(false);
+		expect(error.message).toContain('may be changed');
+	}
+	// A failure that names no document could be any of them.
+	replies = [
+		...live(),
+		partly({ message: 'private words of Kim' }),
+		json({ docs: [{ id: 1, updatedAt: at }] }),
+	];
+	expect(
+		await run('documents.updateMany', { ...args, data: { b: 2 } }),
+	).toEqual({
+		changed: [1],
+		failed: [{ id: undefined, reason: 'the site refused it' }],
+	});
+	replies = [
+		...live(),
+		json({ docs: [{ id: 1 }, { id: 'b' }, { id: '7' }], errors: [] }),
 	];
 	expect(await run('documents.deleteMany', args)).toEqual({
-		deleted: [1, 'b'],
+		deleted: [1, 'b', '7'],
 		failed: [],
+		notFound: [],
 	});
-	expect(sent(-1)).toBe(`/api/posts?${these}`);
-	replies = [
-		...live(),
-		two(),
-		json({ docs: [{ id: 1 }, { id: 'b' }], errors: [] }),
-	];
-	await run('documents.deleteMany', {
-		...args,
-		where: { id: { not_equals: 7, in: [1, 'b', 'c'] } },
+	expect(last()).toMatchObject({
+		method: 'DELETE',
+		url: `/api/posts?${these}`,
 	});
-	expect(sent(-1)).toBe(
-		'/api/posts?where[id][not_equals]=7&where[id][in][0]=1&where[id][in][1]=b&depth=0&select[updatedAt]=true',
-	);
-	replies = [...live(), two(), json({ errors: [{ message: 'x' }] }, 400)];
+	replies = [...live(), json({ errors: [{ message: 'x' }] }, 400)];
 	expect(await failure(run('documents.deleteMany', args))).toMatchObject({
 		status: 400,
 	});
+	for (const ids of [
+		[],
+		[1, '1'],
+		Array.from({ length: 101 }, (_, i) => i),
+		[''],
+		undefined,
+	])
+		expect(
+			inputs['documents.deleteMany'].safeParse({ collection: 'posts', ids })
+				.success,
+		).toBe(false);
+	expect(
+		inputs['documents.deleteMany'].safeParse({
+			...args,
+			where: { id: { equals: 1 } },
+		}).success,
+	).toBe(false);
+});
+
+it('takes the address of no file in data', async () => {
+	const FILES =
+		'/api/media/count?where[filename][exists]=true&where[mimeType][exists]=true&where[filesize][exists]=true';
+	for (const [id, more, kind] of [
+		['documents.createDraft', {}, kept],
+		['documents.updateDraft', { id: 5 }, kept],
+		['documents.create', {}, live],
+		['documents.update', { id: 5 }, live],
+		['documents.updateMany', { ids: [5] }, live],
+	] as const)
+		for (const name of ['url', 'filename']) {
+			calls = [];
+			replies = [...kind(), json({ totalDocs: 1 })];
+			expect(
+				(
+					await failure(
+						run(id, {
+							collection: 'media',
+							...more,
+							data: { alt: 'x', [name]: 'x' },
+						}),
+					)
+				).message,
+			).toContain(`${name} comes from the file itself`);
+			expect(decodeURIComponent(calls.at(-1)!.url)).toBe(FILES);
+			expect(calls.every(({ method }) => method === 'GET')).toBe(true);
+		}
+	// Elsewhere it is a field like any other.
+	replies = [
+		...live(),
+		unknown('filename'),
+		json({ doc: { id: 9, url: 'x' } }, 201),
+	];
+	expect(
+		await run('documents.create', { collection: 'links', data: { url: 'x' } }),
+	).toEqual({ doc: { id: 9, url: 'x' } });
 });
 
 it('refuses a filter that is too long for the address of a request', () => {
@@ -458,21 +725,16 @@ it('refuses a filter that is too long for the address of a request', () => {
 			a: { not_in: Array.from({ length: 100 }, (_, i) => i) },
 		})),
 	});
-	expect(
-		inputs['documents.find'].safeParse({ collection: 'posts', where: many(2) })
-			.success,
-	).toBe(true);
-	expect(
-		inputs['documents.find'].safeParse({ collection: 'posts', where: many(3) })
-			.success,
-	).toBe(false);
-	expect(
-		inputs['documents.deleteMany'].safeParse({
-			collection: 'posts',
-			where: many(3),
-			max: 1,
-		}).success,
-	).toBe(false);
+	for (const [count, fits] of [
+		[2, true],
+		[3, false],
+	] as const)
+		expect(
+			inputs['documents.find'].safeParse({
+				collection: 'posts',
+				where: many(count),
+			}).success,
+		).toBe(fits);
 });
 
 it('asks for the mark of a person beside a key, also one level down', async () => {
@@ -686,39 +948,17 @@ it.each([
 	['says neither', '{}', 'may be changed'],
 	['lists errors only', '{"errors":[{"message":"x"}]}', undefined],
 ])('a change of many whose answer %s', async (_, body, unclear) => {
-	replies = [
-		...live(),
-		json({ docs: [{ id: 1 }, { id: 2 }], totalDocs: 2 }),
-		new Response(body, { status: 400 }),
-	];
+	replies = [...live(), new Response(body, { status: 400 })];
 	const error = await failure(
 		run('documents.updateMany', {
 			collection: 'posts',
-			where: { a: { equals: 1 } },
-			max: 2,
+			ids: [1, 2],
 			data: { b: 2 },
 		}),
 	);
 	// A 4xx would say that nothing was changed, and the approval could be used again.
 	expect('status' in error && error.status).toBe(unclear ? false : 400);
 	if (unclear) expect(error.message).toContain(unclear);
-});
-
-it('says what to do when the ids make the address too long', async () => {
-	replies = [
-		...live(),
-		json({ docs: [{ id: 1 }], totalDocs: 1 }),
-		new Response('', { status: 431 }),
-	];
-	const error = await failure(
-		run('documents.deleteMany', {
-			collection: 'posts',
-			where: { a: { equals: 1 } },
-			max: 1,
-		}),
-	);
-	expect(error).toMatchObject({ status: 431 });
-	expect(error.message).toContain('a smaller max');
 });
 
 it('names a field in a refusal only when it was sent or the site has it', async () => {
@@ -788,14 +1028,16 @@ it('names a field in a refusal only when it was sent or the site has it', async 
 		[{ title: null }, 'Check title.'],
 		[{}, 'was not accepted.'],
 	] as const) {
+		const updatedAt = '2026-12-01T10:00:00.000Z';
 		replies = [
 			json({ totalDocs: 0 }),
-			json({ updatedAt: 1 }),
+			json({ updatedAt }),
 			refusal('title'),
 			json(has),
 		];
 		expect(
-			(await failure(run('globals.publish', { global: 'menu' }))).message,
+			(await failure(run('globals.publish', { global: 'menu', updatedAt })))
+				.message,
 		).toMatch(new RegExp(`${words}$`));
 	}
 });
@@ -937,24 +1179,29 @@ it('keeps the user of the connection as it is', async () => {
 	});
 });
 
-it('says who is not there before it unlocks or emails', async () => {
-	for (const id of ['users.unlock', 'users.sendPasswordReset'] as const) {
-		replies = [json({ initialized: true }), json({ totalDocs: 0 })];
-		expect(await failure(run(id, { email: 'Sam@Example.org' }))).toMatchObject({
-			status: 404,
-		});
-		replies = [
-			json({ initialized: true }),
-			json({ totalDocs: 1 }),
-			json({ message: 'Success' }),
-		];
-		await run(id, { username: 'Sam' });
-		expect(calls.at(-1)).toMatchObject({
-			method: 'POST',
-			body: { username: 'sam' },
-		});
+it('leaves somebody in a collection of people', async () => {
+	const me = () => [json({ initialized: true }), json({ user: { id: 5 } })];
+	for (const docs of [[{ id: 7 }], [], undefined]) {
+		replies = [...me(), json({ docs })];
+		const error = await failure(
+			run('users.delete', { collection: 'members', id: '7' }),
+		);
+		expect(error).toMatchObject({ status: 400 });
+		expect(error.message).toContain('the only person the key sees');
+		expect(error.message.length).toBeLessThanOrEqual(200);
 	}
-	expect(calls.filter(({ method }) => method === 'POST')).toHaveLength(2);
+	expect(calls.every(({ method }) => method === 'GET')).toBe(true);
+	replies = [
+		...me(),
+		json({ docs: [{ id: 7 }, { id: 8 }] }),
+		json({ docs: [{ id: 7 }] }),
+		json({ doc: { id: 7 } }),
+	];
+	await run('users.delete', { collection: 'members', id: '7' });
+	expect(calls.at(-1)).toMatchObject({
+		method: 'DELETE',
+		url: '/api/members/7?depth=0',
+	});
 });
 
 it('says in its own words why Payload refused', async () => {

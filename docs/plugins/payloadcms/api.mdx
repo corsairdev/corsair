@@ -73,7 +73,7 @@ await corsair.payloadcms.api.documents.count({
 | `collection` | `string` | Yes | Name of the collection, from site.listCollections |
 | `trash` | `boolean` | No | true also gives documents in the trash. They have deletedAt |
 | `locale` | `string` | No | Language the texts in the filter are in. Left out, the main one |
-| `where` | `Record<string, JsonValue>` | No | Conditions, such as &#123;"title":&#123;"like":"summer"&#125;&#125;. Several fields must all match; and and or take lists of conditions. Tests: equals, not_equals, in, not_in, all, exists, greater_than, greater_than_equal, less_than, less_than_equal, like (every word), not_like, contains, near. A field in a group is written seo.title, and one of a related document author.name |
+| `where` | `Record<string, JsonValue>` | No | Conditions, such as &#123;"title":&#123;"like":"summer"&#125;&#125;. Several fields must all match; and and or take lists of conditions. Tests: equals, not_equals, in, not_in, all, exists, greater_than, greater_than_equal, less_than, less_than_equal, like (every word), contains. A field in a group is written seo.title, and one of a related document author.name. Give a value of the kind the field holds, such as 2026-01-31 for a date: with another kind Payload can leave the condition out |
 
 
 
@@ -228,17 +228,14 @@ await corsair.payloadcms.api.documents.delete({ collection: 'posts', id: '65f0c0
 
 `documents.deleteMany`
 
-Deletes every document that matches a filter for good, with all versions and files, also where the collection has a trash. Look at them first with documents.find. failed lists the ones that were refused; the others are gone.
+Deletes up to 100 documents for good, with all versions and files, also where the collection has a trash. Documents in the trash are left alone. failed lists the ones that were refused, and notFound the ids that are not there.
 
 **Risk:** `destructive` · **Irreversible**
 
 ```ts
 await corsair.payloadcms.api.documents.deleteMany({
 	collection: 'posts',
-	where: {
-		slug: { equals: 'example-page-900001' },
-	},
-	max: 1,
+	ids: ['65f0c0ffee0000000000abcd'],
 });
 ```
 
@@ -247,8 +244,7 @@ await corsair.payloadcms.api.documents.deleteMany({
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `collection` | `string` | Yes | Name of the collection, from site.listCollections |
-| `where` | `Record<string, JsonValue>` | Yes | Conditions, such as &#123;"title":&#123;"like":"summer"&#125;&#125;. Several fields must all match; and and or take lists of conditions. Tests: equals, not_equals, in, not_in, all, exists, greater_than, greater_than_equal, less_than, less_than_equal, like (every word), not_like, contains, near. A field in a group is written seo.title, and one of a related document author.name |
-| `max` | `number` | Yes | The most documents this may delete. When the filter matches more, nothing happens |
+| `ids` | `(string \| number)[]` | Yes | Ids of up to 100 documents, such as from documents.find |
 
 
 
@@ -258,6 +254,7 @@ await corsair.payloadcms.api.documents.deleteMany({
 |------|------|----------|-------------|
 | `deleted` | `(string \| number)[]` | Yes | — |
 | `failed` | `object[]` | Yes | — |
+| `notFound` | `(string \| number)[] \| null` | No | — |
 
 <AccordionGroup>
 <Accordion title="failed full type">
@@ -348,7 +345,7 @@ await corsair.payloadcms.api.documents.find({
 | `draft` | `boolean` | No | true reads the newest draft where there is one. Left out, what is saved as the document itself |
 | `trash` | `boolean` | No | true also gives documents in the trash. They have deletedAt |
 | `locale` | `string` | No | Language to read, as the site names it, such as en, or all for every language at once. Left out, or with a code the site does not have, the main language |
-| `where` | `Record<string, JsonValue>` | No | Conditions, such as &#123;"title":&#123;"like":"summer"&#125;&#125;. Several fields must all match; and and or take lists of conditions. Tests: equals, not_equals, in, not_in, all, exists, greater_than, greater_than_equal, less_than, less_than_equal, like (every word), not_like, contains, near. A field in a group is written seo.title, and one of a related document author.name |
+| `where` | `Record<string, JsonValue>` | No | Conditions, such as &#123;"title":&#123;"like":"summer"&#125;&#125;. Several fields must all match; and and or take lists of conditions. Tests: equals, not_equals, in, not_in, all, exists, greater_than, greater_than_equal, less_than, less_than_equal, like (every word), contains. A field in a group is written seo.title, and one of a related document author.name. Give a value of the kind the field holds, such as 2026-01-31 for a date: with another kind Payload can leave the condition out |
 | `fields` | `string[]` | No | Only these fields, to keep the reply small. A field in a group is written seo.title. The id always comes |
 
 
@@ -471,7 +468,7 @@ Publishes the newest draft of a document in all its languages, so everyone who c
 **Risk:** `destructive`
 
 ```ts
-await corsair.payloadcms.api.documents.publish({ collection: 'posts', id: '65f0c0ffee0000000000abcd' });
+await corsair.payloadcms.api.documents.publish({ collection: 'posts', id: '65f0c0ffee0000000000abcd', updatedAt: '2026-12-01T10:00:00.000Z' });
 ```
 
 **Input**
@@ -480,7 +477,7 @@ await corsair.payloadcms.api.documents.publish({ collection: 'posts', id: '65f0c
 |------|------|----------|-------------|
 | `collection` | `string` | Yes | Name of the collection, from site.listCollections |
 | `id` | `string \| number` | Yes | Id of the document |
-| `updatedAt` | `string` | No | updatedAt of the draft you read. When it changed since, nothing is published. This is checked just before, so an edit in the same moment can still slip in |
+| `updatedAt` | `string` | Yes | updatedAt of the draft you read. When it changed since, nothing is published. This is checked just before, so an edit in the same moment can still slip in |
 
 
 
@@ -645,7 +642,7 @@ await corsair.payloadcms.api.documents.update({
 
 `documents.updateDraft`
 
-Changes the newest draft of a document and leaves the published text as it is. Only in a collection that keeps drafts.
+Changes the newest draft of a document and leaves the published text as it is. If publishing is planned for it in the admin panel, this text goes live at that time. Only in a collection that keeps drafts.
 
 **Risk:** `write`
 
@@ -694,17 +691,14 @@ await corsair.payloadcms.api.documents.updateDraft({
 
 `documents.updateMany`
 
-Changes every document that matches a filter in the same way. In a collection that keeps drafts it changes only their drafts, in others the site can show it at once. Documents in the trash are left alone. failed lists the ones that were refused; the others are changed.
+Changes up to 100 documents in the same way. In a collection that keeps drafts it changes only their drafts. If publishing is planned for one in the admin panel, its new text goes live at that time. In others the site can show it at once. Documents in the trash are left alone. failed lists the ones that were refused, and notFound the ids that are not there.
 
 **Risk:** `destructive`
 
 ```ts
 await corsair.payloadcms.api.documents.updateMany({
 	collection: 'posts',
-	where: {
-		slug: { equals: 'example-page-900001' },
-	},
-	max: 1,
+	ids: ['65f0c0ffee0000000000abcd'],
 	data: { description: 'Example text' },
 });
 ```
@@ -715,8 +709,7 @@ await corsair.payloadcms.api.documents.updateMany({
 |------|------|----------|-------------|
 | `collection` | `string` | Yes | Name of the collection, from site.listCollections |
 | `locale` | `string` | No | Language of the texts in data, as the site names it, such as de. Left out, the main language. Fields that are not kept per language change for all of them |
-| `where` | `Record<string, JsonValue>` | Yes | Conditions, such as &#123;"title":&#123;"like":"summer"&#125;&#125;. Several fields must all match; and and or take lists of conditions. Tests: equals, not_equals, in, not_in, all, exists, greater_than, greater_than_equal, less_than, less_than_equal, like (every word), not_like, contains, near. A field in a group is written seo.title, and one of a related document author.name |
-| `max` | `number` | Yes | The most documents this may change. When the filter matches more, nothing happens |
+| `ids` | `(string \| number)[]` | Yes | Ids of up to 100 documents, such as from documents.find |
 | `data` | `Record<string, JsonValue>` | Yes | Fields to change in all of them. A list you give replaces the whole list; in a group only the fields you name change |
 
 
@@ -727,6 +720,7 @@ await corsair.payloadcms.api.documents.updateMany({
 |------|------|----------|-------------|
 | `changed` | `(string \| number)[]` | Yes | — |
 | `failed` | `object[]` | Yes | — |
+| `notFound` | `(string \| number)[] \| null` | No | — |
 
 <AccordionGroup>
 <Accordion title="failed full type">
@@ -856,7 +850,7 @@ string | {
 
 `files.upload`
 
-Uploads a file to a collection of files. Its address is open to everyone who may read the collection, so on most sites to the public. A name that is taken gets a number.
+Uploads a file to a collection of files. Its address is open to everyone who may read the collection, so on most sites to the public, and a page that lists this collection shows it at once. A name that is taken gets a number.
 
 **Risk:** `write`
 
@@ -1060,7 +1054,7 @@ Publishes the newest draft of a global in all its languages, for the whole site.
 **Risk:** `destructive`
 
 ```ts
-await corsair.payloadcms.api.globals.publish({ global: 'site-settings' });
+await corsair.payloadcms.api.globals.publish({ global: 'site-settings', updatedAt: '2026-12-01T10:00:00.000Z' });
 ```
 
 **Input**
@@ -1068,7 +1062,7 @@ await corsair.payloadcms.api.globals.publish({ global: 'site-settings' });
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `global` | `string` | Yes | Name of the global, from site.listCollections |
-| `updatedAt` | `string` | No | updatedAt of the draft you read. When it changed since, nothing is published. This is checked just before, so an edit in the same moment can still slip in |
+| `updatedAt` | `string` | No | updatedAt of the draft you read. When it changed since, nothing is published. This is checked just before, so an edit in the same moment can still slip in. Leave it out only when the draft has none, as before Payload 3.97 for a global that was never published |
 
 
 
@@ -1184,7 +1178,7 @@ await corsair.payloadcms.api.globals.update({
 
 `globals.updateDraft`
 
-Changes the draft of a global and leaves the published one as it is. Only for a global that keeps drafts.
+Changes the draft of a global and leaves the published one as it is. If publishing is planned for it in the admin panel, this text goes live at that time. Only for a global that keeps drafts.
 
 **Risk:** `write`
 
@@ -1373,7 +1367,7 @@ await corsair.payloadcms.api.users.create({
 
 `users.delete`
 
-Deletes someone who can sign in, for good. The user of this connection is refused.
+Deletes someone who can sign in, for good. The user of this connection is refused, and so is the only one in a collection: Payload lets any visitor make the first account of an empty one.
 
 **Risk:** `destructive` · **Irreversible**
 
@@ -1407,70 +1401,6 @@ await corsair.payloadcms.api.users.delete({ id: '65f0c0ffee0000000000abcd' });
 ```
 </Accordion>
 </AccordionGroup>
-
-
-
----
-
-### sendPasswordReset
-
-`users.sendPasswordReset`
-
-Emails someone a link to choose a new password.
-
-**Risk:** `destructive`
-
-```ts
-await corsair.payloadcms.api.users.sendPasswordReset({ email: 'sam@example.org' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `collection` | `string` | No | Collection of the user. Left out, the one of the connection |
-| `email` | `string` | No | Email address of the user |
-| `username` | `string` | No | Or the name they sign in with |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `requested` | `true` | Yes | — |
-
-
-
----
-
-### unlock
-
-`users.unlock`
-
-Lets someone sign in again who was locked out after too many wrong passwords.
-
-**Risk:** `destructive`
-
-```ts
-await corsair.payloadcms.api.users.unlock({ email: 'sam@example.org' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `collection` | `string` | No | Collection of the user. Left out, the one of the connection |
-| `email` | `string` | No | Email address of the user |
-| `username` | `string` | No | Or the name they sign in with |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `unlocked` | `true` | Yes | — |
 
 
 
@@ -1678,7 +1608,7 @@ await corsair.payloadcms.api.versions.restore({ collection: 'posts', versionId: 
 
 `versions.restoreAsDraft`
 
-Makes a new draft from an older version and leaves the published text as it is (on Payload before 3.65 the site shows it at once). The draft has all languages as they were then, so a translation added since is missing in it. Only in a collection that keeps drafts; publish it with documents.publish.
+Makes a new draft from an older version and leaves the published text as it is (on Payload before 3.65 the site shows it at once). The draft has all languages as they were then, so a translation added since is missing in it. If publishing is planned for it in the admin panel, this text goes live at that time. Only in a collection that keeps drafts; publish it with documents.publish.
 
 **Risk:** `write`
 

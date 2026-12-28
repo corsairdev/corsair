@@ -34,14 +34,16 @@ overviewNote: 'In the Payload admin panel, open the user Corsair should act as, 
   site over HTTPS, and Corsair Cloud reaches it from the internet.
 
 
-  Made for Payload 3.65 and later: older versions put a version on the site when it is restored as a draft. The
-  key may do what its user may do, so a user of its own with only the rights it needs is safest. Payload treats
-  a wrong or withdrawn key like a visitor who is not signed in: it still answers, with public content only. account.getMe
-  tells whether the key works. Call site.getCollection first: in a collection that keeps drafts, changes go to a
-  draft and documents.publish puts it on the site; in one without drafts, documents.create and documents.update
-  show at once. Payload drops fields it does not know without an error, so notInReply lists the names you gave that
-  the saved document does not show. API keys of users are left out of every answer. Code on your own site runs as
-  with any other change, so a new document can send emails there. Payload sends no webhooks of its own.
+  Made for Payload 3.65 and later: older versions put a version on the site when it is restored as a draft. 3.97
+  or later is safest: older ones have known holes, and up to 3.87 a filter could even carry commands to the database,
+  which is refused here. The key may do what its user may do, so a user of its own with only the rights it needs
+  is safest. Payload treats a wrong or withdrawn key like a visitor who is not signed in: it still answers, with
+  public content only. account.getMe tells whether the key works. Call site.getCollection first: in a collection
+  that keeps drafts, changes go to a draft and documents.publish puts it on the site; in one without drafts, documents.create
+  and documents.update show at once. Payload drops fields it does not know without an error, so notInReply lists
+  the names you gave that the saved document does not show. API keys of users are left out of every answer. Code
+  on your own site runs as with any other change, so a new document can send emails there. Payload sends no webhooks
+  of its own.
 
 
   [Payload API reference](https://payloadcms.com/docs/rest-api/overview)'
@@ -115,19 +117,15 @@ apiExamples:
   documents.updateMany:
     args:
       collection: posts
-      where:
-        slug:
-          equals: example-page-900001
-      max: 1
+      ids:
+      - 65f0c0ffee0000000000abcd
       data:
         description: Example text
   documents.deleteMany:
     args:
       collection: posts
-      where:
-        slug:
-          equals: example-page-900001
-      max: 1
+      ids:
+      - 65f0c0ffee0000000000abcd
   documents.get:
     args:
       collection: posts
@@ -152,6 +150,7 @@ apiExamples:
     args:
       collection: posts
       id: 65f0c0ffee0000000000abcd
+      updatedAt: '2026-12-01T10:00:00.000Z'
   documents.unpublish:
     args:
       collection: posts
@@ -220,6 +219,7 @@ apiExamples:
   globals.publish:
     args:
       global: site-settings
+      updatedAt: '2026-12-01T10:00:00.000Z'
   globals.listVersions:
     args:
       global: site-settings
@@ -231,9 +231,3 @@ apiExamples:
     args:
       global: site-settings
       versionId: 65f0c0ffee0000000000ef01
-  users.unlock:
-    args:
-      email: sam@example.org
-  users.sendPasswordReset:
-    args:
-      email: sam@example.org

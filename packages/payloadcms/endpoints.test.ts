@@ -438,6 +438,4 @@ const PATHS: Partial<Record<Id, readonly string[]>> = {
 	'globals.listVersions': ['global'],
 	'globals.getVersion': ['global', 'versionId'],
 	'globals.restoreVersion': ['global', 'versionId'],
-	'users.unlock': ['collection'],
-	'users.sendPasswordReset': ['collection'],
 };
