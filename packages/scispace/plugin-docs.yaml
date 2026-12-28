@@ -1,0 +1,135 @@
+displayName: SciSpace
+domain: scispace.com
+description: Search research papers, hand research questions to the SciSpace agent for a cited answer with files,
+  and keep the documents it reads.
+category: education
+readmeAuthLine: Create an API key at https://platform.scispace.com/api-keys. The API has its own prepaid balance,
+  apart from a plan for the SciSpace app, and a new account starts with $5.
+recommendedAuth: api_key
+connect:
+  key_help:
+    url: https://platform.scispace.com/api-keys
+    label: Create a key in SciSpace
+    steps: Sign in to the SciSpace API platform, choose New API key and paste it here. A plan for the SciSpace app
+      does not cover the API, which has its own balance. A new account starts with $5.
+    guide:
+      url: https://platform.scispace.com/docs/api-keys
+      label: SciSpace's guide to API keys
+  fields:
+    api_key:
+      required: true
+      label: API key
+      placeholder: From API Keys on platform.scispace.com
+  check:
+    op: files.list
+    args:
+      page_size: 1
+overviewNote: |-
+  Create an API key at [platform.scispace.com/api-keys](https://platform.scispace.com/api-keys). The API has its own prepaid balance, apart from a plan for the SciSpace app. A key reaches every file of its organisation, and it stops on the expiry date you chose for it.
+
+  **What it costs.** SciSpace charges your balance $0.015 for each search and $0.001 to $1 for each run of a task, rarely more. `tasks.get` shows what a run cost. Reading tasks and working with files has no price on SciSpace's list.
+
+  **How a task goes.** `tasks.create` answers at once with a task ID, and the agent works for minutes. Read `tasks.get` until the status is `completed`: the answer is in the `output` of the first run, with its citations and files. `incomplete` means that it ended early, and `stop_reason` says why. `tasks.followUp` asks for more in the same task.
+
+  **Keep the task ID.** SciSpace has no list of tasks in its API. Without the ID, a task can only be found under Logs on platform.scispace.com.
+
+  **Your own files.** Upload them with `files.upload` and name their path or ID in a `files` source. A task with only a `files` source searches no paper databases, so add a `papers` source for both. SciSpace itself replaces a file without asking when something is uploaded to its path. Here `files.upload` refuses a path that is taken, and `files.replace` is a separate operation.
+
+  Check the cited papers before you rely on an answer. SciSpace's [content policy](https://platform.scispace.com/docs/content-policy) applies to what you ask for.
+
+  [SciSpace API reference](https://platform.scispace.com/docs)
+examples:
+  read:
+    path: papers.search
+    title: Find recent open-access papers
+    args:
+      query: effects of microplastics on human health
+      filters:
+        year:
+          gte: 2022
+        is_open_access: true
+      page_size: 10
+  write:
+    path: tasks.create
+    title: Ask for a cited answer
+    args:
+      input:
+        query: Does vitamin D lower depression scores in adults? Compare five randomised trials in a table.
+      sources:
+        - type: papers
+          databases: [scispace, pubmed]
+          filters:
+            year:
+              gte: 2015
+          paper_count: 20
+apiExamples:
+  papers.search:
+    args:
+      query: effects of microplastics on human health
+      filters:
+        year:
+          gte: 2022
+        is_open_access: true
+      page_size: 10
+  tasks.create:
+    args:
+      input:
+        query: Does vitamin D lower depression scores in adults? Compare five randomised trials in a table.
+        parameters:
+          extraction_fields:
+            - name: Sample size
+              description: How many people were randomised.
+          citation_style: apa
+      sources:
+        - type: papers
+          databases: [scispace, pubmed]
+          filters:
+            year:
+              gte: 2015
+          paper_count: 20
+  tasks.followUp:
+    args:
+      task_id: task_8f3c1a5d2b7e4c9a8d6f0e1b3a5c7d9e
+      input:
+        query: Which of these trials reported side effects?
+  tasks.get:
+    args:
+      task_id: task_8f3c1a5d2b7e4c9a8d6f0e1b3a5c7d9e
+  tasks.listEvents:
+    args:
+      task_id: task_8f3c1a5d2b7e4c9a8d6f0e1b3a5c7d9e
+      wait_seconds: 10
+  tasks.stop:
+    args:
+      task_id: task_8f3c1a5d2b7e4c9a8d6f0e1b3a5c7d9e
+  files.list:
+    args:
+      path: /Trials
+      sort_by: updated_at
+      sort_order: desc
+  files.get:
+    args:
+      file_id: file_4r8n2k6w1q9z
+  files.download:
+    args:
+      file_id: file_4r8n2k6w1q9z
+  files.upload:
+    args:
+      path: /Trials/2025/results.csv
+      file:
+        base64: YXJtLG1lYW4KYSwxLjIKYiwxLjkK
+        filename: results.csv
+  files.replace:
+    args:
+      path: /Trials/2025/results.csv
+      file:
+        base64: YXJtLG1lYW4KYSwxLjMKYiwxLjkK
+        filename: results.csv
+  files.move:
+    args:
+      file_id: file_4r8n2k6w1q9z
+      new_path: /Archive/2025/results.csv
+  files.delete:
+    args:
+      file_id: file_4r8n2k6w1q9z
+      path: /Trials/2025/results.csv

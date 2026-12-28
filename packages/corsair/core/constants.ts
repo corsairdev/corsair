@@ -1573,6 +1573,7 @@ export const BaseProviders = [
 	'scaleai',
 	'scaleway',
 	'scheduleonce',
+	'scispace',
 	'scrapecreators',
 	'scrapedo',
 	'scrapegraphai',
@@ -3583,6 +3584,7 @@ export const ProviderDisplayNames = {
 	scaleai: 'Scale AI',
 	scaleway: 'Scaleway',
 	scheduleonce: 'ScheduleOnce',
+	scispace: 'SciSpace',
 	scrapecreators: 'ScrapeCreators',
 	scrapedo: 'Scrape.do',
 	scrapegraphai: 'ScrapeGraphAI',
@@ -5600,6 +5602,7 @@ export type AllProviders =
 	| 'scaleai'
 	| 'scaleway'
 	| 'scheduleonce'
+	| 'scispace'
 	| 'scrapecreators'
 	| 'scrapedo'
 	| 'scrapegraphai'
