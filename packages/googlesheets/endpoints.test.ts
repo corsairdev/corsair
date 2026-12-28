@@ -2,7 +2,13 @@ import { createCorsair } from 'corsair/core';
 import { request } from 'corsair/http';
 import { setupCorsair } from 'corsair/setup';
 import { createTestDatabase } from 'corsair/tests';
-import { appendRow, getRows } from './endpoints/sheets';
+import {
+	appendOrUpdateRow,
+	appendRow,
+	clearSheet,
+	getRows,
+	updateRow,
+} from './endpoints/sheets';
 import { GoogleSheetsEndpointOutputSchemas } from './endpoints/types';
 import type { GoogleSheetsContext } from './index';
 import { googlesheets } from './index';
@@ -271,6 +277,81 @@ describe('googlesheets sheets.getRows tab names', () => {
 
 		expect(result.values).toEqual([['a']]);
 		expect(result.sheetNames).toBeUndefined();
+	});
+});
+
+describe('googlesheets sheets.* with a tab name that holds URL characters', () => {
+	const spreadsheetId = 's1';
+
+	beforeEach(() => {
+		mockRequest.mockReset();
+		mockRequest.mockResolvedValue({});
+	});
+
+	// The range Google reads: fetch drops what follows #, and ? starts the query.
+	const sentRanges = () =>
+		mockRequest.mock.calls.map(([config, options]) => {
+			const url = new URL(config.BASE + options.url);
+			expect([url.hash, url.search]).toEqual(['', '']);
+			const [, path] = url.pathname.split(
+				`/spreadsheets/${spreadsheetId}/values/`,
+			);
+			expect(path).not.toContain('/');
+			return decodeURIComponent(path!);
+		});
+
+	it.each(['Order #5', 'Q1/Q2', 'Who?', '50% off', "Bob's"])(
+		'sends the whole name of %s on every call',
+		async (sheetName) => {
+			const ctx = makeCtx({});
+			const tab = { spreadsheetId, sheetName };
+			await getRows(ctx, tab);
+			await appendRow(ctx, { ...tab, values: ['a'] });
+			await updateRow(ctx, { ...tab, rowIndex: 3, values: ['a'] });
+			await clearSheet(ctx, tab);
+
+			expect(sentRanges()).toEqual([
+				`${sheetName}!A:Z`,
+				`${sheetName}!A:Z:append`,
+				`${sheetName}!3:3`,
+				`'${sheetName.replace("'", "''")}':clear`,
+			]);
+		},
+	);
+
+	it('looks up, updates and appends a keyed row in the same tab', async () => {
+		const row = {
+			spreadsheetId,
+			sheetName: 'Order #5',
+			keyValue: 'k2',
+			values: ['k2', 1],
+		};
+		mockRequest.mockResolvedValueOnce({ values: [['k1'], ['k2']] });
+		await appendOrUpdateRow(makeCtx({}), row);
+		mockRequest.mockResolvedValueOnce({ values: [['k1']] });
+		await appendOrUpdateRow(makeCtx({}), row);
+
+		expect(sentRanges()).toEqual([
+			'Order #5!A:A',
+			'Order #5!2:2',
+			'Order #5!A:A',
+			'Order #5!A:Z:append',
+		]);
+	});
+
+	it('sends a range the caller wrote as it is', async () => {
+		const range = "'Order #5'!A1:ZZ1000";
+		await getRows(makeCtx({}), { spreadsheetId, range, sheetName: 'Order #5' });
+		await clearSheet(makeCtx({}), { spreadsheetId, range });
+
+		expect(sentRanges()).toEqual([range, `${range}:clear`]);
+	});
+
+	it('clears the tab Q1, not the cell Q1 of the first tab', async () => {
+		await clearSheet(makeCtx({}), { spreadsheetId, sheetName: 'Q1' });
+		await clearSheet(makeCtx({}), { spreadsheetId, sheetName: "'Q1'" });
+
+		expect(sentRanges()).toEqual(["'Q1':clear", "'Q1':clear"]);
 	});
 });
 

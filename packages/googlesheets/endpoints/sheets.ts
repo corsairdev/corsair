@@ -1,5 +1,5 @@
 import { logEventFromContext } from 'corsair/core';
-import { makeAuthenticatedSheetsRequest } from '../client';
+import { makeAuthenticatedSheetsRequest, valuesPath } from '../client';
 import type { GoogleSheetsContext, GoogleSheetsEndpoints } from '../index';
 import type {
 	AppendValuesResponse,
@@ -44,6 +44,11 @@ function sheetNameFromRange(
 	return fallback;
 }
 
+// With no `!` after it, a tab name such as Q1 reads as a cell of the first tab
+// unless it is quoted. A name the caller already quoted stays as it is.
+const quotedTab = (name: string) =>
+	/^'.+'$/.test(name) ? name : `'${name.replace(/'/g, "''")}'`;
+
 // Google makes a sheetId unique within its spreadsheet only (every first tab is 0), so a
 // sheet record is keyed by both.
 export const sheetRecordId = (
@@ -60,7 +65,7 @@ export const appendRow: GoogleSheetsEndpoints['sheetsAppendRow'] = async (
 
 	const result = await makeAuthenticatedSheetsRequest<
 		GoogleSheetsEndpointOutputs['sheetsAppendRow']
-	>(`/spreadsheets/${input.spreadsheetId}/values/${range}:append`, ctx, {
+	>(valuesPath(input.spreadsheetId, range, ':append'), ctx, {
 		method: 'POST',
 		query: {
 			valueInputOption: input.valueInputOption || 'USER_ENTERED',
@@ -124,7 +129,7 @@ export const appendOrUpdateRow: GoogleSheetsEndpoints['sheetsAppendOrUpdateRow']
 
 		const getRange = `${sheetName}!${keyColumn}:${keyColumn}`;
 		const existingRows = await makeAuthenticatedSheetsRequest<ValueRange>(
-			`/spreadsheets/${input.spreadsheetId}/values/${getRange}`,
+			valuesPath(input.spreadsheetId, getRange),
 			ctx,
 			{
 				method: 'GET',
@@ -149,7 +154,7 @@ export const appendOrUpdateRow: GoogleSheetsEndpoints['sheetsAppendOrUpdateRow']
 
 		if (rowIndex >= 0) {
 			const result = await makeAuthenticatedSheetsRequest<UpdateValuesResponse>(
-				`/spreadsheets/${input.spreadsheetId}/values/${updateRange}`,
+				valuesPath(input.spreadsheetId, updateRange),
 				ctx,
 				{
 					method: 'PUT',
@@ -189,7 +194,7 @@ export const appendOrUpdateRow: GoogleSheetsEndpoints['sheetsAppendOrUpdateRow']
 			return result;
 		} else {
 			const result = await makeAuthenticatedSheetsRequest<AppendValuesResponse>(
-				`/spreadsheets/${input.spreadsheetId}/values/${updateRange}:append`,
+				valuesPath(input.spreadsheetId, updateRange, ':append'),
 				ctx,
 				{
 					method: 'POST',
@@ -309,7 +314,7 @@ export const getRows: GoogleSheetsEndpoints['sheetsGetRows'] = async (
 
 	const result = await makeAuthenticatedSheetsRequest<
 		GoogleSheetsEndpointOutputs['sheetsGetRows']
-	>(`/spreadsheets/${input.spreadsheetId}/values/${range}`, ctx, {
+	>(valuesPath(input.spreadsheetId, range), ctx, {
 		method: 'GET',
 		query: {
 			valueRenderOption: input.valueRenderOption || 'FORMATTED_VALUE',
@@ -356,7 +361,7 @@ export const updateRow: GoogleSheetsEndpoints['sheetsUpdateRow'] = async (
 
 	const result = await makeAuthenticatedSheetsRequest<
 		GoogleSheetsEndpointOutputs['sheetsUpdateRow']
-	>(`/spreadsheets/${input.spreadsheetId}/values/${range}`, ctx, {
+	>(valuesPath(input.spreadsheetId, range), ctx, {
 		method: 'PUT',
 		query: {
 			valueInputOption: input.valueInputOption || 'USER_ENTERED',
@@ -401,11 +406,11 @@ export const clearSheet: GoogleSheetsEndpoints['sheetsClearSheet'] = async (
 	ctx,
 	input,
 ) => {
-	const range = input.range || input.sheetName || 'Sheet1';
+	const range = input.range || quotedTab(input.sheetName || 'Sheet1');
 
 	const result = await makeAuthenticatedSheetsRequest<
 		GoogleSheetsEndpointOutputs['sheetsClearSheet']
-	>(`/spreadsheets/${input.spreadsheetId}/values/${range}:clear`, ctx, {
+	>(valuesPath(input.spreadsheetId, range, ':clear'), ctx, {
 		method: 'POST',
 	});
 
