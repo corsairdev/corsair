@@ -412,6 +412,21 @@ it.each([
 	expect(error).not.toHaveProperty('status');
 });
 
+it('does not take an error beside data for a new group', async () => {
+	mock.mockResolvedValueOnce(
+		Response.json({
+			status: 'error',
+			message: 'private',
+			data: { id: 1, name: 'Example' },
+		}),
+	);
+	const error = await failure(
+		api.groups.create({ workspaceId: 1, name: 'Example' }),
+	);
+	expect(error.message).toContain('Check the outcome before retrying.');
+	expect(error.message).not.toContain('private');
+});
+
 it('refuses an empty preview', async () => {
 	mock.mockResolvedValueOnce(new Response(''));
 	expect((await failure(api.pages.preview(page))).message).toContain(

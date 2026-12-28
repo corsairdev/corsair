@@ -105,11 +105,14 @@ function parse(text: string) {
 
 /** A reply can say no with a status that says yes. */
 // The reply has passed no schema yet.
-function refused(route: Route, data: Raw) {
-	const { error, errors, success, ok } = Object(data);
+function refused(route: Route, reply: Raw) {
+	const { error, errors, success, ok, status, data } = Object(reply);
 	return (
 		success === false ||
 		ok === false ||
+		// Beside data, a status is the one of the request and not of a record.
+		(data !== undefined &&
+			/^(?:error|fail(?:ed|ure)?)$/i.test(String(status))) ||
 		(!route.mixed && Boolean(error || Object.keys(Object(errors)).length))
 	);
 }
